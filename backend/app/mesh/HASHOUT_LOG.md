@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## Colour runs for lines too · 0.2.0 (mesh.py)
+
+Edge and optional lines were already sorted by colour, but only the triangles' runs were named, so the window would have had to scan the line colours itself to batch them. `edge_groups` and `optional_groups` read the runs the same way, through one `runs` helper, and the summary lists them. They are not added to the byte layout: the window has the colour arrays and the layout stays at version 1. Checked on 3001 (one run of 24 for each kind of line), `studp01.dat` (triangles in 16 and 15, lines in 24) and 3068bp01.
+
 ## Placements turn with the same matrix · 0.2.0 (scene.py, __init__.py)
 
 A mesh in scene axes is only half the conversion: the window also needs each placement's transform, and `spec/LDRAW.md` gives it as `M' = C M C`, so that `M' (C p) = C (M p)`. `placement_to_scene` takes a type 1 line's position and matrix in LDraw axes and returns the 4 by 4 for the scene, row-major with the translation in the last column; `placement_from_scene` is its inverse for a placement the window hands back. They live beside `to_scene` so that the matrix exists in one module only; the render-data function that the document lane writes calls them and does not build `C` again. Checked: a turned, moved placement applied to scene points agrees with the LDraw placement followed by the turn, and the round trip gives back the same numbers.

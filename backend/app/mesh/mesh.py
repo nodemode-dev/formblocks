@@ -25,6 +25,15 @@ class Group:
         return {"colour": self.colour, "first": self.first, "count": self.count}
 
 
+def runs(codes: np.ndarray) -> list[Group]:
+    if not len(codes):
+        return []
+    starts = np.flatnonzero(np.diff(codes)) + 1
+    firsts = np.concatenate(([0], starts))
+    ends = np.concatenate((starts, [len(codes)]))
+    return [Group(int(codes[a]), int(a), int(b - a)) for a, b in zip(firsts, ends)]
+
+
 @dataclass(frozen=True, eq=False)
 class PartMesh:
     name: str
@@ -55,12 +64,15 @@ class PartMesh:
 
     @property
     def groups(self) -> list[Group]:
-        if not self.triangle_count:
-            return []
-        starts = np.flatnonzero(np.diff(self.colours)) + 1
-        firsts = np.concatenate(([0], starts))
-        ends = np.concatenate((starts, [self.triangle_count]))
-        return [Group(int(self.colours[a]), int(a), int(b - a)) for a, b in zip(firsts, ends)]
+        return runs(self.colours)
+
+    @property
+    def edge_groups(self) -> list[Group]:
+        return runs(self.edge_colours)
+
+    @property
+    def optional_groups(self) -> list[Group]:
+        return runs(self.optional_colours)
 
     def summary(self) -> dict[str, object]:
         return {
@@ -72,6 +84,8 @@ class PartMesh:
             "two_sided": int(self.two_sided.sum()),
             "bounds": {"min": self.bounds[0].tolist(), "max": self.bounds[1].tolist()},
             "groups": [group.as_dict() for group in self.groups],
+            "edge_groups": [group.as_dict() for group in self.edge_groups],
+            "optional_groups": [group.as_dict() for group in self.optional_groups],
             "warnings": list(self.warnings),
         }
 
