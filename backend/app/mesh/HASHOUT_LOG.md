@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## One call for a part's mesh, from the cache when it can · 0.2.0 (flatten.py)
+
+`part_mesh` checks the quality first, so a mistyped one is a `MeshError` naming the three choices rather than a deep `ValueError`; a missing library is the library lane's `NoLibrary`, which the command layer already answers. It then looks for the entry, and only on a miss walks the part. Within one engine, two requests for the same entry wait on one lock and the second reads what the first wrote, so a window asking for a part while the command line asks for it too costs one walk; across engines the atomic rename is enough. The first use of a library key in a process prunes the other keys. `flatten` is the walk without the cache, for a caller that must not touch the data folder. The mesh's name is the reference in lower case with `/`, such as `3001.dat` or `s/3001s01.dat`, so the same entry carries the same name however it was first asked for.
+
 ## Meshes of another library are dropped · 0.2.0 (cache.py)
 
 When the engine first uses a library key, `prune` removes every other key's folder under `<data>/meshes/`, so a fetched update or a new folder does not leave the old library's meshes taking disk space for ever. Keeping several libraries' meshes would only pay off for a person who switches folders back and forth, and the cost of that is one re-flatten per part. A temporary file older than an hour in the current folder is the leftover of a crashed write and is removed; a younger one may be another engine's write in progress and is left alone. Removal errors are ignored: another engine still using the old library may hold a file open, and its own writes simply miss until it moves on.
