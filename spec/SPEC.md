@@ -87,7 +87,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - In Categories, a list of category names, each opening to a grid of part thumbnails. [S14, S16]
 - A size control with three thumbnail sizes. [S16]
 - A switch that shows or hides printed and stickered parts; they are hidden by default so the plain shapes are easy to find. [S16; our own design]
-- Pointing at a thumbnail shows its part number, description, category and keywords. [S5; our own design]
+- Pointing at a thumbnail shows its part number, description, category and keywords, and the part's author and licence lines from its own file. [S5, S48; our own design]
 
 ### 2.2 Categories
 
@@ -95,7 +95,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Categories are listed in alphabetical order; the person can drag a category to another place and the order is kept. [S17]
 - A category can be starred; starred categories are listed first. [S17]
 - Subparts and primitives are never listed; they are pieces of parts, not parts. [S1, S5]
-- Alias parts (another number for the same shape) and parts the library marks as moved or obsolete are not listed; search still finds them when their number is typed exactly. [S5, S9; our own design]
+- Files whose description marks them as special are not listed: alias parts (another number for the same shape), moved and obsolete parts, third-party parts and physical colour parts. Search still finds them when their number is typed exactly. [S5, S9, S48; our own design]
+- A moved part is shown under its old number with a pointer to its new one; picking it picks the new part. The index follows every move, so typing `3023` finds the 1 x 2 plate, whose shape is now in `3023b`. A model that names the old number keeps that name when it is opened and saved, and is drawn and seated through the move. [S48, S61; our own design]
 - Within a category, parts are sorted by description in natural order, so "Brick 1 x 2" comes before "Brick 1 x 10". [our own design]
 
 ### 2.3 Search
@@ -104,6 +105,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - A search matches the part number, the words of the description, the keywords and the category. [S5, S19]
 - Word order does not matter: "plate round" and "round plate" find the same parts. [S19]
 - A size may be typed with or without spaces: "2x4", "2 x 4" and "2 by 4" are the same. [S19; our own design]
+- Runs of spaces count as one, in what is typed and in the library's descriptions alike, since descriptions carry extra spaces (the 2 by 4 brick's description has two spaces before each number). [S61; our own design]
 - Ranking: an exact part number first, then numbers that start with what was typed, then parts whose description holds every word, then parts that match only through keywords or category. Within a rank, shorter descriptions first, then by number. So "brick 2 x 4" lists part 3001 first. [S9, S19; our own design]
 - The search covers every list: typing while Favourites is shown searches only favourites. [our own design]
 - Ctrl+F (Cmd+F on macOS) puts the cursor in the search box from anywhere in the window. [S19]
