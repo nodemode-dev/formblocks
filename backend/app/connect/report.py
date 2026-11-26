@@ -38,6 +38,20 @@ def table(info: PartInfo) -> str:
         lines.append(f"| {c.kind} | {_vector(c.position)} | {_vector(c.axis)} | {_source(c)} |")
     if not info.connectors:
         lines.append("| none | | | |")
+    counts: dict[str, int] = {}
+    for c in info.connectors:
+        counts[c.kind] = counts.get(c.kind, 0) + 1
+    summary = ", ".join(f"{n} {kind}" for kind, n in sorted(counts.items())) or "no connectors"
+    lines.extend(["", f"{summary}."])
+    body = info.shape.body
+    if body is not None:
+        lo, hi = body
+        lines.append(
+            f"Body box: x {_number(lo[0])} to {_number(hi[0])}, y {_number(lo[1])} to {_number(hi[1])}, "
+            f"z {_number(lo[2])} to {_number(hi[2])}."
+        )
+    if info.shape.cells is not None:
+        lines.append(f"Footprint: {info.shape.cells[0]} by {info.shape.cells[1]} cells, bottom plane y = {_number(info.shape.bottom or 0.0)}.")
     if info.missing:
         lines.extend(["", "Files not found: " + ", ".join(info.missing)])
     return "\n".join(lines)

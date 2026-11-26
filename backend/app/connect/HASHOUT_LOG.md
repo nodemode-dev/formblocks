@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The table also gives the counts, the body box and the footprint · 0.2.0 (report.py)
+
+"Caching and inspection" says the connectors command is how an override's author checks an entry and how the worked examples can be checked once the engine exists. The examples state counts ("8 studs and 11 anti-studs"), body boxes and footprints as well as the connector tables, so the printed table now ends with the count of each kind, the body box the overlap check uses, and the footprint in cells with its bottom plane when it is whole cells. Checked on the full library: 3039 prints its seven connectors, "5 anti_stud, 2 stud", the body box x -20 to 20, y 0 to 24, z -30 to 10, and 2 by 2 cells at y = 24; a missing part prints only that it is not in the library.
+
 ## A mesh measures its bounds once · 0.2.0 (geometry.py)
 
 The bottom plane, the footprint, the tube settling and the part's measures each asked the mesh for its bounding box, and each time it walked every triangle; on the 48 by 48 baseplate that was five passes over tens of thousands of triangles. The box is now kept until a triangle is added. Checked on the full library: the 500-part survey went from 12.2 s to 9.6 s with the same counts, and the four worked examples give the same connectors, body boxes and footprints.
