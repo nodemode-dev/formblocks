@@ -70,6 +70,7 @@ class AntiStudKind(Kind):
         self.upright = math.cos(math.radians(float(tube["upright_degrees"])))
         self.settle_above = float(tube["settle_above"])
         self.settle_reach = float(tube["settle_reach"])
+        self.grid = dict(data["grid"])
 
     def claims(self, file_name: str) -> bool:
         return file_name in self.files
@@ -99,8 +100,45 @@ class AntiStudKind(Kind):
             kept.append(item)
         return kept
 
+    def from_mesh(self, mesh: Mesh, connectors: list[Connector]) -> list[Connector]:
+        return [make(self.name, point, DOWN, source="grid") for point in open_cells(mesh, self.grid)]
+
     def mate(self, a: Connector, b: Connector) -> Mate | None:
         return axial_mate(a, b, SPIN)
+
+
+RAYS = ((1.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, -1.0))
+
+
+def open_cells(mesh: Mesh, grid: dict[str, Any]) -> list[tuple[float, float, float]]:
+    pitch = float(grid["pitch"])
+    footprint = mesh.footprint(float(grid["footprint_depth"]))
+    if footprint is None:
+        return []
+    cells = footprint.whole_cells(pitch, float(grid["cell_tolerance"]))
+    if cells is None:
+        return []
+    yb = footprint.bottom
+    plane = float(grid["plane_tolerance"])
+    top = yb - float(grid["probe_depth"])
+    start = yb - float(grid["probe_start"])
+    r = float(grid["probe_radius"])
+    ray_y = yb - float(grid["ray_height"])
+    half = pitch / 2
+    found: list[tuple[float, float, float]] = []
+    for k in range(cells[1]):
+        cz = footprint.z0 + half + pitch * k
+        for i in range(cells[0]):
+            cx = footprint.x0 + half + pitch * i
+            if mesh.covered(cx, cz, yb, plane):
+                continue
+            probes = ((cx, cz), (cx + r, cz), (cx - r, cz), (cx, cz + r), (cx, cz - r))
+            if any(mesh.crosses_vertical(px, pz, start, top) for px, pz in probes):
+                continue
+            if not all(mesh.ray_meets((cx, ray_y, cz), direction) for direction in RAYS):
+                continue
+            found.append((cx, yb, cz))
+    return found
 
 
 STUD = register(StudKind())
