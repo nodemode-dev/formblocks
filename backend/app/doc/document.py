@@ -7,7 +7,7 @@ import threading
 from pathlib import Path
 
 from app.core import config
-from app.doc import events, views
+from app.doc import events, recent, views
 from app.doc.changes import Feed
 from app.doc.files import blank
 from app.doc.history import Entry, History, apply
@@ -139,12 +139,15 @@ class Document:
             self.serial = self.saved = self._new_serial()
             self.settle()
             self._bump(None)
+            if file is not None:
+                recent.remember(self.store.parent, file, kind)
 
     def mark_saved(self, file: str | None, kind: str | None) -> None:
         with self.lock:
             if file is not None:
                 self.file, self.file_kind = file, kind
                 self.saved = self.serial
+                recent.remember(self.store.parent, file, kind)
             self._bump({})
 
     def show_state(self) -> dict:

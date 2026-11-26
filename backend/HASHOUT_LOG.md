@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Recent files are kept by the engine · 0.2.0 (app/doc/recent.py, app/doc/document.py)
+
+`SPEC.md` 14.4 lists the last ten files opened or saved, newest first. The engine keeps them in `recent.json` in its data folder, because the command line and agents open files too and the window should list those. A file is remembered when a model is opened from it or saved to it as the model's project file; an LDraw export is not the model's file and a library part opened as a placement has no file, so neither is listed. Opening the same file again moves it to the top instead of listing it twice. A list that cannot be written is let go silently: losing a recent entry must never fail an open or a save. Whether each file still exists is answered when the list is read, so a moved file shows greyed (`SPEC.md` 14.4) without the engine watching the disk.
+
 ## The next undo and redo labels travel with the state · 0.2.0 (app/doc/document.py)
 
 `SPEC.md` 16.1 has the Edit menu name what will be undone and redone ("Undo move 3 parts"). The document's state, in `GET /api/doc` and every `GET /api/doc/changes` answer, now carries `undo` and `redo`, the label of the step each would take or null, so the window keeps its menu right from the answer it already reads after each revision, without a second request to `/api/history`.
