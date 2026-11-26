@@ -398,3 +398,66 @@ In the About box, in `NOTICE.md`, and beside the download consent [ours, meeting
 
 - The consent screen also shows the URL, the size the server reports, and that the files stay on this computer [ours].
 - The parts palette shows a selected part's `Author:` line and `!LICENSE` line from its header [ours].
+
+## The plan's recalled facts, checked
+
+| Recalled in the plan | Found on 26 November 2026 |
+| --- | --- |
+| `0 STEP` meta command | Confirmed: end of a building step [FF]. |
+| `0 FILE` meta command | Confirmed, with `0 NOFILE` and, since revision 2, `0 !DATA` [MPD]. |
+| Colour definitions file `LDConfig.ldr` | Confirmed: `LDConfig.ldr` at the library root, `!LDRAW_ORG Configuration UPDATE 2026-11-09`, 322 colours [CFG, ZIP]. |
+| Stud primitive file names | Confirmed for the files listed above; the important correction is that many `stud*` files are underside primitives, not studs [PRIM, PART]. |
+| Back-face culling extension | Confirmed, revision of 9 November 2006 [BFC]. |
+| Address and size of `complete.zip` | `https://library.ldraw.org/library/updates/complete.zip`, 146853687 bytes today [UPD, ZIP]. |
+| Part 3001 is the 2 x 4 brick | Confirmed: `3001.dat` begins `0 Brick  2 x  4`, eight studs, 80 by 40 by 24 LDU [PART]. |
+| Line types 0 to 5, the type 1 fields, LDU, -Y up, colours 16 and 24, extensions (plan's Facts table) | Confirmed [FF]. |
+| Library licence (plan's Facts table) | Confirmed and widened: CC BY 4.0 alone also covers older files whose authors all affirmed the new agreement; `3001.dat`, last changed in 2004, carries the CC BY 4.0 line today [CA, PART]. |
+
+Corrections for the plan:
+
+- The 1 x 2 plate's number `3023.dat` is today a "Moved to 3023b" file; the geometry is in `3023b.dat` [PART]. The index must follow the move.
+- Part descriptions use two spaces before each number, `Brick  2 x  4` [PART]. The Phase 2 exit check, `parts search "brick 2 x 4"`, finds 3001 only if search collapses runs of whitespace in both the query and the description [ours].
+- `complete.zip` is on `library.ldraw.org`, not `www.ldraw.org` [ZIP].
+
+## Not verified
+
+These were looked for and not found stated on ldraw.org today, or were not checked. Nothing may be built on them as fact; where FormBlocks needs an answer, the answer above is marked [ours].
+
+- The order in which programs look files up: proposed on the forums, never ratified [F-PATH].
+- Which wins when an MPD block and a library file share a name [MPD].
+- A rotation-step command's syntax and meaning; it is not in the official documents [FF, DOCS, F-ROT].
+- The edge colour to use for a direct colour; the format does not give one [FF].
+- The exact formula for blended colours beyond the first index; only obsolete files use them [FF].
+- Whether every file changed in a release carries that release's `UPDATE` tag in its own header; assumed when naming the installed release.
+- The meaning of `stud19.dat` and `studline.dat`, which are in the library but not in the Primitives Reference [ZIP, PRIM].
+- The geometry of every primitive marked "not read" in the stud tables.
+- The plan's count of 16873 distinct shapes as of the 2026-06 update was not checked again here.
+- `!TEXMAP`, `!AVATAR` and localisation, which have their own pages and are not needed in this pass [DOCS].
+- Whether the `Helper` category and the `Configuration` type are meant as `!LDRAW_ORG` types for parts; the header page does not list them [HDR, CAT].
+
+## Sources
+
+All read on 26 November 2026.
+
+- [FF] LDraw File Format Specification, revision 1.0.2, 29 April 2012. https://www.ldraw.org/article/218.html
+- [HDR] Official Library Header Specification, revision of 21 February 2025. https://www.ldraw.org/article/398.html
+- [BFC] Back Face Culling (BFC) Language Extension, revision of 9 November 2006. https://www.ldraw.org/article/415.html
+- [MPD] Multi-Part Document (MPD) and Image Embedding (!DATA) Language Extension, revision 2, 26 May 2020. https://www.ldraw.org/article/47.html
+- [COL] Colour Definition (!COLOUR) Language Extension, revision of 1 April 2025. https://www.ldraw.org/article/299.html
+- [CAT] !CATEGORY and !KEYWORDS Language Extension, revision 1.7, 18 November 2022. https://www.ldraw.org/article/340.html
+- [LIB] LDraw.org Official Parts Library Specifications, revision 2.4, 3 February 2023. https://www.ldraw.org/article/512.html
+- [OMR] Official Model Repository (OMR) Specification. https://www.ldraw.org/article/593.html
+- [DOCS] ldraw.org documentation index. https://www.ldraw.org/docs-main.html
+- [PRIM] Primitives Reference, ldraw.org wiki. https://wiki.ldraw.org/wiki/Primitives_Reference
+- [UPD] Library updates page. https://library.ldraw.org/updates
+- [ZIP] HTTP response headers of `https://library.ldraw.org/library/updates/complete.zip` and of the same path on `www.ldraw.org`; the archive's central directory, read by an HTTP range request for its last 3.9 MB (no part file was extracted from it).
+- [CA] `CAreadme.txt`. https://library.ldraw.org/library/official/CAreadme.txt
+- [CFG] `LDConfig.ldr`. https://library.ldraw.org/library/official/LDConfig.ldr
+- [README] `Readme.txt`. https://library.ldraw.org/library/official/Readme.txt
+- [LEGAL] Legal Info. https://www.ldraw.org/docs-main/licenses/legal-info.html
+- [F-PATH] forums.ldraw.org, thread "Standardize official search path". https://forums.ldraw.org/printthread.php?tid=24490
+- [F-RES] forums.ldraw.org, thread "Concerning the p/8 and p/48 folders", post of 4 March 2016. https://forums.ldraw.org/printthread.php?tid=20928
+- [F-LIB] forums.ldraw.org, thread "Updating the Library". https://forums.ldraw.org/printthread.php?tid=28804
+- [F-ROT] forums.ldraw.org, thread "ROTSTEP questions". https://forums.ldraw.org/printthread.php?tid=21487 (seen in search results only; the thread was not opened)
+- [PART] Official library files fetched one by one from `https://library.ldraw.org/library/official/parts/` and `.../p/`: `3001.dat`, `s/3001s01.dat`, `3003.dat`, `s/3003s01.dat`, `s/3003s02.dat`, `3023.dat`, `3023b.dat`, `s/3023bs01.dat`, `3039.dat`, `s/3039s01.dat`, `3068b.dat`, `s/3068bs01.dat`; primitives `stud.dat`, `studa.dat`, `stud2.dat`, `stud3.dat`, `stud4.dat`, `stud4a.dat`, `stud4o.dat`, `stud6.dat`, `stud9.dat`, `stud10.dat`, `stud12.dat`, `stud13.dat`, `stud15.dat`, `stud16.dat`, `stud17.dat`, `stud17a.dat`, `stud23.dat`, `studx.dat`, `stud26.dat`, `studel.dat`, `studh.dat`, `studp01.dat`, `stud2s.dat`, `stud-logo.dat`, `stud2-logo.dat`, `ridge.dat`, `stug-1x2.dat`, `stug-2x2.dat`, `stug2-1x2.dat`, `box4.dat`, `box4-4a.dat`, `box4t.dat`, `box5.dat`, `box3u2p.dat`, `4-4cyli.dat`, `4-4ring3.dat`, and the further primitives these reference.
+- [ours] FormBlocks' own design and arithmetic.
