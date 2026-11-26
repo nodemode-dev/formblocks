@@ -765,3 +765,36 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `camera.projection` (perspective or orthographic) | P | view only [S37, S42] |
 
 - Camera commands from the command line or MCP act on the running window when there is one, and otherwise on the camera stored with the model, which is the one used for saved pictures (section 19). [our own design]
+
+## 16. Undo and redo
+
+### 16.1 What the person can do
+
+- Ctrl+Z (Cmd+Z) undoes the last change; Ctrl+Shift+Z or Ctrl+Y redoes it. [S28]
+- The Edit menu names what will be undone and redone, for example "Undo move 3 parts". [our own design]
+- "History" in the Edit menu lists the changes made since the model was opened, newest first; choosing one undoes back to just after it. [our own design]
+
+### 16.2 Rules
+
+- Every command marked "changes the model" in this specification is one undo step, however many parts it touches; so are hiding and showing. [S21; our own design]
+- Selection, camera moves, settings and walking through steps are not undo steps. [our own design]
+- Undoing a change brings back the selection that went with it and shows the step and submodel where it was made, so the person sees what came back. [S21; our own design]
+- A new change after an undo clears the redo list. [our own design]
+- The history holds the last thousand changes; older ones drop off the end. [our own design]
+- Saving does not clear the history. When undo or redo brings the model back to its saved state, the unsaved mark goes away. [our own design]
+- Opening a model or starting a new one starts a new history. [our own design]
+- Changes made by the command line or an agent to the model open in the window go into the same history, labelled with where they came from, and can be undone by the person like any other. [our own design]
+
+### 16.3 Edge cases
+
+- Ctrl+Z during a drag or while a ghost is held cancels the drag or the pick; it does not undo an earlier change. [our own design]
+- A change that failed was never made, so it leaves nothing to undo. [our own design]
+
+### 16.4 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `edit.undo`, `edit.redo` | Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | changes the model [S28] |
+| `edit.history` | Edit, History | reads only [our own design] |
+
+- Every change command answers an undo label, so an agent can tell the person exactly what to undo. [our own design]
