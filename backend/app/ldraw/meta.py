@@ -50,7 +50,8 @@ def parse_meta(text: str, line_no: int | None = None) -> Record:
     keyword = found[1] if len(found) > 1 else ""
     common = {"line_no": line_no, "source": text}
     if keyword.startswith(COMMENT):
-        return Comment(text=text[text.index(COMMENT) + len(COMMENT) :].strip(), **common)
+        body = text[text.index(COMMENT) + len(COMMENT) :].rstrip()
+        return Comment(text=body[1:] if body.startswith(" ") else body, **common)
     if keyword == STEP and not rest:
         return Step(**common)
     if keyword == "BFC":

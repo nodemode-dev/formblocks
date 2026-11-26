@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## Comments keep their indentation · 0.2.0 (meta.py)
+
+The first version trimmed a comment's text on both sides, and a round trip of today's `LDConfig.ldr` showed that it flattened the indented lines of the file's explanatory notes (`0 //   the following way:`). A comment now drops only the one space after `//` and any trailing whitespace, so indentation inside the comment survives and `0 //x` still reads as the same comment as `0 // x`.
+
 ## One place sorts every type 0 line · 0.2.0 (meta.py)
 
 `parse_meta` reads the word after the `0` and hands the line to the module that owns it: BFC, `!COLOUR`, `!FORMBLOCKS`, the header keywords, the multi-part statements, `0 //` comments and `0 STEP`. Anything else, including `WRITE`, `PRINT`, `CLEAR`, `PAUSE`, `SAVE`, `ROTSTEP` and a bare `0`, is a `Meta` record that writes its text back unchanged, which is what `spec/LDRAW.md` asks for each of them. `0 STEP` with anything after it is not a step: the format gives STEP no parameters, so such a line is kept as an unknown META line rather than silently splitting a step. A comment keeps its text after `//`, trimmed, so `0 //x` is written back as `0 // x`. `Title` is built by the text reader, not here, because whether a line is a title depends on where it sits, not on what it says.
