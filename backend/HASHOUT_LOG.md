@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The person's settings file · 0.2.0 (app/core/settings.py)
+
+`spec/SPEC.md` 17.3 keeps preferences in FormBlocks' own settings file, never in a model, so they live in `settings.json` in the data folder: the library folder, the primitive quality, the palette's category order and starred categories, favourite, hidden and recent parts, favourite colours, the grid step and the snap and overlap switches, with the first values of 17.2 and 7.2 (Stud, snap on, overlap off). Every key has one check that both the file reader and a change go through, so a value the window could not send is never read from disk either: a bad value in the file falls back to its first value, an unknown key is kept and written back untouched so a later version's settings survive an earlier one. Lists drop repeats without regard to case, recent parts keep at most thirty (2.4). A file that cannot be read at all is set aside as `settings.unreadable-<time>.json` and the first values are used; the sentence that says so is handed out once (`take_notice`), as 17.4 asks. Writes go to a part file moved into place. One store per data folder, so the command line's `--settings-dir` gets its own.
+
 ## Port notes: the dock module's sixteen engine clauses · 0.2.0 (app/routers/terminal.py, app/routers/chat.py, app/routers/agents.py, app/services/)
 
 Contract clause 6.16 asks the engine to meet the sixteen clauses of the dock module's `CONTRACT.md` (module 2.2.1) or to say here which it leaves out. All sixteen are met; two are met in a narrower way than the clause allows, and two optional parts of clause 12 are left out.
