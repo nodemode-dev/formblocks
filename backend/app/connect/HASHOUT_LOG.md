@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## Which turns the anchor allows · 0.2.0 (held.py, __init__.py)
+
+"Freedom" says the snap uses a mate's freedom only to decide which turns the person may make about the anchor. `turn_step` answers that in degrees: the spin step of the anchor's mate with the connector it sits on (90 for a stud), a quarter turn when the part is not seated or is held by no connector, and none when the mate is fixed or allows only sliding or a hinge, which a later kind's own turn command will handle. The window and the rotate command ask it before calling `turn`; with studs and anti-studs only, every answer is 90, so nothing changes for 0.x building. Checked: a 3001 seated on a 3001 and one held in the air both answer 90.
+
 ## A seat lands on numbers a file can hold · 0.2.0 (snap.py)
 
 A seat's translation was the raw pose plus the exact correction, so a pointer at x = 3.7 gave seats at 1.8e-15 or 120.00000000000001 instead of 0 and 120: the pointer's own fraction cancelled only to the last bit. The seated translation is now rounded to 0.001 LDU, the precision connector positions already have, and the correction is given again from it, so a placement written to a file reads `120` and stays exactly on its partner. Checked on the full library: a wall of twenty 3001 bricks in running bond, built from pointer rays with the overlap check on, put every brick at its whole-number place with no overlap and every brick above the first row joined to bricks below; the snap table is unchanged.

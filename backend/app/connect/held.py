@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from . import ground
-from .connector import Connector
+from .connector import MATE_DISTANCE, Connector
 from .kinds import Registry, load
 from .shape import PartInfo, Placed
 from .vec import (
@@ -157,6 +157,26 @@ def raw_pose(
     found, point = anchor(info, rotation, hit.normal, grip, registry)
     translation = sub(hit.point, apply(rotation, point))
     return Held(Pose(rotation, translation), found, point)
+
+
+QUARTER = 90.0
+
+
+def turn_step(
+    held: Held, pose: Pose, partners: Iterable[Connector] = (), registry: Registry | None = None
+) -> float | None:
+    if held.anchor is None:
+        return QUARTER
+    registry = registry or load()
+    mine = held.anchor.placed(pose)
+    for other in partners:
+        found = registry.mate(mine, other)
+        if found is None or found.residual > MATE_DISTANCE:
+            continue
+        if found.freedom.motion == "spin":
+            return found.freedom.step if found.freedom.step > 0 else QUARTER
+        return None
+    return QUARTER
 
 
 def turn_axis(pose: Pose, held: Held) -> Vec3:

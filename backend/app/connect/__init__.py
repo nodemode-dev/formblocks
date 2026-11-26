@@ -3,7 +3,7 @@ from __future__ import annotations
 from .connector import Connector, ConnectorError, make
 from .fit import Fit, FitOptions, fit, seat_on, settle
 from .grid import STEPS, GridStep, Step, grid_snap
-from .held import Held, Hit, first_hit, ground_hit, raw_pose, turn
+from .held import Held, Hit, first_hit, ground_hit, raw_pose, turn, turn_step
 from .kinds import Freedom, Kind, KindError, Mate, Registry, axial_mate, register
 from .kinds import load as load_kinds
 from .overlap import Overlap, OverlapSettings, check_model, joined
@@ -114,4 +114,5 @@ __all__ = [
     "snap",
     "table",
     "turn",
+    "turn_step",
 ]
