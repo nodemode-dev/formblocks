@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Make independent · 0.2.0 (app/cmd/commands/submodel.py)
+
+`submodel.independent {id, new_name?}` is `SPEC.md` 10.2's "Make independent": the submodel of one use is copied whole (its header with the `Name:` line changed, its steps and their names, the lines it keeps, its placements under new ids) into a block right after the original, and that use alone now names the copy. The other uses still share the original, and an original left with no uses stays, marked unused. With no name given the copy takes the original's name with the next free number, `Front 2.ldr`, which reads as what it is; spaces are allowed in an LDraw file name, which is the rest of the line.
+
 ## Deleting a submodel · 0.2.0 (app/cmd/commands/submodel.py)
 
 `submodel.delete {name, with_uses?}` is the Delete of the Submodels list (`SPEC.md` 12.2): a submodel with no uses goes at once; one that still has uses is refused with a sentence giving the count, and `with_uses` is the answer to the window's question, deleting the uses with it in the same undo step. The main model cannot be deleted. The submodel's own placements go with it, and a submodel it used stays, marked unused if nothing else uses it, because a deletion removes only what was named. A path being edited inside the deleted submodel falls back to the level above when the view settles.

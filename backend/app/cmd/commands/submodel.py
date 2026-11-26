@@ -219,6 +219,50 @@ def delete(doc, name: str, with_uses: bool | None = None) -> dict:
     return {"removed": block, "uses": uses}
 
 
+def _free_name(doc, block: str) -> str:
+    stem, dot, ext = block.rpartition(".")
+    stem, ext = (stem, "." + ext) if dot else (block, ".ldr")
+    n = 2
+    while doc.model.find("%s %d%s" % (stem, n, ext)) is not None:
+        n += 1
+    return "%s %d%s" % (stem, n, ext)
+
+
+@command(
+    "submodel.independent",
+    "Make Independent",
+    "Copy the submodel of one use under a new name for that use alone, so it can be changed without touching the other uses.",
+    params=(
+        Param("id", "string", "The use, such as p12.", True, 40),
+        Param("new_name", "string", "The copy's name; the submodel's name with the next free number when left out.", False, args.NAME_MAX),
+    ),
+)
+def independent(doc, id: str, new_name: str | None = None) -> dict:
+    m = doc.model
+    use = args.placement(doc, id)
+    inner = m.find(use["part"])
+    if inner is None:
+        raise CommandError("id: %s is a part, not a use of a submodel." % id)
+    source = m.submodel(inner)
+    block = args.submodel_name(doc, new_name, "new_name") if new_name is not None else _free_name(doc, source["name"])
+    copy = {"name": block, "trailer": list(source["trailer"]), "steps": []}
+    copy["header"] = ["0 Name: %s" % block if isinstance(h, str) and h.startswith("0 Name:") else h for h in source["header"]]
+    for step in source["steps"]:
+        items = []
+        for item in step["items"]:
+            if isinstance(item, str):
+                twin = m.new_id()
+                m.put(PLACE + twin, dict(m.placement(item)))
+                item = twin
+            items.append(item)
+        copy["steps"].append({"name": step["name"], "closed": step["closed"], "items": items})
+    m.put(SUB + key_of(block), copy)
+    m.add_block(key_of(block), after=inner)
+    m.edit_placement(id)["part"] = block
+    doc.label = "Make %s independent as %s" % (id, block)
+    return {"submodel": views.submodel_json(m, key_of(block)), "use": views.placement_json(m, id)}
+
+
 @command("submodel.list", "Submodels", "Read every submodel of the model with its title, step count, placement count and uses; a submodel with no uses is unused.", kind="read")
 def list_submodels(doc) -> dict:
     m = doc.model
