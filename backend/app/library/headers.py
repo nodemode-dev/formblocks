@@ -56,6 +56,7 @@ def _reference_of(line: str) -> str:
 
 def parse_header(text: str) -> Header:
     header = Header()
+    text = text.removeprefix("﻿")
     seen_title = False
     for raw in text.splitlines():
         line = raw.strip()
