@@ -104,3 +104,56 @@ The window's 3D scene is right-handed with +Y up [ours, following the 3D library
 | `MATERIAL` | Last if present: `GLITTER VALUE v [ALPHA a] [LUMINANCE l] FRACTION f VFRACTION vf SIZE s` (or `MINSIZE min MAXSIZE max` for `SIZE`), `SPECKLE VALUE v [ALPHA a] [LUMINANCE l] FRACTION f SIZE s` (same choice), or `FABRIC [VELVET | CANVAS | STRING | FUR]`. |
 
 Tags are case-insensitive and numbers other than RGB values are decimal [COL]. Example from today's file: `0 !COLOUR Red CODE 4 VALUE #B40000 EDGE #333333` [CFG]. The palette reads `name`, `CODE`, `VALUE`, `EDGE` and `ALPHA`; it keeps the finish word as a hint for the renderer and ignores `MATERIAL` parameters in this pass [ours].
+
+## File types and header lines
+
+### The header of an official library file
+
+The header is the run of type 0 lines at the top, in this order [HDR]:
+
+```
+0 PartDescription
+0 Name: Filename.dat
+0 Author: RealName [UserName]
+0 !LDRAW_ORG <type> (optional qualifiers) ORIGINAL|UPDATE YYYY-RR
+0 !LICENSE <licence line>
+0 !HELP <free text>                          (optional, may repeat)
+0 BFC CERTIFY CCW                             (required for official parts)
+0 !CATEGORY <category>                        (optional)
+0 !KEYWORDS <word>, <word>, ...               (optional, may repeat)
+0 !CMDLINE <run-time command>                 (optional)
+0 !PREVIEW <colour> x y z a b c d e f g h i   (optional)
+0 !HISTORY YYYY-MM-DD [UserName] <text>       (optional, may repeat)
+0 // comments, then the body
+```
+
+- Description: the first line. Prefixes mark special files: `~` sub-parts, obsolete parts and optionally unreleased mouldings; `=` aliases; `|` third-party parts; `~|` obsolete third-party parts; `_` physical colour parts (deprecated) [HDR]. The parts palette hides files whose description starts with `~`, `=`, `|` or `_` unless the person asks for them [ours].
+- `Name:` is the file name including its folder when it is not directly in `parts` or `p`, for example `s\3001s01.dat` [HDR, PART].
+- `Author:` is the real name, then the library user name in square brackets [HDR]. `!HISTORY` lines name a user in `[ ]` or a real name in `{ }` [HDR]; part 3001 has both forms, `{unknown}` and `[PTadmin]` [PART].
+- `!LDRAW_ORG` types for official files: `Part`, `Subpart`, `Primitive`, `8_Primitive`, `48_Primitive`, `Shortcut`; unofficial files on the Parts Tracker use the same words with `Unofficial_` in front [HDR]. Optional qualifiers: `Alias`, `Physical_Colour` (deprecated), `Flexible_Section` [HDR]. `YYYY-RR` is the update's year and its release number within the year [HDR]; part 3001 reads `0 !LDRAW_ORG Part UPDATE 2004-03` [PART]. The colour file uses `Configuration` with a date [CFG]; model files use `Model` or `Unofficial_Model` [OMR].
+- `!LICENSE`: see "Licence and attribution" below for the four forms [HDR].
+- `BFC`: `0 BFC ( CERTIFY ( CCW | CW ) | NOCERTIFY )`; official parts require `0 BFC CERTIFY CCW` [HDR, LIB].
+- `!PREVIEW` is omitted when its value would be `16 0 0 0 1 0 0 0 1 0 0 0 1`, and its colours are numbers from `LDConfig.ldr` [HDR].
+- Moved files: a file whose description is `~Moved to <new number>` holds only a header and one type 1 line to the new file [HDR]. Today `3023.dat` is such a file, `0 ~Moved to 3023b`, and the 1 x 2 plate's geometry is in `3023b.dat` [PART]. The index lists moved files under their old number with a pointer to the new one, and the document keeps whatever name the model used [ours].
+
+### `!CATEGORY` and `!KEYWORDS`
+
+- `0 !CATEGORY <name>`: one per part, in parts and sub-parts only, never in models or primitives; everything after the tag is the name, so `Minifig Accessory` is one category [CAT]. When absent, the category is the first word of the description [CAT]; part 3001's description `Brick  2 x  4` therefore puts it in `Brick` [PART].
+- The approved list (revision 1.7, 18 November 2022) is kept in the index as data, not in code, because the library administrators add to it [CAT, ours].
+- `0 !KEYWORDS <k1>, <k2>, ...`: any number of lines, each up to 80 characters, comma-separated, runs of whitespace reduced to one, each keyword trimmed; used in parts and models, not in sub-parts or primitives [CAT]. Some keywords carry other catalogues' part numbers, as in `0 !KEYWORDS BrickLink 3023, Rebrickable 3023` in `3023b.dat` [PART]. The index makes keywords searchable and stores them as written [ours].
+
+### Model files
+
+- A model's own header, as the Official Model Repository asks for each file [OMR]:
+
+```
+0 FILE <Filename>.ldr          (only inside an MPD)
+0 <title>
+0 Name: <Filename>.ldr
+0 Author: <Author Name> [Username]
+0 !LDRAW_ORG Model
+0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+```
+
+- FormBlocks writes the title, `Name:` and `Author:` lines on every model and submodel it saves, and writes `!LDRAW_ORG` and `!LICENSE` only when the person asks to prepare a file for that repository, because a person's own model is under the licence they choose [ours].
+- A file the reader does not recognise as a part (no `!LDRAW_ORG` part type) and that is not in the library folders is treated as a model or submodel [ours].
