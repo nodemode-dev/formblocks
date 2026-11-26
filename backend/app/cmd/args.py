@@ -79,6 +79,8 @@ def submodel(doc, name: str | None, field: str = "submodel") -> str:
     if name is None or not name.strip():
         return doc.editing
     key = doc.model.find(name.strip())
+    if key is None and "." not in name.strip():
+        key = doc.model.find(name.strip() + ".ldr")
     if key is None:
         raise CommandError("%s: there is no submodel %s in the open model." % (field, name.strip()))
     return key

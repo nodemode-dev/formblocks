@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A submodel can be named without its extension · 0.2.0 (app/cmd/args.py)
+
+Packing adds `.ldr` to a name given without one, so the person who typed "Front" has a submodel `Front.ldr`; looking it up by "Front" then failed, which `submodel.enter` showed. A `submodel` or `name` parameter with no extension that names nothing is now tried again with `.ldr`, the same rule in both directions.
+
 ## Packing and unpacking keep every part where it was · 0.2.0 (app/cmd/commands/submodel.py)
 
 `submodel.create {ids, name}` (the task's name for `SPEC.md` 10.1's pack, `submodel.pack` in 21.2) moves placements of one submodel into a new submodel and puts one use of it, colour 16 and unturned, where the first of them stood in the earliest of their steps. The parts keep their ids, so an agent's references survive a pack, and their steps' order, one step for each step they came from. The origin is the centre of the box around their origins, moved to the 20 LDU stud grid across and at the lowest origin (the largest Y) upright: the rule of `SPEC.md` 10.1 measured on origins, because part shapes are not in this lane; for ordinary bricks, whose origin is the top centre, the difference is the height of the lowest part. `submodel.dissolve {id}` is unpack: each part of the submodel goes back into the use's step at the use's place, turned and moved by the use, and a part in colour 16 takes the use's colour (`SPEC.md` 10.5). When that was the last use, the submodel is removed and its parts keep their ids; otherwise they are copies with new ids and the submodel stays for its other uses. Checked by flattening the model to world placements before and after a pack: the same parts, colours, positions and rotations.
