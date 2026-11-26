@@ -185,6 +185,53 @@ The MPD extension, revision 2 of 26 May 2020, bundles several LDraw files, and b
 - Unknown META lines and comments are kept with their position among the placements and written back as they were, so a file another program wrote survives a FormBlocks save [ours].
 - Steps live in each submodel; a submodel's steps are its own [ours].
 
+## FormBlocks' own lines
+
+The file format has no way to name a step and no place for a program's view state [FF, DOCS]. FormBlocks keeps both in META lines of its own, designed here [ours]. The format asks that every new META command begin with `!`, and recommends the same for unofficial ones [FF], so all of FormBlocks' lines begin `0 !FORMBLOCKS`.
+
+### Rules for every `!FORMBLOCKS` line
+
+- Each is an ordinary type 0 line: `0 !FORMBLOCKS <WORD> <parameters>`, the word in capitals [FF], numbers in decimal with `.` and at most three places, names as the rest of the line, trimmed [ours].
+- They are written only inside a `0 FILE` block. Never before the first `0 FILE`, where the MPD extension discards text [MPD]; never in a block of their own, which another program would show as a submodel or drop as unreferenced; never after `0 NOFILE` [ours].
+- A line that belongs to one placement goes directly before that placement's type 1 line, or before the `0 BFC INVERTNEXT` that precedes it, never between the two, because any non-BFC line clears a pending `INVERTNEXT` [BFC, ours].
+- On reading, FormBlocks takes out the `!FORMBLOCKS` lines it understands and writes them afresh on every save, so they never pile up. A `!FORMBLOCKS` line with a word it does not know is kept in place and written back unchanged, like any unknown META line, so state written by a later FormBlocks survives an earlier one [ours].
+- A program that does not know these lines treats them as it treats any META command it does not know. If it keeps unknown META lines in place, as FormBlocks itself does, everything survives the round trip. If it drops them, the model (parts, colours, positions, rotations, submodels, steps) is untouched and only step names and view state are lost; FormBlocks then opens the file with the defaults of `SPEC.md`. If it moves them, a placement line that no longer stands before a type 1 line is ignored, and a step name still inside its step still names it [ours].
+
+### Step names
+
+- A step's name is one line, the first line of that step inside its block: `0 !FORMBLOCKS STEPNAME <name>` [ours].
+- For step 1 it follows the block's header (and, in the main model of a `.fblk`, the state lines below); for any later step it follows the `0 STEP` that closes the step before [ours].
+- A step with no name has no such line. A line break typed in a name is written as a space [ours].
+- On reading, a `STEPNAME` line anywhere within a step names that step; when a step has more than one, the first is used and the rest are not written back [ours].
+- Step names are part of the model, so they are written both in a `.fblk` and by "Export LDraw" in `.ldr` and `.mpd` files [ours].
+
+### The project file `.fblk`
+
+A `.fblk` file is a multi-part document exactly as above (UTF-8, CR LF, one `0 FILE` block per submodel, main model first), so renamed to `.mpd` it opens in any LDraw program that reads MPD [ours]. FormBlocks' view and palette state is held in the lines below and nowhere else [ours].
+
+State of the whole file: a run of lines in the main model's block, after its header and before step 1's name and first placement, always in this order [ours]:
+
+| Line | Holds |
+| --- | --- |
+| `0 !FORMBLOCKS FBLK 1` | The mark of a project file and the version of this layout, 1. |
+| `0 !FORMBLOCKS LIBRARY <YYYY-RR>` | The library release the model was last saved with, named as in "How updates are named"; `unknown` when no release name was found. |
+| `0 !FORMBLOCKS CAMERA <PERSPECTIVE or ORTHOGRAPHIC> <fov> <px> <py> <pz> <fx> <fy> <fz> <ux> <uy> <uz>` | The projection, the field of view in degrees, and the camera's position, focus point and up direction, in LDraw axes and LDU. |
+| `0 !FORMBLOCKS SNAP <ON or OFF> <STUD, PLATE or FINE>` | The snap switch and the grid step. |
+| `0 !FORMBLOCKS COLOUR <code>` | The current colour, by its `LDConfig.ldr` code. |
+| `0 !FORMBLOCKS SHOW <step> <submodel>` | The step shown and the name of the submodel it belongs to, as written after its `0 FILE`. |
+
+State of one placement, in the block that holds it, only for placements it applies to [ours]:
+
+| Line | Holds |
+| --- | --- |
+| `0 !FORMBLOCKS NEXT HIDDEN` | The next placement is hidden. |
+| `0 !FORMBLOCKS NEXT OPEN` | The next placement, a use of a submodel, has its row open in the model tree. |
+| `0 !FORMBLOCKS NEXT HIDDEN OPEN` | Both. |
+
+- These nine forms and `STEPNAME` are every line FormBlocks writes of its own. "Export LDraw" writes only `STEPNAME` [ours].
+- Palette state that belongs to the person and not to a model (favourite and recent parts, parts hidden from the palette, favourite colours) is kept in FormBlocks' settings and never written into a file (`SPEC.md` sections 2.4 and 3.2) [ours].
+- A `.fblk` whose state lines are missing or cannot be read opens with the defaults: the corner view fitted to the model, the last step shown, nothing hidden, the current colour unchanged, and snap and grid from preferences [ours].
+
 ## Back-face culling
 
 The BFC language extension, revision of 9 November 2006 [BFC].

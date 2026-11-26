@@ -553,7 +553,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - "Move to new step" puts the selected parts in a new step right after the step shown. [S21]
 - Part rows can be dragged from one step row to another. [S14]
 - Deleting a step moves its parts into the next step, or into the step before it when it is the last. [S33; our own design]
-- A step's name is typed on its row; how names are kept in an LDraw file is set out in `LDRAW.md`. [S33; our own design]
+- A step's name is typed on its row; it is kept in the file as one line of FormBlocks' own at the start of the step, as `LDRAW.md`, "Step names", sets out. [S33; our own design]
 - Each of these is one undoable change. [our own design]
 
 ### 11.4 Rules
@@ -665,7 +665,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 14.1 The kinds of file
 
-- The project file is `.fblk`: the model written exactly as an LDraw multi-part document, plus FormBlocks' own state (camera, step shown, hidden parts, snap and grid, open tree rows, library update used) in comment lines that other LDraw programs ignore. The exact layout is in `LDRAW.md`. [S1, S2; our own design]
+- The project file is `.fblk`: the model written exactly as an LDraw multi-part document, plus FormBlocks' own state (camera, step shown, hidden parts, snap and grid, current colour, open tree rows, library update used) in META lines of FormBlocks' own that other LDraw programs treat as commands they do not know. The exact lines, and what happens to them in another program, are in `LDRAW.md`, "FormBlocks' own lines". [S1, S2; our own design]
+- Step names are part of the model, not of FormBlocks' state: they are written in `.fblk` files and in exported LDraw files alike (`LDRAW.md`, "Step names"). [our own design]
 - LDraw files are `.ldr` and `.mpd` for models, and `.dat` for parts. [S1]
 - A `.ldr` file may hold the multi-part structure too, so FormBlocks reads `.ldr` and `.mpd` the same way. [S40]
 
