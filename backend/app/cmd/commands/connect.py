@@ -1,0 +1,85 @@
+from app.cmd import args, fitting
+from app.cmd.registry import CommandError, Param, command
+from app.connect import OverlapSettings, check_model, table
+from app.library import NoLibrary
+from app.services import connect_host
+
+
+@command(
+    "part.connectors",
+    "Part Connectors",
+    "List a library part's connectors as the connection model derives them: kind, position, axis and where each came from, with the counts, the body box and the footprint.",
+    params=(Param("part", "string", "The part's file name, such as 3001.dat (3001 is read as 3001.dat).", True, args.NAME_MAX),),
+    kind="read",
+)
+def connectors(doc, part: str) -> dict:
+    name = part.strip()
+    if "." not in name.replace("\\", "/").rsplit("/", 1)[-1]:
+        name += ".dat"
+    try:
+        info = connect_host.service().info(name)
+    except NoLibrary:
+        raise CommandError(fitting.NO_LIBRARY) from None
+    counts: dict[str, int] = {}
+    for c in info.connectors:
+        counts[c.kind] = counts.get(c.kind, 0) + 1
+    return {
+        "part": info.name,
+        "found": info.found,
+        "description": info.description,
+        "connectors": [c.as_dict() for c in info.connectors],
+        "counts": counts,
+        "shape": info.shape.as_dict(),
+        "missing": list(info.missing),
+        "table": table(info),
+    }
+
+
+@command(
+    "part.fit",
+    "Fit Part",
+    "Answer where a part would go and which connectors it would join, from a position, a placement to seat on, or a pointer ray, with snapping, the grid step and the overlap check as set; changes nothing.",
+    params=(
+        Param("part", "string", "The part's file name, such as 3001.dat (3001 is read as 3001.dat).", True, args.NAME_MAX),
+        args.rotation_param(),
+        args.vector_param("position", "The raw position in LDU to seat or move to the grid from.", False),
+        fitting.on_param(),
+        args.vector_param("origin", "The pointer ray's start in LDU, with direction.", False),
+        args.vector_param("direction", "The pointer ray's direction, with origin.", False),
+        args.ids_param("Placements being moved, which the part neither seats on nor is blocked by.", False),
+        args.submodel_param(),
+        fitting.snap_param(),
+    ),
+    kind="read",
+)
+def fit(doc, part: str, rotation=None, position=None, on=None, origin=None, direction=None, ids=None, submodel=None, snap=None) -> dict:
+    key = args.submodel(doc, submodel)
+    name = args.part_name(doc, part)
+    if doc.model.find(name) is not None:
+        raise CommandError("part: %s is a submodel; part.fit seats library parts." % name)
+    info = fitting.library_info(name)
+    if (origin is None) != (direction is None):
+        raise CommandError("origin and direction: give both for a pointer ray, or neither.")
+    found = fitting.where(doc, key, info, args.rotation(rotation), position=position, on=on, origin=origin, direction=direction, snap=snap, exclude=ids or ())
+    return {"part": name} | found.as_dict()
+
+
+@command(
+    "overlap.check",
+    "Check Overlaps",
+    "List each pair of overlapping placements with the depth of the overlap in LDU, for the given placements or the whole model; parts joined through seated connectors never count.",
+    params=(args.ids_param("Placement ids to check against their neighbours; every placement of every submodel when left out."),),
+    kind="read",
+)
+def overlap_check(doc, ids=None) -> dict:
+    m = doc.model
+    chosen = args.ids(doc, ids) if ids else None
+    keys = m.keys() if chosen is None else sorted({m.where(pid)[0] for pid in chosen}, key=m.keys().index)
+    pairs = []
+    try:
+        for key in keys:
+            found = check_model(connect_host.hash_of(m, key), OverlapSettings(enabled=True), only=chosen)
+            pairs.extend({"submodel": m.name_of(key)} | o.as_dict() for o in found)
+    except NoLibrary:
+        raise CommandError(fitting.NO_LIBRARY) from None
+    return {"checked": len(chosen) if chosen is not None else len(m.all_ids()), "overlaps": pairs, "count": len(pairs)}
