@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## One connection service beside the library host, and a spatial hash per submodel · 0.2.0 (app/services/connect_host.py)
+
+The connection lane built `ConnectService(library, data_dir)` and left holding it to the engine. `connect_host.service()` makes one for the `LibraryService` that `library_host` holds and makes a new one when that object changes (another data folder), so the window's routes, the command line and the MCP server share one connector cache. `options(snap)` reads the snap and overlap switches and the grid step from the person's settings, with a per-call snap override (`SPEC.md` 7.6). `hash_of(model, key)` keeps one `SpatialHash` per submodel and brings it up to date before every use by comparing each placement's order, part, position and rotation with what it last put, putting only the placements that changed and removing the ones that are gone, so a drag over a large model touches only the moved parts; it starts again when the library or its key changes, and drops the hash of a submodel that no longer exists. The hash follows the model rather than being told of each change, because the document has several ways in (commands, undo, redo, open) and a missed notice would leave a stale neighbour. Hidden placements stay in the hash, since they take part in the overlap check (`SPEC.md` 8.3); the fit leaves them out of the snap (`hidden`).
+
 ## A relative path at the command line is the person's · 0.2.0 (app/automation/cli.py)
 
 `model.open`, `model.save_as` and `model.insert` take only full paths, because a relative path from an agent would land wherever the engine runs. The command line is the person's own tool, typed in their own folder, so `run` now joins a relative `path` to `FORMBLOCKS_CALLER_DIR` (which the launchers export before changing folder), else the current folder, before the command is sent; the engine still refuses relative paths from every other caller. Checked from `/tmp` with a relative path to the sample car.
