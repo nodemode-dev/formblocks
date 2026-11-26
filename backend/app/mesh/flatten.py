@@ -21,7 +21,9 @@ _entry_locks = tuple(threading.Lock() for _ in range(64))
 _lock = threading.Lock()
 
 
-def _quality(name: str, quality: Quality | str) -> Quality:
+def _checked(name: str, quality: Quality | str) -> Quality:
+    if not isinstance(name, str) or not name.strip().strip('"').strip():
+        raise MeshError(str(name), "no part name was given")
     try:
         return Quality(quality)
     except ValueError:
@@ -55,11 +57,11 @@ def _walk(service: LibraryService, name: str, chosen: Quality) -> tuple[PartMesh
 
 
 def flatten(service: LibraryService, name: str, quality: Quality | str = Quality.STANDARD) -> PartMesh:
-    return _walk(service, name, _quality(name, quality))[0]
+    return _walk(service, name, _checked(name, quality))[0]
 
 
 def part_mesh(service: LibraryService, name: str, quality: Quality | str = "standard") -> PartMesh:
-    chosen = _quality(name, quality)
+    chosen = _checked(name, quality)
     check = service.require()
     key = library_key(service, check)
     cache = MeshCache(service.data_dir)

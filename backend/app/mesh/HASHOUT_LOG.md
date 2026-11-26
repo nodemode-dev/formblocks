@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## An empty part name is refused before any lookup · 0.2.0 (flatten.py, errors.py)
+
+An empty name, or one that is only spaces or quotes, used to become `.dat` and fail as "`.dat` was not found", which tells the person nothing and also made a cache entry name out of nothing. `part_mesh` and `flatten` now check the name and the quality together before touching the library, and a blank name gives the plain sentence "no part name was given" without the "part ... cannot be flattened" frame that would print an empty name. Checked with an empty name, spaces, a pair of quotes, an unknown quality and an unknown part.
+
 ## Colour runs for lines too · 0.2.0 (mesh.py)
 
 Edge and optional lines were already sorted by colour, but only the triangles' runs were named, so the window would have had to scan the line colours itself to batch them. `edge_groups` and `optional_groups` read the runs the same way, through one `runs` helper, and the summary lists them. They are not added to the byte layout: the window has the colour arrays and the layout stays at version 1. Checked on 3001 (one run of 24 for each kind of line), `studp01.dat` (triangles in 16 and 15, lines in 24) and 3068bp01.

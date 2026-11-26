@@ -7,7 +7,7 @@ class MeshError(Exception):
         self.reason = reason
         self.missing = missing
         self.chain = chain
-        text = f"part {part} cannot be flattened: {reason}"
+        text = f"part {part} cannot be flattened: {reason}" if part.strip() else reason
         if missing is not None:
             text = f"part {part} cannot be flattened: {missing} was not found"
             if chain:
