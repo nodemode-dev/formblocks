@@ -2,9 +2,13 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## A pointer at the sky keeps the ghost where it was · 0.2.0 (fit.py)
+
+`SPEC.md` 4.4: when the pointer points at the sky the ghost stays where it last was. `first_hit` answers none for a ray that meets no placement box and never reaches the ground plane (one pointing up), and `fit` now takes that none and answers the current pose, or else the last free one, with no seat, rather than raising. Checked: a ray pointing up from above the ground gives no hit, and `fit` returns the current pose unchanged.
+
 ## Marks for the connectors a seat joins · 0.2.0 (snap.py, fit.py)
 
-`SPEC.md` 4.2 and 7.3 show small marks at the connectors a ghost would join. A seat now carries them as model positions, one per joined place (a receptacle that mates both a stud and nothing else is one mark; two pairs at one place are one mark), rounded like the seat, so the window draws them without knowing anything about kinds. They are in `Seat.as_dict` and `Fit.as_dict` beside the pairs. Checked: a 3001 seated one stud over on a 3001 gives six marks at y = -24, crosswise four.
+`SPEC.md` 4.2 and 7.3 show small marks at the connectors a ghost would join. A seat now carries them as model positions, one per joined place (two pairs that meet at one place, as on the ground under a placement's edge, give one mark), rounded like the seat, so the window draws them without knowing anything about kinds. They are in `Seat.as_dict` and `Fit.as_dict` beside the pairs. Checked: a 3001 seated one stud over on a 3001 gives six marks at y = -24, crosswise four.
 
 ## Free connectors are worked out only near the held part · 0.2.0 (snap.py)
 

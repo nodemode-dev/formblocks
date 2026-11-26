@@ -80,7 +80,7 @@ def settle(
 def fit(
     info: PartInfo,
     rotation: Mat3,
-    hit: Hit,
+    hit: Hit | None,
     hash_: SpatialHash,
     *,
     options: FitOptions = FitOptions(),
@@ -90,6 +90,8 @@ def fit(
     exclude: Iterable[str] = (),
     registry: Registry | None = None,
 ) -> Fit:
+    if hit is None:
+        return Fit(current if current is not None else last_free, None, None)
     held = raw_pose(info, rotation, hit, grip, registry)
     return settle(
         info,
