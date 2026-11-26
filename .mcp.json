@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "formblocks": {
+      "type": "stdio",
+      "command": "${CLAUDE_PROJECT_DIR:-.}/formblocks",
+      "args": ["mcp"]
+    }
+  }
+}
