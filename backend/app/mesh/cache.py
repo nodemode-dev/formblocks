@@ -1,0 +1,70 @@
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import tempfile
+from pathlib import Path
+
+from .codec import LayoutError
+from .mesh import PartMesh
+
+FOLDER = "meshes"
+SUFFIX = ".fbm"
+TEMP_PREFIX = ".writing-"
+
+_UNSAFE = re.compile(r"[^a-z0-9_.-]+")
+
+
+def entry_name(reference: str) -> str:
+    normal = re.sub(r"[\\/]+", "/", reference.strip().strip('"').strip()).lower()
+    safe = _UNSAFE.sub("_", normal)[:64].strip("._") or "part"
+    digest = hashlib.sha256(normal.encode("utf-8")).hexdigest()[:12]
+    return f"{safe}-{digest}{SUFFIX}"
+
+
+class MeshCache:
+    def __init__(self, data_dir: Path) -> None:
+        self.root = Path(data_dir) / FOLDER
+
+    def folder(self, key: str) -> Path:
+        return self.root / key[:24]
+
+    def path(self, key: str, reference: str, quality: str) -> Path:
+        return self.folder(key) / quality / entry_name(reference)
+
+    def read(self, path: Path) -> PartMesh | None:
+        try:
+            data = path.read_bytes()
+        except OSError:
+            return None
+        try:
+            return PartMesh.from_bytes(data)
+        except (LayoutError, ValueError, UnicodeDecodeError):
+            try:
+                path.unlink()
+            except OSError:
+                pass
+            return None
+
+    def write(self, path: Path, mesh: PartMesh) -> bool:
+        data = mesh.to_bytes()
+        temp: str | None = None
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            handle, temp = tempfile.mkstemp(prefix=TEMP_PREFIX, suffix=SUFFIX, dir=path.parent)
+            with os.fdopen(handle, "wb") as out:
+                out.write(data)
+                out.flush()
+                os.fsync(out.fileno())
+            os.replace(temp, path)
+            temp = None
+            return True
+        except OSError:
+            return False
+        finally:
+            if temp is not None:
+                try:
+                    os.unlink(temp)
+                except OSError:
+                    pass
