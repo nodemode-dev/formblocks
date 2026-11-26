@@ -235,3 +235,66 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - `part.place` with `on` set to a placement and no position seats the part on that placement's first free compatible connectors, so an agent can build without coordinates: `./formblocks cli part place 3001 --colour 4 --on p12`. [our own design]
 - `part.place` answers the new placement's id, position, rotation and the connectors it joined. [our own design]
+
+## 5. Moving, rotating, duplicating, deleting
+
+### 5.1 Moving with the mouse
+
+- Pressing on a selected part and dragging moves the whole selection together; pressing on a part that is not selected selects it first and then drags it. [S24]
+- While dragged, the selection follows the same rules as the ghost: it seats on connectors, rests on surfaces, or stands on the ground, on the grid step. [S22, S24]
+- A part that is seated needs a short pull (six pixels of pointer travel) before it comes loose, so a click does not nudge it by accident. [S29; our own design]
+- Letting go of the button puts the selection down; Esc during the drag puts it back where it was. [our own design]
+- The parts being moved never seat on each other; they keep their places relative to one another. [our own design]
+
+### 5.2 Rotating
+
+- R turns the selection 90 degrees about the up axis, clockwise seen from above; Shift+R turns it the other way. [S24; our own design]
+- T tips the selection 90 degrees about the horizontal axis that runs most nearly left to right on the screen; Shift+T tips it back. [S24, S26; our own design]
+- Y rolls the selection 90 degrees about the horizontal axis that runs most nearly into the screen; Shift+Y rolls it back. [S24, S26; our own design]
+- Holding Alt (Option on macOS) with any of these keys turns by the fine angle instead, 45 degrees unless preferences say 22.5, 15, 5 or 1. [S21, S24, S25]
+- The keys turn the selection about its centre. When the selection was seated and the turned selection still fits the same connectors (a 2 by 4 brick turned half way round), it stays seated; otherwise it lifts free. [S24; our own design]
+- The rotation keys work on a held ghost and during a drag as well as on a still selection. [S22, S24]
+- The pivot tool turns about a chosen point instead: the person clicks a connector or a point on a part to set the pivot, then drags around a dial or types an angle; the drag moves in fine-angle steps and Shift frees it to whole degrees. [S25; our own design]
+- With the overlap check on, a turn with the mouse stops at the last free angle; a turn by key that would overlap is refused with a message. [S25; our own design]
+
+### 5.3 Nudging and exact values
+
+- The arrow keys move the selection one grid step along the horizontal axis nearest to the screen's left and right (Left and Right) or into the screen (Up and Down). [S26; our own design]
+- Shift+Up and Shift+Down move the selection one grid step up or down. [S14; our own design]
+- Holding Alt with any nudge key moves by one LDU whatever the grid step. [S26; our own design]
+- M shows move handles on the selection: three arrows along the model's axes; dragging one moves the selection along that axis only, in grid steps. [S14, S26]
+- The details panel shows the position and rotation of a single selected part as numbers; typing a value moves or turns it exactly. With several parts selected the fields show the selection's centre and typing moves them together. [S15; our own design]
+- Nudges and typed values ignore connectors: the selection goes exactly where it is sent, and the overlap check still applies. [our own design]
+
+### 5.4 Duplicating
+
+- Ctrl+D (Cmd+D on macOS) duplicates the selection as a ghost under the pointer, which is dropped like any ghost; after a drop another copy waits until Esc. [S27; our own design]
+- The stamp tool (key C) does the same from a click: clicking a part, or dragging a box, picks up a copy as a ghost; with a selection already made, choosing the tool picks up a copy of it at once. [S27]
+- Copy, cut and paste use the usual keys. Paste brings the copied parts in as a ghost under the pointer rather than on top of the originals. [S28; our own design]
+- The clipboard holds the copied parts as LDraw lines, so parts can be pasted between FormBlocks windows and into any text editor, and LDraw lines copied from elsewhere can be pasted in. [S1; our own design]
+- Duplicates keep the colours and relative positions of the originals; a duplicated use of a submodel is another use of the same submodel, not a new submodel. [S30; our own design]
+
+### 5.5 Deleting
+
+- Delete (Backspace on macOS) removes the selection. [S28]
+- Removing every part of a step leaves the step in place, shown as empty, until the person deletes the step. [our own design]
+- Deleting the last use of a submodel keeps the submodel in the model tree, marked unused; it is dropped only when the person deletes it there. [our own design]
+
+### 5.6 Edge cases
+
+- A selection can only be moved within the submodel being edited; a use of a submodel moves as one piece. [S30]
+- Moving, turning, duplicating and deleting are each one undoable change, however many parts they touch. [our own design]
+- A typed position outside plus or minus one million LDU is refused. [our own design]
+
+### 5.7 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `selection.move` (by or to, snap on or off) | drag, arrows, handles, details | changes the model [S24, S26; our own design] |
+| `selection.rotate` (axis, angle, pivot) | R, T, Y, pivot tool, details | changes the model [S24, S25; our own design] |
+| `selection.duplicate` (by, to or on) | Ctrl+D, stamp tool | changes the model [S27; our own design] |
+| `selection.delete` | Delete | changes the model [S28] |
+| `clipboard.copy`, `clipboard.cut`, `clipboard.paste` (to or on) | Ctrl+C, Ctrl+X, Ctrl+V | copy reads only; cut and paste change the model [S28; our own design] |
+| `placement.set` (placement, position, rotation, colour) | details panel | changes the model [S15; our own design] |
+
+- Agents usually move by naming targets rather than coordinates: `selection.move` and `selection.duplicate` take `on` (a placement whose free connectors to seat on) as well as plain offsets. [our own design]
