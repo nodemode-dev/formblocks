@@ -1,5 +1,6 @@
-export interface Note { id: string; text: string }
-export interface NotesDoc { notes: Note[]; revision: number }
+export interface Placement { id: string; part: string; colour: number; position: number[]; rotation: number[]; hidden: boolean; submodel: string | null; step: number | null }
+export interface Submodel { key: string; name: string; title: string; main: boolean; placements: Placement[] }
+export interface ModelDoc { model: { main: Submodel; submodels: Submodel[] }; submodel: string; path: string | null; dirty: boolean; revision: number }
 export interface Health { ok: boolean; version?: string }
 
 export class ApiError extends Error {
@@ -91,7 +92,7 @@ export async function call<T>(method: string, path: string, body?: unknown): Pro
 export const api = {
   health: (): Promise<Health> => call('GET', '/api/health'),
   commands: (): Promise<unknown> => call('GET', '/api/commands'),
-  doc: (): Promise<NotesDoc> => call('GET', '/api/doc'),
+  doc: (): Promise<ModelDoc> => call('GET', '/api/doc'),
   run: (name: string, params: Record<string, unknown> = {}): Promise<unknown> => call('POST', '/api/commands/run', { name, params }),
   undo: (): Promise<unknown> => call('POST', '/api/undo'),
   redo: (): Promise<unknown> => call('POST', '/api/redo'),

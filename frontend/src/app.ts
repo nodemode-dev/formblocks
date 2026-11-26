@@ -13,7 +13,7 @@ const SHELL = `<div class="ui-app">
 <div class="ui-topbar-tools"></div>
 </header>
 <aside class="ui-panel" aria-label="Commands"></aside>
-<main class="ui-main" aria-label="Notes"></main>
+<main class="ui-main" aria-label="Model"></main>
 <footer class="ui-status"></footer>
 </div>`;
 

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The main area lists the model's parts until the viewport exists · 0.2.0 (src/ui/model-view.ts, src/ui/doc-store.ts, src/io/api.ts, src/styles/model.css, src/main.ts, src/app.ts, index.html)
+
+`GET /api/doc` answers the model now, and the starter's notes view read `notes` from it, so the main area failed on its first answer and its add, remove and clear buttons sent `note.*` commands that no longer exist. Until the viewport and palettes of `SPEC.md` section 1 are built, the main area is a read-only list of the placements of the submodel being edited (id, part, colour, position, step, hidden), under the submodel's title, the model's file and its unsaved mark. The store keeps the same shape of answer as before (the view and the ids that changed), so the list is patched by id and a placement that did not change is not touched. Parts are placed from the command line or by an agent; the window has no control that changes the model besides undo and redo. The notes view and its stylesheet are removed; `model.css` takes the main area's grid from it with the same tokens. Checked: `npm run typecheck` and `npm run build`; not looked at in a browser here.
+
 ## The window's words name the model · 0.2.0 (src/dock-adapter.ts, src/io/outside-agents.ts, src/ui/topbar.ts, src/ui/status.ts, package.json)
 
 The dock's lead and example, the question an outside agent's change puts to the person, the Undo button's sentence, the status bar's read failure and the package description still spoke of the starter's notes. They now speak of the model, and the Chat example asks for a brick on the ground.

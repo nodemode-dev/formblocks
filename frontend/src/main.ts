@@ -3,7 +3,7 @@ import './ui/themes';
 import './ui/topbar';
 import './ui/menu';
 import './ui/side-panel';
-import './ui/notes-view';
+import './ui/model-view';
 import './ui/status';
 import './dock-adapter';
 
