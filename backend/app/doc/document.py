@@ -1,0 +1,277 @@
+from __future__ import annotations
+
+import copy
+import json
+import os
+import threading
+from pathlib import Path
+
+from app.core import config
+from app.doc import events, views
+from app.doc.changes import Feed
+from app.doc.files import blank
+from app.doc.history import Entry, History, apply
+from app.doc.model import META, SUB, Model
+
+FILE_NAME = "open-model.json"
+HISTORY_NAME = "open-history.json"
+FORMAT = "formblocks-open-model"
+
+
+def fresh_view(model: Model) -> dict:
+    return {"selection": [], "editing": [model.main], "shown": {}}
+
+
+class Document:
+    def __init__(self, store: Path) -> None:
+        self.store = store
+        self.lock = threading.RLock()
+        self.revision = 0
+        self.serial = 0
+        self.saved = 0
+        self.next_serial = 1
+        self.file: str | None = None
+        self.file_kind: str | None = None
+        self.report: dict = {"issues": [], "encoding": "utf-8"}
+        self.history = History()
+        self.feed = Feed()
+        self.label: str | None = None
+        self.model = blank()
+        self.view = fresh_view(self.model)
+        self.load()
+
+    @property
+    def dirty(self) -> bool:
+        return self.serial != self.saved
+
+    @property
+    def editing(self) -> str:
+        return self.view["editing"][-1]
+
+    def shown(self, key: str) -> int:
+        count = self.model.step_count(key)
+        return max(1, min(int(self.view["shown"].get(key, count)), count))
+
+    @property
+    def step(self) -> int:
+        return self.shown(self.editing)
+
+    def target_step(self, key: str) -> int:
+        return self.shown(key) - 1 if key == self.editing else self.model.step_count(key) - 1
+
+    def selection(self) -> list[str]:
+        return list(self.view["selection"])
+
+    def settle(self) -> None:
+        m = self.model
+        editing = [k for k in self.view["editing"] if m.submodel(k) is not None]
+        if not editing or editing[0] != m.main:
+            editing = [m.main]
+        self.view["editing"] = editing
+        key = editing[-1]
+        chosen: list[str] = []
+        for pid in self.view["selection"]:
+            p, found = m.placement(pid), m.where(pid)
+            if p is not None and not p["hidden"] and found and found[0] == key and pid not in chosen:
+                chosen.append(pid)
+        self.view["selection"] = chosen
+        self.view["shown"] = {k: max(1, min(int(v), m.step_count(k))) for k, v in self.view["shown"].items() if m.submodel(k) is not None}
+
+    def _bump(self, diff: dict | None) -> None:
+        self.revision += 1
+        self.feed.record(self.revision, diff)
+        self.save()
+        events.publish({"type": "doc", "revision": self.revision})
+
+    def _new_serial(self) -> int:
+        value = self.next_serial
+        self.next_serial += 1
+        return value
+
+    def change(self, label: str, work):
+        with self.lock:
+            m = self.model
+            before = dict(m.items)
+            view_before = copy.deepcopy(self.view)
+            m.begin()
+            self.label = None
+            try:
+                result = work(self)
+                self.settle()
+            except BaseException:
+                m.items = before
+                m.reindex()
+                self.view = view_before
+                raise
+            diff = m.changed_from(before)
+            label = self.label or label
+            if diff:
+                serial_before, self.serial = self.serial, self._new_serial()
+                self.history.push(Entry(label, diff, view_before, copy.deepcopy(self.view), serial_before, self.serial))
+                self._bump(diff)
+                return result, label
+            if self.view != view_before:
+                self._bump({})
+            return result, None
+
+    def look(self, work):
+        with self.lock:
+            view_before = copy.deepcopy(self.view)
+            try:
+                result = work(self)
+                self.settle()
+            except BaseException:
+                self.view = view_before
+                raise
+            if self.view != view_before:
+                self._bump({})
+            return result
+
+    def replace(self, model: Model, file: str | None, kind: str | None, report: dict, show: dict | None = None) -> None:
+        with self.lock:
+            self.model = model
+            self.view = fresh_view(model)
+            if show and model.submodel(show["submodel"]) is not None:
+                self.view["shown"][show["submodel"]] = show["step"]
+            self.file, self.file_kind = file, kind
+            self.report = report
+            self.history.clear()
+            self.serial = self.saved = self._new_serial()
+            self.settle()
+            self._bump(None)
+
+    def mark_saved(self, file: str | None, kind: str | None) -> None:
+        with self.lock:
+            if file is not None:
+                self.file, self.file_kind = file, kind
+                self.saved = self.serial
+            self._bump({})
+
+    def show_state(self) -> dict:
+        return {"submodel": self.editing, "step": self.step}
+
+    def _step(self, source: list, target: list, redo: bool, steps: int) -> dict:
+        labels: list[str] = []
+        with self.lock:
+            m = self.model
+            before = dict(m.items)
+            for _ in range(max(1, steps)):
+                if not source:
+                    break
+                entry = source.pop()
+                apply(m.items, entry.diff, 1 if redo else 0)
+                m.reindex()
+                self.view = copy.deepcopy(entry.view_after if redo else entry.view_before)
+                self.serial = entry.serial_after if redo else entry.serial_before
+                target.append(entry)
+                labels.append(entry.label)
+            if labels:
+                self.settle()
+                self._bump(m.changed_from(before))
+            return {"revision": self.revision, "labels": labels, "label": labels[-1] if labels else "", "dirty": self.dirty}
+
+    def undo(self, steps: int = 1) -> dict:
+        return self._step(self.history.undo, self.history.redo, False, steps)
+
+    def redo(self, steps: int = 1) -> dict:
+        return self._step(self.history.redo, self.history.undo, True, steps)
+
+    def history_labels(self) -> dict:
+        with self.lock:
+            return self.history.labels()
+
+    def state(self) -> dict:
+        return {
+            "selection": self.selection(),
+            "step": self.step,
+            "steps": self.model.step_count(self.editing),
+            "submodel": self.model.name_of(self.editing),
+            "editing": [self.model.name_of(k) for k in self.view["editing"]],
+            "path": self.file,
+            "kind": self.file_kind,
+            "dirty": self.dirty,
+            "revision": self.revision,
+        }
+
+    def snapshot(self) -> dict:
+        with self.lock:
+            return {"model": views.model_json(self.model)} | self.state()
+
+    def changes(self, since: int) -> dict:
+        with self.lock:
+            first = None if since > self.revision else self.feed.since(since, self.revision)
+            base = {"since": since} | self.state()
+            if first is None:
+                return base | {"reset": True, "doc": self.snapshot()}
+            return base | {"reset": False} | views.changes_json(self.model, first)
+
+    def history_path(self) -> Path:
+        return self.store.with_name(HISTORY_NAME)
+
+    def _write(self, path: Path, body: dict) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_name(path.name + f".part-{os.getpid()}")
+        part.write_text(json.dumps(body, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        os.replace(part, path)
+
+    def save(self) -> None:
+        body = {
+            "format": FORMAT,
+            "version": 1,
+            "revision": self.revision,
+            "serial": self.serial,
+            "saved": self.saved,
+            "nextSerial": self.next_serial,
+            "next": self.model.next_id,
+            "file": self.file,
+            "kind": self.file_kind,
+            "view": self.view,
+            "report": self.report,
+            "items": self.model.items,
+        }
+        self._write(self.store, body)
+        self._write(self.history_path(), {"revision": self.revision, "history": self.history.to_json()})
+
+    def load(self) -> None:
+        try:
+            data = json.loads(self.store.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return
+        if not isinstance(data, dict) or data.get("format") != FORMAT or not isinstance(data.get("items"), dict):
+            return
+        items = data["items"]
+        meta = items.get(META)
+        if not isinstance(meta, dict) or SUB + str(meta.get("main")) not in items:
+            return
+        try:
+            self.model = Model(items, max(int(data.get("next") or 1), 1))
+            self.revision = int(data.get("revision") or 0)
+            self.serial = int(data.get("serial") or 0)
+            self.saved = int(data.get("saved") or 0)
+            self.next_serial = max(int(data.get("nextSerial") or 1), self.serial + 1, self.saved + 1)
+            self.file, self.file_kind = data.get("file"), data.get("kind")
+            self.report = data.get("report") or self.report
+            view = data.get("view")
+            self.view = view if isinstance(view, dict) and {"selection", "editing", "shown"} <= set(view) else fresh_view(self.model)
+            self.settle()
+        except (TypeError, ValueError, KeyError):
+            self.model = blank()
+            self.view = fresh_view(self.model)
+            return
+        try:
+            steps = json.loads(self.history_path().read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return
+        if isinstance(steps, dict) and steps.get("revision") == self.revision:
+            self.history = History.from_json(steps.get("history"))
+
+
+_doc: dict = {"value": None}
+_doc_lock = threading.Lock()
+
+
+def document() -> Document:
+    with _doc_lock:
+        if _doc["value"] is None:
+            _doc["value"] = Document(config.data_dir() / FILE_NAME)
+        return _doc["value"]
