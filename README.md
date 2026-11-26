@@ -127,4 +127,6 @@ Pre-release. It is made to run from source on macOS, Linux and Windows, and has 
 
 ## Licensing
 
-Apache-2.0, see [LICENSE](LICENSE). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [NOTICE.md](NOTICE.md).
+FormBlocks is licensed under the Apache License 2.0 ([LICENSE](LICENSE), SPDX `Apache-2.0`). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [NOTICE.md](NOTICE.md). The LDraw Parts Library is not part of FormBlocks: it is the work of its many authors under CC BY 2.0 and CC BY 4.0, fetched by you, and credited in [NOTICE.md](NOTICE.md) and in the app.
+
+<sub>The names of other companies and their products belong to their owners. LEGO is a trademark of the LEGO Group; BrickLink and Studio are trademarks of their owner; LDraw is a trademark owned and licensed by the Estate of James Jessiman. FormBlocks is an independent project and is not affiliated with, sponsored by or endorsed by any of them; the names are used only to say what FormBlocks works with or stands in for.</sub>
