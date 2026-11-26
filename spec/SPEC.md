@@ -346,3 +346,55 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - Selection commands are neither undoable changes nor approval-gated for agents, since they change nothing in the model. [our own design]
 - From the command line every command that acts on "the selection" also takes `--parts` with placement ids, so a script never needs to select first. [our own design]
+
+## 7. Snapping and the grid
+
+### 7.1 What the person sees
+
+- A snap switch on the toolbar, lit when snapping is on; S toggles it. [S29; our own design]
+- A grid step control beside it with three steps; G cycles them. [S34; our own design]
+- The status bar repeats both states and shows the pointer's position on the grid. [S14, S15]
+- The ground: a plane at height zero with thin lines every stud and stronger lines every ten studs, fading with distance; it can be hidden from the View menu. [S28; our own design]
+
+### 7.2 The grid steps
+
+| Step | Across (X and Z) | Up and down (Y) | Source |
+| --- | --- | --- | --- |
+| Stud | 20 LDU, one stud | 24 LDU, one brick | [S1, S34; our own design] |
+| Plate | 10 LDU, half a stud | 8 LDU, one plate | [S1, S21, S34; our own design] |
+| Fine | 1 LDU | 1 LDU | [S34] |
+
+- Plate is the step at the first start; the last step chosen is remembered. [our own design]
+
+### 7.3 What snapping does
+
+- With snapping on, a part being placed or moved seats on the nearest free compatible connectors within reach; the connector kinds, the reach and the choice between candidates are defined in `CONNECTIONS.md`. In 0.x the only kinds are studs and the anti-studs that take them. [S29; our own design]
+- With snapping on, a part that seats is also turned to the nearest quarter turn that fits, so its sides line up with the part below. [S29; our own design]
+- The ground acts as an endless plate: with snapping on, a part with anti-studs on its underside stands on the ground with those anti-studs on the ground's stud lattice, so parts set down side by side line up stud for stud. [S29; our own design]
+- A part with no anti-studs underneath stands on the ground with its origin on the grid step. [S34; our own design]
+- With snapping off, nothing seats: parts follow the pointer over surfaces and the ground in grid steps only, and may be left floating or overlapping when the overlap check is also off. [S22, S34]
+- Holding Ctrl (Cmd on macOS) while dragging turns snapping off for that drag only. [S29; our own design]
+
+### 7.4 What the grid step controls
+
+- How far a part moves for each grid step when snapping is off. [S34]
+- How far each arrow key nudge moves, whether snapping is on or off. [S34]
+- How a part with no anti-studs lines up on the ground. [S34]
+- The grid step does not change where connectors meet: a seated part is exactly seated at any step. [S34]
+
+### 7.5 Edge cases
+
+- Parts read from a file that sit off the grid keep their exact positions; nudges move them by whole steps from where they are, without first pulling them onto the grid. [our own design]
+- Hidden parts offer no connectors. [S29]
+- When several candidate seats are equally near, the one whose connectors are nearest the pointer wins; ties after that go to the part placed most recently. [our own design]
+
+### 7.6 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `snap.set` (on or off) | snap switch, S | settings [S29] |
+| `grid.step` (stud, plate or fine) | grid step control, G | settings [S34; our own design] |
+| `view.ground` (shown or hidden) | View menu | settings [S28] |
+
+- Snap and grid settings are stored with the model in its project file and in preferences as the default for new models. [our own design]
+- Every command that moves or places parts accepts `--snap on|off` for that call alone. [our own design]
