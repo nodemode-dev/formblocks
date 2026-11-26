@@ -298,3 +298,51 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `placement.set` (placement, position, rotation, colour) | details panel | changes the model [S15; our own design] |
 
 - Agents usually move by naming targets rather than coordinates: `selection.move` and `selection.duplicate` take `on` (a placement whose free connectors to seat on) as well as plain offsets. [our own design]
+
+## 6. Selection
+
+### 6.1 Single, added and box selection
+
+- A click on a part selects that part alone; a click on empty space or the ground clears the selection. [S31]
+- Shift+click adds a part to the selection; Ctrl+click (Cmd+click on macOS) adds it if it is not selected and removes it if it is. [S31; our own design]
+- Dragging from empty space draws a box. Dragged left to right, it selects the parts wholly inside; dragged right to left, it selects every part it touches. With Shift held, the box adds to the selection. [S31; our own design]
+- Ctrl+A (Cmd+A) selects every visible part of the submodel being edited; Esc clears the selection. [S28; our own design]
+- Ctrl+I (Cmd+I) inverts: every visible part that was not selected becomes selected and the rest are let go. [S31; our own design]
+
+### 6.2 Selection by kind
+
+- The select tool has five pick modes, chosen from a small menu beside its toolbar button or cycled with Q: one part, same colour, same part, same part and colour, attached. [S31; our own design]
+- Same colour selects every visible part in the colour of the clicked part. [S31]
+- Same part selects every visible part with the same part file as the clicked part; a printed version of a part is a different part. [S31]
+- Same part and colour selects the parts that match in both. [S31]
+- Attached selects the clicked part and every part joined to it through seated connectors, as `CONNECTIONS.md` defines them, however far the chain goes. [S31; our own design]
+- In any mode, Shift+click adds what the mode would select to the selection already made, so kinds can be combined. [S31]
+- The Select menu offers the same kinds for the selection already made ("same colour as selected" and so on), which is how they are reached without the pointer. [our own design]
+- After one use of a kind mode the tool stays in that mode until it is changed; the toolbar button shows which mode is on. [our own design]
+
+### 6.3 What the person sees
+
+- Selected parts are drawn with an outline in the theme's accent colour; a part under the pointer gets a fainter outline before it is clicked. [S31; our own design]
+- The status bar says how many parts are selected and in how many colours. [S13; our own design]
+- Selected parts are highlighted in the model tree and the steps panel; selecting rows there selects the parts in the viewport. [S31, S33]
+
+### 6.4 Rules and edge cases
+
+- Hidden parts are never selected by a box, a kind or select all. [our own design]
+- While a submodel is being edited, only its own placements can be selected; outside it, a use of a submodel is selected as one piece. [S32]
+- Changing the selection is not an undo step; undoing a change brings back the selection that went with it. [our own design]
+- A selection survives saving and is not written into LDraw files. [our own design]
+
+### 6.5 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `selection.get` | status bar, details panel | reads only [our own design] |
+| `selection.set`, `selection.add`, `selection.remove` (placements) | clicks, tree and steps rows | selection only [S31; our own design] |
+| `selection.all`, `selection.none`, `selection.invert` | Ctrl+A, Esc, Ctrl+I | selection only [S28, S31] |
+| `selection.by_colour`, `selection.by_part`, `selection.by_part_colour` (colour or part, or a placement to copy them from) | pick modes, Select menu | selection only [S31] |
+| `selection.attached` (placement) | attached mode | selection only [S31; our own design] |
+| `selection.box` (rectangle, direction) | box drag | selection only; window only, since it needs the view [our own design] |
+
+- Selection commands are neither undoable changes nor approval-gated for agents, since they change nothing in the model. [our own design]
+- From the command line every command that acts on "the selection" also takes `--parts` with placement ids, so a script never needs to select first. [our own design]
