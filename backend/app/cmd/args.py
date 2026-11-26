@@ -90,11 +90,12 @@ def part_name(doc, given: str, field: str = "part") -> str:
     name = given.strip()
     if not name or any(c in name for c in "\r\n"):
         raise CommandError("%s must be a part file name such as 3001.dat, or a submodel's name." % field)
-    if doc.model.find(name) is not None:
-        return doc.model.name_of(doc.model.find(name))
-    if "." not in name.replace("\\", "/").rsplit("/", 1)[-1]:
-        name += ".dat"
-    return name
+    bare = "." not in name.replace("\\", "/").rsplit("/", 1)[-1]
+    for candidate in (name, name + ".ldr") if bare else (name,):
+        key = doc.model.find(candidate)
+        if key is not None:
+            return doc.model.name_of(key)
+    return name + ".dat" if bare else name
 
 
 def submodel_name(doc, given: str, field: str = "name") -> str:

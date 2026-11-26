@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A part name without an extension tries the model's own blocks first · 0.2.0 (app/cmd/args.py)
+
+`part.place part=Front` after packing "Front" placed `Front.dat`, a library part that does not exist, instead of a use of `Front.ldr`. A part name with no extension is now looked up as written, then with `.ldr` among the model's blocks, and only then taken as a library part with `.dat`, which is the order `spec/LDRAW.md` gives for looking a reference up: the file's own blocks before the library.
+
 ## A whole number given for a text parameter is read as its digits · 0.2.0 (app/cmd/registry.py)
 
 The command line reads each `key=value` as JSON when it is JSON, so `part=3001`, the way anyone types a part number, arrived as the number 3001 and `part.place` refused it as not a string. A string parameter now takes a whole number as its decimal digits; anything else of the wrong type is still refused with the parameter named. Fractions are not taken, because `3001.0` is not a part name anyone meant. The MCP tools are unchanged: their schema says string, and the MCP server checks that before the registry sees the call.
