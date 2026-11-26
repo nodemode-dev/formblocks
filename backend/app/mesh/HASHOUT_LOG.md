@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## Colours 16 and 24 stay symbolic until a fixed colour is reached · 0.2.0 (colours.py)
+
+A part is flattened with no colour of its own, so the mesh keeps 16 for "the colour the placement gives" and 24 for "that colour's edge", and the window fills both in per placement. Only a reference that fixes a colour (a white dot stud, an electric contact in colour 494) resolves the 16 and 24 below it, using `spec/LDRAW.md`'s rule: 16 takes the current colour, 24 its edge. The edge is a code read from `LDConfig.ldr` through the LDraw reader's colour table, whose `edge_code` turns an RGB edge into a direct colour, so every colour in the mesh stays one integer. The edge of 16 is 24 and the edge of 24 is 24, so a symbolic colour never turns into a made-up one. The format gives no edge for a direct colour or an undefined code (listed as not verified), so both take `0x2333333`, the `#333333` the library service shows for them. The table is read once per `LDConfig.ldr` size and time.
+
 ## The one conversion lives here, applied once at the end of a flatten · 0.2.0 (scene.py)
 
 The lead's brief asks for meshes in the scene's +Y-up axes, and `spec/LDRAW.md` asks that the half turn about X, `(x, y, z) -> (x, -y, -z)`, is applied in one place in the engine. That place is `to_scene`, called once on the finished arrays of a part, after the walk, so the walk itself, the winding rule and every placement inside a part stay in LDraw axes exactly as the specification writes them. Since the turn has determinant +1 it keeps every winding and every outward normal; negating y alone would mirror. The same matrix is its own inverse, so `from_scene` is the turn again; it is the inverse the window's picks and drag rays pass through. A model's placements are the document lane's to convert with `M' = C M C`; this module only owns the matrix.
