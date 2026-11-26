@@ -46,6 +46,27 @@ Version 1, introduced in 0.2.0. `PartMesh.to_bytes()` writes it, `PartMesh.from_
 
 The buffer ends after the warnings and its length equals the value at offset 60.
 
+## Offsets
+
+With `pad(n)` the smallest multiple of 4 that is at least `n`, each section starts where the one before it ends:
+
+| Section | Starts at | Length in bytes |
+| --- | --- | --- |
+| groups | `64` | `12 G` |
+| positions | `64 + 12 G` | `36 T` |
+| normals | positions + `36 T` | `36 T` |
+| colours | normals + `36 T` | `4 T` |
+| edges | colours + `4 T` | `24 E` |
+| edge colours | edges + `24 E` | `4 E` |
+| optional edges | edge colours + `4 E` | `24 O` |
+| optional controls | optional edges + `24 O` | `24 O` |
+| optional colours | optional controls + `24 O` | `4 O` |
+| two-sided | optional colours + `4 O` | `pad(T)` |
+| name | two-sided + `pad(T)` | `pad(N)` |
+| warnings | name + `pad(N)` | `pad(W)` |
+
+So the whole length is `64 + 12 G + 76 T + 28 E + 52 O + pad(T) + pad(N) + pad(W)`. For part 3001 today (`T` 700, `E` 472, `O` 224, `G` 1, name `3001.dat`, no warnings) that is 78,848 bytes.
+
 ## Colour codes
 
 - `16`: the colour of the placement that uses the part.
