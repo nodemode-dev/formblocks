@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## A mesh measures its bounds once · 0.2.0 (geometry.py)
+
+The bottom plane, the footprint, the tube settling and the part's measures each asked the mesh for its bounding box, and each time it walked every triangle; on the 48 by 48 baseplate that was five passes over tens of thousands of triangles. The box is now kept until a triangle is added. Checked on the full library: the 500-part survey went from 12.2 s to 9.6 s with the same counts, and the four worked examples give the same connectors, body boxes and footprints.
+
 ## The service's status, an overrides file read again when it changes, and a steadier key · 0.2.0 (service.py)
 
 `status` gathers what the command line and the engine's status need from this lane: the registered kinds with their versions and pairings, the overrides file's path, entry count and the reason it was refused if it was, the library key, and the cache folder. The overrides file is read again whenever its size or time changes, so a contributor editing it sees the effect on the next `connectors` call without restarting, and the cache's digests then recompute only the parts the change touches; the walk reads the snapshot the call started with, so one derivation never sees two versions of the file. For a person's own folder the library key used the index's release when an index happened to be ready and `unknown` before, so the same folder got two keys and every part was derived twice; that key is now `folder-` and the hash of the folder's path and stamps alone, and the fetched library keeps its release and checksum. Checked: removing an entry from a throwaway overrides file changed 3001's count from 17 to 18 on the next call, a broken file gave 19 with the JSON error in the status, and a service with no library reports no key instead of raising.

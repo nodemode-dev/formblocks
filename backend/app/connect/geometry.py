@@ -111,11 +111,13 @@ class Mesh:
     _xz: dict[tuple[int, int], list[int]] | None = None
     _along_x: dict[int, list[int]] | None = None
     _along_z: dict[int, list[int]] | None = None
+    _bounds: Box | None = None
 
     def add(self, triangle: Tri, body: bool = True) -> None:
         self.triangles.append(triangle)
         self.body.append(body)
         self._xz = self._along_x = self._along_z = None
+        self._bounds = None
 
     def extend(self, triangles: Iterable[Tri], body: bool = True) -> None:
         for triangle in triangles:
@@ -143,7 +145,9 @@ class Mesh:
         return ((lo[0], lo[1], lo[2]), (hi[0], hi[1], hi[2]))
 
     def bounds(self) -> Box | None:
-        return self._box(self.triangles)
+        if self._bounds is None and self.triangles:
+            self._bounds = self._box(self.triangles)
+        return self._bounds
 
     def body_bounds(self) -> Box | None:
         return self._box(t for t, solid in zip(self.triangles, self.body) if solid)
