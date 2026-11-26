@@ -1,9 +1,9 @@
 <h1 align="center">FormBlocks</h1>
 
 <p align="center">
-  <b>The smallest real Form app.</b><br>
-  An engine, a window and a list of notes, on your own computer with no account.<br>
-  Agents use it over MCP. Copy it, rename it, and it becomes a new app.
+  <b>FormBlocks · instead of BrickLink Studio: brick building in the Form family, on the open LDraw parts library.</b><br>
+  Find parts, place and snap them in 3D, colour them and save LDraw files,<br>
+  on your own computer with no account. Agents use the same engine over MCP.
 </p>
 
 <p align="center">
