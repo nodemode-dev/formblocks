@@ -43,6 +43,15 @@ def select_add(doc, ids: list) -> dict:
     return _answer(doc)
 
 
+@command("select.remove", "Remove from Selection", "Let go of placements without touching the rest of the selection.", params=(IDS,), kind="view")
+def select_remove(doc, ids: list) -> dict:
+    for pid in ids:
+        args.placement(doc, pid, "ids")
+    gone = set(ids)
+    doc.view["selection"] = [pid for pid in doc.selection() if pid not in gone]
+    return _answer(doc)
+
+
 @command("select.clear", "Select None", "Clear the selection.", kind="view")
 def select_clear(doc) -> dict:
     doc.view["selection"] = []

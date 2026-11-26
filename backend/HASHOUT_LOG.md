@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Letting go of some of the selection · 0.2.0 (app/cmd/commands/select.py)
+
+`select.remove {ids}` is `SPEC.md` 6.5's `selection.remove`, the Ctrl+click that lets go of a selected part and the tree row that does the same. An id that is not in the model is refused with the parameter named; an id that exists but was not selected is simply not there afterwards, which is what was asked.
+
 ## Hide others · 0.2.0 (app/cmd/commands/part.py)
 
 `part.hide_others {ids?}` is Alt+H (`SPEC.md` 9.1, `hide.others` in 9.5): every placement of the submodel being edited other than the ones named, or the selection, is hidden in one undo step, and the selection stays. Only the submodel being edited is touched, because that is what the person sees and works in. Checked: hiding all but two of the car's placements wrote 59 `NEXT HIDDEN` lines into the project file and none into an export, and one undo showed them all again.
