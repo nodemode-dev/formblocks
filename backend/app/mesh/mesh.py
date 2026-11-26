@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from .codec import decode, encode
+
 
 def _vectors(rows: int = 0) -> np.ndarray:
     return np.zeros((rows, 3), dtype=np.float32)
@@ -72,3 +74,27 @@ class PartMesh:
             "groups": [group.as_dict() for group in self.groups],
             "warnings": list(self.warnings),
         }
+
+    def to_bytes(self) -> bytes:
+        groups = [(g.colour, g.first, g.count) for g in self.groups]
+        return encode({**{name: getattr(self, name) for name in _ARRAYS}, "name": self.name, "quality": self.quality, "warnings": self.warnings, "groups": groups})
+
+    @classmethod
+    def from_bytes(cls, data: bytes | bytearray | memoryview) -> PartMesh:
+        fields = decode(data)
+        fields.pop("groups")
+        return cls(**fields)
+
+
+_ARRAYS = (
+    "positions",
+    "normals",
+    "colours",
+    "two_sided",
+    "edges",
+    "edge_colours",
+    "optional_edges",
+    "optional_controls",
+    "optional_colours",
+    "bounds",
+)
