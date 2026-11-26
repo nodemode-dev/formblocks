@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## Text in and out: encoding, line ends, titles · 0.2.0 (text.py)
+
+`decode_bytes` strips a leading byte order mark, reads UTF-8, and falls back to code page 1252 as `SPEC.md` 14.6 asks; Python's code page 1252 has five undefined bytes, so a file holding one of them is read as Latin-1 instead of failing, and `Decoded` says which encoding was used so the window can tell the person once. Lines are split on CR LF, LF or a lone CR, so a file from any platform reads; a final line break does not make an empty last line. `write_text` joins with CR LF and ends the last line with CR LF; `write_bytes` encodes UTF-8 with no byte order mark, as `spec/LDRAW.md` and `SPEC.md` 14.3 ask. `parse_line` never raises: a line it cannot read becomes a `BadLine` carrying its error, and `issues()` collects those for the report. The title rule of the format lives in `parse_text`: the first non-blank line of the text, and the first non-blank line after each `0 FILE`, is a `Title` when it is type 0, whatever it says, except that `0 FILE`, `0 !DATA` and `0 NOFILE` keep their meaning so a multi-part text still splits. Blank lines are skipped when looking for that first line, because a stray empty line at the top should not cost a model its title.
+
 ## Comments keep their indentation · 0.2.0 (meta.py)
 
 The first version trimmed a comment's text on both sides, and a round trip of today's `LDConfig.ldr` showed that it flattened the indented lines of the file's explanatory notes (`0 //   the following way:`). A comment now drops only the one space after `//` and any trailing whitespace, so indentation inside the comment survives and `0 //x` still reads as the same comment as `0 // x`.
