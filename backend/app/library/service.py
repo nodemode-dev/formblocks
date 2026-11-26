@@ -152,6 +152,7 @@ class LibraryService:
         finally:
             self._fetching.release()
         with self._lock:
+            self.folder_setting = None
             self._located = None
         self.library()
         return manifest

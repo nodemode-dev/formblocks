@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## A fetch is used once it is done · 0.2.0 (service.py)
+
+The folder named in settings is looked for before the fetched one, so a person who had pointed FormBlocks at a folder and then fetched the library kept working from the old folder. Fetching is the person's latest choice, so a successful fetch now clears the folder setting in the service and locates again; `status` then reports the source `fetched`, and the engine must write the cleared setting back to the settings file. A folder named by `FORMBLOCKS_LDRAW_DIR` still comes first, since the environment is set outside the app on purpose.
+
 ## Status says when a fetch or a build is running · 0.2.0 (service.py)
 
 A second window or a command line started while the library is being fetched or indexed should say so rather than offer the library card again or wait without a word, and the status bar shows long work (`spec/SPEC.md` 0.4, 1.1). `status` now reports `fetching` and `indexing`, read from the same locks that keep each to one run at a time.
