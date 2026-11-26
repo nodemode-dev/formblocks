@@ -614,3 +614,45 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `placement.get` (placement) | details panel | reads only [our own design] |
 
 - Every action on a row is one of the commands already listed (selection, hide, submodel, delete); the tree adds no commands of its own. [our own design]
+
+## 13. Model information and the parts list
+
+### 13.1 Model information
+
+- "Model information" in the Model menu opens a panel over the viewport with two tabs: About and Parts list. [S38; our own design]
+- About shows the model's name, author and description, which the person can edit; the file it was opened from; and the library update it was built with. [S12; our own design]
+- About also shows counts: parts in all, different parts, different part and colour pairs, submodels, steps. [S21, S38]
+- About shows the model's size across, deep and high in studs, studs and bricks, and in millimetres. [S1, S21]
+- The model's licence line can be left empty or set to a Creative Commons licence; it is written into the file's header. [S10, S12; our own design]
+
+### 13.2 The parts list
+
+- The Parts list tab is a table: part number, description, colour (swatch, name and number) and count. [S38, S39; our own design]
+- The table can be sorted by any column and grouped by part or by colour. [our own design]
+- Counts take submodels apart: a submodel used three times counts each of its parts three times, so the list is what would be needed to build the whole model. [our own design]
+- The list can be limited to the submodel being edited, or to the parts up to the step shown. [our own design]
+- Printed parts are listed apart from the plain part they are printed on. [S31]
+- Parts missing from the library are listed first, marked, with the number the file gives them. [our own design]
+- Hidden parts are counted like any other. [our own design]
+
+### 13.3 Saving the parts list
+
+- "Save parts list" writes the table as a CSV file: a header row, then one row per part and colour with part number, description, colour number, colour name and count. [S21, S39, S40]
+- The file is UTF-8 with commas between fields, and a field holding a comma or a quote is quoted. A tab separated file can be chosen instead. [S40; our own design]
+- In 0.x the list is saved with LDraw part and colour numbers only; a list in another catalogue's numbers waits until an openly licensed mapping is found. [our own design]
+
+### 13.4 Edge cases
+
+- An empty model shows zero counts and an empty table with a note, and its parts list file has the header row only. [our own design]
+- Alias parts are counted under the number the model uses, not merged with the part they stand for. [S9; our own design]
+
+### 13.5 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `model.info` | About tab | reads only [S21, S38] |
+| `model.set_info` (name, author, description, licence) | About tab | changes the model [S12; our own design] |
+| `parts.list` (scope: model, submodel or up to step; group by) | Parts list tab | reads only [S38, S39] |
+| `parts.list_save` (path, comma or tab) | "Save parts list" | writes a file [S21, S40] |
+
+- `./formblocks cli parts list model.ldr --csv out.csv` reads a model file and writes its parts list without opening a window. [S21; our own design]
