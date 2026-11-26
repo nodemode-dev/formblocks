@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## A whole archive is not downloaded twice · 0.2.0 (fetch.py)
+
+A person who cancels while the archive is being unpacked, or whose computer stops then, already has all 147 MB. A note beside the archive now records its address, size, SHA-256, date and `etag`, and the next fetch uses the archive again when the server still offers the same one (same `etag`, or the same date and size) and the file still has the recorded size and hash; otherwise the archive and its note are removed and the download starts afresh. The note goes with the archive when it is deleted after a good install or found bad.
+
 ## Favourites and recent parts a library update removed · 0.2.0 (index.py, service.py)
 
 Favourites, recent and hidden parts are lists of numbers kept in the person's settings. `lookup` turns such a list into rows in the same order, each marked `in_library`; a number the current library no longer has comes back as a row with only its number and `in_library` false, so the palette can keep it listed, greyed, with "not in this library" (`spec/SPEC.md` 2.7) instead of dropping it from the person's list. A favourite whose part was moved shows its new description beside the old number.

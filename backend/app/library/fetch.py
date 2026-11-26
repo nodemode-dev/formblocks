@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import threading
@@ -9,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from .download import Cancelled, FetchError, download
+from .download import Cancelled, Downloaded, FetchError, download, probe, sha256_of
 from .locate import check_folder, managed_folder
 from .manifest import Manifest, write_manifest
 from .notice import LIBRARY_URL, LICENCE
@@ -119,7 +120,10 @@ def fetch_library(
     require_consent(consent)
     clean_leftovers(Path(data_dir))
     target = archive_path(Path(data_dir))
-    got = download(LIBRARY_URL, target, progress=_stage(progress, "download"), cancel=cancel)
+    got = _reusable(target)
+    if got is None:
+        got = download(LIBRARY_URL, target, progress=_stage(progress, "download"), cancel=cancel)
+        _remember(got)
     try:
         manifest = install_archive(
             Path(data_dir),
@@ -135,8 +139,44 @@ def fetch_library(
     except Cancelled:
         raise
     except FetchError:
-        got.path.unlink(missing_ok=True)
+        _forget(got.path)
         raise
     if not keep_archive:
-        got.path.unlink(missing_ok=True)
+        _forget(got.path)
     return manifest
+
+
+def _note(archive: Path) -> Path:
+    return archive.with_name(archive.name + ".json")
+
+
+def _remember(got: Downloaded) -> None:
+    record = {"url": LIBRARY_URL, "bytes": got.bytes, "sha256": got.sha256, "last_modified": got.last_modified, "etag": got.etag}
+    with open(_note(got.path), "w", encoding="utf-8") as handle:
+        json.dump(record, handle)
+
+
+def _forget(archive: Path) -> None:
+    archive.unlink(missing_ok=True)
+    _note(archive).unlink(missing_ok=True)
+
+
+def _reusable(archive: Path) -> Downloaded | None:
+    try:
+        with open(_note(archive), encoding="utf-8") as handle:
+            record = json.load(handle)
+        size = archive.stat().st_size
+    except (OSError, ValueError):
+        _forget(archive)
+        return None
+    try:
+        answer = probe(LIBRARY_URL)
+    except FetchError:
+        return None
+    same = (bool(answer.etag) and answer.etag == record.get("etag")) or (
+        not answer.etag and answer.last_modified == record.get("last_modified") and answer.size == record.get("bytes")
+    )
+    if not same or size != record.get("bytes") or sha256_of(archive) != record.get("sha256"):
+        _forget(archive)
+        return None
+    return Downloaded(archive, size, str(record["sha256"]), str(record.get("last_modified", "")), str(record.get("etag", "")), True)
