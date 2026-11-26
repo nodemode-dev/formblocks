@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .colours import MAIN_COLOUR
 from .errors import LDrawError
 from .formblocks import ProjectState
-from .lines import Record
+from .header import model_header, write_header
+from .lines import Record, SubfileRef
 from .mpd import DataBlock, MpdDocument, MpdFile, join_mpd, normalise_name, reachable_names, same_name, split_mpd
-from .steps import ModelBlock, read_block, write_block
+from .steps import ModelBlock, Step, read_block, write_block
 from .text import UTF8, decode_bytes, parse_text, write_bytes
 
 DEFAULT_NAME = "main.ldr"
@@ -87,6 +89,22 @@ def read_model_file(source: str | bytes) -> ModelFile:
             model.parts.append(Submodel(block.name, read_block(block.lines), list(block.trailer)))
         else:
             model.parts.append(block)
+    return model
+
+
+UNTITLED = "Untitled"
+
+
+def new_model_file(name: str = "untitled.ldr", title: str = UNTITLED, author: str = "", username: str | None = None) -> ModelFile:
+    header = write_header(model_header(title, name, author, username))
+    block = ModelBlock(header=header, state=ProjectState(), steps=[Step()])
+    return ModelFile(parts=[Submodel(name, block)])
+
+
+def part_model_file(part_name: str, description: str = "", colour: int = MAIN_COLOUR, author: str = "") -> ModelFile:
+    base = part_name.replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0] or UNTITLED
+    model = new_model_file(f"{base}.ldr", description.strip() or base, author)
+    model.main.block.steps[0].lines.append(SubfileRef(colour=colour, name=part_name))
     return model
 
 

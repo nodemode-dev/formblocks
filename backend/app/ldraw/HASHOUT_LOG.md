@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## A new model, and a part opened as a model · 0.2.0 (model_file.py, __init__.py)
+
+`new_model_file` is the file side of Ctrl+N in `SPEC.md` 14.2: one model named "Untitled" with the FormBlocks model header and one empty step. `part_model_file` is the file side of opening a `.dat`: a new model, titled with the part's description and named after the part, holding one placement of the part by reference at the origin with the identity rotation, so a saved model never carries a library part's own lines, as `spec/LDRAW.md` requires under the licence. The colour defaults to 16 and the caller passes the current colour; the folder prefix of a sub-part (`s\`) is kept in the reference and left out of the model's name.
+
 ## Header answers the library index needs · 0.2.0 (header.py)
 
 `Header.prefix` names the special-file mark a description starts with (`~|`, `~`, `=`, `|` or `_`, the longer `~|` tested first) and `listed` is true when there is none, which is the palette rule `spec/LDRAW.md` gives. `LdrawOrg.release_name` is the `YYYY-RR` of an `UPDATE` line and nothing for `ORIGINAL` or for the colour file's `YYYY-MM-DD` date, so the library can take the greatest release over the parts it extracted without picking up the configuration date. Both are read here because they are facts of the header format; what the palette and the release record do with them stays in `backend/app/library/`.

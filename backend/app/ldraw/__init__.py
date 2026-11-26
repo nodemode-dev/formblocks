@@ -54,7 +54,15 @@ from .lines import (
     Triangle,
 )
 from .meta import Comment, StepBreak
-from .model_file import ModelFile, Submodel, model_records, read_model_file, write_model_file
+from .model_file import (
+    ModelFile,
+    Submodel,
+    model_records,
+    new_model_file,
+    part_model_file,
+    read_model_file,
+    write_model_file,
+)
 from .mpd import (
     DataBlock,
     DataChunk,
@@ -142,7 +150,9 @@ __all__ = [
     "join_steps",
     "model_header",
     "model_records",
+    "new_model_file",
     "normalise_name",
+    "part_model_file",
     "parse_bfc",
     "parse_colour_code",
     "parse_colour_definition",
