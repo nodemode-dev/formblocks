@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## Triangles and lines in colour-slot order · 0.2.0 (finish.py)
+
+The window draws one batch per part and colour, so the triangles are sorted into runs: the placement's own colour (16) first, its edge (24) second, then each fixed colour by number. The sort is stable, so within a run the walk's order is kept and two flattens of one part give the same bytes. Edge lines and optional lines are sorted the same way, which puts the ordinary edges (24) first and the edges under a fixed colour after them. Checked on two patterned parts: 3626bp01 gives a run of 674 triangles in 16 and 42 in black (0), 3068bp01 runs in 16, 0 and 14.
+
 ## Finishing: the turn to the scene, flat normals, bounds · 0.2.0 (finish.py)
 
 `finish` takes the root piece in LDraw axes and makes the `PartMesh`: every point goes through `to_scene` once, then each triangle's normal is `(p2 - p1) x (p3 - p1)` normalised, which points outward for a counter-clockwise triangle in right-handed axes, and is written for each of its three corners, as flat shading wants. A triangle whose cross product is shorter than 1e-9 has no direction to face and nothing to draw, so it is left out rather than sent with a zero normal the window would have to guard against; the counts are of triangles kept. Bounds are taken over triangles and edge lines after the turn; optional lines' control points are left out because they are not drawn. An optional line is split into its drawn segment and its two control points, row for row. Checked on 3001: bounds -40, -24, -20 to 40, 4, 20 in the scene, which is the 80 by 24 by 40 LDU brick of `spec/LDRAW.md` with its 4 LDU studs now pointing up +Y.
