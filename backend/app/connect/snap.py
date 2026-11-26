@@ -136,23 +136,26 @@ class _Index:
         found.sort(key=lambda item: (item[0].order, item[0].key, item[1]))
         return found
 
-    def occupy(self, registry: Registry, settings: SnapSettings) -> None:
+    def occupy(self, registry: Registry, settings: SnapSettings, zone: Box | None = None) -> None:
         self.taken: set[tuple[str, int]] = set()
         self.ground_taken: set[tuple[int, int]] = set()
-        for placed in self.placed:
-            for j, a in enumerate(placed.model_connectors):
-                for other, k, b in self.near(a.position, settings.mate_distance):
-                    if other.key == placed.key:
-                        continue
-                    found = registry.mate(a, b)
-                    if found is not None and found.residual <= settings.mate_distance:
-                        self.taken.add((placed.key, j))
-                if registry.pair(a.kind, ground.KIND):
-                    lattice, b = ground.nearest(a.position)
-                    found = registry.mate(a, b)
-                    if found is not None and found.residual <= settings.mate_distance:
-                        self.taken.add((placed.key, j))
-                        self.ground_taken.add(lattice)
+        if zone is None:
+            items = [(placed, j, a) for placed in self.placed for j, a in enumerate(placed.model_connectors)]
+        else:
+            items = self.in_box(zone)
+        for placed, j, a in items:
+            for other, _k, b in self.near(a.position, settings.mate_distance):
+                if other.key == placed.key:
+                    continue
+                found = registry.mate(a, b)
+                if found is not None and found.residual <= settings.mate_distance:
+                    self.taken.add((placed.key, j))
+            if registry.pair(a.kind, ground.KIND):
+                lattice, b = ground.nearest(a.position)
+                found = registry.mate(a, b)
+                if found is not None and found.residual <= settings.mate_distance:
+                    self.taken.add((placed.key, j))
+                    self.ground_taken.add(lattice)
 
 
 def _grow(box: Box, margin: float) -> Box:
@@ -257,7 +260,9 @@ def candidates(
 ) -> list[Candidate]:
     registry = registry or load()
     index = _Index(near)
-    index.occupy(registry, settings)
+    box = placed_box(pose, held.shape.bounds)
+    zone = None if box is None else _grow(box, settings.reach + settings.mate_distance + 0.01)
+    index.occupy(registry, settings, zone)
     model = [c.placed(pose) for c in held.connectors]
     found: list[Candidate] = []
     for _rank, d in sorted(_proposals(model, index, registry, settings).values(), key=lambda item: item[0]):

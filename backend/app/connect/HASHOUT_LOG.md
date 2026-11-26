@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## Free connectors are worked out only near the held part · 0.2.0 (snap.py)
+
+Finding which neighbour connectors are taken looked at every connector of every neighbour, so a part dragged over a 32 by 32 baseplate tested all 1,024 studs on every pointer move. Only connectors that a correction within reach can bring a held connector to matter: those in the held part's box grown by the reach and the mating distance. Occupancy is now worked out in that zone only. Checked on the full library: a 3001 over a 3811 baseplate with forty bricks on it snaps in 2.1 ms instead of 4.7 ms, and the snap table, the occupied cases, the twenty-brick wall, the 1,646-seat sweep and the hysteresis walk give the same answers as before.
+
 ## Which turns the anchor allows · 0.2.0 (held.py, __init__.py)
 
 "Freedom" says the snap uses a mate's freedom only to decide which turns the person may make about the anchor. `turn_step` answers that in degrees: the spin step of the anchor's mate with the connector it sits on (90 for a stud), a quarter turn when the part is not seated or is held by no connector, and none when the mate is fixed or allows only sliding or a hinge, which a later kind's own turn command will handle. The window and the rotate command ask it before calling `turn`; with studs and anti-studs only, every answer is 90, so nothing changes for 0.x building. Checked: a 3001 seated on a 3001 and one held in the air both answer 90.
