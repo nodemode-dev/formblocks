@@ -700,7 +700,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 14.6 Edge cases
 
 - A reference to a part the library does not have is kept, drawn as a box in the warning colour with the part's name on it, and saved unchanged. [our own design]
-- A file that is not UTF-8 is read as Windows code page 1252, as the format allows, and saved as UTF-8; the person is told once. [S1]
+- A file that is not UTF-8 is read with code page 1252, as the format allows, and saved as UTF-8; the person is told once. [S1]
 - A line that cannot be read (too few numbers, an unknown line type) is kept as it is and listed in a report the person can open; the rest of the file opens. [S1; our own design]
 - A file that cannot be written (a locked or read-only place) is not changed; the person is told and offered Save as. [our own design]
 - A model opened from a `.fblk` built with an older library update opens normally; parts the newer library has changed are drawn in their new shape. [S6; our own design]
