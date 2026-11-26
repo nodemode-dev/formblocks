@@ -364,3 +364,79 @@ What is rounded:
 - Up: the bottom plane `yb` (after rotation) is rounded to the step, so parts rest on the ground at y = 0 and on each other's top faces.
 - A part without a footprint of whole cells is rounded by its bounding box's least corner instead.
 - The grid's origin is the submodel's origin.
+
+## The overrides file
+
+Some parts mislead the derivation. Their fixes live in one file in the repository, `backend/app/connect/overrides.json`, in FormBlocks' own format, written by FormBlocks contributors from the official part files, and licensed Apache-2.0 with the rest of the repository. It is the place the community's corrections land. It holds no data from any other program.
+
+### Format
+
+```json
+{
+  "format": "formblocks-connector-overrides",
+  "version": 1,
+  "license": "Apache-2.0",
+  "copyright": "FormBlocks contributors",
+  "entries": [
+    {
+      "file": "3001.dat",
+      "description": "Brick  2 x  4",
+      "checked_against": "2026-10",
+      "author": "Name [handle]",
+      "date": "2026-11-26",
+      "license": "Apache-2.0",
+      "reason": "Why the derived connectors are wrong for this file.",
+      "mode": "patch",
+      "remove": [
+        { "kind": "anti_stud", "position": [0, 24, 0] }
+      ],
+      "add": [
+        { "kind": "stud", "position": [0, -24, 0], "axis": [0, -1, 0] }
+      ]
+    }
+  ]
+}
+```
+
+The example shows the shape only; it is not a correction to 3001, whose derived connectors are right (Example 1).
+
+### Header of the file
+
+| Field | Rule |
+| --- | --- |
+| `format` | Exactly `formblocks-connector-overrides`. |
+| `version` | `1`. A reader refuses a version it does not know. |
+| `license` | `Apache-2.0`, the repository's licence. |
+| `copyright` | Who holds it. |
+| `entries` | A list, sorted by `file`; at most one entry per file. |
+
+### Header of each entry
+
+Every entry carries its own header, so it can be reviewed, credited and moved on its own:
+
+| Field | Rule |
+| --- | --- |
+| `file` | The library file it corrects, as named in the library (lower case, `/` for folders, as `s/3001s01.dat`). It may be a part, a sub-part or a primitive. |
+| `description` | The file's first line as it was when the entry was written. |
+| `checked_against` | The library release the entry was checked against, `YYYY-RR`. |
+| `author` | Who wrote the entry: a real name, and a handle in brackets if wanted. |
+| `date` | When, `YYYY-MM-DD`. |
+| `license` | `Apache-2.0`. An entry with any other value is refused, so a contribution cannot bring in data under another licence. |
+| `reason` | One or two sentences: what the derivation gets wrong and how this was checked against the part's geometry. |
+| `mode` | `patch` or `replace`. |
+
+### What an entry does
+
+- `patch`: start from the derived connectors of `file`, then apply `remove`, then `add`.
+  - `remove` is a list of matchers. A matcher has `kind` and `position` and may have `axis`; it removes every derived connector of that kind within 0.5 LDU of the position (and, if an axis is given, with an axis within 5 degrees of it). A matcher that removes nothing is reported as stale.
+  - `add` is a list of connectors in the form of "What a connector is"; `source` is set to `override`.
+- `replace`: ignore the derivation for `file` and use `connectors`, a full list in the same form. An empty list means the file has no connectors.
+- Where it applies: during the walk, when the walk reaches `file`, the entry's result, in `file`'s own coordinates, takes the place of what the derivation would have collected inside `file`, and is carried up through the transforms above it. So an entry for a sub-part fixes every part that uses it, and an entry for a part fixes it wherever it is placed. Rule G runs on the whole part after the walk and is then subject to the part's own entry only.
+- Positions and axes are in the part's own LDraw coordinates, LDU, as in the examples.
+
+### Checks when the file is read
+
+- The header fields are present and valid; every vector has three numbers; axes are not zero and are normalised on reading.
+- A `kind` that is not registered keeps the entry but leaves that connector inactive, so entries for a later kind can be written before its module exists.
+- When the library's copy of `file` has a different first line than `description`, or a later `UPDATE` than `checked_against`, the entry still applies and the part is listed by `./formblocks cli` as "override to recheck".
+- Overrides change the connectors' cache key, so editing the file recomputes only the parts it names, and the parts that use the files it names.
