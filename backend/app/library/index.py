@@ -26,7 +26,7 @@ KIND_PHYSICAL_COLOUR = "physical_colour"
 KIND_SUBPART = "subpart"
 KIND_PRIMITIVE = "primitive"
 LISTED_KINDS = frozenset({KIND_PART})
-PRINTED_WORDS = frozenset({"pattern", "patterned", "print", "printed", "sticker"})
+PRINTED_WORDS = frozenset({"pattern", "patterned", "print", "printed", "sticker", "stickers", "decorated"})
 
 
 @dataclass(slots=True)
@@ -77,7 +77,7 @@ class PartEntry:
         for keyword in self.keywords:
             extra.update(tokens(keyword))
         self.extra_words = frozenset(extra)
-        self.printed = bool(self.words & PRINTED_WORDS) or self.category.lower() == "sticker"
+        self.printed = bool(self.words & PRINTED_WORDS) or self.category.lower().startswith("sticker")
 
 
 def kind_of(header: Header) -> str:
