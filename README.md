@@ -90,7 +90,7 @@ A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), 
 
 ## What FormBlocks sends over the network
 
-Nothing. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it.
+Nothing, unless you ask. It has no account and no telemetry, and the engine listens on 127.0.0.1 only. It reaches one server, `library.ldraw.org`, and only when you ask: to fetch the parts library after your consent, to show the archive's current size on the library card, or when you choose "Check for an update". It never checks for updates by itself. When an agent program is missing, the dock shows the line that installs it and never runs it.
 
 ## Under the hood
 
