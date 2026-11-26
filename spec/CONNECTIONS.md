@@ -459,3 +459,43 @@ Optional, off by default, with a switch in the window and a flag on the commands
 - A part turned at an angle that is not a multiple of 90 degrees has a box much larger than its shape; the oriented test helps but a long diagonal part still over-reports.
 - Studs are not in the boxes, so a stud pushed into a solid face is not found here; the blocked-stud test of the snapping rule finds the common case on the bottom plane only.
 - It never reports parts that would not physically fit for reasons below 0.5 LDU.
+
+## Adding a kind
+
+A connector kind is a module that registers itself with the connection service. The service never names a kind; adding a pin, an axle, a clip or a hinge adds a module and, where needed, override entries, and changes nothing else.
+
+### Where modules live
+
+- `backend/app/connect/kinds/`, one module per kind or per family of kinds (`stud.py` registers `stud` and `anti_stud`). The service imports every module in that package at start, the way the engine finds its routers, and each module calls `register(...)` once.
+- A module's data (its primitive lists, its tolerances) sits beside it as JSON, so a list can be corrected without touching code.
+
+### What a module provides
+
+| Member | Purpose |
+| --- | --- |
+| `name` | The kind's name, as written in connectors and overrides. |
+| `mates_with` | The kinds it pairs with. The service makes the pairing symmetric. |
+| `claims(file_name)` | True for the primitive files that are this kind's connectors (`stud.dat` for `stud`, the tube list for `anti_stud`). The walk does not descend into a claimed file. |
+| `from_reference(file_name, M)` | The connectors one claimed reference makes, in part coordinates, given the accumulated transform. Rule T is this hook for `anti_stud`; the stud walk is this hook for `stud`. |
+| `from_mesh(mesh, connectors)` | Optional. Connectors found from the whole flattened part after the walk. Rule G is this hook for `anti_stud`. |
+| `mate(a, b)` | Given `a` of this kind and `b` of a kind in `mates_with`, both in model coordinates: `None`, or a mate: the rigid correction (rotation and translation) that brings `a` onto `b`, the residual distance, and the freedom left. |
+
+### Freedom
+
+A mate reports what motion the pair still allows, and the snapping rule uses it only to decide which turns the person may make about the anchor:
+
+- `spin(step)`: turning about the shared axis in steps (90 degrees for a stud on a grid of studs; 0 for free turning).
+- `slide(min, max)`: sliding along the shared axis, using `length`.
+- `hinge(axis, min, max)`: turning about a given axis within limits, using `ref`.
+- `fixed`.
+
+### How the service uses a module
+
+- The walk asks every registered module `claims` for each reference and calls `from_reference` on the ones that claim it; then it calls each `from_mesh`.
+- Candidate pairs come from the registered pairings, the reach, and `mate`; counting, blocked tests, tie-breaking and hysteresis stay as in "Snapping while a part is dragged". A module may add a blocked test of its own through an optional `blocks(connector, other_part)` member; the stud module's blocked-stud test is that member.
+- Overrides may name the new kind as soon as the module exists; entries written earlier become active then.
+- The `ref` and `length` fields already exist in every connector, so later kinds need no change to the connector shape, the overrides format, or the cache.
+
+### What a later kind must do first
+
+Before a module's primitive list is written, its author reads the official primitive files it will claim, records their geometry in the module's notes as this document does for studs, and works at least three real parts through it. No list may be copied from another program's connection data.
