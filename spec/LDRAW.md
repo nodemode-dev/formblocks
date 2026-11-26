@@ -260,7 +260,7 @@ Measured in today's `complete.zip`, whose single top folder is `ldraw/` [ZIP]:
   4. `p/name`.
   5. `models/name`.
   6. Not found: the placement is kept, drawn as a marked box, and reported once.
-- A prefix in the name is part of the path: `s\3001s01.dat` is `parts/s/3001s01.dat`, `48\4-4cyli.dat` is `p/48/4-4cyli.dat` [FF, PART]. Rule 3 before rule 4 is the safe order because no official primitive shares a name with a part [ours, unverified across the whole library; see "Not verified"].
+- A prefix in the name is part of the path: `s\3001s01.dat` is `parts/s/3001s01.dat`, `48\4-4cyli.dat` is `p/48/4-4cyli.dat` [FF, PART]. The order of rules 3 and 4 does not change any official lookup today: no file name in `ldraw/p/` is also in `ldraw/parts/`, and every name in both is lower case [ZIP]. It matters only for files a person adds [ours].
 - The unofficial library (Parts Tracker files) is not fetched or searched in this pass [ours].
 
 ### High- and low-resolution primitives
