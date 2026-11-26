@@ -420,7 +420,7 @@ The release name and the SHA-256 key the mesh cache, so a new library never reus
 
 A folder the person points to is accepted when it holds `parts` and `p` [F-LIB] and an `LDConfig.ldr` at its root [ours]. FormBlocks reads it in place, never writes into it, and records its release name the same way [ours]. A folder whose child `ldraw` is complete is taken as that child, since people point at the folder they unzipped into [ours].
 
-The format names no standard place for the library [F-PATH], so where FormBlocks looks is its own choice, in this order, the first complete folder winning [ours]:
+None of the pages read names a standard place for the library on a computer, so where FormBlocks looks is its own choice, in this order, the first complete folder winning [ours]:
 
 1. the folder named in FormBlocks' settings (the person's "Use another folder");
 2. the folder named by the environment variable `FORMBLOCKS_LDRAW_DIR`;
