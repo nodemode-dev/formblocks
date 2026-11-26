@@ -147,3 +147,45 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `parts.category_order` (names) | dragging a category | settings [S17; our own design] |
 
 - `./formblocks cli parts search "brick 2 x 4"` prints the ranked list as part number, description and category, one per line, or as JSON with `--json`. [our own design]
+
+## 3. The colour palette
+
+### 3.1 What the person sees
+
+- At the top, the current colour as a large swatch with its name and LDraw number. [S23; our own design]
+- A row of favourite colours. [S23]
+- A row of the colours used in the open model, most used first. [S23]
+- A full list of colours, grouped by finish: solid, transparent, chrome, pearl, metallic, rubber, and the material finishes (glitter, speckle, fabric). [S3, S23]
+- Two narrowing controls over the full list: a row of hue families (reds, blues, greys and so on, plus "all"), and a name search in which word order does not matter. [S23]
+- Pointing at a swatch shows its name, number, value and finish. [S3; our own design]
+- Transparent colours are drawn over a light checker so they read as transparent. [our own design]
+
+### 3.2 Rules
+
+- The colours are the ones the library defines in its colour definitions file; FormBlocks adds none of its own. [S3]
+- The two special numbers 16 (the colour of whatever uses the part) and 24 (its edge colour) are never offered as swatches. [S1]
+- The current colour is the colour the next placed part gets. [S16, S23]
+- Choosing a colour while parts are selected also recolours the selection, as one undoable change. [S23; our own design]
+- The brush tool recolours each part it is clicked on with the current colour; dragging across parts with the brush recolours each part the pointer crosses, as one undoable change. [S23; our own design]
+- The sampler tool makes the colour of the clicked part the current colour and then returns to the previous tool. [S23; our own design]
+- A colour is starred or unstarred from its swatch; favourite colours belong to the person, not to the model. [S23; our own design]
+- Recolouring a use of a submodel changes only the parts inside it that are drawn in colour 16; parts with their own colour keep it. [S1]
+
+### 3.3 Edge cases
+
+- A model that uses a colour number the library does not define keeps that number, shows it in the "used in this model" row with its number and a neutral grey, and saves it unchanged. [S3; our own design]
+- Colour definitions written inside a model file are kept and saved again; they appear in the "used in this model" row only. [S3; our own design]
+- Recolouring a selection that is all in the current colour already changes nothing and adds no undo step. [our own design]
+
+### 3.4 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `colours.list` (filter by finish, hue, text) | full list | reads only [S3; our own design] |
+| `colours.used` | "used in this model" row | reads only [S23; our own design] |
+| `colours.current` (colour) | clicking a swatch | settings [S23; our own design] |
+| `colours.favourite` (colour, on or off) | star on a swatch | settings [S23; our own design] |
+| `selection.recolour` (colour) | swatch with a selection, brush | changes the model [S23; our own design] |
+| `placement.colour` (placement) | sampler | reads only [S23; our own design] |
+
+- Colours are named on the command line by LDraw number or by name, so `--colour 4` and `--colour Red` are the same. [S3; our own design]
