@@ -92,3 +92,62 @@ def dissolve(doc, id: str | None = None) -> dict:
         doc.view["selection"] = list(made)
     doc.label = "Unpack %s" % use["part"]
     return {"placements": [views.placement_json(m, pid) for pid in made], "removedSubmodel": use["part"] if last else None}
+
+
+def _path_to(m, target: str) -> list[str]:
+    paths = {m.main: [m.main]}
+    todo = [m.main]
+    while todo:
+        key = todo.pop(0)
+        if key == target:
+            return paths[key]
+        for pid in m.ids(key):
+            inner = m.find(m.placement(pid)["part"])
+            if inner is not None and inner not in paths:
+                paths[inner] = paths[key] + [inner]
+                todo.append(inner)
+    return [m.main, target]
+
+
+def _where(doc) -> dict:
+    return {"editing": [doc.model.name_of(k) for k in doc.view["editing"]], "submodel": doc.model.name_of(doc.editing), "step": doc.step}
+
+
+@command(
+    "submodel.enter",
+    "Edit in Place",
+    "Edit a submodel in place, by one of its uses in the submodel being edited or by its name; new parts, steps and the selection then act inside it.",
+    params=(
+        Param("id", "string", "A use of the submodel, such as p12.", False, 40),
+        Param("name", "string", "The submodel's name, when no use is given.", False, args.NAME_MAX),
+    ),
+    kind="view",
+)
+def enter(doc, id: str | None = None, name: str | None = None) -> dict:
+    m = doc.model
+    if id is None and name is None:
+        chosen = doc.selection()
+        if len(chosen) != 1:
+            raise CommandError("id: give a use or a name, or select exactly one use.")
+        id = chosen[0]
+    if id is not None:
+        use = args.placement(doc, id)
+        inner = m.find(use["part"])
+        if inner is None:
+            raise CommandError("id: %s is a part, not a use of a submodel." % id)
+        if m.where(id)[0] != doc.editing:
+            raise CommandError("id: %s is not in %s, the submodel being edited." % (id, m.name_of(doc.editing)))
+        doc.view["editing"] = doc.view["editing"] + [inner]
+    else:
+        doc.view["editing"] = _path_to(m, args.submodel(doc, name, "name"))
+    doc.view["selection"] = []
+    return _where(doc)
+
+
+@command("submodel.leave", "Leave Submodel", "Stop editing the submodel and go back to the one above it.", kind="view")
+def leave(doc) -> dict:
+    if len(doc.view["editing"]) < 2:
+        raise CommandError("The main model is being edited; there is no submodel to leave.")
+    doc.view["editing"] = doc.view["editing"][:-1]
+    doc.view["selection"] = []
+    return _where(doc)

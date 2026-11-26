@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Entering and leaving a submodel · 0.2.0 (app/cmd/commands/submodel.py)
+
+`submodel.enter` and `submodel.leave` are view commands (`SPEC.md` 10.6: view only), no undo steps. Entering by a use goes one level down from the submodel being edited, which is the double click of `SPEC.md` 10.3, and the use must be in that submodel. Entering by name goes to that submodel along the shortest chain of uses from the main model, so the path above the viewport reads as it would after the person had clicked down to it; a submodel nothing uses is entered straight from the main model. With neither, the one selected use is entered, as Enter does. Leaving goes one level up and is refused at the main model. Both clear the selection, because only placements of the submodel being edited can be selected (`SPEC.md` 6.4). The path is the document's `editing` list, and every command that places or selects without a `submodel` acts at its end.
+
 ## cli library check-update · 0.2.0 (app/automation/cli.py)
 
 `./formblocks cli library check-update` is "Check for an update" at the command line (`spec/SPEC.md` 17.5): one request for the archive's headers, nothing downloaded, the same JSON as `POST /api/library/check_update`, through the engine or here. The word is written with a dash, as the command line's other two-word commands are (`part-mesh`); the route keeps the underscore the specification's id uses. A server that does not answer exits 1 with the sentence. Checked through the engine on 8330 and without one: the server's size 146,853,687, its date and `etag`, and the library in use; an extra word exits 2.
