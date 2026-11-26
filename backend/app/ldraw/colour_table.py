@@ -235,3 +235,17 @@ class ColourTable:
     def edge_code(self, code: int) -> int:
         colour = self.colours.get(code)
         return colour.edge_code if colour else EDGE_COLOUR
+
+
+def read_colour_table(source: str | bytes | Iterable[Record]) -> ColourTable:
+    if isinstance(source, (str, bytes)):
+        from .text import parse_text
+
+        source = parse_text(source)
+    table = ColourTable()
+    for record in source:
+        if isinstance(record, ColourDef):
+            table.define(record)
+        elif isinstance(getattr(record, "error", None), ColourError):
+            table.issues.append(record.error)
+    return table
