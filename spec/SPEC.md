@@ -516,7 +516,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 10.5 Edge cases
 
-- A file whose block has the same name as a library part shadows that part, as the format allows; on opening, FormBlocks keeps it as a submodel and says which part it hides. [S2; our own design]
+- A file whose block has the same name as a library part shadows that part: the format sets no order between the two, and FormBlocks looks a reference up among the file's own blocks before the library (`LDRAW.md`, "Looking a file up"). On opening, FormBlocks keeps it as a submodel and says which part it hides. [S2; our own design]
 - A submodel with no uses left is listed as unused in the model tree and is still saved, until the person deletes it. [our own design]
 - Unpacking a use that was turned or recoloured carries the turn to each part and gives the use's colour to the parts that were in colour 16. [S1; our own design]
 
