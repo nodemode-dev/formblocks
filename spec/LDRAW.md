@@ -418,7 +418,16 @@ The release name and the SHA-256 key the mesh cache, so a new library never reus
 
 ### A library the person already has
 
-A folder the person points to is accepted when it holds `parts` and `p` [F-LIB] and an `LDConfig.ldr` at its root [ours]. FormBlocks reads it in place, never writes into it, and records its release name the same way [ours].
+A folder the person points to is accepted when it holds `parts` and `p` [F-LIB] and an `LDConfig.ldr` at its root [ours]. FormBlocks reads it in place, never writes into it, and records its release name the same way [ours]. A folder whose child `ldraw` is complete is taken as that child, since people point at the folder they unzipped into [ours].
+
+The format names no standard place for the library [F-PATH], so where FormBlocks looks is its own choice, in this order, the first complete folder winning [ours]:
+
+1. the folder named in FormBlocks' settings (the person's "Use another folder");
+2. the folder named by the environment variable `FORMBLOCKS_LDRAW_DIR`;
+3. the folder FormBlocks fetched into, `library/ldraw` in its data folder;
+4. the usual places: `ldraw`, `LDraw` and `Documents/LDraw` in the home folder and `.local/share/ldraw`; then on Windows `LDraw` at the system drive's root and `Documents/LDraw` in the public folder, on macOS `/Applications/LDraw` and `/Library/LDraw`, on Linux `/usr/share/ldraw`, `/usr/local/share/ldraw` and `/opt/ldraw`.
+
+When the person named a folder (1 or 2) and it is not complete, the search stops there and says what it lacks, rather than quietly using a library the person did not choose. Every place tried is reported with what it lacks, for the library card [ours].
 
 ## Licence and attribution
 
