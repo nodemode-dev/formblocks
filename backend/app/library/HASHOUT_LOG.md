@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## The record of a fetch · 0.2.0 (manifest.py)
+
+`<data>/library/manifest.json` holds what `spec/LDRAW.md` "What FormBlocks records" lists: the address, the byte count, the server's `last-modified` and `etag`, the SHA-256 of the archive as received, the release name and the time of the download, plus the folder it was unpacked into and its number of entries. It is plain indented JSON so a person can read it, written beside its name and moved into place so it is never half written. Unknown keys are ignored on reading, so a later FormBlocks can add fields without breaking an earlier one.
+
 ## Search and its ranking · 0.2.0 (search.py)
 
 The ranks are those of `spec/SPEC.md` 2.3: the exact part number, then numbers that start with what was typed, then parts whose description holds every word, then parts that match only once keywords, category and number are added; within a rank the shorter description (runs of spaces counted as one) and then the natural number order. Only a query with no space is tried as a number, and `3023.dat` counts as `3023`. Files the palette does not list (moved, alias, obsolete, third-party, physical colour) are found only by their exact number, and a moved file's hit carries its final target's description so the palette can show the pointer. Printed parts are left out unless asked for, except on an exact number. `within` limits a search to Favourites, Recent or Hidden, which the settings hold, and `exclude` takes out parts the person hid; an empty query with a category lists that category in natural order. Keywords that name another catalogue (`BrickLink 3023`) are searchable as written, as `spec/LDRAW.md` asks, so a prefix such as `brick` also reaches them, but only in the last rank.
