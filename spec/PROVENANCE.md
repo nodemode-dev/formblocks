@@ -82,3 +82,22 @@ Each entry gives the source id used in `SPEC.md`, the title, the address, the ki
 44. **[S44]** BrickLink Studio help: "Stability check". https://studiohelp.bricklink.com/hc/en-us/articles/6501498505111-Stability-check · vendor help page, public. Read 26 November 2026. Established: a check started from the toolbar that shows a summary and recolours the model, with sound parts transparent, loosely held parts in two warning colours by seriousness, and zones under each group showing whether it stands or lacks support.
 45. **[S45]** BrickLink Studio help: flexible parts article. https://studiohelp.bricklink.com/hc/en-us/articles/6481921905303 · vendor help page, public. Read 26 November 2026 (the extract shown by a web search). Established: some hoses, chains and strings can be bent after placing; flexible parts are marked in the palette and grouped together; not every part that bends in real life is flexible in the program.
 46. **[S46]** "Virtual LEGO: The Official LDraw.org Guide to LDraw Tools for Windows" (No Starch Press, 2003), table of contents. https://wiki.ldraw.org/wiki/Virtual_LEGO · book table of contents on the LDraw wiki. Read 26 November 2026. Established: the topics a book on LDraw building covers: the parts library; placing, moving and rotating parts; sub-modelling; flexible elements; managing model files; building instructions; 3D rendering; viewing models on the web; and creating new LDraw parts.
+
+## LDraw library pages for the plan's recalled facts
+
+47. **[S47]** Official File parts/3001b.dat, "Brick 2 x 4 with Hole in Top". https://library.ldraw.org/parts/35615 · public page of the LDraw.org Parts Tracker. Read 26 November 2026 (the extract shown by a web search). Established: a brick part refers to stud group primitives such as `stug-2x2.dat` and `stug4-1x3.dat` and to box primitives, and uses `0 BFC INVERTNEXT` before an inverted primitive; its header carries `!LDRAW_ORG Part UPDATE`, `!LICENSE` and `!KEYWORDS` lines.
+
+## The plan's recalled facts, checked
+
+`DEV_PLAN.md` listed facts recalled and not yet checked. They were checked on 26 November 2026 as follows. The full use of each is in `LDRAW.md` and `CONNECTIONS.md`.
+
+| Fact | Result | Source |
+| --- | --- | --- |
+| `0 STEP` ends a building step | confirmed | [S1] |
+| `0 FILE` starts a block of a multi-part document; the first block is the main model | confirmed | [S2] |
+| The colour definitions file is `LDConfig.ldr` with `!COLOUR` lines | confirmed | [S3] |
+| Stud primitive file names | confirmed that parts refer to stud and stud group primitives (`stug-2x2.dat` and `stug4-1x3.dat` seen); the full list of stud primitives is for `CONNECTIONS.md` | [S47] |
+| The back-face culling extension | confirmed: `BFC CERTIFY`, `INVERTNEXT`, winding reversed by a negative determinant | [S4] |
+| Address of `complete.zip` | confirmed: `https://library.ldraw.org/library/updates/complete.zip`, rebuilt with each official release | [S7, S8] |
+| Size of `complete.zip` | not confirmed in this lane; to be read from the server when the library card is built | none |
+| Part 3001 is the 2 by 4 brick | confirmed | [S9] |
