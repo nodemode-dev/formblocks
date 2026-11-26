@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The MCP server speaks of the model, not the notes · 0.2.0 (app/automation/mcp.py)
+
+`formblocks_status` still read `doc.notes`, which the model's document no longer has, so the first tool an agent is told to call failed with an attribute error. It now answers the placement count of the whole model, the model's file and its unsaved mark beside the revision. The server's instructions and the descriptions of `formblocks_get_doc` and `formblocks_execute` describe the model and the four command kinds (read, view, change, file) instead of a list of notes, and say that fetching the library is never an agent's to start. Checked: `formblocks_status` over `formblocks_engine.py mcp --headless` on an empty data folder answered 0 placements and 41 commands.
+
 ## Reading the recent files · 0.2.0 (app/cmd/commands/model.py)
 
 `model.recent` is `file.recent` of `SPEC.md` 14.7, the read behind File, Open recent and the start card: the remembered files newest first with their kind, when they were last opened or saved, and `exists`. Choosing one is `model.open` with its path, so the list needs no command of its own to open.

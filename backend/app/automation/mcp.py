@@ -17,11 +17,14 @@ META_INFO = "io.modelcontextprotocol/serverInfo"
 MAX_TEXT = 60000
 SERVER_INFO = {"name": "formblocks", "title": "FormBlocks", "version": __version__}
 INSTRUCTIONS = (
-    "FormBlocks keeps one document: a list of notes, each with an id and a text, and a revision number that rises with every change. "
-    "Start with formblocks_status, then read the notes with formblocks_get_doc. formblocks_list_commands lists every command with its "
-    "parameters; each also has its own cmd_* tool, and formblocks_execute runs any of them by name. Every change is one undo step: "
-    "formblocks_undo and formblocks_redo take them back and put them back. A change you make from outside the FormBlocks window waits "
-    "until the person allows it there; if they decline, say what you wanted to do instead of trying again."
+    "FormBlocks keeps one open model of LDraw parts: submodels holding placements (part, colour, position and rotation in LDU, -Y up) "
+    "in steps, and a revision number that rises with every change. Start with formblocks_status, then read the model with "
+    "formblocks_get_doc or with cmd_model_tree, which is smaller.formblocks_list_commands lists every command with its parameters and its kind; "
+    "each also has its own cmd_* tool, and formblocks_execute runs any of them by name. A read command only reads; a view command changes "
+    "the selection, the step shown or the submodel being edited and is no undo step; a change command is one undo step, which "
+    "formblocks_undo and formblocks_redo take back and put back; a file command opens, starts or writes a model file and is never undone. "
+    "A change or file command you send from outside the FormBlocks window waits until the person allows it there; if they decline, say "
+    "what you wanted to do instead of trying again. Fetching the parts library is never yours to start."
 )
 
 PARSE_ERROR, INVALID_REQUEST, METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL = -32700, -32600, -32601, -32602, -32603
@@ -65,7 +68,9 @@ def t_status(server, a):
         "app": config.APP_ID,
         "version": __version__,
         "revision": doc.revision,
-        "notes": len(doc.notes),
+        "placements": len(doc.model.all_ids()),
+        "path": doc.file,
+        "dirty": doc.dirty,
         "commands": len(registry.commands()),
         "data_folder": str(config.data_dir()),
         "engine": "headless" if server.who == HEADLESS else "running",
@@ -100,10 +105,10 @@ def t_redo(server, a):
 
 
 FIXED = [
-    ("formblocks_status", "Read what this FormBlocks is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}), forms.annotations(True), t_status),
+    ("formblocks_status", "Read what this FormBlocks is: its version, the model's revision, placement count, file and unsaved mark, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}), forms.annotations(True), t_status),
     ("formblocks_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
-    ("formblocks_get_doc", "Read the document: {notes: [{id, text}], revision}. The revision rises by one with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
-    ("formblocks_execute", "Run any command by name with a JSON object of its parameters, for example {command: 'note.add', params: {text: 'Buy milk'}}. formblocks_list_commands gives the names and parameters. Returns {ok, command, result, revision}.", _obj({"command": {"type": "string", "maxLength": 120}, "params": {"type": "object"}}, ["command"]), forms.annotations(False, destructive=True), t_execute),
+    ("formblocks_get_doc", "Read the whole open model: {model: {main, submodels, data}, selection, step, steps, submodel, editing, path, kind, dirty, undo, redo, revision}, each submodel with its steps and placements (id, part, colour, position, rotation, hidden). The revision rises with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
+    ("formblocks_execute", "Run any command by name with a JSON object of its parameters, for example {command: 'part.place', params: {part: '3001', colour: 4, position: [0, 0, 0]}}. formblocks_list_commands gives the names and parameters. Returns {ok, command, result, revision}.", _obj({"command": {"type": "string", "maxLength": 120}, "params": {"type": "object"}}, ["command"]), forms.annotations(False, destructive=True), t_execute),
     ("formblocks_undo", "Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list.", _obj(STEPS), forms.annotations(False, destructive=True), t_undo),
     ("formblocks_redo", "Redo changes that formblocks_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}.", _obj(STEPS), forms.annotations(False), t_redo),
 ]
