@@ -2,7 +2,7 @@
 """Smoke-run the FormBlocks MCP server over stdio. Standard library only.
 
 usage: mcp_smoke.py [--root DIR] [--timeout SECONDS]
-Starts "./formblocks mcp" with a throwaway data folder in which the person has allowed this one client (as the
+Starts "./formblocks mcp --headless" with a throwaway data folder in which the person has allowed this one client (as the
 window's "always allow" would), runs initialize, tools/list, formblocks_status,
 formblocks_get_doc, the step.break_after tool (a change that needs no parts library), formblocks_get_doc, formblocks_undo
 and formblocks_get_doc, then closes stdin.
@@ -103,7 +103,7 @@ def main():
     allow_in(folder, CLIENT)
     env = dict(os.environ, FORMBLOCKS_DATA_DIR=folder)
     try:
-        session = Session([launcher, "mcp"], env, opts.timeout)
+        session = Session([launcher, "mcp", "--headless"], env, opts.timeout)
     except OSError as err:
         print("FAIL cannot start %s: %s" % (launcher, err))
         return 2

@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The MCP smoke runs its server headless · 0.2.0 (../skills/formblocks-harness/scripts/mcp_smoke.py)
+
+`mcp_smoke.py` started `./formblocks mcp` with a throwaway data folder, but `mcp` bridges to any engine answering on the port and then cannot read that engine's window key in the throwaway folder, so the smoke failed whenever the app was booted. It now passes `--headless`, as FormAnything's template does since its own fix. Checked with the engine and window running on 8330 and 5330: all five steps passed.
+
 ## Scripts follow FormCAD's wording, as the template's do now · 0.2.0 (install_all, install_frontend, build_frontend, install_desktop, boot_all, doctor, lib.sh, their twins, ../formblocks, ../build_app.bat)
 
 FormBlocks is Apache-2.0 and may take code only from the Apache-2.0 family apps. A provenance review compared every long line of the tree with the GPL family repositories and FormAnything's GPL folders and found lines in these scripts that matched FormAnything's own GPL-3.0-only setup scripts and no Apache source: npm's audit and fund switches, the doctor's npm line. The scaffold was made from FormAnything's template before the template itself was corrected for the same finding (FormAnything commit b0fb058, "take the setup scripts' wording from formcad"), so the same corrections are made here by hand: the install option check, the doctor's npm, package and port lines, the frontend install called from the build and desktop steps written out in FormCAD's form, and the help and boot wording. What the scripts do is unchanged, except that `install` names its one option in its refusal. Checked: `bash -n` on every changed script, `./formblocks install --bogus` refused with exit 1, `./formblocks doctor` exit 0; the `.bat` twins were not run.
