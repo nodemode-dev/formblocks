@@ -1,6 +1,6 @@
 # Provenance
 
-FormBlocks is specified clean room. Every behaviour in `SPEC.md` was learned from the public pages listed below, read on the web on 26 November 2026, and written down in our own words as an outcome a person can observe; no brick building program, its files, its source code (open or closed), its help text, artwork, part data or connection data was downloaded, opened, run, decompiled or copied. This is the one file in `spec/` where other products and companies are named, and only to say where a public page came from.
+FormBlocks is specified clean room. Every behaviour in `SPEC.md`, and every LDraw fact in `LDRAW.md` and `CONNECTIONS.md`, was learned from the public pages listed below, read on the web on 26 November 2026, and written down in our own words as an outcome a person can observe; no brick building program, its files, its source code (open or closed), its help text, artwork, part data or connection data was downloaded, opened, run, decompiled or copied. This is the one file in `spec/` where other products and companies are named, and only to say where a public page came from.
 
 Each entry gives the source id used in `SPEC.md`, the title, the address, the kind of source, the date read, and what it established. Product names are trademarks of their owners and are used here only to identify the pages read. LEGO is a trademark of the LEGO Group, which does not sponsor, authorise or endorse FormBlocks.
 
@@ -87,17 +87,62 @@ Each entry gives the source id used in `SPEC.md`, the title, the address, the ki
 
 47. **[S47]** Official File parts/3001b.dat, "Brick 2 x 4 with Hole in Top". https://library.ldraw.org/parts/35615 · public page of the LDraw.org Parts Tracker. Read 26 November 2026 (the extract shown by a web search). Established: a brick part refers to stud group primitives such as `stug-2x2.dat` and `stug4-1x3.dat` and to box primitives, and uses `0 BFC INVERTNEXT` before an inverted primitive; its header carries `!LDRAW_ORG Part UPDATE`, `!LICENSE` and `!KEYWORDS` lines.
 
+## The sources of `LDRAW.md` and `CONNECTIONS.md`
+
+`LDRAW.md` (how FormBlocks reads and writes LDraw files and uses the library) and `CONNECTIONS.md` (the connection model) were written from LDraw documents and official library files only, read or fetched on 26 November 2026. Each carries its own short source keys, listed at its foot; this table gives every key its id in this list, so one list covers the whole folder. `CONNECTIONS.md` also cites `LDRAW.md` itself as [LDRAW], and marks its own design by giving no key; `LDRAW.md` marks it [ours].
+
+| Key | Id | Source |
+| --- | --- | --- |
+| [FF] | [S1] | the file format specification, above |
+| [MPD] | [S2] | the MPD and !DATA extension, above |
+| [COL] | [S3] | the colour definition extension, above |
+| [BFC] | [S4] | the back-face culling extension, above (its revision of 9 November 2006) |
+| [CAT] | [S5] | the !CATEGORY and !KEYWORDS extension, above |
+| [LEGAL] | [S10] | the Legal Info page, above |
+| [OMR] | [S12] | the Official Model Repository specification, above |
+| [HDR] | [S48] | below |
+| [LIB] | [S49] | below |
+| [DOCS] | [S50] | below |
+| [PRIM] | [S51] | below |
+| [UPD] | [S52] | below |
+| [ZIP] | [S53] | below |
+| [CA] | [S54] | below |
+| [CFG] | [S55] | below |
+| [README] | [S56] | below |
+| [F-PATH] | [S57] | below |
+| [F-RES] | [S58] | below |
+| [F-LIB] | [S59] | below |
+| [F-ROT] | [S60] | below |
+| [PART] | [S61] | below |
+
+48. **[S48]** Official Library Header Specification, revision of 21 February 2025. https://www.ldraw.org/article/398.html · LDraw.org standards document. Read 26 November 2026. Established: the order of a library file's header lines; the description prefixes for sub-parts, obsolete and moved files, aliases, third-party and physical colour parts; the `!LDRAW_ORG` types and qualifiers and the `YYYY-RR` release name; the four `!LICENSE` forms; that a moved file holds a header and one reference to its new number.
+49. **[S49]** LDraw.org Official Parts Library Specifications, revision 2.4 (3 February 2023). https://www.ldraw.org/article/512.html · LDraw.org standards document. Read 26 November 2026. Established: lower-case official names of at most 25 characters; the origin of a part with studs centred on its top studs with studs pointing up; colour 24 only on lines; every official part certified for back-face culling.
+50. **[S50]** LDraw.org documentation index. https://www.ldraw.org/docs-main.html · LDraw.org page. Read 26 November 2026. Established: which language extensions are official; that none defines a rotation step.
+51. **[S51]** Primitives Reference. https://wiki.ldraw.org/wiki/Primitives_Reference · LDraw.org wiki page. Read 26 November 2026. Established: the names and short descriptions of the stud, stud group, tube and other underside primitives, and the 16 and 48 segment primitive sets.
+52. **[S52]** Library updates page. https://library.ldraw.org/updates · page of the LDraw.org library site. Read 26 November 2026. Established: the latest release, `2026-10`; the complete library offered as `complete.zip` at `https://library.ldraw.org/library/updates/complete.zip`; each release's changed files offered as its own zip.
+53. **[S53]** The server's answer for `complete.zip`, and the archive's central directory read by an HTTP range request (no file extracted). https://library.ldraw.org/library/updates/complete.zip · HTTP response from library.ldraw.org. Read 26 November 2026. Established: 146,853,687 bytes, last modified 9 November 2026; the same path on `www.ldraw.org` answers 404; the folders of the library and the number of files in each.
+54. **[S54]** `CAreadme.txt`. https://library.ldraw.org/library/official/CAreadme.txt · the library's licence readme, as served by LDraw.org. Read 26 November 2026. Established: the library is under CC BY 2.0 and CC BY 4.0 as the Contributor Agreement specifies; CC BY 4.0 alone covers files submitted or edited on or after 5 March 2023 and older files whose authors and editors all affirmed the new agreement; the five items of attribution; models that only reference parts and rendered pictures are not derivative works.
+55. **[S55]** `LDConfig.ldr`. https://library.ldraw.org/library/official/LDConfig.ldr · the library's colour definitions file. Read 26 November 2026. Established: its update of 9 November 2026 and its 322 `!COLOUR` lines.
+56. **[S56]** `Readme.txt`. https://library.ldraw.org/library/official/Readme.txt · the library's readme. Read 26 November 2026. Established: what the `parts`, `parts/s`, `p` and `p/48` folders hold; that updates are installed in order.
+57. **[S57]** Forum thread "Standardize official search path". https://forums.ldraw.org/printthread.php?tid=24490 · public forum thread on forums.ldraw.org. Read 26 November 2026. Established: a proposed, unratified order for looking sub-files up.
+58. **[S58]** Forum thread "Concerning the p/8 and p/48 folders" (post of 4 March 2016). https://forums.ldraw.org/printthread.php?tid=20928 · public forum thread on forums.ldraw.org. Read 26 November 2026. Established: the two uses of the low and high resolution primitive folders.
+59. **[S59]** Forum thread "Updating the Library". https://forums.ldraw.org/printthread.php?tid=28804 · public forum thread on forums.ldraw.org. Read 26 November 2026. Established: that a folder holding `p` and `parts` is a library, with `parts/s`, `p/8` and `p/48` for the rest.
+60. **[S60]** Forum thread "ROTSTEP questions". https://forums.ldraw.org/printthread.php?tid=21487 · public forum thread on forums.ldraw.org, seen in search results only and not opened. Read 26 November 2026. Established: only that a rotation step command is discussed as an extension that came from one program.
+61. **[S61]** Official library files fetched one by one from https://library.ldraw.org/library/official/parts/ and https://library.ldraw.org/library/official/p/ · LDraw.org official library, CC BY 4.0. Read 26 November 2026. The files are listed at the foot of `LDRAW.md` and `CONNECTIONS.md`. Established: the geometry the dimensions and worked examples are measured from; that `3023.dat` is now a file moved to `3023b.dat`; that part descriptions carry runs of spaces, as in the description of 3001.
+
 ## The plan's recalled facts, checked
 
-`DEV_PLAN.md` listed facts recalled and not yet checked. They were checked on 26 November 2026 as follows. The full use of each is in `LDRAW.md` and `CONNECTIONS.md`.
+`DEV_PLAN.md` listed facts recalled and not yet checked. They were checked on 26 November 2026 as follows; the section of `LDRAW.md` named in each row gives the detail and its own source keys.
 
-| Fact | Result | Source |
-| --- | --- | --- |
-| `0 STEP` ends a building step | confirmed | [S1] |
-| `0 FILE` starts a block of a multi-part document; the first block is the main model | confirmed | [S2] |
-| The colour definitions file is `LDConfig.ldr` with `!COLOUR` lines | confirmed | [S3] |
-| Stud primitive file names | confirmed that parts refer to stud and stud group primitives (`stug-2x2.dat` and `stug4-1x3.dat` seen); the full list of stud primitives is for `CONNECTIONS.md` | [S47] |
-| The back-face culling extension | confirmed: `BFC CERTIFY`, `INVERTNEXT`, winding reversed by a negative determinant | [S4] |
-| Address of `complete.zip` | confirmed: `https://library.ldraw.org/library/updates/complete.zip`, rebuilt with each official release | [S7, S8] |
-| Size of `complete.zip` | not confirmed in this lane; to be read from the server when the library card is built | none |
-| Part 3001 is the 2 by 4 brick | confirmed | [S9] |
+| Fact | Result | Where verified | Source |
+| --- | --- | --- | --- |
+| `0 STEP` ends a building step | confirmed | `LDRAW.md`, "Steps and other META commands" | [S1] |
+| `0 FILE` starts a block of a multi-part document; the first block is the main model | confirmed, with `0 NOFILE` and `0 !DATA` | `LDRAW.md`, "Multi-part documents" | [S2] |
+| The colour definitions file is `LDConfig.ldr` with `!COLOUR` lines | confirmed: at the library root, 322 colours in the copy of 9 November 2026 | `LDRAW.md`, "The colour definitions file" | [S3, S53, S55] |
+| Stud primitive file names | confirmed; many files named `stud*` are underside primitives, not studs | `LDRAW.md`, "Stud and underside primitives"; `CONNECTIONS.md`, "Which primitives count" | [S47, S51, S61] |
+| The back-face culling extension | confirmed: `BFC CERTIFY`, `INVERTNEXT`, winding reversed by a negative determinant | `LDRAW.md`, "Back-face culling" | [S4] |
+| Address of `complete.zip` | confirmed: `https://library.ldraw.org/library/updates/complete.zip`, rebuilt with each official release; not on `www.ldraw.org` | `LDRAW.md`, "`complete.zip`" | [S7, S8, S52, S53] |
+| Size of `complete.zip` | 146,853,687 bytes, last modified 9 November 2026; it changes with each release, so FormBlocks shows the size the server reports when asked | `LDRAW.md`, "`complete.zip`" | [S53] |
+| Part 3001 is the 2 by 4 brick | confirmed: eight studs, 80 by 40 by 24 LDU | `LDRAW.md`, "Units and axes" and "The plan's recalled facts, checked" | [S9, S61] |
+| The library's licence | widened: CC BY 4.0 alone also covers older parts whose authors and editors all affirmed the new agreement | `LDRAW.md`, "The licence" | [S54] |
+| The 1 x 2 plate is `3023.dat` | corrected: `3023.dat` is now a file moved to `3023b.dat`; the index follows the move | `LDRAW.md`, "The header of an official library file" | [S48, S61] |
