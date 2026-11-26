@@ -3,7 +3,9 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import shutil
 import tempfile
+import time
 from pathlib import Path
 
 from .codec import LayoutError
@@ -12,6 +14,7 @@ from .mesh import PartMesh
 FOLDER = "meshes"
 SUFFIX = ".fbm"
 TEMP_PREFIX = ".writing-"
+STALE_SECONDS = 3600
 
 _UNSAFE = re.compile(r"[^a-z0-9_.-]+")
 
@@ -68,3 +71,24 @@ class MeshCache:
                     os.unlink(temp)
                 except OSError:
                     pass
+
+    def prune(self, key: str) -> list[str]:
+        keep = self.folder(key).name
+        dropped: list[str] = []
+        try:
+            children = list(self.root.iterdir())
+        except OSError:
+            return dropped
+        for child in children:
+            if child.name == keep or not child.is_dir():
+                continue
+            shutil.rmtree(child, ignore_errors=True)
+            dropped.append(child.name)
+        cutoff = time.time() - STALE_SECONDS
+        for leftover in self.folder(key).glob(f"*/{TEMP_PREFIX}*"):
+            try:
+                if leftover.stat().st_mtime < cutoff:
+                    leftover.unlink()
+            except OSError:
+                pass
+        return dropped
