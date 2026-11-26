@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The last spacing literals come from tokens · 0.2.0 (src/styles/tokens.css, controls.css, palette.css, panel.css, scrollbars.css)
+
+A review for literals outside the tokens file found the template's 2 px list gaps in the palette and the side panel, the scrollbar thumb's 2 px border and the focus ring's 2 px width and 1 px offset. They now read `--hair-gap`, `--focus-w` and `--focus-offset`, added to `tokens.css` with the same values, so nothing on screen moves. Left as they are, on purpose: the 720 px breakpoint in `shell.css` (a media query cannot read a custom property), the zero sizes of the dock's gaps, the fallbacks inside `dock-tokens.css`, the two background colours in `index.html`'s inline style, which must paint before any stylesheet loads to keep the first frame from flashing, and the dock module's own files, which are copied unchanged under their manifest. Checked: `npm run build`.
+
 ## The main area lists the model's parts until the viewport exists · 0.2.0 (src/ui/model-view.ts, src/ui/doc-store.ts, src/io/api.ts, src/styles/model.css, src/main.ts, src/app.ts, index.html)
 
 `GET /api/doc` answers the model now, and the starter's notes view read `notes` from it, so the main area failed on its first answer and its add, remove and clear buttons sent `note.*` commands that no longer exist. Until the viewport and palettes of `SPEC.md` section 1 are built, the main area is a read-only list of the placements of the submodel being edited (id, part, colour, position, step, hidden), under the submodel's title, the model's file and its unsaved mark. The store keeps the same shape of answer as before (the view and the ids that changed), so the list is patched by id and a placement that did not change is not touched. Parts are placed from the command line or by an agent; the window has no control that changes the model besides undo and redo. The notes view and its stylesheet are removed; `model.css` takes the main area's grid from it with the same tokens. Checked: `npm run typecheck` and `npm run build`; not looked at in a browser here.

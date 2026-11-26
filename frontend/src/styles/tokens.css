@@ -110,6 +110,9 @@
   --icon: 16px;
   --icon-lg: 18px;
   --line-w: 1px;
+  --hair-gap: 2px;
+  --focus-w: 2px;
+  --focus-offset: 1px;
 
   --topbar-h: 40px;
   --status-h: 26px;
