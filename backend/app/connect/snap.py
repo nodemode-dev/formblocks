@@ -135,6 +135,24 @@ class _Index:
         found.sort(key=lambda item: (item[0].order, item[0].key, item[1]))
         return found
 
+    def occupy(self, registry: Registry, settings: SnapSettings) -> None:
+        self.taken: set[tuple[str, int]] = set()
+        self.ground_taken: set[tuple[int, int]] = set()
+        for placed in self.placed:
+            for j, a in enumerate(placed.model_connectors):
+                for other, k, b in self.near(a.position, settings.mate_distance):
+                    if other.key == placed.key:
+                        continue
+                    found = registry.mate(a, b)
+                    if found is not None and found.residual <= settings.mate_distance:
+                        self.taken.add((placed.key, j))
+                if registry.pair(a.kind, ground.KIND):
+                    lattice, b = ground.nearest(a.position)
+                    found = registry.mate(a, b)
+                    if found is not None and found.residual <= settings.mate_distance:
+                        self.taken.add((placed.key, j))
+                        self.ground_taken.add(lattice)
+
 
 def _grow(box: Box, margin: float) -> Box:
     lo, hi = box
@@ -158,11 +176,15 @@ def _proposals(
 
     for a in held:
         for placed, j, b in index.near(a.position, settings.reach):
+            if (placed.key, j) in index.taken:
+                continue
             found = registry.mate(a, b)
             if found is not None:
                 propose(found.correction.translation, (placed.order, placed.key, j, (0, 0)))
         if settings.ground and registry.pair(a.kind, ground.KIND):
             for lattice, b in ground.studs_near(a.position, settings.reach):
+                if lattice in index.ground_taken:
+                    continue
                 found = registry.mate(a, b)
                 if found is not None:
                     propose(found.correction.translation, (GROUND_ORDER, "", 0, lattice))
@@ -173,11 +195,15 @@ def _pairs(moved: Sequence[Connector], index: _Index, registry: Registry, settin
     pairs: list[Pair] = []
     for i, a in enumerate(moved):
         for placed, j, b in index.near(a.position, settings.mate_distance):
+            if (placed.key, j) in index.taken:
+                continue
             found = registry.mate(a, b)
             if found is not None and found.residual <= settings.mate_distance:
                 pairs.append(Pair(i, placed.key, placed.order, j))
         if settings.ground and registry.pair(a.kind, ground.KIND):
             lattice, b = ground.nearest(a.position)
+            if lattice in index.ground_taken:
+                continue
             found = registry.mate(a, b)
             if found is not None and found.residual <= settings.mate_distance:
                 pairs.append(Pair(i, None, GROUND_ORDER, 0, lattice))
@@ -230,6 +256,7 @@ def candidates(
 ) -> list[Candidate]:
     registry = registry or load()
     index = _Index(near)
+    index.occupy(registry, settings)
     model = [c.placed(pose) for c in held.connectors]
     found: list[Candidate] = []
     for _rank, d in sorted(_proposals(model, index, registry, settings).values(), key=lambda item: item[0]):
