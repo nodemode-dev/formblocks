@@ -60,6 +60,10 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - With no model open the viewport shows a start card with "new model", "open", and the recent files list. [S15]
 - When no LDraw parts library is known, the viewport shows the library card instead: find a library folder already on this computer, or fetch the library, with the address it will come from, its size, its licence and whose work it is shown before anything is downloaded. [S7, S8, S11; our own design]
+- "Find a folder" accepts a folder that holds `parts`, `p` and `LDConfig.ldr`; FormBlocks reads it in place and never writes into it. [S59; our own design]
+- "Fetch" names the one address it will use, `https://library.ldraw.org/library/updates/complete.zip`, and the size the server reports at that moment. The archive is rebuilt with every release, about monthly, so no stored size is shown; when last measured it was 146,853,687 bytes (about 147 MB), for the archive of 9 November 2026. [S7, S52, S53; our own design]
+- The consent text beside the Fetch button reads, with the reported size filled in: "FormBlocks will download the LDraw Parts Library, about 147 MB, from library.ldraw.org and keep it on this computer. The parts are the work of the library's many authors. Each part is licensed under CC BY 4.0, or, for some older parts, under CC BY 2.0 and CC BY 4.0; each part's own file names its author and its licence. FormBlocks fetches nothing else." Under it the card shows the attribution set out in `LDRAW.md`, "The attribution FormBlocks shows". [S54; our own design]
+- After a fetch FormBlocks records the address, the size, the server's date, the archive's SHA-256 and the library release, as `LDRAW.md`, "What FormBlocks records", sets out. [S53; our own design]
 - Until a library is present, the parts palette shows an empty state that points at the library card, and every command that needs a part answers that no library is installed. [our own design]
 
 ### 1.4 Edge cases

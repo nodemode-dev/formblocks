@@ -392,7 +392,7 @@ Two consequences used by the connection model [ours, by arithmetic from the rows
 
 ### `complete.zip`
 
-- The library's updates page offers, for the latest release, "Complete LDraw.org Library Zip archive (complete.zip)" at `https://library.ldraw.org/library/updates/complete.zip`, a Windows installer of the same library, and a zip of only the files changed in that release [UPD].
+- The library's updates page offers, for the latest release, the whole library as one zip archive, `complete.zip`, at `https://library.ldraw.org/library/updates/complete.zip`, a Windows installer of the same library, and a zip of only the files changed in that release [UPD].
 - The latest release today is `2026-10` [UPD].
 - The server's answer today for `complete.zip`: `200`, `content-type: application/zip`, `content-length: 146853687` (146.9 MB, 140.0 MiB), `last-modified: Mon, 09 Nov 2026 02:54:45 GMT` [ZIP]. The same path under `www.ldraw.org` answers 404 [ZIP].
 - The archive is rebuilt with each official release, so its size and checksum change; FormBlocks shows the size the server reports at the moment of asking, not a stored number [ours].
