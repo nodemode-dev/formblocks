@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Insert LDraw model · 0.2.0 (app/cmd/commands/model.py, app/cmd/args.py, app/cmd/commands/submodel.py)
+
+`model.insert {path, position?, submodel?}` is `SPEC.md` 14.3's "Insert LDraw model" (`file.insert_ldraw` in 14.7): every model block of another `.ldr`, `.mpd` or `.fblk` comes in as a submodel, and one use of its main model is placed at `position` in the step shown, as one undo step; the window then picks the use up as a ghost. A block whose name the open model already uses is given the next free numbered name and every reference to it inside the inserted blocks follows, so inserting the same file twice gives `car.ldr` and `car 2.ldr`, each complete. Placements get new ids from the open model's counter. `!DATA` blocks come along unless their name is taken, in which case they are listed as skipped rather than renamed, since a texture is found by its name and renaming it would break the line that uses it. A `.dat` is refused: a part is placed with `part.place`. `free_name` and `taken` moved from the submodel commands to `args.py` so make independent and insert number names the same way, data blocks included.
+
 ## Make independent · 0.2.0 (app/cmd/commands/submodel.py)
 
 `submodel.independent {id, new_name?}` is `SPEC.md` 10.2's "Make independent": the submodel of one use is copied whole (its header with the `Name:` line changed, its steps and their names, the lines it keeps, its placements under new ids) into a block right after the original, and that use alone now names the copy. The other uses still share the original, and an original left with no uses stays, marked unused. With no name given the copy takes the original's name with the next free number, `Front 2.ldr`, which reads as what it is; spaces are allowed in an LDraw file name, which is the rest of the line.

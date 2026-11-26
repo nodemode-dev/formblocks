@@ -119,3 +119,16 @@ def step_number(doc, key: str, value: int, field: str = "step", new: bool = Fals
 
 def count(n: int, word: str = "part") -> str:
     return "%d %s%s" % (n, word, "" if n == 1 else "s")
+
+
+def taken(doc, block: str) -> bool:
+    return doc.model.find(block) is not None or any(key_of(b.get("data", "")) == key_of(block) for b in doc.model.meta["blocks"])
+
+
+def free_name(doc, block: str) -> str:
+    stem, dot, ext = block.rpartition(".")
+    stem, ext = (stem, "." + ext) if dot else (block, ".ldr")
+    n = 2
+    while taken(doc, "%s %d%s" % (stem, n, ext)):
+        n += 1
+    return "%s %d%s" % (stem, n, ext)

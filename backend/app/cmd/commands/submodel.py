@@ -219,15 +219,6 @@ def delete(doc, name: str, with_uses: bool | None = None) -> dict:
     return {"removed": block, "uses": uses}
 
 
-def _free_name(doc, block: str) -> str:
-    stem, dot, ext = block.rpartition(".")
-    stem, ext = (stem, "." + ext) if dot else (block, ".ldr")
-    n = 2
-    while doc.model.find("%s %d%s" % (stem, n, ext)) is not None:
-        n += 1
-    return "%s %d%s" % (stem, n, ext)
-
-
 @command(
     "submodel.independent",
     "Make Independent",
@@ -244,7 +235,7 @@ def independent(doc, id: str, new_name: str | None = None) -> dict:
     if inner is None:
         raise CommandError("id: %s is a part, not a use of a submodel." % id)
     source = m.submodel(inner)
-    block = args.submodel_name(doc, new_name, "new_name") if new_name is not None else _free_name(doc, source["name"])
+    block = args.submodel_name(doc, new_name, "new_name") if new_name is not None else args.free_name(doc, source["name"])
     copy = {"name": block, "trailer": list(source["trailer"]), "steps": []}
     copy["header"] = ["0 Name: %s" % block if isinstance(h, str) and h.startswith("0 Name:") else h for h in source["header"]]
     for step in source["steps"]:

@@ -1,6 +1,7 @@
 from app.cmd import args
 from app.cmd.registry import CommandError, Param, command
 from app.doc import convert, files, views
+from app.doc.model import META, PLACE, SUB, key_of, new_placement
 
 PATH = 4096
 DISCARD = Param("discard", "boolean", "Drop unsaved changes to the open model; without it a model with unsaved changes is kept and the command refused.", False)
@@ -80,6 +81,60 @@ def save_as(doc, path: str) -> dict:
     if kind == "fblk":
         doc.mark_saved(str(target), "fblk")
     return _summary(doc) | {"written": str(target), "writtenKind": kind, "bytes": size}
+
+
+@command(
+    "model.insert",
+    "Insert LDraw Model",
+    "Bring another .ldr, .mpd or .fblk file into the open model as new submodels and place one use of its main model.",
+    params=(
+        Param("path", "string", "The file's full path.", True, PATH),
+        args.vector_param("position", "Where the use goes, in LDU; the origin when left out.", False),
+        args.submodel_param(),
+    ),
+)
+def insert(doc, path: str, position: list | None = None, submodel: str | None = None) -> dict:
+    m = doc.model
+    key = args.submodel(doc, submodel)
+    target = files.resolve(path)
+    files.kind_of(target, allowed=("ldr", "mpd", "fblk"))
+    other, info = files.read(target)
+    names: dict[str, str] = {}
+    for inner in other.keys():
+        name = other.name_of(inner)
+        names[inner] = args.free_name(doc, name) if args.taken(doc, name) else name
+        m.put(SUB + key_of(names[inner]), {"name": names[inner], "header": [], "trailer": [], "steps": []})
+        m.add_block(key_of(names[inner]))
+    for inner, name in names.items():
+        source = other.submodel(inner)
+        steps = []
+        for step in source["steps"]:
+            items = []
+            for item in step["items"]:
+                if isinstance(item, str):
+                    p = dict(other.placement(item))
+                    used = other.find(p["part"])
+                    if used is not None:
+                        p["part"] = names[used]
+                    item = m.new_id()
+                    m.put(PLACE + item, p)
+                items.append(item)
+            steps.append({"name": step["name"], "closed": step["closed"], "items": items})
+        header = ["0 Name: %s" % name if isinstance(h, str) and h.startswith("0 Name:") else h for h in source["header"]]
+        m.put(SUB + key_of(name), {"name": name, "header": header, "trailer": list(source["trailer"]), "steps": steps})
+    skipped = []
+    for block in other.meta["blocks"]:
+        if "data" in block:
+            if args.taken(doc, block["data"]):
+                skipped.append(block["data"])
+            else:
+                m.writable(META)["blocks"].append(dict(block))
+    main = names[other.main]
+    use = m.insert(key, doc.target_step(key), new_placement(main, 16, args.position(position) if position else [0.0, 0.0, 0.0]))
+    if key == doc.editing:
+        doc.view["selection"] = [use]
+    doc.label = "Insert %s" % target.name
+    return {"use": views.placement_json(m, use), "submodels": list(names.values()), "skippedData": skipped, "issues": info["issues"][:20]}
 
 
 @command(
