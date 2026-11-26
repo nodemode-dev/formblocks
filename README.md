@@ -113,11 +113,17 @@ Nothing, unless you ask. It has no account and no telemetry, and the engine list
 | `./formblocks clean [--all]` | remove build output (and the installs) |
 | `./formblocks version` | the version and commit |
 
-Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and agents alike. [CONTRIBUTING.md](CONTRIBUTING.md) says what CI runs, [docs/](docs) how a new app is made from this one and how it is released.
+Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and agents alike. [`spec/`](spec) is the authority on what FormBlocks does: write from it, and from the public LDraw documentation, never from another program. [CONTRIBUTING.md](CONTRIBUTING.md) says what CI runs, [docs/](docs) how FormBlocks came from the family's template and how it is released.
+
+## Repository
+
+`backend/` the engine (`app/library/` the parts library, `app/mesh/` part meshes, `app/ldraw/` the LDraw reader, `app/routers/` the routes) · `frontend/` the window · `src-tauri/` the desktop shell · `setup/` install and boot scripts · `skills/` agent skill packs · `spec/` the functional specification · `apps/` the proposed registry entry and portal row · `docs/` how it is made and released
+
+Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md) · Conduct: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) · Security: [`SECURITY.md`](SECURITY.md) · Notices: [`NOTICE.md`](NOTICE.md)
 
 ## Status
 
-0.1.0, pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
+Pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler once the app has its icons, which are not drawn yet. The parts library side has been run against the full official library of release 2026-10; the window is still the template's shell, with no parts palette and no viewport. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
 
 ## Licensing
 
