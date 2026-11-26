@@ -221,7 +221,7 @@ Studs (2): (-10, 0, 0) and (10, 0, 0), axis (0, -1, 0), from `stud.dat` through 
 
 Anti-studs by rule T: none. `stud3.dat` is not a tube.
 
-Anti-studs by rule G (2). `yb = 8`; vertices with y >= 0 span x -20 to 20 and z -10 to 10, so `nx = 2`, `nz = 1`. Candidates (-10, 8, 0) and (10, 8, 0). Faces in the plane y = 8: the rim (|x| from 16 to 20 or |z| from 6 to 10) and the bar's end disc, radius 4 round (0, 8, 0), since `stud3.dat`'s disc at its y = -4 lands at y = 4 + (-1)(-4) = 8. Each candidate is 10 from the bar's axis and at least 4 from the rim: open. The nearest probe, at x = +-7, is 7 from the bar's axis, more than its radius 4: clear up to y = 4.1, just under the ceiling at y = 4. All rays meet a wall or the bar.
+Anti-studs by rule G (2). `yb = 8`; vertices with y >= 0 span x -20 to 20 and z -10 to 10, so `nx = 2`, `nz = 1`. Candidates (-10, 8, 0) and (10, 8, 0). Faces in the plane y = 8: the rim (|x| from 16 to 20 or |z| from 6 to 10) and the bar's end disc, radius 4 round (0, 8, 0), since `stud3.dat`'s disc at its y = -4 lands at y = 4 + (-1)(-4) = 8. Each candidate is 10 from the bar's axis and 6 from the rim on each side: open. The nearest probe, at x = +-7, is 7 from the bar's axis, more than its radius 4: clear up to y = 4.1, just under the ceiling at y = 4. All rays meet a wall or the bar.
 
 | kind | position | axis | from |
 | --- | --- | --- | --- |
