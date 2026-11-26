@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## One byte layout for the cache and the window · 0.2.0 (FORMAT.md)
+
+The mesh cache and the route the window reads use the same bytes, so a cached mesh is served without being decoded and encoded again. The layout is a fixed 64-byte header and then plain arrays, each starting on a multiple of 4, so the window takes typed-array views on the buffer with no parsing and no copy; JSON was set aside because a large part's few hundred thousand floats would cost more to print and read than to draw. Counts and section order fix every offset, so the header carries no offsets of its own; the total length at offset 60 is there so a truncated file, such as one cut short by a full disk, is refused rather than read as a smaller part. Groups come first so the window can lay out its batches before reading the arrays. The name and the warnings ride at the end so a cached mesh still says which part it is and what was left out of it.
+
 ## Triangles and lines in colour-slot order · 0.2.0 (finish.py)
 
 The window draws one batch per part and colour, so the triangles are sorted into runs: the placement's own colour (16) first, its edge (24) second, then each fixed colour by number. The sort is stable, so within a run the walk's order is kept and two flattens of one part give the same bytes. Edge lines and optional lines are sorted the same way, which puts the ordinary edges (24) first and the edges under a fixed colour after them. Checked on two patterned parts: 3626bp01 gives a run of 674 triangles in 16 and 42 in black (0), 3068bp01 runs in 16, 0 and 14.
