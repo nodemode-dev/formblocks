@@ -4,11 +4,11 @@
   "group": "other",
   "status": "in-development",
   "kind": "bricks",
-  "summary": "Brick building: pick parts from the open LDraw library, place and snap them in 3D, and save LDraw files.",
+  "summary": "Brick building on the open LDraw parts library: find parts, place and snap them in 3D, colour them and save LDraw files.",
   "identifier": "ai.nodemode.formblocks",
   "repository": "https://github.com/nodemode-dev/formblocks",
   "licence": "Apache-2.0",
-  "project_extensions": [],
+  "project_extensions": [".fblk"],
   "minimum_os": {
     "macos": "macOS 14"
   }
