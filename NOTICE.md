@@ -47,3 +47,13 @@ FormBlocks was made from FormAnything's app template, which is FormCAD's skeleto
 | tauri 2, tauri-plugin-shell, tauri-plugin-dialog, tauri-plugin-single-instance, regex, serde, serde_json | MIT OR Apache-2.0 | `src-tauri/Cargo.toml`, exact versions in `src-tauri/Cargo.lock` |
 | windows-sys 0.61.2 (Windows) | MIT OR Apache-2.0 | `src-tauri/Cargo.toml` |
 | objc2, objc2-app-kit (macOS) | MIT OR Apache-2.0 OR Zlib | `src-tauri/Cargo.toml` |
+
+### Data fetched by the person, never bundled
+
+| Work | Licence | Where |
+| --- | --- | --- |
+| The LDraw Parts Library, by its many authors, from `https://library.ldraw.org/library/updates/complete.zip` | CC BY 2.0 and CC BY 4.0; each file's `!LICENSE` line says which applies, and `CAreadme.txt`, `CAlicense.txt` and `CAlicense4.txt` come with the library | fetched by the person on first run, after the consent the library card shows, into FormBlocks' data folder, or read in place from a folder the person already has; never in this repository, an installer or a release |
+
+FormBlocks shows this attribution in the About box and beside the download consent:
+
+> Parts and colours: the LDraw Parts Library, by its many authors, from library.ldraw.org. Licensed under CC BY 2.0 and CC BY 4.0 (creativecommons.org/licenses/by/2.0 and creativecommons.org/licenses/by/4.0); each part's author and licence are in its own file, and CAreadme.txt is included with the library. FormBlocks draws the parts from these files and does not change them. LDraw is a trademark owned and licensed by the Estate of James Jessiman. FormBlocks is not made or endorsed by LDraw.org.
