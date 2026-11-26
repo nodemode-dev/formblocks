@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import os
 import threading
 from pathlib import Path
 
@@ -29,8 +28,7 @@ def _release(service: LibraryService, check: LibraryCheck) -> tuple[str, str]:
     manifest = service.manifest()
     if manifest is not None and Path(manifest.folder) == check.root:
         return manifest.release, manifest.sha256
-    index = service.index_if_ready()
-    return (index.release if index is not None else ""), ""
+    return "", ""
 
 
 def compute_key(service: LibraryService, check: LibraryCheck) -> str:
@@ -39,15 +37,6 @@ def compute_key(service: LibraryService, check: LibraryCheck) -> str:
     digest.update(f"flattener {FLATTENER} layout {VERSION}\n{check.root.resolve()}\n{release}\n{sha256}\n".encode())
     for path in (check.config, check.parts, check.subparts, check.primitives, check.low_res, check.high_res):
         digest.update(f"{_stat(path)}\n".encode())
-    if check.parts is not None:
-        rows = []
-        with os.scandir(check.parts) as entries:
-            for entry in entries:
-                if entry.is_file():
-                    info = entry.stat()
-                    rows.append(f"{entry.name}:{info.st_size}:{info.st_mtime_ns}")
-        rows.sort()
-        digest.update("\n".join(rows).encode())
     return digest.hexdigest()
 
 
