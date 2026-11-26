@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## File name advice, and the list of references · 0.2.0 (lines.py)
+
+`name_problems` answers the format's advice for a file name in a type 1 line (not empty, at most 255 characters, none of `&`, `#`, `|`, `?`) as plain sentences. The format says "should", so these are warnings for the save path and the submodel rename command, never a reason to refuse a line on reading. The library's stricter rules for official names (25 characters, lower case) belong to the library lane and are not applied here. `references` lists the file names a run of records places, in order and with repeats, the building block for the multi-part reachability rule and for the resolver.
+
 ## The package surface · 0.2.0 (__init__.py, errors.py)
 
 `backend/app/ldraw/__init__.py` names everything another module may use: the text calls (`parse_text`, `write_text`, `write_bytes`, `decode_bytes`), the multi-part calls (`split_mpd`, `join_mpd`), the header calls (`read_header`, `write_header`), `read_colour_table`, the step and block calls, the project state calls, `read_model_file` and `write_model_file`, every record type and the errors. The package imports nothing outside the standard library and nothing else in `backend/app`, so the scaffold's engine and the library lane can import it without pulling in a web framework, and it does not need `backend/app/__init__.py`, which belongs to the scaffold. `EncodingError` was dropped before it was ever used: decoding falls back to code page 1252 and then Latin-1 and so never fails, and the encoding used is reported in `Decoded` instead.

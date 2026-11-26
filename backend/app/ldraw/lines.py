@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from .colours import EDGE_COLOUR, format_colour_code, parse_colour_code
@@ -149,6 +150,25 @@ class OptionalLine(Record):
 _SHAPES = {2: (EdgeLine, 2), 3: (Triangle, 3), 4: (Quad, 4), 5: (OptionalLine, 4)}
 
 DRAWING_TYPES = (SubfileRef, EdgeLine, Triangle, Quad, OptionalLine)
+
+NAME_LIMIT = 255
+NAME_AVOID = "&#|?"
+
+
+def name_problems(name: str) -> list[str]:
+    problems: list[str] = []
+    if not name.strip():
+        problems.append("the file name is empty")
+    if len(name) > NAME_LIMIT:
+        problems.append(f"the file name is longer than {NAME_LIMIT} characters")
+    avoided = sorted({c for c in name if c in NAME_AVOID})
+    if avoided:
+        problems.append("the file name holds " + " ".join(avoided) + ", which file names should avoid")
+    return problems
+
+
+def references(records: Iterable[Record]) -> list[str]:
+    return [r.name for r in records if isinstance(r, SubfileRef)]
 
 
 def parse_drawing(text: str, line_no: int | None = None) -> Record:
