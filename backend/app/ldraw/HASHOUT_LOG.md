@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## Multi-part statements as records · 0.2.0 (mpd.py)
+
+`0 FILE`, `0 NOFILE`, `0 !DATA` and `0 !:` each get a record. A file name is the rest of the line, trimmed and not split, the same rule the format gives for a type 1 name, because a submodel named with spaces is common in models people write and a reference to it must match. `0 FILE` or `0 !DATA` with no name, and `0 NOFILE` with anything after it, are structure errors: the extension gives NOFILE no parameters, and a block with no name cannot be referenced.
+
 ## Header lines as records of their own · 0.2.0 (header.py)
 
 Each header line the header specification lists is a record: `Name`, `Author`, `LdrawOrg`, `License`, `Help`, `Category`, `Keywords`, `CmdLine`, `Preview` and `History`. Their keywords are matched exactly as the specification writes them (`Name:`, `!LDRAW_ORG`), so a differently cased variant stays an unknown META line and is written back untouched rather than rewritten. `Author` splits off a trailing `[user name]` only when the line ends with one, since 3001's author line has none. `LdrawOrg` keeps the type word, every word between it and the release as qualifiers, and the release as `ORIGINAL` or `UPDATE` with its date; reading it by position rather than against the list of known words means `Configuration UPDATE 2026-11-09`, `Model` and any type the administrators add later all survive, while `is_part_type` still answers whether it names a library part type. `Keywords` holds the trimmed keywords with runs of whitespace reduced to one, as the keyword extension says, and writes them back joined by a comma and a space. `History` keeps the date and the name with its square brackets or braces, so a real name in braces with spaces in it survives; a line that does not fit that shape keeps its whole text.
