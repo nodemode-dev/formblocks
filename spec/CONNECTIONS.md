@@ -1,0 +1,520 @@
+# Connections in FormBlocks
+
+FormBlocks' own model of where parts connect and how a dragged part seats on another. The LDraw library describes shapes only and records nothing about connections, so every rule here is our own design, derived from the geometry of official library files and from the LDraw specifications summarised in `spec/LDRAW.md`. No other program's connection data, format or documentation was read or used. Statements taken from LDraw documents or measured in a library file carry a source key in square brackets, listed under "Sources" at the foot; everything without a key is our own design.
+
+Version 0.1.0. Written for Phase 5 of the development plan. The code lives in `backend/app/connect/`.
+
+## Scope of this pass
+
+- Two connector kinds: `stud` and `anti_stud`. Pins, axles, clips, bars, hinges, ball joints and flexible parts are later kinds, added as modules without changing the service (see "Adding a kind").
+- Snapping while a part is dragged, a grid when nothing snaps, an overrides file for parts the derivation gets wrong, and the overlap check (the coarse check `spec/NAMES.md` names), which can be switched off.
+- All coordinates are LDraw coordinates in LDU, with -Y up [LDRAW]. The conversion to the window's scene happens only in the engine's render output [LDRAW]; nothing in this document is in scene coordinates.
+
+## Terms
+
+- Part: a file in the library's `parts` folder that a model places [LDRAW].
+- Placement: one part in a model, with its colour and its 4 by 4 transform `P` from part coordinates to model coordinates.
+- Part coordinates: the part file's own axes. For a part with studs the origin is centred on the topmost stud group, the studs point up (-y) and the bottom of the studs is at y = 0 [LIB].
+- Footprint: the rectangle the part covers on its underside, in x and z.
+- Bottom plane: the plane y = `yb` through the part's lowest geometry, where `yb` is the greatest y of any vertex (because +y is down).
+
+## What a connector is
+
+A connector is one place on a part where another part can attach, in the part's own coordinates:
+
+```json
+{
+  "kind": "stud",
+  "position": [30, 0, 10],
+  "axis": [0, -1, 0],
+  "ref": null,
+  "length": 0,
+  "source": "stud.dat"
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `kind` | The registered kind's name, lower case with `_`. This pass registers `stud` and `anti_stud`. |
+| `position` | A point on the mating plane, in LDU, part coordinates. |
+| `axis` | A unit vector pointing out of the part, the way the connector faces: from a stud's base to its tip; from a receptacle out through its opening. |
+| `ref` | A unit vector at right angles to `axis` for kinds whose turn about the axis matters (a cross axle, a clip). `null` for studs and anti-studs, which are round. |
+| `length` | The distance along `axis` over which a partner may sit, for kinds that slide (an axle, a bar). 0 for studs and anti-studs. |
+| `source` | Where it came from: the primitive file name, `grid`, `tube:<file>` or `override`. Shown when a person inspects a part; never used by the snapping rule. |
+
+Rules:
+
+- Positions are rounded to 0.001 LDU and axes are normalised when a connector is made, so the same part always gives the same numbers.
+- A part's connectors are kept in one list sorted by `kind`, then `y`, then `z`, then `x`. Sorting makes the list stable, so two runs and two machines give the same order.
+- To get a placed connector in model coordinates: `position_model = P * position` (as a point), `axis_model = normalise(R * axis)` where `R` is the 3 by 3 part of `P`.
+- Two connectors mate when their kinds are a registered pair, their model positions are within 0.5 LDU of each other, and their model axes point in opposite directions within 5 degrees (`dot <= -cos 5 degrees`). The tolerances are wide enough for the three-decimal rounding of official files and narrow enough that a neighbouring stud, 20 LDU away, can never qualify.
+
+## The first two kinds
+
+### `stud`
+
+- A round peg of radius 6 and height 4 standing on a surface [LDRAW, PART].
+- `position`: the centre of the stud's base circle, which lies in the surface the stud stands on. For `stud.dat` that is its own origin, `(0, 0, 0)`, since its cylinder runs from y = 0 to y = -4 [PART].
+- `axis`: from the base to the tip, which is `(0, -1, 0)` in the stud primitive's own axes [PART].
+- Mates with: `anti_stud`.
+
+### `anti_stud`
+
+- A place on an underside that takes one stud: the space between walls, tubes and bars where a stud of radius 6 fits, or the inside of a tube of inner radius 6 [LDRAW, PART].
+- `position`: the centre of the opening, in the plane the partner's top surface touches when seated, so a seated stud's base and the anti-stud's position are the same point.
+- `axis`: out through the opening, `(0, 1, 0)` for an upright part, the opposite of the stud's.
+- Mates with: `stud`.
+
+So when a 2 x 4 brick sits squarely on another, each of its anti-studs at y = 24 meets a stud of the lower brick at y = 0 of that brick, and the upper brick's origin is 24 LDU above the lower's: brick height [LDRAW].
+
+### Why not "stud fits stud" by name
+
+The snapping rule never compares file names, colours or part categories. It compares only kinds, positions and axes. That is what lets the same rule seat a plate on a brick, a brick on a plate, a tile on a slope's studs, and later a kind no one has written yet.
+
+## Deriving studs
+
+### The walk
+
+Studs come from the part's own sub-file tree:
+
+1. Start at the part file with the identity transform `M`.
+2. For each type 1 line, compute the child transform `M' = M L` and normalise the referenced name (lower case, `\` read as `/`, then keep only the last path segment, so `48\stud.dat` and `8\stud.dat` count as `stud.dat`) [LDRAW].
+3. If the name is in the stud list below, the reference is a stud: record `position = M' (0, 0, 0)` and `axis = normalise(R' (0, -1, 0))`, where `R'` is the 3 by 3 part of `M'`, and do not descend into it.
+4. Otherwise descend into the file and continue. The walk goes through sub-parts, primitives, stud groups and other parts alike, because a part may be made of other parts (a moved file such as `3023.dat` is one line pointing to `3023b.dat`) [PART].
+5. A stud is kept only if it is unscaled: each column of `R'` has length 1 within 0.01. A stud scaled up or down is a decoration or a different size and would not fit an anti-stud. A mirrored stud (`det R' < 0`) is kept, because a round peg is the same in a mirror.
+6. Two studs closer than 0.5 LDU are one stud (a part that draws the same stud twice).
+
+The walk is the same walk the flattener makes [LDRAW], so it runs once per part and its result is cached with the mesh.
+
+### Which primitives count
+
+A stud is a peg of radius 6 and height 4 that stands up from a surface. The list is a list of exact file names, kept as data in the `stud` module, not a pattern, because many files whose names begin with `stud` are underside parts [PRIM, PART].
+
+Counted, each read and found to have a radius 6 outline from y = 0 to y = -4 unless marked [PRIM, PART]:
+
+| Files | Why they count |
+| --- | --- |
+| `stud.dat`, `studa.dat`, `stud26.dat`, `studp01.dat`, `studel.dat` | Regular solid studs, with or without base edge, logo-free, with a dot, with a contact |
+| `stud-logo.dat`, `stud-logo2.dat` to `stud-logo5.dat` | Regular studs with the maker's logo (the first read; the rest by their description) |
+| `stud2.dat`, `stud2a.dat`, `stud2-logo.dat` to `stud2-logo5.dat` | Open studs: outer radius 6, so they take an anti-stud the same way (`stud2.dat` read) |
+| `stud6.dat`, `stud6a.dat`, `stud9.dat`, `stud10.dat`, `stud13.dat`, `stud15.dat`, `stud17.dat`, `stud17a.dat` | Studs truncated at the side or opened for round and octagonal parts: still radius 6 where they exist, and they hold a part in real use (`stud6.dat`, `stud9.dat`, `stud10.dat`, `stud13.dat`, `stud15.dat`, `stud17.dat` read) |
+| `studh.dat`, `studhl.dat`, `studhr.dat` | Studs with a small hole at the edge: radius 6 (`studh.dat` read) |
+
+Stud groups (`stug-*.dat`, `stug2-*.dat` and the like) are not in the list: they are lists of the files above and the walk reaches those [PART].
+
+Not counted, with the reason:
+
+| Files | Why not |
+| --- | --- |
+| `stud3.dat`, `stud3a.dat` | A solid bar of radius 4 on the underside of 1 x N parts; it holds studs, it is not one [PART] |
+| `stud4.dat` and every `stud4*`, `*-*stud4*`, `stud16*`, `stud18a.dat`, `stud21a.dat`, `stud22a.dat` | Underside tubes; anti-stud sources, see below [PRIM, PART] |
+| `studx.dat`, `stud12.dat`, `stud23.dat`, `stud23d.dat` | Cross-shaped and square underside receptacles [PRIM, PART] |
+| `stud2s.dat`, `stud2s2.dat`, `stud2s2e.dat` | Sliced and extension pieces of open tubes, 1 LDU tall, not studs [PART] |
+| `ridge*.dat`, `filstud*.dat` | Ribs and fillers inside cavities [PRIM, PART] |
+| `stud5.dat`, `stud24.dat`, `stud20.dat`, `stud7*.dat`, `stud8*.dat`, `stud11.dat`, `stud27*.dat`, `stud28*.dat`, `stud14.dat`, `stud25.dat`, `primotop.dat`, `primobot.dat`, `mstud*.dat`, `zstud.dat` | Studs of other systems and scales; they do not fit a regular anti-stud. Each may become its own kind later [PRIM] |
+| `stud19.dat`, `studline.dat` | In the library but not in the Primitives Reference, and not read; left out until someone reads them [LDRAW] |
+| Any name not in the counted list | Unknown files are never guessed to be studs |
+
+### Where it will be wrong
+
+- A stud drawn without a stud primitive (raw triangles) is not found. The overrides file adds it.
+- A stud that is present in the geometry but blocked in real use (hidden inside the part, or under another feature) is still found. The overrides file removes it.
+- Studs on parts that are not meant to take an anti-stud there, such as the studs on some decorated or printed elements, are found as ordinary studs. That errs on the side of snapping.
+
+## Deriving anti-studs
+
+Anti-studs come from two rules whose results are joined, with any two closer than 0.5 LDU counted once.
+
+### Rule T: tube primitives
+
+During the same walk, a reference to an underside tube is a receptacle at the tube's free end, because the tube's inner radius, 6, is a stud's radius [LDRAW, PART].
+
+- Counted, read: `stud4.dat`, `stud4a.dat`, `stud4o.dat`, `stud16.dat`. Counted by their reference descriptions as ring underside studs of the same size: `stud4od.dat`, `stud4oda.dat`, `stud4h.dat`, `stud4s.dat`, `stud4s2.dat`, `stud4f1n.dat` and the other `stud4f*` files, `stud16a.dat`, `stud16od.dat`, `stud21a.dat`, `stud22a.dat` [PRIM]. Not counted: fractions of a tube (`1-4stud4.dat` and the like), which cannot hold a stud alone; `stud18a.dat` ("Snap"), `stud23.dat` and `stud23d.dat` (square), until read and placed in a real part; and `stud3.dat` (solid bar).
+- In the tube primitive's own axes the tube runs from y = -4 (the closed ring, the end that meets the partner) to y = 0 (the end against the part's ceiling) [PART]. Parts stretch it along y to the depth of the cavity: `s\3001s01.dat` scales it by -5, `s\3039s01.dat` by -3 [PART].
+- Record `position = M' (0, -4, 0)` and `axis = normalise(R' (0, -1, 0))`.
+- Keep it only if the tube is not scaled across: the first and third columns of `R'` have length 1 within 0.01. The second column may have any length.
+- For an upright part (axis within 5 degrees of `(0, 1, 0)`): if the free end lies above the bottom plane by more than 0.5 and at most 4 LDU, move the position down to the bottom plane, since a partner rests on the part's lowest face and its stud, 4 tall, still reaches the tube; if it lies higher than that, drop it.
+
+### Rule G: the open underside as a grid
+
+Bricks and plates are open boxes: walls round the footprint, a ceiling 4 LDU above the bottom on a plate and 20 above on a brick, and studs of a partner enter from below [LDRAW, PART]. The receptacles sit at the centres of the footprint's 20 by 20 cells. The rule, on the flattened part with every triangle in part coordinates:
+
+1. Bottom plane: `yb` = the greatest y of any vertex.
+2. Footprint: among vertices with `y >= yb - 8` (the lowest plate height), take the least and greatest x and z: `x0, x1, z0, z1`. Using only the lowest 8 LDU keeps an overhang higher up from widening the footprint.
+3. The footprint must be whole cells: `(x1 - x0) / 20` and `(z1 - z0) / 20` each within 0.025 of a whole number `nx`, `nz` (0.5 LDU over a cell). If not, rule G gives nothing for this part.
+4. Candidates: `c = (x0 + 10 + 20 i, yb, z0 + 10 + 20 k)` for `i < nx`, `k < nz`.
+5. Open: `c` is not inside any triangle that lies in the bottom plane (all three vertices within 0.05 of `yb`), tested in x and z. A covered point is a solid bottom.
+6. Clear: five vertical segments, from `y = yb - 0.05` to `y = yb - 3.9`, at `(cx, cz)`, `(cx +- 3, cz)` and `(cx, cz +- 3)`, cross no triangle. 3.9 is a stud's height less a little, so the 4 LDU deep cavity of a plate passes; radius 3 stays clear of holder ridges, which stand about 1 LDU off walls that are 6 from the centre [PART], and of the 16-sided approximation of tubes and bars.
+7. Enclosed: four horizontal rays from `(cx, yb - 2, cz)` in +x, -x, +z and -z each hit a triangle of the part. A point in open air outside the part, such as the missing corner of an L-shaped plate, fails because a ray going outward meets nothing.
+8. Every candidate that passes 5, 6 and 7 is an anti-stud with `position = c` and `axis = (0, 1, 0)`.
+
+### Where it will be wrong
+
+- Footprints that are not whole cells (round and curved parts with no square outline, wedges, parts with side lugs in the lowest 8 LDU): rule G gives nothing, and only rule T speaks. The overrides file fills in.
+- Undersides with several levels (a brick with a step cut into its underside, an inverted slope whose bottom is narrower than its top, a bracket): rule G judges only the lowest plane and may miss receptacles in a higher recess.
+- Solid-looking bottoms that still take studs through holes smaller than the 3 LDU probe pattern: missed.
+- A cavity shallower than 3.9 LDU above a cell (some parts with a thick bottom and short holes): missed.
+- Receptacles that exist geometrically but are blocked in real use by a part feature not modelled as geometry: found. The overrides file removes them.
+- Rule T places a receptacle in every tube, including tubes in places a stud cannot reach from outside; the "blocked stud" test of the snapping rule and the overrides file are the remedies.
+- Both rules assume the underside faces +y, as official parts with studs are modelled [LIB]. A part drawn on its side gets no rule G anti-studs.
+
+## Worked examples
+
+Each example is worked from the official files fetched on 26 November 2026 [PART]. The numbers were also produced by a throwaway script, outside the repository, that walked the fetched files with the rules above; it agreed with the hand working below.
+
+### Example 1: `3001.dat`, Brick 2 x 4
+
+The tree [PART]:
+
+- `3001.dat` references `s\3001s01.dat` with the identity, and adds two quads for the faces at z = -20 and z = 20.
+- `s\3001s01.dat` references `stud4.dat` three times, at (20, 4, 0), (0, 4, 0) and (-20, 4, 0), each with matrix `1 0 0 / 0 -5 0 / 0 0 1`; `box5.dat` inverted with `36 0 0 / 0 -20 0 / 0 0 16` at (0, 24, 0) for the cavity walls; `box3u2p.dat` for the outer end walls; and `stud.dat` eight times with the identity at x = 30, 10, -10, -30 and z = 10, -10, all at y = 0.
+
+Flattened: 700 triangles after quads are split; bounding box x -40 to 40, y -4 to 24, z -20 to 20.
+
+Studs (8). Each `stud.dat` reference is unscaled, so `position` is its offset and `axis` is `(0, -1, 0)`:
+
+| # | position | axis |
+| --- | --- | --- |
+| 1 | (-30, 0, -10) | (0, -1, 0) |
+| 2 | (-10, 0, -10) | (0, -1, 0) |
+| 3 | (10, 0, -10) | (0, -1, 0) |
+| 4 | (30, 0, -10) | (0, -1, 0) |
+| 5 | (-30, 0, 10) | (0, -1, 0) |
+| 6 | (-10, 0, 10) | (0, -1, 0) |
+| 7 | (10, 0, 10) | (0, -1, 0) |
+| 8 | (30, 0, 10) | (0, -1, 0) |
+
+Anti-studs by rule T (3). For the tube at (20, 4, 0): `M' (0, -4, 0) = (20, 4 + (-5)(-4), 0) = (20, 24, 0)`; `R' (0, -1, 0) = (0, 5, 0)`, normalised `(0, 1, 0)`; columns 1 and 3 have length 1, so it is kept; the end is already on the bottom plane, y = 24. Likewise (0, 24, 0) and (-20, 24, 0).
+
+Anti-studs by rule G (8). `yb = 24`. Vertices with y >= 16 span x -40 to 40 and z -20 to 20, so `nx = 80 / 20 = 4` and `nz = 40 / 20 = 2`. Candidates at x = -30, -10, 10, 30 and z = -10, 10, y = 24. None is covered: the faces in the plane y = 24 are the rim between the outline and the cavity (|x| from 36 to 40 or |z| from 16 to 20) and the tube rings (radius 6 to 8 around x = -20, 0, 20, z = 0), and each candidate is at least 6 from the walls and 14.142 from the tube centres. All probes are clear up to y = 20.1, below the ceiling at y = 4; all rays meet a wall.
+
+The part has 8 studs and 11 anti-studs:
+
+| # | anti-stud position | axis | rule |
+| --- | --- | --- | --- |
+| 1 | (-30, 24, -10) | (0, 1, 0) | G |
+| 2 | (-10, 24, -10) | (0, 1, 0) | G |
+| 3 | (10, 24, -10) | (0, 1, 0) | G |
+| 4 | (30, 24, -10) | (0, 1, 0) | G |
+| 5 | (-20, 24, 0) | (0, 1, 0) | T |
+| 6 | (0, 24, 0) | (0, 1, 0) | T |
+| 7 | (20, 24, 0) | (0, 1, 0) | T |
+| 8 | (-30, 24, 10) | (0, 1, 0) | G |
+| 9 | (-10, 24, 10) | (0, 1, 0) | G |
+| 10 | (10, 24, 10) | (0, 1, 0) | G |
+| 11 | (30, 24, 10) | (0, 1, 0) | G |
+
+Checks against the dimensions [LDRAW]: 4 by 2 studs at a 20 pitch inside an 80 by 40 outline; the studs stand on y = 0 and the anti-studs lie on y = 24, one brick height apart; the rule G receptacles sit exactly under the studs, so two of these bricks stacked squarely mate 8 pairs with the upper origin at (0, -24, 0) relative to the lower; the corner stud at (30, 0, 10), radius 6, would reach x = 36 and z = 16, the inside faces of the walls of a brick above.
+
+### Example 2: `3023.dat`, Plate 1 x 2
+
+The tree [PART]:
+
+- `3023.dat` is `0 ~Moved to 3023b`: one reference, identity, to `3023b.dat`. The walk follows it, so a model that still names `3023.dat` gets the same connectors.
+- `3023b.dat` references `s\3023bs01.dat` with the identity and adds the front face quad at z = -10.
+- `s\3023bs01.dat` references `stud3.dat` at (0, 4, 0) with `1 0 0 / 0 -1 0 / 0 0 1`; `box5.dat` inverted with `16 0 0 / 0 -4 0 / 0 0 6` at (0, 8, 0) for the cavity; `box4t.dat` with `20 0 0 / 0 -8 0 / 0 0 10` at (0, 8, 0) for the outer walls; `stug-1x2.dat` with the identity; and four rim quads at y = 8.
+- `stug-1x2.dat` references `stud.dat` at x = -10 and x = 10 [PART].
+
+Flattened: 172 triangles; bounding box x -20 to 20, y -4 to 8, z -10 to 10.
+
+Studs (2): (-10, 0, 0) and (10, 0, 0), axis (0, -1, 0), from `stud.dat` through `stug-1x2.dat`. `stud3.dat` is passed over by name: it is the underside bar, not a stud.
+
+Anti-studs by rule T: none. `stud3.dat` is not a tube.
+
+Anti-studs by rule G (2). `yb = 8`; vertices with y >= 0 span x -20 to 20 and z -10 to 10, so `nx = 2`, `nz = 1`. Candidates (-10, 8, 0) and (10, 8, 0). Faces in the plane y = 8: the rim (|x| from 16 to 20 or |z| from 6 to 10) and the bar's end disc, radius 4 round (0, 8, 0), since `stud3.dat`'s disc at its y = -4 lands at y = 4 + (-1)(-4) = 8. Each candidate is 10 from the bar's axis and 6 from the rim on each side: open. The nearest probe, at x = +-7, is 7 from the bar's axis, more than its radius 4: clear up to y = 4.1, just under the ceiling at y = 4. All rays meet a wall or the bar.
+
+| kind | position | axis | from |
+| --- | --- | --- | --- |
+| stud | (-10, 0, 0) | (0, -1, 0) | `stud.dat` |
+| stud | (10, 0, 0) | (0, -1, 0) | `stud.dat` |
+| anti_stud | (-10, 8, 0) | (0, 1, 0) | G |
+| anti_stud | (10, 8, 0) | (0, 1, 0) | G |
+
+Checks against the dimensions [LDRAW]: two studs 20 apart on a 40 by 20 outline; studs at y = 0 and receptacles at y = 8, one plate height apart; the cavity is 4 deep, exactly a stud's height; a lower stud seated at (10, 8, 0) is 10 from the bar's axis, and bar radius plus stud radius is 4 + 6 = 10, so the bar touches it, and the wall's inside face at z = 6 is a stud radius from it.
+
+### Example 3: `3068b.dat`, Tile 2 x 2 with Groove
+
+The tree [PART]:
+
+- `3068b.dat` references `s\3068bs01.dat` with the identity and adds the top face, a quad at y = 0 from (-20, -20) to (20, 20), marked "Patternable surface".
+- `s\3068bs01.dat` references `box4.dat` with `20 0 0 / 0 7 0 / 0 0 20` at the origin (outer walls, y 0 to 7); `box4.dat` with `19 0 0 / 0 1 0 / 0 0 19` at (0, 7, 0) (the groove, y 7 to 8, set in by 1); `box4.dat` inverted with `16 0 0 / 0 4 0 / 0 0 16` at (0, 4, 0) (cavity walls, y 4 to 8); `stud4.dat` at (0, 4, 0) with `1 0 0 / 0 -1 0 / 0 0 1`; a disc and a negative disc closing the ceiling at y = 4; and rim quads at y = 7, 8 and 4.
+
+Flattened: 178 triangles; bounding box x -20 to 20, y 0 to 8, z -20 to 20.
+
+Studs: none. No stud primitive is referenced anywhere in the tree, which is right for a tile.
+
+Anti-studs by rule T (1). For `stud4.dat`: `M' (0, -4, 0) = (0, 4 + (-1)(-4), 0) = (0, 8, 0)`; `R' (0, -1, 0) = (0, 1, 0)`; columns 1 and 3 have length 1; on the bottom plane.
+
+Anti-studs by rule G (4). `yb = 8`; vertices with y >= 0 are all of them, spanning x and z from -20 to 20, so `nx = nz = 2`. Taking only the bottom 1 LDU would have given 38 by 38, the groove, and no grid: this part is why step 2 looks at the lowest 8 LDU. Candidates (+-10, 8, +-10). Faces in y = 8 are the rim (|x| or |z| from 16 to 19) and the tube's end ring (radius 6 to 8 round the origin); each candidate is 6 from the cavity walls and 14.142 from the tube's axis: open. Probes clear up to y = 4.1, under the ceiling at y = 4. All rays meet a wall or the tube.
+
+| kind | position | axis | from |
+| --- | --- | --- | --- |
+| anti_stud | (-10, 8, -10) | (0, 1, 0) | G |
+| anti_stud | (10, 8, -10) | (0, 1, 0) | G |
+| anti_stud | (0, 8, 0) | (0, 1, 0) | T |
+| anti_stud | (-10, 8, 10) | (0, 1, 0) | G |
+| anti_stud | (10, 8, 10) | (0, 1, 0) | G |
+
+Checks against the dimensions [LDRAW]: a 40 by 40 outline, one plate high, receptacles on y = 8; the central tube, outer radius 8, is 14.142 from each of the four grid receptacles, so it grips four seated studs with 0.142 of play; its inside, radius 6, takes one stud on its own, which is how a 2 x 2 part sits centred on a single stud.
+
+### Example 4: `3039.dat`, Slope Brick 45 2 x 2
+
+The tree [PART]:
+
+- `3039.dat` references `s\3039s01.dat` with the identity and adds the sloped face, a quad from (+-20, 0, -10) down to (+-20, 20, -30).
+- `s\3039s01.dat` references `stug-1x2.dat` with the identity; `stud4a.dat` at (0, 12, -10) with `-1 0 0 / 0 -3 0 / 0 0 1`; cylinder pieces, rectangles and quads that close the top of the tube and form the sloped underside; `box3u4a.dat` inverted for the sloped cavity; `box4-4a.dat` with `20 0 0 / 0 -24 0 / 0 0 10` at (0, 24, 0) for the flat back block; and rim quads at y = 24.
+
+Flattened: 352 triangles; bounding box x -20 to 20, y -4 to 24, z -30 to 10. The flat top is y = 0 from z = -10 to 10; the slope falls 20 over 20 to z = -30, 45 degrees.
+
+Studs (2): (-10, 0, 0) and (10, 0, 0), axis (0, -1, 0), the back row only, from `stud.dat` through `stug-1x2.dat`.
+
+Anti-studs by rule T (1). For `stud4a.dat`: `M' (0, -4, 0) = (0, 12 + (-3)(-4), -10) = (0, 24, -10)`; `R' (0, -1, 0) = (0, 3, 0)`, normalised (0, 1, 0); columns 1 and 3 are (-1, 0, 0) and (0, 0, 1), length 1; on the bottom plane.
+
+Anti-studs by rule G (4). `yb = 24`; vertices with y >= 16 span x -20 to 20 and z -30 to 10, so `nx = 2`, `nz = 40 / 20 = 2`. Candidates (+-10, 24, -20) and (+-10, 24, 0). Faces in y = 24 are the rim (|x| from 16 to 20, z from -30 to -26, z from 6 to 10) and the tube's end ring round (0, -10): open. Above the back cells the ceiling is at y = 4; above the front cells the sloped underside is the plane y = -6 - z (it passes through (8, 12, -18), (8, 4, -10) and (16, 20, -26)), at y = 14 over z = -20 and y = 17 over the nearest probe, z = -23, both above the probe tops at y = 20.1: clear. All rays meet a wall or the tube.
+
+| kind | position | axis | from |
+| --- | --- | --- | --- |
+| stud | (-10, 0, 0) | (0, -1, 0) | `stud.dat` |
+| stud | (10, 0, 0) | (0, -1, 0) | `stud.dat` |
+| anti_stud | (-10, 24, -20) | (0, 1, 0) | G |
+| anti_stud | (10, 24, -20) | (0, 1, 0) | G |
+| anti_stud | (0, 24, -10) | (0, 1, 0) | T |
+| anti_stud | (-10, 24, 0) | (0, 1, 0) | G |
+| anti_stud | (10, 24, 0) | (0, 1, 0) | G |
+
+Checks against the dimensions [LDRAW]: a 40 by 40 outline one brick high; two studs on the 20-deep flat top only; four receptacles under the full footprint with the tube at its centre. Seated squarely on a Brick 2 x 2 (`3003.dat`, studs at (+-10, 0, +-10) [PART]) the slope's origin sits at (0, -24, 10) from the brick's, and its four rule G receptacles then lie at (+-10, 0, -10) and (+-10, 0, 10) in the brick's coordinates: all four of the brick's studs.
+
+## Snapping while a part is dragged
+
+The engine runs the snap; the window sends the pointer and shows the result. The same function runs again on the drop, with the same input, so the preview and the committed placement never differ.
+
+### Inputs
+
+- The dragged part, its current rotation, and its connectors in part coordinates.
+- Every other placement in the current submodel, with its connectors in model coordinates, kept in a spatial hash of 20 LDU cells and updated when a placement changes.
+- The ground, which acts as an endless plate (`spec/SPEC.md` section 7.3): a `stud` at every point `(10 + 20i, 0, 10 + 20k)` of the submodel, axis `(0, -1, 0)`, for whole numbers `i` and `k`. Ground studs are made on demand near the raw pose, never stored, never counted as blocked, and rank after every placement in the last tie-break. This is the same lattice the grid fallback puts regular parts' studs on at the Stud step.
+- The pointer ray, already in LDraw coordinates.
+
+### The raw pose
+
+1. Find the first face the ray meets among the other placements, or else the ground plane y = 0 of the submodel.
+2. Pick the dragged part's anchor: when the face looks up (its normal within 45 degrees of (0, -1, 0)), the anchor is the dragged part's anti-stud nearest the point where the person took hold of it (for a part taken from the palette, the anti-stud nearest the centre of its footprint); when the face looks down, its stud nearest that point; otherwise, or when the part has no such connector, the centre of its bottom face.
+3. The raw pose is the current rotation with a translation that puts the anchor on the hit point.
+
+### Candidate pairs
+
+- A pair is one connector `a` of the dragged part, placed by the raw pose, and one connector `b` of another placement, whose kinds are a registered pair (`stud` with `anti_stud`, either way round), whose axes are opposed within 5 degrees, and whose positions are within the reach: `|b - a| <= 15` LDU.
+- Why 15: over a stud grid of pitch 20, any point is at most 10 x sqrt(2) = 14.142 LDU from the nearest grid point, so 15 always finds a seat while the pointer is over studs, and stays under the 20 LDU pitch so a part is never pulled more than about one stud away.
+- Each pair proposes a correction, the translation `d = b - a`, rounded to 0.5 LDU.
+
+### Choosing the seat
+
+For each distinct correction `d`:
+
+1. Move the dragged part by `d` and count `n(d)`: every pair, over all neighbouring placements and both directions, that now mates (positions within 0.5, axes opposed within 5 degrees). This is how one drop seats on several parts at once, as a brick bridging two bricks below it in a wall.
+2. Blocked studs: a stud of another placement is blocked when, in the dragged part's coordinates, its position lies within 0.5 LDU of the dragged part's bottom plane, inside its footprint grown by 5.5 LDU on every side (a stud's radius less the tolerance), and it is not one of the mated pairs. The same test runs the other way for the dragged part's own studs under another placement. With "strict seating" on (the default), a correction with any blocked stud is rejected, since a stud would be standing where a wall or the underside is.
+3. Among the corrections left, the seat is the one with the greatest `n(d)`; then the smallest `|d|`; then the one whose pairs include the placement under the pointer; then the one whose first pair has the lowest placement index and connector index. The last step makes the choice the same on every run.
+4. Keep the current seat while it is still a candidate and no candidate has more pairs or is at least 5 LDU nearer with the same number, so the part does not flicker between two equal seats while the pointer sits between them.
+
+If no correction is left, or snapping is off, the grid fallback below places the part.
+
+### Rotation
+
+- The person turns the dragged part a quarter turn at a time (a key or a button) about the anchor's axis, through the anchor, so the part turns on the stud it is held by; the snap then runs again.
+- The snap never turns a part itself. Parts with several connectors seat only at quarter turns, because their receptacles lie on the 20 LDU grid; a part with a single anti-stud also seats after a free rotation, made with the rotate command.
+
+### Worked snaps: a 2 x 4 brick on a 2 x 4 brick
+
+The lower brick at the origin, the upper brick's connectors from Example 1, upper brick moved by `(dx, -24, dz)` after `q` quarter turns about y (a turn maps (x, z) to (z, -x)). Counted by hand from the two tables and checked with the throwaway script:
+
+| q | (dx, dz) | mated pairs | blocked studs | result |
+| --- | --- | --- | --- | --- |
+| 0 | (0, 0) | 8 | none | seated squarely |
+| 0 | (20, 0) | 6 | none | seated, one stud over |
+| 0 | (40, 0) | 4 | none | seated, half over |
+| 1 | (0, 0) | 4 | none | seated crosswise |
+| 1 | (20, 0) | 4 | none | seated crosswise, one stud over |
+| 0 | (10, 10) | 3 (three tubes on three studs) | 5 | rejected: five studs would stand under the walls |
+| 1 | (10, 10) | 2 | 4 | rejected |
+| 0 | (10, 0) | 0 | 8 | not a candidate |
+
+So every whole-stud offset and both rotations seat, and the half-stud offsets that the tubes alone would allow are refused because the lower brick's other studs would hit the upper brick's walls. A 2 x 4 brick moved by (10, -24, 0) onto a 1 x 2 plate (Example 2) is different: the plate's studs at x = -10 and 10 land in the brick's tubes at x = -10 and 10, nothing else lies under the brick, so 2 pairs mate with no blocked stud and it seats, as real parts do. On a 1 x 4 plate the same offset leaves the end stud at x = -30 under the brick's end wall, and it is refused.
+
+## The grid fallback
+
+When the snap finds no seat, when snapping is off, or when the part has no connectors, the raw pose is rounded to a grid. The person picks the step, named as in `spec/NAMES.md`; Stud is the default. The steps and their values are the same as in `spec/SPEC.md` section 7.2.
+
+| Step | Across (x and z) | Up and down (y) |
+| --- | --- | --- |
+| Stud | 20 LDU | 8 LDU |
+| Plate | 10 LDU | 8 LDU |
+| Fine | 1 LDU | 1 LDU |
+
+Why these values [LDRAW for the dimensions; the choice is ours]:
+
+- 20 is the stud pitch, so at the Stud step every regular part lands where it could have snapped.
+- 8 is a plate's height and 24, a brick's, is three of them, so stacked bricks and plates all land on the vertical grid at both the Stud and the Plate step. A vertical step of 24 would put a brick resting on a plate 8 LDU off the grid.
+- 10 is half the pitch: the offset of a part centred between two studs, such as a part held by a single central tube.
+- 1 is the unit itself; official files are written to whole or few-decimal LDU [LIB], and finer placement has no use in building.
+- The grid rounds position only. Turns are made by the person, a quarter turn or the fine angle at a time (`spec/SPEC.md` section 5.2), and the grid never rounds a rotation.
+
+What is rounded:
+
+- Across: the least x and least z of the part's footprint (as in rule G, step 2, after the part's rotation) are rounded to the step. For regular parts this puts the studs on the lines 10 + 20k at the Stud step, the same lattice the studs of other regular parts lie on, whatever the part's size. Rounding the origin instead would put a 1 x 1 part's stud, at its origin, on 20k, and a 2 x 4 brick's studs on 10 + 20k: they would not line up.
+- Up: the bottom plane `yb` (after rotation) is rounded to the step, so parts rest on the ground at y = 0 and on each other's top faces.
+- A part without a footprint of whole cells is rounded by its bounding box's least corner instead.
+- The grid's origin is the submodel's origin.
+
+## The overrides file
+
+Some parts mislead the derivation. Their fixes live in one file in the repository, `backend/app/connect/overrides.json`, in FormBlocks' own format, written by FormBlocks contributors from the official part files, and licensed Apache-2.0 with the rest of the repository. It is the place the community's corrections land. It holds no data from any other program.
+
+### Format
+
+```json
+{
+  "format": "formblocks-connector-overrides",
+  "version": 1,
+  "license": "Apache-2.0",
+  "copyright": "FormBlocks contributors",
+  "entries": [
+    {
+      "file": "3001.dat",
+      "description": "Brick  2 x  4",
+      "checked_against": "2026-10",
+      "author": "Name [handle]",
+      "date": "2026-11-26",
+      "license": "Apache-2.0",
+      "reason": "Why the derived connectors are wrong for this file.",
+      "mode": "patch",
+      "remove": [
+        { "kind": "anti_stud", "position": [0, 24, 0] }
+      ],
+      "add": [
+        { "kind": "stud", "position": [0, -24, 0], "axis": [0, -1, 0] }
+      ]
+    }
+  ]
+}
+```
+
+The example shows the shape only; it is not a correction to 3001, whose derived connectors are right (Example 1).
+
+### Header of the file
+
+| Field | Rule |
+| --- | --- |
+| `format` | Exactly `formblocks-connector-overrides`. |
+| `version` | `1`. A reader refuses a version it does not know. |
+| `license` | `Apache-2.0`, the repository's licence. |
+| `copyright` | Who holds it. |
+| `entries` | A list, sorted by `file`; at most one entry per file. |
+
+### Header of each entry
+
+Every entry carries its own header, so it can be reviewed, credited and moved on its own:
+
+| Field | Rule |
+| --- | --- |
+| `file` | The library file it corrects, as named in the library (lower case, `/` for folders, as `s/3001s01.dat`). It may be a part, a sub-part or a primitive. |
+| `description` | The file's first line as it was when the entry was written. |
+| `checked_against` | The library release the entry was checked against, `YYYY-RR`. |
+| `author` | Who wrote the entry: a real name, and a handle in brackets if wanted. |
+| `date` | When, `YYYY-MM-DD`. |
+| `license` | `Apache-2.0`. An entry with any other value is refused, so a contribution cannot bring in data under another licence. |
+| `reason` | One or two sentences: what the derivation gets wrong and how this was checked against the part's geometry. |
+| `mode` | `patch` or `replace`. |
+
+### What an entry does
+
+- `patch`: start from the derived connectors of `file`, then apply `remove`, then `add`.
+  - `remove` is a list of matchers. A matcher has `kind` and `position` and may have `axis`; it removes every derived connector of that kind within 0.5 LDU of the position (and, if an axis is given, with an axis within 5 degrees of it). A matcher that removes nothing is reported as stale.
+  - `add` is a list of connectors in the form of "What a connector is"; `source` is set to `override`.
+- `replace`: ignore the derivation for `file` and use `connectors`, a full list in the same form. An empty list means the file has no connectors.
+- Where it applies: during the walk, when the walk reaches `file`, the entry's result, in `file`'s own coordinates, takes the place of what the derivation would have collected inside `file`, and is carried up through the transforms above it. So an entry for a sub-part fixes every part that uses it, and an entry for a part fixes it wherever it is placed. Rule G runs on the whole part after the walk and is then subject to the part's own entry only.
+- Positions and axes are in the part's own LDraw coordinates, LDU, as in the examples.
+
+### Checks when the file is read
+
+- The header fields are present and valid; every vector has three numbers; axes are not zero and are normalised on reading.
+- A `kind` that is not registered keeps the entry but leaves that connector inactive, so entries for a later kind can be written before its module exists.
+- When the library's copy of `file` has a different first line than `description`, or a later `UPDATE` than `checked_against`, the entry still applies and the part is listed by `./formblocks cli` as "override to recheck".
+- Overrides change the connectors' cache key, so editing the file recomputes only the parts it names, and the parts that use the files it names.
+
+## The overlap check
+
+The coarse check named the overlap check in `spec/NAMES.md`; what the person sees of it is in `spec/SPEC.md` section 8. Optional, off by default, with a switch in the window and a flag on the commands. It is the first thing dropped if the calendar slips (development plan, Phase 5).
+
+### What it compares
+
+- Each part gets a body box: the bounding box, in part coordinates, of its triangles that do not come from a stud primitive (the walk knows which do). Studs are left out because a seated stud stands inside the cavity of the part above, and counting it would make every seated pair collide. For the examples: 3001, x -40 to 40, y 0 to 24, z -20 to 20; 3023b, x -20 to 20, y 0 to 8, z -10 to 10; 3068b, x -20 to 20, y 0 to 8, z -20 to 20; 3039, x -20 to 20, y 0 to 24, z -30 to 10 [PART].
+- Each box is shrunk by 0.5 LDU on every side, so parts that touch face to face, as a seated brick on a brick or two bricks side by side, do not collide.
+- The box is placed by its placement as an oriented box, and the dragged part's box is tested against the boxes of placements found near it in the spatial hash with the separating axis test for two oriented boxes (the three face axes of each and the nine cross products).
+- With the check on, a pose (snapped or on the grid) whose box overlaps another is not taken: the ghost keeps the last pose it had that did not overlap and is marked as blocked while the pointer stays over the overlapping place, so a drop never makes an overlap (`spec/SPEC.md` section 4.2). With it off, nothing is tested.
+
+### Why it can be wrong
+
+- A box is solid where the part is not. The empty space above a slope's face (3039's box fills the wedge between y = 0 and the slope over z from -30 to -10), inside an arch, under a bracket's arm or inside a hollow part all count as solid, so a part fitted there legitimately is flagged.
+- Parts placed inside another's cavity on purpose, such as a small part tucked inside a hollow brick, are flagged.
+- A part turned at an angle that is not a multiple of 90 degrees has a box much larger than its shape; the oriented test helps but a long diagonal part still over-reports.
+- Studs are not in the boxes, so a stud pushed into a solid face is not found here; the blocked-stud test of the snapping rule finds the common case on the bottom plane only.
+- It never reports parts that would not physically fit for reasons below 0.5 LDU.
+
+## Adding a kind
+
+A connector kind is a module that registers itself with the connection service. The service never names a kind; adding a pin, an axle, a clip or a hinge adds a module and, where needed, override entries, and changes nothing else.
+
+### Where modules live
+
+- `backend/app/connect/kinds/`, one module per kind or per family of kinds (`stud.py` registers `stud` and `anti_stud`). The service imports every module in that package at start, the way the engine finds its routers, and each module calls `register(...)` once.
+- A module's data (its primitive lists, its tolerances) sits beside it as JSON, so a list can be corrected without touching code.
+
+### What a module provides
+
+| Member | Purpose |
+| --- | --- |
+| `name` | The kind's name, as written in connectors and overrides. |
+| `mates_with` | The kinds it pairs with. The service makes the pairing symmetric. |
+| `claims(file_name)` | True for the primitive files that are this kind's connectors (`stud.dat` for `stud`, the tube list for `anti_stud`). The walk does not descend into a claimed file. |
+| `from_reference(file_name, M)` | The connectors one claimed reference makes, in part coordinates, given the accumulated transform. Rule T is this hook for `anti_stud`; the stud walk is this hook for `stud`. |
+| `from_mesh(mesh, connectors)` | Optional. Connectors found from the whole flattened part after the walk. Rule G is this hook for `anti_stud`. |
+| `mate(a, b)` | Given `a` of this kind and `b` of a kind in `mates_with`, both in model coordinates: `None`, or a mate: the rigid correction (rotation and translation) that brings `a` onto `b`, the residual distance, and the freedom left. |
+
+### Freedom
+
+A mate reports what motion the pair still allows, and the snapping rule uses it only to decide which turns the person may make about the anchor:
+
+- `spin(step)`: turning about the shared axis in steps (90 degrees for a stud on a grid of studs; 0 for free turning).
+- `slide(min, max)`: sliding along the shared axis, using `length`.
+- `hinge(axis, min, max)`: turning about a given axis within limits, using `ref`.
+- `fixed`.
+
+### How the service uses a module
+
+- The walk asks every registered module `claims` for each reference and calls `from_reference` on the ones that claim it; then it calls each `from_mesh`.
+- Candidate pairs come from the registered pairings, the reach, and `mate`; counting, blocked tests, tie-breaking and hysteresis stay as in "Snapping while a part is dragged". A module may add a blocked test of its own through an optional `blocks(connector, other_part)` member; the stud module's blocked-stud test is that member.
+- Overrides may name the new kind as soon as the module exists; entries written earlier become active then.
+- The `ref` and `length` fields already exist in every connector, so later kinds need no change to the connector shape, the overrides format, or the cache.
+
+### What a later kind must do first
+
+Before a module's primitive list is written, its author reads the official primitive files it will claim, records their geometry in the module's notes as this document does for studs, and works at least three real parts through it. No list may be copied from another program's connection data.
+
+## Caching and inspection
+
+- A part's connectors are computed in the same walk that flattens its mesh and are stored with it in the cache in the data folder.
+- The cache key is the library release and archive checksum [LDRAW], the part's file name, the hash of the overrides entries that the walk met for this part, and the version of each registered kind module. Any change to one of these recomputes only the parts it touches.
+- Per placement, connectors in model coordinates are computed on demand from the cached list and the placement's transform, and kept in the spatial hash until the placement changes.
+- `./formblocks cli connectors <part>` prints a part's connectors in the form of the tables in "Worked examples", with each one's `source`; the same operation is an MCP tool, read-only. It is how an override's author checks an entry, and how this document's examples can be checked once the engine exists.
+
+## Sources
+
+All read on 26 November 2026. Everything not marked with a key is FormBlocks' own design.
+
+- [LDRAW] `spec/LDRAW.md` in this repository, which gives the ldraw.org source of each LDraw fact used here (units, axes, dimensions, line types, the transform, back-face culling, lookup, release names).
+- [LIB] LDraw.org Official Parts Library Specifications, revision 2.4, 3 February 2023: the origin and stud orientation rule for parts. https://www.ldraw.org/article/512.html
+- [PRIM] Primitives Reference, ldraw.org wiki: the names and descriptions of the stud, tube and underside primitives. https://wiki.ldraw.org/wiki/Primitives_Reference
+- [PART] Official library files fetched one by one from `https://library.ldraw.org/library/official/parts/` and `https://library.ldraw.org/library/official/p/`. Parts and sub-parts: `3001.dat`, `s/3001s01.dat`, `3003.dat`, `s/3003s01.dat`, `s/3003s02.dat`, `3023.dat`, `3023b.dat`, `s/3023bs01.dat`, `3039.dat`, `s/3039s01.dat`, `3068b.dat`, `s/3068bs01.dat`. Primitives: `stud.dat`, `studa.dat`, `stud2.dat`, `stud3.dat`, `stud4.dat`, `stud4a.dat`, `stud4o.dat`, `stud6.dat`, `stud9.dat`, `stud10.dat`, `stud12.dat`, `stud13.dat`, `stud15.dat`, `stud16.dat`, `stud17.dat`, `stud17a.dat`, `stud23.dat`, `stud26.dat`, `studel.dat`, `studh.dat`, `studp01.dat`, `studx.dat`, `stud2s.dat`, `stud-logo.dat`, `stud2-logo.dat`, `ridge.dat`, `stug-1x2.dat`, `stug-2x2.dat`, `stug2-1x2.dat`, `box3u2p.dat`, `box3u4a.dat`, `box4.dat`, `box4-4a.dat`, `box4t.dat`, `box5.dat`, `4-4cyli.dat`, `4-4ring3.dat`, and the circle, disc and edge primitives these reference. All carry `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`.
+- [ours] Hand arithmetic and a throwaway script, kept outside the repository and not part of FormBlocks, that walked the fetched files with the rules in this document; its output matched every number in the worked examples and the brick-on-brick snap table.
+
+No program other than that script, and no other program's data, documentation or connection format, was used.
