@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## Lines as frozen records, with the source text beside them · 0.2.0 (lines.py)
+
+Each line becomes a frozen dataclass: `SubfileRef`, `EdgeLine`, `Triangle`, `Quad` and `OptionalLine` for types 1 to 5, `Meta` for a type 0 line nothing else claims, `Blank` for an empty line and `BadLine` for a line that could not be read. Records compare by their content only; the line number and the original text ride along outside the comparison, so a record read from `1.000` equals the one written as `1`, and a report can still quote the line as it was. `Meta`, `Blank` and `BadLine` write back their text unchanged, which is how anything not understood survives a save. A type 1 file name is the rest of the line after the fourteenth field, trimmed and never split, as the format says. A type 2 to 5 line with too few or too many fields is refused rather than guessed at, so the line is kept whole and reported instead of being half read. Colour 24 on a type 1 line is read as written: the format forbids it, but refusing the line would lose the placement, and the flattener already resolves 24 like any code.
+
 ## Colour codes: one integer, written in the form it came in · 0.2.0 (colours.py)
 
 A colour on a line is kept as one integer. Codes below 0x1000000 are written in decimal and anything from there up in upper-case hexadecimal with `0x`, so a direct colour `0x2008000` is written back exactly as `spec/LDRAW.md` shows it, and the obsolete hexadecimal forms above it survive a save without being understood. `resolve_code` is the specification's resolution rule (16 takes the current colour, 24 its edge, anything else itself); the edge lookup is passed in, so a caller with a colour table answers it and a direct colour's edge, which the format leaves open, is the caller's choice. An edge given as an RGB value is expected back as a direct-colour code, so every colour in the pipeline stays one integer.
