@@ -455,7 +455,7 @@ Optional, off by default, with a switch in the window and a flag on the commands
 ### Why it can be wrong
 
 - A box is solid where the part is not. The empty space above a slope's face (3039's box fills the wedge between y = 0 and the slope over z from -30 to -10), inside an arch, under a bracket's arm or inside a hollow part all count as solid, so a part fitted there legitimately is flagged.
-- Parts placed into another's cavity on purpose, such as a round 1 x 1 in a tube or a part inside a hollow brick, are flagged.
+- Parts placed inside another's cavity on purpose, such as a small part tucked inside a hollow brick, are flagged.
 - A part turned at an angle that is not a multiple of 90 degrees has a box much larger than its shape; the oriented test helps but a long diagonal part still over-reports.
 - Studs are not in the boxes, so a stud pushed into a solid face is not found here; the blocked-stud test of the snapping rule finds the common case on the bottom plane only.
 - It never reports parts that would not physically fit for reasons below 0.5 LDU.
