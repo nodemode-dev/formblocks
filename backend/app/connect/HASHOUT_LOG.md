@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## One derivation from walk to sorted list · 0.2.0 (derive.py)
+
+`derive` runs the steps in the order the specification sets them: the walk (with sub-file entries applied where met), each kind's `settle` on its own connectors, each kind's `from_mesh` on the whole part, one merge of everything closer than 0.5 LDU within a kind (walk results first, so a tube's receptacle is kept over a grid one at the same place), then the part's own entry, and last the sort and the removal of connectors whose kind is not registered. The part's own entry digest is added to `visited`, so the cache sees a change to it. A part the library does not have gives an empty answer marked not found rather than an error, so a model that names a missing part can still be dragged by the grid. Checked on the full library: 3001 gives the 8 studs and 11 anti-studs of Example 1 in the table's order, 3023 the 4 connectors of Example 2, 3068b the 5 of Example 3 and 3039 the 7 of Example 4, and the four body boxes of "The overlap check" come out exactly.
+
 ## The overrides file starts with no entries · 0.2.0 (overrides.json)
 
 The four worked examples derive correctly (each was checked against the full library), so none of them needs an entry, and the specification's format example is marked as shape only. The file therefore holds the header and an empty list. Entries are added as parts are found that the derivation gets wrong, each with its own author, date and reason.
