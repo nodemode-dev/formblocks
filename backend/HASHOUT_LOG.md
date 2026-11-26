@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A whole number given for a text parameter is read as its digits · 0.2.0 (app/cmd/registry.py)
+
+The command line reads each `key=value` as JSON when it is JSON, so `part=3001`, the way anyone types a part number, arrived as the number 3001 and `part.place` refused it as not a string. A string parameter now takes a whole number as its decimal digits; anything else of the wrong type is still refused with the parameter named. Fractions are not taken, because `3001.0` is not a part name anyone meant. The MCP tools are unchanged: their schema says string, and the MCP server checks that before the registry sees the call.
+
 ## An engine on another data folder is a sentence, not a trace · 0.2.0 (app/automation/cli.py)
 
 `running_engine` finds an engine by its port, but the window key is read from this command line's own data folder. When the two differ (an engine started with one `FORMBLOCKS_DATA_DIR`, the command line run with another or none), `call` used to end in a Python trace from `window_key`. It now exits 1 with a sentence that names the engine's address and says to give the engine's folder. Found while checking the parts commands against an engine on a scratch data folder. Checked: `parts search` with a fresh data folder and an engine on 8330 printed the sentence and exit 1.

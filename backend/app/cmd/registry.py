@@ -52,6 +52,8 @@ class Param:
         return out
 
     def check(self, value, command: str):
+        if self.type == "string" and isinstance(value, int) and not isinstance(value, bool):
+            value = str(value)
         if not _fits(value, self.type):
             raise CommandError("%s of %s is a%s %s." % (self.name, command, "n" if self.type[0] in "aeiou" else "", self.type))
         if self.type == "string" and self.max_length and len(value) > self.max_length:
