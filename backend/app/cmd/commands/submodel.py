@@ -151,3 +151,14 @@ def leave(doc) -> dict:
     doc.view["editing"] = doc.view["editing"][:-1]
     doc.view["selection"] = []
     return _where(doc)
+
+
+@command("submodel.list", "Submodels", "Read every submodel of the model with its title, step count, placement count and uses; a submodel with no uses is unused.", kind="read")
+def list_submodels(doc) -> dict:
+    m = doc.model
+    counts = views.use_counts(m)
+    rows = []
+    for key in m.keys():
+        sub = m.submodel(key)
+        rows.append({"name": sub["name"], "title": views.title_of(sub), "main": key == m.main, "steps": m.step_count(key), "placements": len(m.ids(key)), "uses": counts.get(key, 0), "unused": key != m.main and not counts.get(key)})
+    return {"submodels": rows} | _where(doc)

@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Reading the submodels list · 0.2.0 (app/cmd/commands/submodel.py)
+
+`submodel.list` is the read behind the Submodels list under the model tree (`SPEC.md` 12.1): every submodel in file order with its title, step and placement counts and how many uses it has, a submodel other than the main model with none marked `unused` (`SPEC.md` 10.5), and the path being edited. Checked: deleting the only use of a packed submodel left it listed as unused, as `SPEC.md` 5.5 says.
+
 ## Reading the steps · 0.2.0 (app/cmd/commands/step.py)
 
 `step.list {submodel?}` is the read behind the Steps tab (`SPEC.md` 11.6): the submodel's steps with their numbers, names and placement ids, how many other lines each keeps, and which step is shown. It answers the same shape the step changes answer, so an agent reading after a change sees the same thing the change told it.
