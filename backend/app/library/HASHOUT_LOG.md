@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## A size is one word · 0.2.0 (searchtext.py)
+
+Run against the whole library of 9 November 2026, `tile 2 x 2` listed `Tile 2 x 3` first: with `2`, `x` and `2` as three loose words, any tile with a 2 anywhere in its size matched and the shortest won. A size is now one word, `2x2`, on both sides, and a typed size matches a part's size when it is equal or the part's size continues it (`2x4` reaches `2x4x3`). While the person is still typing, `brick 2` reaches every size that starts with 2 and `brick 2 x` every `2x` size, so the list keeps narrowing on each keystroke instead of emptying. After the change, `tile 2 x 2`, `slope 45 2 x 2` and `plate 1 x 2` list only parts of that size, and `brick 2 x 4` still lists 3001 first.
+
 ## The fetch: consent, download, unpack, swap, record · 0.2.0 (fetch.py)
 
 `fetch_library` refuses to start without a `FetchConsent` that names the one address and the licence exactly as the library card shows them, which is how `spec/SPEC.md` 17.5 describes the consent argument; deciding that an agent may not give it belongs to the engine's command layer, which knows who is asking. Nothing is bundled and nothing else is fetched. The archive goes to `<data>/library/download/`, is unpacked into a fresh `staging-` folder beside the library, and must then be a complete library (`parts`, `p`, `LDConfig.ldr`) before it replaces anything. The old folder is moved aside, the new one moved into place, and only then is the old one removed, so at every moment there is one whole library on disk or the old one is still where it was. Leftover `staging-` and `old-` folders from a crash are removed at the next fetch. The record is written after the swap with the release read from the unpacked files. The archive is deleted after a good install, since 147 MB kept for nothing is a cost to the person and the record keeps its SHA-256; it is also deleted when it proves bad, and kept when the person cancels while unpacking. `install_archive` is separate so an archive obtained another way, such as a later mirror of one named release, goes through the same checks and bookkeeping.
