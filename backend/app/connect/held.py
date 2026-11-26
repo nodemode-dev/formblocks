@@ -8,7 +8,23 @@ from . import ground
 from .connector import Connector
 from .kinds import Registry, load
 from .shape import PartInfo, Placed
-from .vec import UP, Mat3, Pose, Vec3, add, apply, distance, dot, inverse, normalise, scale, sub, transpose
+from .vec import (
+    UP,
+    Mat3,
+    Pose,
+    Vec3,
+    add,
+    apply,
+    distance,
+    dot,
+    inverse,
+    matmul,
+    normalise,
+    rotation_about,
+    scale,
+    sub,
+    transpose,
+)
 
 FACE_DEGREES = 45.0
 FACE_COS = math.cos(math.radians(FACE_DEGREES))
@@ -141,3 +157,22 @@ def raw_pose(
     found, point = anchor(info, rotation, hit.normal, grip, registry)
     translation = sub(hit.point, apply(rotation, point))
     return Held(Pose(rotation, translation), found, point)
+
+
+def turn_axis(pose: Pose, held: Held) -> Vec3:
+    if held.anchor is None:
+        return (0.0, 1.0, 0.0)
+    axis = pose.direction(held.anchor.axis)
+    if abs(axis[1]) > 1e-9 and axis[1] < 0:
+        axis = scale(axis, -1.0)
+    return axis
+
+
+def turn(pose: Pose, held: Held, quarter_turns: int) -> Pose:
+    if quarter_turns % 4 == 0:
+        return pose
+    pivot = pose.point(held.point)
+    spin = rotation_about(turn_axis(pose, held), quarter_turns)
+    rotation = matmul(spin, pose.rotation)
+    translation = add(apply(spin, sub(pose.translation, pivot)), pivot)
+    return Pose(rotation, translation)
