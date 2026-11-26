@@ -157,3 +157,30 @@ The header is the run of type 0 lines at the top, in this order [HDR]:
 
 - FormBlocks writes the title, `Name:` and `Author:` lines on every model and submodel it saves, and writes `!LDRAW_ORG` and `!LICENSE` only when the person asks to prepare a file for that repository, because a person's own model is under the licence they choose [ours].
 - A file the reader does not recognise as a part (no `!LDRAW_ORG` part type) and that is not in the library folders is treated as a model or submodel [ours].
+
+## Multi-part documents
+
+The MPD extension, revision 2 of 26 May 2020, bundles several LDraw files, and binary files, in one `.mpd` file [MPD].
+
+- `0 FILE <filename>` starts a block of ordinary LDraw lines (types 0 to 5) [MPD].
+- `0 NOFILE` ends a block and takes no parameters. It is needed only when something other than LDraw follows, such as a signature; after it, everything is ignored up to the next `0 FILE` or `0 !DATA` [MPD].
+- `0 !DATA <filename>` starts a block of binary data, such as an image, and no other LDraw statement may appear in it. Each following `0 !: <base64>` line holds one piece of base64 (`A-Z a-z 0-9 + /`), at most 80 characters; every line but the last has the same length, a multiple of 4; the last line's `=` padding is optional; the pieces are joined before decoding [MPD]. The example in the specification embeds a PNG used by a `!TEXMAP` [MPD].
+- Text before the first `0 FILE` or `0 !DATA` is discarded, and LDraw lines other than comments there are an error [MPD].
+- The first block is the main model. Other blocks are drawn only when the main model references them, directly or through other blocks [MPD].
+- Name scope is not defined: the specification gives no precedence between a block and a library file of the same name [MPD]. FormBlocks' rule: a reference is first looked up among the blocks of the same MPD, then in the library [ours]. This lets a model carry its own copy of a part, which is the reason people embed one.
+- Writing: FormBlocks writes one `0 FILE` block per submodel, main model first, each with its own header as above; it writes `0 NOFILE` only before trailing non-LDraw text it preserved; `!DATA` blocks it read are written back unchanged [ours].
+- A plain `.ldr` with no `0 FILE` line is a single model [ours].
+
+## Steps and other META commands
+
+| Command | Meaning [FF] | FormBlocks |
+| --- | --- | --- |
+| `0 STEP` | End of a building step. The original program saved a picture and paused, like `SAVE` then `PAUSE`. | Read and written as a step break inside the model or submodel it appears in [ours]. |
+| `0 WRITE <message>` and `0 PRINT <message>` | Show a message; not saved in pictures. | Kept in place and written back; not shown [ours]. |
+| `0 CLEAR` | Clear everything drawn so far. | Kept in place; not acted on [ours]. |
+| `0 PAUSE` | Stop until Enter is pressed; no picture. | Kept in place; not acted on [ours]. |
+| `0 SAVE` | Save a picture of the drawing; no pause. | Kept in place; not acted on [ours]. |
+
+- Rotation steps: no rotation-step META command is part of the ldraw.org file format specification or its listed language extensions [FF, DOCS]. A `0 ROTSTEP` command is discussed on the ldraw.org forums as an extension that came from one program [F-ROT]. FormBlocks does not act on it and writes it back unchanged where it was read [ours].
+- Unknown META lines and comments are kept with their position among the placements and written back as they were, so a file another program wrote survives a FormBlocks save [ours].
+- Steps live in each submodel; a submodel's steps are its own [ours].
