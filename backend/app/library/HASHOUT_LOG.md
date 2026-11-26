@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## The release name from the files themselves · 0.2.0 (release.py)
+
+`complete.zip` carries no release file of its own, so the library update is the greatest `UPDATE YYYY-RR` among the `!LDRAW_ORG` lines of `parts`, `parts/s`, `p`, `p/8` and `p/48` (`spec/LDRAW.md` "What FormBlocks records"). Sub-parts and primitives are read too, because a release that changed only a primitive still names itself there. `YYYY-RR` sorts correctly as text, and only that shape counts, so `ORIGINAL` and the colour file's date never win. The specification lists as not verified that every changed file carries its release tag; this rule rests on that assumption, as the specification already says.
+
 ## Search text: spaces, sizes and words · 0.2.0 (searchtext.py)
 
 The same `normalise` runs over what is typed and over the library's descriptions, so the two spaces before each number in `Brick  2 x  4` no longer matter and `2x4`, `2 x 4` and `2 by 4` become one form (`spec/SPEC.md` 2.3, `spec/LDRAW.md` "Corrections for the plan"). Words are runs of letters and digits, keeping a dot or slash between them so `1.5` and `1/2` stay whole. A typed word that holds a digit, or is one letter, must equal a word of the part, because a prefix test would let `2` match `20` and send `brick 2 x 4` to the wrong sizes; a longer word of letters matches as a prefix, so the list can filter on every keystroke while a word is half typed.
