@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## GET and PUT /api/settings · 0.2.0 (app/routers/settings.py, app/main.py)
+
+`GET /api/settings` answers `{settings, defaults, notice}`: the values, the first values (for "Reset this page"), and the once-only sentence about a settings file that could not be read. `PUT /api/settings` takes any subset of the keys and answers the same shape; an unknown key or a wrong value is 422 with the sentence and changes nothing. Like every route under `/api` it needs the window key, which is what makes it the person's write. `library_folder` is not written blindly: it goes through `library_host.use`, so a folder that is not a library is refused with what it lacks and the library in use stays, and null goes back to finding one. A changed quality is passed on to the library service at once. The live channel gets `{"type": "settings"}` so a second window reads them again. Checked on 8330 with curl: without the key 401 on both, with it a change saved and shown, `grid_step: huge` and a folder that is not a library 422.
+
 ## Transforms as plain lists, quarter turns exact · 0.2.0 (app/doc/transform.py)
 
 A placement's rotation is the nine numbers of its type 1 line in the line's order (`a b c d e f g h i`, row by row) and its position the three before them, kept as lists of floats so the document stays plain JSON. Turning is right-handed about the LDraw axis named (`x`, `y` or `z`, with -Y up), and a quarter turn's matrix holds only 0 and 1 and -1, so turning a placement any number of quarter turns multiplies exactly and a part turned four times comes back to the same bits. `tidy` writes negative zero as zero so a turned identity does not print `-0`. The pivot for a group defaults to the centre of the box around the placements' origins: the engine has no part shapes in this lane (meshes are another module), so the centre of a part's own geometry is a later refinement. `LIMIT` is the plus or minus one million LDU of `SPEC.md` 5.6, and `SINGULAR` the flattener's threshold for a matrix that cannot be a rotation.
