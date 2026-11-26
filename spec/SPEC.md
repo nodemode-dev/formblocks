@@ -470,3 +470,56 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `hide.others` | Alt+H | view change, undoable [S15; our own design] |
 | `hide.show_all` | Shift+H, "Show all" button | view change, undoable [S36] |
 | `hide.list` | "Show all" button count | reads only [our own design] |
+
+## 10. Submodels
+
+### 10.1 Packing and unpacking
+
+- Ctrl+G (Cmd+G) packs the selection into a new submodel: the person is asked for a name, and the selected parts are replaced by one use of the new submodel in exactly the same place. [S28, S30]
+- The name offered is "Submodel" followed by the next free number; names must be unique in the model. [our own design]
+- The new submodel's origin is the centre of the selection's footprint at its lowest point, moved to the grid, so a use of it can be stood on the ground and turned about its middle. [our own design]
+- Inside the new submodel the parts keep the order of the steps they came from, one step for each; the use goes into the earliest of those steps in the parent. [our own design]
+- Ctrl+Shift+G unpacks a selected use: its parts come back into the parent at the same places, in the step the use was in. The submodel stays in the model while other uses remain. [S28, S30; our own design]
+
+### 10.2 Uses are linked
+
+- Every use of a submodel shows the same contents: a change made inside the submodel shows in all of its uses at once. [S30]
+- "Make independent" on a use copies the submodel under a new name for that use alone, so it can be changed without touching the others. [our own design]
+- Duplicating a use (section 5.4) makes another linked use, not a copy. [S30]
+- A use can be placed again by dragging the submodel's row from the model tree into the viewport, where it behaves like a part from the palette. [our own design]
+
+### 10.3 Editing in place and viewing alone
+
+- Double-clicking a use, pressing Enter with a use selected, or choosing "Edit" on its row in the model tree enters the submodel in place: its parts can be selected and changed, and the rest of the model stays drawn but faded and cannot be picked. [S21, S32; our own design]
+- A path at the top left of the viewport shows where the person is, for example "Main model › Wall › Window"; clicking a name goes back to that level. [S32; our own design]
+- Esc with nothing selected, or a double click on empty space, leaves to the level above. [S32]
+- "Open alone" on a submodel's row shows that submodel by itself in the viewport, with its own steps in the steps panel, as if it were the main model. [S32, S33]
+- New parts, packing, steps and hiding all act on the submodel being edited. [S33; our own design]
+
+### 10.4 Rules
+
+- Submodels may hold submodels to any depth. [S2]
+- A submodel can never contain a use of itself, however deep; such a pack or placement is refused with a message. [our own design]
+- In an LDraw file each submodel is a `0 FILE` block whose name is the submodel's name with `.ldr` added; the main model is the first block. [S2, S12]
+- Renaming a submodel renames every reference to it. [our own design]
+- Parts inside a submodel drawn in colour 16 take the colour of each use. [S1]
+
+### 10.5 Edge cases
+
+- A file whose block has the same name as a library part shadows that part, as the format allows; on opening, FormBlocks keeps it as a submodel and says which part it hides. [S2; our own design]
+- A submodel with no uses left is listed as unused in the model tree and is still saved, until the person deletes it. [our own design]
+- Unpacking a use that was turned or recoloured carries the turn to each part and gives the use's colour to the parts that were in colour 16. [S1; our own design]
+
+### 10.6 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `submodel.pack` (parts, name) | Ctrl+G | changes the model [S30] |
+| `submodel.unpack` (use) | Ctrl+Shift+G | changes the model [S30] |
+| `submodel.independent` (use, new name) | "Make independent" | changes the model [our own design] |
+| `submodel.new` (name), `submodel.rename`, `submodel.delete` | model tree | changes the model [our own design] |
+| `submodel.enter` (submodel or use), `submodel.leave` | double click, Enter, Esc, path | view only [S32] |
+| `submodel.list` | model tree | reads only [our own design] |
+
+- `part.place` accepts a submodel name wherever it accepts a part number, so placing a use is the same command as placing a part. [our own design]
+- From the command line and for agents, every command that changes parts takes `--submodel` to say which submodel it acts in, so nothing depends on which submodel the window has entered. [our own design]
