@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import threading
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 
 from .colours import ColourTable, read_colours
@@ -202,8 +202,13 @@ class LibraryService:
             limit=limit,
         )
 
-    def categories(self, include_printed: bool = False) -> list[dict[str, object]]:
-        return self.index().categories(include_printed)
+    def categories(
+        self,
+        include_printed: bool = False,
+        order: Sequence[str] = (),
+        starred: Collection[str] = (),
+    ) -> list[dict[str, object]]:
+        return self.index().categories(include_printed, order, starred)
 
     def parts_in(self, category: str, include_printed: bool = False) -> list[PartEntry]:
         return self.index().in_category(category, include_printed)

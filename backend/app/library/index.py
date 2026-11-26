@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Collection, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -181,16 +181,28 @@ class PartIndex:
     def listed(self) -> list[PartEntry]:
         return [entry for entry in self._entries.values() if entry.listed]
 
-    def categories(self, include_printed: bool = False) -> list[dict[str, object]]:
+    def categories(
+        self,
+        include_printed: bool = False,
+        order: Sequence[str] = (),
+        starred: Collection[str] = (),
+    ) -> list[dict[str, object]]:
         counts: dict[str, int] = {}
         for entry in self.listed():
             if entry.printed and not include_printed:
                 continue
             counts[entry.category] = counts.get(entry.category, 0) + 1
         approved = {name.lower() for name in self.approved}
+        place = {name.lower(): position for position, name in enumerate(order)}
+        stars = {name.lower() for name in starred}
+
+        def key(name: str) -> tuple[bool, int, str]:
+            lowered = name.lower()
+            return (lowered not in stars, place.get(lowered, len(place)), lowered)
+
         return [
-            {"name": name, "count": counts[name], "approved": name.lower() in approved}
-            for name in sorted(counts, key=lambda text: text.lower())
+            {"name": name, "count": counts[name], "approved": name.lower() in approved, "starred": name.lower() in stars}
+            for name in sorted(counts, key=key)
         ]
 
     def in_category(self, category: str, include_printed: bool = False) -> list[PartEntry]:

@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## The person's category order and stars · 0.2.0 (index.py, service.py)
+
+`spec/SPEC.md` 2.2 lets the person drag categories into an order of their own and star some, starred ones first. Both belong to the person's settings, not to the library, so the index takes them as arguments: starred categories first, then categories in the person's order, then any category the order does not name (one a library update brought) in alphabetical order, with no order at all giving plain alphabetical order. Names are compared without case, so a setting written before an update still applies when the library changes the case of a category.
+
 ## Check for an update · 0.2.0 (service.py)
 
 `library.check_update` (`spec/SPEC.md` 17.5) asks the server for the archive's headers with one `HEAD` and compares them with the record of the last fetch. The `etag` decides when the server sends one; otherwise the date and the size together. Nothing is downloaded: an update is fetched only through `fetch` with consent, as the first fetch is. The release name cannot be known before the archive is opened, so the answer gives the server's date and size beside the installed release, for the person to judge.
