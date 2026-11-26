@@ -24,7 +24,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 0.3 One command catalogue
 
 - Every action in this specification is a command in one catalogue owned by the engine. The window's menus, buttons, keys and mouse gestures, the command line `./formblocks cli`, and the MCP tools all call the same commands with the same arguments. [our own design]
-- A command has an id written as `area.verb` (for example `part.place`), named arguments, and a result. The command line spells it `./formblocks cli <area> <verb> [arguments]`; the MCP tool is named `formblocks_<area>_<verb>`. [our own design]
+- A command has an id written as `area.verb` (for example `part.place`), named arguments, and a result. The command line spells it `./formblocks cli <area> <verb> [arguments]`; the MCP tool is named `cmd_<area>_<verb>`, the id with its dots and dashes made underscores, the form every Form app's MCP server uses. [our own design]
 - Each command is marked as one of: reads only; changes the model (undoable); changes settings or files. MCP tools that change the model or files ask the person once in the window before the first change an outside agent makes in a session. [our own design]
 - The window never changes the model by itself; it sends a command and draws what the engine reports back. [our own design]
 - The command tables in each section below give the id, how the window reaches it, and its kind. They are the plan for the catalogue, not a final list of argument names. [our own design]
@@ -1002,7 +1002,7 @@ These are outside FormBlocks 0.x. Each is described here so a later plan can pic
 - `./formblocks cli <area> <verb> [arguments]` runs one command and prints its answer; `--json` prints the answer as JSON. [our own design]
 - When a FormBlocks window is running, the command acts on the model open in it, and the window shows the result at once; with `--file <path>` it acts on that file instead, without a window, and writes the file back only when `--save` is given. [our own design]
 - The command line exits 0 when the command did what was asked, 1 when it failed (and changed nothing), and 2 when it was refused, for example for want of consent or approval. [our own design]
-- Each command is also an MCP tool named `formblocks_<area>_<verb>` with the same arguments; the tool's description says whether it reads only, changes the model, or writes files. [our own design]
+- Each command is also an MCP tool named `cmd_<area>_<verb>` (`part.place` is `cmd_part_place`) with the same arguments; the tool's description says its kind: reads only, changes the view, changes the model (one undo step), or opens or writes files. Beside them the server offers six fixed tools, each named `formblocks_` and a word: `formblocks_status` (call it first), `formblocks_list_commands`, `formblocks_get_doc`, `formblocks_execute` (any command by its id), `formblocks_undo` and `formblocks_redo`. [our own design]
 - Placements have short ids (for example `p12`) that stay the same for the life of the open model, including across undo and redo, so an agent can refer to the parts it placed. [our own design]
 - Agents get the same answers a person sees: every change answers what changed, the new ids, the connectors joined and the undo label. [our own design]
 
