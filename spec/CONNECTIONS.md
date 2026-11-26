@@ -231,3 +231,55 @@ Anti-studs by rule G (2). `yb = 8`; vertices with y >= 0 span x -20 to 20 and z 
 | anti_stud | (10, 8, 0) | (0, 1, 0) | G |
 
 Checks against the dimensions [LDRAW]: two studs 20 apart on a 40 by 20 outline; studs at y = 0 and receptacles at y = 8, one plate height apart; the cavity is 4 deep, exactly a stud's height; a lower stud seated at (10, 8, 0) is 10 from the bar's axis, and bar radius plus stud radius is 4 + 6 = 10, so the bar touches it, and the wall's inside face at z = 6 is a stud radius from it.
+
+### Example 3: `3068b.dat`, Tile 2 x 2 with Groove
+
+The tree [PART]:
+
+- `3068b.dat` references `s\3068bs01.dat` with the identity and adds the top face, a quad at y = 0 from (-20, -20) to (20, 20), marked "Patternable surface".
+- `s\3068bs01.dat` references `box4.dat` with `20 0 0 / 0 7 0 / 0 0 20` at the origin (outer walls, y 0 to 7); `box4.dat` with `19 0 0 / 0 1 0 / 0 0 19` at (0, 7, 0) (the groove, y 7 to 8, set in by 1); `box4.dat` inverted with `16 0 0 / 0 4 0 / 0 0 16` at (0, 4, 0) (cavity walls, y 4 to 8); `stud4.dat` at (0, 4, 0) with `1 0 0 / 0 -1 0 / 0 0 1`; a disc and a negative disc closing the ceiling at y = 4; and rim quads at y = 7, 8 and 4.
+
+Flattened: 178 triangles; bounding box x -20 to 20, y 0 to 8, z -20 to 20.
+
+Studs: none. No stud primitive is referenced anywhere in the tree, which is right for a tile.
+
+Anti-studs by rule T (1). For `stud4.dat`: `M' (0, -4, 0) = (0, 4 + (-1)(-4), 0) = (0, 8, 0)`; `R' (0, -1, 0) = (0, 1, 0)`; columns 1 and 3 have length 1; on the bottom plane.
+
+Anti-studs by rule G (4). `yb = 8`; vertices with y >= 0 are all of them, spanning x and z from -20 to 20, so `nx = nz = 2`. Taking only the bottom 1 LDU would have given 38 by 38, the groove, and no grid: this part is why step 2 looks at the lowest 8 LDU. Candidates (+-10, 8, +-10). Faces in y = 8 are the rim (|x| or |z| from 16 to 19) and the tube's end ring (radius 6 to 8 round the origin); each candidate is 6 from the cavity walls and 14.142 from the tube's axis: open. Probes clear up to y = 4.1, under the ceiling at y = 4. All rays meet a wall or the tube.
+
+| kind | position | axis | from |
+| --- | --- | --- | --- |
+| anti_stud | (-10, 8, -10) | (0, 1, 0) | G |
+| anti_stud | (10, 8, -10) | (0, 1, 0) | G |
+| anti_stud | (0, 8, 0) | (0, 1, 0) | T |
+| anti_stud | (-10, 8, 10) | (0, 1, 0) | G |
+| anti_stud | (10, 8, 10) | (0, 1, 0) | G |
+
+Checks against the dimensions [LDRAW]: a 40 by 40 outline, one plate high, receptacles on y = 8; the central tube, outer radius 8, is 14.142 from each of the four grid receptacles, so it grips four seated studs with 0.142 of play; its inside, radius 6, takes one stud on its own, which is how a 2 x 2 part sits centred on a single stud.
+
+### Example 4: `3039.dat`, Slope Brick 45 2 x 2
+
+The tree [PART]:
+
+- `3039.dat` references `s\3039s01.dat` with the identity and adds the sloped face, a quad from (+-20, 0, -10) down to (+-20, 20, -30).
+- `s\3039s01.dat` references `stug-1x2.dat` with the identity; `stud4a.dat` at (0, 12, -10) with `-1 0 0 / 0 -3 0 / 0 0 1`; cylinder pieces, rectangles and quads that close the top of the tube and form the sloped underside; `box3u4a.dat` inverted for the sloped cavity; `box4-4a.dat` with `20 0 0 / 0 -24 0 / 0 0 10` at (0, 24, 0) for the flat back block; and rim quads at y = 24.
+
+Flattened: 352 triangles; bounding box x -20 to 20, y -4 to 24, z -30 to 10. The flat top is y = 0 from z = -10 to 10; the slope falls 20 over 20 to z = -30, 45 degrees.
+
+Studs (2): (-10, 0, 0) and (10, 0, 0), axis (0, -1, 0), the back row only, from `stud.dat` through `stug-1x2.dat`.
+
+Anti-studs by rule T (1). For `stud4a.dat`: `M' (0, -4, 0) = (0, 12 + (-3)(-4), -10) = (0, 24, -10)`; `R' (0, -1, 0) = (0, 3, 0)`, normalised (0, 1, 0); columns 1 and 3 are (-1, 0, 0) and (0, 0, 1), length 1; on the bottom plane.
+
+Anti-studs by rule G (4). `yb = 24`; vertices with y >= 16 span x -20 to 20 and z -30 to 10, so `nx = 2`, `nz = 40 / 20 = 2`. Candidates (+-10, 24, -20) and (+-10, 24, 0). Faces in y = 24 are the rim (|x| from 16 to 20, z from -30 to -26, z from 6 to 10) and the tube's end ring round (0, -10): open. Above the back cells the ceiling is at y = 4; above the front cells the sloped underside is the plane y = -6 - z (it passes through (8, 12, -18), (8, 4, -10) and (16, 20, -26)), at y = 14 over z = -20 and y = 17 over the nearest probe, z = -23, both above the probe tops at y = 20.1: clear. All rays meet a wall or the tube.
+
+| kind | position | axis | from |
+| --- | --- | --- | --- |
+| stud | (-10, 0, 0) | (0, -1, 0) | `stud.dat` |
+| stud | (10, 0, 0) | (0, -1, 0) | `stud.dat` |
+| anti_stud | (-10, 24, -20) | (0, 1, 0) | G |
+| anti_stud | (10, 24, -20) | (0, 1, 0) | G |
+| anti_stud | (0, 24, -10) | (0, 1, 0) | T |
+| anti_stud | (-10, 24, 0) | (0, 1, 0) | G |
+| anti_stud | (10, 24, 0) | (0, 1, 0) | G |
+
+Checks against the dimensions [LDRAW]: a 40 by 40 outline one brick high; two studs on the 20-deep flat top only; four receptacles under the full footprint with the tube at its centre. Seated squarely on a Brick 2 x 2 (`3003.dat`, studs at (+-10, 0, +-10) [PART]) the slope's origin sits at (0, -24, 10) from the brick's, and its four rule G receptacles then lie at (+-10, 0, -10) and (+-10, 0, 10) in the brick's coordinates: all four of the brick's studs.
