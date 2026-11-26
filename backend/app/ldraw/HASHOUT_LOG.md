@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## Warnings for lines that read but break a rule · 0.2.0 (lines.py)
+
+`warnings` lists what the format forbids or advises against on a type 1 line that the reader still keeps: colour 24, a singular matrix (determinant within 1e-9 of zero, the flattener's own threshold in `spec/LDRAW.md`) and the file name advice. They are separate from `issues()` because these lines were read and are kept; a caller adds them to the report the person can open without treating them as unreadable. None of the 13 official files fetched for the check raises one.
+
 ## A new model, and a part opened as a model · 0.2.0 (model_file.py, __init__.py)
 
 `new_model_file` is the file side of Ctrl+N in `SPEC.md` 14.2: one model named "Untitled" with the FormBlocks model header and one empty step. `part_model_file` is the file side of opening a `.dat`: a new model, titled with the part's description and named after the part, holding one placement of the part by reference at the origin with the identity rotation, so a saved model never carries a library part's own lines, as `spec/LDRAW.md` requires under the licence. The colour defaults to 16 and the caller passes the current colour; the folder prefix of a sub-part (`s\`) is kept in the reference and left out of the model's name.

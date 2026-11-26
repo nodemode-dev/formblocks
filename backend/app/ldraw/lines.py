@@ -171,6 +171,23 @@ def references(records: Iterable[Record]) -> list[str]:
     return [r.name for r in records if isinstance(r, SubfileRef)]
 
 
+SINGULAR = 1e-9
+
+
+def warnings(records: Iterable[Record]) -> list[LDrawError]:
+    found: list[LDrawError] = []
+    for record in records:
+        if not isinstance(record, SubfileRef):
+            continue
+        if record.colour == EDGE_COLOUR:
+            found.append(LineError(record.line_no, "a colour other than 24 on a type 1 line", "24"))
+        if abs(record.determinant()) <= SINGULAR:
+            found.append(LineError(record.line_no, "a matrix that is not singular on a type 1 line", "determinant 0"))
+        for problem in name_problems(record.name):
+            found.append(LineError(record.line_no, "a file name the format allows", problem))
+    return found
+
+
 def parse_drawing(text: str, line_no: int | None = None) -> Record:
     head, rest = split_fields(text, 1)
     line_type = head[0] if head else ""
