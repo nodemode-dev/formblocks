@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## A fixed set of entry locks · 0.2.0 (flatten.py)
+
+The first version made one lock per cache entry and kept it for ever, so an engine that showed the whole palette would hold one lock object per part in the library. The entry's path now picks one of 64 locks by its CRC-32. Two different parts may share a lock and wait for each other's walk, which costs at most one walk's time and only when both are asked for at the same moment; the same part still never walks twice in one engine. Checked with 16 threads asking for six parts eight times each (3001 under two spellings): five walks, one per distinct entry.
+
 ## Each cached mesh lists the files it was made from · 0.2.0 (cache.py, flatten.py)
 
 The cheap library key cannot see a file edited in place, which is exactly what a person writing their own part in their own library folder does. Each entry now has a `.sources` file beside it listing the size, time and path of every file the walk used, `LDConfig.ldr` included, and a read is a hit only when all of them still match. 3001 lists 11 files, so a hit costs eleven stats, about 0.1 ms; the cached call in a fresh process measured 1.2 ms against 37 ms for the walk. The list is written before the mesh, both by the same atomic rename, so a mesh is never seen without its list; a list without its mesh is a miss like any other. The format the window reads is unchanged, since this list is the engine's business only. Checked: after `stud.dat`'s time moved, the next call walked again (6.7 ms, with the other primitives still shared) and the one after was a hit.

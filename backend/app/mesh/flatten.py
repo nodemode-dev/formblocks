@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import threading
+import zlib
 
 from app.library import LibraryService, Quality
 
@@ -16,7 +17,7 @@ from .sources import Sources, part_file
 from .walk import Walk
 
 _pruned: set[tuple[str, str]] = set()
-_entry_locks: dict[str, threading.Lock] = {}
+_entry_locks = tuple(threading.Lock() for _ in range(64))
 _lock = threading.Lock()
 
 
@@ -29,11 +30,7 @@ def _quality(name: str, quality: Quality | str) -> Quality:
 
 
 def _entry_lock(path: str) -> threading.Lock:
-    with _lock:
-        held = _entry_locks.get(path)
-        if held is None:
-            held = _entry_locks[path] = threading.Lock()
-        return held
+    return _entry_locks[zlib.crc32(path.encode("utf-8")) % len(_entry_locks)]
 
 
 def _prune_once(cache: MeshCache, key: str) -> None:
