@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## Categories as data, and the natural order · 0.2.0 (categories.py, categories.json)
+
+A part's category is its `!CATEGORY` line, or else the first word of its description once a special prefix (`~`, `=`, `|`, `~|`, `_`) is set aside, as `spec/LDRAW.md` "`!CATEGORY` and `!KEYWORDS`" says. The approved list, revision 1.7 of 18 November 2022, was read on ldraw.org on 26 November 2026 and is kept in `categories.json` with its source and date, not in code, because the library's administrators add to it; the index carries it so the palette can tell an approved name from a first word. `natural_key` orders "Brick 1 x 2" before "Brick 1 x 10" (`spec/SPEC.md` 2.2) by comparing runs of digits as numbers, after runs of spaces are made one.
+
 ## The colour table and its swatches · 0.2.0 (colours.py)
 
 `read_colours` reads every `!COLOUR` line of `LDConfig.ldr` in file order and keeps the file's `UPDATE` date. An edge written as a code is turned into that colour's value once the whole file is read, because a line may name a colour defined further down; an edge naming no known code falls back to `#333333`, the edge most of today's colours use. When a code is defined twice the first line is kept, since the specification gives no rule and the official file has no repeats. Colours are found by number or by name, with spaces or underscores, so `--colour 4` and `--colour Red` are the same as `spec/SPEC.md` 3.4 asks. `swatches` leaves out 16 and 24, which are never offered (3.2), and narrows by group, hue family and words in any order; the codes stay in the table for the renderer.
