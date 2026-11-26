@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Renaming a submodel renames its uses · 0.2.0 (app/cmd/commands/submodel.py)
+
+`submodel.rename {name, new_name}` is `SPEC.md` 10.6's rename with the rule of 10.4: every use of the submodel, in every submodel, is renamed with it in the same undo step, so no reference is left pointing at a name that is gone. The block's `Name:` line follows when it named the block; the title line is the submodel's description and stays. The new name follows the packing rules (`.ldr` added, unique among blocks, none of `& # | ?`), except that changing only the case of a name is allowed, since it is the same block. The main model can be renamed too; the path being edited and the step shown move with the key.
+
 ## Reading the submodels list · 0.2.0 (app/cmd/commands/submodel.py)
 
 `submodel.list` is the read behind the Submodels list under the model tree (`SPEC.md` 12.1): every submodel in file order with its title, step and placement counts and how many uses it has, a submodel other than the main model with none marked `unused` (`SPEC.md` 10.5), and the path being edited. Checked: deleting the only use of a packed submodel left it listed as unused, as `SPEC.md` 5.5 says.

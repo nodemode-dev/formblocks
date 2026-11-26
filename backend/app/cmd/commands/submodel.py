@@ -153,6 +153,44 @@ def leave(doc) -> dict:
     return _where(doc)
 
 
+@command(
+    "submodel.rename",
+    "Rename Submodel",
+    "Rename a submodel and every use of it; its Name: line follows.",
+    params=(
+        Param("name", "string", "The submodel's current name.", True, args.NAME_MAX),
+        Param("new_name", "string", "The new name; .ldr is added when it has no extension.", True, args.NAME_MAX),
+    ),
+)
+def rename(doc, name: str, new_name: str) -> dict:
+    m = doc.model
+    old = args.submodel(doc, name, "name")
+    old_name = m.name_of(old)
+    wanted = new_name.strip()
+    block = wanted if "." in wanted else wanted + ".ldr"
+    if key_of(block) != old or not wanted:
+        block = args.submodel_name(doc, new_name, "new_name")
+    new = key_of(block)
+    sub = dict(m.submodel(old))
+    sub["name"] = block
+    sub["header"] = ["0 Name: %s" % block if isinstance(h, str) and h.startswith("0 Name:") and key_of(h[7:]) == old else h for h in sub["header"]]
+    m.remove(SUB + old)
+    m.put(SUB + new, sub)
+    meta = m.writable("meta")
+    meta["blocks"] = [{"model": new} if b.get("model") == old else b for b in meta["blocks"]]
+    if meta["main"] == old:
+        meta["main"] = new
+    for pid in m.all_ids():
+        if key_of(m.placement(pid)["part"]) == old:
+            m.edit_placement(pid)["part"] = block
+    m.reindex()
+    doc.view["editing"] = [new if k == old else k for k in doc.view["editing"]]
+    if old in doc.view["shown"]:
+        doc.view["shown"][new] = doc.view["shown"].pop(old)
+    doc.label = "Rename %s to %s" % (old_name, block)
+    return {"submodel": views.submodel_json(m, new, placements=False), "uses": len(m.uses(new))}
+
+
 @command("submodel.list", "Submodels", "Read every submodel of the model with its title, step count, placement count and uses; a submodel with no uses is unused.", kind="read")
 def list_submodels(doc) -> dict:
     m = doc.model
