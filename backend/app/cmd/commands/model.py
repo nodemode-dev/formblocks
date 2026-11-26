@@ -1,5 +1,6 @@
+from app.cmd import args
 from app.cmd.registry import CommandError, Param, command
-from app.doc import convert, files
+from app.doc import convert, files, views
 
 PATH = 4096
 DISCARD = Param("discard", "boolean", "Drop unsaved changes to the open model; without it a model with unsaved changes is kept and the command refused.", False)
@@ -79,3 +80,24 @@ def save_as(doc, path: str) -> dict:
     if kind == "fblk":
         doc.mark_saved(str(target), "fblk")
     return _summary(doc) | {"written": str(target), "writtenKind": kind, "bytes": size}
+
+
+@command(
+    "model.tree",
+    "Model Tree",
+    "Read one submodel's steps and placements, each with its id, part, colour, position, rotation, step and hidden mark, and the submodels with their uses.",
+    params=(args.submodel_param(),),
+    kind="read",
+)
+def tree(doc, submodel: str | None = None) -> dict:
+    key = args.submodel(doc, submodel)
+    counts = views.use_counts(doc.model)
+    return {
+        "submodel": views.submodel_json(doc.model, key, counts),
+        "submodels": [{"name": doc.model.name_of(k), "uses": counts.get(k, 0), "main": k == doc.model.main} for k in doc.model.keys()],
+    }
+
+
+@command("model.report", "Open Report", "Read what opening the model reported: lines that could not be read, with their line numbers, and the text encoding.", kind="read")
+def report(doc) -> dict:
+    return {"path": doc.file, "issues": list(doc.report.get("issues", [])), "encoding": doc.report.get("encoding", "utf-8")}

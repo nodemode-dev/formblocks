@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Reading the tree and the open report · 0.2.0 (app/cmd/commands/model.py)
+
+`model.tree {submodel?}` is the read command of `SPEC.md` 12.5: one submodel with its steps and every placement's id, part, colour, position, rotation, step and hidden mark, and the list of submodels with their uses, so an agent can find the ids it needs without reading the whole document. `model.report` answers the report `SPEC.md` 14.6 asks for: the lines that could not be read, each with its line number and what was expected, and the encoding the file was read in; the lines themselves are kept in the model and written back unchanged. Both only read, so neither asks an outside agent for approval. Checked on a file with a short type 1 line and a line of type 7: both were reported with their line numbers, the good placement opened, and an export wrote all three lines back.
+
 ## A part name without an extension tries the model's own blocks first · 0.2.0 (app/cmd/args.py)
 
 `part.place part=Front` after packing "Front" placed `Front.dat`, a library part that does not exist, instead of a use of `Front.ldr`. A part name with no extension is now looked up as written, then with `.ldr` among the model's blocks, and only then taken as a library part with `.dat`, which is the order `spec/LDRAW.md` gives for looking a reference up: the file's own blocks before the library.
