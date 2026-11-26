@@ -36,6 +36,7 @@ class LibraryService:
         self._environ = dict(environ) if environ is not None else None
         self._lock = threading.RLock()
         self._fetching = threading.Lock()
+        self._building = threading.Lock()
         self._located: LocateResult | None = None
         self._resolver: Resolver | None = None
         self._index: PartIndex | None = None
@@ -153,15 +154,23 @@ class LibraryService:
         self.library()
         return manifest
 
+    def _build(self, check: LibraryCheck, progress: Progress | None, reuse: bool) -> PartIndex:
+        with self._building:
+            with self._lock:
+                if reuse and self._index is not None and self._index.root == str(check.root):
+                    return self._index
+            built, _ = open_index(check, self.data_dir, progress=progress)
+            with self._lock:
+                if self._located is not None and self._located.found is check:
+                    self._index = built
+            return built
+
     def index(self, progress: Progress | None = None) -> PartIndex:
         check = self.require()
         with self._lock:
             if self._index is not None:
                 return self._index
-        built, _ = open_index(check, self.data_dir, progress=progress)
-        with self._lock:
-            self._index = built
-        return built
+        return self._build(check, progress, reuse=True)
 
     def index_stale(self) -> bool:
         check = self.require()
@@ -170,17 +179,17 @@ class LibraryService:
         return current is None or current.fingerprint != fingerprint(check)
 
     def rebuild_index(self, progress: Progress | None = None) -> PartIndex:
-        check = self.require()
-        built, _ = open_index(check, self.data_dir, progress=progress)
-        with self._lock:
-            self._index = built
-        return built
+        return self._build(self.require(), progress, reuse=False)
 
     def index_if_ready(self) -> PartIndex | None:
+        check = self.library()
         with self._lock:
             if self._index is not None:
                 return self._index
-        return latest_saved(self.data_dir)
+        saved = latest_saved(self.data_dir)
+        if saved is None or check is None or saved.root != str(check.root):
+            return None
+        return saved
 
     def search(
         self,

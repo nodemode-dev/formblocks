@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## One index build at a time, for the library in use · 0.2.0 (service.py)
+
+The window, the command line and an agent can all ask for the index at start-up; each used to start its own build of 25,000 headers. Builds now take one lock, and a caller that waited gets the index the first one built. A build that finishes after the person chose another folder is returned to its caller but not kept, so the service never answers with the index of a library it no longer uses. For the same reason `index_if_ready` offers the last saved index only when it was built from the folder now in use.
+
 ## A whole archive is not downloaded twice · 0.2.0 (fetch.py)
 
 A person who cancels while the archive is being unpacked, or whose computer stops then, already has all 147 MB. A note beside the archive now records its address, size, SHA-256, date and `etag`, and the next fetch uses the archive again when the server still offers the same one (same `etag`, or the same date and size) and the file still has the recorded size and hash; otherwise the archive and its note are removed and the download starts afresh. The note goes with the archive when it is deleted after a good install or found bad.
