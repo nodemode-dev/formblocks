@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## The package surface · 0.2.0 (__init__.py, errors.py)
+
+`backend/app/ldraw/__init__.py` names everything another module may use: the text calls (`parse_text`, `write_text`, `write_bytes`, `decode_bytes`), the multi-part calls (`split_mpd`, `join_mpd`), the header calls (`read_header`, `write_header`), `read_colour_table`, the step and block calls, the project state calls, `read_model_file` and `write_model_file`, every record type and the errors. The package imports nothing outside the standard library and nothing else in `backend/app`, so the scaffold's engine and the library lane can import it without pulling in a web framework, and it does not need `backend/app/__init__.py`, which belongs to the scaffold. `EncodingError` was dropped before it was ever used: decoding falls back to code page 1252 and then Latin-1 and so never fails, and the encoding used is reported in `Decoded` instead.
+
 ## A whole model file in one call · 0.2.0 (model_file.py)
 
 `read_model_file` is the one call the document layer needs for `.ldr`, `.mpd` and `.fblk` alike: bytes or text in; out comes a `ModelFile` of submodels (each a `ModelBlock` with its NOFILE trailer) and data blocks in file order, the project state of the main model, every issue with its line number, and the encoding that was used, so the window can say once that a file was not UTF-8. `write_model_file(project=True)` is the `.fblk` save: always multi-part, state lines in the main model, NEXT lines wherever they apply. With `project=False` it is "Export LDraw": a single-file text when there is one model and no data, a multi-part text otherwise, unless `as_mpd` says which. A model read from a plain `.ldr` has no block name; when it has to be written as a block, the name comes from its `Name:` line and, failing that, `main.ldr`, so converting a plain file to `.fblk` never fails for want of a name. The document layer is expected to give the model its own name before that fallback is ever reached.

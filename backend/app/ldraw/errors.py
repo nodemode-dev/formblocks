@@ -29,7 +29,3 @@ class StructureError(LDrawError):
 
 class ColourError(LDrawError):
     pass
-
-
-class EncodingError(LDrawError):
-    pass
