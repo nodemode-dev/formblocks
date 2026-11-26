@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -12,6 +13,7 @@ from .locate import LibraryCheck
 from .names import part_number
 from .release import library_files, newest, release_of_file
 from .searchtext import tokens
+from .wordindex import WordIndex
 
 Progress = Callable[[int, int], None]
 
@@ -134,6 +136,15 @@ class PartIndex:
         self.approved = approved_names()
         self._entries = {entry.number: entry for entry in entries}
         self._link_moves()
+        self._words: WordIndex | None = None
+        self._words_lock = threading.Lock()
+
+    @property
+    def word_index(self) -> WordIndex:
+        with self._words_lock:
+            if self._words is None:
+                self._words = WordIndex(self._entries.values())
+            return self._words
 
     def __len__(self) -> int:
         return len(self._entries)

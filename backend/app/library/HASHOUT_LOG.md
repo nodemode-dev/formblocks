@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## A word index for search on every keystroke · 0.2.0 (wordindex.py, index.py, search.py)
+
+Testing every part for every query took about 250 ms on the whole library, too slow for a list that filters on each keystroke (`spec/SPEC.md` 2.3). Each listed part's words now go into two maps from word to part numbers, one for descriptions and one that adds keywords, category and the number, with the words kept sorted so a prefix is a binary search and a short walk. A query intersects the sets of its words, longest word first so the sets shrink early, and numbers are found the same way in a sorted list. The maps are built once per index, in about 0.2 s, the first time a search needs them. On the whole library, queries now take 1 to 30 ms, and every query tried returned the same description and keyword matches as the full scan it replaces.
+
 ## A size is one word · 0.2.0 (searchtext.py)
 
 Run against the whole library of 9 November 2026, `tile 2 x 2` listed `Tile 2 x 3` first: with `2`, `x` and `2` as three loose words, any tile with a 2 anywhere in its size matched and the shortest won. A size is now one word, `2x2`, on both sides, and a typed size matches a part's size when it is equal or the part's size continues it (`2x4` reaches `2x4x3`). While the person is still typing, `brick 2` reaches every size that starts with 2 and `brick 2 x` every `2x` size, so the list keeps narrowing on each keystroke instead of emptying. After the change, `tile 2 x 2`, `slope 45 2 x 2` and `plate 1 x 2` list only parts of that size, and `brick 2 x 4` still lists 3001 first.

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from .categories import natural_key
 from .index import KIND_MOVED, PartEntry, PartIndex
 from .names import part_number
-from .searchtext import all_words_in, collapse, tokens
+from .searchtext import collapse, tokens
 
 RANK_NUMBER = 0
 RANK_NUMBER_PREFIX = 1
@@ -37,20 +37,25 @@ def _number_query(text: str) -> str:
     return part_number(stripped)
 
 
-def _rank(entry: PartEntry, number: str, words: list[str]) -> int | None:
-    if number and entry.number == number:
-        return RANK_NUMBER
-    if not entry.listed:
-        return None
-    if number and entry.number.startswith(number):
-        return RANK_NUMBER_PREFIX
-    if not words:
-        return None
-    if all_words_in(words, entry.words):
-        return RANK_DESCRIPTION
-    if all_words_in(words, entry.words | entry.extra_words | {entry.number}):
-        return RANK_OTHER
-    return None
+def _ranked(index: PartIndex, number: str, words: list[str], wanted_category: str) -> dict[str, int]:
+    ranks: dict[str, int] = {}
+    if not number and not words:
+        if wanted_category:
+            for entry in index.listed():
+                ranks[entry.number] = RANK_DESCRIPTION
+        return ranks
+    found = index.word_index
+    if words:
+        for candidate in found.everything.all_of(words):
+            ranks[candidate] = RANK_OTHER
+        for candidate in found.description.all_of(words):
+            ranks[candidate] = RANK_DESCRIPTION
+    if number:
+        for candidate in found.numbers_starting(number):
+            ranks[candidate] = RANK_NUMBER_PREFIX
+        if index.get(number) is not None:
+            ranks[number] = RANK_NUMBER
+    return ranks
 
 
 def search(
@@ -69,19 +74,14 @@ def search(
     inside = {part_number(item) for item in within} if within is not None else None
     hidden = {part_number(item) for item in exclude} if exclude else set()
     hits: list[Hit] = []
-    for entry in index.entries():
+    for found_number, rank in _ranked(index, number, words, wanted_category).items():
+        entry = index.get(found_number)
+        if entry is None:
+            continue
         if inside is not None and entry.number not in inside:
             continue
         if entry.number in hidden:
             continue
-        if not number and not words:
-            if not wanted_category or not entry.listed:
-                continue
-            rank = RANK_DESCRIPTION
-        else:
-            rank = _rank(entry, number, words)
-            if rank is None:
-                continue
         if wanted_category and entry.category.lower() != wanted_category:
             continue
         if entry.printed and not include_printed and rank != RANK_NUMBER:
