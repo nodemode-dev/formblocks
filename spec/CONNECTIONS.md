@@ -305,7 +305,8 @@ The engine runs the snap; the window sends the pointer and shows the result. The
 
 - A pair is one connector `a` of the dragged part, placed by the raw pose, and one connector `b` of another placement, whose kinds are a registered pair (`stud` with `anti_stud`, either way round), whose axes are opposed within 5 degrees, and whose positions are within the reach: `|b - a| <= 15` LDU.
 - Why 15: over a stud grid of pitch 20, any point is at most 10 x sqrt(2) = 14.142 LDU from the nearest grid point, so 15 always finds a seat while the pointer is over studs, and stays under the 20 LDU pitch so a part is never pulled more than about one stud away.
-- Each pair proposes a correction, the translation `d = b - a`, rounded to 0.5 LDU.
+- Each pair proposes a correction, the translation `d = b - a`. Corrections that round to the same multiple of 0.5 LDU are one candidate; the rounding only tells corrections apart and is never applied. The correction a candidate applies is the exact `b - a` of its best-ranked pair (lowest placement index and connector index, the ground last), so a seated part lands exactly on its partner's connector wherever the pointer was; rounding the applied correction to 0.5 would leave a part up to 0.25 LDU off its partner, against `spec/SPEC.md` 7.4.
+- The seated translation is then rounded to 0.001 LDU, the precision connector positions have, and the correction is given again from it, so a placement written to a file reads `120` and not `120.00000000000001`.
 
 ### Choosing the seat
 
