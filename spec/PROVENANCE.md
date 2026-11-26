@@ -71,3 +71,7 @@ Each entry gives the source id used in `SPEC.md`, the title, the address, the ki
 ## Brick building programs: files and recovery
 
 41. **[S41]** Eurobricks forum thread "Recovering Studio backup file". https://www.eurobricks.com/forum/forums/topic/207709-recovering-studio-backup-file · public forum thread. Read 26 November 2026. Established, as a lesson rather than a feature: after a crash a person may be left with only a backup copy that will not open; saves that silently fail, and a second save that crashes, cost people their work; people check file times after saving. FormBlocks' safety copies, recovery offer and replace-after-write saving answer these.
+
+## Brick building programs: camera
+
+42. **[S42]** BrickLink Studio help: "Camera control in the viewport". https://studiohelp.bricklink.com/hc/en-us/articles/5409213150487-Camera-control-in-the-viewport · vendor help page, public. Read 26 November 2026. Established: orbit with the right button or a modifier and the left button; pan with the middle button or a modifier with any button; zoom with the wheel; zoom to fit all models; centre the view on the pointer; preset front, back, left, right, top and bottom views from a camera menu in a viewport corner, the View menu or keys; perspective by default and orthographic as an option; custom view shortcuts in preferences.

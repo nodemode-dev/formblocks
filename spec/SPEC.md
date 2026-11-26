@@ -720,3 +720,48 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - `./formblocks model.ldr` starts the window with that model open; `./formblocks cli file convert in.mpd out.fblk` and back convert without a window. [our own design]
 - MCP tools that write a file outside the folder of the open model ask the person first, every time. [our own design]
+
+## 15. The camera
+
+### 15.1 Orbit, pan, zoom
+
+- Dragging with the right button orbits the camera around its focus point; Alt+left drag (Option on macOS) does the same for a one-button mouse or a trackpad. [S14, S42]
+- Dragging with the middle button pans; Shift+right drag and Shift+Alt+left drag also pan. [S14, S42]
+- The wheel zooms towards the point under the pointer; Ctrl+= and Ctrl+minus (Cmd on macOS) zoom in and out at the centre. [S28, S42; our own design]
+- On a trackpad, a two-finger drag orbits, a two-finger drag with Shift pans, and a pinch zooms. [our own design]
+- A middle click without dragging moves the focus point to the spot under the pointer, so the next orbit turns around it. [S42; our own design]
+- A right click without dragging opens the context menu for what is under the pointer; a right drag never does. [our own design]
+
+### 15.2 Fit and preset views
+
+- F fits the camera to every visible part; Shift+F fits it to the selection. [S42; our own design]
+- Alt+1 to Alt+6 show the model from the front, back, left, right, top and bottom; Alt+0 returns to the corner view, looking down at the front left corner. [S37, S42; our own design]
+- P switches between perspective and orthographic projection; the status bar says which is on. [S37, S42]
+- A small view menu in the bottom right corner of the viewport offers the same views, fit, and the projection switch. [S42; our own design]
+- Moving to a preset view or fitting slides the camera over a fifth of a second; with reduced motion set in the system or in preferences, it jumps. [our own design]
+
+### 15.3 Rules
+
+- The front view looks from the negative Z side towards positive Z, with -Y up on the screen; the other views follow from it. [S1; our own design]
+- The camera never changes the model and is not an undo step. [our own design]
+- The camera's place, focus point and projection are saved in the project file and restored when it opens; an LDraw file opens in the corner view fitted to the model. [our own design]
+- Near and far clipping follow the model's size, so neither a single brick nor a model of thousands of parts is cut off. [our own design]
+
+### 15.4 Edge cases
+
+- Fitting an empty model, or one whose parts are all hidden, frames the area around the origin as if a 32 by 32 stud plate stood there. [our own design]
+- The camera may orbit below the ground; the ground is then drawn faintly from beneath so the model stays in view. [our own design]
+- Zooming stops before the camera passes through the focus point. [our own design]
+
+### 15.5 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `camera.get` | none | reads only; answers position, focus, up, field of view and projection [S37; our own design] |
+| `camera.set` (position, focus, up, field of view) | none | view only [S37] |
+| `camera.orbit`, `camera.pan`, `camera.zoom` (amounts) | mouse, trackpad, keys | view only [S42] |
+| `camera.fit` (all or selection) | F, Shift+F | view only [S42; our own design] |
+| `camera.view` (front, back, left, right, top, bottom, corner) | Alt+digits, view menu | view only [S37, S42] |
+| `camera.projection` (perspective or orthographic) | P | view only [S37, S42] |
+
+- Camera commands from the command line or MCP act on the running window when there is one, and otherwise on the camera stored with the model, which is the one used for saved pictures (section 19). [our own design]
