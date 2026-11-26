@@ -5,22 +5,12 @@ from dataclasses import dataclass
 from .bfc import parse_bfc
 from .colour_table import COLOUR, parse_colour_definition
 from .formblocks import FORMBLOCKS, parse_formblocks_line
-from .header import parse_header_line
+from .header import Title, parse_header_line
 from .lines import Meta, Record, split_fields, tokens
 from .mpd import parse_mpd_line
 
 STEP = "STEP"
 COMMENT = "//"
-
-
-@dataclass(frozen=True)
-class Title(Record):
-    text: str = ""
-
-    line_type = 0
-
-    def to_text(self) -> str:
-        return f"0 {self.text}" if self.text else "0"
 
 
 @dataclass(frozen=True)

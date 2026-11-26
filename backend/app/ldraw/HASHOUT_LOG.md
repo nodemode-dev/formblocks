@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## The header as one object, and where it ends · 0.2.0 (header.py, meta.py)
+
+`header_length` measures the header as the run at the top made only of the title, the header lines and `0 BFC CERTIFY` or `NOCERTIFY`, with blank lines between them allowed but not counted at its end; the first comment, step, unknown META line or drawing line ends it. Comments are left out on purpose: the header specification puts `0 //` comments after the header, and counting them in would pull a first step's comment into the header and put a step name after it. `read_header` turns that run into a `Header`; `write_header` writes one back in the specification's order and packs keywords into lines of at most 80 characters, the limit the keyword extension sets. `moved_to` reads the `~Moved to` form, and `category_name` gives the `!CATEGORY` or else the first word of the description, which is the extension's rule as written; the library index decides what to do for moved files and sub-parts, whose first word starts with `~`. `Title` moved from `meta.py` into `header.py`, because the description line is a header line and `header.py` cannot import `meta.py` without a circle.
+
 ## Reading a whole colour file · 0.2.0 (colour_table.py)
 
 `read_colour_table` takes the file's bytes, its text or records already parsed, so the library can read `LDConfig.ldr` straight from disk and the document can build its local table from a model it has already read. It goes through the ordinary text reader rather than scanning for `!COLOUR` itself, so encoding, line ends and the line records are handled in one place; the import of the text reader sits inside the function because the text reader imports this module through the META sorter. A `!COLOUR` line that cannot be read lands in the table's `issues` with its line number, and the rest of the file still fills the table.
