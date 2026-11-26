@@ -953,3 +953,31 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - `./formblocks cli picture save model.ldr out.png --size 1600x1200 --view corner --step 5 --background transparent` draws a picture of a model file without the person opening it; when no window is running, FormBlocks draws it in a hidden window and closes it. [S37; our own design]
 - An agent can call `picture.save` to look at its own work, which is how an agent checks a build visually. [our own design]
+
+## 20. Later, described but not in this plan
+
+These are outside FormBlocks 0.x. Each is described here so a later plan can pick it up from the same public sources; none of it is built in this pass. Each would be new commands in the same catalogue, reaching the window, the command line and the MCP tools together. [our own design]
+
+### 20.1 Instruction pages
+
+- A builder of printable instructions lays the model's steps out as pages: each step drawn from a chosen camera, with the parts it adds pictured and counted beside it, submodels built on their own pages before the step that uses them, a parts list at the end, and page numbers; pages are saved as PDF or as a set of pictures. The steps of section 11 and the pictures of section 19 are what it would build on. [S13, S33, S37, S46]
+
+### 20.2 Photoreal rendering
+
+- A renderer that traces light to make a realistic picture: soft shadows on a ground, reflective and transparent materials from the colour finishes, a choice of lighting, a quality setting that trades time for noise, sizes and formats, and a queue of pictures that render in turn. It would run as a separate, cancellable job that never blocks building. [S3, S43, S46]
+
+### 20.3 Stability analysis
+
+- A check of whether a model would hold together and stand: parts with too little clutch marked from mild to serious, groups of parts that would fall marked under them, and a summary. It needs a measure of how firmly each connection holds, which the connection model of `CONNECTIONS.md` would have to grow. [S44]
+
+### 20.4 A part designer
+
+- A tool to make a part that is not in the library, or a printed version of one: shapes built from primitives or imported, decorations placed on faces, saved as an LDraw part file in the person's own parts folder, and kept apart from the official library. [S1, S18, S46]
+
+### 20.5 Further connection kinds
+
+- Connections beyond stud to anti-stud: Technic pins and the holes that take them, axles that slide and turn in holes in fixed steps, clips on bars, hinges with a turning axis, ball joints, and the turning point of a turntable. Each would be a connector kind registered with the connection model and found from part geometry first, as `CONNECTIONS.md` does for studs, with the pivot tool of section 5.2 turning parts about the joints they make. [S25, S29, S46]
+
+### 20.6 Flexible parts
+
+- Hoses, strings, chains and other parts that bend: the person places the two ends and the part is drawn along a curve between them, with a way to shape the curve, and the result saved so that other LDraw programs show the same bent shape. [S45, S46]
