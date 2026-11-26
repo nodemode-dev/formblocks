@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## cli library status · 0.2.0 (app/automation/cli.py)
+
+`./formblocks cli library status [--ask-server]` prints the same JSON as `GET /api/library/status`: through the engine when it runs, else here. Here the index is opened before the status is read (from the saved index, about a second on the full library), because a status read in a short-lived process would otherwise always say the update is `unknown`: the engine's background build never gets the chance to finish. `--ask-server` is the person's request for the size the server reports, the only network use of the command. `library` alone, or an unknown word after it, is a usage error naming the words it takes. Checked: through the engine and without it on the full library (`2026-10`, 20,342 parts, from the environment), `--ask-server` showing "147 MB", and an empty data folder with no library listing each place tried.
+
 ## Selection commands change the view, not the model · 0.2.0 (app/cmd/commands/select.py)
 
 `select.set`, `select.add`, `select.clear`, `select.all`, `select.invert`, `select.by_colour` and `select.by_part` (the task's `select` area; `SPEC.md` 6.5 calls it `selection`) are view commands: they move the revision so the window redraws the outline, make no undo step and ask no approval of an outside agent, as `SPEC.md` 6.4 and 6.5 say, while undoing a model change brings its selection back. Only visible placements of the submodel being edited can be selected (`SPEC.md` 6.4); naming a hidden one or one in another submodel is refused with the id named rather than dropped quietly, so a script learns why. The kinds work on visible placements of the submodel being edited and, given nothing, copy the colours or parts of the selection, the "same colour as selected" of the Select menu. `select.all` is added beside the task's list because `select.invert` and Ctrl+A are a pair in `SPEC.md` 6.1. Part names compare as the resolver compares them, so `3024` and `3024.DAT` select the same placements.

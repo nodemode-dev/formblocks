@@ -223,6 +223,7 @@ COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": hi
 OPTIONS: dict[str, tuple[tuple, tuple]] = {
     "parts": (("--category", "--list", "--limit", "--offset"), ("--printed", "--lines", "--json")),
     "part-mesh": (("--quality",), ()),
+    "library": (("--i-consent",), ("--ask-server", "--clear")),
 }
 
 
@@ -352,6 +353,41 @@ def cmd_part_mesh(pos: list, opts: dict) -> dict:
 
 
 COMMANDS["part-mesh"] = cmd_part_mesh
+
+
+def library_status(pos: list, opts: dict) -> dict:
+    if pos:
+        raise Usage("library status takes no arguments.")
+    from app.services import library_host
+
+    ask = bool(opts.get("--ask-server"))
+
+    def here() -> dict:
+        held = library_host.service()
+        if held.library() is not None:
+            held.index()
+        return library_host.status(ask)
+
+    try:
+        return through("GET", "/api/library/status", here, query={"ask_server": "true" if ask else ""})
+    except Exception as exc:
+        from app.library import FetchError
+
+        if isinstance(exc, FetchError):
+            raise Failed("The library's server did not answer: %s." % exc)
+        raise
+
+
+LIBRARY = {"status": library_status}
+
+
+def cmd_library(pos: list, opts: dict) -> dict:
+    if not pos or pos[0] not in LIBRARY:
+        raise Usage("library takes %s." % ", ".join(LIBRARY))
+    return LIBRARY[pos[0]](pos[1:], opts)
+
+
+COMMANDS["library"] = cmd_library
 
 
 def main(argv: list) -> int:
