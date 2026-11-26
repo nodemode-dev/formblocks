@@ -268,3 +268,75 @@ Measured in today's `complete.zip`, whose single top folder is `ldraw/` [ZIP]:
 - Ordinary curved primitives use 16 segments to a circle; a series built on 48 segments is the high-resolution set [PRIM].
 - Two uses are described on the ldraw.org forums: a part may name a high-resolution primitive itself, as `48\4-4cyli.dat`, which is then found through the normal `p` lookup; or a program may put `p/8` or `p/48`, one of them and never both, ahead of `p` to swap every ordinary primitive for a coarser or finer one; a program may ignore both folders as long as it keeps the folder prefix when it looks a name up [F-RES].
 - FormBlocks in this pass: only the first use. A `48\` or `8\` reference is honoured as written; plain names are never swapped [ours]. A "low detail" setting that puts `p/8` ahead of `p` for very large models is left for later and would change the cache key [ours].
+
+## Stud and underside primitives
+
+The Primitives Reference on the ldraw.org wiki lists the stud primitives in groups [PRIM]. Descriptions below are the reference's, shortened, with the maker's trademark left out where a description names it. Every file named here is present in today's `ldraw/p/` [ZIP]. "Read" means the file itself was fetched and its geometry checked [PART].
+
+### Top studs (a stud that stands up from a surface)
+
+| File | What it is | Read |
+| --- | --- | --- |
+| `stud.dat` | Regular stud: a cylinder of radius 6 from y = 0 up to y = -4, closed by a disc on top | read |
+| `studa.dat` | Regular stud without the edge line around its base; radius 6, height 4 | read |
+| `stud26.dat` | Stud without logo; radius 6, height 4 | read |
+| `studp01.dat` | Stud with a white dot (colour 15 disc on top); radius 6, height 4 | read |
+| `studel.dat` | Stud with an electric contact (part of its side in colour 494); radius 6, height 4 | read |
+| `stud-logo.dat` to `stud-logo5.dat` | Stud with the maker's logo, five drawing styles | `stud-logo.dat` read: radius 6, height 4 |
+| `stud2.dat` | Open (hollow) stud: outer radius 6, inner radius 4, height 4 | read |
+| `stud2a.dat` | Open stud without the edge around its base | not read |
+| `stud2-logo.dat` to `stud2-logo5.dat` | Open stud with the logo | not read |
+| `stud6.dat`, `stud6a.dat` | Open stud for round 2 x 2 parts: three quarters of the outer wall of radius 6 | `stud6.dat` read |
+| `stud9.dat` | Open stud with small holes; outer radius 6 | read |
+| `stud10.dat` | Stud truncated laterally, curved, for round 2 x 2 parts; three quarters of radius 6 | read |
+| `stud13.dat`, `stud15.dat` | Stud truncated laterally, straight; three quarters of radius 6 | read |
+| `stud17.dat`, `stud17a.dat` | Open stud for octagonal parts; radius 6 edges | `stud17.dat` read |
+| `studh.dat`, `studhl.dat`, `studhr.dat` | Stud with a hole at its outer edge; radius 6 | `studh.dat` read |
+
+### Stud groups
+
+- `stugN-XxZ.dat` holds X by Z studs of type N; groups must not be scaled [PRIM]. `stug-XxZ.dat` holds regular studs, `stug2-XxZ.dat` open studs, `stug3-` and `stug4-` underside solid and hollow tubes, and further numbers other types [PRIM].
+- A group is only a list of references to single stud files: `stug-1x2.dat` places `stud.dat` at x = -10 and x = 10; `stug-2x2.dat` places four at (+-10, 0, +-10); `stug2-1x2.dat` places two `stud2.dat` at x = -10 and 10 [PART]. A walk of the tree therefore reaches the single studs without knowing the group names [ours].
+
+### Underside primitives (a receptacle or a holder on the underside)
+
+| File | What it is | Read |
+| --- | --- | --- |
+| `stud3.dat` | "Stud Tube Solid", the reference's small underside stud: a solid bar of radius 4 from y = -4 to y = 0 | read |
+| `stud3a.dat` | The same without its base edge | not read |
+| `stud4.dat` | "Stud Tube Open", the ring underside stud: a tube with inner radius 6 and outer radius 8 from y = -4 to y = 0, with a flat ring at y = -4 joining the two walls | read |
+| `stud4a.dat` | The same without its base edges; the two y = 0 edge lines are absent | read |
+| `stud4o.dat` | Tube without the outer cylinder; its own help text calls it an "antistud" used like an underside stud | read |
+| `stud4od.dat`, `stud4oda.dat`, `stud4h.dat`, `stud4s.dat`, `stud4s2.dat`, `stud4f*.dat` | Further tube variants: without top surface, with an extended hole, with a sloped end, with fillet stubs | not read |
+| `1-4stud4.dat`, `2-4stud4.dat` and other fractions | Part of a tube | not read |
+| `stud16.dat`, `stud16a.dat`, `stud16od.dat`, `stud21a.dat`, `stud22a.dat`, `stud18a.dat` | Split or slotted tubes | `stud16.dat` read: radii about 6 and 8 |
+| `studx.dat`, `stud12.dat` | Cross-shaped underside stud | `stud12.dat` read |
+| `stud23.dat`, `stud23d.dat` | Square underside stud hole: an inverted box of half-width 6 | `stud23.dat` read |
+| `stud2s.dat`, `stud2s2.dat`, `stud2s2e.dat` | Sliced or extended open tube pieces; `stud2s.dat` describes itself as "Stud Tube Open Sliced" and spans y = 0 to 1 | `stud2s.dat` read |
+| `ridge.dat`, `ridgea.dat`, `ridgee.dat`, `ridges.dat` | Underside stud holder ridge, a small rib on an inner wall | `ridge.dat` read: about 1 LDU deep |
+| `filstud2.dat`, `filstud3.dat` | Stud fillers | not read |
+
+### Studs of other systems and scales
+
+`stud5.dat`, `stud24.dat`, the group `stug19-1x11.dat`, `stud20.dat`, `stud7.dat`, `stud7a.dat`, `stud8.dat`, `stud8a.dat`, `stud8s2.dat`, `stud11.dat`, `stud27.dat`, `stud27a.dat`, `stud28.dat`, `stud28a.dat`, `stud14.dat`, `stud25.dat`, `primotop.dat`, `primobot.dat`, `mstud.dat`, `mstud3.dat`, `mstud4.dat`, `zstud.dat` are studs and underside studs of other brick systems and scales, and a connector stud of another construction system [PRIM]. They do not mate with the regular stud. None was read.
+
+Two stud files in `ldraw/p/` are not in the reference's lists: `stud19.dat` and `studline.dat` [ZIP, PRIM]. Neither was read.
+
+## Standard dimensions
+
+| Quantity | LDU | Source |
+| --- | --- | --- |
+| Brick width and depth per stud (the stud pitch) | 20 | [FF]; studs of 3001 are 20 apart [PART] |
+| Brick height, without studs | 24 | [FF]; 3001 spans y = 0 to 24 [PART] |
+| Plate height, without studs | 8 | [FF]; 3023b spans y = 0 to 8 [PART] |
+| Stud height | 4 | [FF, PRIM]; `stud.dat` spans y = 0 to -4 [PART] |
+| Stud diameter (radius) | 12 (6) | [FF]; `stud.dat` uses radius 6 [PART] |
+| Underside tube, outer and inner radius | 8 and 6 | `stud4.dat` [PART] |
+| Underside solid bar radius (1 x N parts) | 4 | `stud3.dat` [PART] |
+| Outer wall thickness of a brick or plate | 4 | 3001 cavity is 72 by 32 inside an 80 by 40 outline; 3023b cavity 32 by 12 inside 40 by 20 [PART] |
+| Top thickness of a brick or plate (cavity ceiling) | 4 | 3001 and 3023b cavities start at y = 4 [PART] |
+
+Two consequences used by the connection model [ours, by arithmetic from the rows above]:
+
+- A stud at the corner cell of a 2 x 4 brick's footprint, (30, 10), reaches x = 36 and z = 16, exactly the inside faces of the walls.
+- A tube centred between four studs is 10 x sqrt(2) = 14.142 from each, and tube radius plus stud radius is 8 + 6 = 14, so it grips all four with 0.142 of play. A solid bar of radius 4 between two studs 10 away touches both: 4 + 6 = 10.
