@@ -4,9 +4,12 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from .connector import MATE_DISTANCE
 from .geometry import Box
+from .kinds import Registry, load
 from .shape import PartInfo, Placed
-from .vec import Pose, Vec3, column, cross, dot, length, scale, sub
+from .spatial import SpatialHash, placed_box
+from .vec import Pose, Vec3, column, cross, distance, dot, length, scale, sub
 
 MARGIN = 0.5
 
@@ -110,4 +113,49 @@ def check(
         found_depth = overlaps(held, pose, placed.info, placed.pose, settings.margin)
         if found_depth is not None:
             found.append(Overlap(key, placed.key, found_depth))
+    return found
+
+
+def joined(a: Placed, b: Placed, registry: Registry | None = None) -> bool:
+    registry = registry or load()
+    for x in a.model_connectors:
+        for y in b.model_connectors:
+            if distance(x.position, y.position) > MATE_DISTANCE:
+                continue
+            found = registry.mate(x, y)
+            if found is not None and found.residual <= MATE_DISTANCE:
+                return True
+    return False
+
+
+def check_model(
+    hash_: SpatialHash,
+    settings: OverlapSettings = OverlapSettings(),
+    only: Sequence[str] | None = None,
+    registry: Registry | None = None,
+) -> list[Overlap]:
+    if not settings.enabled:
+        return []
+    registry = registry or load()
+    wanted = set(only) if only is not None else None
+    seen: set[tuple[str, str]] = set()
+    found: list[Overlap] = []
+    for placed in hash_.all():
+        if wanted is not None and placed.key not in wanted:
+            continue
+        box = placed_box(placed.pose, placed.shape.body)
+        if box is None:
+            continue
+        for other in hash_.placements_near(box):
+            if other.key == placed.key:
+                continue
+            pair = (placed.key, other.key) if (placed.order, placed.key) < (other.order, other.key) else (other.key, placed.key)
+            if pair in seen:
+                continue
+            seen.add(pair)
+            value = overlaps(placed.info, placed.pose, other.info, other.pose, settings.margin)
+            if value is None or joined(placed, other, registry):
+                continue
+            found.append(Overlap(pair[0], pair[1], value))
+    found.sort(key=lambda item: (item.a, item.b))
     return found
