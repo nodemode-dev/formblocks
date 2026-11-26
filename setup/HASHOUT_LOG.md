@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The launcher says what FormBlocks is · 0.2.0 (../formblocks)
+
+The help's first line still carried the template's "the smallest Form app", which describes the starter, not this app. It now reads "an open brick building app on the LDraw parts library", the README's own description in a line. The `.bat` twin prints only the name and version, so it needs no change.
+
 ## What the execute tool reaches · 0.1.0 (agents.py)
 
 The engine gives every command a tool of its own (`cmd_` and the command's name with dots as underscores) and also offers `formblocks_execute`, which runs any command by name. The manifest's `dispatch.reaches` is the count of commands the execute tool opens up beyond the tools, so `agents.py` asks the engine's own `app.automation.forms.tool_name` for each command's tool name rather than guessing the rule; counting command names against tool names directly called every command unreached. A dispatch item is written only when it reaches at least one command, as clause 6.6 requires: while every command has its own tool, the execute tool opens nothing more and the manifest has no `dispatch`.

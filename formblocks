@@ -3,7 +3,7 @@ set -e
 cd "$(dirname "$0")"
 version() { sed -n "s/^export const VERSION = '\(.*\)';$/\1/p" frontend/src/version.ts 2>/dev/null; }
 usage() {
-  printf 'FormBlocks %s · the smallest Form app\n' "$(version)"
+  printf 'FormBlocks %s · an open brick building app on the LDraw parts library\n' "$(version)"
   cat << 'EOF'
 
 usage: ./formblocks [command] [options]
