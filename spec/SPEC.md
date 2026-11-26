@@ -398,3 +398,36 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - Snap and grid settings are stored with the model in its project file and in preferences as the default for new models. [our own design]
 - Every command that moves or places parts accepts `--snap on|off` for that call alone. [our own design]
+
+## 8. The overlap check
+
+### 8.1 What the person sees
+
+- An overlap switch on the toolbar, lit when the check is on; O toggles it; the status bar repeats its state. [S28, S35; our own design]
+- With the check on, parts that overlap another part are drawn as wireframe in the warning colour, so the clash can be seen through. [S35]
+- The tooltip on the switch says plainly that the check is coarse and is a guide, not a proof that a model can be built. [S35]
+
+### 8.2 Rules
+
+- The check is off at the first start; the last state chosen is remembered. [our own design]
+- With the check on, placing, dragging and duplicating never put a part where it would overlap; the part stays at the last free place (sections 4 and 5). [S22, S35]
+- With the check off, parts may share space freely. [S35]
+- The check is coarse in 0.x: each part is stood in for by a box fitted to its body without its studs, shrunk by one LDU on every face, so parts that only touch, and studs sitting in the parts above them, never count. [our own design]
+- Two parts joined through seated connectors are never reported as overlapping each other. [our own design]
+- The check looks only at the parts being placed or moved against their neighbours, so its cost does not grow with the size of the model. [S35; our own design]
+- Turning the check on looks once over the whole model and marks any overlaps already there; it does not move anything. [our own design]
+
+### 8.3 Edge cases
+
+- A sloped or round part's box is larger than the part, so the coarse check can refuse a place that would really fit; turning the check off, or holding the drag override of section 7.3, places it anyway. [S35; our own design]
+- Hidden parts take part in the check, because hiding is only a view. [our own design]
+- If the check cannot keep up while a large selection is dragged, the drag carries on and the check runs when the selection is put down, marking any overlap. [S35; our own design]
+
+### 8.4 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `overlap.set` (on or off) | overlap switch, O | settings [S35] |
+| `overlap.check` (parts, or the whole model) | Model menu, "Check overlaps" | reads only; lists overlapping pairs [our own design] |
+
+- `overlap.check` gives agents a way to confirm a build: it answers each overlapping pair of placement ids and the depth of the overlap in LDU. [our own design]
