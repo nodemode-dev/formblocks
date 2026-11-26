@@ -2,6 +2,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -221,6 +222,7 @@ def cmd_mcp(pos: list, opts: dict) -> int:
 COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo")}
 OPTIONS: dict[str, tuple[tuple, tuple]] = {
     "parts": (("--category", "--list", "--limit", "--offset"), ("--printed", "--lines", "--json")),
+    "part-mesh": (("--quality",), ()),
 }
 
 
@@ -295,6 +297,61 @@ def cmd_parts(pos: list, opts: dict):
 
 
 COMMANDS["parts"] = cmd_parts
+
+
+def mesh_cached(held, name: str, quality: str) -> bool | None:
+    try:
+        from app.mesh.cache import MeshCache
+        from app.mesh.cachekey import library_key
+        from app.mesh.sources import part_file
+
+        return MeshCache(held.data_dir).path(library_key(held, held.require()), part_file(name), quality).is_file()
+    except Exception:
+        return None
+
+
+def cmd_part_mesh(pos: list, opts: dict) -> dict:
+    if len(pos) != 1:
+        raise Usage("part-mesh needs one part number.")
+    quality = opts.get("--quality", "standard")
+    if quality not in ("standard", "low", "high"):
+        raise Usage("--quality is standard, low or high.")
+    try:
+        import app.mesh as meshes
+    except ModuleNotFoundError as exc:
+        if exc.name and exc.name.startswith("app.mesh"):
+            raise Failed("Part meshes are not in this build of the engine yet: the module app.mesh is missing.")
+        raise
+    from app.library import NoLibrary
+    from app.services import library_host
+
+    name = pos[0]
+    try:
+        held = library_host.require()
+        if held.index().get(name) is None:
+            raise Failed("There is no part %s in this library." % name)
+        cached = mesh_cached(held, name, quality)
+        started = time.perf_counter()
+        mesh = meshes.part_mesh(held, name, quality)
+        took = time.perf_counter() - started
+    except NoLibrary:
+        raise Failed("No LDraw parts library is installed: run library use FOLDER, or library fetch with your consent.")
+    except meshes.MeshError as exc:
+        raise Failed(str(exc))
+    bounds = [[round(float(v), 3) for v in row] for row in mesh.bounds.tolist()]
+    return {
+        "name": name,
+        "quality": quality,
+        "triangles": mesh.triangle_count,
+        "edges": mesh.edge_count,
+        "bounds": {"min": bounds[0], "max": bounds[1]},
+        "from_cache": cached,
+        "ms": round(took * 1000, 2),
+        "bytes": len(mesh.to_bytes()),
+    }
+
+
+COMMANDS["part-mesh"] = cmd_part_mesh
 
 
 def main(argv: list) -> int:
