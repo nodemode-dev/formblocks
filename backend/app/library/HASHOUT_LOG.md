@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## Finding a library already on the computer · 0.2.0 (locate.py)
+
+A folder is complete when it holds `parts`, `p` and `LDConfig.ldr`, matched in any case, as `spec/SPEC.md` 1.3 and `spec/LDRAW.md` "A library the person already has" say; `parts/s`, `p/8`, `p/48` and `models` are reported but not required. A folder whose child `ldraw` is complete is accepted too, because people often point at the folder they unzipped into. Places are tried in this order: the folder named in settings, then `FORMBLOCKS_LDRAW_DIR`, then the folder FormBlocks fetched into (`<data>/library/ldraw`), then a short list of usual places. The specification names no usual places, so that list is our own and holds only folders called `ldraw` or `LDraw` in the home folder, its `Documents`, and the shared data folders of each system. When the person named a folder by setting or by the environment and it is incomplete, the search stops there and says what is missing, rather than quietly using another library the person did not choose. Every place tried is reported with what it lacks, for the library card.
+
 ## A header reader of our own · 0.2.0 (headers.py)
 
 The full LDraw parser is another lane's work and is not imported here yet, so this module reads only what the index needs: the first line as the description, `Name:`, `Author:`, `!LDRAW_ORG` split into type, qualifiers and update, `!LICENSE`, the first `!CATEGORY`, every `!KEYWORDS` entry, and the file named by the first type 1 line, which is all a "moved to" file holds. It stops at the first drawing line and reads at most 64 KiB, because a header never needs more and 25,000 files must be read quickly. A leading byte order mark is dropped and bad bytes are replaced, as `spec/LDRAW.md` asks of the reader. The type 1 file name is everything after the fourteenth token, so a name with spaces survives.
