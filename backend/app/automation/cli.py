@@ -404,7 +404,62 @@ def library_check_update(pos: list, opts: dict) -> dict:
         raise Failed("The library's server did not answer: %s." % exc)
 
 
-LIBRARY = {"status": library_status, "use": library_use, "check-update": library_check_update}
+def follow(read, cancel) -> dict:
+    shown = None
+    job = read()
+    try:
+        while job["running"]:
+            total = job["total"]
+            line = "%s %d%s" % (job["stage"], job["done"], " of %d" % total if total else "")
+            if job["stage"] == "download":
+                line = "download %d%s MB" % (job["done"] // 1_000_000, " of %d" % (total // 1_000_000) if total else "")
+            if line != shown:
+                err("[formblocks] " + line)
+                shown = line
+            time.sleep(0.5)
+            job = read()
+    except KeyboardInterrupt:
+        cancel()
+        err("[formblocks] cancelling")
+        while job["running"]:
+            time.sleep(0.5)
+            job = read()
+    if job["outcome"] != "done":
+        raise Failed(job["error"] or "The fetch was %s." % (job["outcome"] or "stopped"))
+    return {"ok": True, "fetch": job}
+
+
+def library_fetch(pos: list, opts: dict) -> dict:
+    if pos:
+        raise Usage("library fetch takes no arguments; give your consent with --i-consent.")
+    from app.library import LIBRARY_URL, LICENCE, ConsentRequired, FetchConsent
+    from app.services import library_host
+
+    if os.environ.get("FORMBLOCKS_TAB_TOKEN"):
+        raise Failed("Only the person can agree to fetch the parts library; an agent cannot give that consent.")
+    given = (opts.get("--i-consent") or "").strip()
+    if not given:
+        try:
+            text = library_host.card(True)["consent"]
+        except Exception:
+            text = library_host.card(False)["consent"]
+        raise Failed('%s To agree, run: ./formblocks cli library fetch --i-consent "%s %s"' % (text, LIBRARY_URL, LICENCE))
+    address, _, licence = given.partition(" ")
+    consent = {"address": address, "licence": licence.strip()}
+    url = engine()
+    if url:
+        call(url, "POST", "/api/library/fetch", {"consent": consent})
+        return follow(lambda: call(url, "GET", "/api/library/status")["fetch"], lambda: call(url, "POST", "/api/library/cancel"))
+    try:
+        library_host.fetch(FetchConsent(**consent))
+    except ConsentRequired as exc:
+        raise Failed("The consent does not match the library card: %s." % exc)
+    except library_host.Busy as exc:
+        raise Failed(str(exc))
+    return follow(library_host.job, library_host.cancel)
+
+
+LIBRARY = {"status": library_status, "use": library_use, "fetch": library_fetch, "check-update": library_check_update}
 
 
 def cmd_library(pos: list, opts: dict) -> dict:
