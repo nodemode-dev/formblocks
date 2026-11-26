@@ -1,6 +1,6 @@
 # FormBlocks · agent rules
 
-FormBlocks is a Form family desktop app: a Python and FastAPI engine in `backend/`, a vanilla TypeScript and Vite window in `frontend/`, a Tauri 2 shell in `src-tauri/`. It keeps a list of notes. It is the smallest real Form app, made to be copied and renamed into a new one, so every law below holds from its first commit.
+FormBlocks is a Form family desktop app for building with bricks on the open LDraw parts library: a Python and FastAPI engine in `backend/`, a vanilla TypeScript and Vite window in `frontend/`, a Tauri 2 shell in `src-tauri/`. It was made from FormAnything's app template, so every family law below holds from its first commit; the rules that are FormBlocks' own follow them.
 
 ## Laws for every change
 
