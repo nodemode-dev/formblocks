@@ -283,3 +283,58 @@ Anti-studs by rule G (4). `yb = 24`; vertices with y >= 16 span x -20 to 20 and 
 | anti_stud | (10, 24, 0) | (0, 1, 0) | G |
 
 Checks against the dimensions [LDRAW]: a 40 by 40 outline one brick high; two studs on the 20-deep flat top only; four receptacles under the full footprint with the tube at its centre. Seated squarely on a Brick 2 x 2 (`3003.dat`, studs at (+-10, 0, +-10) [PART]) the slope's origin sits at (0, -24, 10) from the brick's, and its four rule G receptacles then lie at (+-10, 0, -10) and (+-10, 0, 10) in the brick's coordinates: all four of the brick's studs.
+
+## Snapping while a part is dragged
+
+The engine runs the snap; the window sends the pointer and shows the result. The same function runs again on the drop, with the same input, so the preview and the committed placement never differ.
+
+### Inputs
+
+- The dragged part, its current rotation, and its connectors in part coordinates.
+- Every other placement in the current submodel, with its connectors in model coordinates, kept in a spatial hash of 20 LDU cells and updated when a placement changes.
+- The pointer ray, already in LDraw coordinates.
+
+### The raw pose
+
+1. Find the first face the ray meets among the other placements, or else the ground plane y = 0 of the submodel.
+2. Pick the dragged part's anchor: when the face looks up (its normal within 45 degrees of (0, -1, 0)), the anchor is the dragged part's anti-stud nearest the point where the person took hold of it (for a part taken from the palette, the anti-stud nearest the centre of its footprint); when the face looks down, its stud nearest that point; otherwise, or when the part has no such connector, the centre of its bottom face.
+3. The raw pose is the current rotation with a translation that puts the anchor on the hit point.
+
+### Candidate pairs
+
+- A pair is one connector `a` of the dragged part, placed by the raw pose, and one connector `b` of another placement, whose kinds are a registered pair (`stud` with `anti_stud`, either way round), whose axes are opposed within 5 degrees, and whose positions are within the reach: `|b - a| <= 15` LDU.
+- Why 15: over a stud grid of pitch 20, any point is at most 10 x sqrt(2) = 14.142 LDU from the nearest grid point, so 15 always finds a seat while the pointer is over studs, and stays under the 20 LDU pitch so a part is never pulled more than about one stud away.
+- Each pair proposes a correction, the translation `d = b - a`, rounded to 0.5 LDU.
+
+### Choosing the seat
+
+For each distinct correction `d`:
+
+1. Move the dragged part by `d` and count `n(d)`: every pair, over all neighbouring placements and both directions, that now mates (positions within 0.5, axes opposed within 5 degrees). This is how one drop seats on several parts at once, as a brick bridging two bricks below it in a wall.
+2. Blocked studs: a stud of another placement is blocked when, in the dragged part's coordinates, its position lies within 0.5 LDU of the dragged part's bottom plane, inside its footprint grown by 5.5 LDU on every side (a stud's radius less the tolerance), and it is not one of the mated pairs. The same test runs the other way for the dragged part's own studs under another placement. With "strict seating" on (the default), a correction with any blocked stud is rejected, since a stud would be standing where a wall or the underside is.
+3. Among the corrections left, the seat is the one with the greatest `n(d)`; then the smallest `|d|`; then the one whose pairs include the placement under the pointer; then the one whose first pair has the lowest placement index and connector index. The last step makes the choice the same on every run.
+4. Keep the current seat while it is still a candidate and no candidate has more pairs or is at least 5 LDU nearer with the same number, so the part does not flicker between two equal seats while the pointer sits between them.
+
+If no correction is left, or snapping is off, the grid fallback below places the part.
+
+### Rotation
+
+- The person turns the dragged part a quarter turn at a time (a key or a button) about the anchor's axis, through the anchor, so the part turns on the stud it is held by; the snap then runs again.
+- The snap never turns a part itself. Parts with several connectors seat only at quarter turns, because their receptacles lie on the 20 LDU grid; a part with a single anti-stud also seats after a free rotation, made with the rotate command.
+
+### Worked snaps: a 2 x 4 brick on a 2 x 4 brick
+
+The lower brick at the origin, the upper brick's connectors from Example 1, upper brick moved by `(dx, -24, dz)` after `q` quarter turns about y (a turn maps (x, z) to (z, -x)). Counted by hand from the two tables and checked with the throwaway script:
+
+| q | (dx, dz) | mated pairs | blocked studs | result |
+| --- | --- | --- | --- | --- |
+| 0 | (0, 0) | 8 | none | seated squarely |
+| 0 | (20, 0) | 6 | none | seated, one stud over |
+| 0 | (40, 0) | 4 | none | seated, half over |
+| 1 | (0, 0) | 4 | none | seated crosswise |
+| 1 | (20, 0) | 4 | none | seated crosswise, one stud over |
+| 0 | (10, 10) | 3 (three tubes on three studs) | 5 | rejected: five studs would stand under the walls |
+| 1 | (10, 10) | 2 | 4 | rejected |
+| 0 | (10, 0) | 0 | 8 | not a candidate |
+
+So every whole-stud offset and both rotations seat, and the half-stud offsets that the tubes alone would allow are refused because the lower brick's other studs would hit the upper brick's walls. On a 1 x N plate, whose studs lie in a single row, the same half offset has no blocked studs and seats, as it does with real parts.
