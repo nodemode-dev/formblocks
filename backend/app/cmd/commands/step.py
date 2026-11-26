@@ -46,3 +46,45 @@ def goto(doc, index: int) -> dict:
     key = doc.editing
     doc.view["shown"][key] = args.step_number(doc, key, index, field="index")
     return _steps(doc, key)
+
+
+@command(
+    "step.rename",
+    "Rename Step",
+    "Name a step, or clear its name with an empty name; the name is kept in the file as the step's first line.",
+    params=(
+        Param("step", "integer", "The step number, from 1.", True),
+        Param("name", "string", "The step's name; empty clears it. A line break becomes a space.", True, 200),
+        args.submodel_param(),
+    ),
+)
+def rename(doc, step: int, name: str, submodel: str | None = None) -> dict:
+    key = args.submodel(doc, submodel)
+    index = args.step_number(doc, key, step) - 1
+    clean = " ".join(name.split()) or None
+    doc.model.edit_submodel(key)["steps"][index]["name"] = clean
+    doc.label = "Rename step %d" % step if clean else "Clear name of step %d" % step
+    return _steps(doc, key)
+
+
+@command(
+    "step.move_parts",
+    "Move to Step",
+    "Move placements of one submodel into another of its steps; one past the last step starts a new step at the end.",
+    params=(args.ids_param(), Param("step", "integer", "The step to move them into, from 1.", True)),
+)
+def move_parts(doc, step: int, ids: list | None = None) -> dict:
+    chosen = args.ids(doc, ids)
+    key = args.one_submodel(doc, chosen)
+    index = args.step_number(doc, key, step, new=True) - 1
+    steps = doc.model.edit_submodel(key)["steps"]
+    if index == len(steps):
+        steps[-1]["closed"] = True
+        steps.append({"name": None, "closed": False, "items": []})
+    moving = set(chosen)
+    for s in steps:
+        s["items"] = [item for item in s["items"] if not isinstance(item, str) or item not in moving]
+    steps[index]["items"].extend(chosen)
+    doc.model.reindex()
+    doc.label = "Move %s to step %d" % (args.count(len(chosen)), step)
+    return _steps(doc, key)

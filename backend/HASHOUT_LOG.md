@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Naming steps and moving placements between them · 0.2.0 (app/cmd/commands/step.py)
+
+`step.rename {step, name, submodel?}` names a step of any submodel, written as the step's `STEPNAME` line in both the project file and an export (`spec/LDRAW.md`, "Step names"); runs of white space, line breaks included, become one space, and an empty name clears it. `step.move_parts {ids, step}` moves placements of one submodel to the end of another of its steps, keeping their order; step one past the last starts a new step at the end, which is "Move to new step" when the window sends it. Placements of two submodels in one call are refused, because a step number means nothing across submodels. The lines kept in a step (comments and the like) stay where they were: they belong to the step's text, not to the placements around them. Each is one undo step (`SPEC.md` 11.3).
+
 ## Breaking a step and showing one · 0.2.0 (app/cmd/commands/step.py)
 
 `step.break_after {id}` ends a step after a placement: what followed it in its step, placements and kept lines alike, moves into a new step right after, so the file gains one `0 STEP` exactly there. With no id it is Ctrl+Enter of `SPEC.md` 11.3: an empty step after the step shown, which is then shown, so the next drop lands in it. The step that is split always ends with `0 STEP` afterwards, and the new step inherits whether the old one did, so a file that ended its last step with `0 STEP` still does. `step.goto {index}` (the task's name; `SPEC.md` 11.6 calls it `step.show`) is a view command for the submodel being edited; the step shown is kept per submodel and, until one is chosen, follows the last step, so a model that grows keeps showing all of it (`SPEC.md` 11.2).
