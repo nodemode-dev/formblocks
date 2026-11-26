@@ -337,4 +337,4 @@ The lower brick at the origin, the upper brick's connectors from Example 1, uppe
 | 1 | (10, 10) | 2 | 4 | rejected |
 | 0 | (10, 0) | 0 | 8 | not a candidate |
 
-So every whole-stud offset and both rotations seat, and the half-stud offsets that the tubes alone would allow are refused because the lower brick's other studs would hit the upper brick's walls. On a 1 x N plate, whose studs lie in a single row, the same half offset has no blocked studs and seats, as it does with real parts.
+So every whole-stud offset and both rotations seat, and the half-stud offsets that the tubes alone would allow are refused because the lower brick's other studs would hit the upper brick's walls. A 2 x 4 brick moved by (10, -24, 0) onto a 1 x 2 plate (Example 2) is different: the plate's studs at x = -10 and 10 land in the brick's tubes at x = -10 and 10, nothing else lies under the brick, so 2 pairs mate with no blocked stud and it seats, as real parts do. On a 1 x 4 plate the same offset leaves the end stud at x = -30 under the brick's end wall, and it is refused.
