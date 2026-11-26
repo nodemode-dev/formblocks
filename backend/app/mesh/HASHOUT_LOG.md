@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## Placements turn with the same matrix · 0.2.0 (scene.py, __init__.py)
+
+A mesh in scene axes is only half the conversion: the window also needs each placement's transform, and `spec/LDRAW.md` gives it as `M' = C M C`, so that `M' (C p) = C (M p)`. `placement_to_scene` takes a type 1 line's position and matrix in LDraw axes and returns the 4 by 4 for the scene, row-major with the translation in the last column; `placement_from_scene` is its inverse for a placement the window hands back. They live beside `to_scene` so that the matrix exists in one module only; the render-data function that the document lane writes calls them and does not build `C` again. Checked: a turned, moved placement applied to scene points agrees with the LDraw placement followed by the turn, and the round trip gives back the same numbers.
+
 ## Shared primitives are bounded by bytes, not by count · 0.2.0 (shared.py, piece.py)
 
 Primitive pieces differ in size by a factor of a few hundred: the median of 851 measured after 600 parts was 2.5 KB, the largest 720 KB (high-resolution and logo primitives), 13 MiB in all. A cap of 4,000 entries could therefore have held anything from 10 MB to well over a gigabyte. The cache now counts the bytes of the arrays it holds and drops the least recently used pieces once it passes 64 MiB, and a single piece over an eighth of that is never kept, so one huge file cannot empty the cache of everything else. Checked: the running count equals the sum of the held pieces after 600 parts, a 2 MiB budget settles at 1.99 MiB with 318 pieces, and the 300-part sweep gives the same results.

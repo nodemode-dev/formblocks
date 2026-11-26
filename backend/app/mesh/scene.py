@@ -13,3 +13,18 @@ def to_scene(points: np.ndarray) -> np.ndarray:
 
 def from_scene(points: np.ndarray) -> np.ndarray:
     return to_scene(points)
+
+
+def placement_to_scene(position: tuple[float, float, float], matrix: tuple[float, ...]) -> np.ndarray:
+    rotation = np.array(matrix, dtype=np.float64).reshape(3, 3)
+    out = np.eye(4, dtype=np.float64)
+    out[:3, :3] = TO_SCENE @ rotation @ TO_SCENE
+    out[:3, 3] = TO_SCENE @ np.array(position, dtype=np.float64)
+    return out
+
+
+def placement_from_scene(transform: np.ndarray) -> tuple[tuple[float, float, float], tuple[float, ...]]:
+    transform = np.asarray(transform, dtype=np.float64).reshape(4, 4)
+    rotation = TO_SCENE @ transform[:3, :3] @ TO_SCENE
+    position = TO_SCENE @ transform[:3, 3]
+    return tuple(position.tolist()), tuple(rotation.reshape(9).tolist())
