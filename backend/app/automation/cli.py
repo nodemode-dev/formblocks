@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 
 EXIT_OK, EXIT_FAILED, EXIT_USAGE = 0, 1, 2
@@ -111,6 +112,7 @@ def call(url: str, method: str, path: str, body=None) -> dict:
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(url + path, data=data, method=method)
     req.add_header("X-FormBlocks-Token", stdio.window_key())
+    req.add_header("X-FormBlocks-Client", "cli")
     if data is not None:
         req.add_header("Content-Type", "application/json")
     try:
@@ -217,6 +219,23 @@ def cmd_mcp(pos: list, opts: dict) -> int:
 
 
 COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo")}
+OPTIONS: dict[str, tuple[tuple, tuple]] = {}
+
+
+def through(method: str, path: str, local, body=None, query: dict | None = None):
+    url = engine()
+    if url:
+        if query:
+            path += "?" + urllib.parse.urlencode({k: v for k, v in query.items() if v not in (None, "", False)})
+        return call(url, method, path, body)
+    try:
+        return local()
+    except Exception as exc:
+        from app.library import NoLibrary
+
+        if isinstance(exc, NoLibrary):
+            raise Failed("No LDraw parts library is installed: run library use FOLDER, or library fetch with your consent.")
+        raise
 
 
 def main(argv: list) -> int:
@@ -235,7 +254,8 @@ def main(argv: list) -> int:
         err("Unknown command %s. Run formblocks-engine --help." % name)
         return EXIT_USAGE
     try:
-        pos, opts = split(argv[1:])
+        valued, flags = OPTIONS.get(name, ((), ()))
+        pos, opts = split(argv[1:], ("--settings-dir", "--connect") + valued, ("--compact", "--headless") + flags)
         settings_dir(opts)
         if name == "mcp":
             return cmd_mcp(pos, opts)
