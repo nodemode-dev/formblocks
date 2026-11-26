@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Packing and unpacking keep every part where it was · 0.2.0 (app/cmd/commands/submodel.py)
+
+`submodel.create {ids, name}` (the task's name for `SPEC.md` 10.1's pack, `submodel.pack` in 21.2) moves placements of one submodel into a new submodel and puts one use of it, colour 16 and unturned, where the first of them stood in the earliest of their steps. The parts keep their ids, so an agent's references survive a pack, and their steps' order, one step for each step they came from. The origin is the centre of the box around their origins, moved to the 20 LDU stud grid across and at the lowest origin (the largest Y) upright: the rule of `SPEC.md` 10.1 measured on origins, because part shapes are not in this lane; for ordinary bricks, whose origin is the top centre, the difference is the height of the lowest part. `submodel.dissolve {id}` is unpack: each part of the submodel goes back into the use's step at the use's place, turned and moved by the use, and a part in colour 16 takes the use's colour (`SPEC.md` 10.5). When that was the last use, the submodel is removed and its parts keep their ids; otherwise they are copies with new ids and the submodel stays for its other uses. Checked by flattening the model to world placements before and after a pack: the same parts, colours, positions and rotations.
+
 ## A new submodel gets the header FormBlocks writes on every model · 0.2.0 (app/doc/model.py)
 
 `new_submodel` builds its header through `app.ldraw.model_header` and `write_header`, so a packed submodel carries the title, `Name:` and `Author:` lines `spec/LDRAW.md` asks for on every model and submodel FormBlocks saves, the same lines a new model gets, and no licence line unless the person sets one. The author is empty until preferences give one; the line is still written, as the new model's is.
