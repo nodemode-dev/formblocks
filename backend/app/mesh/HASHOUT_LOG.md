@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## The package surface · 0.2.0 (__init__.py)
+
+Other modules import from `app.mesh` and nothing deeper: `part_mesh(service, name, quality="standard")`, `PartMesh` with `to_bytes` and `from_bytes`, `MeshError`, `LayoutError` for a buffer that is not a mesh, `Group` for a colour run, `flatten` for a walk without the cache, and the scene conversion (`TO_SCENE`, `to_scene`, `from_scene`) for the document lane's placements and the window's picks. The package imports `numpy`, `app.ldraw` and `app.library` and no web framework, so the command line and the routers can both hold it.
+
 ## The library key costs a few file stats, not a folder listing · 0.2.0 (cachekey.py)
 
 The command line runs in its own process, so `./formblocks cli part-mesh 3001` makes the key afresh on every call, and the plan's exit check wants the second call under a tenth of the first. With the listing of `parts` in the key, a cached call in a new process still spent about 70 ms making the key against a 25 ms walk of 3001, and failed the check; asking the library service for the saved index's release could cost more, since that reads the whole saved index. The key now holds the versions, the real path, the release and archive SHA-256 from the fetch record when this library was fetched, and the size and time of `LDConfig.ldr` and the six library folders. A fetch always changes the SHA-256; adding or removing a file in a person's own folder changes a folder's time. Measured in fresh processes on 3001: 33 ms for the call that walks, under 1 ms for each cached call after it. What this key alone cannot see, a file edited in place, is the next entry's concern.
