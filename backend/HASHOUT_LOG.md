@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Breaking a step and showing one · 0.2.0 (app/cmd/commands/step.py)
+
+`step.break_after {id}` ends a step after a placement: what followed it in its step, placements and kept lines alike, moves into a new step right after, so the file gains one `0 STEP` exactly there. With no id it is Ctrl+Enter of `SPEC.md` 11.3: an empty step after the step shown, which is then shown, so the next drop lands in it. The step that is split always ends with `0 STEP` afterwards, and the new step inherits whether the old one did, so a file that ended its last step with `0 STEP` still does. `step.goto {index}` (the task's name; `SPEC.md` 11.6 calls it `step.show`) is a view command for the submodel being edited; the step shown is kept per submodel and, until one is chosen, follows the last step, so a model that grows keeps showing all of it (`SPEC.md` 11.2).
+
 ## cli library status · 0.2.0 (app/automation/cli.py)
 
 `./formblocks cli library status [--ask-server]` prints the same JSON as `GET /api/library/status`: through the engine when it runs, else here. Here the index is opened before the status is read (from the saved index, about a second on the full library), because a status read in a short-lived process would otherwise always say the update is `unknown`: the engine's background build never gets the chance to finish. `--ask-server` is the person's request for the size the server reports, the only network use of the command. `library` alone, or an unknown word after it, is a usage error naming the words it takes. Checked: through the engine and without it on the full library (`2026-10`, 20,342 parts, from the environment), `--ask-server` showing "147 MB", and an empty data folder with no library listing each place tried.
