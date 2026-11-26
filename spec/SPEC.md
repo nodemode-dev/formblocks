@@ -431,3 +431,42 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `overlap.check` (parts, or the whole model) | Model menu, "Check overlaps" | reads only; lists overlapping pairs [our own design] |
 
 - `overlap.check` gives agents a way to confirm a build: it answers each overlapping pair of placement ids and the depth of the overlap in LDU. [our own design]
+
+## 9. Hiding and showing
+
+### 9.1 What the person can do
+
+- H hides the selected parts. [S28, S36]
+- Shift+H shows every hidden part again. [S28, S36]
+- Alt+H (Option+H on macOS) hides everything except the selection, to work on one area alone. [S15; our own design]
+- The hide tool hides each part it is clicked on, or every part a dragged box touches, without selecting first. [S36]
+- Each row of the model tree and the steps panel has an eye; clicking it hides or shows that part, that use of a submodel, or every part of that step. [S33, S36]
+- "Show selected" in the model tree brings back the hidden rows selected there. [S21]
+
+### 9.2 What the person sees
+
+- While anything is hidden, a "Show all" button sits in the top right corner of the viewport with the number of hidden items. [S36]
+- A use of a submodel counts as one item. [S36]
+- Hidden rows in the model tree and steps panel are drawn dimmed with a crossed eye. [our own design]
+
+### 9.3 Rules
+
+- Hiding changes only what is drawn: hidden parts stay in the model, in the parts list and in the overlap check. [S36; our own design]
+- Hidden parts cannot be selected in the viewport, offer no connectors, and are left out of saved pictures. [S29; our own design]
+- Hiding and showing are undoable, like changes to the model. [S21]
+- Which parts are hidden is saved in the project file and is not written into LDraw files. [our own design]
+- Hiding a part while editing a submodel hides it in every use of that submodel. [S36]
+
+### 9.4 Edge cases
+
+- Hiding every part leaves the viewport showing the ground and the "Show all" button; fit (section 15) then frames the hidden parts' place so the person is not lost. [our own design]
+- Walking through steps (section 11) never shows a part the person has hidden. [our own design]
+
+### 9.5 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `hide.set` (parts, steps or submodel uses; hidden or shown) | H, hide tool, eyes | view change, undoable [S21, S36] |
+| `hide.others` | Alt+H | view change, undoable [S15; our own design] |
+| `hide.show_all` | Shift+H, "Show all" button | view change, undoable [S36] |
+| `hide.list` | "Show all" button count | reads only [our own design] |
