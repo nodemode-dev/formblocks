@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The ground's studs, made on demand · 0.2.0 (ground.py)
+
+The ground is an endless plate: a `stud` at every `(10 + 20i, 0, 10 + 20k)` with axis `(0, -1, 0)`. `studs_near` makes only the lattice points within the reach of one point, in the plane's own circle of that reach, and none when the point is farther than the reach from y = 0; `nearest` gives the one lattice stud a moved connector could mate with, for counting. Ground studs carry the source `ground` and their lattice indices, are never stored, and are never given to a blocked test. The ground kind is fixed to `stud` here because the specification defines the ground as a plate of studs; a later kind that should seat on the ground has to be added to this module, which is the one place the ground is described.
+
 ## The spatial hash of a submodel's placements · 0.2.0 (spatial.py)
 
 "Inputs" keeps every other placement's model connectors in a hash of 20 LDU cells, updated when a placement changes. `SpatialHash` holds one submodel's `Placed` records and two maps: connector cells to (placement, connector index), and the cells a placement's bounding box covers in model axes to placement ids, the second for the overlap check and for the blocked-stud test, which need placements and not single connectors. `put` replaces a placement wholesale, so a moved part is one call; answers are sorted by placement order and then connector index, so the snap's last tie-break sees them in a fixed order. The hash is the snap's input, not its owner: the document lane decides when a placement changes and calls `put` or `remove`.
