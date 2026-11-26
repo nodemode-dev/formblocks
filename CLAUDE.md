@@ -47,7 +47,9 @@ FormBlocks is a Form family desktop app for building with bricks on the open LDr
 - `backend/formblocks_engine.py` is the engine's entry: `--selfcheck`, `mcp` (the MCP server on stdio, `./formblocks mcp`) and the command line (`./formblocks cli`). `setup/freeze_backend` freezes it into `src-tauri/engine/`.
 - `skills/` holds the packs (`formblocks-harness` for changing this code, `formblocks-driving` for using the running app); `./formblocks agents sync` mirrors them into `.claude/skills` and `.agents/skills` and writes `agents/manifest.json`. Never edit the mirrors or the manifest by hand.
 - `frontend/src/dock/` is the family's shared agent dock, copied unchanged and checked against its `MANIFEST.json`; reach it through `frontend/src/dock-adapter.ts`.
-- `apps/formblocks.json` and `apps/products-row.json` are the proposed registry entry and portal row.
+- `apps/formblocks.json` and `apps/products-row.json` are the proposed registry entry and portal row: kind `bricks`, project file `.fblk`, state `prelaunch`.
+- The data folder (`FORMBLOCKS_DATA_DIR`, else the system's application data folder) holds `settings.json`, `session.token`, the fetched library under `library/` with its `manifest.json` and saved index, and the mesh cache. `FORMBLOCKS_LDRAW_DIR` names a library folder when the settings name none; it is how a check runs against a library unpacked by hand, and nothing from such a folder is ever committed.
+- The engine's library routes are `/api/library` (`status`, `fetch`, `cancel`, `use`, `check_update`), `/api/parts` (`categories`, `search`, `{name}`, `{name}/mesh`), `/api/colours` and `/api/settings`; `./formblocks cli parts`, `part-mesh`, `library` and `colours` print the same JSON.
 - `README.md` follows the Form family layout; keep it honest about what the current version does.
 
 ## Commits
