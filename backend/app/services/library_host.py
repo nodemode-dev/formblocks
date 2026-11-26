@@ -5,7 +5,8 @@ import time
 from pathlib import Path
 
 from app.core import config, settings
-from app.library import LibraryService, NoLibrary, library_card
+from app.library import Cancelled, FetchConsent, FetchError, LibraryService, NoLibrary, library_card
+from app.library.fetch import require_consent
 from app.library.locate import check_folder_or_inner
 
 log = logging.getLogger("formblocks.library")
@@ -81,6 +82,7 @@ def status(ask_server: bool = False) -> dict:
         "check": base["check"],
         "tried": base["tried"],
         "manifest": base["manifest"],
+        "fetch": job(),
         "card": shown,
         "consent": shown["consent"],
         "attribution": shown["attribution"],
@@ -144,6 +146,74 @@ def use(folder: str | None) -> dict:
     publish({"type": "library", "stage": "located"})
     warm()
     return status()
+
+
+class Busy(RuntimeError):
+    pass
+
+
+_JOB: dict = {"running": False, "stage": "", "done": 0, "total": None, "outcome": "", "error": "", "started": None, "finished": None}
+_CANCEL = threading.Event()
+_TICK = {"at": 0.0}
+
+
+def job() -> dict:
+    with _LOCK:
+        return dict(_JOB)
+
+
+def _stage(name: str, done: int, total: int | None) -> None:
+    with _LOCK:
+        changed = name != _JOB["stage"]
+        _JOB.update(stage=name, done=done, total=total)
+    now = time.monotonic()
+    if not changed and now - _TICK["at"] < PROGRESS_EVERY and done != total:
+        return
+    _TICK["at"] = now
+    publish({"type": "library", "stage": "fetch", "step": name, "done": done, "total": total})
+
+
+def _fetch_run(held: LibraryService, consent: FetchConsent) -> None:
+    outcome, error = "done", ""
+    try:
+        held.fetch(consent, progress=_stage, cancel=_CANCEL)
+        settings.store().update({"library_folder": None})
+    except Cancelled:
+        outcome = "cancelled"
+    except FetchError as exc:
+        outcome, error = "failed", str(exc)
+    except Exception as exc:
+        log.exception("fetching the library failed")
+        outcome, error = "failed", str(exc) or exc.__class__.__name__
+    with _LOCK:
+        _JOB.update(running=False, outcome=outcome, error=error, finished=time.time())
+    publish({"type": "library", "stage": "fetched", "outcome": outcome, "error": error})
+    if outcome == "done":
+        warm()
+
+
+def fetch(consent: FetchConsent | None, wait: bool = False) -> dict:
+    require_consent(consent)
+    held = service()
+    with _LOCK:
+        if _JOB["running"]:
+            raise Busy("A fetch of the library is already running.")
+        _JOB.update(running=True, stage="start", done=0, total=None, outcome="", error="", started=time.time(), finished=None)
+        _CANCEL.clear()
+    publish({"type": "library", "stage": "fetch", "step": "start", "done": 0, "total": None})
+    if wait:
+        _fetch_run(held, consent)
+    else:
+        threading.Thread(target=_fetch_run, args=(held, consent), name="formblocks-fetch", daemon=True).start()
+    return job()
+
+
+def cancel() -> dict:
+    with _LOCK:
+        running = _JOB["running"]
+    if running:
+        _CANCEL.set()
+    return {"cancelling": running, "fetch": job()}
 
 
 def apply_settings(values: dict) -> None:
