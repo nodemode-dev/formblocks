@@ -316,7 +316,12 @@ Measured in today's `complete.zip`, whose single top folder is `ldraw/` [ZIP]:
 
 - Ordinary curved primitives use 16 segments to a circle; a series built on 48 segments is the high-resolution set [PRIM].
 - Two uses are described on the ldraw.org forums: a part may name a high-resolution primitive itself, as `48\4-4cyli.dat`, which is then found through the normal `p` lookup; or a program may put `p/8` or `p/48`, one of them and never both, ahead of `p` to swap every ordinary primitive for a coarser or finer one; a program may ignore both folders as long as it keeps the folder prefix when it looks a name up [F-RES].
-- FormBlocks in this pass: only the first use. A `48\` or `8\` reference is honoured as written; plain names are never swapped [ours]. A "low detail" setting that puts `p/8` ahead of `p` for very large models is left for later and would change the cache key [ours].
+- FormBlocks honours both uses through one setting, the primitive quality, kept in its settings file and passed per call to the mesh command and route [ours]:
+  - `standard`, the default: only the first use. A `48\` or `8\` reference is honoured as written; plain names are never swapped [ours].
+  - `low`: `p/8` is looked in ahead of `p` for plain names, so every ordinary primitive that has a coarse version is swapped for it, for very large models [F-RES, ours].
+  - `high`: `p/48` is looked in ahead of `p` for plain names, for close views and pictures [F-RES, ours].
+  - Never both folders at once [F-RES]. A name written with `8\` or `48\` is always looked up as written, whatever the setting [ours].
+- The quality is part of the key of every cached mesh and of the connection model's library key, because another quality gives other triangles; changing it never serves a mesh made at another quality [ours].
 
 ## Stud and underside primitives
 
