@@ -24,7 +24,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 0.3 One command catalogue
 
 - Every action in this specification is a command in one catalogue owned by the engine. The window's menus, buttons, keys and mouse gestures, the command line `./formblocks cli`, and the MCP tools all call the same commands with the same arguments. [our own design]
-- A command has an id written as `area.verb` (for example `part.place`), named arguments, and a result. The command line spells it `./formblocks cli <area> <verb> [arguments]`; the MCP tool is named `<area>_<verb>`. [our own design]
+- A command has an id written as `area.verb` (for example `part.place`), named arguments, and a result. The command line spells it `./formblocks cli <area> <verb> [arguments]`; the MCP tool is named `formblocks_<area>_<verb>`. [our own design]
 - Each command is marked as one of: reads only; changes the model (undoable); changes settings or files. MCP tools that change the model or files ask the person once in the window before the first change an outside agent makes in a session. [our own design]
 - The window never changes the model by itself; it sends a command and draws what the engine reports back. [our own design]
 - The command tables in each section below give the id, how the window reaches it, and its kind. They are the plan for the catalogue, not a final list of argument names. [our own design]
@@ -981,3 +981,40 @@ These are outside FormBlocks 0.x. Each is described here so a later plan can pic
 ### 20.6 Flexible parts
 
 - Hoses, strings, chains and other parts that bend: the person places the two ends and the part is drawn along a curve between them, with a way to shape the curve, and the result saved so that other LDraw programs show the same bent shape. [S45, S46]
+
+## 21. The command catalogue at a glance
+
+### 21.1 How the command line and MCP tools reach a command
+
+- `./formblocks cli <area> <verb> [arguments]` runs one command and prints its answer; `--json` prints the answer as JSON. [our own design]
+- When a FormBlocks window is running, the command acts on the model open in it, and the window shows the result at once; with `--file <path>` it acts on that file instead, without a window, and writes the file back only when `--save` is given. [our own design]
+- The command line exits 0 when the command did what was asked, 1 when it failed (and changed nothing), and 2 when it was refused, for example for want of consent or approval. [our own design]
+- Each command is also an MCP tool named `formblocks_<area>_<verb>` with the same arguments; the tool's description says whether it reads only, changes the model, or writes files. [our own design]
+- Placements have short ids (for example `p12`) that stay the same for the life of the open model, including across undo and redo, so an agent can refer to the parts it placed. [our own design]
+- Agents get the same answers a person sees: every change answers what changed, the new ids, the connectors joined and the undo label. [our own design]
+
+### 21.2 The areas
+
+| Area | Commands | Section |
+| --- | --- | --- |
+| `app` | `state` | 1 [our own design] |
+| `view` | `panel`, `clear`, `layout_reset`, `ground` | 1, 7 [our own design] |
+| `parts` | `search`, `categories`, `info`, `thumbnail`, `favourite`, `recent`, `hide`, `category_order`, `list`, `list_save` | 2, 13 [S16, S19, S21] |
+| `colours` | `list`, `used`, `current`, `favourite` | 3 [S23] |
+| `part` | `place`, `fit` | 4 [S22] |
+| `placement` | `get`, `set`, `colour` | 5, 12, 3 [our own design] |
+| `selection` | `get`, `set`, `add`, `remove`, `all`, `none`, `invert`, `by_colour`, `by_part`, `by_part_colour`, `attached`, `box`, `move`, `rotate`, `duplicate`, `delete`, `recolour` | 5, 6, 3 [S24, S31] |
+| `clipboard` | `copy`, `cut`, `paste` | 5 [S28] |
+| `snap`, `grid` | `set`; `step` | 7 [S29, S34] |
+| `overlap` | `set`, `check` | 8 [S35] |
+| `hide` | `set`, `others`, `show_all`, `list` | 9 [S36] |
+| `submodel` | `pack`, `unpack`, `independent`, `new`, `rename`, `delete`, `enter`, `leave`, `list` | 10 [S30, S32] |
+| `step` | `list`, `show`, `add`, `delete`, `move_parts`, `rename` | 11 [S33] |
+| `model` | `tree`, `info`, `set_info` | 12, 13 [S38] |
+| `file` | `new`, `open`, `save`, `export_ldraw`, `insert_ldraw`, `recent`, `recovery`, `close`, `convert` | 14 [S40] |
+| `camera` | `get`, `set`, `orbit`, `pan`, `zoom`, `fit`, `view`, `projection` | 15 [S42] |
+| `edit` | `undo`, `redo`, `history` | 16 [S28] |
+| `prefs`, `keys`, `library` | `get`, `set`, `reset`; `list`, `set`; `status`, `locate`, `fetch`, `check_update` | 17 [our own design] |
+| `picture` | `save`, `copy` | 19 [S37] |
+
+- This table is the starting list for the engine's command registry in Phase 3; a command added later is added here in the same change. [our own design]
