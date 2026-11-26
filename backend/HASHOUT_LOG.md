@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A new submodel gets the header FormBlocks writes on every model · 0.2.0 (app/doc/model.py)
+
+`new_submodel` builds its header through `app.ldraw.model_header` and `write_header`, so a packed submodel carries the title, `Name:` and `Author:` lines `spec/LDRAW.md` asks for on every model and submodel FormBlocks saves, the same lines a new model gets, and no licence line unless the person sets one. The author is empty until preferences give one; the line is still written, as the new model's is.
+
 ## Naming steps and moving placements between them · 0.2.0 (app/cmd/commands/step.py)
 
 `step.rename {step, name, submodel?}` names a step of any submodel, written as the step's `STEPNAME` line in both the project file and an export (`spec/LDRAW.md`, "Step names"); runs of white space, line breaks included, become one space, and an empty name clears it. `step.move_parts {ids, step}` moves placements of one submodel to the end of another of its steps, keeping their order; step one past the last starts a new step at the end, which is "Move to new step" when the window sends it. Placements of two submodels in one call are refused, because a step number means nothing across submodels. The lines kept in a step (comments and the like) stay where they were: they belong to the step's text, not to the placements around them. Each is one undo step (`SPEC.md` 11.3).

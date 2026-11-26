@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy
 from typing import Any
 
-from app.ldraw import normalise_name
+from app.ldraw import Title, model_header, normalise_name, write_header
 
 from . import transform
 
@@ -21,8 +21,10 @@ def new_step(name: str | None = None) -> dict:
 
 
 def new_submodel(name: str, title: str | None, header: list | None = None) -> dict:
-    head = header if header is not None else [{"title": title or name.rsplit(".", 1)[0]}, "0 Name: %s" % name]
-    return {"name": name, "header": head, "trailer": [], "steps": [new_step()]}
+    if header is None:
+        records = write_header(model_header(title or name.rsplit(".", 1)[0], name, ""))
+        header = [{"title": r.text} if isinstance(r, Title) else r.to_text() for r in records]
+    return {"name": name, "header": header, "trailer": [], "steps": [new_step()]}
 
 
 def new_placement(part: str, colour: int, position, rotation=None) -> dict:
