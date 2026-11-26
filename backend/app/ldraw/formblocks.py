@@ -1,0 +1,171 @@
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from .colours import format_colour_code, parse_colour_code
+from .errors import LineError
+from .lines import Record, Vec3, split_fields, tokens
+from .numbers import format_fixed, parse_int, parse_number
+
+FORMBLOCKS = "!FORMBLOCKS"
+LAYOUT_VERSION = 1
+
+PERSPECTIVE = "PERSPECTIVE"
+ORTHOGRAPHIC = "ORTHOGRAPHIC"
+PROJECTIONS = (PERSPECTIVE, ORTHOGRAPHIC)
+GRIDS = ("STUD", "PLATE", "FINE")
+UNKNOWN_RELEASE = "unknown"
+
+_RELEASE = re.compile(r"\d{4}-\d{2}")
+_BREAKS = re.compile(r"[\r\n]+")
+
+
+def clean_name(name: str) -> str:
+    return _BREAKS.sub(" ", name).strip()
+
+
+def _line(word: str, *parts: str) -> str:
+    return " ".join(p for p in ("0", FORMBLOCKS, word, *parts) if p)
+
+
+def _vec(values: Vec3) -> list[str]:
+    return [format_fixed(v) for v in values]
+
+
+@dataclass(frozen=True)
+class StepName(Record):
+    name: str = ""
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("STEPNAME", clean_name(self.name))
+
+
+@dataclass(frozen=True)
+class FblkMark(Record):
+    version: int = LAYOUT_VERSION
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("FBLK", str(self.version))
+
+
+@dataclass(frozen=True)
+class LibraryRelease(Record):
+    release: str = UNKNOWN_RELEASE
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("LIBRARY", self.release)
+
+
+@dataclass(frozen=True)
+class Camera(Record):
+    projection: str = PERSPECTIVE
+    fov: float = 30.0
+    position: Vec3 = (0.0, 0.0, 0.0)
+    focus: Vec3 = (0.0, 0.0, 0.0)
+    up: Vec3 = (0.0, -1.0, 0.0)
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("CAMERA", self.projection, format_fixed(self.fov), *_vec(self.position), *_vec(self.focus), *_vec(self.up))
+
+
+@dataclass(frozen=True)
+class Snap(Record):
+    on: bool = True
+    grid: str = "STUD"
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("SNAP", "ON" if self.on else "OFF", self.grid)
+
+
+@dataclass(frozen=True)
+class CurrentColour(Record):
+    code: int = 16
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("COLOUR", format_colour_code(self.code))
+
+
+@dataclass(frozen=True)
+class Show(Record):
+    step: int = 1
+    submodel: str = ""
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("SHOW", str(self.step), clean_name(self.submodel))
+
+
+@dataclass(frozen=True)
+class NextPlacement(Record):
+    hidden: bool = False
+    open: bool = False
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("NEXT", "HIDDEN" if self.hidden else "", "OPEN" if self.open else "")
+
+
+STATE_TYPES = (FblkMark, LibraryRelease, Camera, Snap, CurrentColour, Show)
+OWN_TYPES = (StepName, NextPlacement, *STATE_TYPES)
+
+
+def _fail(line_no: int | None, expected: str, found: str) -> LineError:
+    return LineError(line_no, expected, found)
+
+
+def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | None = None) -> Record | None:
+    head, after = split_fields(rest, 1)
+    word = head[0] if head else ""
+    words = tokens(after)
+    common = {"line_no": line_no, "source": source}
+    if word == "STEPNAME":
+        return StepName(name=after, **common)
+    if word == "FBLK":
+        if len(words) != 1:
+            raise _fail(line_no, "one layout version after FBLK", after)
+        return FblkMark(version=parse_int(words[0], line_no), **common)
+    if word == "LIBRARY":
+        if len(words) != 1 or not (_RELEASE.fullmatch(words[0]) or words[0] == UNKNOWN_RELEASE):
+            raise _fail(line_no, "a release YYYY-RR or unknown after LIBRARY", after)
+        return LibraryRelease(release=words[0], **common)
+    if word == "CAMERA":
+        if len(words) != 11 or words[0] not in PROJECTIONS:
+            raise _fail(line_no, "PERSPECTIVE or ORTHOGRAPHIC, a field of view and nine numbers after CAMERA", after)
+        n = [parse_number(t, line_no) for t in words[1:]]
+        return Camera(projection=words[0], fov=n[0], position=(n[1], n[2], n[3]), focus=(n[4], n[5], n[6]), up=(n[7], n[8], n[9]), **common)
+    if word == "SNAP":
+        if len(words) != 2 or words[0] not in ("ON", "OFF") or words[1] not in GRIDS:
+            raise _fail(line_no, "ON or OFF, then STUD, PLATE or FINE after SNAP", after)
+        return Snap(on=words[0] == "ON", grid=words[1], **common)
+    if word == "COLOUR":
+        if len(words) != 1:
+            raise _fail(line_no, "one colour code after COLOUR", after)
+        return CurrentColour(code=parse_colour_code(words[0], line_no), **common)
+    if word == "SHOW":
+        found, submodel = split_fields(after, 1)
+        if not found or not submodel:
+            raise _fail(line_no, "a step number and a submodel name after SHOW", after)
+        step = parse_int(found[0], line_no)
+        if step < 1:
+            raise _fail(line_no, "a step number from 1 after SHOW", found[0])
+        return Show(step=step, submodel=submodel, **common)
+    if word == "NEXT":
+        if words not in (["HIDDEN"], ["OPEN"], ["HIDDEN", "OPEN"]):
+            raise _fail(line_no, "HIDDEN, OPEN or HIDDEN OPEN after NEXT", after)
+        return NextPlacement(hidden="HIDDEN" in words, open="OPEN" in words, **common)
+    return None
