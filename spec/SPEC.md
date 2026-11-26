@@ -1008,26 +1008,22 @@ These are outside FormBlocks 0.x. Each is described here so a later plan can pic
 
 ### 21.2 The areas
 
-| Area | Commands | Section |
-| --- | --- | --- |
-| `app` | `state` | 1 [our own design] |
-| `view` | `panel`, `clear`, `layout_reset`, `ground` | 1, 7 [our own design] |
-| `parts` | `search`, `categories`, `info`, `thumbnail`, `favourite`, `recent`, `hide`, `category_order`, `list`, `list_save` | 2, 13 [S16, S19, S21] |
-| `colours` | `list`, `used`, `current`, `favourite` | 3 [S23] |
-| `part` | `place`, `fit` | 4 [S22] |
-| `placement` | `get`, `set`, `colour` | 5, 12, 3 [our own design] |
-| `selection` | `get`, `set`, `add`, `remove`, `all`, `none`, `invert`, `by_colour`, `by_part`, `by_part_colour`, `attached`, `box`, `move`, `rotate`, `duplicate`, `delete`, `recolour` | 5, 6, 3 [S24, S31] |
-| `clipboard` | `copy`, `cut`, `paste` | 5 [S28] |
-| `snap`, `grid` | `set`; `step` | 7 [S29, S34] |
-| `overlap` | `set`, `check` | 8 [S35] |
-| `hide` | `set`, `others`, `show_all`, `list` | 9 [S36] |
-| `submodel` | `pack`, `unpack`, `independent`, `new`, `rename`, `delete`, `enter`, `leave`, `list` | 10 [S30, S32] |
-| `step` | `list`, `show`, `add`, `delete`, `move_parts`, `rename` | 11 [S33] |
-| `model` | `tree`, `info`, `set_info` | 12, 13 [S38] |
-| `file` | `new`, `open`, `save`, `export_ldraw`, `insert_ldraw`, `recent`, `recovery`, `close`, `convert` | 14 [S40] |
-| `camera` | `get`, `set`, `orbit`, `pan`, `zoom`, `fit`, `view`, `projection` | 15 [S42] |
-| `edit` | `undo`, `redo`, `history` | 16 [S28] |
-| `prefs`, `keys`, `library` | `get`, `set`, `reset`; `list`, `set`; `status`, `locate`, `fetch`, `check_update` | 17 [our own design] |
-| `picture` | `save`, `copy` | 19 [S37] |
+The ids the engine's catalogue holds in 0.2.0 are the authority. The command tables of the sections above were written before the catalogue and use the plan's ids; where the two differ, the catalogue's id is the one every surface uses, and the section's id is given beside it here. [our own design]
 
-- This table is the starting list for the engine's command registry in Phase 3; a command added later is added here in the same change. [our own design]
+| Area | Commands in the catalogue (kind) | The sections' ids they answer | Section |
+| --- | --- | --- | --- |
+| `model` | `new` (file), `open` (file), `save` (file), `save_as` (file), `insert` (change), `recent` (read), `report` (read), `tree` (read) | `file.new`, `file.open`, `file.save`, `file.export_ldraw` (`save_as` with an `.ldr` or `.mpd` path), `file.insert_ldraw`, `file.recent`, the open report of 14.6, `model.tree` | 12, 14 [our own design] |
+| `part` | `place` (change), `fit` (read), `connectors` (read), `move`, `set_transform`, `rotate`, `recolour`, `duplicate`, `delete`, `hide`, `hide_others`, `show` (change) | `part.place`, `part.fit`, `selection.move`, `placement.set`, `selection.rotate`, `selection.recolour` and `placement.colour`, `selection.duplicate`, `selection.delete`, `hide.set`, `hide.others`, `hide.show_all` (`show` with no ids) | 3, 4, 5, 9 [our own design] |
+| `select` | `get` (read), `set`, `add`, `remove`, `all`, `clear`, `invert`, `by_colour`, `by_part` (view) | `selection.get`, `selection.set`, `selection.add`, `selection.remove`, `selection.all`, `selection.none`, `selection.invert`, `selection.by_colour`, `selection.by_part` | 6 [our own design] |
+| `step` | `list` (read), `goto` (view), `break_after`, `delete`, `move_parts`, `rename` (change) | `step.list`, `step.show`, `step.add`, `step.delete`, `step.move_parts`, `step.rename` | 11 [our own design] |
+| `submodel` | `list` (read), `enter`, `leave` (view), `create`, `dissolve`, `independent`, `rename`, `delete` (change) | `submodel.list`, `submodel.enter`, `submodel.leave`, `submodel.pack`, `submodel.unpack`, `submodel.independent`, `submodel.rename`, `submodel.delete` | 10 [our own design] |
+| `overlap` | `check` (read) | `overlap.check` | 8 [our own design] |
+| `parts` | `search`, `show` (read) | `parts.search`, `parts.info` | 2 [our own design] |
+| `colours` | `list` (read) | `colours.list` | 3 [our own design] |
+| `library` | `status` (read) | `library.status` | 17 [our own design] |
+
+Undo, redo and the history are not catalogue commands: they are the MCP tools `formblocks_undo` and `formblocks_redo`, the command line's `undo` and `redo`, and the engine's history route (`edit.undo`, `edit.redo`, `edit.history` of 16.4). Fetching the library, using another library folder and checking for an update are the engine's library routes and the command line's `library fetch`, `library use` and `library check-update`, never catalogue commands, so no agent tool can start a fetch (17.5). [our own design]
+
+Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.info`, `model.set_info`, `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`, `parts.list`, `parts.list_save`; `colours.used`, `colours.current`, `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `snap.set`, `grid.step`, `overlap.set`; `hide.list`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `camera.get`, `camera.set`, `camera.orbit`, `camera.pan`, `camera.zoom`, `camera.fit`, `camera.view`, `camera.projection`; `prefs.get`, `prefs.set`, `prefs.reset`; `keys.list`, `keys.set`; `picture.save`, `picture.copy`. [our own design]
+
+- A command added later is added to this section in the same change, with its kind. An id, once released, is not renamed: agents and saved scripts call it. [our own design]
