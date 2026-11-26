@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## Kinds register themselves · 0.2.0 (kinds/__init__.py)
+
+A kind is an object with the members of "What a module provides": `name`, `mates_with`, `claims`, `from_reference`, the optional `from_mesh`, `mate` and the optional `blocks`, plus two the specification implies without naming. `version` goes into the cache key, as "Caching and inspection" asks. `body` says whether the triangles of files the kind claims count in the overlap check's body box: false for studs, which the box must leave out, true for tubes, which are part of the body. `load` imports every module of the package in name order once, the way the engine finds its routers, and each module calls `register` at import; the service never names a kind. Pairing is symmetric whichever side lists the other, and `Registry.mate` asks the kind that lists the partner and turns its answer round when that is the second connector's kind. `axial_mate` is the mate of round kinds: no rotation, the translation from `a` to `b`, the distance as residual, and a spin freedom. Registering a second module under a name already taken is refused; registering the same module's kind again (a reload) replaces it.
+
 ## The connector record · 0.2.0 (connector.py)
 
 `Connector` holds the six fields of "What a connector is" and nothing else. `make` is the only way one is built, so the rounding the specification asks for (positions to 0.001 LDU, axes normalised) happens in one place; axes are also rounded to nine places so a turned axis reads `(0, 1, 0)` and not `(1e-17, 1, 0)`. The sort key is kind, then y, then z, then x, as written. `merge` drops a connector within 0.5 LDU of one of the same kind already kept, through a hash of 0.5 LDU cells so a 48 by 48 baseplate's 2,304 studs merge in linear time. `from_dict` is shared by the overrides file and the disk cache and says which field is wrong. `opposed` is the mating test on axes (`dot <= -cos 5 degrees`).
