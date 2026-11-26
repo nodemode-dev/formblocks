@@ -292,6 +292,7 @@ The engine runs the snap; the window sends the pointer and shows the result. The
 
 - The dragged part, its current rotation, and its connectors in part coordinates.
 - Every other placement in the current submodel, with its connectors in model coordinates, kept in a spatial hash of 20 LDU cells and updated when a placement changes.
+- The ground, which acts as an endless plate (`spec/SPEC.md` section 7.3): a `stud` at every point `(10 + 20i, 0, 10 + 20k)` of the submodel, axis `(0, -1, 0)`, for whole numbers `i` and `k`. Ground studs are made on demand near the raw pose, never stored, never counted as blocked, and rank after every placement in the last tie-break. This is the same lattice the grid fallback puts regular parts' studs on at the Stud step.
 - The pointer ray, already in LDraw coordinates.
 
 ### The raw pose

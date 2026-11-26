@@ -206,7 +206,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Where the ghost goes depends on what is under the pointer: [S22]
   - over a part with snapping on, it seats on the nearest free compatible connectors within reach, as `CONNECTIONS.md` defines; small marks show the connectors it would join; [S22; our own design]
   - over a part with nothing to seat on, or with snapping off, it rests on the surface under the pointer, moved to the grid step; [S22, S14; our own design]
-  - over empty ground, it stands on the ground with its lowest point on the ground plane, moved to the grid step. [S22; our own design]
+  - over empty ground, it stands on the ground with its lowest point on the ground plane: with snapping on and anti-studs underneath, seated on the ground's stud lattice (section 7.3); otherwise moved to the grid step. [S22; our own design]
 - With the overlap check on, a place where the ghost would overlap another part is not taken: the ghost stays at the last free place it had and its outline turns to the warning colour while the pointer is over the blocked place. [S22; our own design]
 - When the pointer leaves the viewport the ghost is hidden and the pick is kept; it shows again when the pointer comes back. [our own design]
 
@@ -253,7 +253,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Y rolls the selection 90 degrees about the horizontal axis that runs most nearly into the screen; Shift+Y rolls it back. [S24, S26; our own design]
 - Holding Alt (Option on macOS) with any of these keys turns by the fine angle instead, 45 degrees unless preferences say 22.5, 15, 5 or 1. [S21, S24, S25]
 - The keys turn the selection about its centre. When the selection was seated and the turned selection still fits the same connectors (a 2 by 4 brick turned half way round), it stays seated; otherwise it lifts free. [S24; our own design]
-- The rotation keys work on a held ghost and during a drag as well as on a still selection. [S22, S24]
+- The rotation keys work on a held ghost and during a drag as well as on a still selection. A held ghost or a dragged selection turns about the connector it is held by, not about its centre, so it stays under the pointer, and the snap then runs again; `CONNECTIONS.md`, "Rotation", defines the point and axis. [S22, S24; our own design]
 - The pivot tool turns about a chosen point instead: the person clicks a connector or a point on a part to set the pivot, then drags around a dial or types an angle; the drag moves in fine-angle steps and Shift frees it to whole degrees. [S25; our own design]
 - With the overlap check on, a turn with the mouse stops at the last free angle; a turn by key that would overlap is refused with a message. [S25; our own design]
 
@@ -371,10 +371,11 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 7.3 What snapping does
 
-- With snapping on, a part being placed or moved seats on the nearest free compatible connectors within reach; the connector kinds, the reach and the choice between candidates are defined in `CONNECTIONS.md`. In 0.x the only kinds are studs and the anti-studs that take them. [S29; our own design]
-- With snapping on, a part that seats is also turned to the nearest quarter turn that fits, so its sides line up with the part below. [S29; our own design]
-- The ground acts as an endless plate: with snapping on, a part with anti-studs on its underside stands on the ground with those anti-studs on the ground's stud lattice, so parts set down side by side line up stud for stud. [S29; our own design]
-- A part with no anti-studs underneath stands on the ground with its origin on the grid step. [S34; our own design]
+- With snapping on, a part being placed or moved seats where the most of its connectors mate with free compatible connectors within reach of the pointer. The mechanics (which connector pairs are candidates, the reach, how the seat is chosen among them, the test that refuses a seat with a stud standing under a wall, and rotation while dragging) are defined in `CONNECTIONS.md`, "Snapping while a part is dragged", and this section does not restate them. In 0.x the only kinds are studs and the anti-studs that take them. [S29; our own design]
+- What the person sees: the ghost or the dragged selection jumps into its seat as the pointer comes within reach, small marks show the connectors that will join, and it stays in that seat while the pointer moves a little, rather than flickering between two equal seats. [S29; our own design]
+- Snapping never turns a part. A part seats only in the rotation the person gave it; to seat crosswise the person turns it (R, section 5.2) and the snap runs again. [our own design]
+- The ground acts as an endless plate: with snapping on, it offers a stud at every point of the stud lattice, so a part with anti-studs on its underside stands on the ground seated on that lattice, and parts set down side by side line up stud for stud. [S29; our own design]
+- A part with no anti-studs underneath stands on the ground placed by the grid step, as `CONNECTIONS.md`, "The grid fallback", defines. [S34; our own design]
 - With snapping off, nothing seats: parts follow the pointer over surfaces and the ground in grid steps only, and may be left floating or overlapping when the overlap check is also off. [S22, S34]
 - Holding Ctrl (Cmd on macOS) while dragging turns snapping off for that drag only. [S29; our own design]
 
@@ -389,7 +390,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - Parts read from a file that sit off the grid keep their exact positions; nudges move them by whole steps from where they are, without first pulling them onto the grid. [our own design]
 - Hidden parts offer no connectors. [S29]
-- When several candidate seats are equally near, the one whose connectors are nearest the pointer wins; ties after that go to the part placed most recently. [our own design]
+- When several seats are possible, the one that joins the most connectors wins; then the one nearest the pointer's position; then the one on the part under the pointer; then a fixed order of placements, so the same pointer position always gives the same seat. The exact rule is in `CONNECTIONS.md`, "Choosing the seat". [our own design]
 
 ### 7.6 Commands
 
@@ -818,6 +819,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | General | Snap, grid step and overlap check for new models | on, Stud, off | [S29, S34, S35; our own design] |
 | General | Safety copy interval | every 2 minutes; can be off | [S21; our own design] |
 | Building | Fine rotation angle | 45 degrees; 22.5, 15, 5 or 1 | [S21, S24, S25] |
+| Building | Strict seating: refuse a seat that would leave a stud standing under a wall (`CONNECTIONS.md`, "Choosing the seat") | on | [our own design] |
 | Building | Fade earlier steps while walking | on | [S37; our own design] |
 | Appearance | Theme | dark; light, or follow the system | [S21; our own design] |
 | Appearance | Edge lines on parts | on | [S1; our own design] |
