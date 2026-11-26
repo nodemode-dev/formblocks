@@ -798,3 +798,54 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `edit.history` | Edit, History | reads only [our own design] |
 
 - Every change command answers an undo label, so an agent can tell the person exactly what to undo. [our own design]
+
+## 17. Preferences
+
+### 17.1 How they are reached
+
+- Ctrl+comma (Cmd+comma on macOS) opens the preferences panel; it is also in the app menu on macOS and the Edit menu elsewhere. [our own design]
+- The panel has a search box and six pages: General, Building, Appearance, Camera, Keys, Library and agents. [our own design]
+- A change takes effect at once; there is no OK button. Each page has "Reset this page". [our own design]
+
+### 17.2 The pages
+
+| Page | Setting | First value | Source |
+| --- | --- | --- | --- |
+| General | Another copy waits under the pointer after a drop | on | [S22] |
+| General | Snap, grid step and overlap check for new models | on, Plate, off | [S29, S34, S35; our own design] |
+| General | Safety copy interval | every 2 minutes; can be off | [S21; our own design] |
+| Building | Fine rotation angle | 45 degrees; 22.5, 15, 5 or 1 | [S21, S24, S25] |
+| Building | Fade earlier steps while walking | on | [S37; our own design] |
+| Appearance | Theme | dark; light, or follow the system | [S21; our own design] |
+| Appearance | Edge lines on parts | on | [S1; our own design] |
+| Appearance | Ground shown | on | [S28] |
+| Appearance | Reduced motion | follow the system | [our own design] |
+| Appearance | Thumbnail size | middle of three | [S16] |
+| Camera | Field of view for perspective | 30 degrees | [our own design] |
+| Camera | Wheel direction | towards the pointer zooms in | [our own design] |
+| Keys | A key for every command | the map of section 18 | [S21, S24, S42] |
+| Library and agents | Library folder, update name, attribution; "Check for an update" and "Use another folder" | the folder found or fetched | [S6, S7, S11; our own design] |
+| Library and agents | MCP tools on or off, and whether agents' changes ask first | on, ask once per session | [our own design] |
+
+### 17.3 Rules
+
+- Preferences belong to the person on this computer and are kept in FormBlocks' own settings file, never in a model. [our own design]
+- Changing a key warns when the key is already used and offers to swap or cancel. [S21]
+- The library is never fetched or checked for updates over the network unless the person asks, on the library card or with "Check for an update"; this is FormBlocks' only network use. [S6, S7; our own design]
+
+### 17.4 Edge cases
+
+- A settings file that cannot be read is set aside under a new name and the first values are used; the person is told once. [our own design]
+- A library folder that has gone missing brings back the library card of section 1.3 at the next start. [our own design]
+
+### 17.5 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `prefs.get` (name, or all) | preferences panel | reads only [our own design] |
+| `prefs.set` (name, value) | preferences panel | settings [our own design] |
+| `prefs.reset` (page, or all) | "Reset this page" | settings [our own design] |
+| `keys.list`, `keys.set` (command, key) | Keys page | reads only; settings [S21, S24] |
+| `library.status`, `library.locate` (folder), `library.fetch` (consent), `library.check_update` | Library page, library card | reads only; changes files and uses the network after consent [S6, S7, S8] |
+
+- `library.fetch` refuses to run without an explicit consent argument naming the address and the licence it will accept; agents cannot give that consent, only the person in the window or at the command line can. [S8, S11; our own design]
