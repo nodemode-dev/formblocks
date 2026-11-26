@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Deleting a submodel · 0.2.0 (app/cmd/commands/submodel.py)
+
+`submodel.delete {name, with_uses?}` is the Delete of the Submodels list (`SPEC.md` 12.2): a submodel with no uses goes at once; one that still has uses is refused with a sentence giving the count, and `with_uses` is the answer to the window's question, deleting the uses with it in the same undo step. The main model cannot be deleted. The submodel's own placements go with it, and a submodel it used stays, marked unused if nothing else uses it, because a deletion removes only what was named. A path being edited inside the deleted submodel falls back to the level above when the view settles.
+
 ## Letting go of some of the selection · 0.2.0 (app/cmd/commands/select.py)
 
 `select.remove {ids}` is `SPEC.md` 6.5's `selection.remove`, the Ctrl+click that lets go of a selected part and the tree row that does the same. An id that is not in the model is refused with the parameter named; an id that exists but was not selected is simply not there afterwards, which is what was asked.

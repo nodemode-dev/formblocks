@@ -191,6 +191,34 @@ def rename(doc, name: str, new_name: str) -> dict:
     return {"submodel": views.submodel_json(m, new, placements=False), "uses": len(m.uses(new))}
 
 
+@command(
+    "submodel.delete",
+    "Delete Submodel",
+    "Delete a submodel that is not the main model; one that still has uses is kept unless with_uses is true, which deletes the uses too.",
+    params=(
+        Param("name", "string", "The submodel's name.", True, args.NAME_MAX),
+        Param("with_uses", "boolean", "Also delete every use of it; without it a submodel with uses is refused.", False),
+    ),
+)
+def delete(doc, name: str, with_uses: bool | None = None) -> dict:
+    m = doc.model
+    key = args.submodel(doc, name, "name")
+    if key == m.main:
+        raise CommandError("name: %s is the main model, which cannot be deleted." % m.name_of(key))
+    uses = m.uses(key)
+    if uses and not with_uses:
+        raise CommandError("with_uses: %s has %s; pass with_uses true to delete them with it." % (m.name_of(key), args.count(len(uses), "use")))
+    for pid in uses:
+        m.take_out(pid)
+    for pid in m.ids(key):
+        m.remove(PLACE + pid)
+    block = m.name_of(key)
+    m.drop_block(key)
+    m.reindex()
+    doc.label = "Delete %s" % block
+    return {"removed": block, "uses": uses}
+
+
 @command("submodel.list", "Submodels", "Read every submodel of the model with its title, step count, placement count and uses; a submodel with no uses is unused.", kind="read")
 def list_submodels(doc) -> dict:
     m = doc.model
