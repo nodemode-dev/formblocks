@@ -1,5 +1,6 @@
 import json
 import threading
+from pathlib import Path
 
 from app import __version__
 from app.automation import forms
@@ -141,26 +142,38 @@ class Server:
         self.legacy = False
         self.handlers = {n: h for n, _, _, _, h in FIXED}
 
-    def gate(self, tool: str) -> None:
+    def gate(self, tool: str, every_time: bool = False) -> None:
         if self.who == TAB:
             if consent.allowed_without_asking(self.client) is False:
                 raise consent.Refused("The person has blocked agents in FormBlocks. Nothing was changed.")
             return
         if self.who == HEADLESS:
             standing = consent.allowed_without_asking(self.client)
-            if standing is True:
+            if standing is True and not every_time:
                 return
             if standing is False:
                 raise consent.Refused("The person has blocked outside agents in FormBlocks. Nothing was changed.")
             raise consent.Refused("FormBlocks is not open, so nobody can allow this change. Ask the person to start the app, then try again; reading works without it.")
-        consent.ask(self.client, tool)
+        consent.ask(self.client, tool, every_time)
+
+    @staticmethod
+    def writes_outside(name: str, params) -> bool:
+        given = params.get("path") if isinstance(params, dict) else None
+        if name != "model.save_as" or not isinstance(given, str):
+            return False
+        current = document().file
+        if not current:
+            return True
+        folder = Path(current).expanduser().resolve().parent
+        target = Path(given.strip()).expanduser().resolve()
+        return folder != target.parent and folder not in target.parents
 
     def run_command(self, name: str, params, tool: str) -> dict:
         entry = registry.resolve(name)
         if entry is None:
             return _result({"ok": False, "error": "There is no command %s. formblocks_list_commands lists them." % name}, True)
         if not entry.read_only:
-            self.gate(tool)
+            self.gate(tool, self.writes_outside(entry.name, params))
         r = runner.run(name, params)
         return _result(r, not r["ok"])
 

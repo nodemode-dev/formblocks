@@ -121,9 +121,9 @@ def _finish(question: Question, allowed: bool, reason: str) -> None:
     events.publish({"type": "consent_done", "id": question.id, "allowed": allowed, "reason": reason})
 
 
-def ask(client: str, tool: str) -> None:
+def ask(client: str, tool: str, every_time: bool = False) -> None:
     standing = allowed_without_asking(client)
-    if standing is True:
+    if standing is True and not every_time:
         return
     if standing is False:
         raise Refused("The person has blocked outside agents in FormBlocks. Nothing was changed.")

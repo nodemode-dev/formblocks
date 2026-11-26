@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Writing a file outside the open model's folder asks every time · 0.2.0 (app/automation/mcp.py, app/services/consent.py)
+
+Reviewed what an outside agent can reach through the file commands. `model.open`, `model.save`, `model.save_as` and `model.insert` are of kind `file` or `change`, so each call from an outside agent waits for the person in the window, and the paths are limited to full paths ending in `.fblk`, `.ldr`, `.mpd` (and `.dat` to open), at most 64 MB to read, written through a part file moved into place. But once the person answered "always" for an agent, or set outside agents to allowed, `model.save_as` could write such a file anywhere without a question, against `SPEC.md` 14.7: "MCP tools that write a file outside the folder of the open model ask the person first, every time". `consent.ask` now takes `every_time`, which skips the standing allowance (a block still refuses at once), and the server passes it for a `model.save_as` whose path is not in the open model's folder or below it, or when the model has no file yet. A headless server, with no window to ask, refuses such a write even for an allowed agent. Agent tabs of the dock are still trusted as the person's own and are not asked, as the template has it. Checked in process with outside agents set to allowed: headless `save_as` with no model file and into another folder were refused, into the model's own folder ran, and an ordinary change ran without a question.
+
 ## The dock's agents are told they work on a model · 0.2.0 (app/services/agent_programs.py, app/services/chat.py)
 
 The system prompts given to an agent program started in a dock tab and to the Chat conversation still said the tools act on the notes. They now say the tools act on the brick model shown in the window and name the tools to read the model and find parts.
