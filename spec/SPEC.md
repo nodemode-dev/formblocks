@@ -34,3 +34,46 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Every panel is in its final place and size from the first frame; content arrives into it without anything moving. [our own design]
 - A command that takes longer than half a second shows its progress in the status bar and can be cancelled. [our own design]
 - A command that fails changes nothing and says why in the status bar, in plain words, with the command id for reference. [our own design]
+
+## 1. The window's regions
+
+### 1.1 What the person sees
+
+- A menu bar across the top holds file, edit, view, select, model, step and help actions; on macOS it is the system menu bar. [S13, S14]
+- A toolbar under the menu bar holds the tools (select, stamp, pivot, hide, brush, sampler), the snap switch, the grid step, the overlap check switch, and the step controls. [S13, S15; our own design]
+- The viewport fills the centre: the 3D view of the model on a ground grid. [S13, S14]
+- The parts palette runs down the left side. [S13, S14; our own design]
+- The right side is one column of three panels from top to bottom: the colour palette, a panel with two tabs (model tree and steps), and the details panel for the current selection. [S13, S14, S15; our own design]
+- The status bar runs along the bottom: on the left what is selected and a hint for whatever is under the pointer, in the middle the current step and submodel, on the right the pointer's position on the grid in LDU, the snap and overlap states, and progress of long work. [S13, S14, S15]
+- Below the status bar the family dock can be opened for terminals and agents; it is closed by default. [our own design]
+
+### 1.2 Rules
+
+- Panels are resized by dragging the separators between them; the viewport takes whatever room is left. [S15]
+- Each side column can be collapsed to a narrow rail and opened again; one key hides both side columns and the toolbar at once for a clear view. [S15; our own design]
+- The layout (column widths, collapsed panels, which tab is open) is saved when the window closes and restored at the next start. [our own design]
+- The interface is dark by default, and its colours come from a theme that can be changed in preferences. [our own design]
+- One model is open per window in 0.x. Opening another model when the current one has unsaved changes asks to save, discard or cancel. [our own design]
+- The window title shows the model's file name and a mark while there are unsaved changes. [our own design]
+
+### 1.3 Empty and first-run states
+
+- With no model open the viewport shows a start card with "new model", "open", and the recent files list. [S15]
+- When no LDraw parts library is known, the viewport shows the library card instead: find a library folder already on this computer, or fetch the library, with the address it will come from, its size, its licence and whose work it is shown before anything is downloaded. [S7, S8, S11; our own design]
+- Until a library is present, the parts palette shows an empty state that points at the library card, and every command that needs a part answers that no library is installed. [our own design]
+
+### 1.4 Edge cases
+
+- When the window is narrower than 1024 pixels both side columns start collapsed; the viewport never gets narrower than 320 pixels. [our own design]
+- A panel never jumps or reflows when its content arrives; it shows a quiet placeholder of the same size until then. [our own design]
+
+### 1.5 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `view.panel` (name, open or closed) | View menu, rail buttons | settings [our own design] |
+| `view.clear` (all side panels hidden or back) | View menu, key | settings [our own design] |
+| `view.layout_reset` | View menu | settings [our own design] |
+| `app.state` (what is open, library status, version) | none; status bar uses it | reads only [our own design] |
+
+- From the command line the panel commands change the layout the window will use at its next start or, when a window is running, the live layout. [our own design]
