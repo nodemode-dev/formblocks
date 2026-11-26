@@ -60,3 +60,47 @@ The window's 3D scene is right-handed with +Y up [ours, following the 3D library
 - Negating y alone would also put up at +Y, but its determinant is -1: it would mirror every model and reverse every triangle's winding. It must not be used [ours, by arithmetic].
 - Where it is applied, once: in the engine, in the single function that turns engine state into render data for the window. That function maps mesh vertex positions and normals by `p' = C p` and every placement's 4 by 4 transform by `M' = C M C`; because `C C` is the identity, `M' (C p) = C (M p)`, so a part's mesh and its placement stay consistent [ours]. Positions sent back by the window (a pick point, a drag ray) pass through the same function's inverse, which is again `C`, before any command sees them [ours].
 - Everything else stays in LDraw axes: the document, the commands, files, the connection model, the command line and the MCP tools [ours]. The window never converts a second time [ours].
+
+## Colours
+
+### Colours 16 and 24
+
+- Colour 16 is the "main colour" or "current colour": inside a referenced sub-file, every colour 16 line takes the colour of the line that referenced it [FF].
+- Colour 24 is the "complement colour" or "edge colour": inside a referenced sub-file, every colour 24 line takes the complement of the referencing colour, and the complement of a colour is the edge colour given in that colour's definition [FF]. It is mostly used on line types 2 and 5 [FF].
+- The specification reserves 16 and 24 and says they must not appear in colour definitions [FF]. The library's own `LDConfig.ldr` (configuration update 2026-11-09) nevertheless defines `Main_Colour` as code 16 (`#FFFF80`) and `Edge_Colour` as code 24 (`#7F7F7F`) [CFG]. The reader accepts those two lines but never lets them replace inheritance; their values are used only when a 16 or 24 reaches the top of a model with nothing to inherit [ours].
+- Resolution rule for the flattener [ours, from FF]: walk down with a current colour `c`, starting at the placement's colour. On a line with colour 16 use `c`; with 24 use the edge of `c`; with any other number use that number. On a type 1 line, the colour so resolved becomes `c` for the sub-file.
+
+### Direct colours
+
+- A direct colour is the number `0x2RRGGBB`, the exact RGB value in hexadecimal with upper-case letters; `0x2008000` is RGB (0, 128, 0) [FF].
+- Viewers must be able to show direct colours in patterned parts; model authoring is discouraged from using them and should prefer colours from `LDConfig.ldr` [FF]. FormBlocks reads them, shows them, keeps them on save, and offers only `LDConfig.ldr` colours in its palette [ours].
+
+### Blended colours
+
+- Numbers from 256 upward that mix two of the original sixteen colours ("dithered") are obsolete, are not used in new official parts, and new programs need not support them; programs that do draw them as a blend of the two inputs [FF]. FormBlocks does not support them in this pass and draws any such number in the fallback colour [ours].
+
+### The colour definitions file
+
+- Name: `LDConfig.ldr` [CFG]. The colour extension page writes it as `ldconfig.ldr` [COL]; the name is case-insensitive [LIB].
+- Place: the root of the library, beside `parts` and `p`. In `complete.zip` it is `ldraw/LDConfig.ldr` [ZIP]. The archive also holds `LDCfgalt.ldr` and `LDConfig_TLG.ldr` beside it [ZIP]; FormBlocks reads only `LDConfig.ldr` [ours].
+- Its header names it a configuration file: `0 !LDRAW_ORG Configuration UPDATE YYYY-MM-DD` [COL]; today's copy reads `0 !LDRAW_ORG Configuration UPDATE 2026-11-09` [CFG]. Today's copy has 322 `0 !COLOUR` lines [CFG].
+- Definitions made in `LDConfig.ldr` stay in force after it is read; a definition anywhere else applies from its line to the end of that file and into its sub-files [COL]. The reader honours local definitions in model files with that scope [ours].
+
+### The `!COLOUR` line
+
+```
+0 !COLOUR name CODE x VALUE v EDGE e [ALPHA a] [LUMINANCE l] [ CHROME | PEARLESCENT | RUBBER | MATTE_METALLIC | METAL | MATERIAL <params> ]
+```
+
+| Field | Meaning [COL] |
+| --- | --- |
+| `name` | Required identifier, for people. Starts with a letter; `a-z`, `0-9`, `_`. |
+| `CODE x` | Required. An integer 0 to 511 for LDraw use. |
+| `VALUE v` | Required 24-bit RGB, written with `#` or `0x`. |
+| `EDGE e` | Required. A colour code or an RGB value. |
+| `ALPHA a` | Optional, 0 to 255. Official transparent colours use 128. |
+| `LUMINANCE l` | Optional, 0 to 255, for glowing colours. |
+| finish | At most one of `CHROME`, `PEARLESCENT`, `RUBBER`, `MATTE_METALLIC`, `METAL`, never with `MATERIAL`. |
+| `MATERIAL` | Last if present: `GLITTER VALUE v [ALPHA a] [LUMINANCE l] FRACTION f VFRACTION vf SIZE s` (or `MINSIZE min MAXSIZE max` for `SIZE`), `SPECKLE VALUE v [ALPHA a] [LUMINANCE l] FRACTION f SIZE s` (same choice), or `FABRIC [VELVET | CANVAS | STRING | FUR]`. |
+
+Tags are case-insensitive and numbers other than RGB values are decimal [COL]. Example from today's file: `0 !COLOUR Red CODE 4 VALUE #B40000 EDGE #333333` [CFG]. The palette reads `name`, `CODE`, `VALUE`, `EDGE` and `ALPHA`; it keeps the finish word as a hint for the renderer and ignores `MATERIAL` parameters in this pass [ours].
