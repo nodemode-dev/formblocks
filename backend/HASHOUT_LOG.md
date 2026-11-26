@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The change feed: what each revision touched · 0.2.0 (app/doc/changes.py, app/doc/views.py)
+
+For `GET /api/doc/changes?since=n` the document keeps, for each of the last 2000 revisions, the keys that revision changed and whether each existed before it; a revision that only moved the selection or the step records nothing, and opening or starting a model records a reset. Answering since `n` joins the revisions after it and takes, for each key, whether it existed at `n`: a placement that did not and does now is added, one that did and does not is removed, any other is changed, so a placement placed and deleted between two reads is not mentioned at all. When `n` is older than what is kept, newer than the revision, or a reset lies after it, the answer says `reset` and carries the whole document, so a window that missed too much reads it once. `views.py` holds the JSON shapes both routes give: a placement with its submodel and step number, a submodel with its steps (the placement ids of each and how many other lines it keeps) and how many uses it has.
+
 ## Undo steps hold differences, a thousand of them · 0.2.0 (app/doc/history.py)
 
 An undo step is the command's label, the keys of the model table it changed with their values before and after (an absent key is null), the view before and after (selection, the submodel being edited, the step shown in each submodel) and two serial numbers. Undo puts the before values back and the view that went with them, so the person sees the selection and the step the change was made in (`SPEC.md` 16.2); redo puts the after values back. The serials mark the model's content: the document is unsaved when its serial is not the one last saved, so undoing back to a saved state clears the unsaved mark, as the specification asks, without comparing models. The limit is the specification's thousand. The starter kept whole copies of its notes per step; whole copies of a model of thousands of placements, a thousand times over, would not fit, which is why steps keep differences.
