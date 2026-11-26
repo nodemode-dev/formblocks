@@ -101,8 +101,9 @@ def model_records(model: ModelFile, project: bool = False, as_mpd: bool | None =
     main = model.main
     for part in model.parts:
         if isinstance(part, Submodel):
-            lines = write_block(part.block, project=project, main=part is main)
             name = _name_of(part) if as_mpd else part.name
+            title = (name or DEFAULT_NAME).rsplit(".", 1)[0]
+            lines = write_block(part.block, project=project, main=part is main, title=title)
             document.blocks.append(MpdFile(name, lines, list(part.trailer)))
         else:
             document.blocks.append(part)

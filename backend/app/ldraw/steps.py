@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 from .bfc import INVERTNEXT, Bfc
 from .formblocks import STATE_TYPES, NextPlacement, ProjectState, StepName, clean_name, read_state, state_records
-from .header import Header, header_length, read_header
+from .header import Header, Title, header_length, read_header
 from .lines import Blank, Record, SubfileRef
 from .meta import StepBreak
 
@@ -104,8 +104,19 @@ def read_block(records: Sequence[Record]) -> ModelBlock:
     return ModelBlock(header=list(records[:end]), state=read_state(body), steps=split_steps(body))
 
 
-def write_block(block: ModelBlock, project: bool = False, main: bool = True) -> list[Record]:
-    out = list(block.header)
-    if project and main:
-        out += state_records(block.state)
-    return out + join_steps(block.steps, placement_state=project)
+def _needs_title(header: list[Record], body: list[Record], project: bool) -> bool:
+    if any(isinstance(r, Title) for r in header):
+        return False
+    if project:
+        return True
+    first = next((r for r in (*header, *body) if not isinstance(r, Blank)), None)
+    return first is not None and first.line_type == 0
+
+
+def write_block(block: ModelBlock, project: bool = False, main: bool = True, title: str = "") -> list[Record]:
+    header = list(block.header)
+    body: list[Record] = state_records(block.state) if project and main else []
+    body += join_steps(block.steps, placement_state=project)
+    if _needs_title(header, body, project):
+        header.insert(0, Title(text=title))
+    return header + body
