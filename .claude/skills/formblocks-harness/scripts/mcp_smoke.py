@@ -2,9 +2,10 @@
 """Smoke-run the FormBlocks MCP server over stdio. Standard library only.
 
 usage: mcp_smoke.py [--root DIR] [--timeout SECONDS]
-Starts "./formblocks mcp" with a throwaway data folder in which the person has allowed this one client (as the
+Starts "./formblocks mcp --headless" with a throwaway data folder in which the person has allowed this one client (as the
 window's "always allow" would), runs initialize, tools/list, formblocks_status,
-formblocks_get_doc, the note.add tool, formblocks_get_doc, formblocks_undo and formblocks_get_doc, then closes stdin.
+formblocks_get_doc, the step.break_after tool (a change that needs no parts library), formblocks_get_doc, formblocks_undo
+and formblocks_get_doc, then closes stdin.
 exit 0 every step passed, 1 a step failed, 2 the server could not be started.
 """
 import argparse
@@ -20,7 +21,7 @@ import threading
 
 DEFAULT_TIMEOUT = 60.0
 FIXED_TOOLS = ("formblocks_status", "formblocks_list_commands", "formblocks_execute", "formblocks_undo", "formblocks_redo", "formblocks_get_doc")
-NOTE_TEXT = "mcp smoke note"
+CHANGE_TOOL = "cmd_step_break_after"
 CLIENT = "mcp_smoke"
 
 
@@ -83,11 +84,10 @@ def allow_in(folder, client):
         f.write(json.dumps(body, indent=2) + "\n")
 
 
-def note_count(doc):
-    for holder in (doc, doc.get("doc") if isinstance(doc, dict) else None):
-        if isinstance(holder, dict) and isinstance(holder.get("notes"), list):
-            return len(holder["notes"])
-    raise RuntimeError("the document has no notes list: %s" % json.dumps(doc)[:300])
+def step_count(doc):
+    if isinstance(doc, dict) and isinstance(doc.get("steps"), int) and isinstance(doc.get("model"), dict):
+        return doc["steps"]
+    raise RuntimeError("the document has no model and step count: %s" % json.dumps(doc)[:300])
 
 
 def main():
@@ -103,7 +103,7 @@ def main():
     allow_in(folder, CLIENT)
     env = dict(os.environ, FORMBLOCKS_DATA_DIR=folder)
     try:
-        session = Session([launcher, "mcp"], env, opts.timeout)
+        session = Session([launcher, "mcp", "--headless"], env, opts.timeout)
     except OSError as err:
         print("FAIL cannot start %s: %s" % (launcher, err))
         return 2
@@ -115,17 +115,16 @@ def main():
         names = [t["name"] for t in session.rpc("tools/list")["result"]["tools"]]
         missing = [n for n in FIXED_TOOLS if n not in names]
         steps.append(("tools/list", not missing, "%d tools%s" % (len(names), "; missing " + ", ".join(missing) if missing else "")))
-        add = next((n for n in names if n.endswith("note_add")), None)
-        if add is None:
-            raise RuntimeError("no tool for note.add in %s" % ", ".join(names))
-        session.call("formblocks_status")
-        steps.append(("formblocks_status", True, "answered"))
-        before = note_count(session.call("formblocks_get_doc"))
-        session.call(add, {"text": NOTE_TEXT})
-        after = note_count(session.call("formblocks_get_doc"))
-        steps.append((add, after == before + 1, "%d notes, then %d" % (before, after)))
+        if CHANGE_TOOL not in names:
+            raise RuntimeError("no tool %s in %s" % (CHANGE_TOOL, ", ".join(names)))
+        status = session.call("formblocks_status")
+        steps.append(("formblocks_status", isinstance(status.get("placements"), int), "%s placements" % status.get("placements")))
+        before = step_count(session.call("formblocks_get_doc"))
+        session.call(CHANGE_TOOL)
+        after = step_count(session.call("formblocks_get_doc"))
+        steps.append((CHANGE_TOOL, after == before + 1, "%d steps, then %d" % (before, after)))
         session.call("formblocks_undo")
-        back = note_count(session.call("formblocks_get_doc"))
+        back = step_count(session.call("formblocks_get_doc"))
         steps.append(("formblocks_undo", back == before, "back to %d" % back))
     except (RuntimeError, KeyError, ValueError, OSError, StopIteration) as err:
         steps.append(("step failed", False, str(err)))

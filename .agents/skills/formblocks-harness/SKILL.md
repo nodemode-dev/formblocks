@@ -1,6 +1,6 @@
 ---
 name: formblocks-harness
-description: "Use when asked to install, boot, verify, debug or extend the FormBlocks repository (the formblocks launcher, formblocks_engine.py, the notes engine). Works on the checkout itself as a developer agent: the ./formblocks dispatcher and setup scripts, ports 5330, 5331 and 8330, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity), and the three places a feature is added: a command, a router and a pane. Not for adding or removing notes in a running FormBlocks through MCP; that is the formblocks-driving skill."
+description: "Use when asked to install, boot, verify, debug or extend the FormBlocks repository (the formblocks launcher, formblocks_engine.py, the engine's LDraw reader, parts library, part meshes, connection model and model commands). Works on the checkout itself as a developer agent: the ./formblocks dispatcher and setup scripts, ports 5330, 5331 and 8330, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity, the clean room and spec/ as the authority), and the three places a feature is added: a command, a router and a pane. Not for building models in a running FormBlocks through MCP; that is the formblocks-driving skill."
 license: Apache-2.0
 metadata:
   product: FormBlocks
@@ -10,7 +10,7 @@ metadata:
 
 # FormBlocks harness
 
-FormBlocks is the smallest real Form app: a vanilla TypeScript and Vite window in `frontend/`, a Python and FastAPI engine in `backend/` that owns the one document (a list of notes), its command catalogue, undo and redo, and a Tauri 2 shell in `src-tauri/`. It is also the template a new Form app is made from, so everything here is meant to be kept when the app grows. This pack is the operating manual for an agent that works on the checkout: the order of operations, the checks that prove a change, and the rules every change keeps.
+FormBlocks is an open brick building app made from FormAnything's template: a vanilla TypeScript and Vite window in `frontend/`, a Python and FastAPI engine in `backend/` that owns the LDraw parts library, part meshes, the connection model, the one open model with its command catalogue, undo and redo, and a Tauri 2 shell in `src-tauri/`. What it does is written in `spec/`, which is the authority over any plan or task. This pack is the operating manual for an agent that works on the checkout: the order of operations, the checks that prove a change, and the rules every change keeps.
 
 The pack never repeats what the code can tell you. Command names come from the catalogue (`backend/app/cmd/commands/`), routes from `backend/app/routers/`, tool names from the MCP server. When this pack and the tree disagree, the tree wins and the pack needs a fix.
 
@@ -35,7 +35,7 @@ Run these from the repository root, in this order, and stop at the first failure
 2. `./formblocks version` prints the version from `frontend/src/version.ts`.
 3. `backend/venv/bin/python backend/formblocks_engine.py --selfcheck` prints one JSON object and exits 0 when the engine imports and its routers mount. On Windows the interpreter is `backend\venv\Scripts\python.exe`.
 4. `./formblocks` boots the engine on 127.0.0.1:8330 and the window on localhost:5330. `python3 skills/formblocks-harness/scripts/health_probe.py --wait 30` confirms the engine answers `GET /api/health`.
-5. `python3 skills/formblocks-harness/scripts/mcp_smoke.py --root .` starts the MCP server on stdio, adds a note, undoes it and exits 0.
+5. `python3 skills/formblocks-harness/scripts/mcp_smoke.py --root .` starts the MCP server on stdio, adds a step to the model, undoes it and exits 0. It needs no parts library.
 
 ## Hard stops
 
@@ -57,7 +57,7 @@ Run them, do not read them into context. Both use the Python standard library on
 | Script | Purpose |
 | --- | --- |
 | `scripts/health_probe.py` | Polls the engine and window ports; exit 0 when `/api/health` answers, 1 with a hint when it does not. |
-| `scripts/mcp_smoke.py` | Starts `./formblocks mcp`, lists the tools, adds a note, undoes it and checks the document; exit 0 on success, 1 when a step fails, 2 when the launcher is not found. |
+| `scripts/mcp_smoke.py` | Starts `./formblocks mcp`, lists the tools, adds a step, undoes it and checks the model; exit 0 on success, 1 when a step fails, 2 when the launcher is not found. |
 
 ## Reference
 
