@@ -120,3 +120,40 @@ Not counted, with the reason:
 - A stud drawn without a stud primitive (raw triangles) is not found. The overrides file adds it.
 - A stud that is present in the geometry but blocked in real use (hidden inside the part, or under another feature) is still found. The overrides file removes it.
 - Studs on parts that are not meant to take an anti-stud there, such as the studs on some decorated or printed elements, are found as ordinary studs. That errs on the side of snapping.
+
+## Deriving anti-studs
+
+Anti-studs come from two rules whose results are joined, with any two closer than 0.5 LDU counted once.
+
+### Rule T: tube primitives
+
+During the same walk, a reference to an underside tube is a receptacle at the tube's free end, because the tube's inner radius, 6, is a stud's radius [LDRAW, PART].
+
+- Counted, read: `stud4.dat`, `stud4a.dat`, `stud4o.dat`, `stud16.dat`. Counted by their reference descriptions as ring underside studs of the same size: `stud4od.dat`, `stud4oda.dat`, `stud4h.dat`, `stud4s.dat`, `stud4s2.dat`, `stud4f1n.dat` and the other `stud4f*` files, `stud16a.dat`, `stud16od.dat`, `stud21a.dat`, `stud22a.dat` [PRIM]. Not counted: fractions of a tube (`1-4stud4.dat` and the like), which cannot hold a stud alone; `stud18a.dat` ("Snap"), `stud23.dat` and `stud23d.dat` (square), until read and placed in a real part; and `stud3.dat` (solid bar).
+- In the tube primitive's own axes the tube runs from y = -4 (the closed ring, the end that meets the partner) to y = 0 (the end against the part's ceiling) [PART]. Parts stretch it along y to the depth of the cavity: `s\3001s01.dat` scales it by -5, `s\3039s01.dat` by -3 [PART].
+- Record `position = M' (0, -4, 0)` and `axis = normalise(R' (0, -1, 0))`.
+- Keep it only if the tube is not scaled across: the first and third columns of `R'` have length 1 within 0.01. The second column may have any length.
+- For an upright part (axis within 5 degrees of `(0, 1, 0)`): if the free end lies above the bottom plane by more than 0.5 and at most 4 LDU, move the position down to the bottom plane, since a partner rests on the part's lowest face and its stud, 4 tall, still reaches the tube; if it lies higher than that, drop it.
+
+### Rule G: the open underside as a grid
+
+Bricks and plates are open boxes: walls round the footprint, a ceiling 4 LDU above the bottom on a plate and 20 above on a brick, and studs of a partner enter from below [LDRAW, PART]. The receptacles sit at the centres of the footprint's 20 by 20 cells. The rule, on the flattened part with every triangle in part coordinates:
+
+1. Bottom plane: `yb` = the greatest y of any vertex.
+2. Footprint: among vertices with `y >= yb - 8` (the lowest plate height), take the least and greatest x and z: `x0, x1, z0, z1`. Using only the lowest 8 LDU keeps an overhang higher up from widening the footprint.
+3. The footprint must be whole cells: `(x1 - x0) / 20` and `(z1 - z0) / 20` each within 0.025 of a whole number `nx`, `nz` (0.5 LDU over a cell). If not, rule G gives nothing for this part.
+4. Candidates: `c = (x0 + 10 + 20 i, yb, z0 + 10 + 20 k)` for `i < nx`, `k < nz`.
+5. Open: `c` is not inside any triangle that lies in the bottom plane (all three vertices within 0.05 of `yb`), tested in x and z. A covered point is a solid bottom.
+6. Clear: five vertical segments, from `y = yb - 0.05` to `y = yb - 3.9`, at `(cx, cz)`, `(cx +- 3, cz)` and `(cx, cz +- 3)`, cross no triangle. 3.9 is a stud's height less a little, so the 4 LDU deep cavity of a plate passes; radius 3 stays clear of holder ridges, which stand about 1 LDU off walls that are 6 from the centre [PART], and of the 16-sided approximation of tubes and bars.
+7. Enclosed: four horizontal rays from `(cx, yb - 2, cz)` in +x, -x, +z and -z each hit a triangle of the part. A point in open air outside the part, such as the missing corner of an L-shaped plate, fails because a ray going outward meets nothing.
+8. Every candidate that passes 5, 6 and 7 is an anti-stud with `position = c` and `axis = (0, 1, 0)`.
+
+### Where it will be wrong
+
+- Footprints that are not whole cells (round and curved parts with no square outline, wedges, parts with side lugs in the lowest 8 LDU): rule G gives nothing, and only rule T speaks. The overrides file fills in.
+- Undersides with several levels (a brick with a step cut into its underside, an inverted slope whose bottom is narrower than its top, a bracket): rule G judges only the lowest plane and may miss receptacles in a higher recess.
+- Solid-looking bottoms that still take studs through holes smaller than the 3 LDU probe pattern: missed.
+- A cavity shallower than 3.9 LDU above a cell (some parts with a thick bottom and short holes): missed.
+- Receptacles that exist geometrically but are blocked in real use by a part feature not modelled as geometry: found. The overrides file removes them.
+- Rule T places a receptacle in every tube, including tubes in places a stud cannot reach from outside; the "blocked stud" test of the snapping rule and the overrides file are the remedies.
+- Both rules assume the underside faces +y, as official parts with studs are modelled [LIB]. A part drawn on its side gets no rule G anti-studs.
