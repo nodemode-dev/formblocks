@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The window's words name the model · 0.2.0 (src/dock-adapter.ts, src/io/outside-agents.ts, src/ui/topbar.ts, src/ui/status.ts, package.json)
+
+The dock's lead and example, the question an outside agent's change puts to the person, the Undo button's sentence, the status bar's read failure and the package description still spoke of the starter's notes. They now speak of the model, and the Chat example asks for a brick on the ground.
+
 ## A parameter's length limit reaches its field · 0.1.0 (src/io/catalogue.ts, src/ui/param-form.ts)
 
 The engine's catalogue gives each parameter as `{name, type, summary, required}` and, for text with a limit, `maxLength`. The reader keeps it and the parameter form sets it on the field, so a person cannot type past what the engine will accept and then read a refusal; a field reused for a parameter without a limit has the attribute removed. The engine still checks, since the command line and agents do not go through this form.

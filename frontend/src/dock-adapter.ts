@@ -12,8 +12,8 @@ import { onTheme } from './ui/themes';
 
 type Extra = 'antigravity';
 
-const WORDS = { app: 'FormBlocks', noun: 'notes', start: './formblocks' } as const;
-const LEAD = "Ask Claude Code about your notes. It works through FormBlocks's commands, and every change shows in the window.";
+const WORDS = { app: 'FormBlocks', noun: 'model', start: './formblocks' } as const;
+const LEAD = "Ask Claude Code about your model. It works through FormBlocks's commands, and every change shows in the window.";
 
 const CODES: Record<string, DockErrorKind> = { refused: 'refused', unreachable: 'unreachable', not_installed: 'notInstalled', old_engine: 'oldEngine', busy: 'busy' };
 
@@ -55,7 +55,7 @@ function errorKind(err: unknown): DockErrorKind | null {
 
 export function formblocksDock(): DockAdapter<Extra> {
   return {
-    words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'add a note that says hello', start: WORDS.start },
+    words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'place a red 2 x 4 brick on the ground', start: WORDS.start },
     placement: {
       mode: 'own',
       storage: { key: 'formblocks.agentDock' },

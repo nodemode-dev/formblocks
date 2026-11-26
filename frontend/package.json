@@ -2,7 +2,7 @@
   "name": "formblocks",
   "private": true,
   "version": "0.1.0",
-  "description": "FormBlocks · the smallest real Form app, a list of notes",
+  "description": "FormBlocks · an open brick building app on the LDraw parts library",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {

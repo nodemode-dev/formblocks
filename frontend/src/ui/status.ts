@@ -34,6 +34,6 @@ onShellMounted(({ hosts }) => {
     if (tone !== 'error') timer = window.setTimeout(() => setText(message, ''), CLEAR_AFTER_MS);
   };
   onNotice(({ text, tone }) => say(text, tone));
-  docStore.onFailure(() => say('The notes could not be read from the engine.', 'error'));
+  docStore.onFailure(() => say('The model could not be read from the engine.', 'error'));
   live.onState((s) => { if (s === 'open' && message.dataset.tone === 'error') setText(message, ''); });
 });
