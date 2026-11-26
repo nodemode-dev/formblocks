@@ -38,3 +38,25 @@ Rules for each:
 - Type 2. Official parts use colour 24 on every type 2 and type 5 line [LIB].
 - Type 3 and 4. Official parts must not colour a triangle or quadrilateral with 24 [LIB]. A quadrilateral's points are in order around its edge, in one plane, not a bow-tie, and not concave [FF]; official concave quads are split into triangles, and quads are coplanar within 3 degrees [LIB]. The flattener therefore splits a quad `p1 p2 p3 p4` into the triangles `p1 p2 p3` and `p1 p3 p4` [ours].
 - Type 5. Points 1 and 2 are the line; points 3 and 4 are control points that are never drawn. The line is drawn only when the two control points, projected to the screen, fall on the same side of the projected line [FF].
+
+## Units and axes
+
+- Lengths are in LDraw units. 1 LDU is given as 1/64 inch and as 0.4 mm, and the specification says these real-world figures are approximations [FF].
+- LDraw is right-handed with -Y up [FF]. So the top of a brick has the smaller y, and its underside the larger: part 3001 has its top face at y = 0 and its bottom at y = 24 [PART].
+- In official parts with studs, the studs point up (-y) and underside tubes point down (+y); the origin is centred on the topmost group of studs, with the bottom of the studs at y = 0 [LIB]. Part 3001's eight studs stand on y = 0 at x = -30, -10, 10, 30 and z = -10, 10 [PART].
+- The scene keeps the LDU as its unit: 1 scene unit is 1 LDU, so there is no scale factor anywhere [ours]. The 0.4 mm figure is used only where a real-world size is shown to the person [ours].
+
+## The one conversion to a +Y-up scene
+
+The window's 3D scene is right-handed with +Y up [ours, following the 3D library the family already uses]. LDraw coordinates become scene coordinates by a half turn about the X axis:
+
+```
+        | 1   0   0 |
+    C = | 0  -1   0 |        (x, y, z)  ->  (x, -y, -z)
+        | 0   0  -1 |
+```
+
+- `C` is a rotation (determinant +1) and is its own inverse [ours, by arithmetic]. It keeps every triangle's winding and every part's handedness.
+- Negating y alone would also put up at +Y, but its determinant is -1: it would mirror every model and reverse every triangle's winding. It must not be used [ours, by arithmetic].
+- Where it is applied, once: in the engine, in the single function that turns engine state into render data for the window. That function maps mesh vertex positions and normals by `p' = C p` and every placement's 4 by 4 transform by `M' = C M C`; because `C C` is the identity, `M' (C p) = C (M p)`, so a part's mesh and its placement stay consistent [ours]. Positions sent back by the window (a pick point, a drag ray) pass through the same function's inverse, which is again `C`, before any command sees them [ours].
+- Everything else stays in LDraw axes: the document, the commands, files, the connection model, the command line and the MCP tools [ours]. The window never converts a second time [ours].
