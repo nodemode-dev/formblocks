@@ -60,6 +60,23 @@ On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. `./formblocks d
 
 The desktop app: `./formblocks install-desktop`, then `./formblocks desktop dev` to run it or `./build_app` to build and install it. The bundle needs the app's icons in `src-tauri/icons`, which this version does not carry yet.
 
+## The parts library
+
+FormBlocks needs the LDraw Parts Library on your computer, about 147 MB as one archive. It never ships with the app. Either point FormBlocks at a copy you already have (a folder holding `parts`, `p` and `LDConfig.ldr`, read in place and never written to), or let it fetch the archive from `https://library.ldraw.org/library/updates/complete.zip` after it has shown you the address, the size the server reports, the licence and whose work it is.
+
+```sh
+./formblocks cli library status                 # found or not, where, the update, the consent text
+./formblocks cli library use ~/ldraw             # use a library you already have
+./formblocks cli library fetch --i-consent "https://library.ldraw.org/library/updates/complete.zip CC BY 2.0 and CC BY 4.0"
+./formblocks cli library check-update           # ask the server whether a newer archive is offered
+./formblocks cli parts search brick 2 x 4       # 3001 first
+./formblocks cli parts show 3023                # a moved number follows to 3023b
+./formblocks cli part-mesh 3001                 # triangles, edges, bounds, and whether the cache answered
+./formblocks cli colours                        # the library's own colours
+```
+
+The fetch runs only with your consent, given on the library card in the window or with `--i-consent` naming the address and the licence at the command line. An agent cannot give it: the engine refuses a fetch asked by an agent, even one that names both. `FORMBLOCKS_LDRAW_DIR` names a library folder for the engine and the command line when your settings name none. The parts are the work of the library's many authors, under CC BY 2.0 and CC BY 4.0; [NOTICE.md](NOTICE.md) carries the attribution FormBlocks shows.
+
 ## Built for agents
 
 ```sh
