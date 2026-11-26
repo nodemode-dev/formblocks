@@ -184,3 +184,46 @@ The MPD extension, revision 2 of 26 May 2020, bundles several LDraw files, and b
 - Rotation steps: no rotation-step META command is part of the ldraw.org file format specification or its listed language extensions [FF, DOCS]. A `0 ROTSTEP` command is discussed on the ldraw.org forums as an extension that came from one program [F-ROT]. FormBlocks does not act on it and writes it back unchanged where it was read [ours].
 - Unknown META lines and comments are kept with their position among the placements and written back as they were, so a file another program wrote survives a FormBlocks save [ours].
 - Steps live in each submodel; a submodel's steps are its own [ours].
+
+## Back-face culling
+
+The BFC language extension, revision of 9 November 2006 [BFC].
+
+### Statements
+
+```
+0 BFC NOCERTIFY
+0 BFC CERTIFY [CW | CCW]
+0 BFC CW
+0 BFC CCW
+0 BFC CLIP [CW | CCW]
+0 BFC NOCLIP
+0 BFC INVERTNEXT
+```
+
+- Keywords are case-sensitive; repeated whitespace counts as one space; for old files `CLIP` and the winding may come in either order, as in `0 BFC CW CLIP` [BFC].
+- `CERTIFY` marks the file as following the extension and must come before the first drawing line; with no winding given it means `CCW` [BFC]. Only one `CERTIFY` or `NOCERTIFY` may be in a file [BFC].
+- `NOCERTIFY` marks the file as not following it; every other BFC statement in that file is then ignored [BFC].
+- A file with no BFC statement before its first drawing line is treated as `NOCERTIFY` [BFC].
+- `CW` and `CCW` set the winding of the polygons that follow in this file, until the end of the file or the next `CW` or `CCW`; they do not change sub-files [BFC]. Without one, the winding is `CCW` [BFC].
+- `CLIP` and `NOCLIP` turn culling on and off for the lines that follow; culling is on unless `NOCLIP` comes first [BFC].
+- `INVERTNEXT` inverts only the next sub-file reference; it is cleared by any following line that is not a BFC statement; it should never be used before a part [BFC].
+- A transform whose 3 by 3 matrix has a negative determinant is reversed (mirrored), and a renderer compensates by swapping the expected winding; the determinant does not by itself mean an intended inversion; when the matrix is reversed and `INVERTNEXT` also applies, the two cancel; a singular matrix makes culling impossible for that sub-file [BFC].
+- Inversion accumulates down the branch of references, toggling at each inverted reference [BFC].
+- Culling is possible only where the file and every file above it in the branch are certified and none above has turned culling off; an uncertified sub-file in a certified file is drawn without culling, and its inversion state still passes to its children [BFC]. Parts are an exception to the "every file above" rule, as closed solids that are never inverted [BFC].
+- Every official part carries `0 BFC CERTIFY CCW` and must have valid winding [LIB].
+
+Real use in the library: `s\3001s01.dat` writes `0 BFC INVERTNEXT` before `1 16 0 24 0 36 0 0 0 -20 0 0 0 16 box5.dat`, which builds the inside walls of the brick's cavity from an outward-facing box primitive; that matrix has determinant 36 x -20 x 16 = -11520, so the reversal and the inversion cancel and the box's triangles keep their written order while facing into the cavity [PART, BFC].
+
+### What the flattener does
+
+The flattener turns one part into one mesh whose triangles all face outward with counter-clockwise winding [ours, from BFC]:
+
+1. Each part is flattened on its own, with the part file as the root, so certification is judged inside the part and never depends on the model that uses it [ours, from the parts exception in BFC].
+2. Walk the tree carrying: the accumulated 4 by 4 transform `M`; the accumulated inversion flag `inv`; the certified flag `cert` (true only if this file and every file above it in the branch are certified); the local winding `w` (from `CERTIFY`, `CW`, `CCW`); the local clip flag; the pending `INVERTNEXT` flag; and the current colour.
+3. On a type 1 line: child `M' = M L` where `L` is the line's transform; child `inv' = inv XOR pendingInvertNext`; child `cert' = cert AND child is certified`; clear `pendingInvertNext`. If `det(L)` is zero within 1e-9, drop the reference and record a warning, since official parts never have one [ours, from LIB].
+4. On a type 3 or 4 line: transform the points by `M`. Reverse the point order exactly when `(w is CW) XOR (det(M) < 0) XOR inv` is true. After that the triangle is counter-clockwise when seen from outside.
+5. A triangle from a branch that is not certified, or that lies under `NOCLIP`, gets the two-sided flag; the renderer draws two-sided triangles without culling and with the normal turned toward the viewer [ours].
+6. The face normal of a counter-clockwise triangle `p1 p2 p3` is `(p2 - p1) x (p3 - p1)`, normalised; it points outward because the axes are right-handed [ours, from FF].
+7. Type 2 lines become the edge list and type 5 lines the conditional edge list, both transformed by `M`; their winding does not matter [ours].
+8. Because the conversion `C` to the scene has determinant +1, it never changes the result of step 4 [ours].
