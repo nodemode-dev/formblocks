@@ -378,7 +378,21 @@ def library_status(pos: list, opts: dict) -> dict:
         raise
 
 
-LIBRARY = {"status": library_status}
+def library_use(pos: list, opts: dict) -> dict:
+    clear = bool(opts.get("--clear"))
+    if clear == bool(pos) or len(pos) > 1:
+        raise Usage("library use takes one FOLDER, or --clear to forget the folder setting.")
+    from app.services import library_host
+
+    base = os.environ.get("FORMBLOCKS_CALLER_DIR") or os.getcwd()
+    folder = None if clear else os.path.normpath(os.path.join(base, os.path.expanduser(pos[0])))
+    try:
+        return through("POST", "/api/library/use", lambda: library_host.use(folder), body={"path": folder})
+    except library_host.UseError as exc:
+        raise Failed(str(exc))
+
+
+LIBRARY = {"status": library_status, "use": library_use}
 
 
 def cmd_library(pos: list, opts: dict) -> dict:
