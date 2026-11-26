@@ -77,3 +77,73 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `app.state` (what is open, library status, version) | none; status bar uses it | reads only [our own design] |
 
 - From the command line the panel commands change the layout the window will use at its next start or, when a window is running, the live layout. [our own design]
+
+## 2. The parts palette
+
+### 2.1 What the person sees
+
+- A search box at the top of the palette. [S16, S19]
+- Under it, a switch between four lists: Categories, Favourites, Recent, and Hidden (the last appears only when something is hidden). [S16, S17, S18, S20; our own design]
+- In Categories, a list of category names, each opening to a grid of part thumbnails. [S14, S16]
+- A size control with three thumbnail sizes. [S16]
+- A switch that shows or hides printed and stickered parts; they are hidden by default so the plain shapes are easy to find. [S16; our own design]
+- Pointing at a thumbnail shows its part number, description, category and keywords. [S5; our own design]
+
+### 2.2 Categories
+
+- A part's category is the one named in its file's category line, or else the first word of its description. [S5]
+- Categories are listed in alphabetical order; the person can drag a category to another place and the order is kept. [S17]
+- A category can be starred; starred categories are listed first. [S17]
+- Subparts and primitives are never listed; they are pieces of parts, not parts. [S1, S5]
+- Alias parts (another number for the same shape) and parts the library marks as moved or obsolete are not listed; search still finds them when their number is typed exactly. [S5, S9; our own design]
+- Within a category, parts are sorted by description in natural order, so "Brick 1 x 2" comes before "Brick 1 x 10". [our own design]
+
+### 2.3 Search
+
+- The list filters on every keystroke. [S19]
+- A search matches the part number, the words of the description, the keywords and the category. [S5, S19]
+- Word order does not matter: "plate round" and "round plate" find the same parts. [S19]
+- A size may be typed with or without spaces: "2x4", "2 x 4" and "2 by 4" are the same. [S19; our own design]
+- Ranking: an exact part number first, then numbers that start with what was typed, then parts whose description holds every word, then parts that match only through keywords or category. Within a rank, shorter descriptions first, then by number. So "brick 2 x 4" lists part 3001 first. [S9, S19; our own design]
+- The search covers every list: typing while Favourites is shown searches only favourites. [our own design]
+- Ctrl+F (Cmd+F on macOS) puts the cursor in the search box from anywhere in the window. [S19]
+- When nothing matches, the palette says so and suggests fewer words, a different word for the shape, or browsing the categories. [S19]
+
+### 2.4 Favourites, recent and hidden parts
+
+- A star on any thumbnail adds the part to Favourites; the star again removes it. [S17, S21]
+- Recent lists the last thirty parts placed, newest first; a pin keeps a part at the top. [S20; our own design]
+- A part can be hidden from the palette; Hidden lists such parts and restores them one at a time or all at once. [S17, S18]
+- Favourites, recent and hidden parts belong to the person, not to the model: they are kept in the app's settings and are the same for every model. [our own design]
+
+### 2.5 Thumbnails
+
+- Each thumbnail is a small picture of the part drawn by the engine from the library, from the same corner angle for every part, in a neutral light grey. [our own design]
+- A thumbnail is drawn once and kept on disk; it is drawn again only when the library is updated. [our own design]
+- Until its picture is ready a thumbnail shows a quiet placeholder of the same size with the part number. [our own design]
+
+### 2.6 Picking a part
+
+- Clicking a thumbnail picks the part: a ghost of it follows the pointer in the viewport (section 4). [S16, S22]
+- Dragging a thumbnail into the viewport and letting go places it where it is dropped. [S14, S22]
+
+### 2.7 Edge cases
+
+- A favourite or recent part that a library update removed stays listed, greyed, with "not in this library"; it cannot be picked. [our own design]
+- After a library update the search index and the thumbnail cache are rebuilt in the background; the palette works from the old index until the new one is ready. [our own design]
+- Each list keeps its own scroll position while the person switches between lists. [our own design]
+
+### 2.8 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `parts.search` (text, category, list, limit) | search box | reads only [S19; our own design] |
+| `parts.categories` | Categories list | reads only [S5; our own design] |
+| `parts.info` (part) | pointing at a thumbnail | reads only [our own design] |
+| `parts.thumbnail` (part, size) | thumbnails | reads only; returns a picture file [our own design] |
+| `parts.favourite` (part, on or off) | star | settings [S17; our own design] |
+| `parts.recent` | Recent list | reads only [S20; our own design] |
+| `parts.hide` (part, on or off) | context menu | settings [S17; our own design] |
+| `parts.category_order` (names) | dragging a category | settings [S17; our own design] |
+
+- `./formblocks cli parts search "brick 2 x 4"` prints the ranked list as part number, description and category, one per line, or as JSON with `--json`. [our own design]
