@@ -10,13 +10,14 @@ from .geometry import Box
 from .kinds import Registry, load
 from .shape import PartInfo, Placed
 from .spatial import SpatialHash, cell_of, placed_box
-from .vec import Pose, Vec3, distance, length, round_vec
+from .vec import Pose, Vec3, add, distance, length, round_vec, sub, tidy
 
 REACH = 15.0
 CORRECTION_STEP = 0.5
 HYSTERESIS = 5.0
 BLOCK_MARGIN = 6.0
 GROUND_ORDER = math.inf
+SEAT_STEP = 0.001
 
 
 @dataclass(frozen=True, slots=True)
@@ -311,7 +312,8 @@ def snap(
     chosen = choose(found, under=under, current=previous, settings=settings)  # type: ignore[arg-type]
     if chosen is None:
         return None
-    return Seat(pose.moved(chosen.correction), chosen.correction, chosen.pairs)
+    seated = tidy(round_vec(add(pose.translation, chosen.correction), SEAT_STEP), 9)
+    return Seat(Pose(pose.rotation, seated), sub(seated, pose.translation), chosen.pairs)
 
 
 def _same_rotation(a: Pose, b: Pose, tolerance: float = 1e-6) -> bool:

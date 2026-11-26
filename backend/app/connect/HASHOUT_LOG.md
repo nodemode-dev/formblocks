@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## A seat lands on numbers a file can hold · 0.2.0 (snap.py)
+
+A seat's translation was the raw pose plus the exact correction, so a pointer at x = 3.7 gave seats at 1.8e-15 or 120.00000000000001 instead of 0 and 120: the pointer's own fraction cancelled only to the last bit. The seated translation is now rounded to 0.001 LDU, the precision connector positions already have, and the correction is given again from it, so a placement written to a file reads `120` and stays exactly on its partner. Checked on the full library: a wall of twenty 3001 bricks in running bond, built from pointer rays with the overlap check on, put every brick at its whole-number place with no overlap and every brick above the first row joined to bricks below; the snap table is unchanged.
+
 ## The public surface · 0.2.0 (__init__.py)
 
 Other lanes import from `app.connect` and nothing deeper. It names the service (`ConnectService`), the typed records (`Connector`, `Pose`, `PartInfo`, `Placed`, `Seat`, `Fit`, `Overlap`, `Hit`), the settings (`SnapSettings`, `GridStep`, `OverlapSettings`, `FitOptions`), the spatial hash, the kind registry for later kind modules (`Kind`, `register`, `Mate`, `Freedom`, `axial_mate`), the overrides errors, and the functions: `connectors_for(service, part)`, `part_info`, `placed_connectors`, `snap`, `grid_snap`, `overlaps`, `check_model`, `fit`, `seat_on`, `raw_pose`, `first_hit`, `turn`, `table` and `recheck`. `snap` and `overlaps` here are thin typed wrappers with the defaults a caller wants (the overlap wrapper tests even when the switch is off, since a caller that asks wants the answer; `fit` honours the switch). The package imports only the standard library, `app.ldraw` and `app.library`, so the command line and the MCP server can use it without the web framework or the mesh lane's array library.
