@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The stud kind and its data file · 0.2.0 (kinds/stud.py, kinds/stud.json)
+
+The counted stud files and the tube files are exact names in `stud.json` beside the module, copied from the two lists of "Which primitives count" and "Rule T", so a list can be corrected without touching code. The specification names the fillet tubes as "`stud4f1n.dat` and the other `stud4f*` files"; a list of exact names cannot hold a pattern, so the eleven `stud4f*` files the 2026-10 library has are written out, read from the primitive folder's file names and first lines only. The tolerances of the stud, tube, grid and blocked rules sit in the same file. A stud is kept only when all three columns of its transform have length 1 within 0.01; its position is the transform's translation, its axis the transform of `(0, -1, 0)`, its source the primitive's name. Its triangles are not body. Its mate is the round mate with a 90 degree spin. Checked on the full library: 3001 gives the eight studs of Example 1, 3023 (through the moved-to line and `stug-1x2.dat`) and 3039 the two of Examples 2 and 4, and 3068b none.
+
 ## What the snap needs of a part, and of a placement · 0.2.0 (shape.py)
 
 Snapping and the overlap check never need a part's triangles, only a few measures of them: the bounding box, the body box without studs, the footprint over the lowest 8 LDU with the bottom plane, and whether the footprint is whole cells. `PartShape` holds those, so the cache can keep them beside the connectors and a placement in a large model costs a few numbers, not a mesh. `PartInfo` is what the service answers for one part. `Placed` is one placement as the snap sees it: an id, its order in the submodel (the last tie-break), its pose and its connectors already in model coordinates, made once when the placement changes, as "Caching and inspection" asks.
