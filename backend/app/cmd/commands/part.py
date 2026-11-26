@@ -1,4 +1,4 @@
-from app.cmd import args
+from app.cmd import args, fitting
 from app.cmd.registry import CommandError, Param, command
 from app.doc import transform, views
 from app.doc.model import new_placement
@@ -18,21 +18,37 @@ def _check_use(doc, part: str, key: str) -> None:
 @command(
     "part.place",
     "Place Part",
-    "Place a part, or a use of a submodel, at a final position and rotation in a colour; it goes into the step shown and becomes the selection.",
+    "Place a part, or a use of a submodel, in a colour: at a position, seated on its connectors when snapping is on, or seated on another placement with on; it goes into the step shown and becomes the selection.",
     params=(
         Param("part", "string", "The part's file name, such as 3001.dat (3001 is read as 3001.dat), or a submodel's name.", True, args.NAME_MAX),
         args.colour_param(),
-        args.vector_param("position", "Where the part's origin goes, in LDU on the LDraw axes (-Y is up)."),
+        args.vector_param("position", "Where the part's origin goes, in LDU on the LDraw axes (-Y is up); with snapping on it seats within reach or moves to the grid step. Not needed with on.", False),
         args.rotation_param(),
         args.submodel_param(),
         Param("step", "integer", "The step to put it in, from 1; one more than the last starts a new step. The step shown when left out.", False),
+        fitting.on_param(),
+        fitting.snap_param(),
     ),
 )
-def place(doc, part: str, colour: int, position: list, rotation: list | None = None, submodel: str | None = None, step: int | None = None) -> dict:
+def place(doc, part: str, colour: int, position: list | None = None, rotation: list | None = None, submodel: str | None = None, step: int | None = None, on: str | None = None, snap: bool | None = None) -> dict:
     key = args.submodel(doc, submodel)
     name = args.part_name(doc, part)
     _check_use(doc, name, key)
-    record = new_placement(name, args.colour(colour), args.position(position), args.rotation(rotation))
+    turn = args.rotation(rotation)
+    found = None
+    if doc.model.find(name) is not None:
+        if position is None:
+            raise CommandError("position: a use of a submodel is placed at a position; on seats library parts only.")
+        where = args.position(position)
+    else:
+        info = fitting.library_info(name)
+        if position is not None:
+            args.position(position)
+        found = fitting.where(doc, key, info, turn, position=position, on=on, snap=snap)
+        if found.blocked:
+            raise CommandError(fitting.refusal(found))
+        where, turn = args.position([float(v) for v in found.pose.translation]), [float(v) for v in found.pose.rotation]
+    record = new_placement(name, args.colour(colour), where, turn)
     if step is None:
         index = doc.target_step(key)
     else:
@@ -42,7 +58,8 @@ def place(doc, part: str, colour: int, position: list, rotation: list | None = N
     pid = doc.model.insert(key, index, record)
     _selected_if_editing(doc, key, [pid])
     doc.label = "Place %s" % name
-    return {"placement": views.placement_json(doc.model, pid)}
+    fitted = {} if found is None else {k: v for k, v in found.as_dict().items() if k in ("seated", "joined", "marks")}
+    return {"placement": views.placement_json(doc.model, pid)} | fitted
 
 
 def _moved(doc, chosen: list[str]) -> dict:
