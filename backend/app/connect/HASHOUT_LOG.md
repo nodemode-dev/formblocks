@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The service's status, an overrides file read again when it changes, and a steadier key · 0.2.0 (service.py)
+
+`status` gathers what the command line and the engine's status need from this lane: the registered kinds with their versions and pairings, the overrides file's path, entry count and the reason it was refused if it was, the library key, and the cache folder. The overrides file is read again whenever its size or time changes, so a contributor editing it sees the effect on the next `connectors` call without restarting, and the cache's digests then recompute only the parts the change touches; the walk reads the snapshot the call started with, so one derivation never sees two versions of the file. For a person's own folder the library key used the index's release when an index happened to be ready and `unknown` before, so the same folder got two keys and every part was derived twice; that key is now `folder-` and the hash of the folder's path and stamps alone, and the fetched library keeps its release and checksum. Checked: removing an entry from a throwaway overrides file changed 3001's count from 17 to 18 on the next call, a broken file gave 19 with the JSON error in the status, and a service with no library reports no key instead of raising.
+
 ## A pointer at the sky keeps the ghost where it was · 0.2.0 (fit.py)
 
 `SPEC.md` 4.4: when the pointer points at the sky the ghost stays where it last was. `first_hit` answers none for a ray that meets no placement box and never reaches the ground plane (one pointing up), and `fit` now takes that none and answers the current pose, or else the last free one, with no seat, rather than raising. Checked: a ray pointing up from above the ground gives no hit, and `fit` returns the current pose unchanged.

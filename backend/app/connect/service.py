@@ -5,7 +5,7 @@ import threading
 from collections.abc import Iterable
 from pathlib import Path
 
-from app.library import LibraryCheck, LibraryService, Resolver
+from app.library import LibraryCheck, LibraryService, NoLibrary, Resolver
 from app.library.names import file_name_of, normalise_reference
 
 from .cache import ConnectorCache
@@ -50,19 +50,22 @@ class ConnectService:
         self._lock = threading.RLock()
         self._overrides: Overrides | None = None
         self._overrides_error: str | None = None
+        self._overrides_stamp = ""
         self._resolver: Resolver | None = None
         self._walker: Walker | None = None
         self._key: str | None = None
 
     def overrides(self) -> Overrides:
+        stamp = _stat(self.overrides_path)
         with self._lock:
-            if self._overrides is None:
+            if self._overrides is None or stamp != self._overrides_stamp:
                 try:
                     self._overrides = load_overrides(self.overrides_path)
                     self._overrides_error = None
                 except OverridesError as error:
                     self._overrides = EMPTY
                     self._overrides_error = str(error)
+                self._overrides_stamp = stamp
             return self._overrides
 
     @property
@@ -73,12 +76,29 @@ class ConnectService:
     def reload_overrides(self) -> Overrides:
         with self._lock:
             self._overrides = None
-            if self._walker is not None:
-                self._walker.overrides = self._lookup
         return self.overrides()
 
     def _lookup(self, file: str):  # type: ignore[no-untyped-def]
-        return self.overrides().get(file)
+        current = self._overrides
+        return None if current is None else current.get(file)
+
+    def status(self) -> dict[str, object]:
+        overrides = self.overrides()
+        try:
+            key: str | None = self.library_key()
+        except NoLibrary:
+            key = None
+        return {
+            "kinds": self.registry.versions(),
+            "pairs": {name: sorted(self.registry.partners(name)) for name in self.registry.names()},
+            "overrides": {
+                "path": str(self.overrides_path),
+                "entries": len(overrides),
+                "error": self._overrides_error,
+            },
+            "library_key": key,
+            "cache": None if self.cache.folder is None else str(self.cache.folder),
+        }
 
     def _library_key(self, check: LibraryCheck, resolver: Resolver) -> str:
         manifest = self.library.manifest()
@@ -88,9 +108,7 @@ class ConnectService:
             stamp = "\n".join(
                 [str(check.root.resolve()), _stat(check.config), _stat(check.parts), _stat(check.subparts), _stat(check.primitives)]
             )
-            index = self.library.index_if_ready()
-            release = index.release if index is not None and index.release else "unknown"
-            base = f"{release}-{hashlib.sha256(stamp.encode('utf-8')).hexdigest()[:16]}"
+            base = f"folder-{hashlib.sha256(stamp.encode('utf-8')).hexdigest()[:16]}"
         return f"{base}-{resolver.cache_tag}"
 
     def walker(self) -> tuple[Walker, str]:
