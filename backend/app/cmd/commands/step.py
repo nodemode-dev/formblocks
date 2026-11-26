@@ -90,6 +90,32 @@ def move_parts(doc, step: int, ids: list | None = None) -> dict:
     return _steps(doc, key)
 
 
+@command(
+    "step.delete",
+    "Delete Step",
+    "Delete a step; its placements move to the start of the next step, or to the end of the step before when it is the last.",
+    params=(Param("step", "integer", "The step number, from 1.", True), args.submodel_param()),
+)
+def delete(doc, step: int, submodel: str | None = None) -> dict:
+    key = args.submodel(doc, submodel)
+    index = args.step_number(doc, key, step) - 1
+    steps = doc.model.edit_submodel(key)["steps"]
+    if len(steps) == 1:
+        raise CommandError("step: %s has one step, which cannot be deleted." % doc.model.name_of(key))
+    gone = steps.pop(index)
+    if index < len(steps):
+        steps[index]["items"] = gone["items"] + steps[index]["items"]
+    else:
+        steps[-1]["items"].extend(gone["items"])
+        steps[-1]["closed"] = gone["closed"]
+    doc.model.reindex()
+    shown = doc.view["shown"].get(key)
+    if shown is not None and shown > index + 1:
+        doc.view["shown"][key] = shown - 1
+    doc.label = "Delete step %d" % step
+    return _steps(doc, key)
+
+
 @command("step.list", "Steps", "Read the steps of a submodel: each step's number, name and placement ids, and which step is shown.", params=(args.submodel_param(),), kind="read")
 def list_steps(doc, submodel: str | None = None) -> dict:
     return _steps(doc, args.submodel(doc, submodel))

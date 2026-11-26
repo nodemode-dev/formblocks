@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Deleting a step keeps its placements · 0.2.0 (app/cmd/commands/step.py)
+
+`step.delete {step, submodel?}` is `SPEC.md` 11.3's rule: the step's placements, and the lines it kept, go to the start of the next step, or to the end of the step before when it was the last, so nothing is lost and the order of the text is kept. The step's name goes with it. A submodel's only step cannot be deleted, since every placement must be in a step (`SPEC.md` 0.1). When the step shown came after the deleted one, the step shown moves back by one so the same placements stay on screen. One undo step.
+
 ## Renaming a submodel renames its uses · 0.2.0 (app/cmd/commands/submodel.py)
 
 `submodel.rename {name, new_name}` is `SPEC.md` 10.6's rename with the rule of 10.4: every use of the submodel, in every submodel, is renamed with it in the same undo step, so no reference is left pointing at a name that is gone. The block's `Name:` line follows when it named the block; the title line is the submodel's description and stays. The new name follows the packing rules (`.ldr` added, unique among blocks, none of `& # | ?`), except that changing only the case of a name is allowed, since it is the same block. The main model can be renamed too; the path being edited and the step shown move with the key.
