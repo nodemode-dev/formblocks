@@ -7,7 +7,7 @@ from .bfc import INVERTNEXT, Bfc
 from .formblocks import STATE_TYPES, NextPlacement, ProjectState, StepName, clean_name, read_state, state_records
 from .header import Header, header_length, read_header
 from .lines import Blank, Record, SubfileRef
-from .meta import Step as StepBreak
+from .meta import StepBreak
 
 
 def _is_invertnext(record: Record) -> bool:

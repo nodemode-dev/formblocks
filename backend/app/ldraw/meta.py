@@ -24,7 +24,7 @@ class Comment(Record):
 
 
 @dataclass(frozen=True)
-class Step(Record):
+class StepBreak(Record):
     line_type = 0
 
     def to_text(self) -> str:
@@ -43,7 +43,7 @@ def parse_meta(text: str, line_no: int | None = None) -> Record:
         body = text[text.index(COMMENT) + len(COMMENT) :].rstrip()
         return Comment(text=body[1:] if body.startswith(" ") else body, **common)
     if keyword == STEP and not rest:
-        return Step(**common)
+        return StepBreak(**common)
     if keyword == "BFC":
         return parse_bfc(tokens(rest), line_no, text)
     if keyword == COLOUR:
