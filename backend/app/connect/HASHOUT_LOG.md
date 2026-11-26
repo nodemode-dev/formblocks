@@ -2,6 +2,12 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The raw pose, and a coarse ray hit until meshes exist · 0.2.0 (held.py)
+
+`raw_pose` is "The raw pose": the anchor is chosen by the face's normal (within 45 degrees of up or down), the translation puts the anchor on the hit point, and the rotation is the one the person gave. The kinds are not named: a face that looks up offers the ground's kind, so the anchor is a connector whose kind pairs with `stud`; a face that looks down offers that kind's partners, so the anchor is a connector of a kind that pairs with those. An anchor must also face the surface (its turned axis against the normal), so a receptacle on a part's top is never chosen to rest on a floor. Without a grip point the target is the centre of the footprint at the bottom plane, which is "the anti-stud nearest the centre of its footprint" for a part from the palette. The fallback "centre of its bottom face" is the footprint's centre for an upright part, and for a tipped part the centre of the lowest face of its turned bounding box.
+
+"Find the first face the ray meets" needs the placements' triangles, which belong to the mesh lane. Until that lane offers a ray test, `first_hit` meets each placement's bounding box as an oriented box (the slab test in the placement's own axes) and then the ground plane, and gives the box face's normal. A ray over studs therefore hits 4 LDU above the top surface, which the 15 LDU reach absorbs; `raw_pose` takes any `Hit`, so a mesh-exact hit can replace this one without touching the snap. Checked on the full library: a ray straight down onto a 3001 at (0, -24, 0) hits its box at y = -28 and the held 3001 seats squarely with 8 pairs at (0, -48, 0); a ray to the open ground seats a 3001 on the lattice with 8 pairs.
+
 ## The snap as pure functions · 0.2.0 (snap.py)
 
 `candidates` and `choose` are "Candidate pairs" and "Choosing the seat" step by step, and `snap` joins them; none of them keeps state, so the preview and the drop give the same answer for the same input. Candidate pairs come from the registry's pairings, the 15 LDU reach and each kind's `mate`; the ground's studs join them when the held connector's kind pairs with `stud`. Counting, the blocked test and the tie-break run over every distinct correction.
