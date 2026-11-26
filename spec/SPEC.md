@@ -920,3 +920,36 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 18.4 Commands
 
 - Keys and gestures are not commands themselves: each one calls a command listed in the sections above, which is how the command line and MCP tools reach the same actions without a keyboard. `keys.list` answers the current map. [our own design]
+
+## 19. Saving a picture of the view
+
+### 19.1 What the person can do
+
+- "Save picture" in the File menu (Ctrl+Shift+P) opens a small panel and outlines in the viewport the frame the picture will have. [S21, S39; our own design]
+- The panel offers: size in pixels (the viewport's own size, or 1920 by 1080, 1080 by 1080, 3840 by 2160, or typed), background (the theme's, white, or transparent), whether the ground is drawn, and which step (the one shown, or the whole model). [S37; our own design]
+- "Save" asks where to put the PNG file; "Copy" puts the picture on the clipboard instead. [S39; our own design]
+
+### 19.2 What the picture shows
+
+- The picture is what the viewport shows, from the same camera and projection, with the same colours and edge lines. [S37, S39]
+- Selection outlines, the ghost, move handles, the pivot dial, the path and the "Show all" button are never in the picture. [our own design]
+- Hidden parts are not in the picture. [our own design]
+- When the picture's shape differs from the viewport's, the camera keeps its height of view and the picture shows more or less at the sides. [our own design]
+- When a step is chosen, the picture follows section 11.2: later parts left out, earlier ones faded if fading is on. [S37]
+
+### 19.3 Rules and edge cases
+
+- PNG is the only format in 0.x. [S39; our own design]
+- Each side may be from 16 to 8192 pixels; a size outside that is refused before anything is drawn. [our own design]
+- Saving a picture changes nothing in the model and is not an undo step. [our own design]
+- A picture of an empty model is the ground alone, or an empty transparent image, as chosen. [our own design]
+
+### 19.4 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `picture.save` (path, width, height, background, ground, step, view or camera) | Save picture, Save | writes a file [S37, S39] |
+| `picture.copy` (same, without path) | Save picture, Copy | clipboard [our own design] |
+
+- `./formblocks cli picture save model.ldr out.png --size 1600x1200 --view corner --step 5 --background transparent` draws a picture of a model file without the person opening it; when no window is running, FormBlocks draws it in a hidden window and closes it. [S37; our own design]
+- An agent can call `picture.save` to look at its own work, which is how an agent checks a build visually. [our own design]
