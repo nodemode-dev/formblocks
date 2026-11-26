@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## A header reader of our own · 0.2.0 (headers.py)
+
+The full LDraw parser is another lane's work and is not imported here yet, so this module reads only what the index needs: the first line as the description, `Name:`, `Author:`, `!LDRAW_ORG` split into type, qualifiers and update, `!LICENSE`, the first `!CATEGORY`, every `!KEYWORDS` entry, and the file named by the first type 1 line, which is all a "moved to" file holds. It stops at the first drawing line and reads at most 64 KiB, because a header never needs more and 25,000 files must be read quickly. A leading byte order mark is dropped and bad bytes are replaced, as `spec/LDRAW.md` asks of the reader. The type 1 file name is everything after the fourteenth token, so a name with spaces survives.
+
 ## One spelling for a file reference · 0.2.0 (names.py)
 
 A type 1 line may write `s\3001s01.dat`, `S/3001S01.DAT` or `"s\3001s01.dat"`, and all mean one file because names are case-insensitive and both slashes are separators (`spec/LDRAW.md`, "Text and line structure"). Every other module compares references only after `normalise_reference`, which lower-cases, turns either slash into `/`, drops quotes and leading separators of a relative name, and keeps a drive letter or a leading slash so an absolute path is still known as one. The part number is the last component without `.dat`.
