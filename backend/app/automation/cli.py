@@ -224,6 +224,7 @@ OPTIONS: dict[str, tuple[tuple, tuple]] = {
     "parts": (("--category", "--list", "--limit", "--offset"), ("--printed", "--lines", "--json")),
     "part-mesh": (("--quality",), ()),
     "library": (("--i-consent",), ("--ask-server", "--clear")),
+    "colours": (("--group", "--hue"), ()),
 }
 
 
@@ -469,6 +470,20 @@ def cmd_library(pos: list, opts: dict) -> dict:
 
 
 COMMANDS["library"] = cmd_library
+
+
+def cmd_colours(pos: list, opts: dict) -> dict:
+    from app.routers import colours
+
+    group = opts.get("--group", "")
+    if group not in ("", "solid", "transparent", "chrome", "pearl", "metallic", "rubber", "material"):
+        raise Usage("--group is solid, transparent, chrome, pearl, metallic, rubber or material.")
+    hue = opts.get("--hue", "")
+    text = " ".join(pos)
+    return through("GET", "/api/colours", lambda: colours.colours(group, hue, text), query={"group": group, "hue": hue, "q": text})
+
+
+COMMANDS["colours"] = cmd_colours
 
 
 def main(argv: list) -> int:
