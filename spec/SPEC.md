@@ -91,6 +91,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - In Categories, a list of category names, each opening to a grid of part thumbnails. [S14, S16]
 - A size control with three thumbnail sizes. [S16]
 - A switch that shows or hides printed and stickered parts; they are hidden by default so the plain shapes are easy to find. [S16; our own design]
+- A part counts as printed when a word of its description is one of "pattern", "patterned", "print", "printed", "sticker", "stickers" or "decorated", or its category starts with "Sticker" (so the sticker shortcuts count too). Words are taken as search takes them, case ignored. A number with a pattern suffix whose description names only colours (an assembly in other colours) stays plain. On the 2026-10 library this marks 12,611 of 20,342 listed parts printed. [S5; our own design]
 - Pointing at a thumbnail shows its part number, description, category and keywords, and the part's author and licence lines from its own file. [S5, S48; our own design]
 
 ### 2.2 Categories
