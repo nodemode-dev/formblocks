@@ -70,3 +70,53 @@ So when a 2 x 4 brick sits squarely on another, each of its anti-studs at y = 24
 ### Why not "stud fits stud" by name
 
 The snapping rule never compares file names, colours or part categories. It compares only kinds, positions and axes. That is what lets the same rule seat a plate on a brick, a brick on a plate, a tile on a slope's studs, and later a kind no one has written yet.
+
+## Deriving studs
+
+### The walk
+
+Studs come from the part's own sub-file tree:
+
+1. Start at the part file with the identity transform `M`.
+2. For each type 1 line, compute the child transform `M' = M L` and normalise the referenced name (lower case, `\` read as `/`, then keep only the last path segment, so `48\stud.dat` and `8\stud.dat` count as `stud.dat`) [LDRAW].
+3. If the name is in the stud list below, the reference is a stud: record `position = M' (0, 0, 0)` and `axis = normalise(R' (0, -1, 0))`, where `R'` is the 3 by 3 part of `M'`, and do not descend into it.
+4. Otherwise descend into the file and continue. The walk goes through sub-parts, primitives, stud groups and other parts alike, because a part may be made of other parts (a moved file such as `3023.dat` is one line pointing to `3023b.dat`) [PART].
+5. A stud is kept only if it is unscaled: each column of `R'` has length 1 within 0.01. A stud scaled up or down is a decoration or a different size and would not fit an anti-stud. A mirrored stud (`det R' < 0`) is kept, because a round peg is the same in a mirror.
+6. Two studs closer than 0.5 LDU are one stud (a part that draws the same stud twice).
+
+The walk is the same walk the flattener makes [LDRAW], so it runs once per part and its result is cached with the mesh.
+
+### Which primitives count
+
+A stud is a peg of radius 6 and height 4 that stands up from a surface. The list is a list of exact file names, kept as data in the `stud` module, not a pattern, because many files whose names begin with `stud` are underside parts [PRIM, PART].
+
+Counted, each read and found to have a radius 6 outline from y = 0 to y = -4 unless marked [PRIM, PART]:
+
+| Files | Why they count |
+| --- | --- |
+| `stud.dat`, `studa.dat`, `stud26.dat`, `studp01.dat`, `studel.dat` | Regular solid studs, with or without base edge, logo-free, with a dot, with a contact |
+| `stud-logo.dat`, `stud-logo2.dat` to `stud-logo5.dat` | Regular studs with the maker's logo (the first read; the rest by their description) |
+| `stud2.dat`, `stud2a.dat`, `stud2-logo.dat` to `stud2-logo5.dat` | Open studs: outer radius 6, so they take an anti-stud the same way (`stud2.dat` read) |
+| `stud6.dat`, `stud6a.dat`, `stud9.dat`, `stud10.dat`, `stud13.dat`, `stud15.dat`, `stud17.dat`, `stud17a.dat` | Studs truncated at the side or opened for round and octagonal parts: still radius 6 where they exist, and they hold a part in real use (`stud6.dat`, `stud9.dat`, `stud10.dat`, `stud13.dat`, `stud15.dat`, `stud17.dat` read) |
+| `studh.dat`, `studhl.dat`, `studhr.dat` | Studs with a small hole at the edge: radius 6 (`studh.dat` read) |
+
+Stud groups (`stug-*.dat`, `stug2-*.dat` and the like) are not in the list: they are lists of the files above and the walk reaches those [PART].
+
+Not counted, with the reason:
+
+| Files | Why not |
+| --- | --- |
+| `stud3.dat`, `stud3a.dat` | A solid bar of radius 4 on the underside of 1 x N parts; it holds studs, it is not one [PART] |
+| `stud4.dat` and every `stud4*`, `*-*stud4*`, `stud16*`, `stud18a.dat`, `stud21a.dat`, `stud22a.dat` | Underside tubes; anti-stud sources, see below [PRIM, PART] |
+| `studx.dat`, `stud12.dat`, `stud23.dat`, `stud23d.dat` | Cross-shaped and square underside receptacles [PRIM, PART] |
+| `stud2s.dat`, `stud2s2.dat`, `stud2s2e.dat` | Sliced and extension pieces of open tubes, 1 LDU tall, not studs [PART] |
+| `ridge*.dat`, `filstud*.dat` | Ribs and fillers inside cavities [PRIM, PART] |
+| `stud5.dat`, `stud24.dat`, `stud20.dat`, `stud7*.dat`, `stud8*.dat`, `stud11.dat`, `stud27*.dat`, `stud28*.dat`, `stud14.dat`, `stud25.dat`, `primotop.dat`, `primobot.dat`, `mstud*.dat`, `zstud.dat` | Studs of other systems and scales; they do not fit a regular anti-stud. Each may become its own kind later [PRIM] |
+| `stud19.dat`, `studline.dat` | In the library but not in the Primitives Reference, and not read; left out until someone reads them [LDRAW] |
+| Any name not in the counted list | Unknown files are never guessed to be studs |
+
+### Where it will be wrong
+
+- A stud drawn without a stud primitive (raw triangles) is not found. The overrides file adds it.
+- A stud that is present in the geometry but blocked in real use (hidden inside the part, or under another feature) is still found. The overrides file removes it.
+- Studs on parts that are not meant to take an anti-stud there, such as the studs on some decorated or printed elements, are found as ordinary studs. That errs on the side of snapping.
