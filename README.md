@@ -86,7 +86,7 @@ The fetch runs only with your consent, given on the library card in the window o
 ./formblocks agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Two skill packs live in [`skills/`](skills): `formblocks-harness`, for changing this code, and `formblocks-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside the notes, each tab connected to this engine.
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Two skill packs live in [`skills/`](skills): `formblocks-harness`, for changing this code, and `formblocks-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside the model, each tab connected to this engine. Every `cli` subcommand prints JSON, so an agent can read the library's status, search parts and read a part's mesh counts; fetching the library is the one thing it is refused, because only you can agree to that download.
 
 ## What FormBlocks sends over the network
 
@@ -95,7 +95,10 @@ Nothing, unless you ask. It has no account and no telemetry, and the engine list
 ## Under the hood
 
 - **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and layers from one tokens file, dark by default.
-- **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
+- **Engine:** Python and FastAPI, bound to 127.0.0.1; every route needs the window's key, and every write is the person's.
+- **Parts library:** `backend/app/library/` finds or fetches the library, indexes its 20,000 listed parts once and searches them on every keystroke, and reads the colour table; the engine holds it in `backend/app/services/library_host.py` and serves it under `/api/library`, `/api/parts` and `/api/colours`.
+- **Part meshes:** `backend/app/mesh/` flattens a part's files into one mesh with `numpy` and keeps it on disk, keyed by the library update, so a part is flattened once.
+- **Settings:** the person's choices (library folder, quality, category order, favourites, grid step, snap and overlap) in `settings.json` in the data folder, at `/api/settings`.
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
 - **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
 
