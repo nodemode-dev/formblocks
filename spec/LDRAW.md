@@ -95,7 +95,7 @@ The window's 3D scene is right-handed with +Y up [ours, following the 3D library
 | Field | Meaning [COL] |
 | --- | --- |
 | `name` | Required identifier, for people. Starts with a letter; `a-z`, `0-9`, `_`. |
-| `CODE x` | Required. An integer 0 to 511 for LDraw use. |
+| `CODE x` | Required. A whole number from 0. The extension describes 0 to 511 for LDraw use [COL], but today's file defines 118 of its 322 colours above 511, up to 31002 (10351 among them) [CFG], so FormBlocks reads, keeps and offers every code from 0 up and refuses none for its size [ours]. |
 | `VALUE v` | Required 24-bit RGB, written with `#` or `0x`. |
 | `EDGE e` | Required. A colour code or an RGB value. |
 | `ALPHA a` | Optional, 0 to 255. Official transparent colours use 128. |
