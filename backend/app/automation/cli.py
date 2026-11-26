@@ -126,7 +126,10 @@ def call(url: str, method: str, path: str, body=None) -> dict:
 
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(url + path, data=data, method=method)
-    req.add_header("X-FormBlocks-Token", stdio.window_key())
+    try:
+        req.add_header("X-FormBlocks-Token", stdio.window_key())
+    except RuntimeError as exc:
+        raise Failed("%s An engine answers at %s, but its window key is not in this data folder; give the engine's folder with --settings-dir or FORMBLOCKS_DATA_DIR." % (exc, url))
     req.add_header("X-FormBlocks-Client", "cli")
     if data is not None:
         req.add_header("Content-Type", "application/json")

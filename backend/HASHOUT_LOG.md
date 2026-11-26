@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## An engine on another data folder is a sentence, not a trace · 0.2.0 (app/automation/cli.py)
+
+`running_engine` finds an engine by its port, but the window key is read from this command line's own data folder. When the two differ (an engine started with one `FORMBLOCKS_DATA_DIR`, the command line run with another or none), `call` used to end in a Python trace from `window_key`. It now exits 1 with a sentence that names the engine's address and says to give the engine's folder. Found while checking the parts commands against an engine on a scratch data folder. Checked: `parts search` with a fresh data folder and an engine on 8330 printed the sentence and exit 1.
+
 ## cli colours · 0.2.0 (app/automation/cli.py)
 
 `./formblocks cli colours [WORDS] [--group G] [--hue H]` prints the same JSON as `GET /api/colours`: every colour of the library's table with no filter, or the swatches narrowed by group, hue family and name words in any order (`spec/SPEC.md` 3.1, 3.4), through the engine or here. Checked through the engine and without one: 322 colours with Black first, `dark blue` six swatches, `--group chrome` seven, an unknown group exit 2.
