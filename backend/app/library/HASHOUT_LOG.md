@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## The colour table and its swatches · 0.2.0 (colours.py)
+
+`read_colours` reads every `!COLOUR` line of `LDConfig.ldr` in file order and keeps the file's `UPDATE` date. An edge written as a code is turned into that colour's value once the whole file is read, because a line may name a colour defined further down; an edge naming no known code falls back to `#333333`, the edge most of today's colours use. When a code is defined twice the first line is kept, since the specification gives no rule and the official file has no repeats. Colours are found by number or by name, with spaces or underscores, so `--colour 4` and `--colour Red` are the same as `spec/SPEC.md` 3.4 asks. `swatches` leaves out 16 and 24, which are never offered (3.2), and narrows by group, hue family and words in any order; the codes stay in the table for the renderer.
+
 ## One colour from its `!COLOUR` line · 0.2.0 (colours.py)
 
 The fields are the ones `spec/LDRAW.md` "The `!COLOUR` line" lists, read case-insensitively: name, `CODE`, `VALUE`, `EDGE`, `ALPHA`, `LUMINANCE`, one finish word, and the kind of `MATERIAL` (glitter, speckle, fabric) whose parameters are skipped in this pass. Codes above 511 are kept, because today's `LDConfig.ldr` has codes such as 10351. A line without a code, a value or an edge is skipped. The palette groups of `spec/SPEC.md` 3.1 come from the finish first and transparency second, so a transparent glitter is listed with the materials. The hue families for the narrowing row are our own split of the value's hue, with greys for colours of low saturation or extreme lightness and browns for dark oranges; the specification names the row but not its borders.

@@ -150,3 +150,87 @@ def hue_family(value: str) -> str:
     if degrees < 290:
         return "purples"
     return "pinks"
+
+
+class ColourTable:
+    def __init__(self, colours: list[Colour], update: str = "") -> None:
+        self.update = update
+        self._order = [colour.code for colour in colours]
+        self._by_code = {colour.code: colour for colour in colours}
+        self._by_name = {colour.name.lower(): colour for colour in colours}
+
+    def __len__(self) -> int:
+        return len(self._order)
+
+    def get(self, code: int) -> Colour | None:
+        return self._by_code.get(code)
+
+    def find(self, word: str | int) -> Colour | None:
+        if isinstance(word, int):
+            return self.get(word)
+        text = word.strip()
+        if text.lstrip("-").isdigit():
+            return self.get(int(text))
+        return self._by_name.get(text.lower().replace(" ", "_"))
+
+    def all(self) -> list[Colour]:
+        return [self._by_code[code] for code in self._order]
+
+    def swatches(self, group: str = "", hue: str = "", text: str = "") -> list[Colour]:
+        words = text.lower().replace("_", " ").split()
+        chosen = []
+        for colour in self.all():
+            if colour.code in (MAIN_COLOUR, EDGE_COLOUR):
+                continue
+            if group and colour.group != group:
+                continue
+            if hue and hue != "all" and colour.hue != hue:
+                continue
+            label = colour.label.lower()
+            if words and not all(word in label or word == str(colour.code) for word in words):
+                continue
+            chosen.append(colour)
+        return chosen
+
+    def grouped(self) -> dict[str, list[Colour]]:
+        groups: dict[str, list[Colour]] = {name: [] for name in GROUPS}
+        for colour in self.swatches():
+            groups[colour.group].append(colour)
+        return groups
+
+
+def parse_colours(text: str) -> ColourTable:
+    colours: list[Colour] = []
+    edges: dict[int, str] = {}
+    seen: set[int] = set()
+    update = ""
+    for raw in text.removeprefix("﻿").splitlines():
+        line = raw.strip()
+        if line.startswith("0 !LDRAW_ORG") and not update:
+            words = line.split()
+            if "UPDATE" in words and words.index("UPDATE") + 1 < len(words):
+                update = words[words.index("UPDATE") + 1]
+            continue
+        parsed = parse_colour_line(line)
+        if parsed is None:
+            continue
+        colour, edge = parsed
+        if colour.code in seen:
+            continue
+        seen.add(colour.code)
+        colours.append(colour)
+        edges[colour.code] = edge
+    by_code = {colour.code: colour for colour in colours}
+    for colour in colours:
+        written = edges[colour.code]
+        direct = _rgb(written)
+        if direct is not None:
+            colour.edge = direct
+            continue
+        target = by_code.get(_int(written, -1))
+        colour.edge = target.value if target is not None else "#333333"
+    return ColourTable(colours, update)
+
+
+def read_colours(path: Path) -> ColourTable:
+    return parse_colours(decode(path.read_bytes()))
