@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## Header answers the library index needs · 0.2.0 (header.py)
+
+`Header.prefix` names the special-file mark a description starts with (`~|`, `~`, `=`, `|` or `_`, the longer `~|` tested first) and `listed` is true when there is none, which is the palette rule `spec/LDRAW.md` gives. `LdrawOrg.release_name` is the `YYYY-RR` of an `UPDATE` line and nothing for `ORIGINAL` or for the colour file's `YYYY-MM-DD` date, so the library can take the greatest release over the parts it extracted without picking up the configuration date. Both are read here because they are facts of the header format; what the palette and the release record do with them stays in `backend/app/library/`.
+
 ## A model with no title gets one before a type 0 line can take its place · 0.2.0 (steps.py, model_file.py)
 
 A model read from a file whose first line is a placement has no title. Once such a model had a step name, the export wrote `0 !FORMBLOCKS STEPNAME` as its first line, and the format's own rule then read that line back as the title, losing the name; a `.fblk` had the same problem with its state lines. `write_block` now adds a title when the block has none and either it is a project save (the specification has FormBlocks write a title on every model it saves) or the first line written would be type 0. The title is the block's name without its extension, passed in by `model_records`. A title-less model with no step names still exports byte for byte as it was read.

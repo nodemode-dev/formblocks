@@ -18,6 +18,9 @@ QUALIFIERS = ("Alias", "Physical_Colour", "Flexible_Section")
 
 _HISTORY = re.compile(r"(\S+)\s+(\[[^\]]*\]|\{[^}]*\})\s*(.*)", re.S)
 _SPACES = re.compile(r"\s+")
+_RELEASE = re.compile(r"\d{4}-\d{2}")
+
+DESCRIPTION_PREFIXES = ("~|", "~", "=", "|", "_")
 
 
 def _line(*parts: str) -> str:
@@ -79,6 +82,12 @@ class LdrawOrg(Record):
     @property
     def is_part_type(self) -> bool:
         return self.base_kind in OFFICIAL_TYPES
+
+    @property
+    def release_name(self) -> str | None:
+        if self.release == UPDATE and _RELEASE.fullmatch(self.date):
+            return self.date
+        return None
 
 
 @dataclass(frozen=True)
@@ -290,6 +299,17 @@ class Header:
     @property
     def is_part(self) -> bool:
         return self.ldraw_org is not None and self.ldraw_org.is_part_type
+
+    @property
+    def prefix(self) -> str:
+        for mark in DESCRIPTION_PREFIXES:
+            if self.description.startswith(mark):
+                return mark
+        return ""
+
+    @property
+    def listed(self) -> bool:
+        return self.prefix == ""
 
 
 def read_header(records: Sequence[Record]) -> Header:
