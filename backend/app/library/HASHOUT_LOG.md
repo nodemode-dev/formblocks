@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## A part moved into the sub-parts keeps its folder · 0.2.0 (index.py)
+
+Seven files in the whole library are moved not to another part but to a sub-part, written `~Moved to s\2421a`. Taking only the last name made `2421a.dat` point at itself and others at a part of the wrong name. The target now keeps its folder (`s/2421a`), so it is never mistaken for a part number; such a target is not in the index, and `follow` then returns the moved file itself, which is not listed and is found only by its exact number. Of the 1,163 moved files, 990 lead to a plain part, 162 to an obsolete one, four to aliases or physical colour parts, and these seven to sub-parts; 49 are chains, such as 100 to 3665 to 3665a.
+
 ## Sticker shortcuts count as printed · 0.2.0 (index.py)
 
 On the whole library 123 parts in the `Sticker Shortcut` category, such as windscreens and boat sections "with ... Stickers", were shown with the plain shapes because only the exact category `Sticker` and the singular word were tested. Any category that starts with `Sticker`, the plural, and `Decorated` now mark a part as printed. Parts whose number ends in a `p` code but whose description names only a colour (a horse with a dark brown bridle, a car base with red wheels) stay plain: they are assemblies in other colours, not decorations. After the change 12,611 of the 20,342 listed parts are printed, and the palette's 83 categories hold 7,731 plain parts.

@@ -10,7 +10,7 @@ from pathlib import Path
 from .categories import approved_names, category_of, natural_key
 from .headers import Header, read_header, release_of
 from .locate import LibraryCheck
-from .names import part_number
+from .names import normalise_reference, part_number
 from .release import library_files, newest, release_of_file
 from .searchtext import tokens
 from .wordindex import WordIndex
@@ -102,10 +102,10 @@ def kind_of(header: Header) -> str:
 
 
 def moved_target(header: Header) -> str:
-    if header.first_reference:
-        return part_number(header.first_reference)
     words = header.description.split()
-    return words[-1].lower() if len(words) >= 3 else ""
+    named = header.first_reference or (words[-1] if len(words) >= 3 else "")
+    target = normalise_reference(named)
+    return target[:-4] if target.endswith(".dat") else target
 
 
 def entry_from(path: Path, header: Header) -> PartEntry:
