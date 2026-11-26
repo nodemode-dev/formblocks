@@ -19,6 +19,20 @@ HELP = """usage: formblocks-engine <command> [options]
                                      MCP server on standard input and output: a bridge to the
                                      running engine when one answers, else headless
 
+  parts search WORDS [--category C] [--list favourites|recent|hidden] [--printed]
+                     [--limit N] [--offset N] [--lines]
+                                     ranked parts; --lines prints number, description, category
+  parts show NAME                    one part, following a moved number
+  part-mesh NAME [--quality standard|low|high]
+                                     a part's triangles, edges, bounds and whether the cache answered
+  library status [--ask-server]      found or not, where, the update, the consent and attribution
+  library use FOLDER | --clear       use a library folder you already have, or forget it
+  library fetch --i-consent "ADDRESS LICENCE"
+                                     fetch the library; only you can give this consent
+  library check-update               ask the library's server whether a newer archive is offered
+  colours [WORDS] [--group G] [--hue H]
+                                     the library's colours
+
 shared: --settings-dir DIR (empty means a throwaway folder), --compact, --version, --help
 Each command prints one JSON object. When the engine is running the command goes through it,
 so the window shows the change; otherwise it runs here on the same data folder.
