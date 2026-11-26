@@ -29,6 +29,13 @@ class Hit:
             shown["target_category"] = self.target.category
         return shown
 
+    def as_line(self) -> str:
+        shown = self.target if self.target is not None else self.entry
+        description = collapse(shown.description)
+        if shown is not self.entry:
+            description = f"{description} (moved to {shown.number})"
+        return f"{self.entry.number}\t{description}\t{shown.category}"
+
 
 def _number_query(text: str) -> str:
     stripped = text.strip()

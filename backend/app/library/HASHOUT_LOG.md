@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## One line per hit for the command line · 0.2.0 (search.py)
+
+`./formblocks cli parts search "brick 2 x 4"` prints part number, description and category, one per line (`spec/SPEC.md` 2.8); the command itself belongs to the scaffold, but the line is the library's to define so the command line and any later exporter print the same thing. Fields are separated by a tab so a description with spaces stays one field, runs of spaces in the description are made one, and a moved number shows its new part's description and category with "(moved to 3023b)", so `3023` reads as the 1 x 2 plate it now is.
+
 ## Any colour number a model uses can be shown · 0.2.0 (colours.py)
 
 `describe` never fails: a code the table defines is returned as it is; a direct colour `0x2RRGGBB` becomes its own value (`spec/LDRAW.md` "Direct colours"); any other number, including the obsolete blended range, becomes a neutral grey marked `defined: false`, so the "used in this model" row can show it with its number while the model keeps it unchanged (`spec/SPEC.md` 3.3). The format gives no edge for a direct colour (listed as not verified), so direct and unknown colours take `#333333`, the edge most library colours use. These stand-ins never join the swatches: the palette offers only what `LDConfig.ldr` defines.
