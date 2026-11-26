@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## POST /api/library/use · 0.2.0 (app/routers/library.py)
+
+"Use another folder" and the card's "find a folder" send `{path}`; the engine checks it holds `parts`, `p` and `LDConfig.ldr` (or that its `ldraw` child does), switches the service to it, saves it as the person's folder setting and answers the new status, with the index rebuilt in the background. A path that is not a folder, or a folder that is not a library, is 422 with what it lacks and leaves the library in use alone. `{"path": null}` forgets the setting and finds a library again in the usual order (environment, fetched, usual places). FormBlocks reads the folder in place and never writes into it (`spec/SPEC.md` 1.3). Checked on 8330 with curl: 401 without the key; `/tmp` and a path that does not exist 422; `/tmp/fb-lib` accepted as its inner `ldraw` with the source `setting` and written to `settings.json`; null back to the environment's folder with the setting cleared.
+
 ## GET /api/colours · 0.2.0 (app/routers/colours.py, app/main.py)
 
 The colour palette and the renderer both read the library's own colour table (`spec/SPEC.md` 3.2): each colour as `{code, name, label, value, edge, alpha, finish, group, hue, swatch, favourite}`, in the file's order, with the table's `update` date. With no filter every colour is listed, 16 and 24 included because the renderer needs them, marked `swatch: false` so the palette never offers them; `group`, `hue` or `q` narrow to swatches only, through the library lane's `swatches` (3.1: groups by finish, hue families, words in any order). `finish` is the finish word or the material kind, empty for a plain colour. `favourite` comes from the person's settings (3.2). No library is 409 with a sentence. Checked on 8330 with curl: 401 without the key; 322 colours from the table of 2026-05-29, red 4 as `#B40000`, 16 marked not a swatch; `group=transparent&q=red` four colours; an unknown group 422.

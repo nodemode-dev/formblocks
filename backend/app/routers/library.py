@@ -59,6 +59,18 @@ def cancel() -> dict:
     return library_host.cancel()
 
 
+class UseBody(BaseModel):
+    path: str | None = Field(default=None, max_length=4096)
+
+
+@router.post("/use")
+async def use(body: UseBody) -> dict:
+    try:
+        return await run_in_threadpool(library_host.use, body.path)
+    except library_host.UseError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
 @router.get("/status")
 async def status(ask_server: bool = False) -> dict:
     try:
