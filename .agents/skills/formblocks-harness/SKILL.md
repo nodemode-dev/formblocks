@@ -4,7 +4,7 @@ description: "Use when asked to install, boot, verify, debug or extend the FormB
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.1.0"
+  pack-version: "0.2.0"
   audience: developer agent
 ---
 

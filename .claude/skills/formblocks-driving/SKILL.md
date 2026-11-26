@@ -4,7 +4,7 @@ description: "Operates a running FormBlocks through its MCP server (./formblocks
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.1.0"
+  pack-version: "0.2.0"
   audience: operating agent
 ---
 
