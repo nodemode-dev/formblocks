@@ -1,5 +1,6 @@
 from app.cmd import args
 from app.cmd.registry import CommandError, Param, command
+from app.doc import transform, views
 from app.doc.model import key_of
 
 
@@ -95,3 +96,11 @@ def select_by_part(doc, part: str | None = None) -> dict:
             raise CommandError("part: give a part name, or select a part first.")
     doc.view["selection"] = [pid for pid in _visible(doc) if key_of(doc.model.placement(pid)["part"]) in wanted]
     return _answer(doc)
+
+
+@command("select.get", "Selection", "Read the selection: the placements, how many, in how many colours, and the centre of their origins.", kind="read")
+def select_get(doc) -> dict:
+    chosen = doc.selection()
+    out = _answer(doc) | {"placements": [views.placement_json(doc.model, pid) for pid in chosen]}
+    out["centre"] = transform.centre(doc.model.placement(pid)["position"] for pid in chosen) if chosen else None
+    return out

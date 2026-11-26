@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Reading the selection · 0.2.0 (app/cmd/commands/select.py)
+
+`select.get` is `SPEC.md` 6.5's `selection.get`, the read behind the status bar and the details panel: the selected placements in full, how many and in how many colours (the status bar's sentence, `SPEC.md` 6.3), and the centre of their origins, which is where the details panel puts its fields for several parts (`SPEC.md` 5.3) and the default pivot of `part.rotate`. It reads only, so it neither moves the revision nor asks for approval.
+
 ## Reading the tree and the open report · 0.2.0 (app/cmd/commands/model.py)
 
 `model.tree {submodel?}` is the read command of `SPEC.md` 12.5: one submodel with its steps and every placement's id, part, colour, position, rotation, step and hidden mark, and the list of submodels with their uses, so an agent can find the ids it needs without reading the whole document. `model.report` answers the report `SPEC.md` 14.6 asks for: the lines that could not be read, each with its line number and what was expected, and the encoding the file was read in; the lines themselves are kept in the model and written back unchanged. Both only read, so neither asks an outside agent for approval. Checked on a file with a short type 1 line and a line of type 7: both were reported with their line numbers, the good placement opened, and an export wrote all three lines back.
