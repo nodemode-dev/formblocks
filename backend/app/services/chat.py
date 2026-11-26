@@ -11,7 +11,8 @@ MODES = {"ask": "manual", "auto-edits": "acceptEdits", "plan": "plan"}
 PERMISSION_WAIT = 600
 LOG_KEEP = 3000
 NOTE = ("You are answering in the Chat tab of the agent dock inside FormBlocks, the app open on this computer. "
-        "Read and change the notes with the formblocks_tab MCP server's tools: formblocks_get_doc to read them, the cmd_* tools to change them. "
+        "Read and change the open brick model with the formblocks_tab MCP server's tools: formblocks_get_doc or cmd_model_tree to read it, "
+        "cmd_parts_search to find parts, and the other cmd_* tools to place, move and change them. "
         "The person sees every change in the window and each one can be undone.")
 
 

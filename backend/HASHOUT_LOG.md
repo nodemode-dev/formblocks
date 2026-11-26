@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The dock's agents are told they work on a model · 0.2.0 (app/services/agent_programs.py, app/services/chat.py)
+
+The system prompts given to an agent program started in a dock tab and to the Chat conversation still said the tools act on the notes. They now say the tools act on the brick model shown in the window and name the tools to read the model and find parts.
+
 ## The library as read commands · 0.2.0 (app/cmd/commands/library.py)
 
 `parts.search`, `parts.show`, `library.status` and `colours.list` were reachable only through the routes and the command line's own subcommands, so an agent on MCP could not find a part number before placing it. They are now read commands answering exactly what `GET /api/parts/search`, `GET /api/parts/{name}`, `GET /api/library/status` and `GET /api/colours` answer, by calling the same functions, so each gets its `cmd_*` tool. Reads are never gated. There is no fetch command: `SPEC.md` 17.5 lets only the person consent, so the fetch stays a route that refuses agents and a command line flag. `parts.search` returns 20 hits unless asked, as the command line does. The functions live in the routers, which import the web framework; the command line already imports them the same way, so the MCP server and the command line pay nothing new. Checked in process on the scratch library: `brick 2 x 4` gave 3001 first of 157, `3023` followed to `3023b`, the status found the environment's 2026-10 library, `dark blue` gave six colours, an unknown part was refused.

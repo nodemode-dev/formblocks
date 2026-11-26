@@ -22,7 +22,7 @@ MCP_URL_VAR = "FORMBLOCKS_MCP_URL"
 HEADER = "X-FormBlocks-Token"
 SCOPE = ("/mcp",)
 NOTE = ("You are running in a tab of the agent dock inside FormBlocks, the app open on this computer. "
-        "The formblocks_tab MCP server is that window's engine: its formblocks_* tools act on the notes shown there, and the person sees every change. "
+        "The formblocks_tab MCP server is that window's engine: its formblocks_* and cmd_* tools act on the brick model shown there, and the person sees every change. "
         "Use the formblocks-driving skill when it is available.")
 _cache: dict = {"at": 0.0, "value": None}
 _open_lock = threading.Lock()
