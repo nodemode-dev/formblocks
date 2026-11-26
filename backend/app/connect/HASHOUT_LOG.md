@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The public surface · 0.2.0 (__init__.py)
+
+Other lanes import from `app.connect` and nothing deeper. It names the service (`ConnectService`), the typed records (`Connector`, `Pose`, `PartInfo`, `Placed`, `Seat`, `Fit`, `Overlap`, `Hit`), the settings (`SnapSettings`, `GridStep`, `OverlapSettings`, `FitOptions`), the spatial hash, the kind registry for later kind modules (`Kind`, `register`, `Mate`, `Freedom`, `axial_mate`), the overrides errors, and the functions: `connectors_for(service, part)`, `part_info`, `placed_connectors`, `snap`, `grid_snap`, `overlaps`, `check_model`, `fit`, `seat_on`, `raw_pose`, `first_hit`, `turn`, `table` and `recheck`. `snap` and `overlaps` here are thin typed wrappers with the defaults a caller wants (the overlap wrapper tests even when the switch is off, since a caller that asks wants the answer; `fit` honours the switch). The package imports only the standard library, `app.ldraw` and `app.library`, so the command line and the MCP server can use it without the web framework or the mesh lane's array library.
+
 ## Fit: the snap, the grid and the overlap check in one answer · 0.2.0 (fit.py)
 
 `fit` is what `part.fit` and a drag need from this lane in one call: the raw pose from the hit, the snap when snapping is on and the part has connectors, else the grid step, then the overlap check when it is on. With an overlap the answer is the caller's last free pose, marked blocked, with the overlapping pairs, so the ghost stays where it last fitted (`SPEC.md` 4.2); without a last free pose it is none. The parts being moved are passed as `exclude` and never seat on each other or block each other (5.1). Parts the held part seats on are not tested for overlap with it (8.2).
