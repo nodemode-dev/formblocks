@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## A reference is resolved once per walk · 0.2.0 (walk.py)
+
+Profiling 100 parts spread over the library showed 8,400 lookups through the resolver for 2,081 distinct files, about a tenth of the walk's time, because every placement of `stud.dat` asked again even though its piece was already made. Every lookup inside a part is a library lookup with no model folder, so its answer depends only on the name as written, and the walk now remembers it by that name. The resolver's own share fell from 0.62 s to 0.24 s for those 100 parts, and the meshes are unchanged.
+
 ## The package surface · 0.2.0 (__init__.py)
 
 Other modules import from `app.mesh` and nothing deeper: `part_mesh(service, name, quality="standard")`, `PartMesh` with `to_bytes` and `from_bytes`, `MeshError`, `LayoutError` for a buffer that is not a mesh, `Group` for a colour run, `flatten` for a walk without the cache, and the scene conversion (`TO_SCENE`, `to_scene`, `from_scene`) for the document lane's placements and the window's picks. The package imports `numpy`, `app.ldraw` and `app.library` and no web framework, so the command line and the routers can both hold it.

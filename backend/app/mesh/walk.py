@@ -22,6 +22,13 @@ class Walk:
         self.files_read = 0
         self._pieces: dict[Path, Piece] = {}
         self._visiting: set[Path] = set()
+        self._found: dict[str, Path | None] = {}
+
+    def _find(self, reference: str) -> Path | None:
+        if reference in self._found:
+            return self._found[reference]
+        path = self._found[reference] = self.sources.find(reference)
+        return path
 
     def flatten(self) -> Piece:
         reference = part_file(self.part)
@@ -71,7 +78,7 @@ class Walk:
         if placement.singular:
             self.warnings.append(f"{chain[-1]} line {record.line_no}: {record.name} has a singular matrix and was left out")
             return
-        path = self.sources.find(record.name)
+        path = self._find(record.name)
         if path is None:
             raise MeshError(self.part, "not found", missing=record.name, chain=chain)
         child = self._piece(path, (*chain, record.name))
