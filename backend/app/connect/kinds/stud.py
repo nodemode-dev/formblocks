@@ -42,6 +42,10 @@ class StudKind(Kind):
     def __init__(self, data: dict[str, Any] = DATA) -> None:
         self.files = frozenset(name.lower() for name in data["studs"])
         self.tolerance = float(data["stud"]["unit_tolerance"])
+        blocked = data["blocked"]
+        self.plane = float(blocked["plane"])
+        self.grow = float(blocked["grow"])
+        self.upright = math.cos(math.radians(float(blocked["upright_degrees"])))
 
     def claims(self, file_name: str) -> bool:
         return file_name in self.files
@@ -54,6 +58,19 @@ class StudKind(Kind):
 
     def mate(self, a: Connector, b: Connector) -> Mate | None:
         return axial_mate(a, b, SPIN)
+
+    def blocks(self, connector: Connector, other: Any) -> bool:
+        footprint = other.shape.footprint
+        if footprint is None:
+            return False
+        inverse = other.pose.inverse()
+        x, y, z = inverse.point(connector.position)
+        if abs(y - footprint.bottom) > self.plane:
+            return False
+        if dot(inverse.direction(connector.axis), UP) < self.upright:
+            return False
+        grow = self.grow
+        return footprint.x0 - grow <= x <= footprint.x1 + grow and footprint.z0 - grow <= z <= footprint.z1 + grow
 
 
 class AntiStudKind(Kind):

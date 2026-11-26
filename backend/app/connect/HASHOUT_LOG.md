@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The blocked-stud test belongs to the stud kind · 0.2.0 (kinds/stud.py)
+
+"Adding a kind" says the stud module's blocked-stud test is its optional `blocks(connector, other_part)` member, so the test lives here and the snap only asks every kind. A stud is blocked by a placement when, in that placement's coordinates, it lies within 0.5 LDU of the bottom plane and inside the footprint grown by 5.5 LDU. One condition is added that the specification does not state: the stud must also point up into the part (its axis within 5 degrees of `(0, -1, 0)` in the part's axes). Without it a stud on a side face, or a stud pointing down, that happened to lie at the height of a neighbour's bottom plane would refuse a seat although it cannot stand under a wall. Excluding mated pairs is the snap's work, since only the snap knows which pairs mate. Checked: with one 3001 moved by (10, -24, 10) over another, eight of the lower brick's studs pass the test, the three mated by tubes are then left out by the snap, and five stay blocked, as the snap table has it.
+
 ## Rule G as the anti-stud kind's mesh hook · 0.2.0 (kinds/stud.py)
 
 `open_cells` follows the eight steps of "Rule G" in order and is the anti-stud kind's `from_mesh`; every number comes from the `grid` block of `stud.json`. A footprint narrower than one cell counts as not whole cells (`whole_cells` refuses 0), since a zero count would make no candidates anyway and a sliver could otherwise round to a cell. The covered test takes only triangles whose three corners lie within 0.05 of the bottom plane. The five probes run from 0.05 to 3.9 LDU above it, inclusive at both ends. The four rays start 2 LDU above the plane and count a hit only ahead of the start. Checked on the full library: the eight receptacles of 3001, the two of 3023, the four of 3068b and the four of 3039, at the positions the worked examples list, and the four of 3003 under its studs.
