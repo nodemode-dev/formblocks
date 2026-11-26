@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## Search text: spaces, sizes and words · 0.2.0 (searchtext.py)
+
+The same `normalise` runs over what is typed and over the library's descriptions, so the two spaces before each number in `Brick  2 x  4` no longer matter and `2x4`, `2 x 4` and `2 by 4` become one form (`spec/SPEC.md` 2.3, `spec/LDRAW.md` "Corrections for the plan"). Words are runs of letters and digits, keeping a dot or slash between them so `1.5` and `1/2` stay whole. A typed word that holds a digit, or is one letter, must equal a word of the part, because a prefix test would let `2` match `20` and send `brick 2 x 4` to the wrong sizes; a longer word of letters matches as a prefix, so the list can filter on every keystroke while a word is half typed.
+
 ## Categories as data, and the natural order · 0.2.0 (categories.py, categories.json)
 
 A part's category is its `!CATEGORY` line, or else the first word of its description once a special prefix (`~`, `=`, `|`, `~|`, `_`) is set aside, as `spec/LDRAW.md` "`!CATEGORY` and `!KEYWORDS`" says. The approved list, revision 1.7 of 18 November 2022, was read on ldraw.org on 26 November 2026 and is kept in `categories.json` with its source and date, not in code, because the library's administrators add to it; the index carries it so the palette can tell an approved name from a first word. `natural_key` orders "Brick 1 x 2" before "Brick 1 x 10" (`spec/SPEC.md` 2.2) by comparing runs of digits as numbers, after runs of spaces are made one.
