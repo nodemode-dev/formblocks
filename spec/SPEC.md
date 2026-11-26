@@ -360,11 +360,14 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 | Step | Across (X and Z) | Up and down (Y) | Source |
 | --- | --- | --- | --- |
-| Stud | 20 LDU, one stud | 24 LDU, one brick | [S1, S34; our own design] |
+| Stud | 20 LDU, one stud | 8 LDU, one plate | [S1, S34; our own design] |
 | Plate | 10 LDU, half a stud | 8 LDU, one plate | [S1, S21, S34; our own design] |
 | Fine | 1 LDU | 1 LDU | [S34] |
 
-- Plate is the step at the first start; the last step chosen is remembered. [our own design]
+- Up and down is one plate at both the Stud and the Plate step, because a brick is three plates high: bricks and plates stacked in any mix all land on an 8 LDU grid, and a 24 LDU step would leave a brick on a plate off the grid. [S1; our own design]
+- The grid steps move parts only; turns are always a quarter turn or the fine angle (section 5.2), whatever the step. [our own design]
+- How the step is applied to a part (which point of the part is rounded) is defined in `CONNECTIONS.md`, "The grid fallback". [our own design]
+- Stud is the step at the first start, so a part set down without seating lands where it could have seated; the last step chosen is remembered. [our own design]
 
 ### 7.3 What snapping does
 
@@ -812,7 +815,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Page | Setting | First value | Source |
 | --- | --- | --- | --- |
 | General | Another copy waits under the pointer after a drop | on | [S22] |
-| General | Snap, grid step and overlap check for new models | on, Plate, off | [S29, S34, S35; our own design] |
+| General | Snap, grid step and overlap check for new models | on, Stud, off | [S29, S34, S35; our own design] |
 | General | Safety copy interval | every 2 minutes; can be off | [S21; our own design] |
 | Building | Fine rotation angle | 45 degrees; 22.5, 15, 5 or 1 | [S21, S24, S25] |
 | Building | Fade earlier steps while walking | on | [S37; our own design] |
