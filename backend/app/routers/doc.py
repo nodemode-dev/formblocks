@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
@@ -17,9 +17,14 @@ def read() -> dict:
     return document().snapshot()
 
 
+@router.get("/doc/changes")
+def changes(since: int = Query(..., ge=0)) -> dict:
+    return document().changes(since)
+
+
 @router.get("/history")
 def history() -> dict:
-    return document().history()
+    return document().history_labels()
 
 
 @router.post("/undo")
