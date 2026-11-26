@@ -30,6 +30,11 @@ class Piece:
     def empty(self) -> bool:
         return not (len(self.triangles) or len(self.edges) or len(self.optional))
 
+    @property
+    def nbytes(self) -> int:
+        arrays = (self.triangles, self.colours, self.two_sided, self.edges, self.edge_colours, self.optional, self.optional_colours)
+        return sum(array.nbytes for array in arrays)
+
     def placed(self, placement: Placement, colour: int, reverse: bool, culled: bool, edges: EdgeTable) -> Piece:
         triangles = placement.apply(self.triangles)
         if reverse and len(triangles):

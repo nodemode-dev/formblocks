@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## Shared primitives are bounded by bytes, not by count · 0.2.0 (shared.py, piece.py)
+
+Primitive pieces differ in size by a factor of a few hundred: the median of 851 measured after 600 parts was 2.5 KB, the largest 720 KB (high-resolution and logo primitives), 13 MiB in all. A cap of 4,000 entries could therefore have held anything from 10 MB to well over a gigabyte. The cache now counts the bytes of the arrays it holds and drops the least recently used pieces once it passes 64 MiB, and a single piece over an eighth of that is never kept, so one huge file cannot empty the cache of everything else. Checked: the running count equals the sum of the held pieces after 600 parts, a 2 MiB budget settles at 1.99 MiB with 318 pieces, and the 300-part sweep gives the same results.
+
 ## A fixed set of entry locks · 0.2.0 (flatten.py)
 
 The first version made one lock per cache entry and kept it for ever, so an engine that showed the whole palette would hold one lock object per part in the library. The entry's path now picks one of 64 locks by its CRC-32. Two different parts may share a lock and wait for each other's walk, which costs at most one walk's time and only when both are asked for at the same moment; the same part still never walks twice in one engine. Checked with 16 threads asking for six parts eight times each (3001 under two spellings): five walks, one per distinct entry.

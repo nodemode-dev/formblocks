@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .piece import Piece
 
-LIMIT = 4000
+BUDGET = 64 * 1024 * 1024
 
 Stamp = tuple[str, int, int]
 
@@ -33,10 +33,14 @@ class Shared:
 
 
 class SharedPieces:
-    def __init__(self, limit: int = LIMIT) -> None:
-        self.limit = limit
+    def __init__(self, budget: int = BUDGET) -> None:
+        self.budget = budget
+        self.bytes = 0
         self._pieces: OrderedDict[tuple[str, str], Shared] = OrderedDict()
         self._lock = threading.Lock()
+
+    def _drop(self, key: tuple[str, str]) -> None:
+        self.bytes -= self._pieces.pop(key).piece.nbytes
 
     def get(self, quality: str, path: Path) -> Shared | None:
         key = (quality, str(path))
@@ -47,7 +51,7 @@ class SharedPieces:
         if not still_valid(held.stamps):
             with self._lock:
                 if self._pieces.get(key) is held:
-                    del self._pieces[key]
+                    self._drop(key)
             return None
         with self._lock:
             if key in self._pieces:
@@ -56,15 +60,21 @@ class SharedPieces:
 
     def put(self, quality: str, path: Path, shared: Shared) -> None:
         key = (quality, str(path))
+        size = shared.piece.nbytes
+        if size > self.budget // 8:
+            return
         with self._lock:
+            if key in self._pieces:
+                self._drop(key)
             self._pieces[key] = shared
-            self._pieces.move_to_end(key)
-            while len(self._pieces) > self.limit:
-                self._pieces.popitem(last=False)
+            self.bytes += size
+            while self.bytes > self.budget:
+                self._drop(next(iter(self._pieces)))
 
     def clear(self) -> None:
         with self._lock:
             self._pieces.clear()
+            self.bytes = 0
 
     def __len__(self) -> int:
         with self._lock:
