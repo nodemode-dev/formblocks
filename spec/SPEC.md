@@ -545,7 +545,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 11.3 Changing steps
 
 - Ctrl+Enter (Cmd+Enter) adds a new empty step right after the step shown and shows it. [S28, S33]
-- "Move to previous step" and "Move to next step" (Ctrl+comma, Ctrl+full stop) move the selected parts one step back or on. [S21; our own design]
+- "Move to previous step" and "Move to next step" (Shift+comma, Shift+full stop) move the selected parts one step back or on. [S21; our own design]
 - "Move to new step" puts the selected parts in a new step right after the step shown. [S21]
 - Part rows can be dragged from one step row to another. [S14]
 - Deleting a step moves its parts into the next step, or into the step before it when it is the last. [S33; our own design]
@@ -849,3 +849,74 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `library.status`, `library.locate` (folder), `library.fetch` (consent), `library.check_update` | Library page, library card | reads only; changes files and uses the network after consent [S6, S7, S8] |
 
 - `library.fetch` refuses to run without an explicit consent argument naming the address and the licence it will accept; agents cannot give that consent, only the person in the window or at the command line can. [S8, S11; our own design]
+
+## 18. Keyboard and mouse conventions
+
+### 18.1 Rules
+
+- Ctrl in this specification is Cmd on macOS, and Alt is Option. [S28]
+- Single-letter keys act only when the keyboard is not in a text field; in a text field they type. [our own design]
+- Letters are matched by the character the key types, so the map works on other keyboard layouts; digits use the digit row. [our own design]
+- Esc steps back one level at a time: it cancels a drag or a held ghost, then clears the selection, then leaves the submodel being edited, then returns to the select tool. [S22, S27, S32; our own design]
+- Every menu item and toolbar button shows its key in its tooltip or beside its label. [S15]
+- Every key can be changed on the Keys page of preferences (section 17). [S21, S24, S42]
+- Mouse buttons 4 and 5 show the previous and next step. [S21]
+
+### 18.2 The default key map
+
+| Key | Action | Source |
+| --- | --- | --- |
+| Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S | new, open, save, save as | [S28] |
+| Ctrl+E | export LDraw | [our own design] |
+| Ctrl+Shift+P | save a picture of the view | [our own design] |
+| Ctrl+Z; Ctrl+Shift+Z or Ctrl+Y | undo; redo | [S28] |
+| Ctrl+X, Ctrl+C, Ctrl+V | cut, copy, paste as a ghost | [S28] |
+| Ctrl+D | duplicate as a ghost | [our own design] |
+| Delete (Backspace on macOS) | delete the selection | [S28] |
+| Ctrl+comma | preferences | [our own design] |
+| Ctrl+F | search parts | [S19] |
+| Ctrl+backslash | hide or bring back the side panels and toolbar | [S28; our own design] |
+| V | select tool | [S28] |
+| Q | cycle the select tool's pick modes | [S31; our own design] |
+| C | stamp tool | [S27] |
+| J | pivot tool | [our own design] |
+| B | brush | [our own design] |
+| I | sampler | [our own design] |
+| M | show or hide move handles | [our own design] |
+| Ctrl+A, Esc, Ctrl+I | select all, select none, invert | [S28, S31; our own design] |
+| R, T, Y (Shift reverses, Alt fine angle) | turn, tip, roll | [S24; our own design] |
+| Arrow keys; Shift+Up, Shift+Down (Alt for one LDU) | nudge across; nudge up and down | [S14, S26; our own design] |
+| Space | drop the held ghost | [S22] |
+| S | snap on or off | [S29; our own design] |
+| G | next grid step | [S34; our own design] |
+| O | overlap check on or off | [S35; our own design] |
+| H, Shift+H, Alt+H | hide selection, show all, hide all but the selection | [S28, S36; our own design] |
+| Ctrl+G, Ctrl+Shift+G | pack into a submodel, unpack | [S28, S30] |
+| Enter | enter the selected submodel | [S32; our own design] |
+| Comma, full stop, Home, End | previous, next, first, last step | [S14, S15; our own design] |
+| Shift+comma, Shift+full stop | move the selection to the previous or next step | [S21; our own design] |
+| Ctrl+Enter | new step after the one shown | [S28, S33; our own design] |
+| F, Shift+F | fit all, fit selection | [S42; our own design] |
+| Alt+1 to Alt+6, Alt+0 | front, back, left, right, top, bottom; corner view | [S42; our own design] |
+| P | perspective or orthographic | [S42; our own design] |
+| Ctrl+=, Ctrl+minus | zoom in, zoom out | [S28] |
+
+### 18.3 The default mouse map
+
+| Gesture | Action | Source |
+| --- | --- | --- |
+| Left click on a part, on empty space | select it; clear the selection | [S31] |
+| Shift+left click, Ctrl+left click | add to the selection; toggle in the selection | [S31; our own design] |
+| Left drag from empty space | box selection, direction decides wholly inside or touching | [S31; our own design] |
+| Left drag on a part | move the selection | [S24] |
+| Double click on a use of a submodel; on empty space | enter it; leave to the level above | [S32] |
+| Right drag; Alt+left drag | orbit | [S14, S42] |
+| Middle drag; Shift+right drag; Shift+Alt+left drag | pan | [S14, S42] |
+| Wheel | zoom towards the pointer | [S42; our own design] |
+| Middle click | set the focus point under the pointer | [S42; our own design] |
+| Right click | context menu for what is under the pointer | [our own design] |
+| Two-finger drag, Shift+two-finger drag, pinch | orbit, pan, zoom on a trackpad | [our own design] |
+
+### 18.4 Commands
+
+- Keys and gestures are not commands themselves: each one calls a command listed in the sections above, which is how the command line and MCP tools reach the same actions without a keyboard. `keys.list` answers the current map. [our own design]
