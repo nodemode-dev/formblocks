@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The command line's help and the bridge's lost reply name the model · 0.2.0 (app/automation/cli.py, app/automation/stdio.py)
+
+`cli doc` was still described as printing the notes, and the stdio bridge told an agent whose reply was lost to read the notes before sending the call again. Both now name the open model, which is what `doc` prints and what the agent should read.
+
 ## Each tool's description is worded from its command's kind · 0.2.0 (app/automation/forms.py)
 
 Every `cmd_*` tool that was not read-only ended "Changes the notes; one undo step", so `cmd_model_open` and `cmd_model_save_as` claimed to be undo steps and view commands such as `cmd_select_set` claimed to read only. The sentence now comes from the command's `kind`: read only reads; view changes only the selection, the step shown or the submodel being edited and is no undo step; change is one undo step; file opens, starts or writes a model file and is not undone. Change and file tools say an outside agent waits for the person, which is what the server's gate does with every command that is not read-only.

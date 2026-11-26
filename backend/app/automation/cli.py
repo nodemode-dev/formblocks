@@ -12,7 +12,7 @@ HELP = """usage: formblocks-engine <command> [options]
 
   commands [FILTER]                  print the command catalogue as JSON
   run NAME [PARAMS]                  run a command; PARAMS is a JSON object, or key=value words
-  doc                                print the notes and the revision
+  doc                                print the open model, the view and the revision
   undo [N]                           undo the last N changes (1 when omitted)
   redo [N]                           redo N changes undo took back
   mcp [--connect HOST:PORT|auto] [--headless]
