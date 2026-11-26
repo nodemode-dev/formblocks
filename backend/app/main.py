@@ -28,6 +28,7 @@ ROUTERS = [
     ("app.routers.chat", "/api/agent/claude"),
     ("app.routers.settings", "/api/settings"),
     ("app.routers.library", "/api/library"),
+    ("app.routers.parts", "/api/parts"),
     ("app.routers.mcp", ""),
 ]
 
