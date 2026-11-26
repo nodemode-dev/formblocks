@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from .colours import format_colour_code, parse_colour_code
@@ -169,3 +170,49 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
             raise _fail(line_no, "HIDDEN, OPEN or HIDDEN OPEN after NEXT", after)
         return NextPlacement(hidden="HIDDEN" in words, open="OPEN" in words, **common)
     return None
+
+
+@dataclass
+class ProjectState:
+    version: int | None = LAYOUT_VERSION
+    library: str | None = None
+    camera: Camera | None = None
+    snap: Snap | None = None
+    colour: int | None = None
+    show: Show | None = None
+
+    @property
+    def is_project(self) -> bool:
+        return self.version is not None
+
+
+def read_state(records: Iterable[Record]) -> ProjectState:
+    state = ProjectState(version=None)
+    for record in records:
+        if isinstance(record, FblkMark) and state.version is None:
+            state.version = record.version
+        elif isinstance(record, LibraryRelease) and state.library is None:
+            state.library = record.release
+        elif isinstance(record, Camera) and state.camera is None:
+            state.camera = record
+        elif isinstance(record, Snap) and state.snap is None:
+            state.snap = record
+        elif isinstance(record, CurrentColour) and state.colour is None:
+            state.colour = record.code
+        elif isinstance(record, Show) and state.show is None:
+            state.show = record
+    return state
+
+
+def state_records(state: ProjectState) -> list[Record]:
+    out: list[Record] = [FblkMark(version=LAYOUT_VERSION)]
+    out.append(LibraryRelease(release=state.library or UNKNOWN_RELEASE))
+    if state.camera is not None:
+        out.append(state.camera)
+    if state.snap is not None:
+        out.append(state.snap)
+    if state.colour is not None:
+        out.append(CurrentColour(code=state.colour))
+    if state.show is not None:
+        out.append(state.show)
+    return out
