@@ -29,6 +29,7 @@ ROUTERS = [
     ("app.routers.settings", "/api/settings"),
     ("app.routers.library", "/api/library"),
     ("app.routers.parts", "/api/parts"),
+    ("app.routers.colours", "/api/colours"),
     ("app.routers.mcp", ""),
 ]
 
