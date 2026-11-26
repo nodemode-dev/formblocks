@@ -32,5 +32,7 @@ This repository holds no signing key, certificate or release token, and its work
 
 ## Before the first release
 
-- The desktop bundle needs the app's icons in `src-tauri/icons`; there are none yet.
+- The desktop bundle needs the app's icons in `src-tauri/icons`; there are none yet, and the owner is drawing them.
 - The app installs and starts on macOS, Windows and Linux from the installers of the family's candidate build.
+- No installer, release asset or extra carries any part of the LDraw Parts Library. A release is checked for it: the frozen engine and the bundle hold no `parts/`, `p/` or `LDConfig.ldr`. The person fetches the library after consent on first run, or points FormBlocks at a copy they have.
+- `.fblk` is added to formcompiler's registry of project files, and the owner has approved the trademark notice in `README.md` and `NOTICE.md` and the "instead of" line.
