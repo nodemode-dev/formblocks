@@ -1,0 +1,115 @@
+# Names
+
+The names FormBlocks uses for its own features, tools and panels. None is taken from another product. Where a plain generic word exists it is used as it is. Code, commands, interface text and documents use these names and no others.
+
+## The app and its parts
+
+- **FormBlocks**: the app, an open brick building program.
+- **engine**: the part of FormBlocks that owns the model, the library and every command; the window only shows and asks.
+- **command**: one action in the command catalogue, the same for the window, the command line and the MCP tools.
+- **command catalogue**: the one list of commands, grouped by area (`part`, `selection`, `step` and so on).
+- **command line**: `./formblocks cli`, which runs one command without the window.
+- **MCP tools**: the commands offered to agents, one tool per command, named `formblocks_<area>_<verb>`.
+- **library**: the LDraw parts library on the person's computer, found or fetched with consent.
+- **library update**: the name of the library release in use, such as `2026-10`.
+- **library card**: the card in the viewport that finds or fetches the library, showing where from, how large and under which licence.
+- **start card**: the card in the viewport when no model is open, with new, open and recent files.
+
+## Units and things in a model
+
+- **LDU**: the LDraw unit of length, about 0.4 mm.
+- **stud**: the round knob on top of a part; also the 20 LDU pitch between studs.
+- **anti-stud**: a place on the underside of a part that takes a stud.
+- **connector**: a stud, an anti-stud or a later kind of joint, as `CONNECTIONS.md` defines.
+- **brick**: a part 24 LDU high, or that height as a measure.
+- **plate**: a part 8 LDU high, or that height as a measure.
+- **part**: one shape from the library, named by its file number.
+- **printed part**: a part with a decoration, listed apart from the plain part.
+- **model**: what a person builds and saves: a main model and its submodels.
+- **main model**: the top of a model's tree.
+- **submodel**: a named group of placements that can be used many times like a part.
+- **use**: one placement of a submodel inside another; all uses of a submodel are linked.
+- **placement**: one part or use of a submodel with a colour, a position, a rotation and a step.
+- **placement id**: the short id of a placement, such as `p12`, stable while the model is open.
+- **step**: one building step of a submodel; every placement is in one step.
+
+## Window regions
+
+- **viewport**: the 3D view in the centre of the window.
+- **ground**: the plane at height zero in the viewport, with stud lines; it acts as an endless plate.
+- **toolbar**: the row of tools and switches under the menu bar.
+- **status bar**: the line along the bottom with the selection, hints, the step, the pointer's position and progress.
+- **parts palette**: the panel on the left for finding and picking parts.
+- **Categories, Favourites, Recent, Hidden**: the four lists of the parts palette.
+- **colour palette**: the panel at the top right with the current colour and all colours.
+- **current colour**: the colour the next placed part gets.
+- **Model tab**: the model tree in the right column.
+- **model tree**: the tree of the model's placements and submodels in step order.
+- **Submodels list**: the list under the model tree naming every submodel and its number of uses.
+- **Steps tab**: the list of the steps of the submodel being edited.
+- **step controls**: first, previous, next and last step, on the toolbar.
+- **details panel**: the panel at the bottom right showing and editing the selection's position, rotation and colour.
+- **path**: the line at the top left of the viewport showing which submodel is being edited.
+- **view menu**: the small menu at the bottom right of the viewport with views, fit and projection.
+- **dock**: the family's panel under the status bar for terminals and agents.
+
+## Building
+
+- **pick**: choosing a part in the palette so that it can be placed.
+- **ghost**: the half transparent part that follows the pointer before it is dropped.
+- **drop**: putting the ghost down as a new placement.
+- **seat**: to join a part to another through compatible connectors; a joined part is seated.
+- **snap**: the switch that lets parts seat; with it off they follow the grid only.
+- **grid step**: the size of a move when not seating: **Stud**, **Plate** or **Fine**.
+- **nudge**: a move of one grid step by a key.
+- **turn, tip, roll**: rotation about the up axis, about the screen's left to right axis, and about the axis into the screen.
+- **fine angle**: the smaller rotation step used with Alt, 45 degrees unless changed.
+- **move handles**: the three axis arrows shown on a selection for moving along one axis.
+- **overlap check**: the coarse check, with its switch, that keeps parts from being put inside each other.
+- **select tool**: the default tool for choosing parts.
+- **pick modes**: the select tool's modes: one part, same colour, same part, same part and colour, attached.
+- **box selection**: choosing parts by dragging a rectangle.
+- **invert**: selecting what was not selected and letting go of what was.
+- **stamp tool**: the tool that picks up a copy of parts as a ghost, to be dropped again and again.
+- **duplicate**: a copy of the selection as a ghost, from a key.
+- **pivot tool**: the tool that turns parts about a chosen point with a dial or a typed angle.
+- **pivot dial**: the ring the pivot tool shows for turning with the pointer.
+- **brush**: the tool that recolours each part it touches with the current colour.
+- **sampler**: the tool that makes a clicked part's colour the current colour.
+- **hide tool**: the tool that hides each part it touches.
+- **Show all**: the button and command that bring every hidden part back.
+- **hide others**: hiding every part except the selection.
+- **pack**: making a submodel from the selection.
+- **unpack**: putting a use's parts back into its parent.
+- **make independent**: copying a submodel under a new name for one use.
+- **edit in place**: working inside a submodel while the rest of the model stays faded.
+- **open alone**: showing one submodel by itself, as if it were the main model.
+- **walk**: showing the model step by step, later parts hidden and earlier ones faded.
+
+## Model information and files
+
+- **Model information**: the panel with the About and Parts list tabs.
+- **About**: the tab with the model's name, author, description, licence line, counts and size.
+- **parts list**: the table of every part and colour the model needs, with counts.
+- **project file**: a `.fblk` file: the model as an LDraw multi-part document plus FormBlocks' own view state.
+- **Export LDraw**: writing the model as a plain `.ldr` or `.mpd` file.
+- **Insert LDraw model**: bringing another LDraw file in as a new submodel.
+- **recent files**: the last ten files opened or saved.
+- **safety copy**: the copy of an unsaved model written every two minutes to FormBlocks' own data folder.
+- **recovery offer**: the question at start-up about safety copies left by an earlier session.
+- **history**: the list of changes that can be undone.
+
+## Camera and pictures
+
+- **focus point**: the point the camera orbits about.
+- **orbit, pan, zoom**: turning the camera about the focus point, sliding it sideways, moving it nearer or farther.
+- **fit**: moving the camera so that every visible part, or the selection, fills the view.
+- **corner view**: the starting view, looking down at the model's front left corner.
+- **front, back, left, right, top, bottom**: the six preset views.
+- **perspective, orthographic**: the two projections.
+- **Save picture**: saving the viewport's view as a PNG file or to the clipboard.
+
+## Preferences
+
+- **preferences**: the person's settings, in six pages: General, Building, Appearance, Camera, Keys, Library and agents.
+- **key map**: the keys and mouse gestures that call commands; every key can be changed.
