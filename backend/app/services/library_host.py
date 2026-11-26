@@ -216,6 +216,18 @@ def cancel() -> dict:
     return {"cancelling": running, "fetch": job()}
 
 
+def check_update() -> dict:
+    held = service()
+    answer = held.check_update()
+    base = held.status()
+    answer["in_use"] = {"folder": base["folder"], "source": base["source"], "update": base["update"]}
+    size = (answer.get("server") or {}).get("size")
+    if size:
+        _HELD["size"] = size
+    answer["card"] = card()
+    return answer
+
+
 def apply_settings(values: dict) -> None:
     held = service()
     if values["quality"] != held.quality.value:

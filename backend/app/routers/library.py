@@ -63,6 +63,14 @@ class UseBody(BaseModel):
     path: str | None = Field(default=None, max_length=4096)
 
 
+@router.post("/check_update")
+async def check_update() -> dict:
+    try:
+        return await run_in_threadpool(library_host.check_update)
+    except FetchError as exc:
+        raise HTTPException(status_code=502, detail=f"The library's server did not answer: {exc}.")
+
+
 @router.post("/use")
 async def use(body: UseBody) -> dict:
     try:
