@@ -338,3 +338,29 @@ The lower brick at the origin, the upper brick's connectors from Example 1, uppe
 | 0 | (10, 0) | 0 | 8 | not a candidate |
 
 So every whole-stud offset and both rotations seat, and the half-stud offsets that the tubes alone would allow are refused because the lower brick's other studs would hit the upper brick's walls. A 2 x 4 brick moved by (10, -24, 0) onto a 1 x 2 plate (Example 2) is different: the plate's studs at x = -10 and 10 land in the brick's tubes at x = -10 and 10, nothing else lies under the brick, so 2 pairs mate with no blocked stud and it seats, as real parts do. On a 1 x 4 plate the same offset leaves the end stud at x = -30 under the brick's end wall, and it is refused.
+
+## The grid fallback
+
+When the snap finds no seat, when snapping is off, or when the part has no connectors, the raw pose is rounded to a grid. The person picks the step; coarse is the default.
+
+| Step | Across (x and z) | Up and down (y) | Turn |
+| --- | --- | --- | --- |
+| Coarse | 20 LDU | 8 LDU | 90 degrees |
+| Medium | 10 LDU | 4 LDU | 45 degrees |
+| Fine | 1 LDU | 1 LDU | 15 degrees |
+
+Why these values [LDRAW for the dimensions; the choice is ours]:
+
+- 20 is the stud pitch, so on the coarse grid every regular part lands where it could have snapped.
+- 8 is a plate's height and 24, a brick's, is three of them, so stacked bricks and plates all land on the coarse vertical grid.
+- 10 is half the pitch: the offset that jumper-style and tube-centred placements use.
+- 4 is a stud's height and half a plate's: a part resting on the tops of studs, not seated on them, stands 4 above a seated one.
+- 1 is the unit itself; official files are written to whole or few-decimal LDU [LIB], and finer placement has no use in building.
+- 90 degrees is the quarter turn of the snapping rule; 45 and 15 serve parts placed at an angle by hand.
+
+What is rounded:
+
+- Across: the least x and least z of the part's footprint (as in rule G, step 2, after the part's rotation) are rounded to the step. For regular parts this puts the studs on the lines 10 + 20k at the coarse step, the same lattice the studs of other regular parts lie on, whatever the part's size. Rounding the origin instead would put a 1 x 1 part's stud, at its origin, on 20k, and a 2 x 4 brick's studs on 10 + 20k: they would not line up.
+- Up: the bottom plane `yb` (after rotation) is rounded to the step, so parts rest on the ground at y = 0 and on each other's top faces.
+- A part without a footprint of whole cells is rounded by its bounding box's least corner instead.
+- The grid's origin is the submodel's origin.
