@@ -133,7 +133,7 @@ def hue_family(value: str) -> str:
     red, green, blue = (int(value[i:i + 2], 16) / 255 for i in (1, 3, 5))
     hue, light, saturation = colorsys.rgb_to_hls(red, green, blue)
     degrees = hue * 360
-    if saturation < 0.18 or light < 0.08 or light > 0.94:
+    if saturation < 0.18 or light < 0.08 or light > 0.94 or (light < 0.2 and saturation < 0.5):
         return "greys"
     if 15 <= degrees < 45 and light < 0.45:
         return "browns"
