@@ -1,0 +1,74 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+
+def _vectors(rows: int = 0) -> np.ndarray:
+    return np.zeros((rows, 3), dtype=np.float32)
+
+
+def _codes(rows: int = 0) -> np.ndarray:
+    return np.zeros(rows, dtype=np.int32)
+
+
+@dataclass(frozen=True, eq=False)
+class Group:
+    colour: int
+    first: int
+    count: int
+
+    def as_dict(self) -> dict[str, int]:
+        return {"colour": self.colour, "first": self.first, "count": self.count}
+
+
+@dataclass(frozen=True, eq=False)
+class PartMesh:
+    name: str
+    quality: str = "standard"
+    positions: np.ndarray = field(default_factory=_vectors)
+    normals: np.ndarray = field(default_factory=_vectors)
+    colours: np.ndarray = field(default_factory=_codes)
+    two_sided: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.uint8))
+    edges: np.ndarray = field(default_factory=_vectors)
+    edge_colours: np.ndarray = field(default_factory=_codes)
+    optional_edges: np.ndarray = field(default_factory=_vectors)
+    optional_controls: np.ndarray = field(default_factory=_vectors)
+    optional_colours: np.ndarray = field(default_factory=_codes)
+    bounds: np.ndarray = field(default_factory=lambda: np.zeros((2, 3), dtype=np.float32))
+    warnings: tuple[str, ...] = ()
+
+    @property
+    def triangle_count(self) -> int:
+        return int(len(self.colours))
+
+    @property
+    def edge_count(self) -> int:
+        return int(len(self.edge_colours))
+
+    @property
+    def optional_count(self) -> int:
+        return int(len(self.optional_colours))
+
+    @property
+    def groups(self) -> list[Group]:
+        if not self.triangle_count:
+            return []
+        starts = np.flatnonzero(np.diff(self.colours)) + 1
+        firsts = np.concatenate(([0], starts))
+        ends = np.concatenate((starts, [self.triangle_count]))
+        return [Group(int(self.colours[a]), int(a), int(b - a)) for a, b in zip(firsts, ends)]
+
+    def summary(self) -> dict[str, object]:
+        return {
+            "name": self.name,
+            "quality": self.quality,
+            "triangles": self.triangle_count,
+            "edges": self.edge_count,
+            "optional_edges": self.optional_count,
+            "two_sided": int(self.two_sided.sum()),
+            "bounds": {"min": self.bounds[0].tolist(), "max": self.bounds[1].tolist()},
+            "groups": [group.as_dict() for group in self.groups],
+            "warnings": list(self.warnings),
+        }
