@@ -1,0 +1,48 @@
+# Ports, environment and data folder
+
+## Contents
+
+- Ports
+- Environment variables
+- Files the engine keeps in its data folder
+
+## Ports
+
+| Service | Address | Notes |
+| --- | --- | --- |
+| Window | http://localhost:5330 | Vite dev server, `server.host` false, `strictPort`. |
+| Preview | http://localhost:5331 | `vite preview` of the built window, also strict. |
+| Engine | http://127.0.0.1:8330 | FastAPI, loopback only; `FORMBLOCKS_PORT` moves it. |
+
+The three numbers live in `setup/lib.sh`, `frontend/vite.config.ts` and `backend/app/core/config.py`. When a task gives an agent its own ports, set `FORMBLOCKS_PORT` for the engine; `setup/boot_frontend` passes it to the window's proxy as `FORMBLOCKS_BACKEND_PORT`. Never stop a process you did not start.
+
+## Environment variables
+
+Set them in the shell. A `backend/.env` file is read with `setdefault`, so a real environment variable wins; never commit one. The tree is the authority: search for `FORMBLOCKS_` to find every reader.
+
+| Variable | Read by | Meaning |
+| --- | --- | --- |
+| `FORMBLOCKS_PORT` | setup scripts, engine | The engine's port (default 8330). |
+| `FORMBLOCKS_BACKEND_PORT` | `frontend/vite.config.ts` | Development only: the engine port the window proxies to. |
+| `FORMBLOCKS_DATA_DIR` | engine | The data folder. Default: the platform's app data folder under `FormBlocks`. |
+| `FORMBLOCKS_PORTABLE` | engine | `1` keeps the data beside the app, in `FormBlocksData`. |
+| `FORMBLOCKS_DIST` | engine, `setup/serve` | A built window folder to serve instead of `frontend/dist`. |
+| `FORMBLOCKS_DESKTOP` | engine | `1` when the desktop shell started the engine. |
+| `FORMBLOCKS_CORS_ORIGINS` | engine guard | Extra window origins accepted, for development only. |
+| `FORMBLOCKS_API_DOCS` | engine | `1` turns on the generated API pages. |
+| `FORMBLOCKS_LOG_LEVEL`, `FORMBLOCKS_LOG_BYTES` | engine | The log's level and size before it rotates. |
+| `FORMBLOCKS_WINDOW_KEY_STDOUT` | engine guard | Set by the desktop shell: the window key is handed over on standard output instead of in the page. |
+| `FORMBLOCKS_CLAUDE_BIN`, `FORMBLOCKS_CODEX_BIN`, `FORMBLOCKS_CURSOR_BIN`, `FORMBLOCKS_ANTIGRAVITY_BIN` | the dock's agent programs | A program path to use instead of the one found on `PATH`. |
+| `FORMBLOCKS_ENGINE_URL`, `FORMBLOCKS_MCP_URL`, `FORMBLOCKS_TAB_TOKEN`, `FORMBLOCKS_TERMINAL`, `FORMBLOCKS_TERMINAL_DIR` | set by the engine in a dock tab | How a program in a dock tab reaches this engine; not set by hand. |
+| `FORMBLOCKS_PYI_ARCH`, `FORMBLOCKS_RUST_TOOLCHAIN` | `setup/freeze_backend`, `setup/lib.sh` | Build only: PyInstaller's architecture, the Rust toolchain. |
+
+## Files the engine keeps in its data folder
+
+| File | Purpose |
+| --- | --- |
+| `notes.json` | The document: format `formblocks-notes`, its revision, the next id and the notes. Written whole and moved into place, so a crash never leaves half a file. |
+| `session.token` | The window key of this start, mode 0600; sent as the header `x-formblocks-token`. |
+| `engine.lock` | The pid of the engine that holds the folder, so a second engine on the same folder refuses to start. |
+| `engine.port` | The running engine's pid and port; the stdio MCP server and `cli` read it to bridge to that engine. |
+| `agents.json`, `agents.key` | The person's standing choice for outside agents (ask, allowed, blocked, and the programs always allowed), sealed with the key so a hand edit is noticed and falls back to asking. |
+| `Logs/formblocks-engine.log` | The engine's log, rotated by size. |

@@ -1,0 +1,71 @@
+{
+  "format": "form-agent-manifest",
+  "version": 1,
+  "app": "formblocks",
+  "mcp": {
+    "tools": [
+      "formblocks_execute",
+      "formblocks_get_doc",
+      "formblocks_list_commands",
+      "formblocks_redo",
+      "formblocks_status",
+      "formblocks_undo",
+      "cmd_note_add",
+      "cmd_note_clear",
+      "cmd_note_remove"
+    ],
+    "read_only": [
+      "formblocks_get_doc",
+      "formblocks_list_commands",
+      "formblocks_status"
+    ],
+    "approval_gated": [
+      "formblocks_execute",
+      "formblocks_redo",
+      "formblocks_undo",
+      "cmd_note_add",
+      "cmd_note_clear",
+      "cmd_note_remove"
+    ],
+    "transports": [
+      "stdio",
+      "http"
+    ]
+  },
+  "skills": [
+    {
+      "name": "formblocks-driving",
+      "sub_skills": [
+        "agent-dock",
+        "connect-and-status",
+        "notes-and-commands"
+      ]
+    },
+    {
+      "name": "formblocks-harness",
+      "sub_skills": [
+        "add-command",
+        "add-pane",
+        "add-router",
+        "install-and-boot",
+        "laws-and-logs",
+        "verify"
+      ]
+    }
+  ],
+  "dock": {
+    "present": true,
+    "positions": [
+      "bottom",
+      "right"
+    ],
+    "tabs": [
+      "terminal",
+      "claude-code",
+      "codex",
+      "cursor",
+      "antigravity"
+    ]
+  },
+  "extensions": null
+}
