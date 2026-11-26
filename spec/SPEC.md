@@ -189,3 +189,49 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `placement.colour` (placement) | sampler | reads only [S23; our own design] |
 
 - Colours are named on the command line by LDraw number or by name, so `--colour 4` and `--colour Red` are the same. [S3; our own design]
+
+## 4. Placing a part
+
+### 4.1 Pick
+
+- A part is picked by clicking its thumbnail in the parts palette or in Recent. [S20, S22]
+- Pressing Enter in the search box picks the first result. [our own design]
+- A part can also be dragged from the palette straight into the viewport; it is placed where the button is let go. [S22]
+
+### 4.2 The ghost under the pointer
+
+- After a click pick, a ghost of the part follows the pointer over the viewport: the part's shape in the current colour, drawn half transparent with a thin outline. [S22; our own design]
+- While the ghost is held, the camera can still be orbited, panned and zoomed; while a part is being dragged from the palette, the camera stays still. [S22]
+- The rotation keys turn the ghost while it is held (section 5.2). [S22]
+- Where the ghost goes depends on what is under the pointer: [S22]
+  - over a part with snapping on, it seats on the nearest free compatible connectors within reach, as `CONNECTIONS.md` defines; small marks show the connectors it would join; [S22; our own design]
+  - over a part with nothing to seat on, or with snapping off, it rests on the surface under the pointer, moved to the grid step; [S22, S14; our own design]
+  - over empty ground, it stands on the ground with its lowest point on the ground plane, moved to the grid step. [S22; our own design]
+- With the overlap check on, a place where the ghost would overlap another part is not taken: the ghost stays at the last free place it had and its outline turns to the warning colour while the pointer is over the blocked place. [S22; our own design]
+- When the pointer leaves the viewport the ghost is hidden and the pick is kept; it shows again when the pointer comes back. [our own design]
+
+### 4.3 Drop
+
+- A left click, or Space, drops the ghost: the part becomes a placement in the model at the ghost's place, rotation and colour. [S22]
+- After a drop, another ghost of the same part in the same rotation waits under the pointer, so a row of parts is a row of clicks; a preference turns this off. [S22]
+- Esc or a right click drops nothing and ends the pick. [S22]
+- The new placement goes into the submodel being edited and into the step being shown; when the last step is shown it goes into the last step. [our own design]
+- The newly dropped part becomes the selection, so the colour palette and details panel describe it. [our own design]
+- Each drop is one undoable change. [our own design]
+
+### 4.4 Edge cases
+
+- Hidden parts are ignored: the ghost neither seats on them nor rests on them. [our own design]
+- When the pointer points at the sky, the ghost stays where it last was. [our own design]
+- A part with no connectors at all (for example a sticker) is placed on surfaces and the ground by the grid only. [our own design]
+- Picking a part that is missing from the library is refused with a message; this can happen only from a stale favourite or the command line. [our own design]
+
+### 4.5 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `part.place` (part, colour, position, rotation, submodel, step, on) | dropping the ghost | changes the model [S22; our own design] |
+| `part.fit` (part, rotation, pointer ray or target placement) | moving the ghost | reads only; answers where the part would go and which connectors it would join [our own design] |
+
+- `part.place` with `on` set to a placement and no position seats the part on that placement's first free compatible connectors, so an agent can build without coordinates: `./formblocks cli part place 3001 --colour 4 --on p12`. [our own design]
+- `part.place` answers the new placement's id, position, rotation and the connectors it joined. [our own design]
