@@ -34,6 +34,7 @@ class Fit:
             "rotation": None if self.pose is None else list(self.pose.rotation),
             "seated": self.seated,
             "joined": [] if self.seat is None else [pair.as_dict() for pair in self.seat.pairs],
+            "marks": [] if self.seat is None else [list(point) for point in self.seat.marks],
             "blocked": self.blocked,
             "overlaps": [item.as_dict() for item in self.overlaps],
         }

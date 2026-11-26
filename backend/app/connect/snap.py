@@ -91,6 +91,7 @@ class Seat:
     pose: Pose
     correction: Vec3
     pairs: tuple[Pair, ...]
+    marks: tuple[Vec3, ...] = ()
 
     @property
     def joined(self) -> int:
@@ -102,6 +103,7 @@ class Seat:
             "rotation": list(self.pose.rotation),
             "correction": list(self.correction),
             "joined": [pair.as_dict() for pair in self.pairs],
+            "marks": [list(point) for point in self.marks],
         }
 
 
@@ -318,7 +320,13 @@ def snap(
     if chosen is None:
         return None
     seated = tidy(round_vec(add(pose.translation, chosen.correction), SEAT_STEP), 9)
-    return Seat(Pose(pose.rotation, seated), sub(seated, pose.translation), chosen.pairs)
+    final = Pose(pose.rotation, seated)
+    marks: list[Vec3] = []
+    for pair in chosen.pairs:
+        point = final.point(held.connectors[pair.held].position)
+        if not any(distance(point, known) < settings.mate_distance for known in marks):
+            marks.append(tidy(round_vec(point, SEAT_STEP), 9))
+    return Seat(final, sub(seated, pose.translation), chosen.pairs, tuple(marks))
 
 
 def _same_rotation(a: Pose, b: Pose, tolerance: float = 1e-6) -> bool:

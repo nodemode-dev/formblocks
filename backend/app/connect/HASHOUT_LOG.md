@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## Marks for the connectors a seat joins · 0.2.0 (snap.py, fit.py)
+
+`SPEC.md` 4.2 and 7.3 show small marks at the connectors a ghost would join. A seat now carries them as model positions, one per joined place (a receptacle that mates both a stud and nothing else is one mark; two pairs at one place are one mark), rounded like the seat, so the window draws them without knowing anything about kinds. They are in `Seat.as_dict` and `Fit.as_dict` beside the pairs. Checked: a 3001 seated one stud over on a 3001 gives six marks at y = -24, crosswise four.
+
 ## Free connectors are worked out only near the held part · 0.2.0 (snap.py)
 
 Finding which neighbour connectors are taken looked at every connector of every neighbour, so a part dragged over a 32 by 32 baseplate tested all 1,024 studs on every pointer move. Only connectors that a correction within reach can bring a held connector to matter: those in the held part's box grown by the reach and the mating distance. Occupancy is now worked out in that zone only. Checked on the full library: a 3001 over a 3811 baseplate with forty bricks on it snaps in 2.1 ms instead of 4.7 ms, and the snap table, the occupied cases, the twenty-brick wall, the 1,646-seat sweep and the hysteresis walk give the same answers as before.
