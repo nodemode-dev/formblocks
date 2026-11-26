@@ -1,6 +1,6 @@
 from app.cmd import args
 from app.cmd.registry import CommandError, Param, command
-from app.doc import convert, files, views
+from app.doc import convert, files, recent, views
 from app.doc.model import META, PLACE, SUB, key_of, new_placement
 
 PATH = 4096
@@ -151,6 +151,11 @@ def tree(doc, submodel: str | None = None) -> dict:
         "submodel": views.submodel_json(doc.model, key, counts),
         "submodels": [{"name": doc.model.name_of(k), "uses": counts.get(k, 0), "main": k == doc.model.main} for k in doc.model.keys()],
     }
+
+
+@command("model.recent", "Open Recent", "Read the last ten files opened or saved, newest first, each with whether it still exists.", kind="read")
+def recent_files(doc) -> dict:
+    return {"files": recent.listing(doc.store.parent)}
 
 
 @command("model.report", "Open Report", "Read what opening the model reported: lines that could not be read, with their line numbers, and the text encoding.", kind="read")

@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Reading the recent files · 0.2.0 (app/cmd/commands/model.py)
+
+`model.recent` is `file.recent` of `SPEC.md` 14.7, the read behind File, Open recent and the start card: the remembered files newest first with their kind, when they were last opened or saved, and `exists`. Choosing one is `model.open` with its path, so the list needs no command of its own to open.
+
 ## Recent files are kept by the engine · 0.2.0 (app/doc/recent.py, app/doc/document.py)
 
 `SPEC.md` 14.4 lists the last ten files opened or saved, newest first. The engine keeps them in `recent.json` in its data folder, because the command line and agents open files too and the window should list those. A file is remembered when a model is opened from it or saved to it as the model's project file; an LDraw export is not the model's file and a library part opened as a placement has no file, so neither is listed. Opening the same file again moves it to the top instead of listing it twice. A list that cannot be written is let go silently: losing a recent entry must never fail an open or a save. Whether each file still exists is answered when the list is read, so a moved file shows greyed (`SPEC.md` 14.4) without the engine watching the disk.
