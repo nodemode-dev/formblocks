@@ -988,7 +988,7 @@ These are outside FormBlocks 0.x. Each is described here so a later plan can pic
 
 ### 20.5 Further connection kinds
 
-- Connections beyond stud to anti-stud: Technic pins and the holes that take them, axles that slide and turn in holes in fixed steps, clips on bars, hinges with a turning axis, ball joints, and the turning point of a turntable. Each would be a connector kind registered with the connection model and found from part geometry first, as `CONNECTIONS.md` does for studs, with the pivot tool of section 5.2 turning parts about the joints they make. [S25, S29, S46]
+- Connections beyond stud to anti-stud: pins and the holes that take them, axles that slide and turn in holes in fixed steps, clips on bars, hinges with a turning axis, ball joints, and the turning point of a turntable. Each would be a connector kind registered with the connection model and found from part geometry first, as `CONNECTIONS.md` does for studs, with the pivot tool of section 5.2 turning parts about the joints they make. [S25, S29, S46]
 
 ### 20.6 Flexible parts
 
