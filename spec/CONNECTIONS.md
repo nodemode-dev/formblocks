@@ -7,7 +7,7 @@ Version 0.1.0. Written for Phase 5 of the development plan. The code lives in `b
 ## Scope of this pass
 
 - Two connector kinds: `stud` and `anti_stud`. Pins, axles, clips, bars, hinges, ball joints and flexible parts are later kinds, added as modules without changing the service (see "Adding a kind").
-- Snapping while a part is dragged, a grid when nothing snaps, an overrides file for parts the derivation gets wrong, and a coarse collision check that can be switched off.
+- Snapping while a part is dragged, a grid when nothing snaps, an overrides file for parts the derivation gets wrong, and the overlap check (the coarse check `spec/NAMES.md` names), which can be switched off.
 - All coordinates are LDraw coordinates in LDU, with -Y up [LDRAW]. The conversion to the window's scene happens only in the engine's render output [LDRAW]; nothing in this document is in scene coordinates.
 
 ## Terms
@@ -441,16 +441,16 @@ Every entry carries its own header, so it can be reviewed, credited and moved on
 - When the library's copy of `file` has a different first line than `description`, or a later `UPDATE` than `checked_against`, the entry still applies and the part is listed by `./formblocks cli` as "override to recheck".
 - Overrides change the connectors' cache key, so editing the file recomputes only the parts it names, and the parts that use the files it names.
 
-## The coarse collision check
+## The overlap check
 
-Optional, off by default, with a switch in the window and a flag on the commands. It is the first thing dropped if the calendar slips (development plan, Phase 5).
+The coarse check named the overlap check in `spec/NAMES.md`; what the person sees of it is in `spec/SPEC.md` section 8. Optional, off by default, with a switch in the window and a flag on the commands. It is the first thing dropped if the calendar slips (development plan, Phase 5).
 
 ### What it compares
 
 - Each part gets a body box: the bounding box, in part coordinates, of its triangles that do not come from a stud primitive (the walk knows which do). Studs are left out because a seated stud stands inside the cavity of the part above, and counting it would make every seated pair collide. For the examples: 3001, x -40 to 40, y 0 to 24, z -20 to 20; 3023b, x -20 to 20, y 0 to 8, z -10 to 10; 3068b, x -20 to 20, y 0 to 8, z -20 to 20; 3039, x -20 to 20, y 0 to 24, z -30 to 10 [PART].
 - Each box is shrunk by 0.5 LDU on every side, so parts that touch face to face, as a seated brick on a brick or two bricks side by side, do not collide.
 - The box is placed by its placement as an oriented box, and the dragged part's box is tested against the boxes of placements found near it in the spatial hash with the separating axis test for two oriented boxes (the three face axes of each and the nine cross products).
-- Overlap on the snapped pose marks the ghost as colliding; with the check on, a colliding drop is refused with a message. With it off, nothing is tested.
+- With the check on, a pose (snapped or on the grid) whose box overlaps another is not taken: the ghost keeps the last pose it had that did not overlap and is marked as blocked while the pointer stays over the overlapping place, so a drop never makes an overlap (`spec/SPEC.md` section 4.2). With it off, nothing is tested.
 
 ### Why it can be wrong
 

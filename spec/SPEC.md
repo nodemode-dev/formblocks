@@ -416,14 +416,14 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The check is off at the first start; the last state chosen is remembered. [our own design]
 - With the check on, placing, dragging and duplicating never put a part where it would overlap; the part stays at the last free place (sections 4 and 5). [S22, S35]
 - With the check off, parts may share space freely. [S35]
-- The check is coarse in 0.x: each part is stood in for by a box fitted to its body without its studs, shrunk by one LDU on every face, so parts that only touch, and studs sitting in the parts above them, never count. [our own design]
+- The check is coarse in 0.x: each part is stood in for by a box fitted to its body without its studs, shrunk a little on every face, so parts that only touch, and studs sitting in the parts above them, never count. The box, the amount it is shrunk and the test are defined in `CONNECTIONS.md`, "The overlap check". [our own design]
 - Two parts joined through seated connectors are never reported as overlapping each other. [our own design]
 - The check looks only at the parts being placed or moved against their neighbours, so its cost does not grow with the size of the model. [S35; our own design]
 - Turning the check on looks once over the whole model and marks any overlaps already there; it does not move anything. [our own design]
 
 ### 8.3 Edge cases
 
-- A sloped or round part's box is larger than the part, so the coarse check can refuse a place that would really fit; turning the check off, or holding the drag override of section 7.3, places it anyway. [S35; our own design]
+- A sloped or round part's box is larger than the part, so the coarse check can refuse a place that would really fit; turning the check off places it anyway (the drag override of section 7.3 turns off snapping, not this check). [S35; our own design]
 - Hidden parts take part in the check, because hiding is only a view. [our own design]
 - If the check cannot keep up while a large selection is dragged, the drag carries on and the check runs when the selection is put down, marking any overlap. [S35; our own design]
 
