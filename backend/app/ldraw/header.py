@@ -322,6 +322,27 @@ def read_header(records: Sequence[Record]) -> Header:
     return header
 
 
+MODEL = "Model"
+REPOSITORY_LICENSE = "Licensed under CC BY 4.0 : see CAreadme.txt"
+
+
+def model_header(
+    title: str,
+    name: str,
+    author: str,
+    username: str | None = None,
+    license: str | None = None,
+    repository: bool = False,
+) -> Header:
+    header = Header(title=title.strip(), name=name.strip(), author=author.strip(), username=username)
+    if repository:
+        header.ldraw_org = LdrawOrg(kind=MODEL)
+        header.license = license or REPOSITORY_LICENSE
+    elif license:
+        header.license = license
+    return header
+
+
 KEYWORDS_WIDTH = 80
 
 

@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## The header FormBlocks writes on a model · 0.2.0 (header.py, __init__.py)
+
+`model_header` builds the header `spec/LDRAW.md` asks FormBlocks to write on every model and submodel it saves: title, `Name:` and `Author:` with the user name in square brackets when there is one. A licence line is added only when the person set one (`SPEC.md` 14.3); `repository=True` adds `!LDRAW_ORG Model` and, unless another licence is given, the CC BY 4.0 line the model repository asks for, because a person's own model is under the licence they choose and FormBlocks must not choose it for them.
+
 ## Which blocks the main model reaches · 0.2.0 (mpd.py, model_file.py)
 
 The multi-part extension draws a block only when the main model references it, directly or through other blocks. `reachable_names` walks that graph from the main model over normalised names, with a seen set so a block that references itself or an ancestor ends the walk instead of looping; the reader does not refuse such a cycle, because refusing would lose the file, and the flattener is the place that must stop at one. `MpdDocument.reachable` and `ModelFile.reachable` answer it for raw blocks and for read models; `ModelFile.unreferenced` lists the submodels nothing reaches, which the model tree can show and a save keeps, since the specification never says to drop them.

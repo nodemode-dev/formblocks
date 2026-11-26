@@ -38,6 +38,7 @@ from .header import (
     Preview,
     Title,
     header_length,
+    model_header,
     read_header,
     write_header,
 )
@@ -139,6 +140,7 @@ __all__ = [
     "issues",
     "join_mpd",
     "join_steps",
+    "model_header",
     "model_records",
     "normalise_name",
     "parse_bfc",
