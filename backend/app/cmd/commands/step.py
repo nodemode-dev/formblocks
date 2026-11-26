@@ -88,3 +88,8 @@ def move_parts(doc, step: int, ids: list | None = None) -> dict:
     doc.model.reindex()
     doc.label = "Move %s to step %d" % (args.count(len(chosen)), step)
     return _steps(doc, key)
+
+
+@command("step.list", "Steps", "Read the steps of a submodel: each step's number, name and placement ids, and which step is shown.", params=(args.submodel_param(),), kind="read")
+def list_steps(doc, submodel: str | None = None) -> dict:
+    return _steps(doc, args.submodel(doc, submodel))

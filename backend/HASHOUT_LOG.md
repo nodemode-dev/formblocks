@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Reading the steps · 0.2.0 (app/cmd/commands/step.py)
+
+`step.list {submodel?}` is the read behind the Steps tab (`SPEC.md` 11.6): the submodel's steps with their numbers, names and placement ids, how many other lines each keeps, and which step is shown. It answers the same shape the step changes answer, so an agent reading after a change sees the same thing the change told it.
+
 ## Reading the selection · 0.2.0 (app/cmd/commands/select.py)
 
 `select.get` is `SPEC.md` 6.5's `selection.get`, the read behind the status bar and the details panel: the selected placements in full, how many and in how many colours (the status bar's sentence, `SPEC.md` 6.3), and the centre of their origins, which is where the details panel puts its fields for several parts (`SPEC.md` 5.3) and the default pivot of `part.rotate`. It reads only, so it neither moves the revision nor asks for approval.
