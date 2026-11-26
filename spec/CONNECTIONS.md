@@ -506,3 +506,15 @@ Before a module's primitive list is written, its author reads the official primi
 - The cache key is the library release and archive checksum [LDRAW], the part's file name, the hash of the overrides entries that the walk met for this part, and the version of each registered kind module. Any change to one of these recomputes only the parts it touches.
 - Per placement, connectors in model coordinates are computed on demand from the cached list and the placement's transform, and kept in the spatial hash until the placement changes.
 - `./formblocks cli connectors <part>` prints a part's connectors in the form of the tables in "Worked examples", with each one's `source`; the same operation is an MCP tool, read-only. It is how an override's author checks an entry, and how this document's examples can be checked once the engine exists.
+
+## Sources
+
+All read on 26 November 2026. Everything not marked with a key is FormBlocks' own design.
+
+- [LDRAW] `spec/LDRAW.md` in this repository, which gives the ldraw.org source of each LDraw fact used here (units, axes, dimensions, line types, the transform, back-face culling, lookup, release names).
+- [LIB] LDraw.org Official Parts Library Specifications, revision 2.4, 3 February 2023: the origin and stud orientation rule for parts. https://www.ldraw.org/article/512.html
+- [PRIM] Primitives Reference, ldraw.org wiki: the names and descriptions of the stud, tube and underside primitives. https://wiki.ldraw.org/wiki/Primitives_Reference
+- [PART] Official library files fetched one by one from `https://library.ldraw.org/library/official/parts/` and `https://library.ldraw.org/library/official/p/`. Parts and sub-parts: `3001.dat`, `s/3001s01.dat`, `3003.dat`, `s/3003s01.dat`, `s/3003s02.dat`, `3023.dat`, `3023b.dat`, `s/3023bs01.dat`, `3039.dat`, `s/3039s01.dat`, `3068b.dat`, `s/3068bs01.dat`. Primitives: `stud.dat`, `studa.dat`, `stud2.dat`, `stud3.dat`, `stud4.dat`, `stud4a.dat`, `stud4o.dat`, `stud6.dat`, `stud9.dat`, `stud10.dat`, `stud12.dat`, `stud13.dat`, `stud15.dat`, `stud16.dat`, `stud17.dat`, `stud17a.dat`, `stud23.dat`, `stud26.dat`, `studel.dat`, `studh.dat`, `studp01.dat`, `studx.dat`, `stud2s.dat`, `stud-logo.dat`, `stud2-logo.dat`, `ridge.dat`, `stug-1x2.dat`, `stug-2x2.dat`, `stug2-1x2.dat`, `box3u2p.dat`, `box3u4a.dat`, `box4.dat`, `box4-4a.dat`, `box4t.dat`, `box5.dat`, `4-4cyli.dat`, `4-4ring3.dat`, and the circle, disc and edge primitives these reference. All carry `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`.
+- [ours] Hand arithmetic and a throwaway script, kept outside the repository and not part of FormBlocks, that walked the fetched files with the rules in this document; its output matched every number in the worked examples and the brick-on-brick snap table.
+
+No program other than that script, and no other program's data, documentation or connection format, was used.
