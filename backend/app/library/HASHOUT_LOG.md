@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## One service object for the engine · 0.2.0 (service.py)
+
+The scaffold's engine needs one thing to hold, so `LibraryService` keeps the located library, its resolver, index and colour table and hands out each on demand; it imports nothing from the web framework or any other app module and takes the data folder, the folder setting, the quality and, for checks, the environment as arguments. Every command that needs a part raises `NoLibrary` when none is installed, which the command layer turns into the answer `spec/SPEC.md` 1.3 asks for. `status` gathers what the library card, the Library preferences page and `app.state` show; `card` asks the server for the size only when called, since the library card shows the size reported at that moment and the specification allows no other network use. A located folder that has gone missing is looked for again, so the library card comes back (17.4). Only one fetch runs at a time, and after a fetch the library is located afresh, which drops the old index, resolver and colours. The index is kept in memory once opened; `index_stale` and `rebuild_index` let the engine rebuild in the background when a person's own folder changes and swap the new index in only when it is complete, and `index_if_ready` gives the last saved one meanwhile (2.7). The colour table is read again when `LDConfig.ldr` changes size or time.
+
 ## A part moved into the sub-parts keeps its folder · 0.2.0 (index.py)
 
 Seven files in the whole library are moved not to another part but to a sub-part, written `~Moved to s\2421a`. Taking only the last name made `2421a.dat` point at itself and others at a part of the wrong name. The target now keeps its folder (`s/2421a`), so it is never mistaken for a part number; such a target is not in the index, and `follow` then returns the moved file itself, which is not listed and is found only by its exact number. Of the 1,163 moved files, 990 lead to a plain part, 162 to an obsolete one, four to aliases or physical colour parts, and these seven to sub-parts; 49 are chains, such as 100 to 3665 to 3665a.
