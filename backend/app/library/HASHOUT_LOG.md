@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## The parts index · 0.2.0 (index.py)
+
+The index holds one entry per file directly in `parts`: number, file, description as written, category, keywords, `!LDRAW_ORG` type, qualifiers and update, author and licence (the palette shows the last two, `spec/LDRAW.md`), a kind and a printed flag. Sub-parts in `parts/s` and primitives in `p` are not entries at all, since they are never listed or searched (`spec/SPEC.md` 2.2); a file in `parts` whose own type says sub-part or primitive is kept with that kind and never listed. The kind decides what the palette lists: only plain parts. Moved, alias (`=` or the `Alias` qualifier), physical colour (`_` or the qualifier), third-party (`|`, `~|`) and obsolete (`~`) files stay in the index so an exact number still finds them. A moved file's target is the file its one type 1 line names, else the last word of `~Moved to`; chains are followed to the end with a guard against loops, and `follow` returns the final part, so picking `3023` picks `3023b`. "Printed" has no definition in the specification; we take a description word `Pattern`, `Print` or `Sticker`, or the `Sticker` category, so the palette's switch has something to act on, and leave the rule open to refinement. Headers are read by eight threads because the work is mostly waiting on the disk; progress is reported every 500 files. Parts in a category are ordered by natural description order, then number.
+
 ## The release name from the files themselves · 0.2.0 (release.py)
 
 `complete.zip` carries no release file of its own, so the library update is the greatest `UPDATE YYYY-RR` among the `!LDRAW_ORG` lines of `parts`, `parts/s`, `p`, `p/8` and `p/48` (`spec/LDRAW.md` "What FormBlocks records"). Sub-parts and primitives are read too, because a release that changed only a primitive still names itself there. `YYYY-RR` sorts correctly as text, and only that shape counts, so `ORIGINAL` and the colour file's date never win. The specification lists as not verified that every changed file carries its release tag; this rule rests on that assumption, as the specification already says.
