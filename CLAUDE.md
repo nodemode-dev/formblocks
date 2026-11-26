@@ -18,6 +18,28 @@ FormBlocks is a Form family desktop app for building with bricks on the open LDr
 12. Versions are `x.yy.z`, bumped by hand at every version site in one commit: `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/version.ts`, `backend/app/__init__.py`, and the first heading of `CHANGELOG.md`.
 13. Planning documents (DEV_PLAN, BUILD_NOTES, TEST_PLAN, a root HASHOUT_LOG) live in the planning sidecar, not in this tree.
 
+## FormBlocks' own rules
+
+1. The clean room, strictly. FormBlocks is written from `spec/` and from the public LDraw documentation on ldraw.org only. Never open the source, binary, data, project files, connection data, help text or artwork of any brick building program or CAD product, and never fetch or quote them. The pages `spec/PROVENANCE.md` lists were read for outcomes only; do not go back to them for wording. Code may be adapted only from the Apache-2.0 family apps (FormCAD, FormVis, FormSculpt, FormDeck, form.ext-registry, and form.ext's `contract/`, `sdk/` and `templates/`), never from a GPL family repository.
+2. `spec/` is the authority. `SPEC.md` says what the person can do and see, `LDRAW.md` how LDraw files and the library are read and written, `CONNECTIONS.md` the connector kinds and snapping, `NAMES.md` the names of FormBlocks' own tools, `PROVENANCE.md` where each rule was learned. Where a plan or a task differs from `spec/`, `spec/` is right; say so in the hashout log and to the owner rather than changing behaviour quietly.
+3. The parts library is data the person fetches, never bundled: not in this repository, an installer, a release or a test folder. It comes from `https://library.ldraw.org/library/updates/complete.zip` only after the person's consent, given on the library card in the window or with `./formblocks cli library fetch --i-consent "<address> <licence>"`. An agent can never give that consent; the engine refuses a fetch an agent asks for. The attribution of `spec/LDRAW.md` "The attribution FormBlocks shows" is shown word for word in the About box, beside the consent and in `NOTICE.md`.
+4. A saved model, MPD or `.fblk` holds references to parts, never a part file's own lines (`spec/LDRAW.md`, "The licence").
+5. -Y is up in LDraw and +Y in the window's scene: the one conversion lives in `backend/app/mesh/scene.py` and nowhere else.
+6. Other products are named only in the README's "instead of" line, the trademark notice and FormPortal's `alt_of` field, and LDraw only as the format and library it is.
+
+## The packages
+
+| Package | Holds |
+| --- | --- |
+| `backend/app/ldraw/` | the LDraw reader and writer: lines, headers, colours, MPD documents, steps, back-face culling, FormBlocks' own `!FORMBLOCKS` lines |
+| `backend/app/library/` | finding or fetching the library, the parts index and search, categories, the colour table, the file resolver; standard library only, no web framework |
+| `backend/app/mesh/` | a part flattened into one mesh with `numpy`, cached in the data folder by library update, quality and part |
+| `backend/app/connect/` | connector kinds, each registering itself, and the snapping rule of `spec/CONNECTIONS.md` |
+| `backend/app/doc/`, `backend/app/cmd/` | the model of submodels, steps and placements, and the one command catalogue |
+| `backend/app/services/library_host.py` | the one `LibraryService` the engine holds, its fetch job and its index build |
+| `backend/app/core/settings.py` | the person's settings in `settings.json` in the data folder |
+| `backend/app/routers/` | the routes, each listed once in `ROUTERS` in `backend/app/main.py` |
+
 ## Layout notes
 
 - Ports: the window on http://localhost:5330 (Vite, `server.host` false, `strictPort`), its preview on 5331, the engine on http://127.0.0.1:8330 (`FORMBLOCKS_PORT`). Identifier `ai.nodemode.formblocks`.
