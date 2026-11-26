@@ -227,3 +227,44 @@ The flattener turns one part into one mesh whose triangles all face outward with
 6. The face normal of a counter-clockwise triangle `p1 p2 p3` is `(p2 - p1) x (p3 - p1)`, normalised; it points outward because the axes are right-handed [ours, from FF].
 7. Type 2 lines become the edge list and type 5 lines the conditional edge list, both transformed by `M`; their winding does not matter [ours].
 8. Because the conversion `C` to the scene has determinant +1, it never changes the result of step 4 [ours].
+
+## The library on disk
+
+### Folders
+
+Measured in today's `complete.zip`, whose single top folder is `ldraw/` [ZIP]:
+
+| Folder | Holds | Files today |
+| --- | --- | --- |
+| `ldraw/` | `LDConfig.ldr`, `CAreadme.txt`, `CAlicense.txt`, `CAlicense4.txt`, `Readme.txt`, two other colour files, and a parts-list tool with three source archives | 11 |
+| `ldraw/parts/` | parts, the files a model places [README] | 24985 |
+| `ldraw/parts/s/` | sub-parts, referenced as `s\name.dat` [README, FF] | 9321 |
+| `ldraw/parts/textures/` | texture images for patterned parts | 139 |
+| `ldraw/p/` | primitives, small reusable shapes [README] | 1790 |
+| `ldraw/p/48/` | high-resolution primitives, referenced as `48\name.dat` [README, FF] | 928 |
+| `ldraw/p/8/` | low-resolution primitives | 127 |
+| `ldraw/models/` | sample models | 147 |
+
+- A folder holding `p` and `parts` is a valid library; sub-parts need `parts/s`, and the low- and high-resolution primitives need `p/8` and `p/48` [F-LIB].
+- The archive has 37448 entries in all, counting folders [ZIP].
+- The `parts` count includes moved files, aliases and other non-placeable files, so it is not the number of distinct shapes [ours].
+
+### Looking a file up
+
+- The format lists the places a sub-file may be: the `parts` folder, the `p` folder, the `models` folder, the referencing file's own folder, a path relative to one of these, or a full path [FF]. It gives no order [FF].
+- A standard order has been proposed on the ldraw.org forums but not ratified; the latest proposal is `p`, `parts`, `models`, the library root, then the unofficial `p` and `parts` [F-PATH].
+- FormBlocks' order, for a reference `name` (lower-cased, `\` read as `/`) [ours]:
+  1. The blocks of the same MPD document, when the reference is in one.
+  2. The folder of the model file being opened, for references made from the model's own files only, never from inside a library file.
+  3. `parts/name`.
+  4. `p/name`.
+  5. `models/name`.
+  6. Not found: the placement is kept, drawn as a marked box, and reported once.
+- A prefix in the name is part of the path: `s\3001s01.dat` is `parts/s/3001s01.dat`, `48\4-4cyli.dat` is `p/48/4-4cyli.dat` [FF, PART]. Rule 3 before rule 4 is the safe order because no official primitive shares a name with a part [ours, unverified across the whole library; see "Not verified"].
+- The unofficial library (Parts Tracker files) is not fetched or searched in this pass [ours].
+
+### High- and low-resolution primitives
+
+- Ordinary curved primitives use 16 segments to a circle; a series built on 48 segments is the high-resolution set [PRIM].
+- Two uses are described on the ldraw.org forums: a part may name a high-resolution primitive itself, as `48\4-4cyli.dat`, which is then found through the normal `p` lookup; or a program may put `p/8` or `p/48`, one of them and never both, ahead of `p` to swap every ordinary primitive for a coarser or finer one; a program may ignore both folders as long as it keeps the folder prefix when it looks a name up [F-RES].
+- FormBlocks in this pass: only the first use. A `48\` or `8\` reference is honoured as written; plain names are never swapped [ours]. A "low detail" setting that puts `p/8` ahead of `p` for very large models is left for later and would change the cache key [ours].
