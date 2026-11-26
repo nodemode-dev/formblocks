@@ -523,3 +523,56 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - `part.place` accepts a submodel name wherever it accepts a part number, so placing a use is the same command as placing a part. [our own design]
 - From the command line and for agents, every command that changes parts takes `--submodel` to say which submodel it acts in, so nothing depends on which submodel the window has entered. [our own design]
+
+## 11. Building steps and walking through them
+
+### 11.1 What the person sees
+
+- The Steps tab in the right column lists the steps of the submodel being edited, numbered from 1, each with an optional name. [S33]
+- A step row opens to show the parts added in it, each with a small thumbnail, description and colour; a use of a submodel shows its name. [S21, S33]
+- A search box over the list narrows the rows to parts whose description, number or colour matches. [S33]
+- The toolbar holds the step controls: first, previous, next and last, and "Step 4 of 12". [S14, S15]
+
+### 11.2 Walking
+
+- Showing step k draws every part of steps 1 to k and hides every later part. [S14]
+- The parts added in step k are drawn normally and the parts of earlier steps a little faded, so what is new stands out; a preference turns the fading off. [S37; our own design]
+- Comma and full stop show the previous and next step; Home and End the first and last, when the viewport has the keyboard. [S14, S15; our own design]
+- Clicking a step row shows that step. [S33; our own design]
+- The step shown is also where work goes: parts placed while step k is shown are added to step k (section 4.3). [our own design]
+- Opening a model shows its last step, so the whole model is visible. [our own design]
+
+### 11.3 Changing steps
+
+- Ctrl+Enter (Cmd+Enter) adds a new empty step right after the step shown and shows it. [S28, S33]
+- "Move to previous step" and "Move to next step" (Ctrl+comma, Ctrl+full stop) move the selected parts one step back or on. [S21; our own design]
+- "Move to new step" puts the selected parts in a new step right after the step shown. [S21]
+- Part rows can be dragged from one step row to another. [S14]
+- Deleting a step moves its parts into the next step, or into the step before it when it is the last. [S33; our own design]
+- A step's name is typed on its row; how names are kept in an LDraw file is set out in `LDRAW.md`. [S33; our own design]
+- Each of these is one undoable change. [our own design]
+
+### 11.4 Rules
+
+- Every placement is in exactly one step; the order of placements within a step is the order they were added and has no meaning for walking. [S1; our own design]
+- Each submodel has its own steps; a use of a submodel is one row of one step of its parent. [S30, S33]
+- In an LDraw file, steps are separated by `0 STEP` lines. [S1, S12]
+
+### 11.5 Edge cases
+
+- A file with no `0 STEP` lines opens as a single step. [S1]
+- Empty steps are kept, shown as empty, and saved. [our own design]
+- A part the person has hidden stays hidden whatever step is shown (section 9.4). [our own design]
+
+### 11.6 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `step.list` (submodel) | Steps tab | reads only [S33] |
+| `step.show` (number, or first, previous, next, last) | step controls, keys, rows | view only [S14, S15] |
+| `step.add` (after) | Ctrl+Enter | changes the model [S33] |
+| `step.delete` (number) | step row | changes the model [S33] |
+| `step.move_parts` (parts, to step, or "new") | move commands, dragging rows | changes the model [S21] |
+| `step.rename` (number, name) | step row | changes the model [S33; our own design] |
+
+- Agents and scripts give the step explicitly: `part.place --step 3`, or `--step new` to start a new step with the placed part. [our own design]
