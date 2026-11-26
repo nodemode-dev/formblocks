@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
 from ..connector import Connector, make
-from ..vec import UP, Pose, apply, column, length
+from ..geometry import Mesh
+from ..vec import DOWN, UP, Pose, apply, column, dot, length
 from . import Kind, Mate, axial_mate, register
 
 DATA_FILE = Path(__file__).with_name("stud.json")
@@ -54,4 +56,52 @@ class StudKind(Kind):
         return axial_mate(a, b, SPIN)
 
 
+class AntiStudKind(Kind):
+    name = "anti_stud"
+    mates_with = frozenset({"stud"})
+    version = VERSION
+    body = True
+
+    def __init__(self, data: dict[str, Any] = DATA) -> None:
+        tube = data["tube"]
+        self.files = frozenset(name.lower() for name in data["tubes"])
+        self.free_end = (0.0, float(tube["free_end_y"]), 0.0)
+        self.tolerance = float(tube["unit_tolerance"])
+        self.upright = math.cos(math.radians(float(tube["upright_degrees"])))
+        self.settle_above = float(tube["settle_above"])
+        self.settle_reach = float(tube["settle_reach"])
+
+    def claims(self, file_name: str) -> bool:
+        return file_name in self.files
+
+    def from_reference(self, file_name: str, transform: Pose) -> list[Connector]:
+        if not _unit_columns(transform, (0, 2), self.tolerance):
+            return []
+        axis = apply(transform.rotation, UP)
+        if length(axis) < 1e-9:
+            return []
+        return [make(self.name, transform.point(self.free_end), axis, source=f"tube:{file_name}")]
+
+    def settle(self, mesh: Mesh, own: list[Connector]) -> list[Connector]:
+        yb = mesh.bottom()
+        if yb is None:
+            return own
+        kept: list[Connector] = []
+        for item in own:
+            if not item.source.startswith("tube:") or dot(item.axis, DOWN) < self.upright:
+                kept.append(item)
+                continue
+            gap = yb - item.position[1]
+            if gap > self.settle_reach:
+                continue
+            if gap > self.settle_above:
+                item = make(self.name, (item.position[0], yb, item.position[2]), item.axis, source=item.source)
+            kept.append(item)
+        return kept
+
+    def mate(self, a: Connector, b: Connector) -> Mate | None:
+        return axial_mate(a, b, SPIN)
+
+
 STUD = register(StudKind())
+ANTI_STUD = register(AntiStudKind())

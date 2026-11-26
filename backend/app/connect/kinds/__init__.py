@@ -58,6 +58,9 @@ class Kind:
     def from_reference(self, file_name: str, transform: Pose) -> list[Connector]:
         return []
 
+    def settle(self, mesh: Mesh, own: list[Connector]) -> list[Connector]:
+        return own
+
     def from_mesh(self, mesh: Mesh, connectors: list[Connector]) -> list[Connector]:
         return []
 
