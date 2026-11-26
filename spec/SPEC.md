@@ -656,3 +656,67 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `parts.list_save` (path, comma or tab) | "Save parts list" | writes a file [S21, S40] |
 
 - `./formblocks cli parts list model.ldr --csv out.csv` reads a model file and writes its parts list without opening a window. [S21; our own design]
+
+## 14. Files
+
+### 14.1 The kinds of file
+
+- The project file is `.fblk`: the model written exactly as an LDraw multi-part document, plus FormBlocks' own state (camera, step shown, hidden parts, snap and grid, open tree rows, library update used) in comment lines that other LDraw programs ignore. The exact layout is in `LDRAW.md`. [S1, S2; our own design]
+- LDraw files are `.ldr` and `.mpd` for models, and `.dat` for parts. [S1]
+- A `.ldr` file may hold the multi-part structure too, so FormBlocks reads `.ldr` and `.mpd` the same way. [S40]
+
+### 14.2 New, open, save
+
+- Ctrl+N (Cmd+N) starts a new model named "Untitled" with one empty step. [S28; our own design]
+- Ctrl+O opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file; dropping such a file on the window opens it too. A `.dat` file opens as a model holding that part's own lines. [S1, S28; our own design]
+- Ctrl+S saves to the file the model came from when it is a `.fblk`; a model opened from an LDraw file, or never saved, is saved as a new `.fblk` and the person is asked where. [S28; our own design]
+- Ctrl+Shift+S saves as a new `.fblk` under a new name. [S28]
+- Saving writes a new file beside the old one and then puts it in the old one's place, so a crash during a save never leaves a half-written file. [S41; our own design]
+- Closing the window, opening another model or starting a new one with unsaved changes asks: save, discard or cancel. [our own design]
+
+### 14.3 LDraw export and import
+
+- "Export LDraw" (Ctrl+E) writes the model as `.ldr` when it has no submodels and as `.mpd` when it has, unless the person picks the other; FormBlocks' own state is left out. [S2, S40; our own design]
+- Exported files are UTF-8 without a byte order mark, with CR LF line ends, a title line, a name line, an author line and, when set, a licence line. [S1, S12]
+- Opening an LDraw file brings in every part reference with its colour, position, rotation and step, every submodel, and every step. [S1, S2]
+- "Insert LDraw model" brings another LDraw file into the open model as a new submodel and places one use of it as a ghost. [our own design]
+- Lines FormBlocks does not use (comments, meta commands it does not know, and loose lines, triangles and quads in a model) are kept with the step they were in and written back in the same place. [S1; our own design]
+- A model opened and saved without changes keeps the same number of placements, and each keeps its part, colour, position and rotation exactly. [our own design]
+
+### 14.4 Recent files
+
+- File, Open recent lists the last ten files opened or saved, newest first; the start card shows the same list. [S15; our own design]
+- A recent file that no longer exists is shown greyed; choosing it offers to remove it from the list. [our own design]
+
+### 14.5 Safety copies and recovery
+
+- While there are unsaved changes, a safety copy of the model is written every two minutes to FormBlocks' own data folder, never over the person's file. [S21; our own design]
+- After a clean save or close, the model's safety copy is removed. [our own design]
+- When FormBlocks starts after it was stopped with unsaved changes, it offers each safety copy it finds, with the model's name and the time of the copy: open it, or throw it away. [S41; our own design]
+- An opened safety copy is a model with unsaved changes and no file, so the person chooses where it is saved. [S41; our own design]
+- Safety copies that were neither opened nor thrown away are removed after fourteen days. [our own design]
+- The interval can be changed or safety copies turned off in preferences. [S21; our own design]
+
+### 14.6 Edge cases
+
+- A reference to a part the library does not have is kept, drawn as a box in the warning colour with the part's name on it, and saved unchanged. [our own design]
+- A file that is not UTF-8 is read as Windows code page 1252, as the format allows, and saved as UTF-8; the person is told once. [S1]
+- A line that cannot be read (too few numbers, an unknown line type) is kept as it is and listed in a report the person can open; the rest of the file opens. [S1; our own design]
+- A file that cannot be written (a locked or read-only place) is not changed; the person is told and offered Save as. [our own design]
+- A model opened from a `.fblk` built with an older library update opens normally; parts the newer library has changed are drawn in their new shape. [S6; our own design]
+
+### 14.7 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `file.new` | Ctrl+N | changes files and the open model [our own design] |
+| `file.open` (path) | Ctrl+O, drop, recent | changes the open model [S1, S2] |
+| `file.save` (path) | Ctrl+S, Ctrl+Shift+S | writes a file [our own design] |
+| `file.export_ldraw` (path, ldr or mpd) | Ctrl+E | writes a file [S2, S40] |
+| `file.insert_ldraw` (path) | File menu | changes the model [our own design] |
+| `file.recent` | Open recent, start card | reads only [S15] |
+| `file.recovery` (list, open or discard) | start-up offer | reads, or changes files [S41; our own design] |
+| `file.close` (save, discard) | closing | changes the open model [our own design] |
+
+- `./formblocks model.ldr` starts the window with that model open; `./formblocks cli file convert in.mpd out.fblk` and back convert without a window. [our own design]
+- MCP tools that write a file outside the folder of the open model ask the person first, every time. [our own design]
