@@ -1,8 +1,10 @@
 # spec
 
-This folder is the clean-room specification of FormBlocks 0.x. It says what a person can do with the app and what they see, as outcomes, before any code exists. The code is written from these files and from nothing else that describes another program.
+This folder is the clean-room specification of FormBlocks 0.x. It says what a person can do with the app and what they see, as outcomes. It was written in 0.1.0, before any code existed; from 0.2.0 it is kept in line with what is built, so where the code and this folder differ one of them is changed, by hand and in its own commit. The code is written from these files and from nothing else that describes another program.
 
-## The files, in reading order
+## The six files, in reading order
+
+The folder holds six files, this page included: one page about the folder and five that specify.
 
 | File | What it holds |
 | --- | --- |
