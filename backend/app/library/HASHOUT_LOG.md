@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## Downloading with resume · 0.2.0 (download.py)
+
+The standard library's `urllib` is enough and honours the system's proxy settings, so no HTTP dependency is added to a package that must stand alone. `probe` asks with `HEAD` for the size, `last-modified`, `etag` and whether ranges are served, so the library card can show the size the server reports at that moment (`spec/SPEC.md` 1.3). The archive is written to `complete.zip.part` with a small state file holding the address, `etag`, `last-modified` and size. A later call with the same address asks for the rest with `Range` and `If-Range`, so a changed archive comes back whole (200) and replaces the part instead of being appended to it; a 206 that starts anywhere else, or a 416 for a part that is not the whole, throws the part away so the next try starts clean. Interruption, cancellation and a short body all leave the part in place for resuming. Only `https` is accepted, the archive is capped at 1 GiB both by its announced length and by the bytes actually read, and the SHA-256 is taken over the finished file, so a resumed download is hashed exactly like an unbroken one. Progress is reported per mebibyte; cancelling is a `threading.Event` checked between blocks.
+
 ## The record of a fetch · 0.2.0 (manifest.py)
 
 `<data>/library/manifest.json` holds what `spec/LDRAW.md` "What FormBlocks records" lists: the address, the byte count, the server's `last-modified` and `etag`, the SHA-256 of the archive as received, the release name and the time of the download, plus the folder it was unpacked into and its number of entries. It is plain indented JSON so a person can read it, written beside its name and moved into place so it is never half written. Unknown keys are ignored on reading, so a later FormBlocks can add fields without breaking an earlier one.
