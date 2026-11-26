@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## Colour codes: one integer, written in the form it came in · 0.2.0 (colours.py)
+
+A colour on a line is kept as one integer. Codes below 0x1000000 are written in decimal and anything from there up in upper-case hexadecimal with `0x`, so a direct colour `0x2008000` is written back exactly as `spec/LDRAW.md` shows it, and the obsolete hexadecimal forms above it survive a save without being understood. `resolve_code` is the specification's resolution rule (16 takes the current colour, 24 its edge, anything else itself); the edge lookup is passed in, so a caller with a colour table answers it and a direct colour's edge, which the format leaves open, is the caller's choice. An edge given as an RGB value is expected back as a direct-colour code, so every colour in the pipeline stays one integer.
+
 ## Numbers: read as decimals, written in the shortest exact form · 0.2.0 (numbers.py)
 
 A coordinate is read as a Python float from a plain decimal, with an exponent accepted because some writers emit one; `nan`, `inf`, hexadecimal and underscores are refused, since Python's own `float()` would take them and the format has no such numbers. Writing uses the float's shortest round-trip text, so `1.000` comes back as `1` and `0.70711` stays `0.70711`, and a value always reads back to the same float. An exponent in that text is spread out into plain digits, because the specification only shows plain decimals and other readers may not take `1e-05`. Negative zero is written `0`; it reads back equal. `format_fixed` serves the `!FORMBLOCKS` lines, which `spec/LDRAW.md` limits to three places.
