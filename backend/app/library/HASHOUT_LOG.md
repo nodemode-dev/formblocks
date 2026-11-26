@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## The public surface · 0.2.0 (__init__.py)
+
+The engine imports from `library` and nothing deeper: the service, the consent record and the errors it must turn into answers (`NoLibrary`, `ConsentRequired`, `FetchError`, `Cancelled`), the typed records it passes on (`PartEntry`, `Hit`, `Colour`, `Resolved`, `Manifest`, `LibraryCheck`), the quality setting, and the address, licence, consent text and attribution the window shows. The package uses the standard library only and does not import the LDraw parser lane; when that parser lands, the header reader here can give way to it without the surface changing.
+
 ## One service object for the engine · 0.2.0 (service.py)
 
 The scaffold's engine needs one thing to hold, so `LibraryService` keeps the located library, its resolver, index and colour table and hands out each on demand; it imports nothing from the web framework or any other app module and takes the data folder, the folder setting, the quality and, for checks, the environment as arguments. Every command that needs a part raises `NoLibrary` when none is installed, which the command layer turns into the answer `spec/SPEC.md` 1.3 asks for. `status` gathers what the library card, the Library preferences page and `app.state` show; `card` asks the server for the size only when called, since the library card shows the size reported at that moment and the specification allows no other network use. A located folder that has gone missing is looked for again, so the library card comes back (17.4). Only one fetch runs at a time, and after a fetch the library is located afresh, which drops the old index, resolver and colours. The index is kept in memory once opened; `index_stale` and `rebuild_index` let the engine rebuild in the background when a person's own folder changes and swap the new index in only when it is complete, and `index_if_ready` gives the last saved one meanwhile (2.7). The colour table is read again when `LDConfig.ldr` changes size or time.
