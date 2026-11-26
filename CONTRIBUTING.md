@@ -1,6 +1,6 @@
 # Contributing to FormBlocks
 
-Thank you for helping. FormBlocks is a Form family desktop app that keeps a list of notes, on your own computer with no account, and open to agents over MCP. It is also the starting point for new Form apps, so a change here should keep it small, working and easy to rename.
+Thank you for helping. FormBlocks is a Form family desktop app for building with bricks on the open LDraw parts library, on your own computer with no account, and open to agents over MCP. It is written from its own specification in `spec/`, which decides what it does; a change that differs from `spec/` changes `spec/` first, in its own commit, or is not made.
 
 ## Where to start
 

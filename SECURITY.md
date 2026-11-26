@@ -22,7 +22,8 @@ FormBlocks runs on your own computer, so what matters most are the ways somethin
 - **The engine** binds to 127.0.0.1 (port 8330 from source) and asks every request that changes something for the window's key. Anything that makes it reachable from another computer, or lets a web page you visit call it, is a vulnerability.
 - **Agents**: the MCP server (`./formblocks mcp`) and the command line (`./formblocks cli`) doing anything a command's description and its read-only mark do not allow.
 - **The agent dock**: its terminal and agent tabs. A tab's key reaching anything but the MCP server, a key outliving its tab, or the window's own key reaching a program's environment or command line.
-- **Files**: reading the engine's saved notes in a way that crashes the engine, exhausts memory or writes outside its data folder.
+- **Files**: a model file (`.fblk`, `.ldr`, `.mpd`, `.dat`), the parts library archive or a library folder that, when read or unpacked, crashes the engine, exhausts memory or writes outside the folder it belongs in; and an outside agent reading or writing a file without the person's approval in the window.
+- **The parts library fetch** starting without the person's own consent, or fetching anything but the library the consent names.
 
 Bugs that need someone to already control your computer, or to run a modified build, are ordinary bugs: please open an issue for those.
 
