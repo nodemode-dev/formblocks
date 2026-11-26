@@ -11,7 +11,7 @@ Load `sub-skills/laws-and-logs/SUB-SKILL.md` first. The window renders what the 
 
 - `frontend/index.html` boots the theme in an inline script before anything paints and keeps `#app` hidden until the shell is mounted and the fonts are ready.
 - `frontend/src/app.ts` is the composition root. `startApp()` writes the shell once (top bar, side panel, main area, status bar) and calls every hook registered with `onShellMounted(fn)`, handing each the hosts: `hosts.topbar`, `hosts.tools`, `hosts.menu`, `hosts.panel`, `hosts.main`, `hosts.status`.
-- Each part is a module under `frontend/src/ui/` that registers itself: `notes-view.ts` fills `hosts.main`, `side-panel.ts` fills `hosts.panel`, `status.ts` fills `hosts.status`. `frontend/src/main.ts` imports each once for its side effect.
+- Each part is a module under `frontend/src/ui/` that registers itself: `notes-view.ts` fills `hosts.main` (the template's starter view, which the viewport will replace), `side-panel.ts` fills `hosts.panel`, `status.ts` fills `hosts.status`. `frontend/src/main.ts` imports each once for its side effect.
 - Engine state reaches the window through stores: `ui/doc-store.ts` (the document, with the ids that changed), `io/catalogue.ts` (the command catalogue). Subscribe with `onChange`; never fetch on a timer.
 - Commands go out through `ui/run.ts` (`runCommand(name, params)`), which sends the window key; the pane shows a result only when the revision comes back.
 
