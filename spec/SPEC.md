@@ -576,3 +576,41 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `step.rename` (number, name) | step row | changes the model [S33; our own design] |
 
 - Agents and scripts give the step explicitly: `part.place --step 3`, or `--step new` to start a new step with the placed part. [our own design]
+
+## 12. The model tree
+
+### 12.1 What the person sees
+
+- The Model tab in the right column shows the open model as a tree: the main model at the top, and under it each placement, part or use of a submodel, in step order. [S33; our own design]
+- A row shows a small thumbnail, the description, the part number or submodel name, a colour swatch and the step number. [S33; our own design]
+- A use of a submodel opens to show the submodel's own contents, drawn dimmed to say they are changed by editing the submodel, not here. [S33]
+- Below the tree, a "Submodels" list names every submodel in the model with how many times it is used; unused ones are marked. [our own design]
+- A filter box over the tree narrows it to rows whose description, number, name or colour matches. [S33]
+
+### 12.2 What the person can do from a row
+
+- Click to select; Shift and Ctrl (Cmd) clicks add and toggle, as in the viewport. [S31]
+- The eye hides or shows the row's part or use. [S33, S36]
+- On a use or a submodel: Edit (enter in place), Open alone, Rename, Make independent. [S32, S33; our own design]
+- Delete removes the row's placement; on the Submodels list it removes a submodel that has no uses, and asks first when it still has uses. [S33; our own design]
+- Dragging a submodel's row into the viewport places a new use of it. [our own design]
+
+### 12.3 Rules
+
+- The tree and the viewport always agree: selecting in one selects in the other, and a selected row is scrolled into view. [S31; our own design]
+- The tree shows the submodel being edited at its top while one is entered, with the path of section 10.3 above it. [S32; our own design]
+- Which rows are open is remembered for the model in its project file. [our own design]
+
+### 12.4 Edge cases
+
+- With thousands of rows, only the rows in sight are drawn; scrolling stays smooth. [our own design]
+- A part missing from the library is listed with a warning mark and "not in this library". [our own design]
+
+### 12.5 Commands
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `model.tree` (submodel, depth) | Model tab | reads only; answers placements with id, part, colour, position, rotation, step and hidden state [our own design] |
+| `placement.get` (placement) | details panel | reads only [our own design] |
+
+- Every action on a row is one of the commands already listed (selection, hide, submodel, delete); the tree adds no commands of its own. [our own design]
