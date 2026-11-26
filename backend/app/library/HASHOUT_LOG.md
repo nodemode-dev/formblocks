@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## Any colour number a model uses can be shown · 0.2.0 (colours.py)
+
+`describe` never fails: a code the table defines is returned as it is; a direct colour `0x2RRGGBB` becomes its own value (`spec/LDRAW.md` "Direct colours"); any other number, including the obsolete blended range, becomes a neutral grey marked `defined: false`, so the "used in this model" row can show it with its number while the model keeps it unchanged (`spec/SPEC.md` 3.3). The format gives no edge for a direct colour (listed as not verified), so direct and unknown colours take `#333333`, the edge most library colours use. These stand-ins never join the swatches: the palette offers only what `LDConfig.ldr` defines.
+
 ## One index build at a time, for the library in use · 0.2.0 (service.py)
 
 The window, the command line and an agent can all ask for the index at start-up; each used to start its own build of 25,000 headers. Builds now take one lock, and a caller that waited gets the index the first one built. A build that finishes after the person chose another folder is returned to its caller but not kept, so the service never answers with the index of a library it no longer uses. For the same reason `index_if_ready` offers the last saved index only when it was built from the folder now in use.

@@ -11,6 +11,10 @@ EDGE_COLOUR = 24
 FINISHES = ("CHROME", "PEARLESCENT", "RUBBER", "MATTE_METALLIC", "METAL")
 GROUPS = ("solid", "transparent", "chrome", "pearl", "metallic", "rubber", "material")
 HUES = ("reds", "oranges", "yellows", "greens", "blues", "purples", "pinks", "browns", "greys")
+DIRECT_FIRST = 0x2000000
+DIRECT_LAST = 0x2FFFFFF
+FALLBACK_VALUE = "#9BA19D"
+FALLBACK_EDGE = "#333333"
 
 
 @dataclass(slots=True)
@@ -23,6 +27,7 @@ class Colour:
     luminance: int = 0
     finish: str = ""
     material: str = ""
+    defined: bool = True
 
     @property
     def label(self) -> str:
@@ -60,6 +65,7 @@ class Colour:
             "finish": self.finish or self.material,
             "group": self.group,
             "hue": self.hue,
+            "defined": self.defined,
         }
 
 
@@ -164,6 +170,15 @@ class ColourTable:
 
     def get(self, code: int) -> Colour | None:
         return self._by_code.get(code)
+
+    def describe(self, code: int) -> Colour:
+        known = self.get(code)
+        if known is not None:
+            return known
+        if DIRECT_FIRST <= code <= DIRECT_LAST:
+            value = f"#{code & 0xFFFFFF:06X}"
+            return Colour(code=code, name=f"Direct_{value[1:]}", value=value, edge=FALLBACK_EDGE, defined=False)
+        return Colour(code=code, name=f"Unknown_{code}", value=FALLBACK_VALUE, edge=FALLBACK_EDGE, defined=False)
 
     def find(self, word: str | int) -> Colour | None:
         if isinstance(word, int):
