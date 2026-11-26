@@ -440,3 +440,22 @@ Every entry carries its own header, so it can be reviewed, credited and moved on
 - A `kind` that is not registered keeps the entry but leaves that connector inactive, so entries for a later kind can be written before its module exists.
 - When the library's copy of `file` has a different first line than `description`, or a later `UPDATE` than `checked_against`, the entry still applies and the part is listed by `./formblocks cli` as "override to recheck".
 - Overrides change the connectors' cache key, so editing the file recomputes only the parts it names, and the parts that use the files it names.
+
+## The coarse collision check
+
+Optional, off by default, with a switch in the window and a flag on the commands. It is the first thing dropped if the calendar slips (development plan, Phase 5).
+
+### What it compares
+
+- Each part gets a body box: the bounding box, in part coordinates, of its triangles that do not come from a stud primitive (the walk knows which do). Studs are left out because a seated stud stands inside the cavity of the part above, and counting it would make every seated pair collide. For the examples: 3001, x -40 to 40, y 0 to 24, z -20 to 20; 3023b, x -20 to 20, y 0 to 8, z -10 to 10; 3068b, x -20 to 20, y 0 to 8, z -20 to 20; 3039, x -20 to 20, y 0 to 24, z -30 to 10 [PART].
+- Each box is shrunk by 0.5 LDU on every side, so parts that touch face to face, as a seated brick on a brick or two bricks side by side, do not collide.
+- The box is placed by its placement as an oriented box, and the dragged part's box is tested against the boxes of placements found near it in the spatial hash with the separating axis test for two oriented boxes (the three face axes of each and the nine cross products).
+- Overlap on the snapped pose marks the ghost as colliding; with the check on, a colliding drop is refused with a message. With it off, nothing is tested.
+
+### Why it can be wrong
+
+- A box is solid where the part is not. The empty space above a slope's face (3039's box fills the wedge between y = 0 and the slope over z from -30 to -10), inside an arch, under a bracket's arm or inside a hollow part all count as solid, so a part fitted there legitimately is flagged.
+- Parts placed into another's cavity on purpose, such as a round 1 x 1 in a tube or a part inside a hollow brick, are flagged.
+- A part turned at an angle that is not a multiple of 90 degrees has a box much larger than its shape; the oriented test helps but a long diagonal part still over-reports.
+- Studs are not in the boxes, so a stud pushed into a solid face is not found here; the blocked-stud test of the snapping rule finds the common case on the bottom plane only.
+- It never reports parts that would not physically fit for reasons below 0.5 LDU.
