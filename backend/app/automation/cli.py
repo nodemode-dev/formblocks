@@ -168,6 +168,10 @@ def cmd_run(pos: list, opts: dict) -> dict:
     if not pos:
         raise Usage("run needs a command name.")
     name, params = pos[0], params_of(pos[1:])
+    given = params.get("path")
+    if isinstance(given, str) and given.strip() and not os.path.isabs(os.path.expanduser(given.strip())):
+        base = os.environ.get("FORMBLOCKS_CALLER_DIR") or os.getcwd()
+        params["path"] = os.path.normpath(os.path.join(base, given.strip()))
     url = engine()
     if url:
         return call(url, "POST", "/api/commands/run", {"name": name, "params": params})

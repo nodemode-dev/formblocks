@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A relative path at the command line is the person's · 0.2.0 (app/automation/cli.py)
+
+`model.open`, `model.save_as` and `model.insert` take only full paths, because a relative path from an agent would land wherever the engine runs. The command line is the person's own tool, typed in their own folder, so `run` now joins a relative `path` to `FORMBLOCKS_CALLER_DIR` (which the launchers export before changing folder), else the current folder, before the command is sent; the engine still refuses relative paths from every other caller. Checked from `/tmp` with a relative path to the sample car.
+
 ## The command line's help and the bridge's lost reply name the model · 0.2.0 (app/automation/cli.py, app/automation/stdio.py)
 
 `cli doc` was still described as printing the notes, and the stdio bridge told an agent whose reply was lost to read the notes before sending the call again. Both now name the open model, which is what `doc` prints and what the agent should read.

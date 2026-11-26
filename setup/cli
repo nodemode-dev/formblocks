@@ -2,6 +2,7 @@
 set -e
 source "$(dirname "$0")/lib.sh"
 app_venv
+export FORMBLOCKS_CALLER_DIR="${FORMBLOCKS_CALLER_DIR:-$PWD}"
 cd "$FORMBLOCKS_ROOT/backend"
 [ $# -gt 0 ] || set -- help
 exec python formblocks_engine.py "$@"

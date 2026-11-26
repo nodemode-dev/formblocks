@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -e
+export FORMBLOCKS_CALLER_DIR="${FORMBLOCKS_CALLER_DIR:-$PWD}"
 cd "$(dirname "$0")"
 version() { sed -n "s/^export const VERSION = '\(.*\)';$/\1/p" frontend/src/version.ts 2>/dev/null; }
 usage() {

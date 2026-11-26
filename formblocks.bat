@@ -1,5 +1,6 @@
 @echo off
 setlocal
+if not defined FORMBLOCKS_CALLER_DIR set "FORMBLOCKS_CALLER_DIR=%CD%"
 cd /d "%~dp0"
 set "CMD=%~1"
 set "ARG=%~2"

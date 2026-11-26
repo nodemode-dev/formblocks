@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## Where the person stood · 0.2.0 (cli, cli.bat, ../formblocks, ../formblocks.bat)
+
+`setup/cli` changes into `backend/` before starting Python, and the launcher has already changed into the repository root before it calls `setup/cli`, so a relative folder or file given on the command line was read from `backend/`. Both launchers and both `cli` scripts now export `FORMBLOCKS_CALLER_DIR` before their first change of folder, each keeping a value already set, so the launcher's value (the person's own folder) is the one that reaches the engine's command line, and `setup/cli` run directly sets its own. The engine's command line joins relative paths to it (`library use FOLDER`, and the `path` of `run`). Checked: from `/tmp`, `./formblocks cli run model.open path=fb-lib/ldraw/models/car.ldr` opened `/tmp/fb-lib/ldraw/models/car.ldr`, and from `/tmp/fb-lib`, `library use ldraw` used `/tmp/fb-lib/ldraw`. The `.bat` files were not run here.
+
 ## The launcher says what FormBlocks is · 0.2.0 (../formblocks)
 
 The help's first line still carried the template's "the smallest Form app", which describes the starter, not this app. It now reads "an open brick building app on the LDraw parts library", the README's own description in a line. The `.bat` twin prints only the name and version, so it needs no change.
