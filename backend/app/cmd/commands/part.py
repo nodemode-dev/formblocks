@@ -181,6 +181,14 @@ def hide(doc, ids: list | None = None) -> dict:
     return {"hidden": changed}
 
 
+@command("part.hide_others", "Hide Others", "Hide every placement of the submodel being edited except the given ones or the selection, to work on one area alone.", params=(args.ids_param(),))
+def hide_others(doc, ids: list | None = None) -> dict:
+    keep = set(args.ids(doc, ids))
+    changed = _set_hidden(doc, [pid for pid in doc.model.ids(doc.editing) if pid not in keep], True)
+    doc.label = "Hide %s" % args.count(len(changed))
+    return {"hidden": changed}
+
+
 @command("part.show", "Show", "Show hidden placements again; every hidden placement in the model when no ids are given (Show all).", params=(args.ids_param("Placement ids such as p12; every hidden placement when left out."),))
 def show(doc, ids: list | None = None) -> dict:
     if ids:
