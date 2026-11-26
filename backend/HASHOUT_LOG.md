@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## cli library check-update · 0.2.0 (app/automation/cli.py)
+
+`./formblocks cli library check-update` is "Check for an update" at the command line (`spec/SPEC.md` 17.5): one request for the archive's headers, nothing downloaded, the same JSON as `POST /api/library/check_update`, through the engine or here. The word is written with a dash, as the command line's other two-word commands are (`part-mesh`); the route keeps the underscore the specification's id uses. A server that does not answer exits 1 with the sentence. Checked through the engine on 8330 and without one: the server's size 146,853,687, its date and `etag`, and the library in use; an extra word exits 2.
+
 ## A submodel can be named without its extension · 0.2.0 (app/cmd/args.py)
 
 Packing adds `.ldr` to a name given without one, so the person who typed "Front" has a submodel `Front.ldr`; looking it up by "Front" then failed, which `submodel.enter` showed. A `submodel` or `name` parameter with no extension that names nothing is now tried again with `.ldr`, the same rule in both directions.

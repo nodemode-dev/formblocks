@@ -392,7 +392,19 @@ def library_use(pos: list, opts: dict) -> dict:
         raise Failed(str(exc))
 
 
-LIBRARY = {"status": library_status, "use": library_use}
+def library_check_update(pos: list, opts: dict) -> dict:
+    if pos:
+        raise Usage("library check-update takes no arguments.")
+    from app.library import FetchError
+    from app.services import library_host
+
+    try:
+        return through("POST", "/api/library/check_update", library_host.check_update)
+    except FetchError as exc:
+        raise Failed("The library's server did not answer: %s." % exc)
+
+
+LIBRARY = {"status": library_status, "use": library_use, "check-update": library_check_update}
 
 
 def cmd_library(pos: list, opts: dict) -> dict:
