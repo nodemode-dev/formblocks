@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Each tool's description is worded from its command's kind · 0.2.0 (app/automation/forms.py)
+
+Every `cmd_*` tool that was not read-only ended "Changes the notes; one undo step", so `cmd_model_open` and `cmd_model_save_as` claimed to be undo steps and view commands such as `cmd_select_set` claimed to read only. The sentence now comes from the command's `kind`: read only reads; view changes only the selection, the step shown or the submodel being edited and is no undo step; change is one undo step; file opens, starts or writes a model file and is not undone. Change and file tools say an outside agent waits for the person, which is what the server's gate does with every command that is not read-only.
+
 ## The MCP server speaks of the model, not the notes · 0.2.0 (app/automation/mcp.py)
 
 `formblocks_status` still read `doc.notes`, which the model's document no longer has, so the first tool an agent is told to call failed with an attribute error. It now answers the placement count of the whole model, the model's file and its unsaved mark beside the revision. The server's instructions and the descriptions of `formblocks_get_doc` and `formblocks_execute` describe the model and the four command kinds (read, view, change, file) instead of a list of notes, and say that fetching the library is never an agent's to start. Checked: `formblocks_status` over `formblocks_engine.py mcp --headless` on an empty data folder answered 0 placements and 41 commands.

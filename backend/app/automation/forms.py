@@ -2,6 +2,13 @@ from app.cmd import registry
 
 PREFIX = "cmd_"
 TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "object": dict, "array": list}
+GATED = " An outside agent waits for the person to allow it in the window."
+KIND_WORDS = {
+    "read": " Only reads.",
+    "view": " Changes only the view (the selection, the step shown or the submodel being edited); no undo step.",
+    "change": " Changes the model; one undo step." + GATED,
+    "file": " Opens, starts or writes a model file; not an undo step." + GATED,
+}
 
 
 def tool_name(command: str) -> str:
@@ -24,7 +31,7 @@ def annotations(read_only: bool, destructive: bool = False, idempotent: bool = F
 def command_tools() -> list[dict]:
     out = []
     for entry in registry.commands():
-        note = " Only reads." if entry.read_only else " Changes the notes; one undo step. An outside agent waits for the person to allow it in the window."
+        note = KIND_WORDS.get(entry.kind, KIND_WORDS["change"])
         out.append({
             "name": tool_name(entry.name),
             "title": entry.title,
