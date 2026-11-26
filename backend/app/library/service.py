@@ -101,6 +101,8 @@ class LibraryService:
             "parts": len(index.listed()) if index else None,
             "manifest": manifest.as_dict() if fetched and manifest else None,
             "quality": self.quality.value,
+            "fetching": self._fetching.locked(),
+            "indexing": self._building.locked(),
             "address": LIBRARY_URL,
             "attribution": ATTRIBUTION,
         }

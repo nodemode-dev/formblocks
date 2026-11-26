@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## Status says when a fetch or a build is running · 0.2.0 (service.py)
+
+A second window or a command line started while the library is being fetched or indexed should say so rather than offer the library card again or wait without a word, and the status bar shows long work (`spec/SPEC.md` 0.4, 1.1). `status` now reports `fetching` and `indexing`, read from the same locks that keep each to one run at a time.
+
 ## One line per hit for the command line · 0.2.0 (search.py)
 
 `./formblocks cli parts search "brick 2 x 4"` prints part number, description and category, one per line (`spec/SPEC.md` 2.8); the command itself belongs to the scaffold, but the line is the library's to define so the command line and any later exporter print the same thing. Fields are separated by a tab so a description with spaces stays one field, runs of spaces in the description are made one, and a moved number shows its new part's description and category with "(moved to 3023b)", so `3023` reads as the 1 x 2 plate it now is.
