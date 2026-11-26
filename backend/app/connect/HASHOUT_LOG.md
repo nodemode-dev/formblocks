@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The overrides file starts with no entries · 0.2.0 (overrides.json)
+
+The four worked examples derive correctly (each was checked against the full library), so none of them needs an entry, and the specification's format example is marked as shape only. The file therefore holds the header and an empty list. Entries are added as parts are found that the derivation gets wrong, each with its own author, date and reason.
+
 ## Reading the overrides file strictly · 0.2.0 (overrides.py)
 
 The loader checks every rule of "Checks when the file is read" and stops at the first broken one with a sentence naming the entry and the field: the format name, version 1 and no other, the licence, the copyright, entries sorted by `file` with at most one per file, every entry header field, `YYYY-RR` for `checked_against` and a real `YYYY-MM-DD` date, three numbers in every vector and no zero axis. An entry under any licence but Apache-2.0 is refused by name. Three checks are our own and stricter than the text: an unknown field anywhere is an error, so a misspelt `remvoe` cannot silently do nothing; a patch entry must remove or add something; and a patch may not carry `connectors` nor a replace `remove` or `add`, so an entry's meaning is never in doubt. The whole file is refused on one bad entry because it lives in the repository and is reviewed like code; the service then runs with no overrides and reports why. A connector of a kind that is not registered is kept and left out only when connectors are handed out, as the specification asks. `Entry.check` applies a patch and returns the matchers that removed nothing, the stale ones. Each entry's digest is the SHA-256 of its canonical JSON, for the cache key.
