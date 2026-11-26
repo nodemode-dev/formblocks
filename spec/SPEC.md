@@ -679,7 +679,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 14.2 New, open, save
 
 - Ctrl+N (Cmd+N) starts a new model named "Untitled" with one empty step. [S28; our own design]
-- Ctrl+O opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file; dropping such a file on the window opens it too. A `.dat` file opens as a model holding that part's own lines. [S1, S28; our own design]
+- Ctrl+O opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file; dropping such a file on the window opens it too. A `.dat` file opens as a new model holding one placement of that part, by reference, so a saved model never contains a library part's own lines. [S1, S28, S54; our own design]
 - Ctrl+S saves to the file the model came from when it is a `.fblk`; a model opened from an LDraw file, or never saved, is saved as a new `.fblk` and the person is asked where. [S28; our own design]
 - Ctrl+Shift+S saves as a new `.fblk` under a new name. [S28]
 - Saving writes a new file beside the old one and then puts it in the old one's place, so a crash during a save never leaves a half-written file. [S41; our own design]
