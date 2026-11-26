@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## Favourites and recent parts a library update removed · 0.2.0 (index.py, service.py)
+
+Favourites, recent and hidden parts are lists of numbers kept in the person's settings. `lookup` turns such a list into rows in the same order, each marked `in_library`; a number the current library no longer has comes back as a row with only its number and `in_library` false, so the palette can keep it listed, greyed, with "not in this library" (`spec/SPEC.md` 2.7) instead of dropping it from the person's list. A favourite whose part was moved shows its new description beside the old number.
+
 ## The person's category order and stars · 0.2.0 (index.py, service.py)
 
 `spec/SPEC.md` 2.2 lets the person drag categories into an order of their own and star some, starred ones first. Both belong to the person's settings, not to the library, so the index takes them as arguments: starred categories first, then categories in the person's order, then any category the order does not name (one a library update brought) in alphabetical order, with no order at all giving plain alphabetical order. Names are compared without case, so a setting written before an update still applies when the library changes the case of a category.

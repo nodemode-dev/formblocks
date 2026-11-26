@@ -181,6 +181,21 @@ class PartIndex:
     def listed(self) -> list[PartEntry]:
         return [entry for entry in self._entries.values() if entry.listed]
 
+    def lookup(self, numbers: Sequence[str]) -> list[dict[str, object]]:
+        shown: list[dict[str, object]] = []
+        for number in numbers:
+            entry = self.get(number)
+            if entry is None:
+                shown.append({"number": part_number(number), "in_library": False})
+                continue
+            row = entry.as_dict()
+            row["in_library"] = True
+            target = self.follow(number)
+            if target is not None and target is not entry:
+                row["target_description"] = target.description
+            shown.append(row)
+        return shown
+
     def categories(
         self,
         include_printed: bool = False,

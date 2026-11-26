@@ -213,6 +213,9 @@ class LibraryService:
     def parts_in(self, category: str, include_printed: bool = False) -> list[PartEntry]:
         return self.index().in_category(category, include_printed)
 
+    def lookup(self, numbers: Sequence[str]) -> list[dict[str, object]]:
+        return self.index().lookup(numbers)
+
     def info(self, number: str) -> dict[str, object] | None:
         index = self.index()
         entry = index.get(number)
