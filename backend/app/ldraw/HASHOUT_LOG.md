@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## Which blocks the main model reaches · 0.2.0 (mpd.py, model_file.py)
+
+The multi-part extension draws a block only when the main model references it, directly or through other blocks. `reachable_names` walks that graph from the main model over normalised names, with a seen set so a block that references itself or an ancestor ends the walk instead of looping; the reader does not refuse such a cycle, because refusing would lose the file, and the flattener is the place that must stop at one. `MpdDocument.reachable` and `ModelFile.reachable` answer it for raw blocks and for read models; `ModelFile.unreferenced` lists the submodels nothing reaches, which the model tree can show and a save keeps, since the specification never says to drop them.
+
 ## File name advice, and the list of references · 0.2.0 (lines.py)
 
 `name_problems` answers the format's advice for a file name in a type 1 line (not empty, at most 255 characters, none of `&`, `#`, `|`, `?`) as plain sentences. The format says "should", so these are warnings for the save path and the submodel rename command, never a reason to refuse a line on reading. The library's stricter rules for official names (25 characters, lower case) belong to the library lane and are not applied here. `references` lists the file names a run of records places, in order and with repeats, the building block for the multi-part reachability rule and for the resolver.

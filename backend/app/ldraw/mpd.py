@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from .errors import LDrawError, StructureError
-from .lines import DRAWING_TYPES, BadLine, Blank, Record
+from .lines import DRAWING_TYPES, BadLine, Blank, Record, references
 
 FILE = "FILE"
 NOFILE = "NOFILE"
@@ -141,6 +141,25 @@ class MpdDocument:
             if block.name is not None and same_name(block.name, name):
                 return block
         return None
+
+    def reachable(self) -> set[str]:
+        main = self.main
+        if main is None:
+            return set()
+        uses = {normalise_name(f.name): references(f.lines) for f in self.files if f.name is not None}
+        return reachable_names(main.name or "", uses)
+
+
+def reachable_names(main: str, uses: dict[str, list[str]]) -> set[str]:
+    seen = {normalise_name(main)}
+    waiting = [normalise_name(main)]
+    while waiting:
+        for name in uses.get(waiting.pop(), []):
+            key = normalise_name(name)
+            if key not in seen and key in uses:
+                seen.add(key)
+                waiting.append(key)
+    return seen
 
 
 def _check_chunks(block: DataBlock, issues: list[LDrawError]) -> None:

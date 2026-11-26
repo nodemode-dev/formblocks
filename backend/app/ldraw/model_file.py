@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from .errors import LDrawError
 from .formblocks import ProjectState
 from .lines import Record
-from .mpd import DataBlock, MpdDocument, MpdFile, join_mpd, same_name, split_mpd
+from .mpd import DataBlock, MpdDocument, MpdFile, join_mpd, normalise_name, reachable_names, same_name, split_mpd
 from .steps import ModelBlock, read_block, write_block
 from .text import UTF8, decode_bytes, parse_text, write_bytes
 
@@ -51,6 +51,21 @@ class ModelFile:
             if part.name is not None and same_name(part.name, name):
                 return part
         return None
+
+    def reachable(self) -> set[str]:
+        main = self.main
+        if main is None:
+            return set()
+        uses = {
+            normalise_name(s.name): [r.name for _, _, r in s.block.placements()]
+            for s in self.submodels
+            if s.name is not None
+        }
+        return reachable_names(main.name or "", uses)
+
+    def unreferenced(self) -> list[Submodel]:
+        reached = self.reachable()
+        return [s for s in self.submodels[1:] if s.name is None or normalise_name(s.name) not in reached]
 
 
 def read_model_file(source: str | bytes) -> ModelFile:
