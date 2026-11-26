@@ -48,3 +48,25 @@ Rules:
 - A part's connectors are kept in one list sorted by `kind`, then `y`, then `z`, then `x`. Sorting makes the list stable, so two runs and two machines give the same order.
 - To get a placed connector in model coordinates: `position_model = P * position` (as a point), `axis_model = normalise(R * axis)` where `R` is the 3 by 3 part of `P`.
 - Two connectors mate when their kinds are a registered pair, their model positions are within 0.5 LDU of each other, and their model axes point in opposite directions within 5 degrees (`dot <= -cos 5 degrees`). The tolerances are wide enough for the three-decimal rounding of official files and narrow enough that a neighbouring stud, 20 LDU away, can never qualify.
+
+## The first two kinds
+
+### `stud`
+
+- A round peg of radius 6 and height 4 standing on a surface [LDRAW, PART].
+- `position`: the centre of the stud's base circle, which lies in the surface the stud stands on. For `stud.dat` that is its own origin, `(0, 0, 0)`, since its cylinder runs from y = 0 to y = -4 [PART].
+- `axis`: from the base to the tip, which is `(0, -1, 0)` in the stud primitive's own axes [PART].
+- Mates with: `anti_stud`.
+
+### `anti_stud`
+
+- A place on an underside that takes one stud: the space between walls, tubes and bars where a stud of radius 6 fits, or the inside of a tube of inner radius 6 [LDRAW, PART].
+- `position`: the centre of the opening, in the plane the partner's top surface touches when seated, so a seated stud's base and the anti-stud's position are the same point.
+- `axis`: out through the opening, `(0, 1, 0)` for an upright part, the opposite of the stud's.
+- Mates with: `stud`.
+
+So when a 2 x 4 brick sits squarely on another, each of its anti-studs at y = 24 meets a stud of the lower brick at y = 0 of that brick, and the upper brick's origin is 24 LDU above the lower's: brick height [LDRAW].
+
+### Why not "stud fits stud" by name
+
+The snapping rule never compares file names, colours or part categories. It compares only kinds, positions and axes. That is what lets the same rule seat a plate on a brick, a brick on a plate, a tile on a slope's studs, and later a kind no one has written yet.
