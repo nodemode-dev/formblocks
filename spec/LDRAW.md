@@ -140,7 +140,7 @@ The header is the run of type 0 lines at the top, in this order [HDR]:
 
 - `0 !CATEGORY <name>`: one per part, in parts and sub-parts only, never in models or primitives; everything after the tag is the name, so `Minifig Accessory` is one category [CAT]. When absent, the category is the first word of the description [CAT]; part 3001's description `Brick  2 x  4` therefore puts it in `Brick` [PART].
 - The approved list (revision 1.7, 18 November 2022) is kept in the index as data, not in code, because the library administrators add to it [CAT, ours].
-- `0 !KEYWORDS <k1>, <k2>, ...`: any number of lines, each up to 80 characters, comma-separated, runs of whitespace reduced to one, each keyword trimmed; used in parts and models, not in sub-parts or primitives [CAT]. Some keywords carry other catalogues' part numbers, as in `0 !KEYWORDS BrickLink 3023, Rebrickable 3023` in `3023b.dat` [PART]. The index makes keywords searchable and stores them as written [ours].
+- `0 !KEYWORDS <k1>, <k2>, ...`: any number of lines, each up to 80 characters, comma-separated, runs of whitespace reduced to one, each keyword trimmed; used in parts and models, not in sub-parts or primitives [CAT]. Some keywords carry other catalogues' part numbers, each as a catalogue name followed by its number; `3023b.dat` has one such line naming two catalogues with the number 3023 [PART]. The index makes keywords searchable and stores them as written [ours].
 
 ### Model files
 
