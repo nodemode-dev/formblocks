@@ -18,6 +18,7 @@
 <p align="center">
   <a href="#what-it-is">What it is</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#the-parts-library">Parts library</a> ·
   <a href="#built-for-agents">Agents</a> ·
   <a href="#under-the-hood">Under the hood</a> ·
   <a href="#development">Development</a> ·
