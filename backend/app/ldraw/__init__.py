@@ -52,7 +52,10 @@ from .lines import (
     Record,
     SubfileRef,
     Triangle,
+    name_problems,
+    references,
 )
+from .lines import warnings as line_warnings
 from .meta import Comment, StepBreak
 from .model_file import (
     ModelFile,
@@ -148,8 +151,10 @@ __all__ = [
     "issues",
     "join_mpd",
     "join_steps",
+    "line_warnings",
     "model_header",
     "model_records",
+    "name_problems",
     "new_model_file",
     "normalise_name",
     "part_model_file",
@@ -164,6 +169,7 @@ __all__ = [
     "read_header",
     "read_model_file",
     "read_state",
+    "references",
     "resolve_code",
     "same_name",
     "split_mpd",
