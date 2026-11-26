@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## Check for an update · 0.2.0 (service.py)
+
+`library.check_update` (`spec/SPEC.md` 17.5) asks the server for the archive's headers with one `HEAD` and compares them with the record of the last fetch. The `etag` decides when the server sends one; otherwise the date and the size together. Nothing is downloaded: an update is fetched only through `fetch` with consent, as the first fetch is. The release name cannot be known before the archive is opened, so the answer gives the server's date and size beside the installed release, for the person to judge.
+
 ## The public surface · 0.2.0 (__init__.py)
 
 The engine imports from `library` and nothing deeper: the service, the consent record and the errors it must turn into answers (`NoLibrary`, `ConsentRequired`, `FetchError`, `Cancelled`), the typed records it passes on (`PartEntry`, `Hit`, `Colour`, `Resolved`, `Manifest`, `LibraryCheck`), the quality setting, and the address, licence, consent text and attribution the window shows. The package uses the standard library only and does not import the LDraw parser lane; when that parser lands, the header reader here can give way to it without the surface changing.

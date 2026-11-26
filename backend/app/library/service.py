@@ -118,6 +118,23 @@ class LibraryService:
         card["server"] = reported
         return card
 
+    def check_update(self) -> dict[str, object]:
+        manifest = self.manifest()
+        answer = probe(LIBRARY_URL)
+        server = {"size": answer.size, "last_modified": answer.last_modified, "etag": answer.etag}
+        if manifest is None:
+            return {"available": True, "reason": "no library has been fetched", "server": server, "installed": None}
+        same = (
+            (answer.etag and answer.etag == manifest.etag)
+            or (not answer.etag and answer.last_modified == manifest.last_modified and answer.size == manifest.bytes)
+        )
+        return {
+            "available": not same,
+            "reason": "the archive on the server is the one installed" if same else "the archive on the server has changed",
+            "server": server,
+            "installed": {"release": manifest.release, "last_modified": manifest.last_modified, "etag": manifest.etag, "size": manifest.bytes},
+        }
+
     def fetch(
         self,
         consent: FetchConsent | None,
