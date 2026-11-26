@@ -10,11 +10,13 @@ from pathlib import Path
 
 from .codec import LayoutError
 from .mesh import PartMesh
+from .shared import Stamp, still_valid
 
 FOLDER = "meshes"
 SUFFIX = ".fbm"
 TEMP_PREFIX = ".writing-"
 STALE_SECONDS = 3600
+SOURCES_SUFFIX = ".sources"
 
 _UNSAFE = re.compile(r"[^a-z0-9_.-]+")
 
@@ -36,7 +38,27 @@ class MeshCache:
     def path(self, key: str, reference: str, quality: str) -> Path:
         return self.folder(key) / quality / entry_name(reference)
 
+    @staticmethod
+    def sources_of(path: Path) -> Path:
+        return path.with_name(path.name + SOURCES_SUFFIX)
+
+    def _current(self, path: Path) -> bool:
+        try:
+            text = self.sources_of(path).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            return False
+        stamps = set()
+        for line in text.splitlines():
+            size, _, rest = line.partition("\t")
+            mtime, _, name = rest.partition("\t")
+            if not (size.isdigit() and mtime.isdigit() and name):
+                return False
+            stamps.add((name, int(size), int(mtime)))
+        return bool(stamps) and still_valid(frozenset(stamps))
+
     def read(self, path: Path) -> PartMesh | None:
+        if not self._current(path):
+            return None
         try:
             data = path.read_bytes()
         except OSError:
@@ -50,8 +72,11 @@ class MeshCache:
                 pass
             return None
 
-    def write(self, path: Path, mesh: PartMesh) -> bool:
-        data = mesh.to_bytes()
+    def write(self, path: Path, mesh: PartMesh, stamps: frozenset[Stamp]) -> bool:
+        listing = "".join(f"{size}\t{mtime}\t{name}\n" for name, size, mtime in sorted(stamps))
+        return self._store(self.sources_of(path), listing.encode("utf-8")) and self._store(path, mesh.to_bytes())
+
+    def _store(self, path: Path, data: bytes) -> bool:
         temp: str | None = None
         try:
             path.parent.mkdir(parents=True, exist_ok=True)

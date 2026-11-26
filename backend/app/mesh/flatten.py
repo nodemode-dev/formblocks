@@ -11,6 +11,7 @@ from .colours import edge_table
 from .errors import MeshError
 from .finish import finish
 from .mesh import PartMesh
+from .shared import Stamp, stamp_of
 from .sources import Sources, part_file
 from .walk import Walk
 
@@ -44,13 +45,20 @@ def _prune_once(cache: MeshCache, key: str) -> None:
     cache.prune(key)
 
 
-def flatten(service: LibraryService, name: str, quality: Quality | str = Quality.STANDARD) -> PartMesh:
-    chosen = _quality(name, quality)
+def _walk(service: LibraryService, name: str, chosen: Quality) -> tuple[PartMesh, frozenset[Stamp]]:
     sources = Sources(service, chosen)
     walk = Walk(sources, edge_table(sources.check.config), name)
     piece = walk.flatten()
     reference = re.sub(r"[\\/]+", "/", part_file(name)).lower()
-    return finish(piece, reference, chosen.value, walk.warnings)
+    stamps = walk.stamps
+    config = stamp_of(sources.check.config) if sources.check.config is not None else None
+    if config is not None:
+        stamps = stamps | {config}
+    return finish(piece, reference, chosen.value, walk.warnings), stamps
+
+
+def flatten(service: LibraryService, name: str, quality: Quality | str = Quality.STANDARD) -> PartMesh:
+    return _walk(service, name, _quality(name, quality))[0]
 
 
 def part_mesh(service: LibraryService, name: str, quality: Quality | str = "standard") -> PartMesh:
@@ -67,6 +75,6 @@ def part_mesh(service: LibraryService, name: str, quality: Quality | str = "stan
         found = cache.read(path)
         if found is not None:
             return found
-        mesh = flatten(service, name, chosen)
-        cache.write(path, mesh)
+        mesh, stamps = _walk(service, name, chosen)
+        cache.write(path, mesh, stamps)
         return mesh
