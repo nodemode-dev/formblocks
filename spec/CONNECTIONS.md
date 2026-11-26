@@ -293,6 +293,7 @@ The engine runs the snap; the window sends the pointer and shows the result. The
 - The dragged part, its current rotation, and its connectors in part coordinates.
 - Every other placement in the current submodel, with its connectors in model coordinates, kept in a spatial hash of 20 LDU cells and updated when a placement changes.
 - The ground, which acts as an endless plate (`spec/SPEC.md` section 7.3): a `stud` at every point `(10 + 20i, 0, 10 + 20k)` of the submodel, axis `(0, -1, 0)`, for whole numbers `i` and `k`. Ground studs are made on demand near the raw pose, never stored, never counted as blocked, and rank after every placement in the last tie-break. This is the same lattice the grid fallback puts regular parts' studs on at the Stud step.
+- Open, not decided in 0.2.0: the ground studs under a placement that lies on the ground and has no anti-studs underneath, such as a baseplate. No connector of that placement mates with them, so they are free, and a part held over the baseplate can seat on them through the baseplate when the baseplate's own studs, 4 LDU higher, are not chosen first; checked on the 2026-10 library, a 3001 fitted at (10, -10, 10) over a 3811 lying on the ground seated on three ground studs at y = -24, inside the baseplate. With the overlap check on such a seat is refused. Whether a placement's body covering the lattice should take the ground studs under it is left for the owner to decide.
 - The pointer ray, already in LDraw coordinates.
 
 ### The raw pose
