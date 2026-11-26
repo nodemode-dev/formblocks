@@ -219,7 +219,9 @@ def cmd_mcp(pos: list, opts: dict) -> int:
 
 
 COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo")}
-OPTIONS: dict[str, tuple[tuple, tuple]] = {}
+OPTIONS: dict[str, tuple[tuple, tuple]] = {
+    "parts": (("--category", "--list", "--limit", "--offset"), ("--printed", "--lines", "--json")),
+}
 
 
 def through(method: str, path: str, local, body=None, query: dict | None = None):
@@ -236,6 +238,63 @@ def through(method: str, path: str, local, body=None, query: dict | None = None)
         if isinstance(exc, NoLibrary):
             raise Failed("No LDraw parts library is installed: run library use FOLDER, or library fetch with your consent.")
         raise
+
+
+def whole(opts: dict, name: str, default: int, low: int, high: int) -> int:
+    raw = opts.get(name)
+    if raw is None:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        raise Usage("%s is a whole number." % name)
+    if not low <= value <= high:
+        raise Usage("%s is between %d and %d." % (name, low, high))
+    return value
+
+
+def parts_search(pos: list, opts: dict) -> dict:
+    from app.routers import parts
+
+    text = " ".join(pos)
+    within = opts.get("--list", "")
+    if within not in ("", "favourites", "recent", "hidden"):
+        raise Usage("--list is favourites, recent or hidden.")
+    limit = whole(opts, "--limit", 20, 1, 500)
+    offset = whole(opts, "--offset", 0, 0, 10_000_000)
+    category = opts.get("--category", "")
+    printed = bool(opts.get("--printed"))
+    query = {"q": text, "category": category, "list": within, "printed": "true" if printed else "", "limit": limit, "offset": offset}
+    return through("GET", "/api/parts/search", lambda: parts.search(text, category, within, printed, limit, offset), query=query)
+
+
+def parts_show(pos: list, opts: dict) -> dict:
+    if len(pos) != 1:
+        raise Usage("parts show needs one part number.")
+    from app.routers import parts
+
+    name = pos[0]
+    url = engine()
+    if url:
+        return call(url, "GET", "/api/parts/" + urllib.parse.quote(name, safe=""))
+    shown = through("GET", "", lambda: parts.show(name))
+    if shown is None:
+        raise Failed("There is no part %s in this library." % name)
+    return shown
+
+
+def cmd_parts(pos: list, opts: dict):
+    if not pos or pos[0] not in ("search", "show"):
+        raise Usage("parts takes search WORDS or show NAME.")
+    if pos[0] == "search":
+        result = parts_search(pos[1:], opts)
+        if opts.get("--lines"):
+            return "\n".join("%s\t%s\t%s" % (h["name"], h["description"] + (" (moved to %s)" % h["moved_to"] if h.get("moved_to") else ""), h["category"]) for h in result["hits"])
+        return result
+    return parts_show(pos[1:], opts)
+
+
+COMMANDS["parts"] = cmd_parts
 
 
 def main(argv: list) -> int:
@@ -259,7 +318,11 @@ def main(argv: list) -> int:
         settings_dir(opts)
         if name == "mcp":
             return cmd_mcp(pos, opts)
-        out(COMMANDS[name](pos, opts), bool(opts.get("--compact")))
+        result = COMMANDS[name](pos, opts)
+        if isinstance(result, str):
+            sys.stdout.write(result + "\n" if result else "")
+        else:
+            out(result, bool(opts.get("--compact")))
         return EXIT_OK
     except Usage as exc:
         err("formblocks-engine %s: %s" % (name, exc))
