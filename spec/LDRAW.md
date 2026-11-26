@@ -340,3 +340,61 @@ Two consequences used by the connection model [ours, by arithmetic from the rows
 
 - A stud at the corner cell of a 2 x 4 brick's footprint, (30, 10), reaches x = 36 and z = 16, exactly the inside faces of the walls.
 - A tube centred between four studs is 10 x sqrt(2) = 14.142 from each, and tube radius plus stud radius is 8 + 6 = 14, so it grips all four with 0.142 of play. A solid bar of radius 4 between two studs 10 away touches both: 4 + 6 = 10.
+
+## Getting the library
+
+### `complete.zip`
+
+- The library's updates page offers, for the latest release, "Complete LDraw.org Library Zip archive (complete.zip)" at `https://library.ldraw.org/library/updates/complete.zip`, a Windows installer of the same library, and a zip of only the files changed in that release [UPD].
+- The latest release today is `2026-10` [UPD].
+- The server's answer today for `complete.zip`: `200`, `content-type: application/zip`, `content-length: 146853687` (146.9 MB, 140.0 MiB), `last-modified: Mon, 09 Nov 2026 02:54:45 GMT` [ZIP]. The same path under `www.ldraw.org` answers 404 [ZIP].
+- The archive is rebuilt with each official release, so its size and checksum change; FormBlocks shows the size the server reports at the moment of asking, not a stored number [ours].
+
+### How updates are named
+
+- A release is named `YYYY-RR`, the year and the release number within that year, and every file changed in it carries `UPDATE YYYY-RR` in its `!LDRAW_ORG` line [HDR, UPD].
+- Each release's changed files are offered as `https://library.ldraw.org/library/updates/lcadYYMM.zip`, shown on the page as `YYMM.zip`; the latest is `lcad2610.zip`, and the oldest listed, for 2001-01, is `lcad0101.zip` [UPD].
+- Updates must be installed in order; an older update must not be installed over a newer one, or a fixed part can be replaced by its older version [README].
+- FormBlocks does not apply partial updates in this pass: it fetches `complete.zip` whole, after consent, and replaces the library folder it manages [ours].
+
+### What FormBlocks records
+
+After a download, in the data folder [ours]:
+
+- the URL, the byte count, the server's `last-modified` and `etag`, and the SHA-256 of the archive as received;
+- the release name, taken as the greatest `UPDATE YYYY-RR` found in the `!LDRAW_ORG` lines of the extracted parts, because the archive carries no release file of its own (its `Readme.txt` still ends "LDraw Update 2010-02") [ours, README];
+- the time of the download.
+
+The release name and the SHA-256 key the mesh cache, so a new library never reuses an old mesh [ours].
+
+### A library the person already has
+
+A folder the person points to is accepted when it holds `parts` and `p` [F-LIB] and an `LDConfig.ldr` at its root [ours]. FormBlocks reads it in place, never writes into it, and records its release name the same way [ours].
+
+## Licence and attribution
+
+### The licence
+
+- The library is licensed by its authors under Creative Commons Attribution 2.0 and Attribution 4.0 International, as the LDraw Contributor Agreement specifies; `CAreadme.txt` is a summary and not the licence, whose legal text is `CAlicense.txt` (CC BY 2.0) and `CAlicense4.txt` (CC BY 4.0) [CA].
+- Each file says which applies, on its `!LICENSE` line [CA, HDR]:
+
+| Line | Applies to |
+| --- | --- |
+| `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt` | files submitted or edited on or after 2023-03-05, and older files whose authors and editors all affirmed the new agreement [CA] |
+| `0 !LICENSE Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt` | files submitted or edited before 2023-03-05 where some but not all authors or editors affirmed it; `!HISTORY` changes dated before 2023-03-05 are CC BY 2.0 and later ones CC BY 4.0 [CA] |
+| `0 !LICENSE Redistributable under CCAL version 2.0 : see CAreadme.txt` | the original form, deprecated, to be read as CC BY 2.0 [CA, HDR] |
+| `0 !LICENSE Not redistributable : see NonCAreadme.txt` | deprecated [HDR] |
+
+- Every file fetched for this document carries the CC BY 4.0 line [PART].
+- Attribution asks for five things: name the creator, give a URL for the work, name the licence, give a URL for the licence, and say whether the work was modified; the first four are in each file or in `CAreadme.txt`, and the fifth is the user's duty when they modify a file [CA].
+- Rendered images made from the library are not derivative works; model files that only reference official parts are not derivative works, and official part source must not be included in them in any form [CA]. So FormBlocks never writes an official part file's lines into a saved model, MPD or `.fblk`; it writes only references [ours].
+- ldraw.org's legal page says LDraw.org's governing committee accepts an attribution to "The LDraw Parts Library" in place of a full list of authors, and that "LDraw" is a trademark owned and licensed by the Estate of James Jessiman [LEGAL]. The same page still describes the library as CC BY 2.0 alone, which `CAreadme.txt` supersedes [LEGAL, CA].
+
+### The attribution FormBlocks shows
+
+In the About box, in `NOTICE.md`, and beside the download consent [ours, meeting the five items in CA]:
+
+> Parts and colours: the LDraw Parts Library, by its many authors, from library.ldraw.org. Licensed under CC BY 2.0 and CC BY 4.0 (creativecommons.org/licenses/by/2.0 and creativecommons.org/licenses/by/4.0); each part's author and licence are in its own file, and CAreadme.txt is included with the library. FormBlocks draws the parts from these files and does not change them. LDraw is a trademark owned and licensed by the Estate of James Jessiman. FormBlocks is not made or endorsed by LDraw.org.
+
+- The consent screen also shows the URL, the size the server reports, and that the files stay on this computer [ours].
+- The parts palette shows a selected part's `Author:` line and `!LICENSE` line from its header [ours].
