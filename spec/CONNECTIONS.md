@@ -205,3 +205,29 @@ The part has 8 studs and 11 anti-studs:
 | 11 | (30, 24, 10) | (0, 1, 0) | G |
 
 Checks against the dimensions [LDRAW]: 4 by 2 studs at a 20 pitch inside an 80 by 40 outline; the studs stand on y = 0 and the anti-studs lie on y = 24, one brick height apart; the rule G receptacles sit exactly under the studs, so two of these bricks stacked squarely mate 8 pairs with the upper origin at (0, -24, 0) relative to the lower; the corner stud at (30, 0, 10), radius 6, would reach x = 36 and z = 16, the inside faces of the walls of a brick above.
+
+### Example 2: `3023.dat`, Plate 1 x 2
+
+The tree [PART]:
+
+- `3023.dat` is `0 ~Moved to 3023b`: one reference, identity, to `3023b.dat`. The walk follows it, so a model that still names `3023.dat` gets the same connectors.
+- `3023b.dat` references `s\3023bs01.dat` with the identity and adds the front face quad at z = -10.
+- `s\3023bs01.dat` references `stud3.dat` at (0, 4, 0) with `1 0 0 / 0 -1 0 / 0 0 1`; `box5.dat` inverted with `16 0 0 / 0 -4 0 / 0 0 6` at (0, 8, 0) for the cavity; `box4t.dat` with `20 0 0 / 0 -8 0 / 0 0 10` at (0, 8, 0) for the outer walls; `stug-1x2.dat` with the identity; and four rim quads at y = 8.
+- `stug-1x2.dat` references `stud.dat` at x = -10 and x = 10 [PART].
+
+Flattened: 172 triangles; bounding box x -20 to 20, y -4 to 8, z -10 to 10.
+
+Studs (2): (-10, 0, 0) and (10, 0, 0), axis (0, -1, 0), from `stud.dat` through `stug-1x2.dat`. `stud3.dat` is passed over by name: it is the underside bar, not a stud.
+
+Anti-studs by rule T: none. `stud3.dat` is not a tube.
+
+Anti-studs by rule G (2). `yb = 8`; vertices with y >= 0 span x -20 to 20 and z -10 to 10, so `nx = 2`, `nz = 1`. Candidates (-10, 8, 0) and (10, 8, 0). Faces in the plane y = 8: the rim (|x| from 16 to 20 or |z| from 6 to 10) and the bar's end disc, radius 4 round (0, 8, 0), since `stud3.dat`'s disc at its y = -4 lands at y = 4 + (-1)(-4) = 8. Each candidate is 10 from the bar's axis and at least 4 from the rim: open. The nearest probe, at x = +-7, is 7 from the bar's axis, more than its radius 4: clear up to y = 4.1, just under the ceiling at y = 4. All rays meet a wall or the bar.
+
+| kind | position | axis | from |
+| --- | --- | --- | --- |
+| stud | (-10, 0, 0) | (0, -1, 0) | `stud.dat` |
+| stud | (10, 0, 0) | (0, -1, 0) | `stud.dat` |
+| anti_stud | (-10, 8, 0) | (0, 1, 0) | G |
+| anti_stud | (10, 8, 0) | (0, 1, 0) | G |
+
+Checks against the dimensions [LDRAW]: two studs 20 apart on a 40 by 20 outline; studs at y = 0 and receptacles at y = 8, one plate height apart; the cavity is 4 deep, exactly a stud's height; a lower stud seated at (10, 8, 0) is 10 from the bar's axis, and bar radius plus stud radius is 4 + 6 = 10, so the bar touches it, and the wall's inside face at z = 6 is a stud radius from it.
