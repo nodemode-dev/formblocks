@@ -479,7 +479,9 @@ A connector kind is a module that registers itself with the connection service. 
 | `mates_with` | The kinds it pairs with. The service makes the pairing symmetric. |
 | `claims(file_name)` | True for the primitive files that are this kind's connectors (`stud.dat` for `stud`, the tube list for `anti_stud`). The walk does not descend into a claimed file. |
 | `from_reference(file_name, M)` | The connectors one claimed reference makes, in part coordinates, given the accumulated transform. Rule T is this hook for `anti_stud`; the stud walk is this hook for `stud`. |
+| `settle(mesh, own)` | Optional. Corrects the connectors this kind's `from_reference` made, once the walk is over and the bottom plane is known, before any `from_mesh`; it may move or drop them. The last step of rule T (a tube's free end moved down to the bottom plane, or dropped when higher) is this hook for `anti_stud`, because the bottom plane is not known while the walk runs. Without it a kind's connectors stay as the walk made them. |
 | `from_mesh(mesh, connectors)` | Optional. Connectors found from the whole flattened part after the walk. Rule G is this hook for `anti_stud`. |
+| `version`, `body` | The kind's version, part of the cache key (see "Caching and inspection"); and whether the triangles of files it claims count in the overlap check's body box (false for studs, true for tubes). |
 | `mate(a, b)` | Given `a` of this kind and `b` of a kind in `mates_with`, both in model coordinates: `None`, or a mate: the rigid correction (rotation and translation) that brings `a` onto `b`, the residual distance, and the freedom left. |
 
 ### Freedom
@@ -493,7 +495,7 @@ A mate reports what motion the pair still allows, and the snapping rule uses it 
 
 ### How the service uses a module
 
-- The walk asks every registered module `claims` for each reference and calls `from_reference` on the ones that claim it; then it calls each `from_mesh`.
+- The walk asks every registered module `claims` for each reference and calls `from_reference` on the ones that claim it; then it calls each module's `settle` with its own connectors, then each `from_mesh`; then connectors of one kind closer than 0.5 LDU are merged, the walk's first; then the part's own override entry applies.
 - Candidate pairs come from the registered pairings, the reach, and `mate`; counting, blocked tests, tie-breaking and hysteresis stay as in "Snapping while a part is dragged". A module may add a blocked test of its own through an optional `blocks(connector, other_part)` member; the stud module's blocked-stud test is that member.
 - Overrides may name the new kind as soon as the module exists; entries written earlier become active then.
 - The `ref` and `length` fields already exist in every connector, so later kinds need no change to the connector shape, the overrides format, or the cache.
