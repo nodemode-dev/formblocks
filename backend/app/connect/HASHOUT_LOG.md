@@ -2,6 +2,16 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The snap as pure functions · 0.2.0 (snap.py)
+
+`candidates` and `choose` are "Candidate pairs" and "Choosing the seat" step by step, and `snap` joins them; none of them keeps state, so the preview and the drop give the same answer for the same input. Candidate pairs come from the registry's pairings, the 15 LDU reach and each kind's `mate`; the ground's studs join them when the held connector's kind pairs with `stud`. Counting, the blocked test and the tie-break run over every distinct correction.
+
+The specification rounds each correction to 0.5 LDU. Applied as written, that would leave a part seated from an arbitrary pointer position up to 0.25 LDU off its partner, against "a seated part is exactly seated at any step" in `SPEC.md` 7.4. Rounding is therefore used only to tell corrections apart: corrections that round to the same 0.5 LDU are one candidate, and the correction applied is the exact `b - a` of that candidate's best-ranked pair (lowest placement order and connector index, the ground last). A seated part then lands exactly where its partner's connector is, whatever the pointer did.
+
+The blocked test asks every kind's `blocks` for the neighbours' connectors against the held part and for the held part's connectors against each neighbour, leaving out connectors in a mated pair, and with strict seating a candidate with any blocked connector is rejected. Only connectors inside the held part's box grown by 6 LDU, and neighbours whose box comes that near, are asked, which is everything the 5.5 LDU growth can reach. The tie-break is the four keys of step 3 in order. The hysteresis of step 4 takes the current seat as a pose and keeps it while it is still an open candidate, unless another has more pairs or the same number and is at least 5 LDU nearer; it applies only when the rotation has not changed, since a turned part has no current seat.
+
+Checked on the full library with a throwaway script: a 3001 over a 3001 gives 8, 6, 4, 4 and 4 pairs with no blocked stud at the five seated rows of the snap table, 3 pairs and 5 blocked studs at (10, 10), 2 and 4 crosswise at (10, 10), and no candidate at (10, 0); a 3001 moved by (10, -24, 0) seats on 3023 with 2 pairs and is refused on 3710 with 3 pairs and the end stud blocked, as the text after the table says.
+
 ## The ground's studs, made on demand · 0.2.0 (ground.py)
 
 The ground is an endless plate: a `stud` at every `(10 + 20i, 0, 10 + 20k)` with axis `(0, -1, 0)`. `studs_near` makes only the lattice points within the reach of one point, in the plane's own circle of that reach, and none when the point is farther than the reach from y = 0; `nearest` gives the one lattice stud a moved connector could mate with, for counting. Ground studs carry the source `ground` and their lattice indices, are never stored, and are never given to a blocked test. The ground kind is fixed to `stud` here because the specification defines the ground as a plate of studs; a later kind that should seat on the ground has to be added to this module, which is the one place the ground is described.
