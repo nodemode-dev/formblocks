@@ -157,3 +157,51 @@ Bricks and plates are open boxes: walls round the footprint, a ceiling 4 LDU abo
 - Receptacles that exist geometrically but are blocked in real use by a part feature not modelled as geometry: found. The overrides file removes them.
 - Rule T places a receptacle in every tube, including tubes in places a stud cannot reach from outside; the "blocked stud" test of the snapping rule and the overrides file are the remedies.
 - Both rules assume the underside faces +y, as official parts with studs are modelled [LIB]. A part drawn on its side gets no rule G anti-studs.
+
+## Worked examples
+
+Each example is worked from the official files fetched on 26 November 2026 [PART]. The numbers were also produced by a throwaway script, outside the repository, that walked the fetched files with the rules above; it agreed with the hand working below.
+
+### Example 1: `3001.dat`, Brick 2 x 4
+
+The tree [PART]:
+
+- `3001.dat` references `s\3001s01.dat` with the identity, and adds two quads for the faces at z = -20 and z = 20.
+- `s\3001s01.dat` references `stud4.dat` three times, at (20, 4, 0), (0, 4, 0) and (-20, 4, 0), each with matrix `1 0 0 / 0 -5 0 / 0 0 1`; `box5.dat` inverted with `36 0 0 / 0 -20 0 / 0 0 16` at (0, 24, 0) for the cavity walls; `box3u2p.dat` for the outer end walls; and `stud.dat` eight times with the identity at x = 30, 10, -10, -30 and z = 10, -10, all at y = 0.
+
+Flattened: 700 triangles after quads are split; bounding box x -40 to 40, y -4 to 24, z -20 to 20.
+
+Studs (8). Each `stud.dat` reference is unscaled, so `position` is its offset and `axis` is `(0, -1, 0)`:
+
+| # | position | axis |
+| --- | --- | --- |
+| 1 | (-30, 0, -10) | (0, -1, 0) |
+| 2 | (-10, 0, -10) | (0, -1, 0) |
+| 3 | (10, 0, -10) | (0, -1, 0) |
+| 4 | (30, 0, -10) | (0, -1, 0) |
+| 5 | (-30, 0, 10) | (0, -1, 0) |
+| 6 | (-10, 0, 10) | (0, -1, 0) |
+| 7 | (10, 0, 10) | (0, -1, 0) |
+| 8 | (30, 0, 10) | (0, -1, 0) |
+
+Anti-studs by rule T (3). For the tube at (20, 4, 0): `M' (0, -4, 0) = (20, 4 + (-5)(-4), 0) = (20, 24, 0)`; `R' (0, -1, 0) = (0, 5, 0)`, normalised `(0, 1, 0)`; columns 1 and 3 have length 1, so it is kept; the end is already on the bottom plane, y = 24. Likewise (0, 24, 0) and (-20, 24, 0).
+
+Anti-studs by rule G (8). `yb = 24`. Vertices with y >= 16 span x -40 to 40 and z -20 to 20, so `nx = 80 / 20 = 4` and `nz = 40 / 20 = 2`. Candidates at x = -30, -10, 10, 30 and z = -10, 10, y = 24. None is covered: the faces in the plane y = 24 are the rim between the outline and the cavity (|x| from 36 to 40 or |z| from 16 to 20) and the tube rings (radius 6 to 8 around x = -20, 0, 20, z = 0), and each candidate is at least 6 from the walls and 14.142 from the tube centres. All probes are clear up to y = 20.1, below the ceiling at y = 4; all rays meet a wall.
+
+The part has 8 studs and 11 anti-studs:
+
+| # | anti-stud position | axis | rule |
+| --- | --- | --- | --- |
+| 1 | (-30, 24, -10) | (0, 1, 0) | G |
+| 2 | (-10, 24, -10) | (0, 1, 0) | G |
+| 3 | (10, 24, -10) | (0, 1, 0) | G |
+| 4 | (30, 24, -10) | (0, 1, 0) | G |
+| 5 | (-20, 24, 0) | (0, 1, 0) | T |
+| 6 | (0, 24, 0) | (0, 1, 0) | T |
+| 7 | (20, 24, 0) | (0, 1, 0) | T |
+| 8 | (-30, 24, 10) | (0, 1, 0) | G |
+| 9 | (-10, 24, 10) | (0, 1, 0) | G |
+| 10 | (10, 24, 10) | (0, 1, 0) | G |
+| 11 | (30, 24, 10) | (0, 1, 0) | G |
+
+Checks against the dimensions [LDRAW]: 4 by 2 studs at a 20 pitch inside an 80 by 40 outline; the studs stand on y = 0 and the anti-studs lie on y = 24, one brick height apart; the rule G receptacles sit exactly under the studs, so two of these bricks stacked squarely mate 8 pairs with the upper origin at (0, -24, 0) relative to the lower; the corner stud at (30, 0, 10), radius 6, would reach x = 36 and z = 16, the inside faces of the walls of a brick above.
