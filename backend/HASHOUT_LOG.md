@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The next undo and redo labels travel with the state · 0.2.0 (app/doc/document.py)
+
+`SPEC.md` 16.1 has the Edit menu name what will be undone and redone ("Undo move 3 parts"). The document's state, in `GET /api/doc` and every `GET /api/doc/changes` answer, now carries `undo` and `redo`, the label of the step each would take or null, so the window keeps its menu right from the answer it already reads after each revision, without a second request to `/api/history`.
+
 ## Insert LDraw model · 0.2.0 (app/cmd/commands/model.py, app/cmd/args.py, app/cmd/commands/submodel.py)
 
 `model.insert {path, position?, submodel?}` is `SPEC.md` 14.3's "Insert LDraw model" (`file.insert_ldraw` in 14.7): every model block of another `.ldr`, `.mpd` or `.fblk` comes in as a submodel, and one use of its main model is placed at `position` in the step shown, as one undo step; the window then picks the use up as a ghost. A block whose name the open model already uses is given the next free numbered name and every reference to it inside the inserted blocks follows, so inserting the same file twice gives `car.ldr` and `car 2.ldr`, each complete. Placements get new ids from the open model's counter. `!DATA` blocks come along unless their name is taken, in which case they are listed as skipped rather than renamed, since a texture is found by its name and renaming it would break the line that uses it. A `.dat` is refused: a part is placed with `part.place`. `free_name` and `taken` moved from the submodel commands to `args.py` so make independent and insert number names the same way, data blocks included.

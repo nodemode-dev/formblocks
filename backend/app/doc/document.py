@@ -190,6 +190,8 @@ class Document:
             "path": self.file,
             "kind": self.file_kind,
             "dirty": self.dirty,
+            "undo": self.history.undo[-1].label if self.history.undo else None,
+            "redo": self.history.redo[-1].label if self.history.redo else None,
             "revision": self.revision,
         }
 
