@@ -2,6 +2,11 @@
 
 Written by `./formblocks agents sync` from the engine's command catalogue; never edit it by hand. `./formblocks agents check` fails when it differs from the catalogue.
 
+## Contents
+
+- MCP tools: the 67 tools an agent sees, each with whether it only reads.
+- Commands: the 61 catalogue commands with their titles, parameters and summaries, in name order.
+
 ## MCP tools
 
 | Tool | Reads only | What it does |
