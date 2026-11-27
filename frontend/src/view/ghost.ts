@@ -8,6 +8,7 @@ import type { ShapeStore } from './shapes';
 import type { SceneInk } from './tokens';
 
 const NONE: Tint = [0, 0, 0, 0];
+const BLOCKED_WASH = 0.45;
 
 export class Ghost {
   readonly group = new THREE.Group();
@@ -84,7 +85,8 @@ export class Ghost {
     if (!spec || !this.batch) return;
     sceneMatrix(spec.position, spec.rotation, undefined, this.matrix);
     this.batch.setMatrix(0, this.matrix);
-    this.batch.setTint(0, NONE, this.line());
+    const b = this.ink.blocked;
+    this.batch.setTint(0, spec.blocked ? [b.r, b.g, b.b, BLOCKED_WASH] : NONE, this.line());
     this.group.visible = this.inside;
     this.changed();
   }

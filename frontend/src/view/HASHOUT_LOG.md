@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A blocked ghost is washed in the warning colour as well as outlined · 0.3.0 (ghost.ts)
+
+Looked at headless: a yellow 2 by 4 brick held inside the car, blocked, differed from a free one only by its one-pixel outline turning from grey to amber, which on a yellow part is next to invisible. Its faces now take the blocked colour at 45 percent too, so a blocked ghost reads as amber over any part colour (checked with a blue brick, which showed plainly amber with amber edges), while `SPEC.md` 4.2's outline in the warning colour stays. A free ghost keeps its own colour, half transparent, with the grey outline.
+
 ## The seven view tokens now exist · 0.3.0 (tokens.ts)
 
 This corrects the entry "The scene's colours are read from tokens". The shell lane added `--view-bg`, `--view-grid`, `--view-grid-strong`, `--view-select`, `--view-hover`, `--view-ghost` and `--view-blocked` to `tokens.css` with the same fallbacks as values, so a running window reports no missing token (checked: `missingTokens` is empty on the check page that loads `tokens.css`). The fallbacks in `tokens.ts` stay for a host page that loads a tokens file without them.
