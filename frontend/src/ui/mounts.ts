@@ -8,7 +8,7 @@ export interface Ghost { part: string; colour: number; position: number[]; rotat
 export interface ViewportDeps {
   fetchMesh(part: string): Promise<ArrayBuffer>;
   colours(): Promise<Colour[]>;
-  onPick(ids: string[], additive: boolean): void;
+  onPick(ids: string[], mode: 'set' | 'add' | 'toggle'): void;
   onHover(id: string | null): void;
   onPointer(ray: Ray, phase: PointerPhase): void;
 }

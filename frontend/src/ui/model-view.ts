@@ -38,17 +38,17 @@ let picking = false;
 
 export function setPicking(on: boolean): void { picking = on; }
 
-function pick(ids: string[], additive: boolean): void {
+function pick(ids: string[], mode: 'set' | 'add' | 'toggle'): void {
   if (picking) return;
   if (!ids.length) {
-    if (!additive && docStore.state.selection.length) void runCommand('select.clear');
+    if (mode === 'set' && docStore.state.selection.length) void runCommand('select.clear');
     return;
   }
-  if (!additive) { void runCommand('select.set', { ids }); return; }
+  if (mode === 'set') { void runCommand('select.set', { ids }); return; }
   const off = ids.filter((id) => docStore.isSelected(id));
   const on = ids.filter((id) => !docStore.isSelected(id));
   if (on.length) void runCommand('select.add', { ids: on });
-  else if (off.length) void runCommand('select.remove', { ids: off });
+  else if (off.length && mode === 'toggle') void runCommand('select.remove', { ids: off });
 }
 
 const stepShown = (): number | null => {

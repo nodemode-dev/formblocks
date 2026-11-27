@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Shift only adds; Ctrl adds or takes away · 0.4.0 (src/ui/model-view.ts, src/ui/mounts.ts, src/view/index.ts)
+
+`SPEC.md` 6.1: Shift+click adds a part to the selection, Ctrl+click (Cmd+click) adds it if it is not selected and removes it if it is; a box with Shift adds, a box with Ctrl adds what is not selected or, when all of it is, takes it away. The viewport passed one flag, "additive", for both keys, so Shift+click on a selected part took it away and a Shift box over a selection that was already whole emptied it of those parts. The viewport now names the mode, `set`, `add` or `toggle`, and only `toggle` ever removes. Checked headless with real clicks on the car: Shift+click on a second part made two selected, Shift+click on it again kept two, Ctrl+click took it away (one), Ctrl+click again added it (two).
+
 ## A drag or held copies end when the model under them changes · 0.4.0 (src/ui/placing.ts)
 
 A drag or a Ctrl+D hold names its placements by id. When an agent or another window starts a new model, opens a file, leaves or enters a submodel, or deletes one of those placements, the ids no longer mean what the person took hold of, and the next request would fail or, worse, copy whatever now carries the id. The placing module now ends the session on any change that resets the model, changes the submodel being edited or removes one of its ids, as Esc would. Walked headless: copies of a brick held under the pointer, then `model.new` through the engine; a click afterwards sent no drag request and made nothing.
