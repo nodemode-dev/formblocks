@@ -63,4 +63,4 @@ Two halves joined by a seated hinge answered `count` 0. A clip seated on a bar, 
 
 ## Not found, not built
 
-A hinge or clip drawn without the library's own pieces is found only where the engine's list of corrections names it (the 1 x 2 hinge brick, the swivel plates, the 1 x 1 tile with a clip); other parts do not snap, so place them by position and say so. Pins, axles, ball joints, a bar into a hole, hinge turning limits, click positions and flexible parts are not built: do not promise them.
+A hinge or clip drawn without the library's own pieces is found only where the engine's list of corrections names it (the 1 x 2 hinge brick, the swivel plates, the 1 x 1 tile with a clip); other parts do not snap, so place them by position and say so. Pins and axles are in their own sub-skill (`sub-skills/pins-and-axles/SUB-SKILL.md`). Ball joints, a bar into a hole, hinge turning limits, click positions and flexible parts are not built: do not promise them.

@@ -12,7 +12,7 @@ Read `references/coordinates-and-units.md` first if positions in LDU with -Y up 
 - A stud is the round knob on top of a part, 4 LDU high, on a 20 LDU grid.
 - An anti-stud is a place on a part's underside that takes one stud: the gaps between the walls and tubes of a brick, or the inside of a tube.
 - A part is seated when its anti-studs sit on another part's studs (or its studs in another part's anti-studs). Seating is how real bricks hold together, so a model built of seated parts is one that could be built.
-- FormBlocks finds these connectors from each part's own geometry; `part.connectors` lists them for any part. Studs and anti-studs are the ordinary joins; clips on bars and hinge halves seat too (`sub-skills/clips-and-hinges/SUB-SKILL.md`). Pins, axles and ball joints do not seat yet.
+- FormBlocks finds these connectors from each part's own geometry; `part.connectors` lists them for any part. Studs and anti-studs are the ordinary joins; clips on bars and hinge halves seat too (`sub-skills/clips-and-hinges/SUB-SKILL.md`). Pins and axles seat in holes (`sub-skills/pins-and-axles/SUB-SKILL.md`); ball joints do not seat yet.
 
 ## The ground
 
