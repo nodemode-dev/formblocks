@@ -90,7 +90,7 @@ def mcp_tools():
     ]
     feed = "".join(json.dumps(r) + "\n" for r in requests)
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    done = subprocess.run([sys.executable, ENGINE, "mcp"], cwd=BACKEND, input=feed, capture_output=True, text=True, encoding="utf-8", timeout=120, env=env)
+    done = subprocess.run([sys.executable, ENGINE, "mcp", "--headless"], cwd=BACKEND, input=feed, capture_output=True, text=True, encoding="utf-8", timeout=120, env=env)
     for line in done.stdout.splitlines():
         try:
             message = json.loads(line)
@@ -406,6 +406,68 @@ def check_server(rel, server, problems):
         problems.append(f"{rel} must name the {LAUNCHER} launcher with the argument mcp")
 
 
+def read_text(rel):
+    try:
+        return read_bytes(os.path.join(ROOT, *rel.split("/"))).decode("utf-8", "replace")
+    except OSError:
+        return None
+
+
+def check_instructions(problems):
+    for rel, needs in (("CLAUDE.md", ()), ("AGENTS.md", ("CLAUDE.md", f"./{LAUNCHER} mcp", USE_SKILLS[0]))):
+        text = read_text(rel)
+        if text is None:
+            problems.append(f"{rel} is missing")
+            continue
+        for word in needs:
+            if word not in text:
+                problems.append(f"{rel} does not mention {word}")
+    rules = sorted(files_under(os.path.join(ROOT, ".cursor", "rules")))
+    if not rules:
+        problems.append(".cursor/rules holds no rule; Cursor gets no standing instructions")
+    for rel in rules:
+        text = read_text(f".cursor/rules/{rel}") or ""
+        meta = frontmatter(text) or {}
+        if not rel.endswith(".mdc") or meta.get("alwaysApply") != "true" or "AGENTS.md" not in text:
+            problems.append(f".cursor/rules/{rel} must be an .mdc rule that always applies and sends Cursor to AGENTS.md")
+    for mirror in MIRRORS:
+        for name in USE_SKILLS:
+            if not os.path.isfile(os.path.join(ROOT, *mirror.split("/"), name, "SKILL.md")):
+                problems.append(f"{mirror}/{name}/SKILL.md is missing; run ./{LAUNCHER} agents sync")
+
+
+def check_tab_files(problems):
+    import tempfile
+
+    if BACKEND not in sys.path:
+        sys.path.insert(0, BACKEND)
+    try:
+        from app.services import agent_programs as tabs
+    except ImportError as exc:
+        problems.append(f"the dock's agent tabs cannot be checked: {exc}")
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        path = tabs.antigravity_file(root)
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
+        tabs.write_antigravity(root, 8330, "check-token")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        entry = data["mcpServers"].get(tabs.SERVER) or {}
+        if os.name != "nt" and (path.stat().st_mode & 0o777) != 0o600:
+            problems.append("an Antigravity tab's .agents/mcp_config.json is not mode 0600")
+        if entry.get("serverUrl") != tabs.mcp_url(8330) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
+            problems.append("an Antigravity tab's entry does not carry the address and its token beside the entries already there")
+        tabs.remove_antigravity(root, "check-token")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if tabs.SERVER in data["mcpServers"] or "other" not in data["mcpServers"]:
+            problems.append("closing an Antigravity tab does not take out only its own entry")
+        tabs.write_cursor(root)
+        text = (root / ".cursor" / "mcp.json").read_text(encoding="utf-8")
+        if "check-token" in text or tabs.TOKEN_VAR not in text:
+            problems.append("a Cursor tab's .cursor/mcp.json must name the token's variable and hold no token")
+
+
 def check_agent_files(problems):
     import tomllib
 
@@ -421,6 +483,11 @@ def check_agent_files(problems):
         problems.append(".codex/config.toml is missing")
     except tomllib.TOMLDecodeError as exc:
         problems.append(f".codex/config.toml is not valid TOML: {exc}")
+    config = load_json(".agents/mcp_config.json", problems)
+    if config is not None:
+        check_server(".agents/mcp_config.json", (config.get("mcpServers") or {}).get(SERVER), problems)
+    check_instructions(problems)
+    check_tab_files(problems)
     settings = load_json(".claude/settings.json", problems)
     if settings is not None:
         mark = settings.get("attribution") or {}
