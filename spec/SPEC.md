@@ -207,6 +207,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - A part is picked by clicking its thumbnail in the parts palette or in Recent. [S20, S22]
 - Pressing Enter in the search box picks the first result. [our own design]
 - A part can also be dragged from the palette straight into the viewport; it is placed where the button is let go. [S22]
+- Decided in 0.6.0: the drop places the part as a click drop would at that point (seated, resting or on the ground, in the current colour, one undo step, selected). No ghost follows the pointer during such a drag, because a browser keeps a drag's data unreadable until the drop; the ghost of 4.2 belongs to a click pick. [our own design]
 
 ### 4.2 The ghost under the pointer
 
