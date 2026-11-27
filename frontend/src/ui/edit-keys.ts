@@ -156,6 +156,13 @@ function leave(): void {
 
 setEmptyDoubleClick(leave);
 
+function toggleProjection(): void {
+  const x = viewExtras();
+  if (!x) return;
+  x.setOrthographic(!x.orthographic());
+  notice(E.projections[x.orthographic() ? 'orthographic' : 'perspective'] ?? '');
+}
+
 function enter(): void {
   const ids = selected();
   const one = ids.length === 1 ? docStore.placements.get(ids[0] ?? '') : undefined;
@@ -218,5 +225,6 @@ commands.add(
   c('submodel.enterSelected', E.enter, S.group.model, 'submodel', 'Enter', enter),
   c('submodel.leaveLevel', E.leave, S.group.model, 'submodel', undefined, leave, undefined, inside),
   c('view.zoomIn', E.zoomIn, S.group.view, 'fit', 'Mod+=', () => viewExtras()?.zoom(ZOOM_IN), ['Mod+Shift++', 'Mod++']),
+  c('view.projection', E.projection, S.group.view, 'fit', 'P', toggleProjection),
   c('view.zoomOut', E.zoomOut, S.group.view, 'fit', 'Mod+-', () => viewExtras()?.zoom(1 / ZOOM_IN), ['Mod+Shift+_']),
 );

@@ -63,6 +63,7 @@ function cameraFor(host: PictureHost, spec: PictureSpec, aspect: number): THREE.
     const camera = host.rig.camera.clone();
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
+    host.rig.shape(camera, host.rig.distance);
     return camera;
   }
   const rig = new CameraRig();
