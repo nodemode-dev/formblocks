@@ -41,7 +41,7 @@ Use `view: "current"` only to see what the person sees. Write pictures where the
 
 ## Approval and refusals
 
-Both commands write a file, so from outside the window they wait for the person like a save (`sub-skills/working-with-the-person/SUB-SKILL.md`), and the question comes before the arguments are checked: a call with a wrong argument still asks the person, then is refused. Get the arguments right the first time. An agent in a dock tab is not asked.
+Both commands write a file, so from outside the window they wait for the person like a save (`sub-skills/working-with-the-person/SUB-SKILL.md`); the question names the command and the path ("It asked to run Save Picture, writing to /tmp/b5/m/a.png."). A path, or for `picture.steps` a folder, outside the folder of the model's own file asks every time, even when your program is allowed always; a model with no file yet always asks. Write into the model's folder when the person has agreed to pictures there. The question comes before the arguments are checked: a call with a wrong argument still asks the person, then is refused. Get the arguments right the first time. An agent in a dock tab is not asked.
 
 | Refusal | Cause |
 | --- | --- |
