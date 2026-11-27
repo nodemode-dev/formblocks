@@ -16,6 +16,8 @@ void main() {
 const fragment = `
 uniform vec3 minorInk;
 uniform vec3 majorInk;
+uniform vec3 axisXInk;
+uniform vec3 axisZInk;
 uniform vec3 centre;
 uniform float reach;
 uniform float strength;
@@ -33,9 +35,15 @@ void main() {
   float minor = lineAt(${STUD.toFixed(1)}, dMinor) * (1.0 - smoothstep(0.15, 0.45, dMinor));
   float major = lineAt(${TEN_STUDS.toFixed(1)}, dMajor) * (1.0 - smoothstep(0.3, 0.8, dMajor));
   float fade = 1.0 - smoothstep(reach * 0.35, reach, distance(vWorld.xz, centre.xz));
-  float alpha = max(minor * 0.7, major) * fade * strength;
+  vec2 axisW = max(fwidth(vWorld.xz) * 1.5, vec2(1e-6));
+  float onX = 1.0 - min(abs(vWorld.z) / axisW.y, 1.0);
+  float onZ = 1.0 - min(abs(vWorld.x) / axisW.x, 1.0);
+  float axis = max(onX, onZ);
+  float alpha = max(max(minor * 0.7, major), axis) * fade * strength;
   if (alpha < 0.004) discard;
-  gl_FragColor = vec4(mix(minorInk, majorInk, major), alpha);
+  vec3 ink = mix(minorInk, majorInk, major);
+  ink = mix(ink, onX >= onZ ? axisXInk : axisZInk, axis);
+  gl_FragColor = vec4(ink, alpha);
   #include <colorspace_fragment>
 }
 `;
@@ -45,6 +53,8 @@ export class Ground {
   private readonly uniforms = {
     minorInk: { value: new THREE.Color() },
     majorInk: { value: new THREE.Color() },
+    axisXInk: { value: new THREE.Color() },
+    axisZInk: { value: new THREE.Color() },
     centre: { value: new THREE.Vector3() },
     reach: { value: 2000 },
     strength: { value: 1 },
@@ -70,6 +80,8 @@ export class Ground {
   setInk(ink: SceneInk): void {
     this.uniforms.minorInk.value.copy(ink.grid);
     this.uniforms.majorInk.value.copy(ink.gridStrong);
+    this.uniforms.axisXInk.value.copy(ink.axisX);
+    this.uniforms.axisZInk.value.copy(ink.axisZ);
   }
 
   follow(target: THREE.Vector3, camera: THREE.PerspectiveCamera, modelRadius: number): void {
