@@ -1,0 +1,21 @@
+.pal-scroller {
+  position: relative;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  contain: strict;
+}
+
+.pal-canvas {
+  position: relative;
+  width: 100%;
+  contain: layout style;
+}
+
+.pal-canvas > [data-index] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+}
