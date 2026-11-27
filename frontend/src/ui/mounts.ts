@@ -32,11 +32,10 @@ export interface PartsPaletteDeps {
   get(path: string): Promise<unknown>;
   put(path: string, body: unknown): Promise<unknown>;
   thumbnail(part: string, colour: number, px: number): Promise<string>;
-  currentColour(): number;
   onChoose(part: string): void;
 }
 
-export interface PartsPalette { refresh(): void; setColour(code: number): void; focusSearch(): void; dispose(): void }
+export interface PartsPalette { refresh(): void; focusSearch(): void; dispose(): void }
 
 export interface ColourPaletteDeps { get(path: string): Promise<unknown>; onChoose(code: number): void }
 

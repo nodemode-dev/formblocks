@@ -2,11 +2,10 @@ export interface PartsDeps {
   get(path: string): Promise<any>;
   put(path: string, body: unknown): Promise<any>;
   thumbnail(part: string, colour: number, px: number): Promise<string>;
-  currentColour(): number;
   onChoose(part: string): void;
 }
 
-export interface PartsPalette { refresh(): void; setColour(code: number): void; focusSearch(): void; dispose(): void }
+export interface PartsPalette { refresh(): void; focusSearch(): void; dispose(): void }
 
 export interface ColourDeps {
   get(path: string): Promise<any>;

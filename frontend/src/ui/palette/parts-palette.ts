@@ -487,7 +487,6 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
 
   return {
     refresh,
-    setColour: () => undefined,
     focusSearch,
     dispose(): void {
       gone = true;

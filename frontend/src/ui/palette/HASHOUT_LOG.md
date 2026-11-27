@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The parts palette takes no colour · 0.3.0 (types.ts, parts-palette.ts, ../mounts.ts, ../side-panel.ts)
+
+`SPEC.md` 2.5 draws every thumbnail in a neutral light grey, so the palette's `setColour` was accepted and did nothing, and the `currentColour` its deps carried was never read; the side panel still called `setColour` on every colour change. Decided for the specification: the contract drops both, so a reader of `mounts.ts` is not told the palette follows the current colour. Thumbnails in the current colour would be a change to `SPEC.md` 2.5 first. Checked: `npm run typecheck`; the palette mounted and drew its thumbnails headless.
+
 ## The state's title keeps its box when its words change · 0.3.0 (state-box.css)
 
 Measured under 4x CPU and a 200 KB/s network with 150 ms latency: when a library arrived, the state box's title went from "No parts library yet" to "Loading parts" and the browser recorded a layout shift of 0.000039 on `pal-state-title`, because the title was as wide as its words and centred, so new words moved its box (from 120 to 154 pixels wide, 17 pixels left). The title now fills the state box's width and centres its text inside, and the note has a fixed width (the panel's, less its margins), so neither box moves when its text changes; the same fix as the tile's text lines. Measured again the same way: 0 while the library arrived and the palettes filled.

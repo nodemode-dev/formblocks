@@ -2,7 +2,6 @@ import { api } from '../io/api';
 import { library } from '../io/library';
 import { settings } from '../io/settings';
 import { commands } from './commands';
-import { currentColour, onCurrentColour } from './current-colour';
 import { whenViewport } from './model-view';
 import type { PaletteModule, PartsPalette } from './mounts';
 import { noticeError } from './notice';
@@ -36,7 +35,6 @@ onShellMounted(({ hosts }) => {
       get: (path) => api.get(path),
       put: (path, body) => api.put(path, body),
       thumbnail,
-      currentColour,
       onChoose: (part) => pick(part),
     });
   } catch (err) {
@@ -44,7 +42,6 @@ onShellMounted(({ hosts }) => {
     return;
   }
   parts = p;
-  onCurrentColour((code) => p.setColour(code));
   let found = library.usable;
   let ready = !!library.status?.index_ready;
   library.onChange((s) => {
