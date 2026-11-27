@@ -71,6 +71,7 @@ export const S = {
     grid: { title: 'Next Grid Step', summary: 'The size of a move when a part does not seat: Stud, Plate or Fine.' },
     overlap: { title: 'Overlap Check', summary: 'Keep parts from being put inside each other. The check is coarse: a guide, not a proof that a model can be built.', on: 'Overlap on', off: 'Overlap off' },
   },
+  tabs: { model: 'Model', steps: 'Steps' },
   steps: {
     first: { title: 'First Step', summary: 'Show the first step.' },
     prev: { title: 'Previous Step', summary: 'Show the step before the one shown.' },

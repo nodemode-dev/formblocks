@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The middle of the right column is two tabs over two fixed panes · 0.3.0 (src/ui/tabs.ts, src/styles/tabs.css, src/ui/strings.ts, src/ui/features.ts, index.html)
+
+`SPEC.md` 1.1 puts a panel with two tabs, the model tree and the steps, between the colour palette and the details panel. Both panes exist from the first frame in the same grid cell, and switching shows one and hides the other with `hidden`, so neither is rebuilt and each keeps its scroll position. The open tab is kept in local storage (1.2 asks that the layout be restored at the next start). The tab bar is an ARIA tab list: Left and Right move between the two. Modules fill a pane through `tabHost`, which waits for the shell if it is asked before mounting.
+
 ## The step strip walks, shows every step as a chip, and breaks a step · 0.3.0 (src/ui/step-strip.ts, src/styles/strip.css, src/ui/strings.ts, src/ui/features.ts, index.html)
 
 `SPEC.md` 11.1 puts the step controls on the toolbar: first, previous, next, last and "Step 4 of 12". They are the strip under the viewport, with one chip per step of the submodel being edited between them and the New Step button, so a person can see how many steps there are and jump to one with a click (11.2, "Clicking a step row shows that step"). Chips are patched by step number: walking changes two chips' classes and the label, and adding a step adds one chip. Later steps are dashed and empty ones dimmed; the step shown is lit and scrolled into view only when it is out of sight, so a click never moves the row under the pointer. The keys of 18.2 are window commands: comma and full stop for previous and next, Home and End for first and last, Ctrl+Enter for a new step after the one shown (`step.break_after` with no id), and Shift+comma and Shift+full stop move the selected parts one step back or on (`step.move_parts`, from the earliest step among them, one past the last starting a new step). Each walk is `step.goto`, a view command, so it is no undo step, and the engine's revision brings the new step to every panel.
