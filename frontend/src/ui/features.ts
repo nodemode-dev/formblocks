@@ -15,3 +15,4 @@ import './about';
 import './prefs';
 import './splits';
 import './picture-agent';
+import './picture';
