@@ -165,6 +165,7 @@
         "files",
         "finding-parts",
         "parts-library",
+        "parts-list",
         "placing-and-snapping",
         "selection",
         "steps",
