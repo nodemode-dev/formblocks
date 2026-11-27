@@ -1,6 +1,17 @@
 import { q } from './dom';
 import { icon } from './icons';
-import { S } from './strings';
+import { S, fill } from './strings';
+
+const head = (sec: 'colours' | 'details', label: string): string => [
+  `<section class="ui-sec" data-sec="${sec}" data-fold="open" aria-label="${label}">`,
+  '<h2 class="ui-sec-head">',
+  `<button class="ui-sec-toggle" type="button" data-fold="${sec}" aria-expanded="true" aria-controls="ui-sec-${sec}" title="${fill(S.column.fold, { name: S.column[sec] })}">`,
+  `<span class="ui-sec-chev">${icon('chevronDown')}</span>`,
+  `<span class="ui-sec-name">${S.column[sec]}</span>`,
+  '<span class="ui-sec-sum"></span>',
+  '</button>',
+  '</h2>',
+].join('');
 
 const SHELL = `<div class="ui-app">
 <header class="ui-topbar">
@@ -15,9 +26,9 @@ const SHELL = `<div class="ui-app">
 <aside class="ui-panel ui-parts" aria-label="${S.region.parts}"></aside>
 <main class="ui-main" aria-label="${S.region.viewport}"><div class="ui-viewport"></div><div class="ui-hud"></div></main>
 <aside class="ui-right" aria-label="${S.region.right}">
-<section class="ui-colours" aria-label="${S.region.colours}"></section>
-<section class="ui-tabs" aria-label="${S.region.tabs}"></section>
-<section class="ui-details" aria-label="${S.region.details}"></section>
+${head('colours', S.region.colours)}<div class="ui-sec-body ui-colours" id="ui-sec-colours"></div></section>
+<section class="ui-sec" data-sec="tabs" data-fold="open" aria-label="${S.region.tabs}"><div class="ui-sec-body ui-tabs" id="ui-sec-tabs"></div></section>
+${head('details', S.region.details)}<div class="ui-sec-body ui-details" id="ui-sec-details"></div></section>
 </aside>
 <nav class="ui-strip" aria-label="${S.region.strip}"></nav>
 <footer class="ui-status" aria-label="${S.region.status}"></footer>
@@ -39,6 +50,7 @@ export interface ShellHosts {
   colours: HTMLElement;
   tabs: HTMLElement;
   details: HTMLElement;
+  summaries: { colours: HTMLElement; details: HTMLElement };
   strip: HTMLElement;
   status: HTMLElement;
 }
@@ -75,6 +87,7 @@ export function mountShell(appHost: HTMLElement): AppContext {
     colours: q(root, '.ui-colours'),
     tabs: q(root, '.ui-tabs'),
     details: q(root, '.ui-details'),
+    summaries: { colours: q(root, '[data-sec="colours"] .ui-sec-sum'), details: q(root, '[data-sec="details"] .ui-sec-sum') },
     strip: q(root, '.ui-strip'),
     status: q(root, '.ui-status'),
   };
