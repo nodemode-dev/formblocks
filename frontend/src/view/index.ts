@@ -39,7 +39,7 @@ export interface Viewport {
   setGhost(g: GhostSpec | null): void;
   fit(): void;
   setView(name: ViewName): void;
-  facing(): { right: number[]; forward: number[] };
+  facing(): { right: number[]; into: number[] };
   thumbnail(part: string, colour: number, px: number): Promise<string>;
   refreshColours(): void;
   resize(): void;
@@ -286,7 +286,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       rig.look(aim.from, aim.up, frameBox(), true);
     },
     facing() {
-      return { right: rig.right.toArray(), forward: rig.forward.toArray() };
+      return { right: rig.right.toArray(), into: rig.forward.add(rig.up).toArray() };
     },
     thumbnail(part, colour, px) {
       return thumbs.get(part, colour, px);

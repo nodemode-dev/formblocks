@@ -15,7 +15,11 @@ function nudge(dx: number, dy: number, dz: number, fine: boolean): void {
   const g = GRID_LDU[settings.value.grid_step];
   const across = fine ? 1 : g.across;
   const up = fine ? 1 : g.up;
-  void runCommand('part.move', { ids: selected(), delta: [dx * across, dy * up, dz * across] });
+  const delta = [0, dy * up, 0];
+  for (const [amount, a] of [[dx, along('right')], [dz, along('forward')]] as const) {
+    if (amount) delta[a.axis === 'x' ? 0 : 2] = amount * a.sign * across;
+  }
+  void runCommand('part.move', { ids: selected(), delta });
 }
 
 function turn(axis: Axis, turns: number): void {
@@ -35,17 +39,20 @@ function turnByStep(axis: Axis, sign: number): void {
 
 interface Along { axis: Axis; sign: number }
 
-function along(which: 'right' | 'forward', fallback: Axis): Along {
-  const v = viewport()?.facing()[which];
-  if (!v) return { axis: fallback, sign: 1 };
-  const x = v[0] ?? 0;
-  const z = -(v[2] ?? 0);
-  const onX = fallback === 'x' ? Math.abs(x) >= Math.abs(z) : Math.abs(x) > Math.abs(z);
-  return onX ? { axis: 'x', sign: x < 0 ? -1 : 1 } : { axis: 'z', sign: z < 0 ? -1 : 1 };
+const sideOf = (v: number[], axis: Axis): number => ((axis === 'x' ? v[0] ?? 0 : -(v[2] ?? 0)) < 0 ? -1 : 1);
+
+function along(which: 'right' | 'forward'): Along {
+  const f = viewport()?.facing();
+  if (!f) return { axis: which === 'right' ? 'x' : 'z', sign: 1 };
+  const r = f.right;
+  const across: Axis = Math.abs(r[0] ?? 0) >= Math.abs(r[2] ?? 0) ? 'x' : 'z';
+  if (which === 'right') return { axis: across, sign: sideOf(r, across) };
+  const deep: Axis = across === 'x' ? 'z' : 'x';
+  return { axis: deep, sign: sideOf(f.into, deep) };
 }
 
-function tipOrRoll(which: 'right' | 'forward', fallback: Axis, sign: number, byStep: boolean): void {
-  const a = along(which, fallback);
+function tipOrRoll(which: 'right' | 'forward', sign: number, byStep: boolean): void {
+  const a = along(which);
   if (byStep) turnByStep(a.axis, sign * a.sign);
   else turn(a.axis, sign * a.sign);
 }
@@ -92,16 +99,16 @@ commands.add(
   c('place.drop', E.drop, ed, 'brick', 'Space', () => { void drop(); }, undefined, holding),
   c('edit.turn', E.turn, ed, 'rotate', 'R', () => turn('y', 1)),
   c('edit.turnBack', E.turnBack, ed, 'rotate', 'Shift+R', () => turn('y', -1)),
-  c('edit.tip', E.tip, ed, 'rotate', 'T', () => tipOrRoll('right', 'x', 1, false)),
-  c('edit.tipBack', E.tipBack, ed, 'rotate', 'Shift+T', () => tipOrRoll('right', 'x', -1, false)),
-  c('edit.roll', E.roll, ed, 'rotate', 'Y', () => tipOrRoll('forward', 'z', 1, false)),
-  c('edit.rollBack', E.rollBack, ed, 'rotate', 'Shift+Y', () => tipOrRoll('forward', 'z', -1, false)),
+  c('edit.tip', E.tip, ed, 'rotate', 'T', () => tipOrRoll('right', 1, false)),
+  c('edit.tipBack', E.tipBack, ed, 'rotate', 'Shift+T', () => tipOrRoll('right', -1, false)),
+  c('edit.roll', E.roll, ed, 'rotate', 'Y', () => tipOrRoll('forward', 1, false)),
+  c('edit.rollBack', E.rollBack, ed, 'rotate', 'Shift+Y', () => tipOrRoll('forward', -1, false)),
   c('edit.turnStep', TS.by, ed, 'rotate', 'Alt+R', () => turnByStep('y', 1)),
   c('edit.turnStepBack', TS.byBack, ed, 'rotate', 'Alt+Shift+R', () => turnByStep('y', -1)),
-  c('edit.tipStep', TS.tip, ed, 'rotate', 'Alt+T', () => tipOrRoll('right', 'x', 1, true)),
-  c('edit.tipStepBack', TS.tipBack, ed, 'rotate', 'Alt+Shift+T', () => tipOrRoll('right', 'x', -1, true)),
-  c('edit.rollStep', TS.roll, ed, 'rotate', 'Alt+Y', () => tipOrRoll('forward', 'z', 1, true)),
-  c('edit.rollStepBack', TS.rollBack, ed, 'rotate', 'Alt+Shift+Y', () => tipOrRoll('forward', 'z', -1, true)),
+  c('edit.tipStep', TS.tip, ed, 'rotate', 'Alt+T', () => tipOrRoll('right', 1, true)),
+  c('edit.tipStepBack', TS.tipBack, ed, 'rotate', 'Alt+Shift+T', () => tipOrRoll('right', -1, true)),
+  c('edit.rollStep', TS.roll, ed, 'rotate', 'Alt+Y', () => tipOrRoll('forward', 1, true)),
+  c('edit.rollStepBack', TS.rollBack, ed, 'rotate', 'Alt+Shift+Y', () => tipOrRoll('forward', -1, true)),
   c('angle.next', TS.next, S.group.view, 'rotate', 'A', nextAngle),
   c('edit.pivotTool', TS.pivot, ed, 'rotate', 'J', () => togglePivotTool()),
   c('edit.nudgeLeft', E.left, ed, 'prev', 'ArrowLeft', () => nudge(-1, 0, 0, false)),

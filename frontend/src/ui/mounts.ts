@@ -21,7 +21,7 @@ export interface Viewport {
   setGhost(g: Ghost | null): void;
   fit(): void;
   setView(name: ViewName): void;
-  facing(): { right: number[]; forward: number[] };
+  facing(): { right: number[]; into: number[] };
   thumbnail(part: string, colour: number, px: number): Promise<string>;
   refreshColours(): void;
   resize(): void;
