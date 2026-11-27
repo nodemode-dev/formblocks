@@ -1,6 +1,6 @@
 ---
 name: pins-and-axles
-description: Seats pins and axles in beams, bushes and bricks with a hole in FormBlocks with part.fit, part.place, part.connectors and part.rotate about the pin. Use when asked to build with Technic beams, pins, friction pins, axles, bushes, or a brick with a hole, to join two beams with a pin, to put an axle through a beam, to turn a beam on its pin, or when a pin or axle will not seat or reads as a different kind than expected.
+description: Seats pins and axles in beams, bushes and bricks with a hole in FormBlocks with part.fit, part.place, part.connectors and part.rotate about the pin. Use when asked to build with beams with holes, pins, friction pins, axles, bushes, or a brick with a hole, to join two beams with a pin, to put an axle through a beam, to turn a beam on its pin, or when a pin or axle will not seat or reads as a different kind than expected.
 ---
 
 # Pins and axles
