@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A use of a submodel is never fetched as a mesh · 0.3.0 (index.ts)
+
+Opening a model with submodels sent `GET /api/parts/Tower.ldr/mesh` for each submodel, which the engine rightly answers 404, since a submodel is not a library part. The scene never asked (it expands a use into its submodel's placements), but the fit that waits for the meshes of a newly opened model gathered the part of every placement, uses included. It now skips a placement the engine marks `use`; the submodel's own parts are in the same list, so the fit still waits for every shape it draws. Checked headless with a fetch wrapper that logged the caller of any `.ldr/mesh` request: before, a reload of a model with a submodel Tower asked once from `fitWhenLoaded`; after, nothing asked.
+
 ## The engine's scene matrix is used as it comes, and the ghost takes a scene pose · 0.3.0 (axes.ts, model-scene.ts, ghost.ts)
 
 This replaces "A placement's scene matrix, until the engine sends it". Every placement in `GET /api/doc` and in each `changes` answer now carries `matrix`, its transform in the scene's axes made by `backend/app/mesh/scene.py`, so `sceneMatrix` only reads those 16 numbers (row by row, hence the transpose of three's column order) and the window's copy of `C M C` is gone; a placement without one, which no engine of 0.3.0 sends, draws at the origin unturned rather than through a second conversion. The ghost no longer takes LDraw's axes: the placing module hands it the preview's own `position` and `rotation`, which the engine answers in the scene's axes, and `scenePose` only lays a scene position and rotation into a 4 by 4 matrix, changing no sign. No number in the viewport is converted between the two frames any more. Checked: `npm run typecheck`, and in the headless window (see the release run) placed bricks and the ghost stand where the engine's LDraw positions say.

@@ -210,7 +210,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
 
   const fitWhenLoaded = (doc: ViewDoc): void => {
     const parts = new Set<string>();
-    for (const sub of [doc.model.main, ...doc.model.submodels]) for (const p of sub.placements ?? []) parts.add(p.part);
+    for (const sub of [doc.model.main, ...doc.model.submodels]) for (const p of sub.placements ?? []) if (!p.use) parts.add(p.part);
     void Promise.all([...parts].map((part) => shapes.load(part))).then(() => {
       if (!interacted) rig.look(aimOf('iso').from, aimOf('iso').up, frameBox(), false);
     });
