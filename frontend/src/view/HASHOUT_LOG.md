@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Ghosts for every part of a dragged selection · 0.4.0 (ghost.ts)
+
+A drag moves the whole selection (`SPEC.md` 5.1), so the one held ghost is not enough. `Ghost.many` makes a `GhostSet`: one `Ghost` per moving placement, keyed by its id, each drawn exactly as the held ghost is (half transparent, outlined, the blocked wash), and kept from one pointer move to the next so a drag reuses its batches and only rewrites matrices. A ghost whose id leaves the set is disposed; an empty set holds nothing on the GPU. The ink is read through a function each time the set changes, so a theme change during a drag is seen on the next move. It is made by the factory on `Ghost` so that the viewport's existing import of `Ghost` reaches it.
+
 ## The ground carries the X and Z axes · 0.4.0 (ground.ts, tokens.ts)
 
 The picture panel offers the ground "with its axes", and nothing in the view showed where the origin was, which also helps when a model sits far from it. The axes are drawn by the ground's own shader as two lines through the origin, one and a half screen pixels wide at any distance (from `fwidth`, as the grid lines are), in `--view-axis-x` and `--view-axis-z`, fading out with the grid. So the one ground switch turns grid and axes on and off together, in the view and in a picture, and no extra object or draw call is added. Looked at headless on the pyramid: a red line along X and a blue one along Z cross under the model.
