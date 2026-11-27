@@ -652,10 +652,12 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 13.1 Model information
 
 - The parts list is a tab, Parts, in the right column beside Model and Steps; it is not a panel over the viewport. [S38; our own design]
-- In 0.4.0 the window has no model information panel: the facts below are read with `model.info` and changed with `model.set_info`, and the About FormBlocks dialog is about the app, not the model. [our own design]
-- Model information shows the model's name, author and description, which the person can edit; the file it was opened from; and the library update it was built with. [S12; our own design]
-- It also gives counts: parts in all, different parts, different part and colour pairs, submodels, steps. [S21, S38]
-- It gives the model's size across, deep and high in studs, studs and bricks, and in millimetres. [S1, S21]
+- Decided in 0.5.0, model information is a fourth tab, Info, after Parts in the right column's tab section. The tab section is the part of the column that grows (1.2), so the panel has room for every value without taking rows from the palette or the details panel; a section of its own would take height from the lists all the time for facts read now and then, and a dialog would hide the view and have to be opened again to see a count change. The About FormBlocks dialog stays about the app, not the model. [our own design]
+- Model information shows the model's name (its main model's `Name:`), its description (the title line an LDraw file starts with) and its author, which the person can edit in place where the file carries them, which is every kind of file FormBlocks writes; and, read only, the file it was opened from and its format, the library update it was last saved with and the one in use. Enter or leaving a field changes it as one undo step, Esc puts the field back: the name through `submodel.rename`, which keeps every use right, the description and author through `model.set_info`. [S12; our own design]
+- It also gives counts: placements as written, parts in all through every use, different parts, colours, submodels, steps of the main model, parts missing from the library, and overlapping pairs as `overlap.check` counts them. [S21, S38; our own design]
+- It names each part the library lacks by its number, with how many the model needs. [our own design]
+- It gives the model's size across, deep and high in studs, studs and bricks, and in millimetres (an LDU is 0.4 mm). [S1, S21]
+- Every value is counted by the engine (`model.info`); the window only shows them. Each value has its place from the first frame, and a change to the model rewrites the values that changed where they stand. [our own design]
 - The model's licence line can be left empty or set to a Creative Commons licence; it is written into the file's header. [S10, S12; our own design]
 
 ### 13.2 The parts list
