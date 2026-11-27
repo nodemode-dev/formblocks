@@ -9,5 +9,15 @@
 .ui-dialog-foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: 0 var(--space-4) var(--space-4); }
 .ui-dialog-foot:empty { display: none; }
 
+.ui-dialog-text { margin: 0; color: var(--text-secondary); font-size: var(--fs-13); line-height: var(--lh); }
+.ui-path-input { width: 100%; font-family: var(--font-mono); font-size: var(--fs-12); }
+.ui-path-head { color: var(--text-muted); font-size: var(--fs-11); font-weight: var(--fw-bold); }
+.ui-path-head[hidden], .ui-path-recent[hidden] { display: none; }
+.ui-path-recent { display: grid; gap: var(--hair-gap); max-height: calc(var(--row-h) * 6); overflow-y: auto; }
+.ui-path-row { display: grid; grid-template-rows: auto auto; width: 100%; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); text-align: left; cursor: pointer; }
+.ui-path-row:hover { background: var(--bg-hover); }
+.ui-path-row:disabled { opacity: var(--row-dim); cursor: default; }
+.ui-path-name { font-size: var(--fs-13); }
+.ui-path-full { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--fs-11); }
 .ui-field { display: grid; gap: var(--space-1); color: var(--text-secondary); font-size: var(--fs-12); }
 .ui-field-note { color: var(--text-muted); font-size: var(--fs-11); }
