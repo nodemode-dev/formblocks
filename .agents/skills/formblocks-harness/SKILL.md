@@ -28,6 +28,7 @@ The pack never repeats what the code can tell you. Command names come from the c
 | The parts library: where the engine finds it, the consent-gated fetch, the scratch copy for checks, its caches | `sub-skills/parts-library-and-scratch/SUB-SKILL.md` |
 | Adding an engine route under `/api`, its guard and where it is mounted | `sub-skills/add-router/SUB-SKILL.md` |
 | Adding a pane or another part of the window without a flash | `sub-skills/add-pane/SUB-SKILL.md` |
+| Adding an agent program or a tab kind to the dock and the launcher, its token, MCP entry, instructions and skills folder, checked with stand-ins | `sub-skills/add-dock-program/SUB-SKILL.md` |
 | Freezing the engine, desktop builds, data files the freeze carries, dependencies, versions and the release | `sub-skills/freeze-and-ship/SUB-SKILL.md` |
 
 For any task that edits files, load `laws-and-logs` as well as the specialist. It is short and its rules are not negotiable.

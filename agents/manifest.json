@@ -181,6 +181,7 @@
       "sub_skills": [
         "add-command",
         "add-connector-kind",
+        "add-dock-program",
         "add-pane",
         "add-router",
         "clean-room-and-spec",
