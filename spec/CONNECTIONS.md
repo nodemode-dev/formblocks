@@ -311,6 +311,12 @@ Decided in 0.4.0. The point under the pointer is not always where the part can b
 3. Otherwise the support levels are gathered: the tops of the body slabs of every other placement that lie above the raw pose's bottom plane and under the part's footprint (the x and z extent of its bounding box at the raw pose, shrunk by 0.5 LDU so a neighbour that only touches its side is not under it), at most 960 LDU above it. Levels within 0.5 LDU of each other are one. From the lowest up, at most six, the raw pose is made again with the anchor at the pointer's x and z on that level, as if the ray had met a face looking up there, and the seat or grid place is worked out from it; the first that is clear is taken.
 4. When no level gives a clear place, the place of step 1 stands: the ground, or the face the ray met, stays the fallback.
 
+Where it will be wrong:
+
+- The test is the overlap check's, so a hollow it counts as solid (an arch, the inside of a tyre, the cavity under a part) can lift a part that would really fit there onto the next level.
+- Only the tops of slabs are levels. A stud's base and its part's top are the same plane on every part read for this rule (7,548 files of the 2026-10 library whose names begin 30 to 47 were checked: no stud stands more than 1 LDU above its part's top slab), so studs add no level of their own.
+- Levels more than 960 LDU above the raw pose, and any after the sixth, are not tried; the part then keeps the place at the pointer.
+
 The search runs only when the face met looks up or sideways; under a face that looks down the part hangs from studs and nothing rests on anything. So a 4 by 6 plate pointed at the floor inside the four walls of the driving pack's house rests on the wall tops, seated on their studs, while a 2 by 4 brick pointed at the same spot fits between the walls and stands on the floor; a brick pointed at the floor so close to a wall that it would cut into it stands on the wall instead.
 
 ### Candidate pairs
