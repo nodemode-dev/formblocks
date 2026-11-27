@@ -97,9 +97,13 @@ def tree(doc) -> dict:
 
 def parts_rows(doc, scope: str = "model", group: str = "part") -> list[dict]:
     key, through = partslist.scope_key(doc, scope)
+    return rows_for(doc.model, key, through, group)
+
+
+def rows_for(model, key: str, through: int | None = None, group: str = "part") -> list[dict]:
     labels = Labels()
     rows = []
-    for (part, colour), count in partslist.counts(doc.model, key, through).items():
+    for (part, colour), count in partslist.counts(model, key, through).items():
         rows.append({"part": part, **labels.part(part), "colour": colour, **labels.colour(colour), "count": count})
 
     def order(row: dict):
