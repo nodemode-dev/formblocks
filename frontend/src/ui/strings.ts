@@ -90,6 +90,17 @@ export const S = {
     unused: 'unused',
     enterSub: 'Edit {name} in place',
   },
+  stepsTab: {
+    label: 'Steps of the submodel being edited',
+    filter: 'Filter parts by name, number or colour',
+    step: 'Step {n}',
+    emptyStep: 'empty',
+    hideStep: 'Hide every part of this step',
+    showStep: 'Show every part of this step',
+    del: 'Delete this step; its parts move into the next step',
+    rename: 'Step name',
+    rowHint: 'Click to show this step, double-click to name it',
+  },
   steps: {
     first: { title: 'First Step', summary: 'Show the first step.' },
     prev: { title: 'Previous Step', summary: 'Show the step before the one shown.' },

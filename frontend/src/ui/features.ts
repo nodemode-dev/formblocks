@@ -4,3 +4,4 @@ import './edit-keys';
 import './step-strip';
 import './tabs';
 import './model-tree';
+import './steps-tab';
