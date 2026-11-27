@@ -1,0 +1,36 @@
+{
+  "version": "1",
+  "unit_tolerance": 0.01,
+  "min_opening_degrees": 30,
+  "families": {
+    "click": ["hinge_click_1", "hinge_click_2"],
+    "plate": ["hinge_plate_2", "hinge_plate_3"],
+    "arm": ["hinge_arm_2", "hinge_arm_3"],
+    "brick": ["hinge_brick_top", "hinge_brick_base"],
+    "swivel": ["hinge_swivel_top", "hinge_swivel_base"]
+  },
+  "halves": {
+    "clh1.dat": {"kind": "hinge_click_1", "point": [0, 0, -10], "axis": [1, 0, 0], "ref": [0, 0, 1], "description": "Click Lock Hinge Single Finger for Bricks"},
+    "clh2.dat": {"kind": "hinge_click_1", "point": [0, -7, 0], "axis": [1, 0, 0], "ref": [0, 1, 0], "description": "Click Lock Hinge Single Finger for Plate Top"},
+    "clh3.dat": {"kind": "hinge_click_1", "point": [0, 0, -10], "axis": [1, 0, 0], "ref": [0, 0, 1], "description": "Click Lock Hinge Single Finger for Arms Narrow Slot"},
+    "clh6.dat": {"kind": "hinge_click_1", "point": [0, 0, -10], "axis": [1, 0, 0], "ref": [0, 0, 1], "description": "Click Lock Hinge Single Finger for Plate Ends"},
+    "clh6d.dat": {"kind": "hinge_click_1", "point": [0, 0, -10], "axis": [1, 0, 0], "ref": [0, 0, 1], "description": "Click Lock Hinge Single Finger for Plate Ends - Opening Downwards"},
+    "clh6u.dat": {"kind": "hinge_click_1", "point": [0, 0, -10], "axis": [1, 0, 0], "ref": [0, 0, 1], "description": "Click Lock Hinge Single Finger for Plate Ends - Opening Upwards"},
+    "clh8.dat": {"kind": "hinge_click_1", "point": [0, 0, -7], "axis": [1, 0, 0], "ref": [0, 0, 1], "description": "Click Lock Hinge Single Finger for Crevices and Ledges"},
+    "clh9.dat": {"kind": "hinge_click_1", "point": [0, -7, 0], "axis": [1, 0, 0], "ref": [0, 1, 0], "description": "Click Lock Hinge Single Finger for Plate Top with Groove"},
+    "clh12.dat": {"kind": "hinge_click_1", "point": [0, -7, 0], "axis": [1, 0, 0], "ref": [0, 1, 0], "description": "Click Lock Hinge Single Finger Tall"},
+    "clh13.dat": {"kind": "hinge_click_1", "point": [0, -7, 0], "axis": [1, 0, 0], "ref": [0, 1, 0], "description": "Click Lock Hinge Single Finger for Plate Top with Wide Groove 2L"},
+    "clh15.dat": {"kind": "hinge_click_1", "point": [0, 0, -10], "axis": [1, 0, 0], "ref": [0, 0, 1], "description": "Click Lock Hinge Single Finger for Arms Wide Slot"},
+    "clh4.dat": {"kind": "hinge_click_2", "point": [0, 0, 4], "axis": [1, 0, 0], "ref": [0, 0, -1], "description": "Click Lock Hinge Half Dual Finger - 4.5LDU"},
+    "clh5.dat": {"kind": "hinge_click_2", "point": [0, 0, 10], "axis": [1, 0, 0], "ref": [0, 0, -1], "description": "Click Lock Hinge Half Dual Finger for Arms"},
+    "clh7.dat": {"kind": "hinge_click_2", "point": [0, 0, 4], "axis": [1, 0, 0], "ref": [0, 0, -1], "description": "Click Lock Hinge Half Dual Finger 3-Position Type 1"},
+    "clh10.dat": {"kind": "hinge_click_2", "point": [0, 0, 4], "axis": [1, 0, 0], "ref": [0, 0, -1], "description": "Click Lock Hinge Half Dual Finger 7-Position"},
+    "clh11.dat": {"kind": "hinge_click_2", "point": [0, 0, 4], "axis": [1, 0, 0], "ref": [0, 0, -1], "description": "Click Lock Hinge Half Dual Finger - Missing Clicks 2 and 4"},
+    "clh14.dat": {"kind": "hinge_click_2", "point": [0, 0, 10], "axis": [1, 0, 0], "ref": [0, 0, -1], "description": "Click Lock Hinge Half Dual Finger 7-Position for Arms"},
+    "h1.dat": {"kind": "hinge_plate_2", "point": [0, 10, 0], "axis": [0, 0, 1], "ref": [0, -1, 0], "description": "Hinge Plate 2 Fingers"},
+    "h2.dat": {"kind": "hinge_plate_3", "point": [0, 10, 0], "axis": [0, 0, 1], "ref": [0, -1, 0], "description": "Hinge Plate 3 Fingers"},
+    "arm1.dat": {"kind": "hinge_arm_2", "point": [0, 0, -10], "axis": [0, 1, 0], "ref": [0, 0, 1], "description": "Hinge Arm 2 Finger"},
+    "arm2.dat": {"kind": "hinge_arm_3", "point": [0, 0, -10], "axis": [0, 1, 0], "ref": [0, 0, 1], "description": "Hinge Arm 3 Finger without Ribs with Round Middle Finger"},
+    "arm3.dat": {"kind": "hinge_arm_3", "point": [0, 0, -10], "axis": [0, 1, 0], "ref": [0, 0, 1], "description": "Hinge Arm 3 Finger without Ribs with Truncated Middle Finger"}
+  }
+}

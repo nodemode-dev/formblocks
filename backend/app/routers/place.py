@@ -7,6 +7,7 @@ from pydantic import AfterValidator, BaseModel, Field
 
 from app.cmd import args, fitting, placing
 from app.cmd.registry import CommandError
+from app.doc import transform
 from app.doc.document import document
 from app.services import connect_host, picking, warmer
 
@@ -96,6 +97,33 @@ def pick(body: PickBody) -> dict:
         stamp = fitting.stamp_of(doc)
         found = picking.pick(doc.model, key, body.ray.origin, body.ray.dir, skip=connect_host.hidden(doc.model, key, stamp), stamp=stamp, ground=body.ground)
         return {"hit": None if found is None else found.as_dict(), "revision": doc.revision}
+
+
+class TurnBody(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=args.ID_MAX)
+    axis: Vector
+    angle: float = Field(ge=-3600, le=3600)
+    about: Vector
+
+
+def turn(body: TurnBody) -> dict:
+    doc = document()
+    with doc.lock:
+        chosen = args.ids(doc, body.ids)
+        try:
+            axis = transform.unit(body.axis)
+        except ValueError:
+            raise CommandError("axis needs a direction that is not zero.") from None
+        found = placing.turn(doc, chosen, axis, body.angle, args.position(body.about, "about"), fitting.stamp_of(doc))
+        return placing.turn_answer(found) | {"revision": doc.revision}
+
+
+@router.post("/turn")
+async def read_turn(body: TurnBody) -> dict:
+    try:
+        return await run_in_threadpool(turn, body)
+    except CommandError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
 
 
 @router.post("/preview")

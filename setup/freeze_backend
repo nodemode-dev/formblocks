@@ -37,6 +37,16 @@ flatten_engine() {
   app_say "engine flattened: Python library at _internal/Python, $links links replaced by copies"
 }
 
+drop_inner_links() {
+  local dir link real gone=0
+  dir="$(cd "$1" && pwd -P)"
+  while IFS= read -r link; do
+    real="$(readlink -f "$link")"
+    case "$real" in "$dir"/*) rm -f "$link"; gone=$((gone + 1)) ;; esac
+  done < <(find "$dir" -type l)
+  app_say "engine links into its own folder removed: $gone"
+}
+
 app_venv
 python -c "import PyInstaller" 2>/dev/null || app_die "PyInstaller missing, run ./formblocks install-desktop"
 [ -f "$FORMBLOCKS_ROOT/frontend/dist/index.html" ] || "$FORMBLOCKS_ROOT/setup/build_frontend"
@@ -50,10 +60,9 @@ python -c "import winpty" 2>/dev/null && extra+=(--hidden-import winpty --collec
 python -c "import ptyprocess" 2>/dev/null && extra+=(--hidden-import ptyprocess)
 [ -z "${FORMBLOCKS_PYI_ARCH:-}" ] || extra+=(--target-arch "$FORMBLOCKS_PYI_ARCH")
 [ ! -d "$FORMBLOCKS_ROOT/backend/app/data" ] || extra+=(--add-data "$src/backend/app/data${sep}app/data")
-for f in app/connect/kinds/stud.json app/connect/overrides.json app/library/categories.json; do
-  [ -f "$FORMBLOCKS_ROOT/backend/$f" ] || app_die "engine data file missing: backend/$f"
-  extra+=(--add-data "$src/backend/$f${sep}$(dirname "$f")")
-done
+while IFS= read -r d; do
+  extra+=(--add-data "$src/backend/$d/*.json${sep}$d")
+done < <(find app -name '*.json' ! -path '*/__pycache__/*' -exec dirname {} \; | sort -u)
 rm -rf build/pyinstaller dist-engine
 PYTHONPATH="$src/backend${PYTHONPATH:+$sep$PYTHONPATH}" pyinstaller --noconfirm --clean --onedir --name formblocks-engine \
   --distpath dist-engine --workpath build/pyinstaller --specpath build/pyinstaller \
@@ -66,5 +75,6 @@ rm -rf "$out"
 cp -R dist-engine/formblocks-engine "$out"
 [ "$(app_os)" != macos ] || flatten_engine "$out"
 [ "$(app_os)" != macos ] || sign_engine "$out"
+[ "$(app_os)" != linux ] || drop_inner_links "$out"
 "$out/formblocks-engine${ext}" --selfcheck
 app_say "engine folder ready: $out"

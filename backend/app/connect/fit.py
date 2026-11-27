@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
-from .grid import DEFAULT, GridStep, grid_snap
+from .grid import DEFAULT, GridStep, grid_snap, step_of
 from .held import FACE_COS, Held, Hit, raw_pose
 from .kinds import Registry, load
 from .overlap import Overlap, OverlapSettings, check
@@ -68,7 +68,10 @@ def settle(
     near = neighbours(hash_, info, pose, reach=options.settings.reach, exclude=skip)
     seat = None
     if options.snap and info.connectors:
-        seat = snap(info, pose, near, registry=registry, under=under, current=current, settings=options.settings)
+        snapping = options.settings
+        if snapping.slide_step <= 0:
+            snapping = replace(snapping, slide_step=step_of(options.step).across)
+        seat = snap(info, pose, near, registry=registry, under=under, current=current, settings=snapping)
     placed = seat.pose if seat is not None else grid_snap(info, pose, options.step)
     if not options.overlap.enabled:
         return Fit(placed, seat, held)

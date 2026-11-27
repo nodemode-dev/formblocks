@@ -1,6 +1,10 @@
 .ui-tabs { display: grid; grid-template-rows: var(--tab-h) minmax(0, 1fr); }
-.ui-tabbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: var(--line-w) solid var(--line-1); }
-.ui-tab { height: var(--tab-h); padding: 0 var(--space-3); border: 0; border-bottom: var(--focus-w) solid transparent; background: transparent; color: var(--text-muted); font-size: var(--fs-12); font-weight: var(--fw-medium); cursor: pointer; }
+.ui-tabhead { display: grid; grid-template-columns: minmax(0, 1fr) var(--tab-h); border-bottom: var(--line-w) solid var(--line-1); }
+.ui-tabbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-width: 0; }
+.ui-tabhead .ui-tabfold { width: var(--tab-h); height: var(--tab-h); border-radius: 0; }
+.ui-sec[data-sec="tabs"]:not([data-fold="open"]) .ui-tabhead { border-bottom-color: transparent; }
+.ui-sec[data-sec="tabs"]:not([data-fold="open"]) .ui-tab[aria-selected="true"] { border-bottom-color: transparent; }
+.ui-tab { height: var(--tab-h); min-width: 0; padding: 0 var(--space-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; border-bottom: var(--focus-w) solid transparent; background: transparent; color: var(--text-muted); font-size: var(--fs-12); font-weight: var(--fw-medium); cursor: pointer; }
 .ui-tab:hover { color: var(--text-primary); }
 .ui-tab[aria-selected="true"] { border-bottom-color: var(--accent-color); color: var(--text-primary); }
 .ui-tabpanel { grid-area: 2 / 1 / 3 / 2; min-width: 0; min-height: 0; overflow: hidden; }

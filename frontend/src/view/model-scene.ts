@@ -13,6 +13,7 @@ const FADE = 0.55;
 const LEFT_BEHIND = 0.7;
 const SELECT_FACE = 0.38;
 const HOVER_LINE = 0.85;
+const CLASH_FACE = 0.82;
 
 interface Context {
   world: THREE.Matrix4;
@@ -86,6 +87,10 @@ export class ModelScene {
   private fadeInk: THREE.Color | null = null;
   private lines = true;
   private readonly scratch = new THREE.Matrix4();
+  private turned = new Set<string>();
+  private clashing = new Set<string>();
+  private readonly turn = new THREE.Matrix4();
+  private readonly posed = new THREE.Matrix4();
 
   constructor(
     private readonly shapes: ShapeStore,
@@ -173,6 +178,7 @@ export class ModelScene {
         if (!structural) for (const key of [...(this.byId.get(p.id) ?? [])]) this.removeSubtree(key);
         if (!structural) this.expandNew(p);
       } else if (!structural) {
+        this.turned.delete(p.id);
         for (const key of [...(this.byId.get(p.id) ?? [])]) this.patch(key, p);
       }
     }
@@ -268,6 +274,37 @@ export class ModelScene {
     for (const id of before) if (!this.dragged.has(id)) this.refreshPick(id);
     for (const id of this.dragged) if (!before.has(id)) this.refreshPick(id);
     this.changed();
+  }
+
+  setOverlaps(ids: string[]): void {
+    const next = new Set(ids);
+    const touched = [...this.clashing].filter((id) => !next.has(id)).concat(ids.filter((id) => !this.clashing.has(id)));
+    if (!touched.length) return;
+    this.clashing = next;
+    for (const id of touched) {
+      for (const key of this.byId.get(id) ?? []) {
+        const node = this.nodes.get(key);
+        if (node) this.refresh(node);
+      }
+    }
+    this.changed();
+  }
+
+  setTurn(ids: string[], matrix: THREE.Matrix4 | null): void {
+    const before = this.turned;
+    this.turned = matrix ? new Set(ids) : new Set();
+    if (matrix) this.turn.copy(matrix);
+    for (const id of new Set([...before, ...this.turned])) {
+      for (const key of this.byPick.get(id) ?? []) {
+        const node = this.nodes.get(key);
+        if (node?.batch) node.batch.setMatrix(node.slot, this.poseOf(node));
+      }
+    }
+    this.changed();
+  }
+
+  private poseOf(node: Node): THREE.Matrix4 {
+    return node.pick && this.turned.has(node.pick) ? this.posed.multiplyMatrices(this.turn, node.world) : node.world;
   }
 
   setHover(id: string | null): void {
@@ -503,6 +540,10 @@ export class ModelScene {
     const faded = (this.edited !== this.top && node.pick === null) || (this.fade && current !== null && node.step !== null && node.step < current);
     if (node.pick && this.dragged.has(node.pick)) return [[bg.r, bg.g, bg.b, LEFT_BEHIND], [bg.r, bg.g, bg.b, LEFT_BEHIND]];
     if (this.plain) return [faded ? [bg.r, bg.g, bg.b, FADE] : NONE, faded ? [bg.r, bg.g, bg.b, FADE] : NONE];
+    if (this.clashing.has(node.id)) {
+      const w = this.ink.blocked;
+      return [[bg.r, bg.g, bg.b, CLASH_FACE], [w.r, w.g, w.b, 1]];
+    }
     if (node.pick && this.selection.has(node.pick)) {
       const s = this.ink.select;
       return [[s.r, s.g, s.b, SELECT_FACE], [s.r, s.g, s.b, 1]];
@@ -532,7 +573,7 @@ export class ModelScene {
       return;
     }
     const [face, line] = this.tints(node);
-    node.batch.setMatrix(node.slot, node.world);
+    node.batch.setMatrix(node.slot, this.poseOf(node));
     node.batch.setTint(node.slot, face, line);
     this.changed();
   }

@@ -35,7 +35,11 @@ onShellMounted(({ hosts }) => {
       get: (path) => api.get(path),
       put: (path, body) => api.put(path, body),
       thumbnail,
-      onChoose: (part) => pick(part),
+      onChoose: (part) => {
+        pick(part);
+        const typing = document.activeElement;
+        if (typing instanceof HTMLInputElement && hosts.panel.contains(typing)) typing.blur();
+      },
     });
   } catch (err) {
     noticeError(err);

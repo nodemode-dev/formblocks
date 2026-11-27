@@ -17,7 +17,7 @@ Each command takes `ids`, a list of placement ids such as `["p3", "p4"]`. Left o
 | --- | --- | --- |
 | `part.move` | `ids`, `delta` | Moves by an exact offset in LDU, `[dx, dy, dz]`. No snapping: the parts go exactly where sent. Up is a negative `dy`. |
 | `part.set_transform` | `id`, `position`, `rotation` | Puts one placement at an exact position, an exact rotation, or both. |
-| `part.rotate` | `ids`, `axis`, `quarter_turns`, `about` | Turns by quarter turns about `x`, `y` or `z`, right-handed about the positive axis; negative turns go the other way. It turns about `about` when given, otherwise about the centre of the placements' origins, and works out the new positions and matrices. |
+| `part.rotate` | `ids`, `axis` or `axis_vector`, `quarter_turns` or `angle`, `about` | Turns by whole quarter turns or by an angle in degrees, right-handed about the positive axis; negative turns go the other way. It turns about `about` when given, otherwise about the centre of the box round the placements' shapes. Lifts a turn off the ground and, with the overlap check on, refuses one into a part that stays; `sub-skills/turning-parts/SUB-SKILL.md` has the rest. |
 | `part.duplicate` | `ids`, `delta` | Copies the placements with their colours and relative places, offset by `delta`. The copies go into the step shown and become the selection; the answer lists their new ids. |
 | `part.recolour` | `ids`, `colour` | Gives a colour code. Parts already in it are left as they are. |
 | `part.delete` | `ids` | Removes placements. Deleting the last use of a submodel keeps the submodel itself. |
@@ -32,8 +32,9 @@ Each command takes `ids`, a list of placement ids such as `["p3", "p4"]`. Left o
 ## Turning in place
 
 - A quarter turn about Y of one 2 x 4 brick about its own origin turns it crosswise on the same spot; it may then overlap its neighbours.
-- To turn a whole group as one, give all their ids: they turn about the centre of their origins and keep their places relative to one another.
+- To turn a whole group as one, give all their ids: they turn about the centre of their box and keep their places relative to one another.
 - To turn about a stud, give `about` as that stud's position.
+- Any other angle than a quarter turn is the same command with `angle` (`sub-skills/turning-parts/SUB-SKILL.md`).
 
 ## Repeating a row
 

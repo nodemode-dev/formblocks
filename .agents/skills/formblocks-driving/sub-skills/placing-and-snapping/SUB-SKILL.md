@@ -78,7 +78,7 @@ The full list is `references/error-codes.md`.
 
 ## The overlap check
 
-The overlap check is the person's switch, off at the first start. With it on, `part.place` refuses a place where the part's body box would overlap another part's; with it off, parts may share space without a word. Either way `overlap.check` reports overlaps on demand (`sub-skills/checking-a-model/SUB-SKILL.md`). The switch, like snapping and the grid step, is the person's setting: ask before you change it, and prefer `overlap.check` after placing, which changes nothing.
+The overlap check is the person's switch, off at the first start. With it on, `part.place` refuses a place where the part's real shape would cut more than 1 LDU into another part's (a part resting in a hollow it fits is not refused, and a nested pair never is); with it off, parts may share space without a word. Either way `overlap.check` reports overlaps on demand (`sub-skills/checking-a-model/SUB-SKILL.md`). The switch, like snapping and the grid step, is the person's setting: ask before you change it, and prefer `overlap.check` after placing, which changes nothing.
 
 ## Habits that save undo steps
 

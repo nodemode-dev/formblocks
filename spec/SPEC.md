@@ -44,13 +44,14 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - There is no toolbar row, decided in 0.3.0: the top bar holds the menu, the file tools and the edit and window tools, and the tools to come (select, stamp, pivot, hide, brush, sampler) take their place in it; the snap switch, the grid step and the overlap check switch are buttons in the status bar; the step controls are the step strip under the viewport, with a chip per step and the New Step button. This keeps the viewport as tall as it can be. [S13, S15; our own design]
 - The viewport fills the centre: the 3D view of the model on a ground grid. [S13, S14]
 - The parts palette runs down the left side. [S13, S14; our own design]
-- The right side is one column of three panels from top to bottom: the colour palette, a panel with two tabs (model tree and steps), and the details panel for the current selection. [S13, S14, S15; our own design]
+- The right side is one column of three panels from top to bottom: the colour palette, a panel with tabs (the model tree, the steps, and since 0.4.0 and 0.5.0 the parts list and the model information), and the details panel for the current selection. [S13, S14, S15; our own design]
 - The status bar runs along the bottom: on the left what is selected and a hint for whatever is under the pointer, in the middle the current step and submodel, on the right the pointer's position on the grid in LDU, the snap and overlap states, and progress of long work. [S13, S14, S15]
 - Below the status bar the family dock can be opened for terminals and agents; it is closed by default. [our own design]
 
 ### 1.2 Rules
 
 - Panels are resized by dragging the separators between them; the viewport takes whatever room is left. [S15]
+- Decided in 0.5.0, the right column's heights. Each of its three sections has a header and folds to it with a click on the header or Enter on it: the colour palette's header names the current colour, the details panel's names the selection, and the tab section's header is its tab bar, where a click on a tab opens the section again. The tab section is the one that grows: it takes every pixel the palette and the details panel leave, because the list a person is working in is the one that needs rows. The palette and the details panel keep the height the person dragged them to, held between a least and a greatest height set in the window's tokens: the palette between its search, hue row and two rows of swatches and a bound past which more height would only show more of a scrolled list, the details panel between its first three rows and all of them. The tab section keeps at least its bar and five rows. With the tab section folded the palette grows instead, and with both folded the details panel. Dragging a divider changes heights only; nothing in the sections is built again. Double-click on a divider, or Up and Down on it, work as before: back to the default height, or 16 pixels at a time. When the column is too short for every open section's least height (a short window, or the dock at the bottom), the palette and the details panel first shrink to their least heights, and then the one that still cannot fit is shown folded, the details panel before the palette, without changing what the person chose; the section the person opened last is the last to be folded this way. The heights, the folded sections and the tab shown are kept in the engine's settings (`right_column`) and restored before the window first paints, so nothing moves when it opens; the window keeps its own copy to restore from, and when the engine's differs (another browser, or the desktop app and a browser on one data folder) the engine's is used from the next start rather than moving the column under the person. [our own design]
 - Each side column can be collapsed to a narrow rail and opened again; one key hides both side columns at once for a clear view. [S15; our own design]
 - The layout (column widths, collapsed panels, which tab is open) is saved when the window closes and restored at the next start. [our own design]
 - The interface is dark by default, and its colours come from a theme that can be changed in preferences. [our own design]
@@ -78,7 +79,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | --- | --- | --- |
 | `view.panel` (name, open or closed) | View menu, rail buttons | settings [our own design] |
 | `view.clear` (all side panels hidden or back) | View menu, key | settings [our own design] |
-| `view.layout_reset` | View menu | settings [our own design] |
+| `view.layout_reset` | View menu, command palette: Reset Right Column, a window command since 0.5.0 that opens the right column's sections at their default heights; not yet an engine command | settings [our own design] |
 | `app.state` (what is open, library status, version) | none; status bar uses it | reads only [our own design] |
 
 - From the command line the panel commands change the layout the window will use at its next start or, when a window is running, the live layout. [our own design]
@@ -274,6 +275,15 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The rotation keys work on a held ghost and during a drag as well as on a still selection. A held ghost or a dragged selection turns about the connector it is held by, not about its centre, so it stays under the pointer, and the snap then runs again; `CONNECTIONS.md`, "Rotation", defines the point and axis. [S22, S24; our own design]
 - The pivot tool turns about a chosen point instead: the person clicks a connector or a point on a part to set the pivot, then drags around a dial or types an angle; the drag moves in fine-angle steps and Shift frees it to whole degrees. [S25; our own design]
 - With the overlap check on, a turn with the mouse stops at the last free angle; a turn by key that would overlap is refused with a message. [S25; our own design]
+- Decided in 0.5.0, turning with the pointer, which replaces the quarter turn limit of 0.3.0 above: [our own design]
+  - The pivot dial shows whenever parts are selected with the select tool, nothing is held and nothing is dragged: one ring lying flat about the up axis through the selection's pivot, a little wider than the selection. One ring and not three, because a turn about the up axis is the turn that leaves a part standing where it can seat, it is by far the most common, and three rings around a small selection cover the parts a press would take hold of to drag. J, the pivot tool, shows all three rings, about LDraw's X, Y and Z through the pivot, each in its own colour; J again, or Esc with no drag, goes back to the one ring. The rings are drawn in the viewport, so they appear and go without moving anything else in the window.
+  - The pivot is the centre of the box around the selected parts' shapes as they are placed. When the selection is one part joined by a hinge connector (`CONNECTIONS.md`), the pivot is the hinge's axis: the dial shows that one ring, about the hinge axis through the hinge, in place of the others. The engine answers the pivot (`part.pivot`); the window draws what it is told.
+  - Pressing on a ring and dragging along it turns the selection about the ring's axis, in steps of the angle step; Shift held frees the turn to whole degrees. The selected parts turn in place in the viewport while dragged, with the angle turned in the status bar. Letting go sends one `part.rotate` with the axis, the point and the angle, which is one undo step ("Rotate"); Esc during the drag, or losing the pointer, puts the parts back and adds no step.
+  - The angle step is one setting of 90, 45, 22.5, 15, 5 or 1 degrees, 90 at the first start, shown in the status bar beside the grid step; a click on it or A goes to the next value, and it is the person's setting, like the grid step. It takes the place of the fine angle: Alt with R, T or Y turns by the angle step. 90 comes first because a quarter turn leaves a part where its studs can seat again; finer steps are a choice.
+  - The engine decides every turn's result. A turn, by the pointer, by the keys or by `part.rotate`, never leaves what turned below the ground: when the turned parts' lowest point would be below the ground plane, the whole selection is lifted straight up until it rests on it, or, when it was already lower, until it is no lower than it was. A turn about a hinge is never lifted, which would pull the part off its hinge: the ground stops it as a part would, and the dial stays at the last free angle. With the overlap check on, a turn that would put a turned part into a part that does not turn is refused with a message naming the parts, as a move is; while dragging a ring, the engine is asked once for each step reached, not for each pointer move, and the parts stay at the last free angle in the warning colour until the pointer comes back to a free one.
+  - Snapping never turns a part (7.3), and a turn does not seat a part: a turned part keeps the place the turn gives it. Rotation matrices of quarter turns stay exact: four quarter turns give back the same file, byte for byte (`LDRAW.md`, "Numbers FormBlocks writes").
+  - With the pivot tool on, a plain click on a part sets the pivot there: on the connector (a stud, say) within 8 LDU of the point clicked, else on the point itself, with the three rings; the point stays for turns of the same selection, and a new selection, leaving the tool or a click on no part goes back to the centre. Shift and Ctrl clicks still change the selection. `part.pivot` takes the click's pointer ray for this.
+  - Not built in 0.5.0: typing an angle on the dial; `part.rotate` with `angle`, `about` and `axis_vector` turns by any angle about any point and axis from the command line and MCP tools.
 
 ### 5.3 Nudging and exact values
 
@@ -429,21 +439,28 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - An overlap switch in the status bar (1.1), lit when the check is on; O toggles it. [S28, S35; our own design]
 - With the check on, parts that overlap another part are drawn as wireframe in the warning colour, so the clash can be seen through. [S35]
-- The tooltip on the switch says plainly that the check is coarse and is a guide, not a proof that a model can be built. [S35]
+  Built in 0.5.0 as the nearest the instanced drawing allows: each part of a real overlap (8.2, never a nested or fitted pair) keeps its shape with its faces washed almost to the background and its edges in the warning colour, and is drawn so again whenever the model changes; turning the check off draws it as before. [our own design]
+- The tooltip on the switch says plainly that the check is a guide, not a proof that a model can be built. [S35]
+- Beside it, a "Nested" switch, also in Preferences as "Report nested pairs", chooses whether nested pairs (8.2) are reported too; off by default, the proposed default awaiting the owner's decision. Built in 0.5.0. [our own design]
 
 ### 8.2 Rules
 
 - The check is off at the first start; the last state chosen is remembered. [our own design]
 - With the check on, placing, dragging and duplicating never put a part where it would overlap; the part stays at the last free place (sections 4 and 5). [S22, S35]
 - With the check off, parts may share space freely. [S35]
-- The check is coarse in 0.x: each part is stood in for by a box fitted to its body without its studs and, since 0.4.0, by a stack of slabs 4 LDU thick that follow the body's outline up its height, so a slope is solid under its face and not above it; all are shrunk a little on every face, so parts that only touch, and studs sitting in the parts above them, never count. The box, the slabs, the amount they are shrunk and the test are defined in `CONNECTIONS.md`, "The overlap check". [our own design]
-- Two parts joined through seated connectors are never reported as overlapping each other. [our own design]
+- Since 0.5.0 the check compares the parts' real shapes: each part's solid, studs included, is the inside of its triangles filled into cells of 1 LDU, and two parts overlap when their solids share a region thicker than 1 LDU across its thinnest direction.
+  Parts that only touch, a stud in the hollow of the part above, and intersections 1 LDU thick or less, which is how near LDraw's own parts come to their neighbours, never count. The box and the slabs of `CONNECTIONS.md`, "The overlap check", stay as the quick first test and as the outline below. [our own design]
+- Two parts whose outlines (the box and slabs of `CONNECTIONS.md`) meet but whose solids do not overlap, and which no seated connector joins, are a nested pair: one sits in the other's hollow by design with nothing the connection model knows holding it there, as a rim in its tyre or a pin in a hole (pins and holes are not connector kinds yet).
+  A nested pair is never an overlap: it never blocks placing, dragging, duplicating or turning, and it is reported apart, as its own kind, so nothing is hidden.
+  One setting, "Report nested pairs" (`overlap_nested`), chooses between reporting only real overlaps and reporting nested pairs too; off, reporting only real overlaps, is the proposed default awaiting the owner's decision. [our own design]
+- Two parts joined through seated connectors are a fitted pair: a stud in its anti-stud, a hinge half on its partner, and a clip on a bar anywhere along the bar's length (`CONNECTIONS.md`, a bar being a line and not a point), decided in 0.5.0. A fitted pair is never nested, whatever their outlines do, and is an overlap only when their solids still cut more than 1 LDU into each other, which a real joint never does: a clip plate seated on a plate's handle with its own plate inside the other is refused with the check on and reported by it. Where either part has no solid (a part the library lacks), a fitted pair is never reported. [our own design]
 - The check looks only at the parts being placed or moved against their neighbours, so its cost does not grow with the size of the model. [S35; our own design]
 - Turning the check on looks once over the whole model and marks any overlaps already there; it does not move anything. [our own design]
 
 ### 8.3 Edge cases
 
-- A part's slabs are still larger than the part where it is hollow or round (an arch, a tyre's hole, the cavity under a part), so the coarse check can refuse a place that would really fit; turning the check off places it anyway (the drag override of section 7.3 turns off snapping, not this check). [S35; our own design]
+- A solid is only as good as the part's triangles: a part whose surface is not closed, or one drawn with its inside parts overlapping (some electric and figure assemblies), can show an overlap that is there by design, and an overlap 1 LDU deep or less is never shown.
+  Where a part is missing from the library, the outline of `CONNECTIONS.md` answers alone and every hit counts as an overlap. Turning the check off places a part anyway (the drag override of section 7.3 turns off snapping, not this check). [S35; our own design]
 - Hidden parts take part in the check, because hiding is only a view. [our own design]
 - If the check cannot keep up while a large selection is dragged, the drag carries on and the check runs when the selection is put down, marking any overlap. [S35; our own design]
 
@@ -452,9 +469,10 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Id | Window | Kind |
 | --- | --- | --- |
 | `overlap.set` (on or off) | overlap switch, O | settings [S35] |
-| `overlap.check` (parts, or the whole model) | Model menu, "Check overlaps" | reads only; lists overlapping pairs [our own design] |
+| `overlap.check` (parts, or the whole model; nested pairs listed or not) | Model menu, "Show Overlaps", which selects the parts of each pair listed and says the counts in the status bar (0.5.0) | reads only; lists overlapping pairs [our own design] |
+| `overlap.nested` (on or off) | "Report nested pairs" in the status bar and in preferences | settings, built in 0.5.0 [our own design] |
 
-- `overlap.check` gives agents a way to confirm a build: it answers each overlapping pair of placement ids and the depth of the overlap in LDU. [our own design]
+- `overlap.check` gives agents a way to confirm a build: it answers each overlapping pair of placement ids with the depth of the overlap in LDU and the volume shared in cubic LDU, and how many nested pairs there are. It lists the nested pairs, marked as their own kind, when its `nested` argument is true or, without the argument, when the setting is on. [our own design]
 
 ## 9. Hiding and showing
 
@@ -644,10 +662,12 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 13.1 Model information
 
 - The parts list is a tab, Parts, in the right column beside Model and Steps; it is not a panel over the viewport. [S38; our own design]
-- In 0.4.0 the window has no model information panel: the facts below are read with `model.info` and changed with `model.set_info`, and the About FormBlocks dialog is about the app, not the model. [our own design]
-- Model information shows the model's name, author and description, which the person can edit; the file it was opened from; and the library update it was built with. [S12; our own design]
-- It also gives counts: parts in all, different parts, different part and colour pairs, submodels, steps. [S21, S38]
-- It gives the model's size across, deep and high in studs, studs and bricks, and in millimetres. [S1, S21]
+- Decided in 0.5.0, model information is a fourth tab, Info, after Parts in the right column's tab section. The tab section is the part of the column that grows (1.2), so the panel has room for every value without taking rows from the palette or the details panel; a section of its own would take height from the lists all the time for facts read now and then, and a dialog would hide the view and have to be opened again to see a count change. The About FormBlocks dialog stays about the app, not the model. [our own design]
+- Model information shows the model's name (its main model's `Name:`), its description (the title line an LDraw file starts with) and its author, which the person can edit in place where the file carries them, which is every kind of file FormBlocks writes; and, read only, the file it was opened from and its format, the library update it was last saved with and the one in use. Enter or leaving a field changes it as one undo step, Esc puts the field back: the name through `submodel.rename`, which keeps every use right, the description and author through `model.set_info`. [S12; our own design]
+- It also gives counts: placements as written, parts in all through every use, different parts, colours, submodels, steps of the main model, parts missing from the library, and overlapping pairs as `overlap.check` counts them. [S21, S38; our own design]
+- It names each part the library lacks by its number, with how many the model needs. [our own design]
+- It gives the model's size across, deep and high in studs, studs and bricks, and in millimetres (an LDU is 0.4 mm). [S1, S21]
+- Every value is counted by the engine (`model.info`); the window only shows them. Each value has its place from the first frame, and a change to the model rewrites the values that changed where they stand. [our own design]
 - The model's licence line can be left empty or set to a Creative Commons licence; it is written into the file's header. [S10, S12; our own design]
 
 ### 13.2 The parts list
@@ -675,8 +695,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 | Id | Window | Kind |
 | --- | --- | --- |
-| `model.info` | none yet | reads only [S21, S38] |
-| `model.set_info` (name, author, description, licence) | none yet | changes the model [S12; our own design] |
+| `model.info` (`table` false leaves out the parts list) | Info tab | reads only [S21, S38] |
+| `model.set_info` (title, which is the description, author, licence; the name is `submodel.rename`) | Info tab | changes the model [S12; our own design] |
 | `parts.list` (scope: `model`, `submodel`, `step` for up to the step shown, or `this_step` for the step shown alone; group by; `submodels`: `expand` or `row`; `text`) | Parts tab | reads only [S38, S39] |
 | `parts.list_save` (path, comma or tab) | "Save parts list" | writes a file [S21, S40] |
 
@@ -841,7 +861,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | General | Another copy waits under the pointer after a drop | on | [S22] |
 | General | Snap, grid step and overlap check for new models | on, Stud, off | [S29, S34, S35; our own design] |
 | General | Safety copy interval | every 2 minutes; can be off | [S21; our own design] |
-| Building | Fine rotation angle | 45 degrees; 22.5, 15, 5 or 1 | [S21, S24, S25] |
+| Building | Angle step, which took the place of the fine rotation angle in 0.5.0 (5.2); also the status bar button beside the grid step | 90 degrees; 45, 22.5, 15, 5 or 1 | [S21, S24, S25; our own design] |
 | Building | Strict seating: refuse a seat that would leave a stud standing under a wall (`CONNECTIONS.md`, "Choosing the seat") | on | [our own design] |
 | Building | Fade earlier steps while walking | on | [S37; our own design] |
 | Appearance | Theme | dark; light, or follow the system | [S21; our own design] |
@@ -912,7 +932,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | I | sampler | [our own design] |
 | M | show or hide move handles | [our own design] |
 | Ctrl+A, Esc, Ctrl+I | select all, select none, invert | [S28, S31; our own design] |
-| R, T, Y (Shift reverses, Alt fine angle) | turn, tip, roll | [S24; our own design] |
+| R, T, Y (Shift reverses, Alt turns by the angle step, 5.2) | turn, tip, roll | [S24; our own design] |
+| A | next angle step: 90, 45, 22.5, 15, 5, 1 degrees (decided in 0.5.0) | [our own design] |
 | Arrow keys; Shift+Up, Shift+Down (Alt for one LDU) | nudge across; nudge up and down | [S14, S26; our own design] |
 | Space | drop the held ghost | [S22] |
 | S | snap on or off | [S29; our own design] |
@@ -938,6 +959,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Left drag from empty space | box selection, direction decides wholly inside or touching | [S31; our own design] |
 | Left drag on a part | move the selection | [S24] |
 | Alt+left drag on a part | copy the selection, decided in 0.4.0 (5.1) | [our own design] |
+| Left drag on a ring of the pivot dial; with Shift | turn the selection in angle steps; in whole degrees, decided in 0.5.0 (5.2) | [S25; our own design] |
 | Double click on a use of a submodel; on empty space | enter it; leave to the level above | [S32] |
 | Right drag; Alt+left drag from empty space | orbit | [S14, S42] |
 | Middle drag; Shift+right drag; Shift+Alt+left drag | pan | [S14, S42] |
@@ -1032,12 +1054,13 @@ The ids the engine's catalogue holds in 0.2.0 are the authority. The command tab
 | Area | Commands in the catalogue (kind) | The sections' ids they answer | Section |
 | --- | --- | --- | --- |
 | `model` | `new` (file), `open` (file), `save` (file), `save_as` (file), `insert` (change), `recent` (read), `report` (read), `tree` (read), `info` (read), `set_info` (change) | `file.new`, `file.open`, `file.save`, `file.export_ldraw` (`save_as` with an `.ldr` or `.mpd` path), `file.insert_ldraw`, `file.recent`, the open report of 14.6, `model.tree`, `model.info`, `model.set_info` (title, author, licence; the name is `submodel.rename`) | 12, 13, 14 [our own design] |
-| `part` | `place` (change), `place_at_ray` (change), `fit` (read), `pick` (read), `connectors` (read), `move`, `move_at_ray`, `set_transform`, `rotate`, `recolour`, `duplicate`, `duplicate_at_ray`, `delete`, `hide`, `hide_others`, `show` (change) | `part.place`, the drop of 4.3 from the pointer's ray in the window's scene axes, `part.fit`, picking the placement under the pointer, `selection.move`, putting a dragged selection down from the pointer's ray (5.1), `placement.set`, `selection.rotate`, `selection.recolour` and `placement.colour`, `selection.duplicate` (by an offset, or as a ghost dropped from the pointer's ray, 5.4), `selection.delete`, `hide.set`, `hide.others`, `hide.show_all` (`show` with no ids) | 3, 4, 5, 6, 9 [our own design] |
+| `part` | `place` (change), `place_at_ray` (change), `fit` (read), `pick` (read), `connectors` (read), `pivot` (read, 0.5.0: what the pivot dial turns about), `move`, `move_at_ray`, `set_transform`, `rotate`, `recolour`, `duplicate`, `duplicate_at_ray`, `delete`, `hide`, `hide_others`, `show` (change) | `part.place`, the drop of 4.3 from the pointer's ray in the window's scene axes, `part.fit`, picking the placement under the pointer, `selection.move`, putting a dragged selection down from the pointer's ray (5.1), `placement.set`, `selection.rotate`, `selection.recolour` and `placement.colour`, `selection.duplicate` (by an offset, or as a ghost dropped from the pointer's ray, 5.4), `selection.delete`, `hide.set`, `hide.others`, `hide.show_all` (`show` with no ids) | 3, 4, 5, 6, 9 [our own design] |
 | `select` | `get` (read), `set`, `add`, `remove`, `all`, `clear`, `invert`, `by_colour`, `by_part` (view) | `selection.get`, `selection.set`, `selection.add`, `selection.remove`, `selection.all`, `selection.none`, `selection.invert`, `selection.by_colour`, `selection.by_part` | 6 [our own design] |
 | `step` | `list` (read), `goto` (view), `break_after`, `delete`, `move_parts`, `rename` (change) | `step.list`, `step.show`, `step.add`, `step.delete`, `step.move_parts`, `step.rename` | 11 [our own design] |
 | `submodel` | `list` (read), `enter`, `leave` (view), `create`, `dissolve`, `independent`, `rename`, `delete` (change) | `submodel.list`, `submodel.enter`, `submodel.leave`, `submodel.pack`, `submodel.unpack`, `submodel.independent`, `submodel.rename`, `submodel.delete` | 10 [our own design] |
-| `overlap` | `check` (read), `set` (view) | `overlap.check`, `overlap.set` | 8 [our own design] |
+| `overlap` | `check` (read), `set` (view), `nested` (view, 0.5.0) | `overlap.check`, `overlap.set`, `overlap.nested` | 8 [our own design] |
 | `snap`, `grid` | `snap.set`, `grid.step` (view) | `snap.set`, `grid.step`; the kind "settings" of 7.6 is registered as view: no undo step, no model change | 7 [our own design] |
+| `angle` | `angle.step` (view), built in 0.5.0 | the angle step of 5.2 and 17.2, registered as view like `grid.step` | 5, 17 [our own design] |
 | `parts` | `search`, `show`, `list` (read), `list_save` (file) | `parts.search`, `parts.info`, `parts.list`, `parts.list_save` | 2, 13 [our own design] |
 | `colours` | `list`, `used` (read), `current` (view) | `colours.list`, `colours.used`, `colours.current`; the kind "settings" of 3.4 is registered as view, as for the switches | 3 [our own design] |
 | `library` | `status` (read) | `library.status` | 17 [our own design] |

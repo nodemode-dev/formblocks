@@ -11,7 +11,7 @@ def resource_dir() -> str:
 
 def selfcheck() -> int:
     info = {"python": sys.version.split()[0]}
-    for name in ("fastapi", "uvicorn", "pydantic", "winpty" if os.name == "nt" else "ptyprocess"):
+    for name in ("fastapi", "uvicorn", "pydantic", "numpy", "winpty" if os.name == "nt" else "ptyprocess"):
         try:
             module = __import__(name)
             info[name] = getattr(module, "__version__", "ok")
@@ -35,11 +35,22 @@ def selfcheck() -> int:
         info["commands"] = len(registry.catalogue())
         info["tools"] = len(mcp.tool_list())
         from app.connect import overrides
-        from app.connect.kinds import stud
+        from app.connect.kinds import clip, hinge, stud
         from app.library import categories
 
-        gone = [str(p) for p in (stud.DATA_FILE, overrides.DEFAULT_PATH, categories.DATA_FILE) if not p.is_file()]
+        gone = [str(p) for p in (stud.DATA_FILE, clip.DATA_FILE, hinge.DATA_FILE, overrides.DEFAULT_PATH, categories.DATA_FILE) if not p.is_file()]
         info["data_files"] = "missing: " + ", ".join(gone) if gone else "ok"
+        import pkgutil
+
+        import app as package
+
+        broken = []
+        for module in pkgutil.walk_packages(package.__path__, "app."):
+            try:
+                importlib.import_module(module.name)
+            except Exception as exc:
+                broken.append(f"{module.name}: {exc}")
+        info["modules"] = "missing: " + "; ".join(broken)[:800] if broken else "ok"
     except Exception as exc:
         info["app"] = f"failed: {exc!r}"
         print(json.dumps(info))

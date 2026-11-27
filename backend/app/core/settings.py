@@ -30,7 +30,17 @@ DEFAULTS: dict = {
     "grid_step": "stud",
     "snap": True,
     "overlap": False,
+    "overlap_nested": False,
+    "angle_step": 90,
 }
+
+ANGLE_STEPS = (90, 45, 22.5, 15, 5, 1)
+
+
+def _angle(name: str, value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value not in ANGLE_STEPS:
+        raise SettingsError(f"{name} is one of {', '.join(str(v) for v in ANGLE_STEPS)} degrees.")
+    return int(value) if float(value).is_integer() else float(value)
 
 
 class SettingsError(ValueError):
@@ -106,7 +116,37 @@ CHECKS = {
     "grid_step": lambda n, v: _choice(n, v, GRID_STEPS),
     "snap": _switch,
     "overlap": _switch,
+    "overlap_nested": _switch,
+    "angle_step": _angle,
 }
+
+COLUMN_SECTIONS = ("colours", "tabs", "details")
+COLUMN_TABS = ("model", "steps", "parts", "info")
+COLUMN_SIZE_MAX = 4000
+
+
+def _column(name: str, value) -> dict:
+    if not isinstance(value, dict) or set(value) - {"colours", "details", "closed", "tab"}:
+        raise SettingsError(f"{name} is an object with colours, details, closed and tab.")
+    kept = {"colours": None, "details": None, "closed": [], "tab": None}
+    for size in ("colours", "details"):
+        given = value.get(size)
+        if given is not None and (isinstance(given, bool) or not isinstance(given, int) or not 0 < given <= COLUMN_SIZE_MAX):
+            raise SettingsError(f"{name}.{size} is a height in pixels from 1 to {COLUMN_SIZE_MAX}, or null for the window's own.")
+        kept[size] = given
+    closed = value.get("closed", [])
+    if not isinstance(closed, list) or any(c not in COLUMN_SECTIONS for c in closed):
+        raise SettingsError(f"{name}.closed lists sections of {', '.join(COLUMN_SECTIONS)}.")
+    kept["closed"] = [c for c in COLUMN_SECTIONS if c in closed]
+    tab = value.get("tab")
+    if tab is not None and tab not in COLUMN_TABS:
+        raise SettingsError(f"{name}.tab is one of {', '.join(COLUMN_TABS)}, or null.")
+    kept["tab"] = tab
+    return kept
+
+
+DEFAULTS["right_column"] = {"colours": None, "details": None, "closed": [], "tab": None}
+CHECKS["right_column"] = _column
 
 
 def clean(changes: dict) -> dict:

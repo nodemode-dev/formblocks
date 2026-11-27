@@ -1,8 +1,8 @@
 # FormBlocks manual
 
-This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.4.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
+This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.5.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
 
-Contents: [Starting](#starting-and-the-parts-library) · [The window](#the-window) · [Finding parts and colours](#finding-parts-and-colours) · [Placing, snapping and the grid](#placing-snapping-and-the-grid) · [Moving, turning and deleting](#moving-turning-and-deleting) · [Selecting](#selecting) · [Submodels](#submodels) · [Steps](#steps) · [The Parts tab](#the-parts-tab-and-its-csv) · [Save Picture](#save-picture) · [Files](#files) · [Preferences and themes](#preferences-and-themes) · [Keys and mouse](#keys-and-mouse) · [The agent dock](#the-agent-dock) · [What does not work yet](#what-does-not-work-yet)
+Contents: [Starting](#starting-and-the-parts-library) · [The window](#the-window) · [Finding parts and colours](#finding-parts-and-colours) · [Placing, snapping and the grid](#placing-snapping-and-the-grid) · [Moving, turning and deleting](#moving-turning-and-deleting) · [Selecting](#selecting) · [Submodels](#submodels) · [Steps](#steps) · [The Parts tab](#the-parts-tab-and-its-csv) · [The Info tab](#the-info-tab) · [Save Picture](#save-picture) · [Files](#files) · [Preferences and themes](#preferences-and-themes) · [Keys and mouse](#keys-and-mouse) · [The agent dock](#the-agent-dock) · [What does not work yet](#what-does-not-work-yet)
 
 ## Starting and the parts library
 
@@ -17,7 +17,7 @@ On the first start FormBlocks has no library, so the viewport shows a card calle
 1. **Use a library folder on this computer.** If you already have an LDraw library, type the folder's full path (it must hold `parts`, `p` and `LDConfig.ldr`) and press **Use this folder**. FormBlocks reads it where it is and never writes into it.
 2. **Fetch the library.** The card shows exactly what will happen before it happens:
    - **From**: `https://library.ldraw.org/library/updates/complete.zip`, the only address it will contact.
-   - **Size**: unknown until you press **Ask the server**, which asks `library.ldraw.org` how big the archive is and downloads nothing. The archive is about 147 MB.
+   - **Size**: "147 MB at the last check", the size FormBlocks was last told, until you press **Ask the server**, which asks `library.ldraw.org` how big the archive is now and downloads nothing.
    - **Licence**: CC BY 2.0 and CC BY 4.0. The parts are the work of the library's many authors; each part's own file names its author and licence, and the card ends with the credit line, which is also in Preferences under Library and agents.
    - A paragraph in plain words saying that FormBlocks will download the library and keep it on this computer, and that it fetches nothing else.
 
@@ -41,9 +41,13 @@ The window has five regions, and each one is where it is whatever you are doing,
 
 **Viewport (the middle).** The 3D view of the model on a ground grid, with the red X axis and the blue Z axis drawn through the origin. A path at its top left (for example "Main model › Base") appears while you edit a submodel, and a **Show all** button at its top right appears while anything is hidden. Under it is the **step strip**: first, previous, next and last buttons, "Step 2 of 3", one chip for each step, a button that dims earlier steps, and the **New Step** button.
 
-**Right column.** From the top: the **current colour** (a large swatch with its name and LDraw number), a colour search, hue families, and the colours themselves. Under that, three tabs: **Model** (the model tree and the list of submodels), **Steps** and **Parts**. At the bottom, **Details**, which describes the selected part. The dividers between these panels can be dragged, or moved with the Up and Down keys when focused; a double-click restores them.
+**Right column.** Three sections, each with a header. At the top the **Colours** section: the **current colour** (a large swatch with its name and LDraw number), a colour search, hue families, and the colours themselves. In the middle the tabs, **Model** (the model tree and the list of submodels), **Steps**, **Parts** and **Info** (the model's own facts, see "The Info tab"). At the bottom **Details**, which describes the selected part.
 
-**Status bar.** From the left: a dot that is green while the window is connected to the engine and red when it is not; a summary of the selection ("2 parts selected in 2 colours"); notices such as "Holding 3001: click or Space to drop, R to turn, Esc to stop"; the step and submodel shown ("Step 2 of 3 · Main model"); the pointer's place in LDU while a part is held or dragged; and three switches you can click, **Snap**, the **grid step** (Stud, Plate or Fine) and **Overlap**. The version is at the far right.
+The middle section is the one that grows: it takes all the height the other two leave, because the list you are working in is the one that needs rows. The Colours and Details sections keep the height you drag them to, between a least and a greatest height. A divider between sections is dragged, or moved 16 pixels at a time with Up and Down when it has the focus, and a double-click puts it back to its first height (the Colours section starts 256 pixels high; dragging its divider 60 pixels down made it 316, and a double-click made it 256 again).
+
+Click a section's header, or press Enter on it, to fold the section to its header. The Colours header says the current colour ("Red · 4") and the Details header names the selection, so a folded section still tells you what is in it. The tab bar is the middle section's header: the fold button at its right end folds the tabs down to the bar, and a click on any tab opens them again. A folded section gives its height to the sections still open, and the tabs take it first. When the window is too short for every open section, Details and then Colours are shown folded without losing your choice. The heights, the folded sections and the tab shown are kept from one start to the next and are in place before the window first draws, so nothing moves when it opens. **Reset Right Column** in Search Commands puts the heights and the folds back to their first values.
+
+**Status bar.** From the left: a dot that is green while the window is connected to the engine and red when it is not; a summary of the selection ("2 parts selected in 2 colours"); notices such as "Holding 3001: click or Space to drop, R to turn, Esc to stop"; the step and submodel shown ("Step 2 of 3 · Main model"); the pointer's place in LDU while a part is held or dragged; and five switches you can click, **Snap**, the **grid step** (Stud, Plate or Fine), the **angle step** (90°, 45°, 22.5°, 15°, 5° or 1°), **Overlap** and **Nested**. The version is at the far right.
 
 Everything you see is the engine's model. The window draws it and sends your clicks and keys to the engine, which does the work. That is why the model is still there after you reload the page, and why an agent program's changes appear at once.
 
@@ -119,7 +123,34 @@ Stud is the step at the first start; the last one you chose is kept. Up and down
 
 ### Snap, grid and the overlap check
 
-The three switches in the status bar are also keys: **S** turns snapping on and off, **G** goes to the next grid step, **O** turns the **overlap check** on and off. The overlap check is off at the first start. With it on, a place where the held part (or a dragged part) would go inside another part is not taken: the ghost stays at the last free place, its outline turns to the warning colour, and a click there says "That place overlaps another part." The check is coarse, a guide and not a proof that a model can be built. Holding Ctrl while you drag a part turns snapping off for that drag only.
+The switches in the status bar are also keys: **S** turns snapping on and off, **G** goes to the next grid step, **O** turns the **overlap check** on and off. The overlap check is off at the first start. With it on, a place where the held part (or a dragged part) would go inside another part is not taken: the ghost stays at the last free place, its outline turns to the warning colour, and a click there says "That place overlaps another part." Holding Ctrl while you drag a part turns snapping off for that drag only.
+
+The check compares the parts' real shapes, studs included. Two parts overlap when they cut more than 1 LDU into each other; parts that only touch, parts joined through their connectors, and a stud standing in the hollow of the part above never count. A part resting in a hollow it fits with no connector holding it, such as a rim in its tyre or a pin in its hole, is a **nested pair**: it never blocks placing, dragging or turning, and it is counted apart so nothing is hidden. Two hinge halves or a clip on a bar, seated, are joined by their connectors and are neither. While the check is on, every part of a real overlap already in the model is drawn washed out with edges in the warning colour, and is drawn as before once the overlap is gone or the check is off. The check is still a guide and not a proof that a model can be built: a part whose surface is not closed, or a part the library lacks, can be reported wrongly.
+
+**Show Overlaps** (Model menu, or Search Commands) looks over the whole model, selects the parts of every overlapping pair and says the result in the status bar, for example "1 overlap, 24 LDU deep · 0 nested". It works whether or not the overlap check is on. The **Nested** switch at the right of the status bar, and **Report nested pairs** on the General page of Preferences, choose whether nested pairs are listed too; it is off at the first start, and only changes what is reported. The sample car in the library's `models` folder has 0 overlaps and 19 nested pairs (rims in tyres, pins and hinge halves); before this version its check reported 20 pairs.
+
+### Clips, bars and hinges
+
+Besides studs, FormBlocks seats three more kinds of join, found from the shapes of the parts themselves: clips on bars, and hinge halves on each other. They are not drawn as marks of their own; the small violet marks show where parts join, as for studs. Nothing here needs a setting.
+
+**A clip on a bar.** A clip is a pair of jaws that closes round a rod 8 LDU across, and a bar is any free rod of that size with room round it for the jaws: the handle of a plate with a handle, the arm of a Bar 3L (`87994`), the rods many accessories carry.
+Hold a part with a clip (a Plate 1 x 1 with Clip, `4085c`) with its clip at the side of a bar and it seats with the clip's centre on the bar's line. The clip then slides: along the bar it takes the places that are whole grid steps from the bar's middle. On the Bar 3L, whose free length is 60 LDU, a clip held near the bar's middle seats there or 20 LDU either side of it at the Stud step, in steps of 10 at the Plate step, and anywhere along the free part at the Fine step (a clip held 63 LDU up the bar came to rest at 70 at Stud, 60 at Plate and 63 at Fine). One bar holds several clips side by side, but two clips cannot share the same stretch: a second clip held where the first sits is not seated. A clip turns on its bar: select it and the pivot dial shows one ring about the bar.
+
+**Hinge halves.** A hinge is two halves on one pivot line, the fingers of one between the fingers of the other. FormBlocks knows five families, and a half seats only on the other half of its own family:
+
+| Family | The two halves | Example parts |
+| --- | --- | --- |
+| Click hinge | single finger, dual finger | the click-lock hinge plates, `44301a` and `44302a` |
+| Plate hinge | two fingers, three fingers | `4276b` and `4275b` |
+| Arm hinge | two fingers, three fingers | the hinge arms with discs of radius 10 |
+| Brick hinge | base, top | the 1 x 2 hinge brick, `3937` and `3938` |
+| Swivel plate | base, top | the 1 x 4 swivel hinge plates, `2429` and `2430` |
+
+Two halves of the same kind never seat (two three-finger halves would occupy the same places). Snapping never turns a part, so turn the half first until its pivot line runs the same way as its partner's, then bring it up: it moves so the two pivot lines meet, the middles of the fingers together, and small marks show where they join. A half whose pivot line runs the other way, or that would fold flat onto its partner, does not seat. A `44301a` held near a `44302a`, turned a half turn about the up axis, came to rest against it with one pair of joins and the two parts side by side, 60 LDU apart.
+
+Once seated, a hinge half turns about the hinge, not about the middle of its box: select the half and the pivot dial shows one ring about the hinge's own line, and dragging it opens or closes the hinge in angle steps (the status bar says "Turning 1 part 45° about the hinge: let go to put down, Shift for whole degrees, Esc to put back."). A hinge turns all the way round; the overlap check, when on, is what stops a half cutting into another part. Parts joined through a seated hinge are not reported as overlapping each other. The parts FormBlocks finds hinge halves and clips on are those drawn with the library's own hinge and clip pieces, together with a short list of corrections kept in FormBlocks for the 1 x 2 hinge brick, the swivel plates and the 1 x 1 tile with a clip; a hinge or clip drawn some other way is not found and simply does not snap.
+
+What is not here yet: pins and the holes that take them, axles, ball joints, a bar into a hole made for it, limits on how far a hinge opens, click positions on a click hinge, and flexible parts.
 
 ## Moving, turning and deleting
 
@@ -142,7 +173,17 @@ Hold **Alt** at the press to drag copies instead: the status bar says "Copying 1
 
 ### Turning
 
-**R** turns a quarter turn about the vertical axis (clockwise seen from above), **Shift+R** the other way. **T** tips a quarter turn about the left to right axis, **Shift+T** back. **Y** rolls a quarter turn about the front to back axis, **Shift+Y** back. They work on a held part, on a dragged selection and on a selection that is standing still. Turns are whole quarter turns only; there are no finer angles yet. Details shows a single part's turn as three angles, and "Several turns" when more than one part is selected.
+**R** turns a quarter turn about the vertical axis (clockwise seen from above), **Shift+R** the other way. **T** tips a quarter turn about the left to right axis, **Shift+T** back. **Y** rolls a quarter turn about the front to back axis, **Shift+Y** back. They work on a held part, on a dragged selection and on a selection that is standing still. Details shows a single part's turn as three angles, and "Several turns" when more than one part is selected.
+
+Those keys turn by the **angle step**, which starts at 90°, a quarter turn, because a quarter turn leaves a part where its studs can seat again. The step is one of 90°, 45°, 22.5°, 15°, 5° and 1°. Press **A**, or click the angle in the status bar, to go to the next one; it is your setting like the grid step and is kept from one start to the next. Hold **Alt** with R, T or Y (Alt+Shift reverses) to turn by the angle step instead of a quarter turn, on a part you hold, a selection you are dragging or a selection standing still. Each key press on a standing selection is one step you can undo.
+
+### Turning with the pointer
+
+Whenever parts are selected and nothing is held or dragged, a **pivot dial** shows in the viewport: one green ring lying flat about the vertical axis through the middle of the selection, a little wider than the selection. Press on the ring and drag along it to turn the selection about that axis in angle steps; hold **Shift** to turn in whole degrees. The parts turn in place as you drag, and the status bar says "Turning 1 part 45° about Y: let go to put down, Shift for whole degrees, Esc to put back." Letting go is one undo step, "Rotate"; Esc, or losing the pointer, puts the parts back and leaves no step.
+
+**J**, the pivot tool, shows three rings, about LDraw's X, Y and Z, each in its own colour, so a part can be tipped or rolled; J again, or Esc with no drag, goes back to the one ring. With the pivot tool on, a click on a part sets the pivot there: on the nearest connector, a stud for example, when there is one within 8 LDU of the click, else on the point itself. The rings move to that point and stay there for that selection; they go back to the middle of the parts when you select something else. A selection that is one part joined by a hinge turns about the hinge's own axis, see the next part. Typing an angle on the dial is not built.
+
+Two rules hold for every turn, by key, by pointer or from an agent. A turn never leaves a part below the ground: if it would, the whole turned selection is lifted straight up until it rests on the ground (a brick tipped a quarter turn on its side is raised by the difference). And with the overlap check on, a turn that would push a turning part into a part that does not turn is refused, and while you drag a ring the parts stay at the last free angle, drawn in the warning colour, until the pointer comes back to a free one. Snapping never turns a part and a turn never seats one: a turned part stays where the turn puts it.
 
 ### Copying, deleting and undoing
 
@@ -228,6 +269,19 @@ Part,Description,Colour,Colour name,Count
 
 The **Part** and **Colour** columns are LDraw part and colour numbers, the numbers every LDraw program uses; there are no shop numbers yet. The file is UTF-8 with a byte order mark so spreadsheet programs read the characters correctly, and its lines end in CR LF. A cell that starts with `=`, `+`, `-` or `@` is written after an apostrophe so a spreadsheet reads it as text and never as a formula. The save uses whatever the tab is set to count, so choose **Whole model** first if you want the whole list.
 
+## The Info tab
+
+The **Info** tab, the fourth tab of the right column after Parts, is the model's own information: what the model is called, who made it and how big it is. It is about the model, not the app; **About FormBlocks** in the Help group of the menu is about the app. The tab has four groups, and every value has its place from the start, so a value arriving or changing moves nothing else.
+
+- **Model**: **Name**, **Description**, **Author** and **Licence**, which you can change in place. The name is the main model's `Name:` line (renaming it renames every use of it too); the description is the title line an LDraw file starts with; the licence is chosen from a list (None, CC BY 4.0, CC BY-SA 4.0, CC BY-NC 4.0, CC BY-NC-SA 4.0, CC BY-ND 4.0, CC BY-NC-ND 4.0 and CC0 1.0). Press Enter or leave the field to set it, Esc to put the old value back. Each change is one undo step ("Change model information"), so Ctrl+Z takes it back. The licence line describes your model only; the parts keep their own.
+- **Counts**: **Placements** (as written in the file), **Parts in all** (counting through every use of a submodel), **Different parts**, **Colours**, **Parts list rows** (a part in a colour is one row), **Submodels**, **Steps** (of the main model), **Not in library** and **Overlaps** (pairs, counted as the overlap check counts them, so nested pairs are not in it). The library's sample car reads 61 placements, 26 different parts, 7 colours, 32 parts list rows, 8 steps and 0 overlaps.
+- **Size**: **Across**, **Deep** and **High** in studs, in studs and bricks or plates, and in millimetres (an LDU is 0.4 mm). The sample car is 4.5 studs (36 mm) across, 10.8 studs (86.4 mm) deep and 5.17 bricks, 15.5 plates or 49.6 mm high.
+- **File**: the **Path** the model was opened from or saved to, its **Format**, the library update it was last saved with ("Not recorded in the file" for an LDraw file that did not come from FormBlocks), and the library update now in use.
+
+Under the groups, **Not in this library** names each part number the library lacks and how many the model needs of it, or says "Every part is in the library." A model of one 2 x 4 brick and two copies of an unknown `99999x.dat` listed "99999x · 2 needed".
+
+The same values come from `model.info` and are changed with `model.set_info` and `submodel.rename`, so an agent reads and edits what the tab shows. The values are counted by the engine and the tab only shows them.
+
 ## Save Picture
 
 **Save Picture** writes a PNG picture of the viewport. Open it from the camera button in the top bar, from the **File** group of the menu, or with **Ctrl+Shift+P**. The panel asks:
@@ -309,6 +363,9 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**. All of these work w
 | R, Shift+R | Turn a quarter turn about the vertical axis, and back |
 | T, Shift+T | Tip a quarter turn about the left to right axis, and back |
 | Y, Shift+Y | Roll a quarter turn about the front to back axis, and back |
+| Alt+R, Alt+T, Alt+Y (with Shift to reverse) | The same turns by the angle step instead of a quarter turn |
+| A | Next angle step: 90°, 45°, 22.5°, 15°, 5°, 1° |
+| J | Pivot tool: three rings, and a click sets the pivot; J again goes back to one ring |
 | Left, Right | Nudge one grid step left or right |
 | Up, Down | Nudge one grid step away from you or towards you |
 | Shift+Up, Shift+Down | Nudge up or down (8 LDU at the Stud and Plate steps) |
@@ -344,6 +401,7 @@ Keys that have no key of their own are reached through **Search Commands**: Swit
 | Drag from empty space | Draw a selection box (left to right: wholly inside; right to left: touching) |
 | Press on a part and pull | Move it, or the selection it is in |
 | Alt+press on a part and pull | Drag copies |
+| Press on a ring of the pivot dial and drag along it | Turn the selection about that ring's axis in angle steps; Shift for whole degrees; Esc puts it back |
 | Ctrl while dragging a part | No snapping for that drag |
 | Right button drag, or Alt+left drag | Orbit the camera |
 | Shift+right drag, Alt+Shift+left drag, or middle drag | Pan the camera |
@@ -398,28 +456,28 @@ Every call an outside agent makes is written into a read-only **Outside agents**
 
 ### What was tried
 
-Claude Code was a real program on the machine where this manual was written, not signed in, and Codex was the real package from the npm registry run from a scratch folder, also not signed in, so no model turn was run with either. Cursor and Antigravity were not installed, so a small stand-in program played each, to check what FormBlocks gives them (the arguments, the folder, the configuration entry and the pass). How well the real Cursor and Antigravity programs then behave has not been seen. `docs/AGENT_DOCK.md` has the full table.
+All four programs were real programs when this manual was checked, and none was signed in, so no turn with a model was run with any of them: Claude Code 2.1.332 was on the computer, Codex 0.172.0 came from the npm registry into a scratch folder, and Cursor's agent (2026.11.22) and Antigravity (1.5.18) came from their own installers into a scratch home folder. For each, FormBlocks found it and said its version, started it from a dock tab and from the launcher in the right folder, gave it a token that was in its environment and on no command line, and that token opened the engine's `/mcp` and was refused everywhere else and after its tab closed. How well each program then works with FormBlocks once you sign in has not been seen. `docs/AGENT_DOCK.md` has the full table.
 
 ## What does not work yet
 
-This is 0.4.0, in active development and functional. Here is what is not there, and what is not proven.
+This is 0.5.0, in active development and functional. Here is what is not there, and what is not proven.
 
 **Not built in the window yet**
 
-- The tools that need a tool bar: the stamp, the pivot, the brush, the colour sampler and the hide tool. You recolour by choosing a colour with parts selected, and hide with H.
+- The tools that need a tool bar: the stamp, the brush, the colour sampler and the hide tool (the pivot tool is on the J key). You recolour by choosing a colour with parts selected, and hide with H.
 - Move handles (arrows along one axis) on the selection. Use the arrow keys or the Details fields.
-- Turns finer than a quarter turn, and a preference for them.
+- Typing an angle on the pivot dial, and any limit on how far a hinge opens.
+- Pins and the holes that take them, axles, ball joints, a bar into a hole made for it, the click positions of a click hinge, and flexible parts such as hoses and strings. Clips, bars and hinges are the joins added in this version (see "Clips, bars and hinges").
 - Packing and unpacking submodels by a key (Ctrl+G); use the command palette. Double-clicking a use of a submodel does not enter it (select it and press Enter) and there is no "Open alone" view of a submodel by itself.
-- A panel for the model's name, author, description and licence (the engine answers `model.info` and `model.set_info`, and an agent or the command line can use them), and the model's size in studs and millimetres.
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
 - Instruction pages, photoreal rendering, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
 
 **Not proven**
 
-- Only Linux has run FormBlocks from source. macOS and Windows are made to work and have not been run, no `.bat` file has been run, and no desktop (Tauri) build has been made.
+- Only Linux has run FormBlocks from source. macOS and Windows are made to work and have not been run, and no `.bat` file has been run. One desktop (Tauri) build has been made, on Linux only, unsigned (a deb and an AppImage); it started its engine and drew the window under a virtual display. No macOS or Windows desktop build, signing or updater has been run.
 - The window was run headless with software drawing, so how fast it draws on a real graphics card is not measured.
-- Cursor and Antigravity were tested only through stand-in programs, and no agent program has been run signed in, so no real conversation has been seen with any of the four.
+- No agent program has been run signed in, so no real conversation has been seen with any of the four. The launcher and the dock's terminal on Windows, and a first message typed into a tab there, were made to work and checked only by taking the Windows paths on Linux; no `.bat` file has run.
 - A very large model has not been tried.
 
 **Rough edges**

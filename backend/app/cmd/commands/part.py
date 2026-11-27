@@ -1,7 +1,11 @@
-from app.cmd import args, fitting
+import numpy as np
+
+from app.cmd import args, fitting, placing
 from app.cmd.registry import CommandError, Param, command
 from app.doc import transform, views
 from app.doc.model import new_placement
+from app.mesh import to_scene
+from app.services import connect_host, picking
 
 
 def _selected_if_editing(doc, key: str, new_ids: list[str]) -> None:
@@ -122,32 +126,144 @@ def set_transform(doc, id: str, position: list | None = None, rotation: list | N
     return _moved(doc, [id])
 
 
+AXIS_VECTORS = {"x": [1.0, 0.0, 0.0], "y": [0.0, 1.0, 0.0], "z": [0.0, 0.0, 1.0]}
+
+
+def _axis(axis: str | None, axis_vector: list | None) -> tuple[list, str]:
+    if (axis is None) == (axis_vector is None):
+        raise CommandError("axis: give axis (x, y or z) or axis_vector (a direction), one of them.")
+    if axis is not None:
+        name = axis.lower()
+        if name not in transform.AXES:
+            raise CommandError("axis must be x, y or z, not %s." % axis)
+        return AXIS_VECTORS[name], name.upper()
+    try:
+        unit = transform.unit(axis_vector)
+    except ValueError:
+        raise CommandError("axis_vector needs a direction that is not zero.") from None
+    named = next((sign + k.upper() for k, v in AXIS_VECTORS.items() for sign, w in (("", v), ("-", [-c + 0.0 for c in v])) if w == unit), None)
+    return unit, named or "(%s)" % ", ".join("%g" % round(v, 4) for v in unit)
+
+
+def _angle(quarter_turns: int | None, angle: float | None) -> float:
+    if (quarter_turns is None) == (angle is None):
+        raise CommandError("angle: give quarter_turns or angle in degrees, one of them.")
+    degrees = 90.0 * quarter_turns if quarter_turns is not None else float(angle)
+    if abs(degrees) > transform.ANGLE_LIMIT:
+        raise CommandError("angle must be within %d degrees either way." % int(transform.ANGLE_LIMIT))
+    return degrees
+
+
+def centre_of(doc, chosen: list) -> list:
+    box = placing.pivot_box(doc, chosen)
+    if box is None:
+        return transform.centre(args.placement(doc, pid)["position"] for pid in chosen)
+    return transform.settle_place([(box[0][i] + box[1][i]) / 2 for i in range(3)])
+
+
 @command(
     "part.rotate",
     "Rotate",
-    "Turn placements by quarter turns about the X, Y or Z axis through a point, by default the centre of their origins.",
+    "Turn placements about an axis through a point: by whole quarter turns, or by an angle in degrees, about X, Y, Z or any direction in LDraw axes, about the centre of their box when no point is given."
+    " What turned is lifted straight up when it would end below the ground, and with the overlap check on a turn into a part that does not turn is refused. One undo step.",
     params=(
         args.ids_param(),
-        Param("axis", "string", "x, y or z: the LDraw axis to turn about (y is the up and down axis).", True, 1),
-        Param("quarter_turns", "integer", "How many quarter turns, right-handed about the positive axis; negative turns the other way.", True),
-        args.vector_param("about", "The point to turn about, in LDU; the centre of the placements' origins when left out.", False),
+        Param("axis", "string", "x, y or z: the LDraw axis to turn about (y is the up and down axis). Give this or axis_vector.", False, 1),
+        Param("quarter_turns", "integer", "How many quarter turns, right-handed about the positive axis; negative turns the other way. Give this or angle.", False),
+        Param("angle", "number", "The angle in degrees, right-handed about the axis; negative turns the other way. Give this or quarter_turns.", False),
+        args.vector_param("axis_vector", "A direction in LDraw axes to turn about, such as a hinge's axis, in place of axis.", False),
+        args.vector_param("about", "The point to turn about, in LDU; the centre of the box around the placements' shapes when left out.", False),
     ),
 )
-def rotate(doc, axis: str, quarter_turns: int, ids: list | None = None, about: list | None = None) -> dict:
+def rotate(doc, axis: str | None = None, quarter_turns: int | None = None, ids: list | None = None, about: list | None = None, angle: float | None = None, axis_vector: list | None = None) -> dict:
     chosen = args.ids(doc, ids)
-    axis = axis.lower()
-    if axis not in transform.AXES:
-        raise CommandError("axis must be x, y or z, not %s." % axis)
-    pivot = args.position(about, "about") if about is not None else transform.centre(args.placement(doc, pid)["position"] for pid in chosen)
-    turn = transform.quarter_turn(axis, quarter_turns)
-    for pid in chosen:
-        p = args.placement(doc, pid)
-        matrix, where = transform.turn_about(p["rotation"], p["position"], turn, pivot)
+    direction, named = _axis(axis, axis_vector)
+    degrees = _angle(quarter_turns, angle)
+    pivot = args.position(about, "about") if about is not None else centre_of(doc, chosen)
+    found = placing.turn(doc, chosen, direction, degrees, pivot, fitting.stamp_of(doc))
+    ground = next((o for o in found.clashes if o.b == "ground"), None)
+    if ground is not None:
+        raise CommandError("ids: %s turns on its hinge and would go %s LDU into the ground, which a hinge cannot be lifted off, so nothing was turned." % (ground.a, round(ground.depth, 1)))
+    if found.blocked:
+        raise CommandError("ids: the turn would overlap %s with the overlap check on, so nothing was turned." % ", ".join("%s with %s by %s LDU" % (o.a, o.b, round(o.depth, 1)) for o in found.clashes))
+    for pid, (matrix, where) in found.moves.items():
         args.position(where, "about")
+    for pid, (matrix, where) in found.moves.items():
         p = doc.model.edit_placement(pid)
         p["rotation"], p["position"] = matrix, where
-    doc.label = "Rotate %s about %s" % (args.count(len(chosen)), axis.upper())
-    return _moved(doc, chosen) | {"about": pivot}
+    doc.label = "Rotate %s about %s" % (args.count(len(chosen)), named)
+    return _moved(doc, chosen) | {"about": pivot, "angle": degrees, "axis": direction, "lifted": found.lifted}
+
+
+CONNECTOR_REACH = 8.0
+
+
+def _on_connector(doc, pid: str | None, point: list) -> list:
+    record = doc.model.placement(pid) if pid else None
+    if record is None or doc.model.find(record["part"]) is not None:
+        return point
+    pose = connect_host.pose_of(record)
+    near = [pose.point(c.position) for c in connect_host.service().info(record["part"]).connectors]
+    best = min(near, key=lambda c: float(np.linalg.norm(np.subtract(c, point))), default=None)
+    return list(best) if best is not None and float(np.linalg.norm(np.subtract(best, point))) <= CONNECTOR_REACH else point
+
+
+def _scene(vector: list) -> list:
+    return [round(float(v), 6) + 0.0 for v in to_scene(np.asarray([vector], dtype=np.float64))[0]]
+
+
+@command(
+    "part.pivot",
+    "Pivot",
+    "Say what placements turn about when the pivot dial turns them: the centre of the box around their shapes with the X, Y and Z axes, or, for one part joined by a hinge, the hinge's point and axis alone;"
+    " with a pointer ray, the point where it meets a part of the submodel being edited (or the connector within 8 LDU of it), with X, Y and Z, and as without a ray when it meets none. Each point and axis in LDraw's axes and in the window's scene axes, with how far the box reaches from the point.",
+    params=(
+        args.ids_param(),
+        args.vector_param("origin", "A pointer ray's start in the window's scene axes (+Y up, LDU), to turn about the point it meets on a part.", False),
+        args.vector_param("direction", "That pointer ray's direction in the window's scene axes.", False),
+    ),
+    kind="read",
+)
+def pivot(doc, ids: list | None = None, origin: list | None = None, direction: list | None = None) -> dict:
+    chosen = args.ids(doc, ids)
+    box = placing.pivot_box(doc, chosen)
+    reach = 0.0 if box is None else round(float(np.linalg.norm(np.subtract(box[1], box[0]))) / 2, 3)
+    if (origin is None) != (direction is None):
+        raise CommandError("origin: give a pointer ray as origin and direction, both or neither.")
+    found = None if origin is None else picking.pick(doc.model, doc.editing, origin, direction, skip=connect_host.hidden(doc.model, doc.editing, fitting.stamp_of(doc)), stamp=fitting.stamp_of(doc), ground=False)
+    hinge = None if found is not None else placing.hinge_of(doc, chosen)
+    if found is not None:
+        point = transform.settle_place(_on_connector(doc, found.key, list(found.ldraw().point)))
+        if box is not None:
+            lo, hi = box
+            reach = round(max(float(np.linalg.norm(np.subtract((x, y, z), point))) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])), 3)
+        axes = [{"name": k, "axis": v, "scene": _scene(v)} for k, v in AXIS_VECTORS.items()]
+        return {"ids": chosen, "kind": "point", "about": point, "scene": _scene(point), "axes": axes, "reach": reach, "on": found.key}
+    if hinge is not None:
+        point, axis = transform.settle_place(hinge[0]), transform.unit(hinge[1])
+        axes = [{"name": "hinge", "axis": axis}]
+    else:
+        point, axes = centre_of(doc, chosen), [{"name": k, "axis": v} for k, v in AXIS_VECTORS.items()]
+    for entry in axes:
+        entry["scene"] = _scene(entry["axis"])
+    return {"ids": chosen, "kind": "hinge" if hinge is not None else "centre", "about": point, "scene": _scene(point), "axes": axes, "reach": reach}
+
+
+@command(
+    "angle.step",
+    "Angle Step",
+    "Choose the angle step a turn with the pointer moves in and Alt with R, T or Y turns by: 90, 45, 22.5, 15, 5 or 1 degrees. Kept as the person's setting.",
+    params=(Param("step", "number", "90, 45, 22.5, 15, 5 or 1."),),
+    kind="view",
+)
+def angle_step(doc, step: float) -> dict:
+    from app.core import settings
+
+    try:
+        now = settings.store().update({"angle_step": step})
+    except settings.SettingsError as exc:
+        raise CommandError(str(exc).replace("angle_step", "step", 1)) from None
+    return {"angle_step": now["angle_step"]}
 
 
 @command(

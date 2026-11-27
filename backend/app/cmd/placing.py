@@ -8,7 +8,8 @@ import numpy as np
 
 from app.cmd import args, fitting
 from app.cmd.registry import CommandError, Param
-from app.connect import Fit, Overlap, Placed, Pose, box_overlap, joined, neighbours, placed_box
+from app.connect import Fit, Overlap, Placed, Pose, box_overlap, joined, neighbours, overlap_check, placed_box
+from app.doc import transform
 from app.mesh import from_scene, hit_placed, placement_from_scene, placement_to_scene, to_scene
 from app.services import connect_host, picking
 
@@ -227,3 +228,142 @@ def answer(found: Attempt) -> dict:
     out["joined"] = 0 if seat is None else len(seat.pairs)
     out["overlaps"] = [] if found.final is None else [item.as_dict() for item in found.final.overlaps]
     return out
+
+
+DEPTH = 32
+
+
+def _corners(lo, hi, matrix, position) -> np.ndarray:
+    points = np.asarray([(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])], dtype=np.float64)
+    return points @ np.asarray(matrix, dtype=np.float64).reshape(3, 3).T + np.asarray(position, dtype=np.float64)
+
+
+def _points(doc, part: str, matrix, position, depth: int = 0, exact: bool = True) -> np.ndarray:
+    key = doc.model.find(part)
+    if key is not None:
+        if depth > DEPTH:
+            return np.zeros((0, 3))
+        found = [_points(doc, p["part"], transform.mat_mul(matrix, p["rotation"]), transform.add(transform.mat_vec(matrix, p["position"]), position), depth + 1, exact) for p in (doc.model.placement(i) for i in doc.model.ids(key)) if not p["hidden"]]
+        return np.concatenate(found) if found else np.zeros((0, 3))
+    shape = picking.triangles(part) if exact else None
+    if shape is not None and len(shape):
+        local = np.concatenate([shape.first, shape.first + shape.one, shape.first + shape.two])
+        return local @ np.asarray(matrix, dtype=np.float64).reshape(3, 3).T + np.asarray(position, dtype=np.float64)
+    try:
+        bounds = connect_host.service().info(part).shape.bounds
+    except Exception:
+        bounds = None
+    if bounds is None:
+        return np.asarray([position], dtype=np.float64)
+    return _corners(bounds[0], bounds[1], matrix, position)
+
+
+def _lowest(doc, poses: dict) -> float | None:
+    lows = [float(found[:, 1].max()) for pid, (matrix, position) in poses.items() if len(found := _points(doc, doc.model.placement(pid)["part"], matrix, position))]
+    return max(lows) if lows else None
+
+
+def pivot_box(doc, ids: list) -> tuple[list, list] | None:
+    found = [_points(doc, doc.model.placement(pid)["part"], doc.model.placement(pid)["rotation"], doc.model.placement(pid)["position"], exact=False) for pid in ids]
+    found = [f for f in found if len(f)]
+    if not found:
+        return None
+    every = np.concatenate(found)
+    return [float(v) for v in every.min(axis=0)], [float(v) for v in every.max(axis=0)]
+
+
+def hinge_of(doc, ids: list) -> tuple[list, list] | None:
+    try:
+        from app.connect import hinge_axes
+    except ImportError:
+        return None
+    if len(ids) != 1 or doc.model.find(doc.model.placement(ids[0])["part"]) is not None:
+        return None
+    key = doc.model.where(ids[0])[0]
+    found = hinge_axes(connect_host.hash_of(doc.model, key, fitting.stamp_of(doc)), ids[0])
+    if not found:
+        return None
+    return [float(v) for v in found[0].point_ldraw], [float(v) for v in found[0].direction_ldraw]
+
+
+@dataclass(frozen=True)
+class Turned:
+    ids: list
+    axis: list
+    degrees: float
+    about: list
+    moves: dict
+    lifted: float
+    clashes: tuple
+
+    @property
+    def blocked(self) -> bool:
+        return bool(self.clashes)
+
+
+def turn(doc, ids: list, axis: list, degrees: float, about: list, stamp=None) -> Turned:
+    spin = transform.turn_by(axis, degrees)
+    exact = transform.exact(axis, degrees)
+    before = {pid: (doc.model.placement(pid)["rotation"], doc.model.placement(pid)["position"]) for pid in ids}
+    after = {}
+    for pid, (matrix, position) in before.items():
+        turned, where = transform.turn_about(matrix, position, spin, about)
+        after[pid] = (turned if exact else transform.settle(turned), where)
+    was, now = _lowest(doc, before), _lowest(doc, after)
+    floor = max(0.0, was if was is not None else 0.0)
+    lifted = now - floor if now is not None and now > floor + 1e-6 else 0.0
+    if lifted and on_hinge(doc, ids, axis, about):
+        moves = {pid: (matrix, transform.settle_place(where)) for pid, (matrix, where) in after.items()}
+        return Turned(list(ids), list(axis), float(degrees), list(about), moves, 0.0, (Overlap(ids[0], "ground", round(lifted, 3)),))
+    moves = {pid: (matrix, transform.settle_place(transform.add(where, (0.0, -lifted, 0.0)))) for pid, (matrix, where) in after.items()}
+    return Turned(list(ids), list(axis), float(degrees), list(about), moves, round(lifted, 3) + 0.0, _turn_clashes(doc, moves, stamp))
+
+
+def on_hinge(doc, ids: list, axis: list, about: list) -> bool:
+    hinge = hinge_of(doc, ids)
+    if hinge is None:
+        return False
+    point, direction = hinge
+    line = transform.unit(direction)
+    offset = transform.sub(about, point)
+    along = sum(offset[i] * line[i] for i in range(3))
+    off_line = math.sqrt(max(0.0, sum(v * v for v in offset) - along * along))
+    return off_line < 0.5 and abs(abs(sum(transform.unit(axis)[i] * line[i] for i in range(3))) - 1.0) < 1e-6
+
+
+def _turn_clashes(doc, moves: dict, stamp) -> tuple:
+    if not connect_host.options().overlap.enabled:
+        return ()
+    held = connect_host.service()
+    opts = connect_host.options().overlap
+    found = []
+    for key in {doc.model.where(pid)[0] for pid in moves}:
+        hash_ = connect_host.hash_of(doc.model, key, stamp)
+        skip = list(moves) + connect_host.hidden(doc.model, key, stamp)
+        for pid, (matrix, position) in moves.items():
+            part = doc.model.placement(pid)["part"]
+            if doc.model.where(pid)[0] != key or doc.model.find(part) is not None:
+                continue
+            info = held.info(part)
+            pose = Pose.from_ldraw(position, matrix)
+            placed = Placed.of(pid, 0, pose, info)
+            around = neighbours(hash_, info, pose, reach=0.0, exclude=skip)
+            found.extend(Overlap(pid, o.b, o.depth) for o in overlap_check(info, pose, around, opts, [o.key for o in around if joined(placed, o)]))
+    return tuple(found)
+
+
+def turn_answer(found: Turned) -> dict:
+    moves = []
+    for pid, (matrix, position) in found.moves.items():
+        scene = placement_to_scene(tuple(position), tuple(matrix))
+        moves.append({
+            "id": pid,
+            "position": [round(float(v), 4) + 0.0 for v in scene[:3, 3]],
+            "rotation": [round(float(v), 9) + 0.0 for v in scene[:3, :3].reshape(9)],
+            "ldraw": {"position": list(position), "rotation": list(matrix)},
+        })
+    return {
+        "ids": found.ids, "axis": found.axis, "angle": found.degrees, "about": found.about,
+        "lifted": found.lifted, "up": _scene_point((0.0, -found.lifted, 0.0)),
+        "blocked": found.blocked, "overlaps": [item.as_dict() for item in found.clashes], "moves": moves,
+    }

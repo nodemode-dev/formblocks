@@ -1,6 +1,8 @@
 import { api } from '../io/api';
+import { colourOf, colourTable, onColours } from '../io/lookup';
 import { currentColour, onCurrentColour, setCurrentColour } from './current-colour';
 import { docStore } from './doc-store';
+import { q, setText } from './dom';
 import type { PaletteModule } from './mounts';
 import { noticeError } from './notice';
 import { runCommand } from './run';
@@ -17,6 +19,21 @@ export function chooseColour(code: number): void {
 }
 
 onShellMounted(({ hosts }) => {
+  const sum = hosts.summaries.colours;
+  sum.innerHTML = '<span class="ui-tree-swatch"></span><span class="ui-sec-sum-text"></span>';
+  const swatch = q(sum, '.ui-tree-swatch');
+  const name = q(sum, '.ui-sec-sum-text');
+  const paintSum = (): void => {
+    const code = currentColour();
+    const c = colourOf(code);
+    const value = c?.value ?? '';
+    if (swatch.dataset.value !== value) { swatch.dataset.value = value; swatch.style.background = value; }
+    setText(name, c ? `${c.label} · ${code}` : String(code));
+  };
+  paintSum();
+  onCurrentColour(paintSum);
+  onColours(paintSum);
+  void colourTable().catch(() => undefined);
   const m = palettes['./palette/index.ts'];
   if (typeof m?.mountColourPalette !== 'function') return;
   try {

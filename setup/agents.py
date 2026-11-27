@@ -35,8 +35,12 @@ DOCK_DIR_REL = "frontend/src/dock"
 DOCK_MANIFEST = os.path.join(DOCK_DIR, "MANIFEST.json")
 DOCK = {"positions": ["bottom", "right"], "tabs": ["terminal", "chat", "claude-code", "codex", "cursor", "antigravity", "outside-agents"]}
 EXTENSIONS = None
-LAUNCH = os.path.join(ROOT, LAUNCHER + (".bat" if os.name == "nt" else ""))
-ARGS = ["mcp"]
+if os.name == "nt":
+    LAUNCH = os.path.join(ROOT, "backend", "venv", "Scripts", "python.exe")
+    ARGS = [os.path.join(ROOT, "backend", f"{LAUNCHER}_engine.py"), "mcp"]
+else:
+    LAUNCH = os.path.join(ROOT, LAUNCHER)
+    ARGS = ["mcp"]
 CLAUDE_BIN = "FORMBLOCKS_CLAUDE_BIN"
 
 

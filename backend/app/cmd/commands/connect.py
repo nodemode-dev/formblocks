@@ -1,9 +1,12 @@
+import time
+
 import numpy as np
 
 from app.cmd import args, fitting
 from app.cmd.registry import CommandError, Param, command
 from app.mesh import from_scene
 from app.connect import OverlapSettings, check_model, table
+from app.core import settings
 from app.library import NoLibrary
 from app.services import connect_host
 
@@ -11,11 +14,14 @@ from app.services import connect_host
 @command(
     "part.connectors",
     "Part Connectors",
-    "List a library part's connectors as the connection model derives them: kind, position, axis and where each came from, with the counts, the body box and the footprint.",
-    params=(Param("part", "string", "The part's file name, such as 3001.dat (3001 is read as 3001.dat).", True, args.NAME_MAX),),
+    "List a library part's connectors as the connection model derives them: kind, position, axis, ref, length, index and where each came from, with the counts, the body box and the footprint; kind keeps only connectors of one kind.",
+    params=(
+        Param("part", "string", "The part's file name, such as 3001.dat (3001 is read as 3001.dat).", True, args.NAME_MAX),
+        Param("kind", "string", "Only connectors of this kind, such as stud, anti_stud, clip, bar or hinge_click_1; every kind when left out. Counts always cover every kind.", False, args.NAME_MAX),
+    ),
     kind="read",
 )
-def connectors(doc, part: str) -> dict:
+def connectors(doc, part: str, kind: str | None = None) -> dict:
     name = part.strip()
     if "." not in name.replace("\\", "/").rsplit("/", 1)[-1]:
         name += ".dat"
@@ -26,11 +32,14 @@ def connectors(doc, part: str) -> dict:
     counts: dict[str, int] = {}
     for c in info.connectors:
         counts[c.kind] = counts.get(c.kind, 0) + 1
+    wanted = None if kind is None or not kind.strip() else kind.strip()
+    if wanted is not None and wanted not in connect_host.service().registry.names():
+        raise CommandError("kind: %s is not a connector kind; the kinds are %s." % (wanted, ", ".join(connect_host.service().registry.names())))
     return {
         "part": info.name,
         "found": info.found,
         "description": info.description,
-        "connectors": [c.as_dict() for c in info.connectors],
+        "connectors": [c.as_dict() | {"index": i} for i, c in enumerate(info.connectors) if wanted is None or c.kind == wanted],
         "counts": counts,
         "shape": info.shape.as_dict(),
         "missing": list(info.missing),
@@ -73,19 +82,31 @@ def fit(doc, part: str, rotation=None, position=None, on=None, origin=None, dire
 @command(
     "overlap.check",
     "Check Overlaps",
-    "List each pair of overlapping placements with the depth of the overlap in LDU, for the given placements or the whole model; parts joined through seated connectors never count.",
-    params=(args.ids_param("Placement ids to check against their neighbours; every placement of every submodel when left out."),),
+    "List each pair of overlapping placements, for the given placements or the whole model: two parts whose real shapes cut more than 1 LDU into each other, with the depth in LDU and the shared volume in cubic LDU."
+    " Parts joined through seated connectors never count. Nested pairs, one part sitting in another's hollow by design, are counted apart in nested_count and listed under nested when asked.",
+    params=(
+        args.ids_param("Placement ids to check against their neighbours; every placement of every submodel when left out."),
+        Param("nested", "boolean", "true to list nested pairs too, false to list only real overlaps; the overlap_nested setting when left out.", False),
+    ),
     kind="read",
 )
-def overlap_check(doc, ids=None) -> dict:
+def overlap_check(doc, ids=None, nested=None) -> dict:
     m = doc.model
     chosen = args.ids(doc, ids) if ids else None
     keys = m.keys() if chosen is None else sorted({m.where(pid)[0] for pid in chosen}, key=m.keys().index)
-    pairs = []
+    listed = settings.store().get()["overlap_nested"] if nested is None else bool(nested)
+    started = time.perf_counter()
+    pairs: list[dict] = []
+    apart: list[dict] = []
     try:
         for key in keys:
-            found = check_model(connect_host.hash_of(m, key), OverlapSettings(enabled=True), only=chosen)
-            pairs.extend({"submodel": m.name_of(key)} | o.as_dict() | {"parts": [m.placement(o.a)["part"], m.placement(o.b)["part"]]} for o in found)
+            found = check_model(connect_host.hash_of(m, key), OverlapSettings(enabled=True), only=chosen, nested=True)
+            for o in found:
+                row = {"submodel": m.name_of(key)} | o.as_dict() | {"parts": [m.placement(o.a)["part"], m.placement(o.b)["part"]]}
+                (pairs if o.kind == "overlap" else apart).append(row)
     except NoLibrary:
         raise CommandError(fitting.NO_LIBRARY) from None
-    return {"checked": len(chosen) if chosen is not None else len(m.all_ids()), "overlaps": pairs, "count": len(pairs)}
+    out = {"checked": len(chosen) if chosen is not None else len(m.all_ids()), "overlaps": pairs, "count": len(pairs), "nested_count": len(apart), "nested_listed": listed}
+    if listed:
+        out["nested"] = apart
+    return out | {"ms": round((time.perf_counter() - started) * 1000, 1)}

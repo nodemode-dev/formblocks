@@ -10,7 +10,7 @@ import { el, q, setAttr, setClass, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { onViewportHover } from './model-view';
 import { onNotice, type Tone } from './notice';
-import { onPointerPlace } from './placing';
+import { angleStep, onPointerPlace } from './placing';
 import { runCommand } from './run';
 import { S, fill, plural } from './strings';
 
@@ -80,7 +80,8 @@ onShellMounted(({ hosts }) => {
   const snap = switchButton('snap.toggle', 'is-snap');
   const grid = switchButton('grid.next', 'is-grid');
   const overlap = switchButton('overlap.toggle', 'is-overlap');
-  q(bar, '.ui-status-switches').append(snap, grid, overlap);
+  const angle = switchButton('angle.next', 'is-angle');
+  q(bar, '.ui-status-switches').append(snap, grid, angle, overlap);
   setText(q(bar, '.ui-status-version'), `${S.app} ${VERSION}`);
 
   const paintLink = (s: LinkState): void => {
@@ -99,6 +100,8 @@ onShellMounted(({ hosts }) => {
     setTitle(snap, `${T.snap.summary} · ${keyLabel('S')}`);
     setText(q(grid, '.ui-status-switch-text'), T.gridSteps[v.grid_step]);
     setTitle(grid, `${T.grid.summary} · ${keyLabel('G')}`);
+    setText(q(angle, '.ui-status-switch-text'), fill(S.turn.degrees, { n: angleStep() }));
+    setTitle(angle, `${S.turn.next.summary} · ${keyLabel('A')}`);
     setClass(overlap, 'is-on', v.overlap);
     setAttr(overlap, 'aria-pressed', String(v.overlap));
     setText(q(overlap, '.ui-status-switch-text'), v.overlap ? T.overlap.on : T.overlap.off);

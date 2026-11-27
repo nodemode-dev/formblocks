@@ -10,8 +10,7 @@ cd backend
 set "EXTRA="
 python -c "import winpty" >nul 2>nul && set "EXTRA=--hidden-import winpty --collect-binaries winpty"
 if exist "%ROOT%\backend\app\data" set EXTRA=%EXTRA% --add-data "%ROOT%\backend\app\data;app\data"
-for %%F in (connect\kinds\stud.json connect\overrides.json library\categories.json) do if not exist "%ROOT%\backend\app\%%F" ( echo [formblocks] engine data file missing: backend\app\%%F & exit /b 1 )
-set EXTRA=%EXTRA% --add-data "%ROOT%\backend\app\connect\kinds\stud.json;app\connect\kinds" --add-data "%ROOT%\backend\app\connect\overrides.json;app\connect" --add-data "%ROOT%\backend\app\library\categories.json;app\library"
+set EXTRA=%EXTRA% --add-data "%ROOT%\backend\app\connect\kinds\*.json;app\connect\kinds" --add-data "%ROOT%\backend\app\connect\*.json;app\connect" --add-data "%ROOT%\backend\app\library\*.json;app\library"
 if exist build\pyinstaller rmdir /s /q build\pyinstaller
 if exist dist-engine rmdir /s /q dist-engine
 set "PYTHONPATH=%ROOT%\backend;%PYTHONPATH%"

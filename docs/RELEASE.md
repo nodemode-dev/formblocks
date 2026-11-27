@@ -13,9 +13,9 @@ Nothing in this repository pushes, signs or publishes a release. The family's co
 ## A release, step by step
 
 1. Bump the version by hand at every site in one commit: `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` (the shell's own package), `frontend/package.json`, `frontend/package-lock.json` (both fields), `frontend/src/version.ts`, `backend/app/__init__.py`, and a new `## X.Y.Z` section at the top of `CHANGELOG.md`. A version is three numbers `x.yy.z`: the first and last one digit, the middle 0 to 99; after 0.9.9 comes 0.10.0.
-2. Write the changelog section plainly: what changed for the person, then what changed for developers. formcompiler publishes it as the release notes.
-3. Land it on `main` through a pull request; `ci.yml` must pass.
-4. An owner starts the build. formcompiler creates `compile_vX.Y.Z` at that commit, checks that the version file names the version and that `ci.yml` passed, and runs on each runner, from the root of a fresh checkout:
+2. Write the changelog section plainly: what changed for the person, then what changed for developers. formcompiler publishes it as the release notes, so the section is written in the words of someone using the app, one change to a bullet, saying what happens now and, for a fix, what went wrong before. It names nothing private, no machine, person, token, bucket or project, and holds no emoji, no long dash and no attribution line. Say what was run for the version and what was not.
+3. The release commit comes last on the branch, with the subject `chore(release): version x.y.z (x.y.z)`, and it moves every version site, because the build is made from the version found on `main` after the merge. Land the branch through a pull request with a merge commit, never a squash or a rebase, so each commit stays; `ci.yml` must pass first. Times written anywhere are US Eastern.
+4. An owner starts the build, after checking the merged commit; nobody else creates, moves or pushes a `compile_vX.Y.Z` branch or starts the release workflow by hand. formcompiler creates `compile_vX.Y.Z` at that commit, checks that the version file names the version and that `ci.yml` passed, and runs on each runner, from the root of a fresh checkout:
 
    ```
    ./formblocks install --lite
@@ -25,6 +25,7 @@ Nothing in this repository pushes, signs or publishes a release. The family's co
 
    (On Windows the same in Git Bash; `windows_shell: "cmd"` in the entry switches to `formblocks.bat`.) These three run with no question asked and fail with a non-zero exit when they fail.
 5. formcompiler signs the installers, makes a draft release tagged `vX.Y.Z` on this repository, and an owner publishes it.
+6. After the build, the release page gets its "What's new" text and a table saying which file is for which computer. The notes cover everything since the last version people could download, not only the last version number; a version that was never published is folded in and the first sentence says so. They use the headings New, Improved, Changed, Fixed, Removed, Known issues and Under the hood, in that order, leaving out any that is empty, and say nothing about a weakness that is still open. They claim only what the changelog and the commits of that range say, and never that something was tested unless the repository says so. The table of files, the line saying what the computer needs and the checksums are made from the files really on the release, not written by hand. Pages for a version already published can be corrected afterwards.
 
 ## Secrets
 
@@ -32,7 +33,8 @@ This repository holds no signing key, certificate or release token, and its work
 
 ## Before the first release
 
-- The desktop bundle needs the app's icons in `src-tauri/icons`; there are none yet, and the owner is drawing them.
+- The desktop bundle takes the app's icons from `src-tauri/icons`, made from the owner's art in `assets/app-icon/`; nobody redraws them. Check that they are present and unchanged.
+- A desktop build has been made and run on each system the release names. Until then the release page says which systems it was not run on.
 - The app installs and starts on macOS, Windows and Linux from the installers of the family's candidate build.
 - No installer, release asset or extra carries any part of the LDraw Parts Library. A release is checked for it: the frozen engine and the bundle hold no `parts/`, `p/` or `LDConfig.ldr`. The person fetches the library after consent on first run, or points FormBlocks at a copy they have.
 - `.fblk` is added to formcompiler's registry of project files, and the owner has approved the trademark notice in `README.md` and `NOTICE.md` and the "instead of" line.

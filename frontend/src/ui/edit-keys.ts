@@ -1,8 +1,9 @@
 import { GRID_LDU, settings } from '../io/settings';
 import { commands, type WindowCommand } from './commands';
 import { docStore } from './doc-store';
+import { viewport } from './model-view';
 import { notice } from './notice';
-import { cancelDrag, cancelPick, drop, holdCopies, holding, turnDrag, turnHeld, type Axis } from './placing';
+import { angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holding, nextAngleStep, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
 import { runCommand } from './run';
 import { S } from './strings';
 
@@ -14,7 +15,11 @@ function nudge(dx: number, dy: number, dz: number, fine: boolean): void {
   const g = GRID_LDU[settings.value.grid_step];
   const across = fine ? 1 : g.across;
   const up = fine ? 1 : g.up;
-  void runCommand('part.move', { ids: selected(), delta: [dx * across, dy * up, dz * across] });
+  const delta = [0, dy * up, 0];
+  for (const [amount, a] of [[dx, along('right')], [dz, along('forward')]] as const) {
+    if (amount) delta[a.axis === 'x' ? 0 : 2] = amount * a.sign * across;
+  }
+  void runCommand('part.move', { ids: selected(), delta });
 }
 
 function turn(axis: Axis, turns: number): void {
@@ -24,6 +29,38 @@ function turn(axis: Axis, turns: number): void {
   void runCommand('part.rotate', { ids: selected(), axis, quarter_turns: turns });
 }
 
+function turnByStep(axis: Axis, sign: number): void {
+  const turns = (sign * angleStep()) / 90;
+  if (turnDrag(axis, turns)) return;
+  if (holding()) { turnHeld(axis, turns); return; }
+  if (!some()) return;
+  void runCommand('part.rotate', { ids: selected(), axis, angle: sign * angleStep() });
+}
+
+interface Along { axis: Axis; sign: number }
+
+const sideOf = (v: number[], axis: Axis): number => ((axis === 'x' ? v[0] ?? 0 : -(v[2] ?? 0)) < 0 ? -1 : 1);
+
+function along(which: 'right' | 'forward'): Along {
+  const f = viewport()?.facing();
+  if (!f) return { axis: which === 'right' ? 'x' : 'z', sign: 1 };
+  const r = f.right;
+  const across: Axis = Math.abs(r[0] ?? 0) >= Math.abs(r[2] ?? 0) ? 'x' : 'z';
+  if (which === 'right') return { axis: across, sign: sideOf(r, across) };
+  const deep: Axis = across === 'x' ? 'z' : 'x';
+  return { axis: deep, sign: sideOf(f.into, deep) };
+}
+
+function tipOrRoll(which: 'right' | 'forward', sign: number, byStep: boolean): void {
+  const a = along(which);
+  if (byStep) turnByStep(a.axis, sign * a.sign);
+  else turn(a.axis, sign * a.sign);
+}
+
+function nextAngle(): void {
+  void runCommand('angle.step', { step: nextAngleStep() }).then(() => settings.refresh());
+}
+
 function duplicate(): void {
   const ids = selected();
   if (!ids.length || holdCopies()) return;
@@ -31,10 +68,11 @@ function duplicate(): void {
 }
 
 function escape(): void {
-  if (cancelDrag()) return;
+  if (cancelTurn() || cancelDrag()) return;
   if (holding()) { cancelPick(); return; }
   if (some()) { void runCommand('select.clear'); return; }
-  if (docStore.state.editing.length > 1) void runCommand('submodel.leave');
+  if (docStore.state.editing.length > 1) { void runCommand('submodel.leave'); return; }
+  togglePivotTool(false);
 }
 
 function enter(): void {
@@ -48,6 +86,7 @@ const c = (id: string, words: { title: string; summary: string }, group: string,
   ({ id, title: words.title, summary: words.summary, group, icon, ...(keys ? { keys } : {}), ...(also ? { also } : {}), ...(enabled ? { enabled } : {}), run });
 
 const E = S.edit;
+const TS = S.turn;
 const sel = S.group.select;
 const ed = S.group.edit;
 
@@ -60,10 +99,18 @@ commands.add(
   c('place.drop', E.drop, ed, 'brick', 'Space', () => { void drop(); }, undefined, holding),
   c('edit.turn', E.turn, ed, 'rotate', 'R', () => turn('y', 1)),
   c('edit.turnBack', E.turnBack, ed, 'rotate', 'Shift+R', () => turn('y', -1)),
-  c('edit.tip', E.tip, ed, 'rotate', 'T', () => turn('x', 1)),
-  c('edit.tipBack', E.tipBack, ed, 'rotate', 'Shift+T', () => turn('x', -1)),
-  c('edit.roll', E.roll, ed, 'rotate', 'Y', () => turn('z', 1)),
-  c('edit.rollBack', E.rollBack, ed, 'rotate', 'Shift+Y', () => turn('z', -1)),
+  c('edit.tip', E.tip, ed, 'rotate', 'T', () => tipOrRoll('right', 1, false)),
+  c('edit.tipBack', E.tipBack, ed, 'rotate', 'Shift+T', () => tipOrRoll('right', -1, false)),
+  c('edit.roll', E.roll, ed, 'rotate', 'Y', () => tipOrRoll('forward', 1, false)),
+  c('edit.rollBack', E.rollBack, ed, 'rotate', 'Shift+Y', () => tipOrRoll('forward', -1, false)),
+  c('edit.turnStep', TS.by, ed, 'rotate', 'Alt+R', () => turnByStep('y', 1)),
+  c('edit.turnStepBack', TS.byBack, ed, 'rotate', 'Alt+Shift+R', () => turnByStep('y', -1)),
+  c('edit.tipStep', TS.tip, ed, 'rotate', 'Alt+T', () => tipOrRoll('right', 1, true)),
+  c('edit.tipStepBack', TS.tipBack, ed, 'rotate', 'Alt+Shift+T', () => tipOrRoll('right', -1, true)),
+  c('edit.rollStep', TS.roll, ed, 'rotate', 'Alt+Y', () => tipOrRoll('forward', 1, true)),
+  c('edit.rollStepBack', TS.rollBack, ed, 'rotate', 'Alt+Shift+Y', () => tipOrRoll('forward', -1, true)),
+  c('angle.next', TS.next, S.group.view, 'rotate', 'A', nextAngle),
+  c('edit.pivotTool', TS.pivot, ed, 'rotate', 'J', () => togglePivotTool()),
   c('edit.nudgeLeft', E.left, ed, 'prev', 'ArrowLeft', () => nudge(-1, 0, 0, false)),
   c('edit.nudgeRight', E.right, ed, 'next', 'ArrowRight', () => nudge(1, 0, 0, false)),
   c('edit.nudgeIn', E.in, ed, 'next', 'ArrowUp', () => nudge(0, 0, 1, false)),

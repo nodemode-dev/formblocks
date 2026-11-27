@@ -1,0 +1,40 @@
+.ui-info {
+  --info-label-w: calc(var(--num-w) + var(--space-6));
+  display: grid;
+  align-content: start;
+  row-gap: var(--space-3);
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  padding: var(--space-2) var(--space-2) var(--space-3) var(--space-3);
+}
+.ui-info-group { display: grid; row-gap: var(--space-1); min-width: 0; }
+.ui-info-h { margin: 0; color: var(--text-secondary); font-size: var(--fs-11); font-weight: var(--fw-bold); }
+.ui-info-field { display: grid; grid-template-columns: var(--info-label-w) minmax(0, 1fr); align-items: center; column-gap: var(--space-2); min-height: var(--ctl-sm); }
+.ui-info-label, .ui-info-facts dt { overflow: hidden; color: var(--text-muted); font-size: var(--fs-11); text-overflow: ellipsis; white-space: nowrap; }
+.ui-info-field .ui-input { width: 100%; height: var(--ctl-sm); padding: 0 var(--space-1); font-size: var(--fs-12); }
+.ui-info-field select.ui-input { padding-right: 0; }
+.ui-info-facts dt { line-height: calc(var(--fs-12) * var(--lh)); }
+.ui-info-facts { display: grid; grid-template-columns: var(--info-label-w) minmax(0, 1fr); align-items: start; column-gap: var(--space-2); row-gap: var(--hair-gap); margin: 0; }
+.ui-info-facts dd {
+  min-width: 0;
+  min-height: calc(var(--fs-12) * var(--lh));
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ui-info-none { margin: 0; min-height: calc(var(--fs-11) * var(--lh)); }
+.ui-info-none[hidden] { display: none; }
+.ui-info-missing { display: grid; row-gap: var(--hair-gap); margin: 0; padding: 0; list-style: none; }
+.ui-info-lost { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); min-height: calc(var(--fs-12) * var(--lh)); font-size: var(--fs-12); }
+.ui-info-lost-num { min-width: 0; overflow: hidden; color: var(--warn); font-family: var(--font-mono); text-overflow: ellipsis; white-space: nowrap; }
+.ui-info-lost-count { color: var(--text-secondary); font-variant-numeric: tabular-nums; }

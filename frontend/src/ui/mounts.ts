@@ -17,10 +17,12 @@ export interface Viewport {
   setDoc(doc: ModelDoc): void;
   applyChanges(changes: DocChanges): void;
   setSelection(ids: string[]): void;
+  setOverlaps(ids: string[]): void;
   setStep(index: number | null): void;
   setGhost(g: Ghost | null): void;
   fit(): void;
   setView(name: ViewName): void;
+  facing(): { right: number[]; into: number[] };
   thumbnail(part: string, colour: number, px: number): Promise<string>;
   refreshColours(): void;
   resize(): void;

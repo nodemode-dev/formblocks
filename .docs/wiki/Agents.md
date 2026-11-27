@@ -31,7 +31,7 @@ It cannot agree to the parts library download: the engine refuses a fetch asked 
 
 ## What was run
 
-Claude Code was the real program, not signed in; Codex was the real package from the npm registry in a scratch folder, not signed in; Cursor and Antigravity were stand-in scripts named as the programs that record what they are given. No signed-in conversation has been run with any of the four.
+All four were real programs, none signed in: Claude Code 2.1.332, Codex 0.172.0 from the npm registry, Cursor's agent 2026.11.22 and Antigravity 1.5.18, the last two from their own installers into a scratch home folder. Each was found, started from a dock tab and from the launcher, and given a token that opened `/mcp`, was refused on `/api` and died with its tab. No signed-in conversation has been run with any of the four, and no `.bat` file or Windows machine was used.
 
 ## Skills
 

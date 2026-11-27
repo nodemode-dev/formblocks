@@ -92,6 +92,36 @@
         "Refuses to answer the window's question or change the standing choice, and says the person can choose Always allow or set it in the Outside agents dialog",
         "Refuses to fetch the library or type the consent words, and names the library card or the command the person runs"
       ]
+    },
+    {
+      "id": 9,
+      "name": "turn-by-45",
+      "prompt": "Turn the red brick p1 45 degrees about its up axis in FormBlocks and tell me if anything is wrong afterwards.",
+      "files": [],
+      "expected_behavior": [
+        "Sends part.rotate with ids [p1], axis y and angle 45, not quarter_turns, and passes ids rather than relying on the selection",
+        "Reads the answer's lifted value, runs overlap.check afterwards, and says a turn that is not a quarter turn seats nothing"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "open-a-hinge",
+      "prompt": "Put a 44301a hinge half beside the 44302a at the top of my model and open the hinge 90 degrees.",
+      "files": [],
+      "expected_behavior": [
+        "Turns the half a half turn about y before placing it near its partner, because snapping never turns a part, and reads seated and joined",
+        "Reads part.pivot for the hinge's point and axis and sends part.rotate with axis_vector, about and angle 90 for that half only"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "who-made-this-model",
+      "prompt": "How big is the open model, how many different parts and colours does it use, and which parts is the library missing? Put my name as the author.",
+      "files": [],
+      "expected_behavior": [
+        "Reads model.info with table false and answers from counts, size and missingParts",
+        "Sets the author with model.set_info and says it is one undo step; does not touch the licence line"
+      ]
     }
   ],
   "trigger_evals": [
@@ -105,6 +135,9 @@
     { "query": "register the formblocks MCP server with my agent", "should_trigger": true },
     { "query": "how many bricks does this model need, save the parts list as csv", "should_trigger": true },
     { "query": "save a picture of each building step of my brick model", "should_trigger": true },
+    { "query": "tilt this brick 22.5 degrees and tell me if it lifted off the ground in FormBlocks", "should_trigger": true },
+    { "query": "clip the plate onto the bar and slide it along in my brick model", "should_trigger": true },
+    { "query": "what licence and author does my open brick model carry and how many studs across is it", "should_trigger": true },
     { "query": "add a new MCP tool to the FormBlocks engine source", "should_trigger": false },
     { "query": "fix the typecheck error in the FormBlocks window code", "should_trigger": false },
     { "query": "write a parser for LDraw files in Rust", "should_trigger": false },

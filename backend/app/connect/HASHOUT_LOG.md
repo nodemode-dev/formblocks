@@ -2,6 +2,147 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## A fitted pair whose solids cut into each other is still an overlap · 0.5.0 (overlap.py)
+
+The clip and bar mate puts the clip's centre on the bar's line and does not ask which side of the bar the clip's own part lies on. So in the window a Plate 1 x 1 with Clip Horizontal (`6019.dat`) held over a Plate 1 x 2 with Handle (`2540.dat`) seated with its plate inside the other plate, and because a joined pair was skipped by the overlap check, even with the check on nothing refused it or reported it. Joined pairs are now measured by their solids too: `check` and `check_model` report a joined pair whose solids share more than 1 LDU, and never report one as nested. The test is safe for real joints because a seated stud stands in the hollow it fits, hinge fingers interleave and a clip's jaws close round the bar, so their solids do not cut into each other: measured on the sample car, the pyramid, a 2,013 placement set of 33 cars and a 2,000 placement stack (the overlap check's own test models, kept outside the repository), and a model of a clip seated on a Bar 3L and two seated hinge pairs, no joined pair's solids overlapped, and every count stayed as it was (car 0 overlaps and 19 nested, 33 cars 0 and 627, 2,000 stack 0 and 0). Where a solid is missing (a part the library lacks) a joined pair is still skipped, as before, since the outline alone would flag every seated stud. With the check on, `part.fit` of the 6019 over the 2540 is now blocked at 8 LDU, and the 6019 turned a half turn in front of the handle seats with one pair. Whole-model checks after a fresh open took 72, 10, 110 and 158 ms on those four models, against 136 ms for the 33 cars and 178 ms for the stack when the check was written.
+
+## A clip on a bar is a fitted pair, not a nested one · 0.5.0 (overlap.py)
+
+`joined` looked for two connectors within 0.5 LDU of each other before asking the kinds whether they mate. A bar is a line: its connector's position is one end, so a clip seated in the middle of a bar was never within reach of it, the pair was not joined, and the check listed it as nested. SPEC.md 8.2 says parts joined through seated connectors are never reported, nested or not. The reach is now the distance to the bar's segment whenever either connector is of a kind that spans (`Registry.spans`), the same distance the snapping index uses; point connectors keep the squared distance test. Checked on an engine on 9270 with the 2026-10 library: a Bar 3L at (0, -100, 0) with a Plate 1 x 1 with Clip seated on it at y -70 went from 1 nested pair to 0; the sample car stays at 0 overlaps and 19 nested pairs, the pyramid at 0 and 0.
+SPEC.md 8.2 now calls such a pair fitted and says nested means a pair whose outlines meet, whose solids do not, and which no seated connector joins. Question for the owner, unchanged in substance: should a part that sits in another's hollow with no connector holding it there (a rim in its tyre, a pin in a hole) be reported as an overlap, or only counted apart unless asked, as the proposed default does?
+
+## What the check finds in the library's models, and the rule chosen from it · 0.5.0 (overlap.py, solid.py)
+
+The owner has not decided what counts as an overlap.
+Proposed default, awaiting that decision: a pair is an overlap only when the parts' real solids share a region more than 1 LDU thick; a pair whose outlines meet without that is nested, is never counted, never blocks, and is reported apart (`nested_count` always, the pairs themselves when `overlap_nested` or the command's `nested` asks).
+The question for the owner: should a part that sits inside another's hollow without cutting into it (a rim in its tyre, a pin in its hole, two hinge halves) be reported as an overlap, or only counted apart unless asked?
+
+The library's models folder holds two models, `car.ldr` and `pyramid.ldr` (`car.dat` and `pyramid.dat` are one-line pointers to them).
+The pyramid's 13 bricks give no pair under any rule below.
+The car's 20 pairs of 0.4.0, measured on the 2026-10 library with `overlap.check nested=true` and the grids of `solid.py`; box and slabs are the 0.3.0 and 0.4.0 depths, real depth is the intersection's thickness and real volume its size:
+
+| Pairs | Parts | Box | Slabs | Real depth | Real volume | A person would say |
+| --- | --- | --- | --- | --- | --- | --- |
+| p2 and p56, p57; p4 and p54, p55 | 4600 wheel holder, 4624 rim | 11 | 5.5 | 1 | 40 | not a fault: the holder's pin in the rim's hole, faces touching |
+| p2 and p60, p61; p4 and p58, p59 | 4600, 3641 tyre | 11 | 5.5 | 0 | 0 | not a fault: the pin passes through the tyre's open middle |
+| p54 and p58, p55 and p59, p56 and p60, p57 and p61 | 4624 rim, 3641 tyre | 15 | 4 | 1 | 85 | not a fault: the rim seated in its tyre, faces touching |
+| p19 and p60, p61; p20 and p58, p59 | 3788 mudguard, 3641 | 3 | 3 | 0 | 0 | not a fault: the tyre turns under the arch with room to spare |
+| p23 and p24 | 3937 hinge base, 3938 hinge top | 13 | 4 | 0 | 0 | not a fault: the two halves interlock as made; joined since lane B2's hinge kinds |
+| p50 and p52 | 4214 roof holder, 4213 roof | 7 | 3.5 | 0 | 0 | not a fault: the holder's lugs in the roof's slots |
+| p15 and p50 | 4079 seat, 4214 | 4 | 4 | 0 | 0 | not a fault: the seat's back under the holder's frame, not touching |
+| p18 and p49 | 3829c01 steering wheel, 3823 windscreen | 13.7 | 7.5 | 0 | 0 | not a fault: the wheel in the hollow under the windscreen |
+
+None of the 20 is a fault; 8 touch (depth 1, a sheet one cell thick where two faces meet), 12 do not touch at all. Since the slab test sees only outlines, every one of them was a hollow it could not see.
+
+Two models are too few to choose a rule from, so the library itself was used as a second set of parts put together by design: its shortcut files that place two or more whole parts (5,056 of them), every 25th taken from two starting points, 405 assemblies, of which 314 have parts whose whole bounds meet, 1,200 such pairs not joined through connectors.
+And a set of faults was constructed (`faults.ldr`, kept in the lane's scratch folder, not here): a 2 by 4 brick pushed half way into another along x, down and along z, with both turned and with one turned against the other, at 0, 15, 30, 45, 60, 90 and 135 degrees about y, x, z, (1, 1, 1) and (1, 2, 3), 140 pairs;
+a brick sunk 1, 2, 3, 4 and 12 LDU into the top of another; a 1 by 1 plate pushed 1, 2, 4 and 10 LDU into a brick's side; a tyre half into a brick; a rim moved 3 LDU across inside its tyre;
+a brick on its side with its studs pushed 4 LDU into another's wall; a brick and a 1 by 1 plate clipping a brick's corner by 2, 3 and 4 LDU both ways; 158 pairs. What each candidate did:
+
+| Candidate | Car's 20 | 1,200 assembly pairs | 158 faults found |
+| --- | --- | --- | --- |
+| Body box, 0.3.0 | 20 | 1,182 | 155: misses the 1 LDU pushes and the studs pushed into a wall |
+| Slabs, 0.4.0 | 20 | 1,102 | 155, the same three missed |
+| Real solids, any shared cell | 8 | 298 | 158 |
+| Real solids, thicker than 1 LDU (chosen) | 0 | 53 | 156: misses only the two 1 LDU pushes |
+| Real solids, thicker than 2 LDU | 0 | 23 | 152: also misses the 2 LDU sink, push and both 2 LDU corner clips |
+| Real solids, thicker than 3 LDU | 0 | 19 | 149 |
+| Thicker than 1 LDU and at least 1 percent of the smaller part's volume | 0 | 29 | 153: misses the 2, 3 and 4 LDU corner clips between two bricks |
+| Joined through connectors, on top of any of these | drops the hinge pair, 1 | already left out | none of the faults is joined |
+
+Every half-way brick is found at every turn tried, the shallowest at 5 LDU deep (one brick turned 90 degrees about (1, 1, 1) against the other), well above the tolerance.
+The tolerance of 1 LDU is the smallest the 1 LDU cells can honour: two faces that touch fill one cell on each side at most, and the car's 8 touching pairs all measure exactly 1.
+A larger tolerance lets real 2 LDU faults through for 30 fewer assembly pairs; a volume share drops corner clips that a person would call faults, so neither was taken.
+A convex decomposition was not tried: a tyre's convex hull is a solid disc, so the rim in it would still overlap unless the tyre were cut into many pieces, which needs a decomposition library the engine does not have, and the cells already follow the hollow exactly.
+The 53 assembly pairs left over are parts drawn into each other in the library itself: the inside parts of electric housings (IR remote, pole reverser, distance sensor), a rim's pinhole insert, figure parts, a gearbox's halves, a few rims and tyres modelled 2 or 3 LDU into each other; `SPEC.md` 8.3 says such parts can show an overlap that is there by design.
+
+## The check on 2,000 placements, before and after · 0.5.0 (overlap.py)
+
+A model repeats itself: every wheel sits in its tyre the same way, every brick on the one below it the same way.
+The answers of `measure` and of `joined` are therefore kept by the two part names and the second placement's pose seen from the first (rounded to a millionth, with the first's determinant for a scaled placement), not by the two poses in the model, so 33 copies of a car cost one car, and a ghost moved along a wall meets the same relative poses again.
+The joined memo also keys on the parts' connector tuples, so an overrides edit that moves a connector is not answered from before.
+
+Measured with `check_model` over every placement, nested pairs included, best of three, in processor time of one engine process (the machine runs a dozen agents on two processors, so wall time swung by a factor of three between runs; the processor times below repeated within 10 percent), on the 2026-10 library with all grids already in the disk cache, and each memo emptied before every "new" run:
+
+| Model | Placements | Pairs found | 0.4.0 slabs | 0.5.0 solids | 0.5.0 asked again |
+| --- | --- | --- | --- | --- | --- |
+| a wall of 2 by 4 bricks, ten courses of 200 in running bond | 2,000 | 0 | 301 ms | 178 ms | 165 ms |
+| 33 sample cars side by side | 2,013 | 627 (0.4.0: overlaps; 0.5.0: 0 overlaps, 627 nested) | 396 ms | 136 ms | 129 ms |
+| the sample car | 61 | 19 | 10 ms | 12 ms | 3 ms |
+
+The pairs are 19 and not 20 per car because lane B2's hinge kinds, registered this turn, join the hinge 3937 to 3938, and joined pairs are never reported.
+Filling the grids is the cost the table leaves out: the car's 26 distinct parts take 0.6 s the first time a library is used (their meshes already flattened) and are read from `cache/solids` after that, 2 ms each. Through the command line against an engine, `overlap.check` reports its own time as `ms`: 30 ms for the car once warm.
+
+## Probing bars no longer doubles the derivation time · 0.5.0 (kinds/_probe.py, kinds/clip.py)
+
+Measured on 300 parts (every 83rd file of the 2026-10 `parts` folder, no cache, the code before this lane's work unpacked beside it with `git archive` and run in turn with the current code): before the change 7.6 and 8.9 s, with the bar probes 18.5 and 16.8 s. A profile put half of it in `Slices`, which projected every triangle of the part onto every candidate line, though most candidates are the 4 LDU solid bars under 1 x N plates and the short pins of round parts. Two cuts: a stretch shorter than the least free length (6) is not probed at all, since it can never give a bar, and `Slices` drops triangles whose box lies outside the stretch's box grown by the probe's reach before projecting anything. After: 11.6 and 8.9 s against 13.0 and 8.9 s for the old code in the same runs, so within the machine's noise, with the same 56 bars, 2 clips and 7 hinge halves on the sample, and the bars of 87994, 2540, 60478 and 18649 and the stud examples unchanged.
+
+## An override matches a line either way round · 0.5.0 (overrides.py, kinds)
+
+A matcher with an axis removed a connector only when the two axes agreed within 5 degrees. For a clip, a bar or a hinge half the axis is a line whose sign the derivation picks from the primitive (the two halves of a dual click finger even give opposite signs), so an author writing `[0, -1, 0]` for a bar the walk wrote as `[0, 1, 0]` would see the entry reported stale for no reason. Kinds now say whether their axis is a line (`Kind.line`), and a matcher accepts the opposite axis for those kinds only; studs and anti-studs match as before. The reader looks the kind up in the registry when it matches, so it still names no kind. Checked: a throwaway overrides file removing 87994's bar with the axis written downward leaves the part with no connectors and no stale matcher.
+
+## The hinge axes a placement is joined on, for the rotation lane · 0.5.0 (held.py, __init__.py)
+
+Lane B3's turn by the pointer and the fine angle needs, for a placement, the lines it may turn about. The interface was agreed in writing before it was built (`hinge_axes`, `HingeAxis`, `hinge_motion`, `turn_about`) and is kept as written. `hinge_axes` never names a kind: it asks each paired connector's mate for its freedom and keeps the joined pairs whose freedom is a hinge, so a clip on a bar is reported as well as the hinge halves, and a later hinge kind is reported with no change. The point is the half's own point, or for a segment kind the partner's (a clip on a bar turns about the clip's centre on the bar's line). The axis goes out in the scene's axes through `app.mesh.scene.to_scene`, imported only when the function runs, so the conversion stays in its one place and the package still imports without the array library. `angle` is signed about the placement's own axis, from the partner's ref to its own, so the lane can show the opening and limit it later. `hinge_motion` is a turn about a line through the axis point (Rodrigues' formula); composed before a pose it moves the placement and anything moved with it rigidly, and the joined point stays where it was. Checked on a scratch model built from the 2026-10 library: 44301a joined to 44302a reports one axis at scene (30, 98, 0) along z, opening 180; turned by 90, -45 and 30.5 degrees it is still joined, reading -90, 135 and -149.5; a 4085c on a 87994 reports the bar's line and stays joined after the same turns.
+
+## A part held by a clip or a hinge half is anchored by it · 0.5.0 (held.py)
+
+A bar is seen from the side, so the face the pointer meets on it looks sideways, where the raw pose used the centre of the part's bottom face: a 1 x 1 plate with a clip then had its clip 20 LDU or more from the bar and never came within reach. "The anchor" in `CONNECTIONS.md` adds the case: a connector of a kind that does not rest on a face (neither the ground's kind nor a partner of it, so the rule names no kind) is the anchor when the person holds the part by it, whatever the face, and, for a part from the palette over a face looking sideways, its nearest such connector to the bottom centre is. `face_kinds` gives that set from the registry. A stud-only part has no such connector, so its anchor is what it was. The quarter turn of a part held by such a connector is about the vertical, since turning a clip about its own axis never lines it up with a bar. Checked through the engine on port 9220: a 4085c pointed at the side of a standing 87994 at heights 50, 33 and 62 in the scene seats at y = -50, -30 and -70; a 3001 pointed at the same spot falls to the grid as before.
+
+## The snap reaches to a bar's whole length and shares it between clips · 0.5.0 (snap.py, fit.py)
+
+The snap's own index kept each connector in the 20 LDU cell of its `position`, and looked partners up by distance to that point; a bar's position is one end, so a clip held over the far end of a 60 LDU bar found nothing. Connectors of kinds that `spans` now live in a short list beside the cells, are found by their segment's box, and are measured by distance to the segment (`to_segment`), which is "Reach to a line". `around` asks the right question for either shape of the held connector too, so a part carrying a bar finds clips along it. Occupancy keeps a list of taken stretches per bar from each mate's `at` and `span` instead of taking the bar whole; a proposal or a pair whose stretch overlaps a taken one by more than the mating distance is dropped. Proposals pass the grid step to the mate (`SnapSettings.slide_step`); counting pairs passes none, so a second clip of the same part that lies on the bar between two steps still counts as joined, as it physically is. `fit` fills `slide_step` from the grid step's across value when the caller left it at 0, so the window and `part.fit` slide in Stud, Plate or Fine steps without either knowing about bars. Checked through `./formblocks cli` on an engine on port 9220 with the 2026-10 library: a 87994 bar standing from y = -80 to -20 and a 4085c held with its clip near it at y = -55, -37, -26 and -73 seats at y = -50, -30, -30 and -70 (the middle of the bar and 20 either side); with one 4085c placed at -50 the same fit is refused, a turned one at -30 seats.
+
+## Clips by name, bars by shape · 0.5.0 (kinds/clip.py, kinds/clip.json, kinds/_probe.py, connector.py)
+
+Clips are found as studs are, by exact primitive name with the grip's centre, axis, opening and width per file in `clip.json`. Bars have no primitive, so `BarKind` claims the three whole-circle cylinders and makes one provisional piece per radius 4 reference (`source` `cylinder:<file>`, from its start along its run); claiming them is safe because a cylinder file holds no connectors, and it keeps the stud and tube walk exactly as it was. `settle` then joins pieces on one line and keeps only the runs where eight probes from radius 4.25 to 7.75 cross no triangle of the part, which is where the specification's free length is. The probes test only the triangles whose run along the bar covers the sample (`_probe.Slices`, binned per LDU) and that come within the probe's reach of the line, so a 60 LDU bar costs 480 probes against a handful of triangles each. `_probe.py` starts with `_` so `kinds.load` does not import it as a kind. `merge` used to fold any two connectors of a kind closer than 0.5 LDU; two bar pieces that start at one point and run different ways are not the same bar, so connectors with a length now merge only when their lengths agree and their axes are parallel; for length 0, studs, anti-studs and hinge halves, nothing changed. The clip's mate is `place_on_bar`: the projection of the clip's centre on the bar, moved to the nearest grid step from the bar's middle inside the stretch the jaws fit in; the bar's mate is the same seen the other way round. Checked on the 2026-10 library: 87994 gives one bar of 60, 2540 three (the 12 between the handle's legs and the 8 beyond each leg), 60478 one of 8 on the end, 4085c a clip at (0, 4, -20) and 63868 one at (30, 2, 0) along z; 15712, whose jaws are drawn from cylinders, gives none, as the specification says. 3001, 3023, 3068b, 3039 and 3003 give exactly the studs and anti-studs they gave before.
+
+## Hinge halves: one class, six kinds, one data file · 0.5.0 (kinds/hinge.py, kinds/hinge.json)
+
+`CONNECTIONS.md` "Hinges" makes each half of a joint its own kind so a half never seats on its twin, and keeps the click, plate and arm systems apart because their sizes differ. So `hinge.py` is one `HingeHalf` class registered six times from the `families` of `hinge.json`, each instance claiming only the files whose `kind` is its own; adding a family is a data change. The per-file point, axis and ref were measured in the 2026-10 library with a scratch script outside the repository (the pins, click positions, knuckles or discs give the axis; the middle of the knuckles the point; the side the file meets its part the ref) and are the numbers of the specification's table. A file in `halves` that names a kind no family has stops the engine, as a broken stud list does. The refs must be 30 degrees apart for a mate; the check projects both into the plane at right angles to the first half's axis, so a slightly tilted partner is judged on its turn about the axis only. Checked against the library: 44301a and 44302a, the locking 1 x 2 hinge plates with one and two fingers, both give their half at (30, 2, 0) on the z axis with the ref pointing back along -x, so one turned half round about the vertical and moved 60 along x meets the other; 4275b and 4276b give (30, 4, 0); the arm pieces 3612 and 30015 give a two finger half at z = -12 and a three finger half at z = 12.
+
+## A mate can say where along a bar it sits, and a kind can take the grid step · 0.5.0 (kinds/__init__.py)
+
+A clip on a bar needs two things the stud's mate never did: the grid step, because `CONNECTIONS.md` "The mate of a clip on a bar" moves the clip in grid steps from the bar's middle, and a way to say which stretch of the bar it took, because "What a bar can still take" lets several clips share one bar. `Registry.mate` now takes an optional `step` and hands it only to kinds that set `takes_step`, so `stud.py` keeps its two-argument `mate` and its version, and `Mate` carries `at` (where along the sliding partner the mate sits) and `span` (half the stretch it takes), both kept when the mate is turned round. `spans` marks kinds whose connector is a segment from `position` along `axis` for `length`, so the snap can measure reach to a line without naming a kind. `parallel` and `line_mate` are the mate of two lines either way round with a hinge freedom, which the hinge kinds use. Checked with the selfcheck; the stud mate is unchanged.
+
+## Depths and volumes are rounded to a millionth · 0.5.0 (solid.py)
+
+A placement read from a file carries a turn written to nine places, whose determinant is 1 only to about 1e-10, and `meet` scales its cell size by the cube root of that determinant.
+A one-cell intersection then measured 1.0000000002 LDU and passed the 1 LDU tolerance: five pairs of a palm tree's trunk segments and two curved track pieces in the library's own assemblies were reported as overlaps for that alone. Both answers are now rounded to six places, which is far below a cell.
+
+## Overlap, nested, or neither: the rule the measurements chose · 0.5.0 (overlap.py)
+
+`measure` decides a pair in four steps, cheapest first. The whole bounding boxes (studs included), shrunk by the 0.5 LDU margin and placed as oriented boxes, must meet, or there is nothing to say.
+Pairs joined through mated connectors are dropped, as before, before anything costly. The two grids of `solid.py` are then compared: an intersection thicker than `TOLERANCE`, 1 LDU, is an overlap, with its depth and shared volume.
+Otherwise, when the body slabs of 0.4.0 still meet, one part is inside the other's outline without cutting into it, and the pair is `nested`. Anything else is neither.
+When either part has no grid (missing from the library, or no store installed, as for a caller that builds the package without the engine), the 0.4.0 slab test answers alone and every hit is an overlap, so nothing is lost where the real shape is not known.
+
+The broad test takes the whole bounds and not the body box because studs are solid in the grids: the body box test let through a brick turned on its side with its studs pushed 4 LDU into another's wall (it found nothing, the grids find 4 LDU).
+The cost is that a stacked pair now reaches the joined test; that test was rewritten without a function call per connector pair, and `check_model` now tests the placements' world boxes and skips the oriented test when both turns are whole quarter turns, where the two are the same.
+Answers are kept by part names and poses in a memo of 50,000 pairs, so a second check over an unchanged model, and a ghost held still, cost almost nothing.
+
+Nested pairs never block placing, moving or turning, whatever `overlap_nested` says: blocking them would make the sample car unbuildable with the check on, since every rim has to go into its tyre.
+`check` (the fit) and `overlaps` therefore answer real overlaps only, and `check_model` hands nested pairs back only when asked. `Overlap` gained `kind` and `volume` with defaults, so the callers in other lanes that build one from three values keep working.
+
+## A part's real shape as a grid of 1 LDU cells · 0.5.0 (solid.py, services/connect_host.py)
+
+The boxes and slabs of 0.4.0 cannot see a hollow: a slab spans the walls on both sides of a tyre's hole, so whatever sits in the hole is inside the slab. The overlap check needs the part's own solid, and it needs it in a form two parts can be compared in quickly.
+`solid.py` fills a grid of 1 LDU cells, in the part's own axes, with the inside of the part's triangles, from the mesh lane's flattened mesh (`app.mesh.part_mesh`, studs included, turned back into LDraw axes through `from_scene`, the one conversion).
+A cell is inside when its centre is: rays are cast along x, y and z through the cell centres, each triangle crossed adds one when the ray enters the part through it and takes one away when it leaves (the mesh lane already turns every certified triangle to face out, through INVERTNEXT and mirrored placements), and a cell is inside for that axis when the sum is above zero;
+a triangle with no certified winding toggles inside and outside instead.
+The three axes vote and two of three wins, so a ray that grazes a shared edge, or a part whose surface is not quite closed, costs a few cells and not a streak. Cell centres are moved off the whole and half LDU by a few hundredths (`JITTER`), because LDraw coordinates sit on those values and a ray through a vertex would be counted twice.
+Faces of zero thickness (a sticker, a flag) have no inside and give an empty grid.
+
+The grid is the inside of the surface as LDraw draws it, so a closed body comes out right: 3001 gives 39,344 cubic LDU against about 39,600 worked by hand from its walls, top, three tubes and eight studs, 3024 gives 3,072 against 3,076, 3811 2,097,104.
+A part with more than 24 million cells is filled at 2 LDU, then 4, and the step is kept with the grid.
+Filling takes 20 to 200 ms for ordinary parts and 4 s for a 32 by 32 baseplate on this machine, so a grid is written once to `cache/solids/<library key>/v1/` in the data folder as packed, compressed bits (1.8 kB for a 2 by 4 brick, 7.4 kB for the 32 by 32 baseplate) and kept in memory for the last 512 parts.
+The key is the mesh lane's library key, so a new library or a new flattener makes new grids. numpy was already the engine's dependency for meshes; `app.connect` imports it here, and the mesh lane only inside `for_library`, so the package still loads without a library.
+
+`meet` compares two grids: the cells of the smaller part that fall inside the other part's box are turned into the other part's axes and looked up there, one numpy pass.
+Its answer is the volume shared, in cubic LDU, and a depth: for every shared cell the length of the run of shared cells through it along each of the part's three axes, the least of the three taken, and the largest of those over the whole intersection.
+That is how thick the intersection is at its thickest, across its thinnest direction, so a sheet one cell thick where two faces touch measures 1 whatever its area, and a brick sunk 12 LDU into another measures 12.
+The store is installed once, when `connect_host` makes the connection service for a library, through `solid.use`, so every caller of the overlap check (the fit, a drag, a turn, the command) sees the same grids without passing anything.
+
 ## A held part rests on what is under its footprint · 0.4.0 (support.py, fit.py)
 
 Seen in the 0.3.0 window: a plate held over the open top of a house fell to the floor, because the raw pose puts the anchor where the ray meets, and the ray met the floor between the walls; the wall studs, 96 LDU up, were far beyond the 15 LDU reach. `CONNECTIONS.md` now has "Resting on what is under the whole footprint", and `fit` follows it: the usual seat first, then, only when that pose cuts into another part, the slab tops under the footprint from the lowest up, each tried as a face looking up at the pointer's x and z, the first clear one taken, the first answer kept when none is. "Clear" is the overlap check's own slab test with the switch forced on and the seat's partners left out, so it agrees with what the person sees when they turn the check on. Only slabs, not studs, give levels: a stud's base and its part's top slab are the same plane. The column is taken from the hash with a 960 LDU ceiling, 40 bricks, so a tall model is not walked whole on every pointer move, and at most six levels are tried. `FitOptions.rest` turns the search off for a caller that wants the old answer; nothing sets it yet. Checked on the 2026-10 library with the driving pack's house up to its fourth course: a 4 by 6 plate and a 6 by 6 plate pointed at the floor in the middle seat on the wall tops at y = -104 with 8 and 16 pairs (54 and 68 ms), a 2 by 4 brick pointed there stands on the floor, one pointed near the side wall goes onto the wall; on a lone brick, on top, one stud over, the ground beside it, its side face, a 1 x 2 plate on top and a 1 x 1 beside it answer as before.

@@ -9,16 +9,18 @@ Never report a build as done from memory of the commands you sent. Read the mode
 
 ## The overlap check
 
-`overlap.check` (`cmd_overlap_check`) lists every pair of placements whose bodies overlap, with the depth of the overlap in LDU. Give `ids` to check only those placements against the rest; leave it out for the whole model. It works whatever the person's overlap switch says.
+`overlap.check` (`cmd_overlap_check`) lists every pair of placements whose real shapes cut into each other, with the depth in LDU and the shared volume in cubic LDU. Give `ids` to check only those placements against their neighbours; leave it out for the whole model. It works whatever the person's overlap switch says.
 
 ```json
-{"checked": 28, "overlaps": [], "count": 0}
-{"checked": 5, "overlaps": [{"submodel": "untitled.ldr", "a": "p1", "b": "p5", "depth": 23.0}], "count": 1}
+{"checked": 28, "overlaps": [], "count": 0, "nested_count": 0, "nested_listed": false}
+{"checked": 2, "overlaps": [{"submodel": "untitled.ldr", "a": "p1", "b": "p2", "depth": 24.0, "kind": "overlap", "volume": 16952.0, "parts": ["3001.dat", "3001.dat"]}], "count": 1, "nested_count": 0, "nested_listed": false}
 ```
 
 - `count` 0 is the goal.
-- Parts seated on each other never count, and parts that only touch face to face never count.
-- The check is coarse: each part is stood in for by a box round its body, without its studs, shrunk by half an LDU, and a part whose outline changes with height (a slope, a windscreen, a round part) by a stack of slabs 4 LDU thick, so the open wedge over a slope's face is free. The space inside an arch, under a hinge or inside a hollow still counts as solid, so a part tucked there is reported although it fits. Say so to the person rather than moving a part that is right.
+- Parts seated on each other never count, and parts that only touch, or cut into each other by 1 LDU or less, never count.
+- Since 0.5.0 each part is its real solid, studs included, filled into cells of 1 LDU, so a part tucked into a hollow, an arch or under a hinge without cutting into the walls is not an overlap. A part with a surface that is not closed, or a part the library lacks, can still be reported wrongly; say so to the person rather than moving a part that is right.
+- A pair whose outlines meet but whose solids do not, and which no seated connector joins, such as a rim in its tyre or a pin in a hole, is a nested pair. Two hinge halves or a clip on a bar, seated, are fitted and not listed at all. It is counted in `nested_count` and listed only when you pass `nested: true` or the person's setting "Report nested pairs" is on (`nested_listed` says which). Nested pairs are never refused when placing, moving or turning. On the library's sample car the answer is 0 overlaps and 19 nested pairs.
+- `overlap.nested` (`on`) is that setting, the person's, like the overlap switch: ask before you change it, and prefer `nested: true` on one call.
 - A depth near a whole brick (24) or plate (8) usually means a part was placed on top of another at the same height: undo it or move it.
 
 ## Seated, or floating
@@ -41,7 +43,7 @@ Check the counts against the plan: the number of placements, the number in each 
 ## Counting parts
 
 - `parts.list` counts what the model needs, one row per part and colour, a submodel's parts once per use, missing parts first; `parts.list_save` writes it as CSV. `sub-skills/parts-list/SUB-SKILL.md` gives the scopes and the answer.
-- `model.info` (read) answers the model's name, author, file and library update, `counts` (`parts`, `differentParts`, `pairs`, `missing`, `submodels`, `steps`, `placements`), its `size` in LDU, studs, bricks and millimetres, and the parts list with it.
+- `model.info` (read) answers the model's name, author, file and library update, `counts` (`parts`, `differentParts`, `pairs`, `colours`, `overlaps`, `missing`, `submodels`, `steps`, `placements`), `missingParts` by number, its `size` in LDU, studs, bricks and millimetres, and the parts list with it unless `table` is false (`sub-skills/model-information/SUB-SKILL.md`).
 - `colours.used` (read) lists each colour of the model with its number, name and how many parts are in it, most used first; `known` false marks a colour the library does not define.
 
 Check the counts against the plan: parts in each colour, kinds of part, the number of steps.

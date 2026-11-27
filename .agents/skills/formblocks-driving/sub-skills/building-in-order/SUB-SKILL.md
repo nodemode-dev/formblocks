@@ -47,7 +47,7 @@ Where two walls meet, let one wall run through the corner cell in one course and
 - A half turn about Y, `rotation` `[-1,0,0, 0,1,0, 0,0,-1]`, makes it face the back.
 - Lay a flat layer of plates on the walls first, so every slope has studs under its whole footprint.
 - A gable roof: a row of slopes facing front along the front edge and a row facing back along the back edge. Each further row steps in by one stud and up by one brick, standing on the studs of the row below and on filler bricks behind it. Close the ridge with plates or tiles over the last studs.
-- The overlap check follows a slope's face in slabs 4 LDU thick, so a part held clear above the face is not refused, but one cutting into the face is. The slabs step by half a plate, so a part within a few LDU of the face can still be reported; tell the person why when it is.
+- The overlap check compares real shapes, so a part held clear above a slope's face is not refused and one cutting more than 1 LDU into the face is. Where it still reports a part that fits, such as one tucked under a roof whose surface is not closed, tell the person why.
 
 ## After each course
 

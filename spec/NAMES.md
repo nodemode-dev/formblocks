@@ -64,7 +64,8 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **grid step**: the size of a move when not seating: **Stud**, **Plate** or **Fine**.
 - **nudge**: a move of one grid step by a key.
 - **turn, tip, roll**: rotation about the up axis, about the screen's left to right axis, and about the axis into the screen.
-- **fine angle**: the smaller rotation step used with Alt, 45 degrees unless changed.
+- **angle step**: the step a turn on the pivot dial moves in and Alt with R, T or Y turns by: 90, 45, 22.5, 15, 5 or 1 degrees, shown in the status bar beside the grid step; it took the place of the fine angle in 0.5.0.
+- **pivot**: the point and axis a turn goes about: the centre of the selection's box, or the axis of the hinge a part is joined by.
 - **move handles**: the three axis arrows shown on a selection for moving along one axis.
 - **overlap check**: the coarse check, with its switch, that keeps parts from being put inside each other.
 - **select tool**: the default tool for choosing parts.
@@ -80,7 +81,7 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **rest**: what a ghost or a dragged part does when the place under the pointer would cut into another part: it stands on the lowest top under its whole footprint where it fits.
 - **body slabs**: the stack of boxes, 4 LDU thick, that stands in for a part's body in the overlap check, following its outline up its height.
 - **pivot tool**: the tool that turns parts about a chosen point with a dial or a typed angle.
-- **pivot dial**: the ring the pivot tool shows for turning with the pointer.
+- **pivot dial**: the ring about the up axis shown around a selection for turning it with the pointer; with the pivot tool, three rings, one for each axis; for a hinged part, one ring about the hinge.
 - **brush**: the tool that recolours each part it touches with the current colour.
 - **sampler**: the tool that makes a clicked part's colour the current colour.
 - **hide tool**: the tool that hides each part it touches.
@@ -95,9 +96,13 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 
 ## Model information and files
 
-- **Model information**: the panel with the About and Parts list tabs.
-- **About**: the tab with the model's name, author, description, licence line, counts and size.
+- **Model information**: the facts about the model as a whole: its name, description, author, licence line, file, counts and size, shown in the Info tab.
+- **Info tab**: the fourth tab of the right column, after Parts, with the model information; named Info rather than About so it is not taken for the About FormBlocks dialog, which is about the app.
+- **Parts tab**: the third tab of the right column, with the parts list.
 - **parts list**: the table of every part and colour the model needs, with counts.
+- **section**: one of the right column's three parts, the colour palette, the tabs and the details panel, each with a header it can be folded to.
+- **fold**: to close a section of the right column to its header; **open** it again with the header.
+- **divider**: the line between two sections of the right column that is dragged to change their heights.
 - **project file**: a `.fblk` file: the model as an LDraw multi-part document plus FormBlocks' own view state.
 - **Export LDraw**: writing the model as a plain `.ldr` or `.mpd` file.
 - **Insert LDraw model**: bringing another LDraw file in as a new submodel.

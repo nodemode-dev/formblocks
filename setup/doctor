@@ -13,8 +13,22 @@ if [ -d "$FORMBLOCKS_ROOT/frontend/node_modules" ]; then ok "frontend node_modul
 app_rust_env
 if command -v cargo >/dev/null 2>&1; then ok "rust $(rustc --version | awk '{print $2}') for desktop builds"; else warn "rust" "desktop builds need https://rustup.rs"; fi
 if [ "$(app_os)" = linux ]; then
-  if pkg-config --exists webkit2gtk-4.1 2>/dev/null; then ok "webkit2gtk-4.1"; else warn "webkit2gtk-4.1" "desktop builds need libwebkit2gtk-4.1-dev"; fi
+  if ! command -v pkg-config >/dev/null 2>&1; then
+    warn "pkg-config" "desktop builds need pkg-config to find the system libraries below"
+  else
+    for lib in webkit2gtk-4.1:libwebkit2gtk-4.1-dev javascriptcoregtk-4.1:libjavascriptcoregtk-4.1-dev libsoup-3.0:libsoup-3.0-dev gtk+-3.0:libgtk-3-dev librsvg-2.0:librsvg2-dev; do
+      if pkg-config --exists "${lib%%:*}"; then ok "${lib%%:*} $(pkg-config --modversion "${lib%%:*}")"; else warn "${lib%%:*}" "desktop builds need ${lib#*:}"; fi
+    done
+  fi
+  if command -v cc >/dev/null 2>&1; then ok "c compiler"; else warn "c compiler" "desktop builds need build-essential"; fi
+  for tool in patchelf:patchelf file:file; do
+    if command -v "${tool%%:*}" >/dev/null 2>&1; then ok "${tool%%:*}"; else warn "${tool%%:*}" "the AppImage bundle needs ${tool#*:}"; fi
+  done
 fi
+if [ -x "$FORMBLOCKS_ROOT/frontend/node_modules/.bin/tauri" ]; then ok "tauri command line"; else warn "tauri command line" "desktop builds need ./formblocks install-desktop"; fi
+venv_py="$FORMBLOCKS_ROOT/backend/venv/bin/python"
+[ -x "$venv_py" ] || venv_py="$FORMBLOCKS_ROOT/backend/venv/Scripts/python.exe"
+if [ -x "$venv_py" ] && "$venv_py" -c "import PyInstaller" 2>/dev/null; then ok "pyinstaller in the engine venv"; else warn "pyinstaller" "freezing the engine for a desktop build needs ./formblocks install-desktop"; fi
 if [ -n "$(ls "$FORMBLOCKS_ROOT/src-tauri/icons" 2>/dev/null)" ]; then ok "desktop icons"; else warn "desktop icons" "src-tauri/icons is empty; the desktop bundle needs the app's icons"; fi
 for port in "$FORMBLOCKS_WINDOW_PORT" "$FORMBLOCKS_PREVIEW_PORT" "$FORMBLOCKS_PORT"; do
   if ! app_port_busy "$port"; then ok "port $port free"; else warn "port $port" "already in use"; fi

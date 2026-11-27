@@ -1,10 +1,10 @@
 ---
 name: formblocks-harness
-description: "Use when asked to install, boot, verify, debug, extend or release the FormBlocks repository itself: its engine code (the LDraw reader, parts library, meshes, connections, command catalogue), its window, its setup scripts, its agent dock wiring or its skill packs. Works on the checkout as a developer agent: the ./formblocks launcher, boot and ports, doctor, selfcheck, contract and agents checks, looking at the window headless under throttling with layout shift recorded, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash or flicker, tokens, no emoji, HASHOUT logs, one commit identity), the clean room with spec/ as the authority, where code lives, what packages may import, and adding a command, a connector kind, a router, a pane, or an agent program to the dock. Also the picture round trip, the parts list's rows, the parts library's scratch copy, freezing the engine and the release. Not for building models in a running FormBlocks through its MCP tools or command line; that is formblocks-driving."
+description: "Use when asked to install, boot, verify, debug, extend or release the FormBlocks repository itself: its engine code (the LDraw reader, parts library, meshes, connections, command catalogue), its window, its setup scripts, its agent dock wiring or its skill packs. Works on the checkout as a developer agent: the ./formblocks launcher, boot and ports, doctor, selfcheck, contract and agents checks, the window looked at headless under throttling with layout shift recorded, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens, no emoji, HASHOUT logs, one commit identity), the clean room with spec/ as the authority, where code lives, and adding a command, a connector kind, a router, a pane, or an agent program to the dock. Also the picture round trip, the parts list's rows, the library's scratch copy, freezing the engine and the release. Not for building models in a running FormBlocks through its MCP tools or command line; that is formblocks-driving."
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.4.0"
+  pack-version: "0.5.0"
   audience: developer agent
 ---
 
