@@ -351,3 +351,51 @@ Keys that have no key of their own are reached through **Search Commands**: Swit
 | Two finger scroll on a trackpad | Orbit; with Shift, pan |
 | Middle click | Centre the view on the point |
 | Right click while a part is held | Let go of it |
+
+## The agent dock
+
+You can build everything in this manual by hand. You can also ask an **agent** to build for you. This part is for someone who has never used one.
+
+### What an agent program is
+
+An agent program is a separate program from another company that you talk to in words. You type "place a red 2 x 4 brick on the ground" and it works out the steps and does them. It does not draw on the screen; it sends commands to FormBlocks' engine, exactly the commands this window sends when you click, and the window shows each change as it happens. Everything it does can be undone with **Ctrl+Z** like your own work. FormBlocks works with four such programs:
+
+| Program | Made by | Started with |
+| --- | --- | --- |
+| **Claude Code** | Anthropic | `claude` |
+| **Codex** | OpenAI | `codex` |
+| **Cursor** | Cursor (Anysphere) | `cursor-agent` |
+| **Antigravity** | Google | `agy` |
+
+FormBlocks does not contain them and never installs one for you. They are the makers' programs, and each may ask you to sign in to an account with its maker before it will work; FormBlocks has no account of its own and never sees your sign-in. If a program is missing, the dock shows the one line that installs it and a **Copy** button, and runs nothing.
+
+### The dock
+
+Press the **Agent Dock** button at the right of the top bar, or **Ctrl+J**. A panel opens at the bottom of the window (the button at its right edge moves it to the right side and back; drag its edge to resize it; **Hide** closes it). The first time, a five step guide offers to show you round; **Show me around** in the dock's menu brings it back.
+
+- **Chat** is a conversation with Claude Code in a single line: type under "Ask Claude Code about your model" and press Enter. A menu picks **Ask**, **Auto-accept edits** or **Plan** (Plan makes it propose before it acts), **Stop** stops it, **New Chat** starts over, and **Continue in Claude Code** carries the conversation into a terminal tab.
+- **Terminal tabs** run a real terminal inside the dock. **New Terminal** (the plus) opens a plain shell. The robot button opens **Claude Code** in its own tab, and the **More agents** menu (three dots) opens **Codex**, **Cursor** and **Antigravity** the same way. The tab starts the program in the right folder with FormBlocks connected, so you can type to it as you would in any terminal. **Restart this tab** starts the program again.
+- When Claude Code is installed but you have not signed in, the Chat line says so ("not signed in: run claude in a terminal and sign in with /login"). Open the Claude Code tab, type `/login` and follow the steps once.
+
+Each tab gets its own pass to FormBlocks, made when the tab opens and thrown away when it closes. The pass lets the program use the engine's commands and nothing else: it cannot reach your files through the window's own routes, and it cannot press the button that fetches the parts library.
+
+### Agent programs you start yourself
+
+You can also start a program in your own terminal, outside the window, and have it use the running FormBlocks:
+
+```
+./formblocks claude        # or codex, cursor, antigravity
+./formblocks claude --print-config    # show how it would be started, and start nothing
+```
+
+Each starts that program in the current folder with FormBlocks attached. Claude Code and Codex are given the connection on their command line and no file is changed. Cursor and Antigravity read a configuration file, so FormBlocks adds a `formblocks` entry to `.cursor/mcp.json` or `.agents/mcp_config.json` in the folder you are in, leaving every other entry as it was. `./formblocks agents status` says, for each program, whether it was found, its version, and where FormBlocks is registered with it; `./formblocks agents install` registers FormBlocks with all four for your user (`--dry-run` shows what it would do).
+
+An outside agent can read your model without asking. **When it asks to change the model, the window stops and asks you**, in a box in the middle of the window: "Allow an agent calling itself (name) to make changes in FormBlocks?" with **Deny**, **Allow once** and **Always allow any agent named (name)**. Nothing changes until you answer. The name is what the program calls itself, so treat **Always allow** with the care you would give any standing permission.
+
+The dock's **More agents** menu has an **Outside agents** entry that opens a box with the standing choice: **Ask me each time** (the usual), **Allow every outside agent**, or **Block every agent**, which also refuses the dock's own tabs and Chat. Under it is the list of agents always allowed by name, which you can change.
+
+Every call an outside agent makes is written into a read-only **Outside agents** tab in the dock, which appears at the first call: the time, the agent's name, the command and its outcome ("done"). Nothing typed there is sent anywhere.
+
+### What was tried
+
+Claude Code was a real program on the machine where this manual was written, not signed in, and Codex was the real package from the npm registry run from a scratch folder, also not signed in, so no model turn was run with either. Cursor and Antigravity were not installed, so a small stand-in program played each, to check what FormBlocks gives them (the arguments, the folder, the configuration entry and the pass). How well the real Cursor and Antigravity programs then behave has not been seen. `docs/AGENT_DOCK.md` has the full table.
