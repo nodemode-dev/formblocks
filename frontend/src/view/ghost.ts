@@ -60,10 +60,14 @@ export class Ghost {
     this.place();
   }
 
+  private get shown(): boolean {
+    return this.inside && this.spec?.position.length === 3;
+  }
+
   setInside(inside: boolean): void {
     if (inside === this.inside) return;
     this.inside = inside;
-    this.group.visible = inside;
+    this.group.visible = this.shown;
     this.changed();
   }
 
@@ -106,7 +110,7 @@ export class Ghost {
     marks.forEach((m, i) => this.markAt.set([m[0] ?? 0, m[1] ?? 0, m[2] ?? 0], i * 3));
     this.marks.geometry.setDrawRange(0, marks.length);
     this.marks.geometry.attributes.position!.needsUpdate = true;
-    this.group.visible = this.inside;
+    this.group.visible = this.shown;
     this.changed();
   }
 

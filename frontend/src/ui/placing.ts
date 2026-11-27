@@ -61,7 +61,7 @@ function times(a: number[], b: number[]): number[] {
 function draw(): void {
   if (!held) { showGhost(null); return; }
   if (!free) {
-    showGhost({ part: held.part, colour: held.colour, position: lastAt ?? [0, 0, 0], rotation: IDENTITY, blocked: false, snapped: false });
+    showGhost({ part: held.part, colour: held.colour, position: lastAt ?? [], rotation: held.rotation, blocked: false, snapped: false });
     return;
   }
   lastAt = free.scene.position;
@@ -98,6 +98,7 @@ function aim(ray: Ray): void {
 export function pick(part: string, colour = currentColour()): void {
   held = { part, colour, rotation: IDENTITY.slice(), token: ++serial };
   free = null;
+  lastAt = null;
   blocked = false;
   setPicking(true);
   notice(fill(S.place.holding, { part: part.replace(/\.dat$/i, '') }));
