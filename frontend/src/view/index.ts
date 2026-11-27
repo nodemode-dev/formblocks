@@ -202,10 +202,13 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     });
   };
 
+  let shownPath: string | null | undefined;
   const setDoc = (doc: ViewDoc): void => {
     const wasEmpty = model.visibleBox().isEmpty();
+    const opened = doc.path !== shownPath;
+    shownPath = doc.path;
     model.setDoc(doc);
-    if (fresh || wasEmpty) {
+    if (fresh || wasEmpty || opened) {
       fresh = false;
       interacted = false;
       fitWhenLoaded(doc);

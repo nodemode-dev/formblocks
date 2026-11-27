@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Opening another file fits the camera to it · 0.3.0 (index.ts, doc-types.ts)
+
+The first version fitted only the first document with parts, so opening a second file over a model left the camera where the old model was, possibly looking at empty ground. The engine answers an open with a reset carrying the whole document and its `path`; when that path differs from the one shown, the viewport now fits the corner view to the new model once its meshes have arrived, as `SPEC.md` 15.3 says for an LDraw file. An edit, an undo or a step change keeps the same path and leaves the camera alone. Checked headless: a lone brick far from the origin, then `model.open` of the car, read through `changes` as a reset, showed the car framed.
+
 ## A blocked ghost is washed in the warning colour as well as outlined · 0.3.0 (ghost.ts)
 
 Looked at headless: a yellow 2 by 4 brick held inside the car, blocked, differed from a free one only by its one-pixel outline turning from grey to amber, which on a yellow part is next to invisible. Its faces now take the blocked colour at 45 percent too, so a blocked ghost reads as amber over any part colour (checked with a blue brick, which showed plainly amber with amber edges), while `SPEC.md` 4.2's outline in the warning colour stays. A free ghost keeps its own colour, half transparent, with the grey outline.

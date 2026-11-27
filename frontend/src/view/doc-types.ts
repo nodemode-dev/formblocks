@@ -21,6 +21,7 @@ export interface ViewSubmodel {
 export interface ViewState {
   submodel?: string;
   editing?: string[];
+  path?: string | null;
   revision?: number;
 }
 
