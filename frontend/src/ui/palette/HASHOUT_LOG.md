@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The grid is one tab stop and the keys move inside it · 0.3.0 (grid-keys.ts)
+
+A grid of a thousand tiles cannot be a thousand tab stops, and in a windowed grid most tiles have no node to focus. So the grid itself takes the focus, and a current index moves inside it: the arrows by one tile and by one row, Home and End to the ends, Page Up and Page Down by the rows in view, Enter picks the current part, S stars or unstars it and H hides it (or, in the Hidden list, shows it again). Up from the first row goes back to the search box, which is where Down from the search box comes from, so the keyboard loop is search, grid, search. The current tile is named by `aria-activedescendant`, which works because the grid scrolls the current index into view, and so gives it a node, before it names it. Keys with Control, Command or Alt are left for the window's own shortcuts. The rule is one pure function of the key, the index, the count and the columns, so the palette module only applies its answer.
+
 ## Empty, loading and no-library states share the results' own box · 0.3.0 (state-box.ts, state-box.css)
 
 `SPEC.md` 0.4 and 1.4 ask that a panel never jump when its content arrives. The results area is a one-cell grid (`pal-stage`) whose cell holds both the scroller and the state box, so the state box lies exactly over the results and showing, hiding or rewording it moves nothing else. Its title and note are two nodes made once and rewritten by compare-before-write; the busy line under the title is always laid out and only made visible while something loads, so switching from "Loading parts" to "No part matches" does not move the note by a pixel. The box is a polite status region, so a screen reader hears "No part matches" without the focus leaving the search box. The running line stops for people who ask for reduced motion.
