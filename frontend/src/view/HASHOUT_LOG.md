@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Thumbnails are drawn at twice their size · 0.4.0 (thumbnails.ts)
+
+Mixing a dark part's edges toward its colour was not enough for a part covered in studs: a black Plate 6 x 8 at 32 pixels is mostly outlines, and still read grey in the Parts tab. A line is always one device pixel wide, so the only way to make it lighter in the picture is to draw the picture larger and let the image be shown at its CSS size, which every place that shows a thumbnail already sets (`.ui-plist-img`, `.pp-thumb img`). Thumbnails are now drawn at twice the pixels asked for. Checked headless on the house of the 0.4.0 walk: the black plate's picture averaged 66, 71, 75 drawn at size and 55, 62, 68 drawn at twice; the red and yellow bricks lost their speckled studs.
+
 ## Parts being moved fade while their ghosts are held · 0.4.0 (model-scene.ts, gestures.ts, index.ts)
 
 `SPEC.md` 5.1 keeps a dragged selection drawn where it is while a ghost of each part shows where it would go. Drawn at full strength, and selected, the originals and the half-clear ghosts read as two equal sets of parts, and on a busy model it was hard to tell which was which. While a move is dragged the originals are now washed 70 percent toward the background, faces and edges, stronger than the step fade, so they stay in sight as a reference and the ghosts are what the eye takes. A copy drag (Alt) and held copies (Ctrl+D) leave the originals as they are, since they stay. `showDrag` now says whether the drag moves, and `ModelScene.setDragged` tints only the placements whose state changed. The fade ends when the drag ends, which is after the engine's change has arrived, so the parts never show at full strength in the old place. Checked headless on the car: a plate pulled off the bonnet showed dark in place under its ghost, and Escape brought it back at full colour.

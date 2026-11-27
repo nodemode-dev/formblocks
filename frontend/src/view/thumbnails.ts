@@ -8,6 +8,7 @@ import type { PartShape } from './part-shape';
 
 const NONE = [0, 0, 0, 0] as const;
 const EDGE_TO_BODY = 0.7;
+const OVERSAMPLE = 2;
 
 class Snapshot {
   readonly canvas = document.createElement('canvas');
@@ -30,7 +31,7 @@ class Snapshot {
   }
 
   private async render(shape: PartShape, colour: number, table: ColourTable, materials: Materials, px: number): Promise<string> {
-    const size = Math.max(8, Math.round(px * Math.min(window.devicePixelRatio || 1, 2)));
+    const size = Math.max(8, Math.round(px * Math.min(window.devicePixelRatio || 1, 2) * OVERSAMPLE));
     this.renderer.setSize(size, size, false);
     const holder = new THREE.Group();
     this.scene.add(holder);
