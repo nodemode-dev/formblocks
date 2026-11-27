@@ -25,8 +25,9 @@ function turn(axis: Axis, turns: number): void {
 }
 
 function turnByStep(axis: Axis, sign: number): void {
-  if (turnDrag(axis, sign)) return;
-  if (holding()) { turnHeld(axis, sign); return; }
+  const turns = (sign * angleStep()) / 90;
+  if (turnDrag(axis, turns)) return;
+  if (holding()) { turnHeld(axis, turns); return; }
   if (!some()) return;
   void runCommand('part.rotate', { ids: selected(), axis, angle: sign * angleStep() });
 }

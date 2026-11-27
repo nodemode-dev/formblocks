@@ -48,8 +48,9 @@ export function onPointerPlace(fn: (at: number[] | null) => void): void { where.
 
 function quarter(axis: Axis, turns: number): number[] {
   const t = ((turns % 4) + 4) % 4;
-  const c = [1, 0, -1, 0][t] ?? 1;
-  const s = [0, 1, 0, -1][t] ?? 0;
+  const whole = Number.isInteger(t);
+  const c = whole ? [1, 0, -1, 0][t] ?? 1 : Math.cos((t * Math.PI) / 2);
+  const s = whole ? [0, 1, 0, -1][t] ?? 0 : Math.sin((t * Math.PI) / 2);
   if (axis === 'x') return [1, 0, 0, 0, c, -s, 0, s, c];
   if (axis === 'y') return [c, 0, s, 0, 1, 0, -s, 0, c];
   return [c, -s, 0, s, c, 0, 0, 0, 1];

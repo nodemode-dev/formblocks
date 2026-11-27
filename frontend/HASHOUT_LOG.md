@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Alt with R, T and Y turn a held part and a drag by the angle step too · 0.5.0 (src/ui/placing.ts, src/ui/edit-keys.ts)
+
+This replaces the last sentence but two of "The pivot dial turns the selection, asking the engine once per step": held parts and drags first kept turning a quarter with Alt, on the thought that a ghost seats only at quarter turns. But `SPEC.md` 5.2 (decided in 0.5.0) makes Alt with the keys turn by the angle step wherever they act, and the engine places a part turned by any angle on the grid or the surface under it (a single anti-stud may even seat). The held turn helper now takes a fraction of a quarter turn: whole quarter turns still come from the exact table, anything else from the cosine and sine, rounded to six places as before. Checked headless on 7230 with the angle step at 45: Ctrl+D held a copy of a 3001, Alt+R turned the copy's ghost 45 degrees, and the click dropped it with the matrix 0.707107, 0, 0.707107 / 0, 1, 0 / -0.707107, 0, 0.707107.
+
 ## The nested pairs switch and Show Overlaps · 0.5.0 (src/ui/overlaps.ts, src/main.ts, src/ui/prefs.ts)
 
 The engine's overlap check now tells real overlaps from nested pairs and keeps the choice of whether nested pairs are reported in the `overlap_nested` setting (backend/app/connect/HASHOUT_LOG.md has the rule and the measurements). The setting is shown where the overlap switch lives: a fourth status bar switch, "Nested on" or "Nested off", and a row under the overlap check in Preferences, General. Both run `overlap.nested`; Reset this page puts it back off, the proposed default. The switch is built by `overlaps.ts` in its own shell-mounted hook, which `main.ts` imports right after `status.ts` so the hook runs after the status bar's container exists and before the first paint; it uses the status bar's own switch classes, whose grid columns are fixed, so the wider status bar is there from the first frame and the text changing between on and off moves nothing.
