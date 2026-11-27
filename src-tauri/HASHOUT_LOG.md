@@ -4,7 +4,9 @@ Living record of decisions and removed context for the desktop shell, newest fir
 
 ## The package says what FormBlocks is · 0.5.0 (tauri.conf.json)
 
-`bundle.shortDescription` still held the template's "The smallest real Form app". The Linux package carries it as the first line of its description, which package managers show in a list, so the first `deb` would have called FormBlocks the starter. It is now "Brick building on the open LDraw parts library", the summary the registry entry and the README use, cut to a line. `category` stays `Productivity`, the nearest of Tauri's fixed list. Checked in the first built package's control file (see the first desktop build's entry).
+`bundle.shortDescription` still held the template's "The smallest real Form app". The Linux package carries it as the first line of its description, which package managers show in a list, so the first `deb` would have called FormBlocks the starter. It is now "Brick building on the open LDraw parts library", the summary the registry entry and the README use, cut to a line. Checked in the first built package's control file (see the first desktop build's entry).
+
+`category` was the template's `Productivity`, which the first package's desktop entry wrote as `Categories=Office;`, so a Linux menu filed FormBlocks with word processors. It is now `GraphicsAndDesign`, as FormCAD and FormSculpt have it, which becomes `Graphics` on Linux and the graphics and design category on macOS.
 
 ## The window may ask for the desktop's open and save dialogs · 0.3.0 (capabilities/default.json, ../NOTICE.md)
 
