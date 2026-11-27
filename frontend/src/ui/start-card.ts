@@ -1,5 +1,5 @@
-import { api } from '../io/api';
 import { library } from '../io/library';
+import { baseName, recentFiles, type Recent } from '../io/recent';
 import { docStore } from './doc-store';
 import { el, patchList, q, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
@@ -9,18 +9,7 @@ import { onShellMounted } from './shell';
 import { S } from './strings';
 
 const T = S.start;
-
-interface Recent { path: string; exists: boolean }
-
-function readRecent(raw: unknown): Recent[] {
-  const files = (raw as { files?: unknown } | null)?.files;
-  if (!Array.isArray(files)) return [];
-  return files.flatMap((f): Recent[] => {
-    if (typeof f === 'string') return [{ path: f, exists: true }];
-    const o = f as { path?: unknown; exists?: unknown } | null;
-    return typeof o?.path === 'string' ? [{ path: o.path, exists: o.exists !== false }] : [];
-  }).slice(0, 5);
-}
+const SHOWN = 5;
 
 onShellMounted(({ hosts }) => {
   const card = el(`<section class="ui-card ui-start-card" role="region" aria-labelledby="ui-start-title" hidden>
@@ -47,7 +36,7 @@ onShellMounted(({ hosts }) => {
       key: (r) => r.path,
       create: () => el('<button class="ui-path-row" type="button"><span class="ui-path-name"></span><span class="ui-path-full"></span></button>'),
       update: (node, r) => {
-        setText(q(node, '.ui-path-name'), r.path.split(/[\\/]/).pop() ?? r.path);
+        setText(q(node, '.ui-path-name'), baseName(r.path));
         setText(q(node, '.ui-path-full'), r.path);
         setTitle(node, r.path);
         (node as HTMLButtonElement).disabled = !r.exists;
@@ -63,7 +52,7 @@ onShellMounted(({ hosts }) => {
     setHidden(card, !show);
     if (show && asked !== s.revision) {
       asked = s.revision;
-      void api.run('model.recent').then((a) => fillRecent(readRecent(a.result)), () => fillRecent([]));
+      void recentFiles().then((list) => fillRecent(list.slice(0, SHOWN)));
     }
   };
   onPick((part) => { holding = part !== null; paint(); });

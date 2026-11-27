@@ -1,5 +1,5 @@
-import { api } from '../io/api';
 import { askOpen, askSave, setWindowTitle } from '../io/dialog';
+import { baseName as fileName, recentFiles, type Recent } from '../io/recent';
 import { commands, keyLabel, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
@@ -14,19 +14,7 @@ const T = S.files;
 const OPEN_FILTERS = [{ name: T.filterModels, extensions: ['fblk', 'ldr', 'mpd', 'dat'] }];
 const SAVE_FILTERS = [{ name: T.filterProject, extensions: ['fblk'] }, { name: T.filterLdraw, extensions: ['ldr', 'mpd'] }];
 
-const baseName = (path: string | null): string => (path ? path.split(/[\\/]/).pop() ?? path : S.untitled);
-
-interface Recent { path: string; exists: boolean }
-
-function readRecent(raw: unknown): Recent[] {
-  const files = (raw as { files?: unknown } | null)?.files;
-  if (!Array.isArray(files)) return [];
-  return files.flatMap((f): Recent[] => {
-    if (typeof f === 'string') return [{ path: f, exists: true }];
-    const o = f as { path?: unknown; exists?: unknown } | null;
-    return typeof o?.path === 'string' ? [{ path: o.path, exists: o.exists !== false }] : [];
-  });
-}
+const baseName = (path: string | null): string => (path ? fileName(path) : S.untitled);
 
 class PathDialog extends Dialog {
   private readonly input = el<HTMLInputElement>(`<input class="ui-input ui-path-input" type="text" spellcheck="false" autocomplete="off">`);
@@ -59,7 +47,7 @@ class PathDialog extends Dialog {
     this.input.value = value;
     setHidden(this.recentHead, true);
     setHidden(this.recent, true);
-    if (mode === 'open') void api.run('model.recent').then((a) => this.fillRecent(readRecent(a.result)), () => undefined);
+    if (mode === 'open') void recentFiles().then((list) => this.fillRecent(list));
     this.settle?.(null);
     return new Promise((resolve) => {
       this.settle = resolve;
