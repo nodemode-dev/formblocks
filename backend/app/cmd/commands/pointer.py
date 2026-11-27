@@ -35,7 +35,10 @@ def place_at_ray(doc, part: str, colour: int, origin: list, direction: list, rot
 @command(
     "part.move_at_ray",
     "Move Selection at Pointer",
-    "Put down a dragged selection where a pointer ray in the window's scene axes takes the grabbed placement, seated, on the grid or refused exactly as the drag preview answers, resting on what lies under its footprint when the place under the pointer would cut into another part; the others keep their places relative to it. Give held as the drag preview answered it so the part lands as previewed. One undo step.",
+    "Put down a dragged selection where a pointer ray in the window's scene axes takes the grabbed placement,"
+    " seated, on the grid or refused exactly as the drag preview answers, resting on what lies under its footprint"
+    " when the place under the pointer would cut into another part; the others keep their places relative to it."
+    " Give held as the drag preview answered it so the part lands as previewed. One undo step.",
     params=(
         Param("grab", "string", "The placement the person pressed on, such as p12.", True, 40),
         *placing.ray_params(),

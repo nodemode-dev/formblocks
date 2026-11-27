@@ -1,4 +1,9 @@
-.ui-card { position: absolute; top: 50%; left: 50%; width: min(var(--card-w), calc(100% - var(--space-8))); max-height: calc(100% - var(--space-8)); overflow-y: auto; transform: translate(-50%, -50%); display: grid; row-gap: var(--space-3); padding: var(--space-5); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-xl); background: var(--surface-2); box-shadow: var(--shadow-md); color: var(--text-primary); user-select: text; -webkit-user-select: text; }
+.ui-card {
+  position: absolute; top: 50%; left: 50%; width: min(var(--card-w), calc(100% - var(--space-8))); max-height: calc(100% - var(--space-8));
+  overflow-y: auto; transform: translate(-50%, -50%); display: grid; row-gap: var(--space-3); padding: var(--space-5);
+  border: var(--line-w) solid var(--line-2); border-radius: var(--radius-xl); background: var(--surface-2); box-shadow: var(--shadow-md);
+  color: var(--text-primary); user-select: text; -webkit-user-select: text;
+}
 .ui-card[hidden] { display: none; }
 .ui-card-title { margin: 0; font-size: var(--fs-16); font-weight: var(--fw-bold); }
 .ui-card-lead { margin: 0; color: var(--text-secondary); font-size: var(--fs-13); line-height: var(--lh); }

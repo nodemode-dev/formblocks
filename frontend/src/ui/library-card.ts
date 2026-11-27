@@ -21,7 +21,11 @@ const CARD = `<section class="ui-card ui-library-card" role="region" aria-labell
 <h3 class="ui-card-head">${icon('download')}<span>${T.fetchHead}</span></h3>
 <dl class="ui-card-facts"><dt>${T.from}</dt><dd class="ui-library-address"></dd><dt>${T.size}</dt><dd><span class="ui-library-size"></span> <button class="ui-link ui-library-ask" type="button">${T.askSize}</button></dd><dt>${T.licence}</dt><dd class="ui-library-licence"></dd></dl>
 <p class="ui-card-consent"></p>
-<div class="ui-card-row ui-library-actions"><button class="ui-btn ui-btn-primary ui-library-fetch" type="button">${T.fetch}</button><span class="ui-library-progress" data-on="false"><span class="ui-library-stage"></span><span class="ui-status-progress-bar"><span class="ui-status-progress-fill"></span></span></span><button class="ui-btn ui-library-cancel" type="button" hidden>${S.cancel}</button></div>
+<div class="ui-card-row ui-library-actions">
+  <button class="ui-btn ui-btn-primary ui-library-fetch" type="button">${T.fetch}</button>
+  <span class="ui-library-progress" data-on="false"><span class="ui-library-stage"></span><span class="ui-status-progress-bar"><span class="ui-status-progress-fill"></span></span></span>
+  <button class="ui-btn ui-library-cancel" type="button" hidden>${S.cancel}</button>
+</div>
 <p class="ui-note ui-library-error" role="alert"></p>
 <p class="ui-note ui-card-attribution"></p>
 </div>

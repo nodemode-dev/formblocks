@@ -110,7 +110,15 @@ FIXED = [
     ("formblocks_status", "Read what this FormBlocks is: its version, the model's revision, placement count, file and unsaved mark, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}), forms.annotations(True), t_status),
     ("formblocks_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
     ("formblocks_get_doc", "Read the whole open model: {model: {main, submodels, data}, selection, step, steps, submodel, editing, path, kind, dirty, undo, redo, revision}, each submodel with its steps and placements (id, part, colour, position, rotation, hidden). The revision rises with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
-    ("formblocks_execute", "Run any command by name with a JSON object of its parameters, for example {command: 'part.place', params: {part: '3001', colour: 4, position: [0, 0, 0]}}. formblocks_list_commands gives the names and parameters. Returns {ok, command, result, revision}.", _obj({"command": {"type": "string", "maxLength": 120}, "params": {"type": "object"}}, ["command"]), forms.annotations(False, destructive=True), t_execute),
+    (
+        "formblocks_execute",
+        "Run any command by name with a JSON object of its parameters, for example"
+        " {command: 'part.place', params: {part: '3001', colour: 4, position: [0, 0, 0]}}."
+        " formblocks_list_commands gives the names and parameters. Returns {ok, command, result, revision}.",
+        _obj({"command": {"type": "string", "maxLength": 120}, "params": {"type": "object"}}, ["command"]),
+        forms.annotations(False, destructive=True),
+        t_execute,
+    ),
     ("formblocks_undo", "Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list.", _obj(STEPS), forms.annotations(False, destructive=True), t_undo),
     ("formblocks_redo", "Redo changes that formblocks_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}.", _obj(STEPS), forms.annotations(False), t_redo),
 ]
