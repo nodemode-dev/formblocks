@@ -7,7 +7,7 @@ import numpy as np
 
 from app.cmd import args, fitting
 from app.cmd.registry import CommandError, Param
-from app.connect import Fit, Overlap, Placed, Pose, box_overlap, joined, neighbours
+from app.connect import Fit, Overlap, Placed, Pose, box_overlap, joined, neighbours, placed_box
 from app.mesh import placement_from_scene, placement_to_scene, to_scene
 from app.services import connect_host, picking
 
@@ -92,6 +92,8 @@ class Drag:
     found: Attempt
     moves: dict
     clashes: tuple = ()
+    lead: str = ""
+    lifted: float = 0.0
 
     @property
     def blocked(self) -> bool:
@@ -115,25 +117,40 @@ def dragged(doc, key: str, grab: str, ids) -> list:
     return chosen
 
 
+LEVEL = 0.5
+
+
+def _bottom(doc, pid: str, pose: Pose) -> float | None:
+    box = placed_box(pose, connect_host.service().info(doc.model.placement(pid)["part"]).shape.bounds)
+    return None if box is None else box[1][1]
+
+
+def _lead(doc, poses: dict, grab: str) -> str:
+    bottoms = {pid: b for pid, pose in poses.items() if (b := _bottom(doc, pid, pose)) is not None}
+    if not bottoms or bottoms.get(grab, float("-inf")) >= max(bottoms.values()) - LEVEL:
+        return grab
+    return max(bottoms, key=lambda pid: (bottoms[pid], pid == grab))
+
+
 def drag(doc, key: str, grab: str, origin: list, direction: list, rotation: list | None = None, held: int | None = None, ids=None, snap=None, stamp=None, copy: bool = False) -> Drag:
     chosen = dragged(doc, key, grab, ids)
-    record = doc.model.placement(grab)
-    turn = record["rotation"] if rotation is None else None
-    found = attempt(doc, key, record["part"], origin, direction, rotation, held, () if copy else chosen, snap, stamp, turn)
+    before = {pid: Pose.from_ldraw(doc.model.placement(pid)["position"], doc.model.placement(pid)["rotation"]) for pid in chosen}
+    spin = Pose()
+    if rotation is not None:
+        spin = Pose(tuple(ldraw_rotation(rotation))).compose(Pose(before[grab].rotation).inverse())
+    lead = _lead(doc, {pid: Pose(spin.rotation).compose(pose) for pid, pose in before.items()}, grab)
+    turn = list(Pose(spin.rotation).compose(before[lead]).rotation)
+    found = attempt(doc, key, doc.model.placement(lead)["part"], origin, direction, None, held if lead == grab else None, () if copy else chosen, snap, stamp, turn)
     pose = None if found.tried is None else found.tried.pose
     if pose is None:
-        return Drag(grab, chosen, found, {})
-    rigid = pose.compose(Pose.from_ldraw(record["position"], record["rotation"]).inverse())
-    moves = {}
-    for pid in chosen:
-        p = doc.model.placement(pid)
-        if pid == grab:
-            moved = pose
-        else:
-            moved = rigid.compose(Pose.from_ldraw(p["position"], p["rotation"]))
-        moves[pid] = Pose(tuple(round(v, 9) + 0.0 for v in moved.rotation), tuple(round(v, 3) + 0.0 for v in moved.translation))
-    clashes = () if found.blocked else _clashes(doc, key, moves, grab, stamp, () if copy else list(moves))
-    return Drag(grab, chosen, found, moves, clashes)
+        return Drag(grab, chosen, found, {}, lead=lead)
+    rigid = pose.compose(before[lead].inverse())
+    moved = {pid: pose if pid == lead else rigid.compose(before[pid]) for pid in chosen}
+    lowest = max((b for pid, p in moved.items() if (b := _bottom(doc, pid, p)) is not None), default=0.0)
+    lifted = lowest if lowest > 1e-6 else 0.0
+    moves = {pid: Pose(tuple(round(v, 9) + 0.0 for v in p.rotation), tuple(round(v, 3) + 0.0 for v in p.moved((0.0, -lifted, 0.0)).translation)) for pid, p in moved.items()}
+    clashes = () if found.blocked else _clashes(doc, key, moves, "" if lifted else lead, stamp, () if copy else list(moves))
+    return Drag(grab, chosen, found, moves, clashes, lead, round(lifted, 3))
 
 
 def _clashes(doc, key: str, moves: dict, grab: str, stamp, staying_out) -> tuple:
@@ -156,7 +173,7 @@ def _clashes(doc, key: str, moves: dict, grab: str, stamp, staying_out) -> tuple
 
 
 def drag_answer(found: Drag) -> dict:
-    out = answer(found.found) | {"grab": found.grab, "ids": found.ids, "blocked": found.blocked}
+    out = answer(found.found) | {"grab": found.grab, "lead": found.lead, "lifted": found.lifted, "ids": found.ids, "blocked": found.blocked}
     out["overlaps"] = out["overlaps"] + [item.as_dict() for item in found.clashes]
     moves = []
     for pid, pose in found.moves.items():
