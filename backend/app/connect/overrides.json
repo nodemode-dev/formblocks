@@ -18,6 +18,32 @@
       ]
     },
     {
+      "file": "2429.dat",
+      "description": "Hinge Plate  1 x  4 Base",
+      "checked_against": "2026-10",
+      "author": "nodemode-ai",
+      "date": "2026-11-27",
+      "license": "Apache-2.0",
+      "reason": "The plate's round end turns flat about a vertical axis and is drawn from cylinders, so no hinge half is derived. Measured: the end's radius 8 rim and radius 4 pin stand on the y axis from y 4 to 8, the lower half of the plate's thickness; the plate runs to x -40.",
+      "mode": "patch",
+      "add": [
+        { "kind": "hinge_swivel_base", "position": [0, 4, 0], "axis": [0, 1, 0], "ref": [-1, 0, 0] }
+      ]
+    },
+    {
+      "file": "2430.dat",
+      "description": "Hinge Plate  1 x  4 Top",
+      "checked_against": "2026-10",
+      "author": "nodemode-ai",
+      "date": "2026-11-27",
+      "license": "Apache-2.0",
+      "reason": "The plate's round end turns flat about a vertical axis and is drawn from cylinders, so no hinge half is derived. Measured: the end's radius 8 rim stands on the y axis from y 0 to 4, the upper half of the plate's thickness, over a hole round the base's pin; the plate runs to x 40.",
+      "mode": "patch",
+      "add": [
+        { "kind": "hinge_swivel_top", "position": [0, 4, 0], "axis": [0, 1, 0], "ref": [1, 0, 0] }
+      ]
+    },
+    {
       "file": "3937.dat",
       "description": "Hinge  1 x  2 Base",
       "checked_against": "2026-10",
