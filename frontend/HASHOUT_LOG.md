@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Ctrl+Enter in a list reaches the step keys · 0.6.0 (src/ui/parts-list-scroller.ts)
+
+The row lists (model tree, Steps tab, Parts tab) took Enter with any modifier as "activate this row" and stopped it there, so after clicking a part's row in the tree, Ctrl+Enter (New Step) and Ctrl+Shift+Enter (Move to New Step) did nothing, the usual order when a person picks parts in the tree and then moves them. Enter with Ctrl, Command or Alt now passes on to the window's keys; plain Enter and Shift+Enter still activate the row, and Space with Ctrl still toggles it as Ctrl+click does. Checked headless on the built window: with a tree row focused, Ctrl+Shift+Enter moved the selected plate into a new step, Ctrl+Enter made an empty step after it, Space selected the row and Ctrl+Space added the next one.
+
 ## The palette's first match is the window's command when the titles are the same · 0.6.0 (src/ui/command-palette.ts)
 
 Twenty four window commands share their title with an engine command (Copy, Cut, Delete, Duplicate, Hide, Select Same Colour, Move to New Step and more, several added this turn). The palette ranked a window command one point under an engine command of the same score, so typing "Select Same Colour" and pressing Enter opened the engine command's argument form, which waited over the window, instead of selecting the parts in the selected part's colour. The window's command acts on what is selected and shown, which is what a person typing its name means, so it now ranks one point over; engine commands with no window twin are still listed and run as before. Checked headless on the built window: with one red brick selected, "Select Same Colour" and Enter selected the three red bricks of the model and left no dialog open; "Pack" lists the window's Pack first and the engine's "Pack into a Submodel" after it.

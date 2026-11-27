@@ -214,7 +214,7 @@ export class RowScroller<T> {
         return;
       case 'Enter':
       case ' ':
-        if (!this.o.activate || this.cur < 0) return;
+        if (!this.o.activate || this.cur < 0 || (e.key === 'Enter' && (e.ctrlKey || e.metaKey || e.altKey))) return;
         e.preventDefault();
         this.o.activate(this.items[this.cur] as T, this.cur, e);
         return;
