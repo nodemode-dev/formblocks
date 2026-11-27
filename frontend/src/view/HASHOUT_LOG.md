@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Each batch draws its optional lines beside its edges · 0.3.0 (batch.ts)
+
+A batch now holds a list of line objects: the edges and, when the part has any, the optional lines, both over the batch's one instance matrix attribute and its line tint, so adding or moving a placement still writes one slot and the optional lines follow without a write of their own. A ghost's batch uses the ghost's optional material. Looked at headless: the roof studs of the car and the round 2 by 2 brick and round 1 by 1 brick in their thumbnails now show their outlines at the sides, which they lacked with edges alone; the 2,000-placement model adds one draw call per batch that has optional lines.
+
 ## The optional line test runs in the vertex shader · 0.3.0 (materials.ts)
 
 The optional line material is a small shader of our own over three's colour chunks: each vertex takes the segment's two ends and its two control points through the instance matrix and the camera to the screen, and keeps the line when the controls' cross products against the segment have the same sign, the LDraw rule for an optional line; the fragment shader discards the line otherwise. Both vertices of a segment compute the same answer, so a line is drawn whole or not at all. It reads the same instanced tint as the edge lines, so a selected or faded part's optional lines follow its edges, and it ends in three's colour space chunk so it matches the other lines on screen. The ghost has its own copy, as for the other materials.

@@ -16,7 +16,7 @@ export class Batch {
   private faceTints = new Float32Array(FIRST * 4);
   private lineTints = new Float32Array(FIRST * 4);
   private faces: THREE.InstancedMesh | null = null;
-  private lines: THREE.LineSegments | null = null;
+  private lines: THREE.LineSegments[] = [];
   private matrixAttr: THREE.InstancedBufferAttribute | null = null;
   private faceAttr: THREE.InstancedBufferAttribute | null = null;
   private lineAttr: THREE.InstancedBufferAttribute | null = null;
@@ -110,9 +110,9 @@ export class Batch {
       this.faces.count = this.count;
       this.faces.visible = this.count > 0;
     }
-    if (this.lines) {
-      (this.lines.geometry as THREE.InstancedBufferGeometry).instanceCount = this.count;
-      this.lines.visible = this.count > 0;
+    for (const lines of this.lines) {
+      (lines.geometry as THREE.InstancedBufferGeometry).instanceCount = this.count;
+      lines.visible = this.count > 0;
     }
   }
 
@@ -138,11 +138,18 @@ export class Batch {
     faces.matrixAutoUpdate = false;
     this.faces = faces;
     this.parent.add(faces);
-    if (shape.hasLines) {
-      const lines = new THREE.LineSegments(shape.lines(this.colour, table), this.lineMaterial);
+    const ghost = this.faceSet === this.materials.ghostFaces;
+    const optional = shape.optionalLines(this.colour, table);
+    const sets: Array<[THREE.BufferGeometry | null, THREE.Material]> = [
+      [shape.hasLines ? shape.lines(this.colour, table) : null, this.lineMaterial],
+      [optional, ghost ? this.materials.ghostOptional : this.materials.optional],
+    ];
+    for (const [geometry, material] of sets) {
+      if (!geometry) continue;
+      const lines = new THREE.LineSegments(geometry, material);
       lines.frustumCulled = false;
       lines.matrixAutoUpdate = false;
-      this.lines = lines;
+      this.lines.push(lines);
       this.parent.add(lines);
     }
     this.rebind();
@@ -157,22 +164,22 @@ export class Batch {
       this.faces.instanceMatrix = this.matrixAttr;
       this.faces.geometry.setAttribute(FACE_TINT, this.faceAttr);
     }
-    if (this.lines) {
-      this.lines.geometry.setAttribute('instanceMatrix', this.matrixAttr);
-      this.lines.geometry.setAttribute(LINE_TINT, this.lineAttr);
+    for (const lines of this.lines) {
+      lines.geometry.setAttribute('instanceMatrix', this.matrixAttr);
+      lines.geometry.setAttribute(LINE_TINT, this.lineAttr);
     }
     this.sync();
   }
 
   private drop(): void {
-    for (const object of [this.faces, this.lines]) {
+    for (const object of [this.faces, ...this.lines]) {
       if (!object) continue;
       object.removeFromParent();
       object.geometry.dispose();
       if (object instanceof THREE.InstancedMesh) object.dispose();
     }
     this.faces = null;
-    this.lines = null;
+    this.lines = [];
     this.matrixAttr = this.faceAttr = this.lineAttr = null;
   }
 }
