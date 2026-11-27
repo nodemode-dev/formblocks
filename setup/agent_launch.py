@@ -17,19 +17,24 @@ KINDS = ("claude", "codex", "cursor", "antigravity")
 OVERRIDES = {"claude": "FORMBLOCKS_CLAUDE_BIN", "codex": "FORMBLOCKS_CODEX_BIN", "cursor": "FORMBLOCKS_CURSOR_BIN", "antigravity": "FORMBLOCKS_ANTIGRAVITY_BIN"}
 FILES = {"cursor": (".cursor", "mcp.json"), "antigravity": (".agents", "mcp_config.json")}
 SKILL = agents.USE_SKILLS[0]
-INTERPRETER_READS = frozenset("&|<>^%!\r\n\x00")
+WINDOWS_START = os.path.join(ROOT, "backend", "app", "services", "windows_start.py")
+MESSAGE_VARS = ("FORMBLOCKS_MESSAGE", "FORMBLOCKS_MESSAGE_FILE")
 
 
 def say(text: str) -> None:
     print(f"[formblocks] {text}", file=sys.stderr)
 
 
-def lookup():
-    spec = importlib.util.spec_from_file_location("formblocks_agent_lookup", LOOKUP)
+def load(name: str, path: str):
+    spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def lookup():
+    return load("formblocks_agent_lookup", LOOKUP)
 
 
 def entry() -> dict:
@@ -54,10 +59,36 @@ def codex_args() -> list[str]:
             "-c", f"{key}.startup_timeout_sec=90", "-c", f"{key}.tool_timeout_sec=600", "-c", f"developer_instructions={json.dumps(note())}"]
 
 
-def interpreter_word(finder, path: str, words: list[str]) -> str | None:
-    if not finder.windows() or not path.lower().endswith((".cmd", ".bat")):
-        return None
-    return next((w for w in words if INTERPRETER_READS & set(w)), None)
+def message_file(name: str) -> str:
+    path = Path(name).expanduser()
+    try:
+        st = path.stat()
+        if os.name != "nt" and (st.st_uid != os.geteuid() or st.st_mode & 0o022):
+            raise SystemExit(f"[formblocks] {path} must be yours and writable by you alone to be read as a first message; nothing was started.")
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise SystemExit(f"[formblocks] the first message file {path} could not be read ({exc}); nothing was started.")
+
+
+def first_message(rest: list[str]) -> tuple[list[str], str | None]:
+    if "--" in rest:
+        at = rest.index("--")
+        return rest[:at], " ".join(rest[at + 1:]) or None
+    if os.environ.get(MESSAGE_VARS[0]):
+        return rest, os.environ[MESSAGE_VARS[0]]
+    if os.environ.get(MESSAGE_VARS[1]):
+        return rest, message_file(os.environ[MESSAGE_VARS[1]])
+    return rest, None
+
+
+def placed(kind: str, options: list[str], message: str | None) -> list[str]:
+    if message is None:
+        return list(options)
+    if kind == "antigravity":
+        return [*options, f"--prompt-interactive={message}"]
+    if kind == "cursor":
+        return [*options, "agent", "--", message]
+    return [*options, "--", message]
 
 
 def server_file(kind: str, folder: Path) -> Path:
@@ -104,32 +135,34 @@ def main(argv: list[str]) -> int:
     dry = bool(rest) and rest[0] == "--print-config"
     if dry:
         rest = rest[1:]
+    options, message = first_message(rest)
     folder = Path(os.environ.get("FORMBLOCKS_CALLER_DIR") or os.getcwd()).resolve()
     finder = lookup()
     found = finder.check(finder.find(kind, override_vars=(OVERRIDES[kind],)))
     extra = claude_args() if kind == "claude" else codex_args() if kind == "codex" else []
     if dry:
         print(json.dumps({"program": kind, "found": found.path, "state": found.state, "version": found.version, "folder": str(folder),
-                          "arguments": extra, "file": ensure_file(kind, folder, True) if kind in FILES else None, "skill": skill_hint(kind, folder)}, indent=2))
+                          "arguments": [*extra, *placed(kind, options, message)], "file": ensure_file(kind, folder, True) if kind in FILES else None, "skill": skill_hint(kind, folder)}, indent=2))
         return 0
     if found.state != "runs" or not found.path:
         say(finder.sentence(found, finder.install(kind)))
         return 1
-    bad = interpreter_word(finder, found.path, [*extra, *rest])
-    if bad is not None:
-        say(f"{Path(found.path).name} starts through the Windows command interpreter, which would act on a character in {json.dumps(bad)[:200]}, so nothing was started. "
-            "Start it without that argument and type the text once the program is running.")
+    env = finder.child_env(found.path)
+    for name in ("FORMBLOCKS_TOKEN", "FORMBLOCKS_TAB_TOKEN", "FORMBLOCKS_MCP_URL", *MESSAGE_VARS):
+        env.pop(name, None)
+    words = [*extra, *placed(kind, options, message)]
+    try:
+        command = load("formblocks_windows_start", WINDOWS_START).argv(found.path, words, env) if finder.windows() else [found.path, *words]
+    except ValueError as exc:
+        say(f"{exc} Nothing was started: start it without that text and type the text once the program runs.")
         return 1
-    told =ensure_file(kind, folder, False) if kind in FILES else None
+    told = ensure_file(kind, folder, False) if kind in FILES else None
     if told:
         say(told)
     hint = skill_hint(kind, folder)
     if hint:
         say(hint)
-    env = finder.child_env(found.path)
-    for name in ("FORMBLOCKS_TOKEN", "FORMBLOCKS_TAB_TOKEN", "FORMBLOCKS_MCP_URL"):
-        env.pop(name, None)
-    return subprocess.call([found.path, *extra, *rest], cwd=str(folder), env=env)
+    return subprocess.call(command, cwd=str(folder), env=env)
 
 
 if __name__ == "__main__":
