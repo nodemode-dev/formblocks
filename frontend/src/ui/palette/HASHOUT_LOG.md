@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## A spare tile is really hidden · 0.3.0 (window-grid.css)
+
+Looked at after starring a part in Brick and opening Favourites, the grid said "1 part" but still showed fourteen Brick tiles around it with their pictures gone. The grid hides a node it keeps for later with the `hidden` attribute, and the tile's own `display: grid` won over the browser's rule for that attribute. The canvas now says that a hidden child is not displayed, whatever the child's class says, so every module that puts nodes into a windowed grid gets this without knowing it.
+
 ## The current category row is marked only while the list has the focus · 0.3.0 (category-list.css)
 
 Looked at on first paint, the first category, Animal, was drawn as chosen with its grip and star showing, before the person had done anything. The current row is the keyboard's place in the list, so it is now marked (and its grip and star shown) only while the list has the focus, as the grid already does with its current tile.

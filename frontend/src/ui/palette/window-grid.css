@@ -19,3 +19,5 @@
   left: 0;
   box-sizing: border-box;
 }
+
+.pal-canvas > [hidden] { display: none !important; }
