@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The app icons, from the owner's art · 0.3.0 (icons/, ../assets/, ../frontend/public/)
+
+The owner drew the FormBlocks icon and sent six 1024 px pictures: the full icon in a dark and a light form, and the mark alone, dark and light, with and without its shadow. They are kept as sent in `assets/app-icon/`, and `assets/formblocks_icon.png` is the dark full icon, the source of every size. From it: `icons/32x32.png`, `128x128.png`, `128x128@2x.png` (256 px), `icon.png` (1024 px), `icon.ico` (16 to 256 px) and `icon.icns` (16 to 1024 px), the window's `favicon.png`, `favicon.ico` and `apple-touch-icon.png`, and the README's `assets/app-icon/formblocks-256.png`. `frontend/public/mark.png` is the dark mark without shadow, cropped to its own bounds, for the splash and the top bar. The sizes were made with Pillow by resampling (Lanczos); nothing was redrawn. `tauri.conf.json` already named these five files, so the doctor's icon warning is gone. Not seen yet: the icon in a built bundle on macOS or Windows.
+
 ## Cargo.lock from FormCAD's, and what cargo check says here · 0.2.0 (Cargo.lock)
 
 The lock file was started from FormCAD's `Cargo.lock` and settled by `cargo metadata`, so every crate keeps the version FormCAD ships; the only difference between the two files' package lists is the shell's own entry, `formblocks 0.1.0` in place of `formcad 0.31.0` (contract 4.11 and 7.2 read both). It is generated, so it is replaced by cargo, never edited by hand.
