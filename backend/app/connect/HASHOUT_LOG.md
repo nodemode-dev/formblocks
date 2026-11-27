@@ -2,6 +2,24 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## Worked examples 5 to 8 and the worked snaps, old and new · 0.6.0 (kinds/stud.py, grid.py)
+
+Recomputed by hand from the part files and checked with a scratch script that ran 0.5.0's code (unpacked with `git archive`) and this version's on the same 2026-10 library, overlap check off and then on.
+
+| What | 0.5.0 | 0.6.0 |
+| --- | --- | --- |
+| Example 5, 4085c | clip (0, 4, -20), stud (0, 0, 0); no anti-stud, outline z -24 to 10 | the same and anti-stud (0, 8, 0), body x and z -10 to 10, bottom 8 |
+| Example 6, 2540 | three bars, two studs; no anti-stud, outline z -26 to 10 | the same and anti-studs (-10, 8, 0), (10, 8, 0) |
+| Example 7, 44301a and 44302a | one hinge half, two studs each | the same and anti-studs (-10, 8, 0), (10, 8, 0) each |
+| Example 8, 4275b and 4276b | one hinge half, two studs each | the same and the same two anti-studs |
+| Second 4085c held at -50 by one at -50 | refused, the bar's stretch taken | seated, two pairs, clip at -42, hung under the first |
+| Second 4085c held at -37 | seated at -30, one pair | seated at -42, two pairs, as above |
+| 44301a unturned at (2, -101, 1) over 44302a | not seated | seated at (0, -108, 0) on its studs, 2 pairs, no overlap |
+| 4275b turned over 4275b | not seated, grid (54, -104, 10) | not seated, grid (60, -104, 10) |
+| Examples 1 to 4, brick-on-brick table, clip-height table, hinge rows 1, 3, 4 | as written | identical, every number |
+
+The two seats that changed are real seats: a plate hung under another by its stud and two plates stacked; neither is an overlap with the check on.
+
 ## The grid fallback rounds a side-featured part by its body · 0.6.0 (grid.py)
 
 The cache keeps a part's measures and connectors, not its body footprint, and the shape record belongs to the overlap lane; but the body's cells are already in the connectors as the rule G anti-studs, and for a part whose outline is not whole cells every one of those came from the body.
