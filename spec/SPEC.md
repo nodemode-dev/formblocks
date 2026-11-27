@@ -851,7 +851,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | General | Another copy waits under the pointer after a drop | on | [S22] |
 | General | Snap, grid step and overlap check for new models | on, Stud, off | [S29, S34, S35; our own design] |
 | General | Safety copy interval | every 2 minutes; can be off | [S21; our own design] |
-| Building | Fine rotation angle | 45 degrees; 22.5, 15, 5 or 1 | [S21, S24, S25] |
+| Building | Angle step, which took the place of the fine rotation angle in 0.5.0 (5.2); also the status bar button beside the grid step | 90 degrees; 45, 22.5, 15, 5 or 1 | [S21, S24, S25; our own design] |
 | Building | Strict seating: refuse a seat that would leave a stud standing under a wall (`CONNECTIONS.md`, "Choosing the seat") | on | [our own design] |
 | Building | Fade earlier steps while walking | on | [S37; our own design] |
 | Appearance | Theme | dark; light, or follow the system | [S21; our own design] |
