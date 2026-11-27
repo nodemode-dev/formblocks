@@ -4,7 +4,10 @@ import { docStore } from './doc-store';
 import { el, patchList, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { RowScroller } from './parts-list-scroller';
+import { openRowMenu, type RowAction } from './row-menu';
 import { runCommand } from './run';
+import { deleteSubmodel, makeIndependent, packSelection, renameSubmodel, unpack } from './submodel-actions';
+import { SM } from './submodel-strings';
 import { onTabShown, tabHost } from './tabs';
 import { S, fill, plural } from './strings';
 
@@ -191,6 +194,92 @@ tabHost('model', (host) => {
     queued = true;
     requestAnimationFrame(() => { queued = false; paint(); });
   };
+
+  const rowActions = (r: Row): RowAction[] => {
+    const p = r.p;
+    const ids = docStore.isSelected(p.id) ? docStore.state.selection.slice() : [p.id];
+    const sub = subOf(p);
+    const out: RowAction[] = [];
+    if (sub) out.push(
+      { id: 'edit', label: SM.edit, icon: 'submodel', keys: 'Enter', run: () => { void runCommand('submodel.enter', { id: p.id }); } },
+      { id: 'rename', label: SM.rename, icon: 'note', keys: 'F2', run: () => renameSubmodel(sub.name) },
+      { id: 'independent', label: SM.independent, icon: 'duplicate', hint: SM.independentHint, run: () => makeIndependent(p.id) },
+      { id: 'unpack', label: SM.unpack.title, icon: 'submodel', keys: 'Mod+Shift+G', run: () => unpack(p.id) },
+    );
+    out.push(
+      { id: 'pack', label: SM.pack.title, icon: 'submodel', keys: 'Mod+G', hint: SM.pack.summary, run: packSelection },
+      { id: 'hide', label: p.hidden ? SM.show : SM.hide, icon: p.hidden ? 'eye' : 'eyeOff', run: () => { void runCommand(p.hidden ? 'part.show' : 'part.hide', { ids }); } },
+      { id: 'delete', label: SM.del, icon: 'delete', keys: 'Delete', run: () => { void runCommand('part.delete', { ids }); } },
+    );
+    return out;
+  };
+
+  const menuAt = (index: number, at: { x: number; y: number }): void => {
+    const r = scroller.itemAt(index);
+    if (!r || r.inner) return;
+    if (!docStore.isSelected(r.p.id)) void runCommand('select.set', { ids: [r.p.id] });
+    openRowMenu(rowActions(r), at, list, fill(SM.menu, { name: nameOf(r.p).name }));
+  };
+
+  list.addEventListener('contextmenu', (e) => {
+    const node = (e.target as HTMLElement).closest<HTMLElement>('.ui-tree-row');
+    if (!node) return;
+    e.preventDefault();
+    const index = Number(node.dataset.index);
+    scroller.setCurrent(index, false);
+    menuAt(index, { x: e.clientX, y: e.clientY });
+  });
+
+  list.addEventListener('keydown', (e) => {
+    if (e.target !== list) return;
+    const index = scroller.currentIndex;
+    const r = scroller.itemAt(index);
+    if (!r || r.inner) return;
+    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+      e.preventDefault();
+      const b = (list.querySelector<HTMLElement>(`.ui-tree-row[data-index="${index}"]`) ?? list).getBoundingClientRect();
+      menuAt(index, { x: b.left + b.width / 3, y: b.bottom });
+    } else if (e.key === 'F2') {
+      const sub = subOf(r.p);
+      if (!sub) return;
+      e.preventDefault();
+      renameSubmodel(sub.name);
+    }
+  });
+
+  const subActions = (s: SubmodelInfo): RowAction[] => [
+    { id: 'edit', label: SM.edit, icon: 'submodel', keys: 'Enter', run: () => { void runCommand('submodel.enter', { name: s.name }); } },
+    { id: 'rename', label: SM.rename, icon: 'note', keys: 'F2', run: () => renameSubmodel(s.name) },
+    { id: 'delete', label: SM.delSub, icon: 'delete', keys: 'Delete', run: () => deleteSubmodel(s.name) },
+  ];
+  const subOfNode = (target: EventTarget | null): { node: HTMLElement; s: SubmodelInfo } | null => {
+    const node = (target as HTMLElement | null)?.closest<HTMLElement>('.ui-tree-sub');
+    const s = node?.dataset.key ? docStore.submodels.get(node.dataset.key) : undefined;
+    return node && s ? { node, s } : null;
+  };
+  subs.addEventListener('contextmenu', (e) => {
+    const hit = subOfNode(e.target);
+    if (!hit) return;
+    e.preventDefault();
+    openRowMenu(subActions(hit.s), { x: e.clientX, y: e.clientY }, hit.node, fill(SM.menu, { name: hit.s.title || hit.s.name }));
+  });
+  subs.addEventListener('keydown', (e) => {
+    const hit = subOfNode(e.target);
+    if (!hit) return;
+    if (e.key === 'F2') { e.preventDefault(); renameSubmodel(hit.s.name); return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); deleteSubmodel(hit.s.name); return; }
+    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+      e.preventDefault();
+      const b = hit.node.getBoundingClientRect();
+      openRowMenu(subActions(hit.s), { x: b.left + b.width / 3, y: b.bottom }, hit.node, fill(SM.menu, { name: hit.s.title || hit.s.name }));
+      return;
+    }
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (step === undefined) return;
+    e.preventDefault();
+    const rows = Array.from(subs.querySelectorAll<HTMLElement>('.ui-tree-sub'));
+    rows[rows.indexOf(hit.node) + step]?.focus();
+  });
 
   list.addEventListener('click', (e) => {
     const node = (e.target as HTMLElement).closest<HTMLElement>('.ui-tree-row');
