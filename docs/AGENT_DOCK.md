@@ -59,3 +59,11 @@ All against an engine on 127.0.0.1:8341 with its own data folder and the window 
 - Layout shift under 4x CPU and a 200 KB/s, 150 ms network, hard reload with the dock open at each side: 0 on load, on opening and closing the More agents menu, on the Outside agents dialog, on a new shell tab and on opening and closing a program tab. Moving the dock, closing it and opening it each record one shift entry, every one marked as following the person's input (so 0 in the score), because the window's panels are rearranged to make room.
 
 Not run here: the `.bat` twins (no Windows), a signed-in session of any program, the real Cursor agent and Antigravity (their installers' hosts are not reachable), and the desktop build.
+
+## For the dock's owner
+
+FormBlocks works around two things on its own side; the module would do better to handle them itself.
+
+- The head of a dock at the right holds the tabs and seven buttons in one row. Below about 520 pixels a second tab is cut and the row scrolls, so with a shell, a program and the Outside agents tab open the person sees one and a half tabs. FormBlocks now asks for 520 pixels at least, 560 by default, and keeps 800 pixels for its own panels, so a window narrower than 1,320 pixels docks at the bottom. A head that wraps the buttons into a menu, or tabs that shrink to their icons, would let the dock be narrower.
+- The first-run guide listens for Escape on the whole document in the capture phase and stops it, so while the guide is up, Escape never reaches an app dialog. FormBlocks returns false from `firstRun()` while one of its modal dialogs is shown, so the guide no longer starts over one; a dialog opened while the guide is already running still loses Escape to it. The guide could leave Escape alone when focus is outside its card.
+- Ctrl+J opens the dock over an app dialog that is open and moves focus into the terminal, where Escape goes to the shell; the dialog then stays open until it is closed by its button.

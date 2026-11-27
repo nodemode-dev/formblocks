@@ -86,9 +86,10 @@ export function formblocksDock(): DockAdapter<Extra> {
     placement: {
       mode: 'own',
       storage: { key: 'formblocks.agentDock' },
-      sizes: { minHeight: 120, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 320, maxWidthShare: 0.6, defaultWidth: 440 },
+      sizes: { minHeight: 120, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 520, maxWidthShare: 0.6, defaultWidth: 560, keepWidth: 800 },
     },
     chordLabel: () => `${isMac ? 'Cmd' : 'Ctrl'}+J`,
+    firstRun: () => ![...document.querySelectorAll('[aria-modal="true"]')].some((n) => n instanceof HTMLElement && n.checkVisibility()),
     tabs: () => ({ builtin: offered }),
     classes: { iconButton: 'ui-icon-btn', button: 'ui-btn', primaryButton: 'ui-btn ui-btn-primary', input: 'ui-input', select: 'ui-input', note: 'ui-note' },
     t: (_key, english) => english.replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),

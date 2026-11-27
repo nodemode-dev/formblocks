@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The dock at the right is at least 520 pixels, and its guide waits for a dialog to close · 0.4.0 (src/dock-adapter.ts)
+
+At 440 pixels the right-hand dock's head showed one and a half tabs beside its seven buttons, and the first-run guide, which takes Escape for the whole document, could start over the Preferences dialog, which then could not be closed with Escape. The dock module is the family's and is not edited here, so the adapter changes what it can: the right-hand dock is 520 pixels at least and 560 by default (two whole tabs and the buttons), and keeps 800 pixels for the palette, the right column and some of the view, so a window under 1,320 pixels docks at the bottom; `firstRun()` answers false while a modal dialog is shown, so the guide waits for the next time the dock opens. What remains for the module is written in `docs/AGENT_DOCK.md`, "For the dock's owner". Checked headless at 1440 by 900: a stored width of 440 opened at 520 and one of 900 at 640; at 1200 the dock opened at the bottom; with Preferences open, Ctrl+J opened the dock without the guide, and after Preferences closed the guide came at the next opening.
+
 ## Shift only adds; Ctrl adds or takes away · 0.4.0 (src/ui/model-view.ts, src/ui/mounts.ts, src/view/index.ts)
 
 `SPEC.md` 6.1: Shift+click adds a part to the selection, Ctrl+click (Cmd+click) adds it if it is not selected and removes it if it is; a box with Shift adds, a box with Ctrl adds what is not selected or, when all of it is, takes it away. The viewport passed one flag, "additive", for both keys, so Shift+click on a selected part took it away and a Shift box over a selection that was already whole emptied it of those parts. The viewport now names the mode, `set`, `add` or `toggle`, and only `toggle` ever removes. Checked headless with real clicks on the car: Shift+click on a second part made two selected, Shift+click on it again kept two, Ctrl+click took it away (one), Ctrl+click again added it (two).
