@@ -1,10 +1,10 @@
 ---
 name: formblocks-driving
-description: "Operates a running FormBlocks through its MCP server (./formblocks mcp, or the engine's /mcp route from a dock tab) to build brick models from the LDraw parts library: find parts and colours, place and seat them with snapping, check overlaps, move, turn and recolour them, work with steps and submodels, save .fblk and export .ldr, undo and redo, and run any command of the catalogue by name. Use when asked to build or change a model in FormBlocks, place or stack bricks, search parts, save or export a model, run a FormBlocks command, register the formblocks MCP server with an agent program, or work from a tab of FormBlocks's agent dock. Covers the first call (formblocks_status), the six fixed tools and the cmd_ tool made for each command, the person's approval of changes, results and refusals. Not for changing FormBlocks's source code, installing or building it (formblocks-harness)."
+description: "Use when asked to build, change, check or save a brick model in FormBlocks through its MCP tools or ./formblocks cli: a wall, a house, a table, any LDraw model. Finds parts and colours in the LDraw parts library, places and seats parts stud to anti-stud on other parts or the ground, builds in overlapping courses with plates, tiles and slopes, moves, turns, duplicates and recolours, works with the selection, submodels and building steps, checks overlaps and floating parts, opens and saves .fblk, .ldr and .mpd files, and handles undo, refusals and the person's approval in the window. Includes worked command sequences (a wall of twenty bricks, a small house with a door and a roof, a table), LDU coordinates with -Y up, quarter-turn matrices, tool naming, error codes, and scripts that list the live tools and build the wall. Also for registering the formblocks MCP server or working from a tab of its agent dock. Not for changing FormBlocks' own source code, installing or building the app (formblocks-harness)."
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.2.0"
+  pack-version: "0.3.0"
   audience: operating agent
 ---
 
