@@ -6,7 +6,7 @@ import { commands, type WindowCommand } from './commands';
 import { anyDialogOpen } from './dialogs';
 import { docStore } from './doc-store';
 import { viewport } from './model-view';
-import { notice, noticeError } from './notice';
+import { notice, noticeError, noticeOver } from './notice';
 import { angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holdPaste, holding, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
 import { runCommand } from './run';
 import { S, fill } from './strings';
@@ -133,7 +133,22 @@ function nextPickMode(): void {
   notice(fill(E.pickModeNow, { mode: E.pickModes[pickMode] ?? pickMode }));
 }
 
+let sampling = false;
+
+function startSampler(): void {
+  sampling = true;
+  notice(E.sampling);
+}
+
+function sample(id: string): void {
+  sampling = false;
+  noticeOver(E.sampling);
+  const p = docStore.placements.get(id);
+  if (p) void runCommand('colours.current', { colour: p.colour });
+}
+
 setClickPort((id, add) => {
+  if (sampling && !add) { sample(id); return true; }
   if (pickMode === 'one') return false;
   byKind(pickMode, [id], add);
   return true;
@@ -141,6 +156,7 @@ setClickPort((id, add) => {
 
 function escape(): void {
   if (cancelTurn() || cancelDrag()) return;
+  if (sampling) { sampling = false; noticeOver(E.sampling); return; }
   if (holding()) { cancelPick(); return; }
   if (some()) { void runCommand('select.clear'); return; }
   if (docStore.state.editing.length > 1) { void runCommand('submodel.leave'); return; }
@@ -186,6 +202,7 @@ commands.add(
   c('select.samePartColour', E.samePartColour, sel, 'brick', undefined, () => byKind('both', selected(), false), undefined, some),
   c('select.attached', E.attached, sel, 'brick', undefined, () => byKind('attached', selected(), false), undefined, some),
   c('select.pickMode', E.pickMode, sel, 'brick', 'Q', nextPickMode),
+  c('colours.sampler', E.sampler, ed, 'brick', 'I', startSampler),
   c('edit.escape', E.escape, sel, 'close', 'Escape', escape),
   c('edit.delete', E.del, ed, 'delete', 'Delete', () => { if (some()) void runCommand('part.delete', { ids: selected() }); }, ['Backspace'], some),
   c('edit.duplicate', E.duplicate, ed, 'duplicate', 'Mod+D', duplicate, undefined, some),
