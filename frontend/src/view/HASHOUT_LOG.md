@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The seven view tokens now exist · 0.3.0 (tokens.ts)
+
+This corrects the entry "The scene's colours are read from tokens". The shell lane added `--view-bg`, `--view-grid`, `--view-grid-strong`, `--view-select`, `--view-hover`, `--view-ghost` and `--view-blocked` to `tokens.css` with the same fallbacks as values, so a running window reports no missing token (checked: `missingTokens` is empty on the check page that loads `tokens.css`). The fallbacks in `tokens.ts` stay for a host page that loads a tokens file without them.
+
 ## A selected part is washed with the selection colour at 38 percent · 0.3.0 (model-scene.ts)
 
 Looked at headless on the car from the front: with the faces washed at 18 percent a selected headlight differed from its neighbour only by its one-pixel edges, which is easy to miss. At 38 percent a selected red tile reads as plainly different from the red around it while its own colour still shows through, so the person can tell which red part they have. A transparent part shows the wash more weakly, since its faces stay half see-through.
