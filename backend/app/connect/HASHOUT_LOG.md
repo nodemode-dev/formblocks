@@ -2,6 +2,11 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The cache key already follows every kind's version · 0.6.0 (cache.py, kinds)
+
+Asked to make the connector cache key change with any kind's version, I found it does: `ConnectService.info` passes `Registry.versions()`, every registered kind's name and version, and `Cached.valid` refuses a record unless that whole map is equal, so a bump, a new kind or a removed one all derive every part again. No code changed; `CONNECTIONS.md` "Caching and inspection" now says it in those words.
+Checked with one cache folder in scratch, 0.5.0's code (all kinds at 1) and this version's (stud, anti_stud, clip and bar at 2) run in turn: 0.5.0 derived 4085c, 2540 and 3001 in 245, 184 and 144 ms and then read them back in 16, 0.4 and 0.3 ms; this version, on the same folder, derived them again (149, 240, 97 ms) with the new anti-studs and bar sides, then read them back in 10, 0.2 and 0.4 ms; 0.5.0 run once more derived them again rather than reading the newer records.
+
 ## Axles and axle holes: sections joined, crosses compared · 0.6.0 (kinds/axle.py, kinds/axle.json)
 
 `axle.py` registers `axle` and `axle_hole` from one base class over the two tables of `axle.json`; both claim 1 LDU sections scaled along their length and join pieces on one line either way round, an axle into a segment from one end, a hole into its middle with its depth.
