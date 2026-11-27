@@ -9,7 +9,7 @@ from app.cmd import args, fitting
 from app.cmd.registry import CommandError, Param
 from app.connect import Fit
 from app.mesh import placement_from_scene, placement_to_scene, to_scene
-from app.services import picking
+from app.services import connect_host, picking
 
 
 def ray_params() -> tuple[Param, ...]:
@@ -77,7 +77,7 @@ def attempt(doc, key: str, part: str, origin: list, direction: list, rotation: l
     turn = ldraw_rotation(rotation)
     if not any(abs(float(v)) > 1e-12 for v in direction):
         raise CommandError("direction: the pointer ray needs a direction that is not zero.")
-    skip = list(ids) + [pid for pid in doc.model.ids(key) if doc.model.placement(pid)["hidden"]]
+    skip = list(ids) + connect_host.hidden(doc.model, key, stamp)
     picked = picking.pick(doc.model, key, origin, direction, skip=skip, stamp=stamp)
     if picked is None:
         return Attempt(name, turn, None, None, None)

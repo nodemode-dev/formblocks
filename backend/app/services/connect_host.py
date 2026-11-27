@@ -6,6 +6,7 @@ from app.services import library_host
 
 _LOCK = threading.RLock()
 _HELD: dict = {"library": None, "service": None, "hashes": {}}
+_HIDDEN: dict = {}
 
 
 def service() -> ConnectService:
@@ -61,5 +62,12 @@ def hash_of(model, key: str, stamp=None) -> SpatialHash:
         return tracked.hash
 
 
-def hidden(model, key: str) -> list[str]:
-    return [pid for pid in model.ids(key) if model.placement(pid)["hidden"]]
+def hidden(model, key: str, stamp=None) -> list[str]:
+    with _LOCK:
+        known = _HIDDEN.get(key)
+        if stamp is not None and known is not None and known[0] == stamp:
+            return list(known[1])
+    found = [pid for pid in model.ids(key) if model.placement(pid)["hidden"]]
+    with _LOCK:
+        _HIDDEN[key] = (stamp, found)
+    return list(found)

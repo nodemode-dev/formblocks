@@ -8,7 +8,7 @@ from pydantic import AfterValidator, BaseModel, Field
 from app.cmd import args, fitting, placing
 from app.cmd.registry import CommandError
 from app.doc.document import document
-from app.services import picking
+from app.services import connect_host, picking
 
 router = APIRouter(tags=["place"])
 
@@ -65,8 +65,8 @@ def pick(body: PickBody) -> dict:
     doc = document()
     with doc.lock:
         key = doc.editing
-        hidden = [pid for pid in doc.model.ids(key) if doc.model.placement(pid)["hidden"]]
-        found = picking.pick(doc.model, key, body.ray.origin, body.ray.dir, skip=hidden, stamp=fitting.stamp_of(doc), ground=body.ground)
+        stamp = fitting.stamp_of(doc)
+        found = picking.pick(doc.model, key, body.ray.origin, body.ray.dir, skip=connect_host.hidden(doc.model, key, stamp), stamp=stamp, ground=body.ground)
         return {"hit": None if found is None else found.as_dict(), "revision": doc.revision}
 
 

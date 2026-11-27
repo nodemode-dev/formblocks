@@ -2,7 +2,7 @@ from app.cmd import args, fitting, placing
 from app.cmd.commands.part import put
 from app.cmd.registry import CommandError, Param, command
 from app.doc import views
-from app.services import picking
+from app.services import connect_host, picking
 
 
 @command(
@@ -41,6 +41,6 @@ def place_at_ray(doc, part: str, colour: int, origin: list, direction: list, rot
 )
 def pick(doc, origin: list, direction: list, ground=None) -> dict:
     key = doc.editing
-    hidden = [pid for pid in doc.model.ids(key) if doc.model.placement(pid)["hidden"]]
-    found = picking.pick(doc.model, key, origin, direction, skip=hidden, stamp=fitting.stamp_of(doc), ground=ground is not False)
+    stamp = fitting.stamp_of(doc)
+    found = picking.pick(doc.model, key, origin, direction, skip=connect_host.hidden(doc.model, key, stamp), stamp=stamp, ground=ground is not False)
     return {"hit": None if found is None else found.as_dict()}

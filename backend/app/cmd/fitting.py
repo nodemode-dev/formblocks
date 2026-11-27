@@ -59,7 +59,7 @@ def attempt(doc, key: str, info: PartInfo, rotation: list, *, position=None, on=
     opts = connect_host.options(snap)
     quiet = replace(opts, overlap=OverlapSettings(enabled=False))
     moving = list(exclude)
-    skip = moving + connect_host.hidden(doc.model, key)
+    skip = moving + connect_host.hidden(doc.model, key, stamp)
     turn = tuple(float(v) for v in rotation)
     if hit is not None:
         found = fit(info, turn, hit, hash_, options=quiet, exclude=skip, grip=grip)

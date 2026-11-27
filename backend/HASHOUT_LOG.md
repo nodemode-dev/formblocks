@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The hidden placements are kept per stamp too · 0.3.0 (app/services/connect_host.py, app/cmd/fitting.py, app/cmd/placing.py, app/routers/place.py, app/cmd/commands/pointer.py)
+
+A profile of 300 previews on a 2,000-placement model put the two lists of hidden placements (one for the pick, one for the fit), each a walk over every placement, at a third of the time. `connect_host.hidden` now takes the same stamp as the hash and keeps its answer per submodel until the stamp moves, and every reader of the pointer asks it rather than walking the model itself. Checked in process: 3.9 ms a preview before, 3.0 ms after, the rest being the snap itself.
+
 ## part.place_at_ray and part.pick · 0.3.0 (app/cmd/commands/pointer.py, app/cmd/commands/part.py)
 
 The drop of `SPEC.md` 4.3 must put the part exactly where the ghost was, so `part.place_at_ray {part, colour, origin, direction, rotation?, held?, step?, snap?}` runs the same `placing.attempt` as the preview, with the same scene axes, and commits its pose as one undo step labelled like `part.place`; a place the overlap check refuses, or a ray at the sky, is refused and changes nothing. Its answer is the new placement in LDraw axes, as every other part command answers, and under `preview` the preview's own answer in scene axes, so the window can check the two agree. It takes the editing submodel, since the pointer is always in it. `part.pick {origin, direction, ground?}` is the read form of `/api/place/pick` for agents and the command line. The record-making tail of `part.place` became `put` so both commands place the same way. Checked against an engine on 8344: a ray straight down placed a 3001 at LDraw (0, -24, 0) as one undo step "Place 3001.dat", and a pick down the same ray met it at scene y = 24.
