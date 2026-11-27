@@ -216,7 +216,7 @@ def _scene(vector: list) -> list:
     "part.pivot",
     "Pivot",
     "Say what placements turn about when the pivot dial turns them: the centre of the box around their shapes with the X, Y and Z axes, or, for one part joined by a hinge, the hinge's point and axis alone;"
-    " with a pointer ray, the point where it meets a part of the submodel being edited, with X, Y and Z. Each point and axis in LDraw's axes and in the window's scene axes, with how far the box reaches from the point.",
+    " with a pointer ray, the point where it meets a part of the submodel being edited (or the connector within 8 LDU of it), with X, Y and Z, and as without a ray when it meets none. Each point and axis in LDraw's axes and in the window's scene axes, with how far the box reaches from the point.",
     params=(
         args.ids_param(),
         args.vector_param("origin", "A pointer ray's start in the window's scene axes (+Y up, LDU), to turn about the point it meets on a part.", False),
@@ -228,13 +228,11 @@ def pivot(doc, ids: list | None = None, origin: list | None = None, direction: l
     chosen = args.ids(doc, ids)
     box = placing.pivot_box(doc, chosen)
     reach = 0.0 if box is None else round(float(np.linalg.norm(np.subtract(box[1], box[0]))) / 2, 3)
-    hinge = None if origin is not None else placing.hinge_of(doc, chosen)
     if (origin is None) != (direction is None):
         raise CommandError("origin: give a pointer ray as origin and direction, both or neither.")
-    if origin is not None:
-        found = picking.pick(doc.model, doc.editing, origin, direction, skip=connect_host.hidden(doc.model, doc.editing, fitting.stamp_of(doc)), stamp=fitting.stamp_of(doc), ground=False)
-        if found is None:
-            raise CommandError("direction: the pointer ray meets no part, so there is no point to turn about.")
+    found = None if origin is None else picking.pick(doc.model, doc.editing, origin, direction, skip=connect_host.hidden(doc.model, doc.editing, fitting.stamp_of(doc)), stamp=fitting.stamp_of(doc), ground=False)
+    hinge = None if found is not None else placing.hinge_of(doc, chosen)
+    if found is not None:
         point = transform.settle_place(_on_connector(doc, found.key, list(found.ldraw().point)))
         if box is not None:
             lo, hi = box

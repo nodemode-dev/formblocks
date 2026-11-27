@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A pivot ray that meets no part answers the centre, not a refusal · 0.5.0 (app/cmd/commands/part.py)
+
+This corrects "part.pivot takes a pointer ray to turn about the point clicked". A click on empty space with the pivot tool is how the person goes back to the centre, so a refusal there was an expected answer reported as a failure: the throttled headless walk logged a 422 in the window's console for it. `part.pivot` with a ray that meets nothing now answers exactly what it answers with no ray (the centre, or the hinge). Checked in process on a 3001: a ray beside it answered kind `centre` about (0, -14, 0); rays onto it still answered their points.
+
 ## A clicked pivot within 8 LDU of a connector is the connector · 0.5.0 (app/cmd/commands/part.py)
 
 `SPEC.md` 5.2 sets the pivot by clicking "a connector or a point on a part". A point read off a triangle under the pointer has arbitrary decimals, so a brick turned about it lands off every grid (checked headless: a 3001 turned a quarter about a clicked point went to x 36.171, z -3.829). `part.pivot` with a ray now takes the nearest connector of the part met, placed by its pose, when it is within 8 LDU of the hit (a little more than a stud's radius, so a click anywhere on a stud's top takes the stud), and the hit itself otherwise. Checked in process on a 3001 at the origin: a ray 3.6 LDU from a stud's centre answered the stud (30, -24, -10); one on the top between studs 10 LDU from the nearest stud kept its point (30, -24, 0); one on the side face kept its point.
