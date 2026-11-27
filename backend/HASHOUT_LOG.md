@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The self-check names every data file the engine reads · 0.5.0 (formblocks_engine.py)
+
+`--selfcheck` listed the stud kind's data, the overrides and the categories under `data_files`; the clip and hinge kinds' `clip.json` and `hinge.json`, added in 0.5.0, were caught only indirectly, as a module that fails to import. They are now named with the others, so a freeze that drops one says which file is missing. These five are every file the engine's package reads beside its code (the rest of `app/` that is not Python is hashout logs and `FORMAT.md`). Checked: `./formblocks freeze` then `src-tauri/engine/formblocks-engine --selfcheck` answers `data_files` ok and `modules` ok, and the frozen `_internal/app` holds all five.
+
 ## "Saved with" follows a save to a project file · 0.5.0 (app/cmd/commands/model.py, app/services/model_info.py)
 
 `model.info`'s `builtWith` was read from the project lines the model was opened with, so after Save As to a `.fblk` the Info tab kept the value of the file it came from (none, for an LDraw file) until the new file was opened again. Writing a project file now keeps the library update it wrote in the document's file report (`savedWith`), which a later open or `model.new` replaces; `builtWith` prefers it. The model itself is not touched, so a save adds no undo step and an undo never brings an old value back. An export to `.ldr` or `.mpd` writes no library line and leaves it alone. Checked on an engine on 9270: the sample car opened as `car.ldr` said none, after Save As `.fblk` 2026-10, after a further Save As `.ldr` still 2026-10, after reopening the `.fblk` 2026-10, after `model.new` none.
