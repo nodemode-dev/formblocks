@@ -73,11 +73,14 @@ def _apply_snap(model) -> dict | None:
 
 def _write(doc, target, kind: str) -> int:
     project = kind == "fblk"
+    library = library_host.update_name() if project else None
     if project:
-        data = convert.write(doc.model, kind, doc.show_state(), library_host.update_name(), _snap_line())
+        data = convert.write(doc.model, kind, doc.show_state(), library, _snap_line())
     else:
         data = convert.write(doc.model, kind)
     files.write(target, data)
+    if project:
+        doc.report = doc.report | {"savedWith": library or (doc.model.meta.get("project") or {}).get("library")}
     return len(data)
 
 

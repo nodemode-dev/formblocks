@@ -149,7 +149,7 @@ def info(doc) -> dict:
         "licence": _header_line(main, "!LICENSE").removeprefix("Licensed under ").strip(),
         "path": doc.file,
         "kind": doc.file_kind,
-        "builtWith": project.get("library"),
+        "builtWith": doc.report.get("savedWith", project.get("library")),
         "library": status["update"] if status["installed"] else None,
         "counts": {
             "parts": sum(r["count"] for r in rows),
