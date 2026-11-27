@@ -949,6 +949,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Left drag from empty space | box selection, direction decides wholly inside or touching | [S31; our own design] |
 | Left drag on a part | move the selection | [S24] |
 | Alt+left drag on a part | copy the selection, decided in 0.4.0 (5.1) | [our own design] |
+| Left drag on a ring of the pivot dial; with Shift | turn the selection in angle steps; in whole degrees, decided in 0.5.0 (5.2) | [S25; our own design] |
 | Double click on a use of a submodel; on empty space | enter it; leave to the level above | [S32] |
 | Right drag; Alt+left drag from empty space | orbit | [S14, S42] |
 | Middle drag; Shift+right drag; Shift+Alt+left drag | pan | [S14, S42] |
