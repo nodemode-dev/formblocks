@@ -43,6 +43,12 @@ export const ICONS: Record<string, string> = {
   columns: s('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M8.5 4.5v15M15.5 4.5v15"/>'),
   fit: s('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
   palette: s('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6s.8-1.7 1.9-1.7h2.2a3.6 3.6 0 0 0 3.6-3.6c0-4.2-3.8-7.4-8.5-7.4z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="14.8" cy="7.8" r="1"/>'),
+  star: s('<path class="pal-star-fill" d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/>'),
+  grip: s('<path d="M9 6.5v.01M15 6.5v.01M9 12v.01M15 12v.01M9 17.5v.01M15 17.5v.01"/>'),
+  sizeSmall: s('<rect x="8" y="8" width="8" height="8" rx="1"/>'),
+  sizeMedium: s('<rect x="6" y="6" width="12" height="12" rx="1.2"/>'),
+  sizeLarge: s('<rect x="4" y="4" width="16" height="16" rx="1.5"/>'),
+  printed: s('<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M8 15l3-4 2.5 3 1.5-2 2 3"/><circle cx="9" cy="9.5" r="1"/>'),
 };
 
 export function icon(name: string): string {

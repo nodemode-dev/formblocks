@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The four glyphs live in the window's icon set · 0.3.0 (glyphs.ts, ../icons.ts)
+
+This replaces "Four glyphs of the palette's own beside the window's icon set". The star, the grip, the three size squares and the printed-parts picture are now entries of `ICONS` in `ui/icons.ts`, drawn exactly as before, so every icon of the window is in the one module `CLAUDE.md` names. `glyph` stays as the name the palette's modules call, now simply `icon`, so no caller changed. The star keeps its `pal-star-fill` class, which the tile and category stylesheets fill. Checked: `npm run typecheck`; looked at headless, the grip, star, printed switch and size squares draw as before.
+
 ## The three tile sizes read the thumbnail tokens · 0.3.0 (tile.css)
 
 "A tile is a fixed box" made the three sizes from the spacing scale because the tokens had no thumbnail sizes, and said `--thumb-sm`, `--thumb` and `--thumb-lg` in `tokens.css` would be their right home. Those tokens now exist with the same values (48, 64 and 96 pixels), so `--pp-thumb` reads them and a theme can change the sizes in one place. Nothing on screen moves. Checked headless: a medium tile's picture square is still 64 pixels wide.
