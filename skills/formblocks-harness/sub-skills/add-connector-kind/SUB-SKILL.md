@@ -1,6 +1,6 @@
 ---
 name: add-connector-kind
-description: Adds a connector kind to FormBlocks' connection model as a module that registers itself in backend/app/connect/kinds/, with its data beside it as JSON. Use when adding a joint beyond studs, anti-studs, clips, bars and the hinge families, such as pins or axles, when correcting the primitive list of an existing kind, or when a part's connectors come out wrong.
+description: Adds a connector kind to FormBlocks' connection model as a module that registers itself in backend/app/connect/kinds/, with its data beside it as JSON. Use when adding a joint beyond studs, anti-studs, clips, bars, the hinge families, pins and axles, such as ball joints or gears, when correcting the primitive list of an existing kind, or when a part's connectors come out wrong.
 ---
 
 # Add a connector kind
@@ -16,7 +16,7 @@ Load `sub-skills/laws-and-logs/SUB-SKILL.md` and `sub-skills/clean-room-and-spec
 
 ## Where the module lives
 
-- `backend/app/connect/kinds/[kind].py`, one module per kind or per family of kinds. `kinds.load()` imports every module in the package whose name does not start with `_`, in name order, so no list is edited anywhere.
+- `backend/app/connect/kinds/[kind].py`, one module per kind or per family of kinds (`pin.py` holds three pin kinds, `axle.py` two, and `_shaft.py` is the measuring they share). `kinds.load()` imports every module in the package whose name does not start with `_`, in name order, so no list is edited anywhere.
 - The module's data (primitive file names, tolerances) sits beside it as `[kind].json` and is read when the module loads, so a list can be corrected without touching code. A data file that cannot be read stops the engine with a sentence naming the file.
 - At the end of the module, one call per kind: `PIN = register(PinKind())`.
 
