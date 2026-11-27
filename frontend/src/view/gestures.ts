@@ -1,5 +1,5 @@
 import type { PointerRay } from './doc-types';
-import { dragPort, holdingCopies, setDragDisplay, type DragGhost, type DragSession } from './drag-hub';
+import { dragPort, holdingCopies, setDragDisplay, showDragGhosts, type DragGhost, type DragSession } from './drag-hub';
 import type { ScreenRect } from './pick';
 
 export interface Mods {
@@ -56,7 +56,11 @@ export class Gestures {
     this.on('pointermove', (e) => this.move(e as PointerEvent));
     this.on('pointerup', (e) => this.up(e as PointerEvent));
     this.on('pointercancel', () => this.cancel());
-    this.on('pointerleave', () => { if (!this.press) this.h.leave(); });
+    this.on('pointerleave', () => {
+      if (this.press) return;
+      this.h.leave();
+      if (holdingCopies()) showDragGhosts(null);
+    });
     this.on('pointerenter', () => this.h.enter());
     this.on('wheel', (e) => this.wheel(e as WheelEvent), { passive: false });
     this.on('contextmenu', (e) => e.preventDefault());

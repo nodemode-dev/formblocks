@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Held copies hide when the pointer leaves the view · 0.4.0 (gestures.ts)
+
+`SPEC.md` 4.2 hides a held ghost while the pointer is outside the viewport and keeps the pick. Copies held by Ctrl+D are drawn by the drag ghost set, which the viewport's `leave` does not know, so they stayed where the pointer had left them while the person used the palette. When the pointer leaves with copies held, the gestures now clear the set through the hub's display; the placing module still holds them and shows them again at the next move inside. Looked at headless: the copy was drawn seated on the brick while the pointer was over the view and gone with the pointer over the palette, the status still saying the copies were held.
+
 ## A drag answers Ctrl and the wheel without a pointer move, and ends when the pointer is lost · 0.4.0 (gestures.ts)
 
 The drag asked the engine only on pointer moves, so pressing or letting go of Ctrl with the pointer still left the ghosts seated (or not) as before until the next move, and a wheel zoom in the middle of a drag left them where the old camera's ray had put them. A Ctrl or Cmd key going down or up during a drag, and a wheel step, now send the ray at the pointer's last place again, with snapping off while the key is down (`SPEC.md` 7.3). A drag also ends, putting nothing down, when the canvas loses the pointer capture for any reason but the release (another window taking it) or the window loses focus, since the button's release would then never arrive. Walked headless: with the pointer still, Ctrl down sent `snap: false` and the answer came back not seated, Ctrl up sent it without and it seated again; a wheel step sent a new request; the drop then put the brick where the last answer said, layout shift 0.
