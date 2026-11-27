@@ -565,6 +565,7 @@ async function askPivot(): Promise<void> {
 export function togglePivotTool(on = !tool): void {
   if (on === tool) return;
   tool = on;
+  lastRing = null;
   if (!on && pivot?.kind === 'point') void askPivot();
   else paintDial();
 }
@@ -603,8 +604,34 @@ onPick(() => paintDial());
 function showTurn(t: Turning, degrees: number, up: number[]): void {
   previewTurn({ ids: t.ids, axis: t.axis.scene, point: t.point, degrees, up });
   setDialState({ up, blocked: t.blocked });
+  for (const fn of angleWatch) fn(degrees);
   const words = { count: countOf(t.ids.length), angle: Math.round(degrees * 100) / 100, axis: S.turn.axes[t.axis.name] ?? t.axis.name };
   tell(fill(t.blocked ? S.turn.blocked : S.turn.turning, words));
+}
+
+let lastRing: number | null = null;
+const angleWatch = new Set<(degrees: number | null) => void>();
+
+export function onTurnAngle(fn: (degrees: number | null) => void): void { angleWatch.add(fn); }
+
+function typedAxis(): PivotAxis | null {
+  const p = pivot;
+  if (!p) return null;
+  const axes = dialAxes(p);
+  return (lastRing !== null ? axes[lastRing] : undefined) ?? axes.find((a) => a.name === 'y') ?? axes[0] ?? null;
+}
+
+export function typedAxisName(): string {
+  const a = typedAxis();
+  return a ? S.turn.axes[a.name] ?? a.name : '';
+}
+
+export async function typeTurn(degrees: number): Promise<boolean> {
+  const p = pivot;
+  const axis = typedAxis();
+  if (!p || !axis || turning || held || drag || pasting) return false;
+  if (Math.abs(degrees % 360) < 1e-9) return true;
+  return runCommand('part.rotate', { ids: p.ids, axis_vector: axis.axis, angle: degrees, about: p.about });
 }
 
 async function askTurn(t: Turning, degrees: number): Promise<void> {
@@ -634,6 +661,7 @@ function endTurn(t: Turning): void {
   t.token = ++serial;
   previewTurn(null);
   setDialState(null);
+  for (const fn of angleWatch) fn(null);
   noticeOver(told);
   if (pivot?.kind === 'point') paintDial();
   else void askPivot();
@@ -662,6 +690,7 @@ setTurnPort({
     if (!p || turning || held || drag) return null;
     const axis = dialAxes(p)[ring];
     if (!axis) return null;
+    lastRing = ring;
     const t: Turning = { ids: p.ids.slice(), axis, about: p.about, point: p.scene, shown: 0, good: 0, up: NO_LIFT, blocked: false, asking: null, queued: null, token: ++serial };
     turning = t;
     setDialState({ active: ring, blocked: false, up: NO_LIFT });
