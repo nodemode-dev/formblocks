@@ -29,8 +29,8 @@ button { font: inherit; }
 
 .ui-parts { min-width: 0; min-height: 0; overflow: hidden; border-right: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
 .ui-main { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg-primary); }
-.ui-viewport { position: absolute; inset: 0; }
-.ui-hud { position: absolute; inset: 0; z-index: var(--z-hud); pointer-events: none; }
+.ui-main > .ui-viewport { position: absolute; inset: 0; }
+.ui-main > .ui-hud { position: absolute; inset: 0; z-index: var(--z-hud); pointer-events: none; }
 .ui-hud > * { pointer-events: auto; }
 .ui-right { display: grid; grid-template-rows: var(--colours-h) minmax(0, 1fr) var(--details-h); min-width: 0; min-height: 0; overflow: hidden; border-left: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
 .ui-colours, .ui-tabs, .ui-details { min-width: 0; min-height: 0; overflow: hidden; }
