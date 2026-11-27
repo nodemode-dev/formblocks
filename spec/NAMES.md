@@ -37,7 +37,8 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 
 - **viewport**: the 3D view in the centre of the window.
 - **ground**: the plane at height zero in the viewport, with stud lines; it acts as an endless plate.
-- **toolbar**: the row of tools and switches under the menu bar.
+- **top bar**: the row across the top with the menu, the model's file name, the file tools and the edit and window tools; FormBlocks has no separate toolbar row.
+- **step strip**: the row under the viewport with the step controls, a chip per step and the New Step button.
 - **status bar**: the line along the bottom with the selection, hints, the step, the pointer's position and progress.
 - **parts palette**: the panel on the left for finding and picking parts.
 - **Categories, Favourites, Recent, Hidden**: the four lists of the parts palette.
@@ -47,7 +48,7 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **model tree**: the tree of the model's placements and submodels in step order.
 - **Submodels list**: the list under the model tree naming every submodel and its number of uses.
 - **Steps tab**: the list of the steps of the submodel being edited.
-- **step controls**: first, previous, next and last step, on the toolbar.
+- **step controls**: first, previous, next and last step, on the step strip.
 - **details panel**: the panel at the bottom right showing and editing the selection's position, rotation and colour.
 - **path**: the line at the top left of the viewport showing which submodel is being edited.
 - **view menu**: the small menu at the bottom right of the viewport with views, fit and projection.

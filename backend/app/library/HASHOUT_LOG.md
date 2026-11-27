@@ -2,6 +2,14 @@
 
 Reasons for the parts library service, newest first.
 
+## The fetch names the engine's version from one place · 0.3.0 (download.py)
+
+The download's user agent was the literal `FormBlocks/0.2.0`, a version site that the release's hand bump of `CLAUDE.md`'s list did not name, so it would have gone on saying 0.2.0. It is now made from `app.__version__`, which the release bumps, so the library's server is told the version that is running. Checked in process: `FormBlocks/0.2.0` before the release commit, from the one site.
+
+## An empty search inside a list answers the list · 0.3.0 (search.py)
+
+`SPEC.md` 2.3 has the search cover every list, and with nothing typed a list is simply its parts. The search answered an empty query with no hits outside a category, so the parts palette had to fill Favourites, Recent and Hidden one `GET /api/parts/{name}` at a time. With no words and no number, a `within` list now answers its own parts in the list's order (newest first for Recent, as the settings keep them), each name once, moved numbers followed as in any hit, hidden parts still left out of the other lists; a name the library does not have is left out, as a search leaves it out. Printed parts are not filtered here: the person put them in the list. With words typed nothing changes. Checked in process on the 2026-10 library: `['3001', '3023', '3626bp01', '99999', '3001.dat']` answered 3001, 3023 (moved to 3023b) and 3626bp01 in that order; an empty query in Brick still gave 426 parts and an empty query over everything none.
+
 ## A fetch is used once it is done · 0.2.0 (service.py)
 
 The folder named in settings is looked for before the fetched one, so a person who had pointed FormBlocks at a folder and then fetched the library kept working from the old folder. Fetching is the person's latest choice, so a successful fetch now clears the folder setting in the service and locates again; `status` then reports the source `fetched`, and the engine must write the cleared setting back to the settings file. A folder named by `FORMBLOCKS_LDRAW_DIR` still comes first, since the environment is set outside the app on purpose.
@@ -80,7 +88,7 @@ The standard library's `urllib` is enough and honours the system's proxy setting
 
 ## Search and its ranking · 0.2.0 (search.py)
 
-The ranks are those of `spec/SPEC.md` 2.3: the exact part number, then numbers that start with what was typed, then parts whose description holds every word, then parts that match only once keywords, category and number are added; within a rank the shorter description (runs of spaces counted as one) and then the natural number order. Only a query with no space is tried as a number, and `3023.dat` counts as `3023`. Files the palette does not list (moved, alias, obsolete, third-party, physical colour) are found only by their exact number, and a moved file's hit carries its final target's description so the palette can show the pointer. Printed parts are left out unless asked for, except on an exact number. `within` limits a search to Favourites, Recent or Hidden, which the settings hold, and `exclude` takes out parts the person hid; an empty query with a category lists that category in natural order. Keywords that name another catalogue (`BrickLink 3023`) are searchable as written, as `spec/LDRAW.md` asks, so a prefix such as `brick` also reaches them, but only in the last rank.
+The ranks are those of `spec/SPEC.md` 2.3: the exact part number, then numbers that start with what was typed, then parts whose description holds every word, then parts that match only once keywords, category and number are added; within a rank the shorter description (runs of spaces counted as one) and then the natural number order. Only a query with no space is tried as a number, and `3023.dat` counts as `3023`. Files the palette does not list (moved, alias, obsolete, third-party, physical colour) are found only by their exact number, and a moved file's hit carries its final target's description so the palette can show the pointer. Printed parts are left out unless asked for, except on an exact number. `within` limits a search to Favourites, Recent or Hidden, which the settings hold, and `exclude` takes out parts the person hid; an empty query with a category lists that category in natural order. Keywords that give another catalogue's name and number are searchable as written, as `spec/LDRAW.md` asks, so a prefix such as `brick` also reaches them, but only in the last rank.
 
 ## The index saved once, rebuilt when the library changes · 0.2.0 (indexstore.py)
 

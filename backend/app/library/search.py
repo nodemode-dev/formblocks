@@ -78,10 +78,13 @@ def search(
     number = _number_query(text)
     words = tokens(text)
     wanted_category = category.strip().lower()
-    inside = {part_number(item) for item in within} if within is not None else None
+    order = list(dict.fromkeys(part_number(item) for item in within)) if within is not None else []
+    inside = set(order) if within is not None else None
+    browsing = inside is not None and not number and not words
     hidden = {part_number(item) for item in exclude} if exclude else set()
+    ranks = {name: RANK_DESCRIPTION for name in order} if browsing else _ranked(index, number, words, wanted_category)
     hits: list[Hit] = []
-    for found_number, rank in _ranked(index, number, words, wanted_category).items():
+    for found_number, rank in ranks.items():
         entry = index.get(found_number)
         if entry is None:
             continue
@@ -91,12 +94,12 @@ def search(
             continue
         if wanted_category and entry.category.lower() != wanted_category:
             continue
-        if entry.printed and not include_printed and rank != RANK_NUMBER:
+        if entry.printed and not include_printed and rank != RANK_NUMBER and not browsing:
             continue
         target = index.follow(entry.number) if entry.kind == KIND_MOVED else None
         hits.append(Hit(entry, rank, target))
     if number or words:
         hits.sort(key=lambda hit: (hit.rank, len(collapse(hit.entry.description)), natural_key(hit.entry.number)))
-    else:
+    elif not browsing:
         hits.sort(key=lambda hit: (natural_key(hit.entry.description), natural_key(hit.entry.number)))
     return hits if limit is None else hits[: max(0, limit)]

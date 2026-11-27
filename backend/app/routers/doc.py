@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from app.cmd import runner
 from app.doc.document import document
+from app.services import model_info
 
 router = APIRouter(tags=["doc"])
 
@@ -15,6 +16,45 @@ class StepBody(BaseModel):
 @router.get("/doc")
 def read() -> dict:
     return document().snapshot()
+
+
+def _tree() -> dict:
+    doc = document()
+    with doc.lock:
+        return model_info.tree(doc)
+
+
+@router.get("/doc/tree")
+async def tree() -> dict:
+    return await run_in_threadpool(_tree)
+
+
+def _info() -> dict:
+    doc = document()
+    with doc.lock:
+        return model_info.info(doc)
+
+
+@router.get("/doc/info")
+async def info() -> dict:
+    return await run_in_threadpool(_info)
+
+
+def _parts_csv(scope: str, group: str, separator: str) -> str:
+    doc = document()
+    with doc.lock:
+        return model_info.parts_csv(model_info.parts_rows(doc, scope, group), separator)
+
+
+@router.get("/doc/parts.csv")
+async def parts_csv(
+    scope: str = Query("model", pattern="^(model|submodel|step)$"),
+    group: str = Query("part", pattern="^(part|colour)$"),
+    separator: str = Query("comma", pattern="^(comma|tab)$"),
+) -> Response:
+    text = await run_in_threadpool(_parts_csv, scope, group, separator)
+    kind = "text/tab-separated-values" if separator == "tab" else "text/csv"
+    return Response(text.encode("utf-8"), media_type=kind + "; charset=utf-8")
 
 
 @router.get("/doc/changes")

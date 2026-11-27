@@ -72,13 +72,16 @@ def status(doc) -> dict:
     params=(
         Param("text", "string", "Name words in any order, such as dark blue.", False, 200),
         Param("group", "string", "solid, transparent, chrome, pearl, metallic, rubber or material.", False, 20),
-        Param("hue", "string", "A hue family, such as red or blue.", False, 40),
+        Param("hue", "string", "One hue family, written as each colour's hue field writes it: reds, oranges, yellows, greens, blues, purples, pinks, browns or greys; all or left out for every family.", False, 40),
     ),
     kind="read",
 )
 def colours(doc, text: str = "", group: str = "", hue: str = "") -> dict:
+    from app.library.colours import HUES
     from app.routers import colours as route
 
     if group not in GROUPS:
         raise CommandError("group must be one of %s, not %s." % (", ".join(g for g in GROUPS if g), group))
+    if hue not in ("", "all", *HUES):
+        raise CommandError("hue must be one of %s or all, not %s." % (", ".join(HUES), hue))
     return _library(lambda: route.colours(group, hue, text))

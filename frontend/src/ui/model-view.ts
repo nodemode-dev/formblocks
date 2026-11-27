@@ -1,44 +1,100 @@
-import { onShellMounted } from '../app';
-import type { Placement } from '../io/api';
+import { onShellMounted } from './shell';
+import { api, type Ray } from '../io/api';
+import { colourTable, onColours } from '../io/lookup';
 import { docStore } from './doc-store';
-import { el, patchList, q, setHidden, setText } from './dom';
+import type { Ghost, PointerPhase, ViewModule, Viewport, ViewName } from './mounts';
+import { noticeError } from './notice';
+import { runCommand } from './run';
 
-const VIEW = `<div class="ui-model-head"><h1 class="ui-model-title">Model</h1><span class="ui-model-count">0 parts</span></div>
-<p class="ui-model-path"></p>
-<div class="ui-model-scroll"><ol class="ui-model-list" aria-label="Parts of the submodel being edited"></ol><p class="ui-model-empty">No parts yet. Place parts from the command line, or ask an agent in the dock.</p></div>`;
+const views = import.meta.glob<ViewModule>('../view/index.ts', { eager: true });
 
-const ROW = `<li class="ui-part-row"><span class="ui-part-id"></span><span class="ui-part-name"></span><span class="ui-part-colour"></span><span class="ui-part-where"></span></li>`;
+let view: Viewport | null = null;
+const ready = new Set<(v: Viewport) => void>();
+const pointer = new Set<(ray: Ray, phase: PointerPhase) => boolean>();
+const hover = new Set<(id: string | null) => void>();
 
-function where(p: Placement): string {
-  const [x, y, z] = p.position.map((v) => Number(v.toFixed(3)));
-  return `${x}, ${y}, ${z} · step ${p.step ?? 1}${p.hidden ? ' · hidden' : ''}`;
+export const viewport = (): Viewport | null => view;
+
+export function whenViewport(fn: (v: Viewport) => void): void {
+  if (view) fn(view);
+  else ready.add(fn);
+}
+
+export function onViewportPointer(fn: (ray: Ray, phase: PointerPhase) => boolean): void { pointer.add(fn); }
+
+export function onViewportHover(fn: (id: string | null) => void): void { hover.add(fn); }
+
+export function showGhost(g: Ghost | null): void { view?.setGhost(g); }
+
+export function thumbnail(part: string, colour: number, px: number): Promise<string> {
+  return view ? view.thumbnail(part, colour, px) : Promise.reject(new Error('no viewport'));
+}
+
+export function setView(name: ViewName): void { view?.setView(name); }
+
+export function fitView(): void { view?.fit(); }
+
+let picking = false;
+
+export function setPicking(on: boolean): void { picking = on; }
+
+function pick(ids: string[], additive: boolean): void {
+  if (picking) return;
+  if (!ids.length) {
+    if (!additive && docStore.state.selection.length) void runCommand('select.clear');
+    return;
+  }
+  if (!additive) { void runCommand('select.set', { ids }); return; }
+  const off = ids.filter((id) => docStore.isSelected(id));
+  const on = ids.filter((id) => !docStore.isSelected(id));
+  if (on.length) void runCommand('select.add', { ids: on });
+  else if (off.length) void runCommand('select.remove', { ids: off });
+}
+
+const stepShown = (): number | null => {
+  const s = docStore.state;
+  return s.step < s.steps ? s.step : null;
+};
+
+function feed(v: Viewport): void {
+  const snap = docStore.snapshot();
+  if (!snap) return;
+  v.setDoc(snap);
+  v.setSelection(snap.selection);
+  v.setStep(stepShown());
 }
 
 onShellMounted(({ hosts }) => {
-  const main = hosts.main;
-  main.innerHTML = VIEW;
-  const list = q<HTMLOListElement>(main, '.ui-model-list');
-  const empty = q(main, '.ui-model-empty');
-  const count = q(main, '.ui-model-count');
-  const title = q(main, '.ui-model-title');
-  const path = q(main, '.ui-model-path');
-
-  docStore.onChange(({ doc, changed }) => {
-    patchList<Placement>(list, doc.placements, {
-      key: (p) => p.id,
-      create: () => el(ROW),
-      update: (node, p) => {
-        if (!changed.has(p.id)) return;
-        setText(q(node, '.ui-part-id'), p.id);
-        setText(q(node, '.ui-part-name'), p.part);
-        setText(q(node, '.ui-part-colour'), `colour ${p.colour}`);
-        setText(q(node, '.ui-part-where'), where(p));
-      },
+  const m = views['../view/index.ts'];
+  if (typeof m?.createViewport !== 'function') return;
+  const host = hosts.viewport;
+  try {
+    view = m.createViewport(host, {
+      fetchMesh: (part) => api.mesh(part),
+      colours: () => colourTable().then((t) => t.colours),
+      onPick: pick,
+      onHover: (id) => { for (const fn of hover) fn(id); },
+      onPointer: (ray, phase) => { for (const fn of pointer) if (fn(ray, phase)) return; },
     });
-    const n = doc.placements.length;
-    setText(title, doc.title || 'Model');
-    setText(path, `${doc.path ?? 'Not saved yet'}${doc.dirty ? ' · unsaved changes' : ''}`);
-    setText(count, n === 1 ? '1 part' : `${n} parts`);
-    setHidden(empty, n > 0);
+  } catch (err) {
+    noticeError(err);
+    return;
+  }
+  const v = view;
+  if (docStore.ready) feed(v);
+  for (const fn of ready) fn(v);
+  ready.clear();
+  new ResizeObserver(() => v.resize()).observe(host);
+  onColours(() => v.refreshColours());
+
+  docStore.onChange((c) => {
+    const v = view;
+    if (!v) return;
+    if (c.reset && c.snapshot) v.setDoc(c.snapshot);
+    else if (c.changes) v.applyChanges(c.changes);
+    const before = c.before;
+    const s = docStore.state;
+    if (c.reset || !before || before.selection.join() !== s.selection.join()) v.setSelection(s.selection);
+    if (c.reset || !before || before.step !== s.step || before.steps !== s.steps) v.setStep(stepShown());
   });
 });

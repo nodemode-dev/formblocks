@@ -34,6 +34,12 @@ def selfcheck() -> int:
         info["routers"] = len(app.main.ROUTERS)
         info["commands"] = len(registry.catalogue())
         info["tools"] = len(mcp.tool_list())
+        from app.connect import overrides
+        from app.connect.kinds import stud
+        from app.library import categories
+
+        gone = [str(p) for p in (stud.DATA_FILE, overrides.DEFAULT_PATH, categories.DATA_FILE) if not p.is_file()]
+        info["data_files"] = "missing: " + ", ".join(gone) if gone else "ok"
     except Exception as exc:
         info["app"] = f"failed: {exc!r}"
         print(json.dumps(info))

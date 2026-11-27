@@ -1,39 +1,150 @@
-import { onShellMounted } from '../app';
+import { onShellMounted } from './shell';
+import { library, type Progress } from '../io/library';
 import { live, type LinkState } from '../io/live';
+import { askPart, colourOf, onColours, partInfo } from '../io/lookup';
+import { settings } from '../io/settings';
 import { VERSION } from '../version';
+import { commands, keyLabel } from './commands';
 import { docStore } from './doc-store';
-import { q, setAttr, setText } from './dom';
+import { el, q, setAttr, setClass, setText, setTitle } from './dom';
+import { icon } from './icons';
+import { onViewportHover } from './model-view';
 import { onNotice, type Tone } from './notice';
+import { onPointerPlace } from './placing';
+import { runCommand } from './run';
+import { S, fill, plural } from './strings';
 
-const LINK: Record<LinkState, string> = { idle: 'Starting', connecting: 'Connecting to the engine', open: 'Engine connected', closed: 'Engine not reachable' };
 const CLEAR_AFTER_MS = 6000;
+const T = S.status;
+
+const BAR = `<span class="ui-status-link" data-state="idle"><span class="ui-status-dot"></span></span>
+<span class="ui-status-sel"></span>
+<span class="ui-status-message" role="status" aria-live="polite"></span>
+<span class="ui-status-step"></span>
+<span class="ui-status-at"></span>
+<span class="ui-status-switches"></span>
+<span class="ui-status-progress" data-on="false"><span class="ui-status-progress-text"></span><span class="ui-status-progress-bar"><span class="ui-status-progress-fill"></span></span></span>
+<span class="ui-status-version"></span>`;
+
+commands.add(
+  { id: 'snap.toggle', title: T.snap.title, summary: T.snap.summary, icon: 'snap', group: S.group.view, keys: 'S', run: () => { void runCommand('snap.set', { on: !settings.value.snap }).then(() => settings.refresh()); } },
+  { id: 'grid.next', title: T.grid.title, summary: T.grid.summary, icon: 'grid', group: S.group.view, keys: 'G', run: () => { void runCommand('grid.step', { step: settings.nextGrid() }).then(() => settings.refresh()); } },
+  { id: 'overlap.toggle', title: T.overlap.title, summary: T.overlap.summary, icon: 'overlap', group: S.group.view, keys: 'O', run: () => { void runCommand('overlap.set', { on: !settings.value.overlap }).then(() => settings.refresh()); } },
+);
+
+function switchButton(id: string, cls: string): HTMLButtonElement {
+  const c = commands.get(id);
+  const b = el<HTMLButtonElement>(`<button class="ui-status-switch ${cls}" type="button" data-cmd="${id}">${icon(c?.icon ?? 'info')}<span class="ui-status-switch-text"></span></button>`);
+  b.setAttribute('aria-label', c?.title ?? id);
+  return b;
+}
+
+function selectionText(): string {
+  const ids = docStore.state.selection;
+  if (!ids.length) return T.nothing;
+  const colours = new Set(ids.map((id) => docStore.placements.get(id)?.colour));
+  return fill(T.selected, { parts: plural(ids.length, T.part, T.parts), colours: plural(colours.size, T.colour, T.colours) });
+}
+
+function hoverText(id: string): string {
+  const p = docStore.placements.get(id);
+  if (!p) return id;
+  const info = partInfo(p.part);
+  if (info === undefined) void askPart(p.part).then(() => undefined);
+  const name = info?.description || p.part.replace(/\.dat$/i, '');
+  const colour = colourOf(p.colour)?.label ?? String(p.colour);
+  return `${id} · ${name} · ${colour}`;
+}
+
+function progressText(p: Progress): string {
+  const pct = p.total ? Math.floor((p.done / p.total) * 100) : null;
+  const word = T.stages[p.stage] ?? T.working;
+  return pct === null ? word : `${word} ${pct}%`;
+}
 
 onShellMounted(({ hosts }) => {
   const bar = hosts.status;
-  bar.innerHTML = '<span class="ui-status-link" data-state="idle"><span class="ui-status-dot"></span><span class="ui-status-link-text"></span></span><span class="ui-status-message" role="status" aria-live="polite"></span><span class="ui-status-rev"></span><span class="ui-status-version"></span>';
+  bar.innerHTML = BAR;
   const link = q(bar, '.ui-status-link');
-  const linkText = q(bar, '.ui-status-link-text');
+  const sel = q(bar, '.ui-status-sel');
   const message = q(bar, '.ui-status-message');
-  const rev = q(bar, '.ui-status-rev');
-  setText(q(bar, '.ui-status-version'), `FormBlocks ${VERSION}`);
+  const step = q(bar, '.ui-status-step');
+  const at = q(bar, '.ui-status-at');
+  const progress = q(bar, '.ui-status-progress');
+  const progressText_ = q(bar, '.ui-status-progress-text');
+  const progressFill = q(bar, '.ui-status-progress-fill');
+  const snap = switchButton('snap.toggle', 'is-snap');
+  const grid = switchButton('grid.next', 'is-grid');
+  const overlap = switchButton('overlap.toggle', 'is-overlap');
+  q(bar, '.ui-status-switches').append(snap, grid, overlap);
+  setText(q(bar, '.ui-status-version'), `${S.app} ${VERSION}`);
 
   const paintLink = (s: LinkState): void => {
     setAttr(link, 'data-state', s);
-    setText(linkText, LINK[s]);
+    setTitle(link, T.link[s]);
+    setAttr(link, 'aria-label', T.link[s]);
   };
   paintLink(live.state);
   live.onState(paintLink);
 
-  docStore.onChange(({ doc }) => setText(rev, `Revision ${doc.revision}`));
+  const paintSwitches = (): void => {
+    const v = settings.value;
+    setClass(snap, 'is-on', v.snap);
+    setAttr(snap, 'aria-pressed', String(v.snap));
+    setText(q(snap, '.ui-status-switch-text'), v.snap ? T.snap.on : T.snap.off);
+    setTitle(snap, `${T.snap.summary} · ${keyLabel('S')}`);
+    setText(q(grid, '.ui-status-switch-text'), T.gridSteps[v.grid_step]);
+    setTitle(grid, `${T.grid.summary} · ${keyLabel('G')}`);
+    setClass(overlap, 'is-on', v.overlap);
+    setAttr(overlap, 'aria-pressed', String(v.overlap));
+    setText(q(overlap, '.ui-status-switch-text'), v.overlap ? T.overlap.on : T.overlap.off);
+    setTitle(overlap, `${T.overlap.summary} · ${keyLabel('O')}`);
+  };
+  paintSwitches();
+  settings.onChange(paintSwitches);
+
+  const paintDoc = (): void => {
+    const s = docStore.state;
+    setText(sel, selectionText());
+    const sub = docStore.editing();
+    const where = !sub || sub.main ? T.main : (sub.title || sub.name);
+    setText(step, fill(T.step, { step: s.step, steps: s.steps, where }));
+  };
+  docStore.onChange(paintDoc);
+  onColours(paintDoc);
+  paintDoc();
 
   let timer = 0;
+  let noticeShown = false;
+  let hoverId: string | null = null;
   const say = (text: string, tone: Tone): void => {
     window.clearTimeout(timer);
+    noticeShown = true;
     setAttr(message, 'data-tone', tone);
     setText(message, text);
-    if (tone !== 'error') timer = window.setTimeout(() => setText(message, ''), CLEAR_AFTER_MS);
+    if (tone !== 'error') timer = window.setTimeout(() => { noticeShown = false; paintHover(); }, CLEAR_AFTER_MS);
   };
+  const paintHover = (): void => {
+    if (noticeShown) return;
+    setAttr(message, 'data-tone', 'hint');
+    setText(message, hoverId ? hoverText(hoverId) : '');
+  };
+  onViewportHover((id) => { hoverId = id; paintHover(); });
   onNotice(({ text, tone }) => say(text, tone));
-  docStore.onFailure(() => say('The model could not be read from the engine.', 'error'));
-  live.onState((s) => { if (s === 'open' && message.dataset.tone === 'error') setText(message, ''); });
+  docStore.onFailure(() => say(T.readFailed, 'error'));
+  live.onState((s) => { if (s === 'open' && message.dataset.tone === 'error') { noticeShown = false; paintHover(); } });
+
+  onPointerPlace((p) => {
+    if (!p) { setText(at, ''); return; }
+    const [x = 0, y = 0, z = 0] = p.map((v) => Math.round(v * 100) / 100);
+    setText(at, fill(T.at, { x, y, z }));
+  });
+
+  const paintProgress = (p: Progress | null): void => {
+    setAttr(progress, 'data-on', String(!!p));
+    if (!p) return;
+    setText(progressText_, progressText(p));
+    progressFill.style.transform = `scaleX(${p.total ? Math.min(1, p.done / p.total) : 0.1})`;
+  };
+  library.onChange((_s, p) => paintProgress(p));
 });

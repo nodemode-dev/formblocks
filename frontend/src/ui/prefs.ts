@@ -1,0 +1,219 @@
+import { api, type GridStep } from '../io/api';
+import { library } from '../io/library';
+import { GRID_STEPS, settings } from '../io/settings';
+import { commands, keyLabel } from './commands';
+import { Dialog } from './dialogs';
+import { el, patchList, q, setHidden, setText } from './dom';
+import { notice, noticeError } from './notice';
+import { keepHolding, setKeepHolding } from './placing';
+import { runCommand } from './run';
+import { S, fill } from './strings';
+import { currentTheme, onTheme, setTheme, type Theme } from './themes';
+
+const T = S.prefs;
+
+type Page = 'general' | 'appearance' | 'keys' | 'library';
+const PAGES: Page[] = ['general', 'appearance', 'keys', 'library'];
+
+function row(words: string, label: string, note: string, control: HTMLElement): HTMLElement {
+  const r = el(`<div class="ui-pref-row"><div class="ui-pref-text"><div class="ui-pref-label"></div><div class="ui-note ui-pref-note"></div></div><div class="ui-pref-control"></div></div>`);
+  r.dataset.words = `${words} ${label} ${note}`.toLowerCase();
+  setText(q(r, '.ui-pref-label'), label);
+  setText(q(r, '.ui-pref-note'), note);
+  setHidden(q(r, '.ui-pref-note'), !note);
+  q(r, '.ui-pref-control').append(control);
+  return r;
+}
+
+function toggle(label: string): HTMLInputElement {
+  const box = el<HTMLInputElement>('<input class="ui-pref-switch" type="checkbox" role="switch">');
+  box.setAttribute('aria-label', label);
+  return box;
+}
+
+function choice<V extends string>(label: string, options: Array<[V, string]>): HTMLSelectElement {
+  const sel = el<HTMLSelectElement>('<select class="ui-input ui-pref-select"></select>');
+  sel.setAttribute('aria-label', label);
+  for (const [value, text] of options) {
+    const o = document.createElement('option');
+    o.value = value;
+    o.textContent = text;
+    sel.append(o);
+  }
+  return sel;
+}
+
+class Preferences extends Dialog {
+  private readonly search = el<HTMLInputElement>(`<input class="ui-input ui-pref-search" type="search" spellcheck="false" autocomplete="off" placeholder="${T.search}" aria-label="${T.search}">`);
+  private readonly nav = el('<nav class="ui-pref-nav" role="tablist"></nav>');
+  private readonly pages = new Map<Page, HTMLElement>();
+  private readonly tabs = new Map<Page, HTMLButtonElement>();
+  private page: Page = 'general';
+
+  constructor() {
+    super(T.title, 'prefs');
+    const layout = el('<div class="ui-pref-layout"><div class="ui-pref-pages"></div></div>');
+    layout.prepend(this.nav);
+    const holder = q(layout, '.ui-pref-pages');
+    for (const p of PAGES) {
+      const tab = el<HTMLButtonElement>(`<button class="ui-pref-tab" type="button" role="tab">${T.pages[p]}</button>`);
+      tab.addEventListener('click', () => this.show(p));
+      this.nav.append(tab);
+      this.tabs.set(p, tab);
+      const page = el(`<section class="ui-pref-page" role="tabpanel"><div class="ui-pref-rows"></div><div class="ui-pref-foot"></div></section>`);
+      holder.append(page);
+      this.pages.set(p, page);
+    }
+    this.body.append(this.search, layout);
+    this.search.addEventListener('input', () => this.filter());
+    this.general();
+    this.appearance();
+    this.keys();
+    this.library();
+    this.show('general');
+  }
+
+  private rows(p: Page): HTMLElement { return q(this.pages.get(p) as HTMLElement, '.ui-pref-rows'); }
+
+  private reset(p: Page, run: () => void): void {
+    const b = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.reset}</button>`);
+    b.addEventListener('click', run);
+    q(this.pages.get(p) as HTMLElement, '.ui-pref-foot').append(b);
+  }
+
+  private general(): void {
+    const keep = toggle(T.keep.label);
+    keep.addEventListener('change', () => setKeepHolding(keep.checked));
+    const snap = toggle(T.snap.label);
+    snap.addEventListener('change', () => { void runCommand('snap.set', { on: snap.checked }).then(() => settings.refresh()); });
+    const grid = choice<GridStep>(T.grid.label, GRID_STEPS.map((g) => [g, S.status.gridSteps[g] ?? g]));
+    grid.addEventListener('change', () => { void runCommand('grid.step', { step: grid.value }).then(() => settings.refresh()); });
+    const overlap = toggle(T.overlap.label);
+    overlap.addEventListener('change', () => { void runCommand('overlap.set', { on: overlap.checked }).then(() => settings.refresh()); });
+    this.rows('general').append(
+      row('drop', T.keep.label, T.keep.note, keep),
+      row('snap', T.snap.label, T.snap.note, snap),
+      row('grid', T.grid.label, T.grid.note, grid),
+      row('overlap', T.overlap.label, T.overlap.note, overlap),
+    );
+    const paint = (): void => {
+      keep.checked = keepHolding();
+      snap.checked = settings.value.snap;
+      grid.value = settings.value.grid_step;
+      overlap.checked = settings.value.overlap;
+    };
+    settings.onChange(paint);
+    paint();
+    this.reset('general', () => {
+      setKeepHolding(true);
+      void Promise.all([runCommand('snap.set', { on: true }), runCommand('grid.step', { step: 'stud' }), runCommand('overlap.set', { on: false })]).then(() => settings.refresh());
+      paint();
+    });
+  }
+
+  private appearance(): void {
+    const theme = choice<Theme>(T.theme.label, [['dark', T.theme.dark], ['light', T.theme.light]]);
+    theme.addEventListener('change', () => setTheme(theme.value === 'light' ? 'light' : 'dark'));
+    this.rows('appearance').append(row('theme colours dark light', T.theme.label, T.theme.note, theme));
+    const paint = (t: Theme): void => { theme.value = t; };
+    onTheme(paint);
+    paint(currentTheme());
+    this.reset('appearance', () => setTheme('dark'));
+  }
+
+  private keys(): void {
+    const list = el('<div class="ui-pref-keys"></div>');
+    this.rows('keys').append(el(`<p class="ui-note ui-pref-lead">${T.keysLead}</p>`), list);
+    const paint = (): void => {
+      const all = commands.all().filter((c) => c.keys);
+      patchList(list, all, {
+        key: (c) => c.id,
+        create: () => el('<div class="ui-pref-key"><span class="ui-pref-key-name"></span><kbd class="ui-pref-key-combo"></kbd></div>'),
+        update: (node, c) => {
+          node.dataset.words = `${c.title} ${c.group} ${keyLabel(c.keys)}`.toLowerCase();
+          setText(q(node, '.ui-pref-key-name'), c.title);
+          setText(q(node, '.ui-pref-key-combo'), [c.keys, ...(c.also ?? [])].map(keyLabel).join(' · '));
+        },
+      });
+    };
+    this.paintKeys = paint;
+  }
+
+  private paintKeys: () => void = () => undefined;
+
+  private library(): void {
+    const where = el('<div class="ui-pref-value"></div>');
+    const attribution = el<HTMLParagraphElement>('<p class="ui-note ui-about-attribution"></p>');
+    const folder = el<HTMLInputElement>(`<input class="ui-input ui-pref-path" type="text" spellcheck="false" autocomplete="off" placeholder="${S.library.findPlaceholder}" aria-label="${T.folder.label}">`);
+    const use = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.library.use}</button>`);
+    const check = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.check.button}</button>`);
+    const useBox = el('<div class="ui-card-row"></div>');
+    useBox.append(folder, use);
+    use.addEventListener('click', () => {
+      const path = folder.value.trim();
+      if (!path) { folder.focus(); return; }
+      void api.libraryUse(path).then(() => { notice(S.library.found, 'ok'); void library.refresh(); }, noticeError);
+    });
+    folder.addEventListener('keydown', (e) => { if (e.key === 'Enter') use.click(); });
+    check.addEventListener('click', () => {
+      check.disabled = true;
+      void api.libraryCheck()
+        .then((a) => notice(fill(a.available ? T.check.newer : T.check.same, { reason: a.reason }), 'ok'), noticeError)
+        .finally(() => { check.disabled = false; });
+    });
+    this.rows('library').append(
+      row('library folder update', T.inUse.label, '', where),
+      row('attribution licence authors', T.attribution, '', attribution),
+      row('library folder another', T.folder.label, T.folder.note, useBox),
+      row('update check network', T.check.label, T.check.note, check),
+    );
+    const paint = (): void => {
+      const s = library.status;
+      setText(where, s?.found ? fill(T.inUse.value, { update: s.update, folder: s.folder ?? '' }) : S.about.noLibrary);
+      setText(attribution, s?.card.attribution ?? '');
+    };
+    library.onChange(paint);
+    paint();
+  }
+
+  private filter(): void {
+    const words = this.search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    for (const p of PAGES) {
+      const page = this.pages.get(p) as HTMLElement;
+      let any = false;
+      for (const r of Array.from(page.querySelectorAll<HTMLElement>('.ui-pref-row, .ui-pref-key'))) {
+        const hit = words.every((w) => (r.dataset.words ?? '').includes(w));
+        setHidden(r, !hit);
+        any ||= hit;
+      }
+      setHidden(page, words.length ? !any : p !== this.page);
+      setHidden(this.tabs.get(p) as HTMLElement, words.length > 0 && !any);
+    }
+  }
+
+  show(p: Page): void {
+    this.page = p;
+    for (const [name, tab] of this.tabs) tab.setAttribute('aria-selected', String(name === p));
+    this.filter();
+  }
+
+  openAt(): void {
+    this.paintKeys();
+    void library.refresh();
+    this.search.value = '';
+    this.show(this.page);
+    this.open(this.search);
+  }
+}
+
+let prefs: Preferences | null = null;
+
+commands.add({
+  id: 'prefs.open',
+  title: T.cmd.title,
+  summary: T.cmd.summary,
+  icon: 'gear',
+  group: S.group.edit,
+  keys: 'Mod+,',
+  run: () => { prefs ??= new Preferences(); prefs.openAt(); },
+});

@@ -2,6 +2,9 @@ from app.cmd import args
 from app.cmd.registry import CommandError, Param, command
 from app.doc import convert, files, recent, views
 from app.doc.model import META, PLACE, SUB, key_of, new_placement
+from app.core import settings
+from app.ldraw import Snap
+from app.services import library_host
 
 PATH = 4096
 DISCARD = Param("discard", "boolean", "Drop unsaved changes to the open model; without it a model with unsaved changes is kept and the command refused.", False)
@@ -46,14 +49,34 @@ def open_model(doc, path: str, discard: bool | None = None) -> dict:
     is_part = "part" in info
     report = {"issues": info["issues"], "encoding": info["encoding"]}
     doc.replace(model, None if is_part else str(target), None if is_part else files.kind_of(target), report, info.get("show"))
+    _apply_snap(model)
     out = _summary(doc) | {"issueCount": len(info["issues"]), "issues": info["issues"][:20], "encoding": info["encoding"]}
     if is_part:
         out["part"] = info["part"]
     return out
 
 
+def _snap_line() -> str:
+    values = settings.store().get()
+    return Snap(on=values["snap"], grid=values["grid_step"].upper()).to_text()
+
+
+def _apply_snap(model) -> dict | None:
+    text = (model.meta.get("project") or {}).get("snap")
+    if not text:
+        return None
+    words = text.split()
+    if len(words) != 5 or words[3] not in ("ON", "OFF") or words[4].lower() not in settings.GRID_STEPS:
+        return None
+    return settings.store().update({"snap": words[3] == "ON", "grid_step": words[4].lower()})
+
+
 def _write(doc, target, kind: str) -> int:
-    data = convert.write(doc.model, kind, doc.show_state() if kind == "fblk" else None)
+    project = kind == "fblk"
+    if project:
+        data = convert.write(doc.model, kind, doc.show_state(), library_host.update_name(), _snap_line())
+    else:
+        data = convert.write(doc.model, kind)
     files.write(target, data)
     return len(data)
 

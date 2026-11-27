@@ -1,0 +1,112 @@
+import math
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException
+from fastapi.concurrency import run_in_threadpool
+from pydantic import AfterValidator, BaseModel, Field
+
+from app.cmd import args, fitting, placing
+from app.cmd.registry import CommandError
+from app.doc.document import document
+from app.services import connect_host, picking, warmer
+
+router = APIRouter(tags=["place"])
+warmer.start()
+
+
+def _finite(values: list[float]) -> list[float]:
+    if not all(math.isfinite(v) for v in values):
+        raise ValueError("every number must be finite")
+    return values
+
+
+Vector = Annotated[list[float], Field(min_length=3, max_length=3), AfterValidator(_finite)]
+Matrix = Annotated[list[float], Field(min_length=9, max_length=9), AfterValidator(_finite)]
+
+
+class Ray(BaseModel):
+    origin: Vector
+    dir: Vector
+
+
+class PreviewBody(BaseModel):
+    part: str = Field(min_length=1, max_length=args.NAME_MAX)
+    colour: int = Field(ge=0)
+    ray: Ray
+    rotation: Matrix | None = None
+    held: int | None = Field(None, ge=0)
+    ids: list[str] = Field(default_factory=list, max_length=args.ID_MAX)
+    snap: bool | None = None
+
+
+class DragBody(BaseModel):
+    grab: str = Field(min_length=1, max_length=40)
+    ray: Ray
+    rotation: Matrix | None = None
+    held: int | None = Field(None, ge=0)
+    ids: list[str] = Field(default_factory=list, max_length=args.ID_MAX)
+    snap: bool | None = None
+    copies: bool = Field(False, alias="copy")
+
+
+def drag(body: DragBody) -> dict:
+    doc = document()
+    with doc.lock:
+        found = placing.drag(doc, doc.editing, body.grab, body.ray.origin, body.ray.dir, body.rotation, body.held, body.ids or None, body.snap, stamp=fitting.stamp_of(doc), copy=body.copies)
+        return placing.drag_answer(found) | {"revision": doc.revision}
+
+
+@router.post("/drag")
+async def read_drag(body: DragBody) -> dict:
+    try:
+        return await run_in_threadpool(drag, body)
+    except CommandError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+class PickBody(BaseModel):
+    ray: Ray
+    ground: bool = True
+
+
+def preview(body: PreviewBody) -> dict:
+    doc = document()
+    with doc.lock:
+        found = placing.attempt(
+            doc,
+            doc.editing,
+            body.part,
+            body.ray.origin,
+            body.ray.dir,
+            body.rotation,
+            body.held,
+            body.ids,
+            body.snap,
+            stamp=fitting.stamp_of(doc),
+        )
+        return placing.answer(found) | {"colour": body.colour, "revision": doc.revision}
+
+
+def pick(body: PickBody) -> dict:
+    doc = document()
+    with doc.lock:
+        key = doc.editing
+        stamp = fitting.stamp_of(doc)
+        found = picking.pick(doc.model, key, body.ray.origin, body.ray.dir, skip=connect_host.hidden(doc.model, key, stamp), stamp=stamp, ground=body.ground)
+        return {"hit": None if found is None else found.as_dict(), "revision": doc.revision}
+
+
+@router.post("/preview")
+async def read_preview(body: PreviewBody) -> dict:
+    try:
+        return await run_in_threadpool(preview, body)
+    except CommandError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.post("/pick")
+async def read_pick(body: PickBody) -> dict:
+    try:
+        return await run_in_threadpool(pick, body)
+    except CommandError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))

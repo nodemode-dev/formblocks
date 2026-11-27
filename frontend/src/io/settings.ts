@@ -1,0 +1,65 @@
+import { api, type GridStep, type Settings } from './api';
+import { live } from './live';
+
+export const GRID_STEPS: GridStep[] = ['stud', 'plate', 'fine'];
+export const GRID_LDU: Record<GridStep, { across: number; up: number }> = { stud: { across: 20, up: 8 }, plate: { across: 10, up: 8 }, fine: { across: 1, up: 1 } };
+
+const FIRST: Settings = { grid_step: 'stud', snap: true, overlap: false, quality: 'standard', favourite_colours: [] };
+
+export class SettingsStore {
+  private now: Settings = FIRST;
+  private known = false;
+  private readonly listeners = new Set<(s: Settings) => void>();
+  private readonly errors = new Set<(err: unknown) => void>();
+
+  get value(): Settings { return this.now; }
+  get ready(): boolean { return this.known; }
+
+  onChange(fn: (s: Settings) => void): () => void {
+    this.listeners.add(fn);
+    return () => { this.listeners.delete(fn); };
+  }
+
+  onError(fn: (err: unknown) => void): () => void {
+    this.errors.add(fn);
+    return () => { this.errors.delete(fn); };
+  }
+
+  start(): void {
+    live.on('settings', () => { void this.refresh(); });
+    live.onState((s) => { if (s === 'open') void this.refresh(); });
+    void this.refresh();
+  }
+
+  async refresh(): Promise<void> {
+    try {
+      this.take((await api.settings()).settings);
+    } catch (err) {
+      for (const fn of this.errors) fn(err);
+    }
+  }
+
+  async set(change: Partial<Settings>): Promise<boolean> {
+    try {
+      this.take((await api.setSettings(change)).settings);
+      return true;
+    } catch (err) {
+      for (const fn of this.errors) fn(err);
+      return false;
+    }
+  }
+
+  nextGrid(): GridStep {
+    const at = GRID_STEPS.indexOf(this.now.grid_step);
+    return GRID_STEPS[(at + 1) % GRID_STEPS.length] ?? 'stud';
+  }
+
+  private take(next: Settings): void {
+    const same = this.known && JSON.stringify(next) === JSON.stringify(this.now);
+    this.now = next;
+    this.known = true;
+    if (!same) for (const fn of this.listeners) fn(next);
+  }
+}
+
+export const settings = new SettingsStore();

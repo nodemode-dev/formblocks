@@ -4,6 +4,7 @@ import { commands, keyLabel, type WindowCommand } from './commands';
 import { el, patchList, q, setAttr, setHidden, setHtml, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { invoke } from './run';
+import { S } from './strings';
 
 interface Item { key: string; label: string; meta: string; icon: string; why: string; enabled: boolean; run: () => void }
 
@@ -22,20 +23,27 @@ const fromWindow = (c: WindowCommand): Item => ({ key: c.id, label: c.title, met
 
 onShellMounted(({ hosts }) => {
   const { menu, menuButton } = hosts;
-  menu.innerHTML = '<div class="ui-menu-head">Commands</div><div class="ui-menu-group" data-group="engine"></div><p class="ui-menu-empty">The engine has not sent its commands yet.</p><div class="ui-menu-sep"></div><div class="ui-menu-head">Window</div><div class="ui-menu-group" data-group="window"></div>';
+  const areas = Object.values(S.group);
+  menu.innerHTML = areas.map((g, i) => `<section class="ui-menu-section" data-area="${i}"><div class="ui-menu-head">${g}</div><div class="ui-menu-group"></div><div class="ui-menu-sep"></div></section>`).join('')
+    + `<div class="ui-menu-head">${S.menuWords.engine}</div><div class="ui-menu-group" data-group="engine"></div><p class="ui-menu-empty">${S.menuWords.waiting}</p>`;
+  const sections = areas.map((_g, i) => q(menu, `.ui-menu-section[data-area="${i}"]`));
   const engineGroup = q(menu, '[data-group="engine"]');
-  const windowGroup = q(menu, '[data-group="window"]');
   const empty = q(menu, '.ui-menu-empty');
   const items = new Map<string, Item>();
 
   const paint = (): void => {
     const engine = catalogue.all().map(fromEngine);
-    const own = commands.all().map(fromWindow);
     items.clear();
     for (const i of engine) items.set(`engine:${i.key}`, i);
-    for (const i of own) items.set(`window:${i.key}`, i);
+    areas.forEach((g, n) => {
+      const section = sections[n];
+      if (!section) return;
+      const own = commands.all().filter((c) => c.group === g || (g === S.group.window && !areas.includes(c.group))).map(fromWindow);
+      for (const i of own) items.set(`window:${i.key}`, i);
+      patchList(q(section, '.ui-menu-group'), own, { key: (i) => `window:${i.key}`, create: () => el(ITEM), update: fill });
+      setHidden(section, own.length === 0);
+    });
     patchList(engineGroup, engine, { key: (i) => `engine:${i.key}`, create: () => el(ITEM), update: fill });
-    patchList(windowGroup, own, { key: (i) => `window:${i.key}`, create: () => el(ITEM), update: fill });
     setHidden(empty, engine.length > 0);
   };
 

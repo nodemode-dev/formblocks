@@ -7,7 +7,7 @@ description: Connects an agent program to FormBlocks's MCP server, makes the fir
 
 ## Registering the server
 
-The server is the launcher's `mcp` command: `<checkout>/formblocks mcp` on stdio (`formblocks.bat mcp` on Windows). The checkout already carries the registration for agent programs started inside it: `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` name the server `formblocks`. To register it for an agent program everywhere, the person runs `./formblocks agents install` (with `--dry-run` first to see what would change); it writes the same entry into each program's own settings.
+The server is the launcher's `mcp` command: `[checkout]/formblocks mcp` on stdio, where `[checkout]` is the folder FormBlocks was cloned or installed into (`formblocks.bat mcp` on Windows). The checkout already carries the registration for agent programs started inside it: `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` name the server `formblocks`. To register it for an agent program everywhere, the person runs `./formblocks agents install` (with `--dry-run` first to see what would change); it writes the same entry into each program's own settings.
 
 `./formblocks mcp` is a bridge to the running engine when one answers on this computer, so the window shows every change; when none answers it works alone on the same data folder (headless). `--connect HOST:PORT` (or `auto`) insists on a running engine and never falls back; `--headless` never looks for one; `--settings-dir ''` gives a throwaway data folder for a trial. A program started from a tab of the window's agent dock is already connected over HTTP; see `sub-skills/agent-dock/SUB-SKILL.md`.
 
@@ -20,16 +20,7 @@ The server is the launcher's `mcp` command: `<checkout>/formblocks mcp` on stdio
 
 ## When a change waits
 
-Reading and view commands never wait. A change or file command (and undo and redo) from an outside agent is gated by the person:
-
-| `outside_agents` | `engine` | What happens to a change |
-| --- | --- | --- |
-| `ask` | `running` | The window asks the person; the call waits up to two minutes for the answer. |
-| `allowed`, or this program allowed before | either | It runs at once. |
-| `blocked` | either | Refused: nothing was changed. |
-| `ask` | `headless` | Refused: the app is not open, so nobody can allow it. Ask the person to start FormBlocks, then try again. |
-
-A refusal says which of these it was. When the person declines, do not send the same change again another way; say what you wanted to do and let them choose.
+Reading and view commands never wait. A change or file command (and undo and redo) from an outside agent waits for the person in the window, or is refused when nobody can be asked. `sub-skills/working-with-the-person/SUB-SKILL.md` says when the window asks, what each answer does, and what to do after a decline.
 
 ## Results and errors
 

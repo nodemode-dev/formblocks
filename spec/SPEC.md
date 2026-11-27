@@ -18,6 +18,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Lengths are kept in LDU, the LDraw unit of about 0.4 mm. [S1]
 - One stud pitch is 20 LDU, a brick is 24 LDU high and a plate 8 LDU high. [S1]
 - Positions use the LDraw axes: right-handed, with -Y pointing up. Every number the person types, sees in a panel, or passes on the command line or to an MCP tool means the same thing as the same number in an LDraw file. [S1; our own design]
+- One exception, decided in 0.3.0: a pointer ray belongs to the viewport, so the commands and routes that take one (`part.place_at_ray`, `part.move_at_ray`, `part.duplicate_at_ray`, `part.pick`, and the window's `POST /api/place/preview`, `/api/place/drag` and `/api/place/pick`) take its origin, its direction and a held rotation in the window's scene axes, +Y up, which are LDraw's turned half way round the X axis (`LDRAW.md`, "The one conversion to a +Y-up scene"). Their answers give the resulting pose in LDraw's axes beside the scene's, and every placement they make is stored and reported in LDraw's axes. An agent that works in LDraw positions uses `part.place` and `part.fit`, which take LDraw's axes. [our own design]
 - Panels that show a height also show it in plates and bricks, because "-48" is harder to read than "6 plates up". [our own design]
 - Rotations are kept as the 3 by 3 matrix an LDraw file carries; panels show them as three angles in degrees about X, Y and Z. [S1; our own design]
 
@@ -40,7 +41,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 1.1 What the person sees
 
 - A menu bar across the top holds file, edit, view, select, model, step and help actions; on macOS it is the system menu bar. [S13, S14]
-- A toolbar under the menu bar holds the tools (select, stamp, pivot, hide, brush, sampler), the snap switch, the grid step, the overlap check switch, and the step controls. [S13, S15; our own design]
+- There is no toolbar row, decided in 0.3.0: the top bar holds the menu, the file tools and the edit and window tools, and the tools to come (select, stamp, pivot, hide, brush, sampler) take their place in it; the snap switch, the grid step and the overlap check switch are buttons in the status bar; the step controls are the step strip under the viewport, with a chip per step and the New Step button. This keeps the viewport as tall as it can be. [S13, S15; our own design]
 - The viewport fills the centre: the 3D view of the model on a ground grid. [S13, S14]
 - The parts palette runs down the left side. [S13, S14; our own design]
 - The right side is one column of three panels from top to bottom: the colour palette, a panel with two tabs (model tree and steps), and the details panel for the current selection. [S13, S14, S15; our own design]
@@ -50,7 +51,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 1.2 Rules
 
 - Panels are resized by dragging the separators between them; the viewport takes whatever room is left. [S15]
-- Each side column can be collapsed to a narrow rail and opened again; one key hides both side columns and the toolbar at once for a clear view. [S15; our own design]
+- Each side column can be collapsed to a narrow rail and opened again; one key hides both side columns at once for a clear view. [S15; our own design]
 - The layout (column widths, collapsed panels, which tab is open) is saved when the window closes and restored at the next start. [our own design]
 - The interface is dark by default, and its colours come from a theme that can be changed in preferences. [our own design]
 - One model is open per window in 0.x. Opening another model when the current one has unsaved changes asks to save, discard or cancel. [our own design]
@@ -188,7 +189,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 | Id | Window | Kind |
 | --- | --- | --- |
-| `colours.list` (filter by finish, hue, text) | full list | reads only [S3; our own design] |
+| `colours.list` (group, the finish group; hue, one family named as in 3.1, plural: reds, oranges, yellows, greens, blues, purples, pinks, browns, greys, or all; text) | full list | reads only [S3; our own design] |
 | `colours.used` | "used in this model" row | reads only [S23; our own design] |
 | `colours.current` (colour) | clicking a swatch | settings [S23; our own design] |
 | `colours.favourite` (colour, on or off) | star on a swatch | settings [S23; our own design] |
@@ -252,6 +253,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - A part that is seated needs a short pull (six pixels of pointer travel) before it comes loose, so a click does not nudge it by accident. [S29; our own design]
 - Letting go of the button puts the selection down; Esc during the drag puts it back where it was. [our own design]
 - The parts being moved never seat on each other; they keep their places relative to one another. [our own design]
+- A move seats the lowest point of what is being moved: the moved part whose lowest point is lowest (the part pressed on, when it is level with that one) is the part that seats under the pointer by the ghost's rules, and the others follow it, so a stack dragged by its top brick stands on whatever is under the pointer. [our own design]
+- Nothing moved with the mouse may end below the ground: when any part of what is being moved, or of copies held under the pointer, would reach below the ground plane, the whole of it is lifted straight up until its lowest point is on the ground. Nudges and typed values stay exact (5.3). [our own design]
 
 ### 5.2 Rotating
 
@@ -259,6 +262,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - T tips the selection 90 degrees about the horizontal axis that runs most nearly left to right on the screen; Shift+T tips it back. [S24, S26; our own design]
 - Y rolls the selection 90 degrees about the horizontal axis that runs most nearly into the screen; Shift+Y rolls it back. [S24, S26; our own design]
 - Holding Alt (Option on macOS) with any of these keys turns by the fine angle instead, 45 degrees unless preferences say 22.5, 15, 5 or 1. [S21, S24, S25]
+- Later, decided in 0.3.0: 0.3.0 turns by quarter turns only. `part.rotate` takes whole quarter turns, the ghost turns by quarter turns, and the fine angle, its preference (17.2), Alt with R, T and Y (18.2) and the pivot tool below are not built yet; the details panel shows a part's angles but does not take typed ones. [our own design]
 - The keys turn the selection about its centre. When the selection was seated and the turned selection still fits the same connectors (a 2 by 4 brick turned half way round), it stays seated; otherwise it lifts free. [S24; our own design]
 - The rotation keys work on a held ghost and during a drag as well as on a still selection. A held ghost or a dragged selection turns about the connector it is held by, not about its centre, so it stays under the pointer, and the snap then runs again; `CONNECTIONS.md`, "Rotation", defines the point and axis. [S22, S24; our own design]
 - The pivot tool turns about a chosen point instead: the person clicks a connector or a point on a part to set the pivot, then drags around a dial or types an angle; the drag moves in fine-angle steps and Shift frees it to whole degrees. [S25; our own design]
@@ -276,6 +280,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 5.4 Duplicating
 
 - Ctrl+D (Cmd+D on macOS) duplicates the selection as a ghost under the pointer, which is dropped like any ghost; after a drop another copy waits until Esc. [S27; our own design]
+- Decided in 0.3.0, until the window drags a selection (5.1): Ctrl+D copies the selection one grid step across along X (20, 10 or 1 LDU, by the grid step of 7.2), with the originals' colours and rotations, as one undoable change, and the copies become the selection, so the arrow keys or the details panel then put them where they belong. The engine already answers the ghost form for agents (`part.duplicate_at_ray`); the window moves to it with the drag. [our own design]
 - The stamp tool (key C) does the same from a click: clicking a part, or dragging a box, picks up a copy as a ghost; with a selection already made, choosing the tool picks up a copy of it at once. [S27]
 - Copy, cut and paste use the usual keys. Paste brings the copied parts in as a ghost under the pointer rather than on top of the originals. [S28; our own design]
 - The clipboard holds the copied parts as LDraw lines, so parts can be pasted between FormBlocks windows and into any text editor, and LDraw lines copied from elsewhere can be pasted in. [S1; our own design]
@@ -318,14 +323,14 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 6.2 Selection by kind
 
-- The select tool has five pick modes, chosen from a small menu beside its toolbar button or cycled with Q: one part, same colour, same part, same part and colour, attached. [S31; our own design]
+- The select tool has five pick modes, chosen from a small menu beside its button in the top bar or cycled with Q: one part, same colour, same part, same part and colour, attached. [S31; our own design]
 - Same colour selects every visible part in the colour of the clicked part. [S31]
 - Same part selects every visible part with the same part file as the clicked part; a printed version of a part is a different part. [S31]
 - Same part and colour selects the parts that match in both. [S31]
 - Attached selects the clicked part and every part joined to it through seated connectors, as `CONNECTIONS.md` defines them, however far the chain goes. [S31; our own design]
 - In any mode, Shift+click adds what the mode would select to the selection already made, so kinds can be combined. [S31]
 - The Select menu offers the same kinds for the selection already made ("same colour as selected" and so on), which is how they are reached without the pointer. [our own design]
-- After one use of a kind mode the tool stays in that mode until it is changed; the toolbar button shows which mode is on. [our own design]
+- After one use of a kind mode the tool stays in that mode until it is changed; its button shows which mode is on. [our own design]
 
 ### 6.3 What the person sees
 
@@ -358,9 +363,9 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 7.1 What the person sees
 
-- A snap switch on the toolbar, lit when snapping is on; S toggles it. [S29; our own design]
-- A grid step control beside it with three steps; G cycles them. [S34; our own design]
-- The status bar repeats both states and shows the pointer's position on the grid. [S14, S15]
+- A snap switch in the status bar (1.1), lit when snapping is on; S toggles it. [S29; our own design]
+- A grid step control beside it with three steps, naming the step; G cycles them. [S34; our own design]
+- The status bar also shows the pointer's position on the grid. [S14, S15]
 - The ground: a plane at height zero with thin lines every stud and stronger lines every ten studs, fading with distance; it can be hidden from the View menu. [S28; our own design]
 
 ### 7.2 The grid steps
@@ -414,7 +419,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 8.1 What the person sees
 
-- An overlap switch on the toolbar, lit when the check is on; O toggles it; the status bar repeats its state. [S28, S35; our own design]
+- An overlap switch in the status bar (1.1), lit when the check is on; O toggles it. [S28, S35; our own design]
 - With the check on, parts that overlap another part are drawn as wireframe in the warning colour, so the clash can be seen through. [S35]
 - The tooltip on the switch says plainly that the check is coarse and is a guide, not a proof that a model can be built. [S35]
 
@@ -542,7 +547,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The Steps tab in the right column lists the steps of the submodel being edited, numbered from 1, each with an optional name. [S33]
 - A step row opens to show the parts added in it, each with a small thumbnail, description and colour; a use of a submodel shows its name. [S21, S33]
 - A search box over the list narrows the rows to parts whose description, number or colour matches. [S33]
-- The toolbar holds the step controls: first, previous, next and last, and "Step 4 of 12". [S14, S15]
+- The step strip under the viewport (1.1) holds the step controls: first, previous, next and last, "Step 4 of 12", a chip for each step and the New Step button. [S14, S15; our own design]
 
 ### 11.2 Walking
 
@@ -838,7 +843,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Camera | Wheel direction | towards the pointer zooms in | [our own design] |
 | Keys | A key for every command | the map of section 18 | [S21, S24, S42] |
 | Library and agents | Library folder, update name, attribution; "Check for an update" and "Use another folder" | the folder found or fetched | [S6, S7, S11; our own design] |
-| Library and agents | MCP tools on or off, and whether agents' changes ask first | on, ask once per session | [our own design] |
+| Library and agents | MCP tools on or off, and whether agents' changes ask first | on; each change or file command from an outside agent asks, with deny, allow once and always allow for that agent, until the person chooses always allow or allows or blocks every outside agent (0.3; decided in 0.3.0 for what was built, replacing "ask once per session") | [our own design] |
 
 ### 17.3 Rules
 
@@ -871,7 +876,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Single-letter keys act only when the keyboard is not in a text field; in a text field they type. [our own design]
 - Letters are matched by the character the key types, so the map works on other keyboard layouts; digits use the digit row. [our own design]
 - Esc steps back one level at a time: it cancels a drag or a held ghost, then clears the selection, then leaves the submodel being edited, then returns to the select tool. [S22, S27, S32; our own design]
-- Every menu item and toolbar button shows its key in its tooltip or beside its label. [S15]
+- Every menu item and every button of the top bar, the status bar and the step strip shows its key in its tooltip or beside its label. [S15]
 - Every key can be changed on the Keys page of preferences (section 17). [S21, S24, S42]
 - Mouse buttons 4 and 5 show the previous and next step. [S21]
 
@@ -888,7 +893,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Delete (Backspace on macOS) | delete the selection | [S28] |
 | Ctrl+comma | preferences | [our own design] |
 | Ctrl+F | search parts | [S19] |
-| Ctrl+backslash | hide or bring back the side panels and toolbar | [S28; our own design] |
+| Ctrl+backslash | hide or bring back the side panels | [S28; our own design] |
 | V | select tool | [S28] |
 | Q | cycle the select tool's pick modes | [S31; our own design] |
 | C | stamp tool | [S27] |
@@ -1000,7 +1005,7 @@ These are outside FormBlocks 0.x. Each is described here so a later plan can pic
 ### 21.1 How the command line and MCP tools reach a command
 
 - `./formblocks cli run <area>.<verb> [name=value ...]` runs one command and prints its answer as JSON, one object, indented; `--compact` prints it on one line. The parameters are `name=value` words, each value read as JSON when it is JSON (`colour=4`, `position=[0,-24,0]`, `snap=false`) and as text otherwise, or one JSON object. A relative `path` is read from the folder the person ran the command in. `./formblocks cli commands [FILTER]` prints the catalogue. JSON is the default because agents and scripts read the command line too; the few subcommands that print lists for people (`parts search`) take `--lines` for one line per item. [our own design]
-- Beside `run`, the command line has subcommands of its own for what is not a catalogue command or needs no running model: `doc`, `undo`, `redo`, `mcp`, `parts search` and `parts show`, `part-mesh`, `library status`, `library use`, `library fetch --i-consent`, `library check-update` and `colours`. [our own design]
+- Beside `run`, the command line has subcommands of its own for what is not a catalogue command or needs no running model: `doc`, `undo`, `redo`, `mcp`, `parts search`, `parts show` and `parts list` (13.5), `part-mesh`, `library status`, `library use`, `library fetch --i-consent`, `library check-update` and `colours`. [our own design]
 - When a FormBlocks engine is running, the command acts on the model open in it, and the window shows the result at once; with none it runs in the command line's own process on the same data folder, so the same open model and its undo history carry across runs. Acting on a file without opening it (`--file <path>`, written back with `--save`) is not built in 0.2.0. [our own design]
 - The command line exits 0 when the command did what was asked, 1 when it failed or was refused (and changed nothing), for example for want of consent, and 2 for a usage mistake, with a sentence on standard error. [our own design]
 - Each command is also an MCP tool named `cmd_<area>_<verb>` (`part.place` is `cmd_part_place`) with the same arguments; the tool's description says its kind: reads only, changes the view, changes the model (one undo step), or opens or writes files. Beside them the server offers six fixed tools, each named `formblocks_` and a word: `formblocks_status` (call it first), `formblocks_list_commands`, `formblocks_get_doc`, `formblocks_execute` (any command by its id), `formblocks_undo` and `formblocks_redo`. [our own design]
@@ -1013,18 +1018,19 @@ The ids the engine's catalogue holds in 0.2.0 are the authority. The command tab
 
 | Area | Commands in the catalogue (kind) | The sections' ids they answer | Section |
 | --- | --- | --- | --- |
-| `model` | `new` (file), `open` (file), `save` (file), `save_as` (file), `insert` (change), `recent` (read), `report` (read), `tree` (read) | `file.new`, `file.open`, `file.save`, `file.export_ldraw` (`save_as` with an `.ldr` or `.mpd` path), `file.insert_ldraw`, `file.recent`, the open report of 14.6, `model.tree` | 12, 14 [our own design] |
-| `part` | `place` (change), `fit` (read), `connectors` (read), `move`, `set_transform`, `rotate`, `recolour`, `duplicate`, `delete`, `hide`, `hide_others`, `show` (change) | `part.place`, `part.fit`, `selection.move`, `placement.set`, `selection.rotate`, `selection.recolour` and `placement.colour`, `selection.duplicate`, `selection.delete`, `hide.set`, `hide.others`, `hide.show_all` (`show` with no ids) | 3, 4, 5, 9 [our own design] |
+| `model` | `new` (file), `open` (file), `save` (file), `save_as` (file), `insert` (change), `recent` (read), `report` (read), `tree` (read), `info` (read), `set_info` (change) | `file.new`, `file.open`, `file.save`, `file.export_ldraw` (`save_as` with an `.ldr` or `.mpd` path), `file.insert_ldraw`, `file.recent`, the open report of 14.6, `model.tree`, `model.info`, `model.set_info` (title, author, licence; the name is `submodel.rename`) | 12, 13, 14 [our own design] |
+| `part` | `place` (change), `place_at_ray` (change), `fit` (read), `pick` (read), `connectors` (read), `move`, `move_at_ray`, `set_transform`, `rotate`, `recolour`, `duplicate`, `duplicate_at_ray`, `delete`, `hide`, `hide_others`, `show` (change) | `part.place`, the drop of 4.3 from the pointer's ray in the window's scene axes, `part.fit`, picking the placement under the pointer, `selection.move`, putting a dragged selection down from the pointer's ray (5.1), `placement.set`, `selection.rotate`, `selection.recolour` and `placement.colour`, `selection.duplicate` (by an offset, or as a ghost dropped from the pointer's ray, 5.4), `selection.delete`, `hide.set`, `hide.others`, `hide.show_all` (`show` with no ids) | 3, 4, 5, 6, 9 [our own design] |
 | `select` | `get` (read), `set`, `add`, `remove`, `all`, `clear`, `invert`, `by_colour`, `by_part` (view) | `selection.get`, `selection.set`, `selection.add`, `selection.remove`, `selection.all`, `selection.none`, `selection.invert`, `selection.by_colour`, `selection.by_part` | 6 [our own design] |
 | `step` | `list` (read), `goto` (view), `break_after`, `delete`, `move_parts`, `rename` (change) | `step.list`, `step.show`, `step.add`, `step.delete`, `step.move_parts`, `step.rename` | 11 [our own design] |
 | `submodel` | `list` (read), `enter`, `leave` (view), `create`, `dissolve`, `independent`, `rename`, `delete` (change) | `submodel.list`, `submodel.enter`, `submodel.leave`, `submodel.pack`, `submodel.unpack`, `submodel.independent`, `submodel.rename`, `submodel.delete` | 10 [our own design] |
-| `overlap` | `check` (read) | `overlap.check` | 8 [our own design] |
-| `parts` | `search`, `show` (read) | `parts.search`, `parts.info` | 2 [our own design] |
-| `colours` | `list` (read) | `colours.list` | 3 [our own design] |
+| `overlap` | `check` (read), `set` (view) | `overlap.check`, `overlap.set` | 8 [our own design] |
+| `snap`, `grid` | `snap.set`, `grid.step` (view) | `snap.set`, `grid.step`; the kind "settings" of 7.6 is registered as view: no undo step, no model change | 7 [our own design] |
+| `parts` | `search`, `show`, `list` (read), `list_save` (file) | `parts.search`, `parts.info`, `parts.list`, `parts.list_save` | 2, 13 [our own design] |
+| `colours` | `list`, `used` (read), `current` (view) | `colours.list`, `colours.used`, `colours.current`; the kind "settings" of 3.4 is registered as view, as for the switches | 3 [our own design] |
 | `library` | `status` (read) | `library.status` | 17 [our own design] |
 
 Undo, redo and the history are not catalogue commands: they are the MCP tools `formblocks_undo` and `formblocks_redo`, the command line's `undo` and `redo`, and the engine's history route (`edit.undo`, `edit.redo`, `edit.history` of 16.4). Fetching the library, using another library folder and checking for an update are the engine's library routes and the command line's `library fetch`, `library use` and `library check-update`, never catalogue commands, so no agent tool can start a fetch (17.5). [our own design]
 
-Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.info`, `model.set_info`, `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`, `parts.list`, `parts.list_save`; `colours.used`, `colours.current`, `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `snap.set`, `grid.step`, `overlap.set`; `hide.list`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `camera.get`, `camera.set`, `camera.orbit`, `camera.pan`, `camera.zoom`, `camera.fit`, `camera.view`, `camera.projection`; `prefs.get`, `prefs.set`, `prefs.reset`; `keys.list`, `keys.set`; `picture.save`, `picture.copy`. [our own design]
+Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`; `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `hide.list`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `camera.get`, `camera.set`, `camera.orbit`, `camera.pan`, `camera.zoom`, `camera.fit`, `camera.view`, `camera.projection`; `prefs.get`, `prefs.set`, `prefs.reset`; `keys.list`, `keys.set`; `picture.save`, `picture.copy`. [our own design]
 
 - A command added later is added to this section in the same change, with its kind. An id, once released, is not renamed: agents and saved scripts call it. [our own design]

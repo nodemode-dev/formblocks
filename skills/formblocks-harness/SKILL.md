@@ -1,10 +1,10 @@
 ---
 name: formblocks-harness
-description: "Use when asked to install, boot, verify, debug or extend the FormBlocks repository (the formblocks launcher, formblocks_engine.py, the engine's LDraw reader, parts library, part meshes, connection model and model commands). Works on the checkout itself as a developer agent: the ./formblocks dispatcher and setup scripts, ports 5330, 5331 and 8330, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity, the clean room and spec/ as the authority), and the three places a feature is added: a command, a router and a pane. Not for building models in a running FormBlocks through MCP; that is the formblocks-driving skill."
+description: "Use when asked to install, boot, verify, debug, extend or release the FormBlocks repository itself: its engine code (the LDraw reader, parts library, part meshes, connection model, the model and its command catalogue), its window, its setup scripts or its skill packs. Works on the checkout as a developer agent: the ./formblocks launcher, ports 5330, 5331 and 8330, doctor, selfcheck, the contract checker, agents check, looking at the window headless, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens, no emoji, HASHOUT logs, one commit identity), the clean room with spec/ as the authority, the packages and their dependency order, and adding a command, a connector kind, a router or a pane. Also the parts library and its scratch copy for checks, freezing the engine and the release. Not for building models in a running FormBlocks through its MCP tools or command line; that is formblocks-driving."
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.2.0"
+  pack-version: "0.3.0"
   audience: developer agent
 ---
 
@@ -21,9 +21,14 @@ The pack never repeats what the code can tell you. Command names come from the c
 | A fresh clone, installing, booting, ports, environment variables, the data folder, the window key | `sub-skills/install-and-boot/SUB-SKILL.md` |
 | Proving a change: doctor, selfcheck, typecheck, health probe, MCP smoke, agents sync check, the contract check | `sub-skills/verify/SUB-SKILL.md` |
 | Before editing anything: the laws, hand-made edits, HASHOUT logs, version sites, commits, licences, clean room | `sub-skills/laws-and-logs/SUB-SKILL.md` |
+| What may be read and copied, spec/ as the authority, a change of behaviour starting in spec/ | `sub-skills/clean-room-and-spec/SUB-SKILL.md` |
+| The engine's packages (ldraw, library, mesh, connect, doc, cmd and above), their dependency order, where new code goes | `sub-skills/packages/SUB-SKILL.md` |
 | Adding or changing a command of the catalogue, and the MCP tool and references made from it | `sub-skills/add-command/SUB-SKILL.md` |
+| Adding a connector kind (pins, axles, clips, hinges) as a registered module, or fixing a kind's data | `sub-skills/add-connector-kind/SUB-SKILL.md` |
+| The parts library: where the engine finds it, the consent-gated fetch, the scratch copy for checks, its caches | `sub-skills/parts-library-and-scratch/SUB-SKILL.md` |
 | Adding an engine route under `/api`, its guard and where it is mounted | `sub-skills/add-router/SUB-SKILL.md` |
 | Adding a pane or another part of the window without a flash | `sub-skills/add-pane/SUB-SKILL.md` |
+| Freezing the engine, desktop builds, data files the freeze carries, dependencies, versions and the release | `sub-skills/freeze-and-ship/SUB-SKILL.md` |
 
 For any task that edits files, load `laws-and-logs` as well as the specialist. It is short and its rules are not negotiable.
 
@@ -44,11 +49,14 @@ These come from `CLAUDE.md` and the owner checks them on every change. `sub-skil
 - SEDO: edit tracked files only with hand-made single-region edits made with the editing tool. Never `sed -i`, `awk`, `patch`, `git apply`, codemods or edit scripts on tracked files. New files are written whole.
 - Zero DOM flash: every container exists in its final layout before the first paint; script patches nodes in place.
 - Colours, spacing and every `z-index` come from the tokens in `frontend/src/styles/tokens.css`; icons are inline `currentColor` SVG from `frontend/src/ui/icons.ts`.
-- No emoji anywhere and no em dash (U+2014) in markdown. Near-zero comments; reasons go into the `HASHOUT_LOG.md` beside the code.
+- No emoji anywhere and no em dash (U+2014) or en dash (U+2013) anywhere. Near-zero comments; reasons go into the `HASHOUT_LOG.md` beside the code.
 - The engine owns all state; the window renders and dispatches. Every write route needs the window key.
+- Clean room: write from `spec/` and the public LDraw documentation only, and change `spec/` before changing behaviour (`sub-skills/clean-room-and-spec/SUB-SKILL.md`).
+- The parts library is never committed, bundled or fetched without the person's consent (`sub-skills/parts-library-and-scratch/SUB-SKILL.md`).
 - No new dependency without a `NOTICE.md` row first. GPL and AGPL never enter a distributed build.
 - Commits carry the one identity `CLAUDE.md` names and no `Co-Authored-By` or other attribution line.
 - Write no tests unless the owner asks; verification is the checks in `sub-skills/verify/SUB-SKILL.md`.
+- Several agents may run the app from one tree: boot on ports and a data folder of your own (`FORMBLOCKS_PORT`, `FORMBLOCKS_DATA_DIR`), and stop only the processes you started, by their process id.
 
 ## Scripts in this pack
 
@@ -62,3 +70,5 @@ Run them, do not read them into context. Both use the Python standard library on
 ## Reference
 
 `references/ports-and-env.md` holds the port table, every `FORMBLOCKS_*` variable with who reads it, and what the engine keeps in its data folder. Load it when you need an exact variable or path.
+
+`evals/evals.json` holds the pack's evaluations and trigger tests, for whoever changes this pack.

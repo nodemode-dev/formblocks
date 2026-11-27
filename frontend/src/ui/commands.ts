@@ -1,4 +1,5 @@
 import { isMac } from './dom';
+import { S } from './strings';
 
 export interface WindowCommand {
   id: string;
@@ -7,8 +8,18 @@ export interface WindowCommand {
   icon: string;
   group: string;
   keys?: string;
+  also?: string[];
   enabled?(): boolean;
   run(): void;
+}
+
+function keyName(e: KeyboardEvent): string {
+  if (e.key === ' ') return 'Space';
+  if (/^Digit\d$/.test(e.code) && (e.altKey || e.shiftKey)) return e.code.slice(5);
+  if (/^Key[A-Z]$/.test(e.code) && e.altKey) return e.code.slice(3);
+  if (e.key === '<' && e.code === 'Comma') return ',';
+  if (e.key === '>' && e.code === 'Period') return '.';
+  return e.key.length === 1 ? e.key.toUpperCase() : e.key;
 }
 
 export function comboOf(e: KeyboardEvent): string {
@@ -16,14 +27,15 @@ export function comboOf(e: KeyboardEvent): string {
   if (isMac ? e.metaKey : e.ctrlKey) parts.push('Mod');
   if (e.altKey) parts.push('Alt');
   if (e.shiftKey) parts.push('Shift');
-  const key = e.key.length === 1 ? e.key.toUpperCase() : e.key;
-  parts.push(key);
+  parts.push(keyName(e));
   return parts.join('+');
 }
 
+const LABEL: Record<string, string> = { ...S.keys, Mod: isMac ? S.keyMod.mac : S.keyMod.other, Alt: isMac ? S.keyAlt.mac : S.keyAlt.other };
+
 export function keyLabel(keys: string | undefined): string {
   if (!keys) return '';
-  return keys.split('+').map((k) => (k === 'Mod' ? (isMac ? 'Cmd' : 'Ctrl') : k)).join('+');
+  return keys.split('+').map((k) => LABEL[k] ?? k).join('+');
 }
 
 export class Commands {
@@ -43,7 +55,7 @@ export class Commands {
 
   enabled(c: WindowCommand): boolean { return c.enabled ? c.enabled() : true; }
 
-  forCombo(combo: string): WindowCommand | undefined { return this.list.find((c) => c.keys === combo); }
+  forCombo(combo: string): WindowCommand | undefined { return this.list.find((c) => c.keys === combo || c.also?.includes(combo)); }
 
   run(id: string): boolean {
     const c = this.get(id);

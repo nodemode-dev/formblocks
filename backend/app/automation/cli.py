@@ -23,6 +23,9 @@ HELP = """usage: formblocks-engine <command> [options]
                      [--limit N] [--offset N] [--lines]
                                      ranked parts; --lines prints number, description, category
   parts show NAME                    one part, following a moved number
+  parts list MODEL [--csv OUT] [--tab] [--by-colour]
+                                     the parts a model file needs, read without opening it;
+                                     --csv writes the list as a CSV file (tab separated with --tab)
   part-mesh NAME [--quality standard|low|high]
                                      a part's triangles, edges, bounds and whether the cache answered
   library status [--ask-server]      found or not, where, the update, the consent and attribution
@@ -242,7 +245,7 @@ def cmd_mcp(pos: list, opts: dict) -> int:
 
 COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo")}
 OPTIONS: dict[str, tuple[tuple, tuple]] = {
-    "parts": (("--category", "--list", "--limit", "--offset"), ("--printed", "--lines", "--json")),
+    "parts": (("--category", "--list", "--limit", "--offset", "--csv"), ("--printed", "--lines", "--json", "--tab", "--by-colour")),
     "part-mesh": (("--quality",), ()),
     "library": (("--i-consent",), ("--ask-server", "--clear")),
     "colours": (("--group", "--hue"), ()),
@@ -308,9 +311,46 @@ def parts_show(pos: list, opts: dict) -> dict:
     return shown
 
 
+def caller_path(given: str) -> str:
+    base = os.environ.get("FORMBLOCKS_CALLER_DIR") or os.getcwd()
+    return os.path.normpath(os.path.join(base, os.path.expanduser(given)))
+
+
+def parts_list(pos: list, opts: dict):
+    if len(pos) != 1:
+        raise Usage("parts list needs one model file.")
+    from pathlib import Path
+
+    from app.doc import files
+    from app.library import NoLibrary
+    from app.services import library_host, model_info
+
+    try:
+        model, _ = files.read(Path(caller_path(pos[0])), "MODEL")
+    except files.FileProblem as exc:
+        raise Failed(str(exc))
+    try:
+        library_host.service().index()
+    except NoLibrary:
+        pass
+    rows = model_info.rows_for(model, model.main, None, "colour" if opts.get("--by-colour") else "part")
+    target = opts.get("--csv")
+    if target is None:
+        return {"file": caller_path(pos[0]), "rows": rows, "count": sum(r["count"] for r in rows), "pairs": len(rows)}
+    data = model_info.parts_csv(rows, "tab" if opts.get("--tab") else "comma").encode("utf-8")
+    written = Path(caller_path(target))
+    try:
+        files.write(written, data, "--csv")
+    except files.FileProblem as exc:
+        raise Failed(str(exc))
+    return {"file": caller_path(pos[0]), "written": str(written), "rows": len(rows), "count": sum(r["count"] for r in rows), "bytes": len(data)}
+
+
 def cmd_parts(pos: list, opts: dict):
-    if not pos or pos[0] not in ("search", "show"):
-        raise Usage("parts takes search WORDS or show NAME.")
+    if not pos or pos[0] not in ("search", "show", "list"):
+        raise Usage("parts takes search WORDS, show NAME or list MODEL.")
+    if pos[0] == "list":
+        return parts_list(pos[1:], opts)
     if pos[0] == "search":
         result = parts_search(pos[1:], opts)
         if opts.get("--lines"):

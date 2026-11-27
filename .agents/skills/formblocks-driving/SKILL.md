@@ -1,10 +1,10 @@
 ---
 name: formblocks-driving
-description: "Operates a running FormBlocks through its MCP server (./formblocks mcp, or the engine's /mcp route from a dock tab) to build brick models from the LDraw parts library: find parts and colours, place and seat them with snapping, check overlaps, move, turn and recolour them, work with steps and submodels, save .fblk and export .ldr, undo and redo, and run any command of the catalogue by name. Use when asked to build or change a model in FormBlocks, place or stack bricks, search parts, save or export a model, run a FormBlocks command, register the formblocks MCP server with an agent program, or work from a tab of FormBlocks's agent dock. Covers the first call (formblocks_status), the six fixed tools and the cmd_ tool made for each command, the person's approval of changes, results and refusals. Not for changing FormBlocks's source code, installing or building it (formblocks-harness)."
+description: "Use when asked to build, stack, change, check or save a brick model in FormBlocks through its MCP tools or ./formblocks cli: a wall, a tower, a house, a table, any LDraw model. Finds parts and colours in the LDraw parts library, places and seats each brick on another placement or the ground (stud to anti-stud, seated or not), builds walls in overlapping courses with plates, tiles and slopes, moves, turns, duplicates and recolours parts, uses the selection and submodels, splits a model into building steps, checks overlaps and floating parts, opens, saves and exports .fblk, .ldr and .mpd files, and handles undo, refusals and the person's approval in the window. Includes worked command sequences (a wall, a house with a door and a roof, a table), LDU coordinates with -Y up, tool naming, error codes and two scripts. Also for registering the formblocks MCP server or working from its agent dock. Not for changing FormBlocks' source code, installing or building it (formblocks-harness)."
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.2.0"
+  pack-version: "0.3.0"
   audience: operating agent
 ---
 
@@ -17,7 +17,18 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 | Task | Load |
 | --- | --- |
 | Registering the server, the first call, the person's approval, results and refusals | `sub-skills/connect-and-status/SUB-SKILL.md` |
-| Finding parts, placing and seating them, checking overlaps, changing, saving, undo and redo | `sub-skills/building-models/SUB-SKILL.md` |
+| Search words, categories, part numbers, moved parts, parts of other systems | `sub-skills/finding-parts/SUB-SKILL.md` |
+| Colour codes, colour names, finishes, colour 16 inside submodels, recolouring | `sub-skills/colours/SUB-SKILL.md` |
+| Studs and anti-studs, seating on a part or the ground, part.place, part.fit, on, seated, refused placements | `sub-skills/placing-and-snapping/SUB-SKILL.md` |
+| Planning a build, walls in overlapping courses, corners, openings, plates and tiles, roofs of slopes | `sub-skills/building-in-order/SUB-SKILL.md` |
+| Moving, turning, duplicating, recolouring, hiding, showing and deleting placements, undo and redo | `sub-skills/changing-parts/SUB-SKILL.md` |
+| Reading and setting the selection, selecting by colour or part, showing the person which parts | `sub-skills/selection/SUB-SKILL.md` |
+| Packing repeated units into submodels, placing uses, editing inside one, unpacking, renaming, deleting | `sub-skills/submodels/SUB-SKILL.md` |
+| Building steps: what a sensible step is, adding, naming, moving and deleting steps, the step shown | `sub-skills/steps/SUB-SKILL.md` |
+| New, open, save, save as, LDraw export, inserting a model, what `.fblk`, `.ldr`, `.mpd` and `.dat` keep | `sub-skills/files/SUB-SKILL.md` |
+| Checking a build: the overlap check, floating parts, reading the model back, counting parts | `sub-skills/checking-a-model/SUB-SKILL.md` |
+| Library status, no library installed, a folder the person already has, the fetch that only the person can consent to | `sub-skills/parts-library/SUB-SKILL.md` |
+| The window asking the person, Allow once and Always allow, saves outside the model's folder, declines, shared undo | `sub-skills/working-with-the-person/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
 
 ## Core loop
@@ -28,6 +39,8 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 3. Act with the command's own tool (`cmd_part_place` for `part.place`: the id with `.` and `-` turned into `_`), or with `formblocks_execute` and `{command, params}` for any command.
 4. Check every result: a refusal comes back as an error with one sentence. Read it before the next step; a declined change is not retried.
 5. Verify by reading again, and with `cmd_overlap_check`; take back a mistake with `formblocks_undo`.
+
+The command line runs the same commands: `./formblocks cli run part.place part=3001 colour=4 'position=[0,-24,0]'`. Every MCP call above has a `cli` form; `references/tool-naming.md` gives both.
 
 ## The tools
 
@@ -45,10 +58,42 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 - A change or file command from outside the window waits until the person allows it there. Reading and view commands never wait.
 - Ids are the engine's (`p1`, `p2`): read them from the answer that made them or from `cmd_model_tree`, never count positions.
 - Positions are LDU with -Y up: a brick standing on the ground is at Y = -24.
+- `"seated": false` in a `part.place` answer means the part joined nothing: with the overlap check off it may float or sit inside another part.
+- New parts go into the step shown: give `step` on every `part.place` when building in steps.
 - Fetching the parts library is the person's alone; no tool starts it. With no library, say so and stop.
 - `model.open` and `model.new` refuse while there are unsaved changes; `discard: true` throws them away. Ask first.
 - Undo is shared: it takes back the person's last change as readily as yours.
 
-## Scripts and reference
+## Worked examples
 
-`scripts/list_tools.py` starts the server and prints each tool with a read or write tag and its arguments (exit 2 when the launcher is not found). `references/command-catalogue.md` is written from the catalogue by `./formblocks agents sync`; never edit it by hand.
+Command sequences checked line by line against a running engine. Each gives the plan, the commands, the MCP form and what every answer should say.
+
+| Example | What it shows |
+| --- | --- |
+| `examples/wall.md` | A wall of twenty 2 x 4 bricks in running bond, one course per step. |
+| `examples/house.md` | A small house: interlocked corners, a door under a lintel, a ceiling of plates, a gable roof of slopes. |
+| `examples/table.md` | Legs stacked with `on`, a plate spanning them, tiles on top. |
+
+## References
+
+| File | Load when |
+| --- | --- |
+| `references/coordinates-and-units.md` | Working out a position, a height or a rotation: LDU, the axes with -Y up, origins, the ground lattice, quarter-turn matrices. |
+| `references/tool-naming.md` | Turning a command id into a tool name or a `cli` line, or a name is refused as unknown. |
+| `references/error-codes.md` | Any call fails: exit codes, JSON-RPC codes, the person's refusals, each command refusal and what to do. |
+| `references/command-catalogue.md` | Every command's parameters at once. Written by `./formblocks agents sync`; never edit it by hand. The live `formblocks_list_commands` wins. |
+
+## Scripts
+
+Standard library only. Run them; there is no need to read them.
+
+| Script | What it does |
+| --- | --- |
+| `scripts/list_tools.py` | Starts `./formblocks mcp` and prints every live tool with a read, write or destructive tag and its arguments; `--filter` narrows it. Exit 2 when the launcher is not found. |
+| `scripts/build_wall.py` | Builds `examples/wall.md` in a running app through `./formblocks mcp --connect`, stopping at the first part that does not seat; `--save` writes a `.fblk`. Each change waits for the person in the window. Exit 0 built, 1 refused or failed, 2 no app. |
+
+`evals/evals.json` holds the pack's evaluations and trigger tests, for whoever changes this pack; it is not needed to drive the app.
+
+## Arriving in 0.3.0
+
+The catalogue gains the parts list (`parts.list`), saving it as CSV (`parts.list_save`) and `part.place_at_ray` in 0.3.0. Use them only once `formblocks_list_commands` lists them, with the parameters it gives; `sub-skills/checking-a-model/SUB-SKILL.md` says what each is for.

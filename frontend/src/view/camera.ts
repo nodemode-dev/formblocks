@@ -1,0 +1,188 @@
+import * as THREE from 'three';
+
+const FOV = 40;
+const MIN_DISTANCE = 4;
+const MAX_DISTANCE = 2e5;
+const SLIDE_MS = 200;
+const FIT_MARGIN = 1.12;
+const Y = new THREE.Vector3(0, 1, 0);
+
+interface Pose {
+  target: THREE.Vector3;
+  turn: THREE.Quaternion;
+  distance: number;
+}
+
+export class CameraRig {
+  readonly camera = new THREE.PerspectiveCamera(FOV, 1, 1, 1e5);
+  readonly target = new THREE.Vector3();
+  readonly turn = new THREE.Quaternion();
+  distance = 600;
+  onChange: () => void = () => undefined;
+  private width = 1;
+  private height = 1;
+  private centre = new THREE.Vector3();
+  private radius = 320;
+  private slide = 0;
+  private goal: Pose | null = null;
+  private readonly v = new THREE.Vector3();
+  private readonly q = new THREE.Quaternion();
+
+  constructor() {
+    this.apply();
+  }
+
+  size(width: number, height: number): void {
+    this.width = Math.max(1, width);
+    this.height = Math.max(1, height);
+    this.camera.aspect = this.width / this.height;
+    this.apply();
+  }
+
+  setBounds(box: THREE.Box3): void {
+    if (box.isEmpty()) return;
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    this.centre.copy(sphere.center);
+    this.radius = Math.max(sphere.radius, 20);
+    this.apply();
+  }
+
+  get right(): THREE.Vector3 {
+    return new THREE.Vector3(1, 0, 0).applyQuaternion(this.turn);
+  }
+
+  get up(): THREE.Vector3 {
+    return new THREE.Vector3(0, 1, 0).applyQuaternion(this.turn);
+  }
+
+  get forward(): THREE.Vector3 {
+    return new THREE.Vector3(0, 0, -1).applyQuaternion(this.turn);
+  }
+
+  orbit(dx: number, dy: number): void {
+    this.stop();
+    const speed = (2 * Math.PI) / Math.max(this.height, 400);
+    this.q.setFromAxisAngle(Y, -dx * speed);
+    this.turn.premultiply(this.q);
+    const pitched = this.turn.clone().multiply(this.q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -dy * speed));
+    if (new THREE.Vector3(0, 1, 0).applyQuaternion(pitched).y >= -1e-6) this.turn.copy(pitched);
+    this.turn.normalize();
+    this.apply();
+  }
+
+  pan(dx: number, dy: number): void {
+    this.stop();
+    const scale = this.unitsPerPixel();
+    this.target.addScaledVector(this.right, -dx * scale).addScaledVector(this.up, dy * scale);
+    this.apply();
+  }
+
+  zoom(factor: number, towards: THREE.Vector3 | null): void {
+    this.stop();
+    const next = THREE.MathUtils.clamp(this.distance * factor, MIN_DISTANCE, MAX_DISTANCE);
+    const k = next / this.distance;
+    if (towards) {
+      const along = this.v.copy(towards).sub(this.target).dot(this.forward);
+      const point = this.v.copy(towards).addScaledVector(this.forward, -along);
+      this.target.lerp(point, 1 - k);
+    }
+    this.distance = next;
+    this.apply();
+  }
+
+  focusOn(point: THREE.Vector3, animate: boolean): void {
+    const position = this.camera.position.clone();
+    const distance = Math.max(position.distanceTo(point), MIN_DISTANCE);
+    const m = new THREE.Matrix4().lookAt(position, point, this.up.y >= 0 ? Y : this.up);
+    const turn = new THREE.Quaternion().setFromRotationMatrix(m);
+    this.moveTo({ target: point.clone(), turn, distance }, animate);
+  }
+
+  look(direction: THREE.Vector3, up: THREE.Vector3, box: THREE.Box3, animate: boolean): void {
+    const m = new THREE.Matrix4().lookAt(direction.clone().normalize(), new THREE.Vector3(), up);
+    const turn = new THREE.Quaternion().setFromRotationMatrix(m);
+    this.frame(box, turn, animate);
+  }
+
+  frame(box: THREE.Box3, turn: THREE.Quaternion | null, animate: boolean): void {
+    const aim = (turn ?? this.goal?.turn ?? this.turn).clone();
+    const centre = box.getCenter(new THREE.Vector3());
+    const back = aim.clone().invert();
+    const tanV = Math.tan(THREE.MathUtils.degToRad(FOV) / 2);
+    const tanH = tanV * this.camera.aspect;
+    let distance = 0;
+    const corner = new THREE.Vector3();
+    for (let i = 0; i < 8; i++) {
+      corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
+      corner.sub(centre).applyQuaternion(back);
+      distance = Math.max(distance, corner.z + Math.abs(corner.y) / tanV, corner.z + Math.abs(corner.x) / tanH);
+    }
+    distance = THREE.MathUtils.clamp(distance * FIT_MARGIN, MIN_DISTANCE, MAX_DISTANCE);
+    this.moveTo({ target: centre, turn: aim, distance }, animate);
+  }
+
+  ray(x: number, y: number, out: THREE.Ray): THREE.Ray {
+    const ndc = new THREE.Vector2((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1);
+    out.origin.setFromMatrixPosition(this.camera.matrixWorld);
+    out.direction.set(ndc.x, ndc.y, 0.5).unproject(this.camera).sub(out.origin).normalize();
+    return out;
+  }
+
+  project(point: THREE.Vector3): THREE.Vector2 {
+    const p = this.v.copy(point).project(this.camera);
+    return new THREE.Vector2(((p.x + 1) / 2) * this.width, ((1 - p.y) / 2) * this.height);
+  }
+
+  unitsPerPixel(): number {
+    return (2 * this.distance * Math.tan(THREE.MathUtils.degToRad(FOV) / 2)) / this.height;
+  }
+
+  get moving(): boolean {
+    return this.slide !== 0;
+  }
+
+  stop(): void {
+    if (this.slide) cancelAnimationFrame(this.slide);
+    this.slide = 0;
+    this.goal = null;
+  }
+
+  private moveTo(to: Pose, animate: boolean): void {
+    this.stop();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!animate || reduce) {
+      this.target.copy(to.target);
+      this.turn.copy(to.turn);
+      this.distance = to.distance;
+      this.apply();
+      return;
+    }
+    const from: Pose = { target: this.target.clone(), turn: this.turn.clone(), distance: this.distance };
+    this.goal = to;
+    const start = performance.now();
+    const step = (now: number): void => {
+      const t = Math.min(1, (now - start) / SLIDE_MS);
+      const e = t * t * (3 - 2 * t);
+      this.target.lerpVectors(from.target, to.target, e);
+      this.turn.slerpQuaternions(from.turn, to.turn, e);
+      this.distance = Math.exp(THREE.MathUtils.lerp(Math.log(from.distance), Math.log(to.distance), e));
+      this.apply();
+      this.slide = t < 1 ? requestAnimationFrame(step) : 0;
+      if (!this.slide) this.goal = null;
+    };
+    this.slide = requestAnimationFrame(step);
+  }
+
+  private apply(): void {
+    const cam = this.camera;
+    cam.quaternion.copy(this.turn);
+    cam.position.set(0, 0, this.distance).applyQuaternion(this.turn).add(this.target);
+    const toCentre = cam.position.distanceTo(this.centre);
+    const reach = Math.max(this.radius * 2.5, this.distance * 6);
+    cam.near = Math.max(0.5, Math.min(toCentre - this.radius * 1.5, this.distance * 0.5), this.distance * 0.002);
+    cam.far = toCentre + reach;
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld(true);
+    this.onChange();
+  }
+}

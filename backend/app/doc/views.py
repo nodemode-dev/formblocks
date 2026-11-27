@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from collections import Counter
 
+from app.mesh.scene import scene_matrix
+
 from .model import META, PLACE, SUB, Model
 
 
@@ -31,6 +33,7 @@ def placement_json(model: Model, pid: str) -> dict:
         "colour": p["colour"],
         "position": p["position"],
         "rotation": p["rotation"],
+        "matrix": scene_matrix(p["position"], p["rotation"]),
         "hidden": p["hidden"],
         "open": p["open"],
         "use": model.is_use(p["part"]),

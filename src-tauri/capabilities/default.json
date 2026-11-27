@@ -16,6 +16,8 @@
     "core:window:allow-set-title",
     "core:event:default",
     "shell:allow-open",
+    "dialog:allow-open",
+    "dialog:allow-save",
     "allow-app-ready",
     "allow-set-window-title"
   ]

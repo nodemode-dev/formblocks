@@ -23,7 +23,6 @@ def change(body: dict) -> dict:
         library_host.use(checked.pop("library_folder"))
     values = settings.store().update(checked)
     library_host.apply_settings(values)
-    library_host.publish({"type": "settings"})
     return shown()
 
 

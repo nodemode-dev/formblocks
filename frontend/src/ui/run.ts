@@ -1,14 +1,16 @@
-import { api } from '../io/api';
+import { api, ApiError } from '../io/api';
 import type { CatalogueCommand } from '../io/catalogue';
-import { noticeError } from './notice';
+import { notice, noticeError } from './notice';
 import { ParamForm } from './param-form';
+import { S, fill } from './strings';
 
 export async function runCommand(name: string, params: Record<string, unknown> = {}): Promise<boolean> {
   try {
     await api.run(name, params);
     return true;
   } catch (err) {
-    noticeError(err);
+    if (err instanceof ApiError && err.status !== 0) notice(fill(S.refused, { why: err.message.replace(/\.$/, ''), command: name }), 'error');
+    else noticeError(err);
     return false;
   }
 }

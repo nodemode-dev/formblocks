@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/app-icon/formblocks-256.png" width="128" height="128" alt="FormBlocks icon: stacked bricks on a studded plate, with the outline of the next brick">
+</p>
+
 <h1 align="center">FormBlocks</h1>
 
 <p align="center">
@@ -7,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-eef0f4?style=flat-square">
+  <img alt="version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -38,7 +42,7 @@ FormBlocks is an open brick building app. Its parts are the LDraw Parts Library,
 </table>
 
 > [!IMPORTANT]
-> **Status:** pre-release, and early. What works today is the engine's side of the parts library: finding or fetching the library, searching it, its categories and colours, and a mesh of any part, from the command line and the engine's routes. There is no 3D viewport yet, so nothing can be placed, snapped or coloured in the window, and the window does not show the parts palette yet. The plan follows the specification's order: the library, then the model and its commands, the viewport and the palettes, connections and snapping, and steps and the parts list.
+> **Status:** pre-release, and early. In the window you can choose or fetch the parts library, find parts in the palette, place them with the pointer in the 3D view where they seat on studs, turn and colour them, select, nudge, hide, add and walk building steps, read the model tree and the details of a part, and save and open `.fblk`, `.ldr` and `.mpd` files; agents do the same through MCP and the command line. Not yet in the window: dragging placed parts with the pointer, the stamp, pivot, brush and sampler tools, turns finer than a quarter turn, the model information panel and the parts list (both answered by the engine already), and saving a picture of the view.
 
 ## Quick start
 
@@ -59,7 +63,7 @@ On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. `./formblocks d
 | Window preview | http://localhost:5331 | `npm run preview` in `frontend/` after a build |
 | Engine | http://127.0.0.1:8330 | `FORMBLOCKS_PORT` moves it; `./formblocks backend` alone |
 
-The desktop app: `./formblocks install-desktop`, then `./formblocks desktop dev` to run it or `./build_app` to build and install it. The bundle needs the app's icons in `src-tauri/icons`, which this version does not carry yet.
+The desktop app: `./formblocks install-desktop`, then `./formblocks desktop dev` to run it or `./build_app` to build and install it. The bundle takes the app's icons from `src-tauri/icons`, made from the owner's art in `assets/`.
 
 ## The parts library
 
@@ -124,10 +128,10 @@ Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`CO
 
 ## Status
 
-Pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler once the app has its icons, which are not drawn yet. The parts library side has been run against the full official library of release 2026-10; the window is still the template's shell, with no parts palette and no viewport. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
+Pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler; the app has its icons, and no desktop build has been run yet. The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
 
 ## Licensing
 
 FormBlocks is licensed under the Apache License 2.0 ([LICENSE](LICENSE), SPDX `Apache-2.0`). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [NOTICE.md](NOTICE.md). The LDraw Parts Library is not part of FormBlocks: it is the work of its many authors under CC BY 2.0 and CC BY 4.0, fetched by you, and credited in [NOTICE.md](NOTICE.md) and in the app.
 
-<sub>The names of other companies and their products belong to their owners. LEGO is a trademark of the LEGO Group; BrickLink and Studio are trademarks of their owner; LDraw is a trademark owned and licensed by the Estate of James Jessiman. FormBlocks is an independent project and is not affiliated with, sponsored by or endorsed by any of them; the names are used only to say what FormBlocks works with or stands in for.</sub>
+<sub>LEGO, BrickLink and BrickLink Studio are either registered trademarks or trademarks of the LEGO Group in the United States and/or other countries. LDraw is a trademark owned and licensed by the Estate of James Jessiman. FormBlocks is not affiliated with or endorsed by the LEGO Group or by LDraw.org; the names describe file formats and compatibility only.</sub>
