@@ -168,6 +168,7 @@
   --view-ghost: var(--text-secondary);
   --view-blocked: var(--warn);
   --view-axis-x: #d0504a;
+  --view-axis-y: #4fae5c;
   --view-axis-z: #4a7fd0;
   --view-frame: var(--accent-color);
   --view-frame-shade: color-mix(in srgb, var(--bg-primary) 55%, transparent);
