@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Thumbnails come from one off-screen renderer, once each · 0.3.0 (thumbnails.ts)
+
+`SPEC.md` 2.5 wants each thumbnail drawn once and cached. One renderer on a canvas that is never in the page draws every thumbnail of every viewport, one at a time through a queue, so a palette asking for two hundred at once never holds more than two WebGL contexts in the window (the browser drops the oldest past about sixteen). It draws to its own canvas rather than to a render target of the viewport's renderer because three converts to sRGB only when it draws to a canvas; a render target would come back in linear colour and need a conversion that loses the dark tones in 8 bits. The part stands in the corner view, framed by its bounding sphere, lit by the same rig as the model, on a transparent background so the palette's tile shows through; the canvas is sized by the device pixel ratio up to 2, so the image is sharp at the size the shell asked for in CSS pixels. Each image becomes a blob URL kept by part, colour and size for the life of the viewport and revoked when it is disposed; a part with no mesh gives a refused promise and can be asked again.
+
 ## The ghost is a batch of one in see-through materials · 0.3.0 (ghost.ts)
 
 The part being placed is drawn by the same `Batch` as a placed part, with one slot and the ghost's own materials: its faces half transparent in the colour being placed (`SPEC.md` 4.2), its edge lines tinted wholly to `--view-ghost`, or to `--view-blocked` while the engine says the place is blocked by the overlap check (4.2's "outline turns to the warning colour"). The shell sets it with the place the engine answered for the pointer, in LDraw axes like a placement, so the ghost goes through the same placement mapping. A new position or the blocked flag rewrites the one slot; only a new part or colour makes a new batch. When the pointer leaves the canvas the ghost is hidden and the pick is kept, and it shows again when the pointer comes back (4.2). It is not pickable and never enters the model's batches, so placing cannot disturb a placed part's slot.
