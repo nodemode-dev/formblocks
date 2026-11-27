@@ -147,12 +147,8 @@ function panel(): string {
   return [
     '<div class="ui-plist">',
     '<div class="ui-plist-tools">',
-    `<input class="ui-input" type="search" placeholder="${T.filter}" aria-label="${T.filter}" spellcheck="false" autocomplete="off">`,
-    actButton('copy', T.copy, 'duplicate'),
-    actButton('save', T.save, 'save'),
-    '</div>',
-    '<div class="ui-plist-scope">',
-    `<select class="ui-input" aria-label="${T.scope}">${options}</select>`,
+    `<input class="ui-input" type="search" placeholder="${T.filterShort}" aria-label="${T.filter}" title="${T.filter}" spellcheck="false" autocomplete="off">`,
+    `<select class="ui-input" aria-label="${T.scope}" title="${T.scope}">${options}</select>`,
     `<button class="ui-icon-btn" type="button" data-act="rows" aria-pressed="false">${icon('submodel')}</button>`,
     '</div>',
     `<div class="ui-plist-sort" role="group" aria-label="${T.label}">${COLUMNS.map(sortButton).join('')}</div>`,
@@ -161,6 +157,8 @@ function panel(): string {
     '<div class="ui-plist-foot">',
     '<span class="ui-plist-left"><span class="ui-plist-where"></span><span class="ui-plist-lost"></span></span>',
     '<span class="ui-plist-total"></span>',
+    actButton('copy', T.copy, 'duplicate'),
+    actButton('save', T.save, 'save'),
     '</div>',
     '</div>',
   ].join('');

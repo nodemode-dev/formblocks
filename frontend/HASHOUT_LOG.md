@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Parts tab's controls take one row, Copy and Save sit in its foot · 0.5.0 (src/ui/parts-list.ts, src/styles/partslist.css)
+
+Measured headless: the tab spent 122 pixels on a filter row with Copy and Save, a scope row, the sort row and the foot before any part, so even with the column's new layout the list had five and a half rows at 1440 by 900. The filter, the scope choice and the submodel switch now share the first row (the filter keeps every pixel the choice does not need, the choice is at most one and a half cells wide), and Copy and Save are the last two cells of the foot, beside the total they act on. The filter's placeholder is the short "Filter rows" because the long one was cut at this width; the long words are still its label and tooltip. The list is 249 pixels, 6.2 rows, at 1440 by 900 (three rows at 0.4.0) and 165 pixels at 1280 by 720. Walked headless under 4x CPU: showing the tab, a scope change, a filter (16 of 32 rows), the submodel switch twice and Copy (32 rows copied), with no layout shift.
+
 ## The pivot tool sets the pivot where the person clicks · 0.5.0 (src/ui/placing.ts)
 
 `SPEC.md` 5.2: with the pivot tool on (J) and parts selected, a plain click asks `part.pivot` with the selection and the click's ray; the engine answers the point on the part it meets, or the stud or other connector within 8 LDU of it, and the dial moves there with its three rings. The chosen point stays for turns of the same selection, so a part can be turned about one corner again and again; a new selection, leaving the tool, or a click that meets no part goes back to the engine's centre. Checked headless on 7230: with a 3001 selected and the tool on, a click on its front face moved the rings to that point without changing the selection, a quarter turn on the Y ring turned the brick about it as one Rotate step, and a click on the ground put the rings back about the brick's centre.
