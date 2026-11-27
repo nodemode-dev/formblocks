@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A dragged part stays held where it was pressed · 0.4.0 (src/ui/placing.ts, src/view/gestures.ts, src/view/drag-hub.ts)
+
+The engine holds a dragged part by its connector nearest the press (`backend/HASHOUT_LOG.md`, "A drag is held where the person took hold"), so the view now hands the session the ray of the press itself, taken when the pull starts, before the camera can have moved. The first drag request carries it as `press`; the answer's `held` is kept and sent instead from then on and with the drop's command, so every request and the drop hold the part by the same connector. Walked headless on 5342 and 8342: a 2 by 4 brick pressed on its end stud and pulled 100 LDU along x previewed with its centre at x = 100, the pressed end under the pointer, held by connector 18; Escape then left it at the origin with no new undo step; an Alt pull dropped one copy at (-120, -24, -100) as "Duplicate 1 part" with the original in place; a Ctrl pull onto the other brick put it down by the grid at (20, -48, 80) with `snapped` false; a press that moved 3 pixels selected the part and moved nothing; layout shift 0 throughout.
+
 ## The parts list asks the engine again only when the counts can have changed · 0.4.0 (src/ui/parts-list.ts)
 
 The engine bumps the document's revision for a selection and for a step shown, not only for a change to the model, and the Parts tab asked `parts.list` again on every revision: on the 2,000-row model that is about 480 KB and 35 ms for each click in the list. The tab now counts its own edits, from the store's change records (a reset, a submodel change, a placement added, changed or removed, which includes hiding), and asks again when those, the scope, the submodel switch, the submodel being edited (it decides which rows can be selected) or the library's readiness change, and the step shown only for the two step scopes. Selection is painted from the store as before. Counted headless with the car: opening the tab asked once, three row clicks asked nothing, a placement and a hide asked once each, a step change on Whole model asked nothing.

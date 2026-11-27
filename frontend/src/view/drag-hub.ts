@@ -4,6 +4,7 @@ export interface DragHow {
   grab: string;
   copy: boolean;
   extend: boolean;
+  press: PointerRay | null;
 }
 
 export interface DragGhost extends GhostSpec {

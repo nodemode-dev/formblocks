@@ -159,7 +159,7 @@ onCurrentColour((code) => {
 });
 
 interface Moved { id: string; position: number[]; rotation: number[]; ldraw: Pose }
-interface DragAnswer { blocked: boolean; snapped: boolean; marks?: number[][]; lead: string; moves: Moved[]; ldraw: Pose | null }
+interface DragAnswer { blocked: boolean; snapped: boolean; marks?: number[][]; lead: string; moves: Moved[]; ldraw: Pose | null; held: number | null }
 
 interface Dragging {
   grab: string;
@@ -169,6 +169,8 @@ interface Dragging {
   turned: boolean;
   token: number;
   ray: Ray | null;
+  press: Ray | null;
+  held: number | null;
   free: boolean;
   blocked: boolean;
   show: (ghosts: DragGhost[] | null) => void;
@@ -184,8 +186,11 @@ export const dragging = (): boolean => drag !== null;
 
 const sceneRotation = (matrix: number[]): number[] => [0, 1, 2, 4, 5, 6, 8, 9, 10].map((i) => matrix[i] ?? 0);
 
+const holdBy = (d: Dragging): Record<string, unknown> => (d.held !== null ? { held: d.held } : {});
+
 function dragBody(d: Dragging, ray: Ray): Record<string, unknown> {
-  return { grab: d.grab, ray, ids: d.ids, copy: d.copy, ...(d.turned ? { rotation: d.rotation } : {}), ...(d.free ? { snap: false } : {}) };
+  const grip = d.held !== null ? { held: d.held } : d.press ? { press: d.press } : {};
+  return { grab: d.grab, ray, ids: d.ids, copy: d.copy, ...grip, ...(d.turned ? { rotation: d.rotation } : {}), ...(d.free ? { snap: false } : {}) };
 }
 
 function ghostsOf(answer: DragAnswer): DragGhost[] {
@@ -206,6 +211,7 @@ async function askDrag(d: Dragging): Promise<void> {
     const answer = await call<DragAnswer>('POST', '/api/place/drag', dragBody(d, ray));
     if (drag !== d || d.token !== token) return;
     d.blocked = answer.blocked;
+    if (d.held === null && answer.held !== null && answer.held !== undefined) d.held = answer.held;
     if (answer.blocked && d.shown) d.shown = d.shown.map((g) => ({ ...g, blocked: true, marks: [] }));
     else if (answer.moves.length) d.shown = ghostsOf(answer);
     if (d.shown) d.show(d.shown);
@@ -275,7 +281,7 @@ setDragPort({
       ids = [how.grab];
       void runCommand('select.set', { ids });
     }
-    const d: Dragging = { grab: how.grab, ids, copy: how.copy, rotation: sceneRotation(grabbed.matrix), turned: false, token: ++serial, ray: null, free: false, blocked: false, show, shown: null, busy: null, queued: false };
+    const d: Dragging = { grab: how.grab, ids, copy: how.copy, rotation: sceneRotation(grabbed.matrix), turned: false, token: ++serial, ray: null, press: how.press, held: null, free: false, blocked: false, show, shown: null, busy: null, queued: false };
     drag = d;
     notice(fill(how.copy ? S.place.copying : S.place.moving, { count: countOf(ids.length) }));
     return {
@@ -295,7 +301,7 @@ setDragPort({
           await askDrag(d);
           if (drag !== d) return;
           if (d.blocked) { endDrag(d); notice(S.place.blocked, 'error'); return; }
-          const params = { grab: d.grab, origin: ray.origin, direction: ray.dir, ids: d.ids, ...(d.turned ? { rotation: d.rotation } : {}), ...(d.free ? { snap: false } : {}) };
+          const params = { grab: d.grab, origin: ray.origin, direction: ray.dir, ids: d.ids, ...holdBy(d), ...(d.turned ? { rotation: d.rotation } : {}), ...(d.free ? { snap: false } : {}) };
           const changed = settled();
           if (await runCommand(d.copy ? 'part.duplicate_at_ray' : 'part.move_at_ray', params)) await changed;
           endDrag(d);

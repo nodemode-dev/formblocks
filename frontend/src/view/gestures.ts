@@ -100,7 +100,8 @@ export class Gestures {
   private begin(p: Press): void {
     const port = dragPort();
     const show = this.h.showDrag;
-    if (port && show && p.grab) p.session = port.begin({ grab: p.grab, copy: p.copy, extend: p.mods.shift }, (ghosts) => show(ghosts));
+    const press = this.h.rayAt ? this.h.rayAt(p.x, p.y) : null;
+    if (port && show && p.grab) p.session = port.begin({ grab: p.grab, copy: p.copy, extend: p.mods.shift, press }, (ghosts) => show(ghosts));
     if (!p.session) p.kind = 'spent';
   }
 
