@@ -36,6 +36,7 @@ class Document:
         self.history = History()
         self.feed = Feed()
         self.label: str | None = None
+        self._told: dict = {}
         self.model = blank()
         self.view = fresh_view(self.model)
         self.load()
@@ -82,6 +83,14 @@ class Document:
         self.feed.record(self.revision, diff)
         self.save()
         events.publish({"type": "doc", "revision": self.revision})
+        selection = self.selection()
+        if selection != self._told.get("selection"):
+            self._told["selection"] = selection
+            events.publish({"type": "selection", "selection": selection, "count": len(selection), "revision": self.revision})
+        where = {"submodel": self.model.name_of(self.editing), "step": self.step, "of": self.model.step_count(self.editing)}
+        if where != self._told.get("step"):
+            self._told["step"] = where
+            events.publish({"type": "step", "editing": [self.model.name_of(k) for k in self.view["editing"]], "revision": self.revision} | where)
 
     def _new_serial(self) -> int:
         value = self.next_serial

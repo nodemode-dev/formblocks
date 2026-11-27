@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Selection and step changes are announced as such · 0.3.0 (app/doc/document.py)
+
+A selection made in the tree, by an agent or by the command line moved the revision, and the window then had to read the changes to learn what was selected. After each revision the document now also announces `{"type": "selection", "selection", "count", "revision"}` when the selection differs from the last one it announced, and `{"type": "step", "submodel", "step", "of", "editing", "revision"}` when the step shown, the submodel being edited or its step count differs, so the status bar, the tree's highlight and the step controls follow at once and the `doc` event still tells the window when placements changed. Both are sent after the `doc` event of the same revision. The first revision after a start announces both, since nothing was told yet. Checked over the websocket against an engine on 8344: `select.set p3 p4`, `step.goto 3`, `step.goto 8` and `select.clear` each gave their `doc` event and one selection or step event with the new values.
+
 ## Every settings change is announced with the new values · 0.3.0 (app/core/settings.py, app/routers/settings.py)
 
 The live channel said `{"type": "settings"}` only when the window's own `PUT /api/settings` ran, so a change made elsewhere (a library fetch clearing the chosen folder, `library use` at the command line through the engine, a later settings command) was never heard and the window would have had to poll. The store now announces every update that changes something, wherever it comes from, as `{"type": "settings", "changed": [names], "settings": {all values}}` through the document's event bus, which forwards to the live channel; an update that changes nothing says nothing. The route's own bare announcement is gone, so a change is heard once. A window that listened for the bare type still hears it. Checked over the websocket against an engine on 8344: turning the overlap switch on and off gave one announcement each, naming `overlap` and carrying the values.
