@@ -1,0 +1,260 @@
+import * as THREE from 'three';
+import './viewport.css';
+import { CameraRig } from './camera';
+import { ColourTable } from './colours';
+import type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
+import { Gestures, type Mods } from './gestures';
+import { Ghost } from './ghost';
+import { Ground } from './ground';
+import { makeLights } from './lights';
+import { Materials } from './materials';
+import { ModelScene } from './model-scene';
+import { aimOf } from './named-views';
+import { groundHit, pickBox, pickRay, type Hit, type ScreenRect } from './pick';
+import { ShapeStore } from './shapes';
+import { Thumbnails } from './thumbnails';
+import { readInk } from './tokens';
+
+export type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
+export { missingTokens } from './tokens';
+
+export interface ViewportDeps {
+  fetchMesh(part: string): Promise<ArrayBuffer>;
+  colours(): Promise<ViewColour[]>;
+  onPick(ids: string[], additive: boolean): void;
+  onHover(id: string | null): void;
+  onPointer(ray: PointerRay, phase: PointerPhase): void;
+}
+
+export interface Viewport {
+  setDoc(doc: ViewDoc): void;
+  applyChanges(changes: ViewChanges): void;
+  setSelection(ids: string[]): void;
+  setStep(index: number | null): void;
+  setGhost(g: GhostSpec | null): void;
+  fit(): void;
+  setView(name: ViewName): void;
+  thumbnail(part: string, colour: number, px: number): Promise<string>;
+  resize(): void;
+  dispose(): void;
+}
+
+const EMPTY_PLATE = new THREE.Box3(new THREE.Vector3(-320, 0, -320), new THREE.Vector3(320, 8, 320));
+
+export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport {
+  host.classList.add('fb-view-host');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'fb-view-canvas';
+  canvas.tabIndex = -1;
+  canvas.setAttribute('aria-label', 'Model view');
+  const boxEl = document.createElement('div');
+  boxEl.className = 'fb-view-box';
+  boxEl.hidden = true;
+  host.append(canvas, boxEl);
+
+  let ink = readInk(host);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  scene.background = ink.background.clone();
+
+  const table = new ColourTable();
+  const tableReady = deps.colours().then((rows) => table.load(rows), () => undefined);
+  const shapes = new ShapeStore(deps.fetchMesh);
+  const materials = new Materials();
+  const rig = new CameraRig();
+  const lights = makeLights();
+  const ground = new Ground(ink);
+  let frame = 0;
+  let boundsDirty = true;
+  const invalidate = (): void => {
+    if (!frame) frame = requestAnimationFrame(draw);
+  };
+  const touched = (): void => {
+    boundsDirty = true;
+    invalidate();
+  };
+  const model = new ModelScene(shapes, table, materials, ink, touched, tableReady);
+  const ghost = new Ghost(shapes, table, materials, ink, invalidate, tableReady);
+  const thumbs = new Thumbnails((part) => shapes.load(part), table, materials, tableReady);
+  scene.add(lights.group, ground.mesh, model.root, ghost.group);
+
+  function draw(): void {
+    frame = 0;
+    if (boundsDirty) {
+      boundsDirty = false;
+      const box = model.visibleBox();
+      rig.setBounds(box.isEmpty() ? EMPTY_PLATE : box);
+    }
+    ground.follow(rig.target, rig.camera, rig.distance);
+    lights.aim(rig.camera, rig.target);
+    renderer.render(scene, rig.camera);
+  }
+
+  rig.onChange = invalidate;
+  let width = 1;
+  let height = 1;
+  const resize = (): void => {
+    width = Math.max(1, host.clientWidth);
+    height = Math.max(1, host.clientHeight);
+    renderer.setSize(width, height, false);
+    rig.size(width, height);
+    invalidate();
+  };
+  resize();
+  rig.look(aimOf('iso').from, aimOf('iso').up, EMPTY_PLATE, false);
+  const observer = new ResizeObserver(resize);
+  observer.observe(host);
+
+  const ray = new THREE.Ray();
+  const hitAt = (x: number, y: number): Hit | null => pickRay(rig.ray(x, y, ray), model.drawn(), (key) => model.pickOf(key));
+  const pointAt = (x: number, y: number): THREE.Vector3 | null => hitAt(x, y)?.point ?? groundHit(rig.ray(x, y, ray));
+
+  let hoverAt: { x: number; y: number } | null = null;
+  let hoverFrame = 0;
+  let hovered: string | null = null;
+  const setHovered = (id: string | null): void => {
+    if (id === hovered) return;
+    hovered = id;
+    model.setHover(id);
+    deps.onHover(id);
+  };
+  const hoverNow = (): void => {
+    hoverFrame = 0;
+    if (!hoverAt) return;
+    setHovered(hitAt(hoverAt.x, hoverAt.y)?.id ?? null);
+  };
+
+  const showBox = (rect: ScreenRect | null, touch: boolean): void => {
+    boxEl.hidden = !rect;
+    if (!rect) return;
+    boxEl.toggleAttribute('data-touch', touch);
+    boxEl.style.transform = `translate(${rect.x0}px, ${rect.y0}px)`;
+    boxEl.style.width = `${rect.x1 - rect.x0}px`;
+    boxEl.style.height = `${rect.y1 - rect.y0}px`;
+  };
+  let boxStartX = 0;
+
+  const gestures = new Gestures(canvas, {
+    orbit: (dx, dy) => rig.orbit(dx, dy),
+    pan: (dx, dy) => rig.pan(dx, dy),
+    zoomAt: (factor, x, y) => rig.zoom(factor, pointAt(x, y)),
+    focusAt: (x, y) => {
+      const point = pointAt(x, y);
+      if (point) rig.focusOn(point, true);
+    },
+    click: (x, y, mods: Mods) => {
+      const hit = hitAt(x, y);
+      if (hit) deps.onPick([hit.id], mods.shift || mods.toggle);
+      else if (!mods.shift && !mods.toggle) deps.onPick([], false);
+    },
+    boxing: (rect) => {
+      if (rect && boxEl.hidden) boxStartX = rect.x0;
+      showBox(rect, !!rect && rect.x0 < boxStartX);
+    },
+    box: (rect, whollyInside, mods) => {
+      deps.onPick(pickBox(rect, whollyInside, model.drawn(), (key) => model.pickOf(key), rig.camera, width, height), mods.shift);
+    },
+    hover: (x, y) => {
+      hoverAt = { x, y };
+      if (!hoverFrame) hoverFrame = requestAnimationFrame(hoverNow);
+    },
+    leave: () => {
+      hoverAt = null;
+      setHovered(null);
+      ghost.setInside(false);
+    },
+    enter: () => ghost.setInside(true),
+    placing: () => ghost.active,
+    place: (x, y, phase) => {
+      rig.ray(x, y, ray);
+      deps.onPointer({ origin: [ray.origin.x, ray.origin.y, ray.origin.z], dir: [ray.direction.x, ray.direction.y, ray.direction.z] }, phase);
+    },
+  });
+
+  const themeWatch = new MutationObserver(() => {
+    ink = readInk(host);
+    scene.background = ink.background.clone();
+    ground.setInk(ink);
+    model.setInk(ink);
+    ghost.setInk(ink);
+    invalidate();
+  });
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  const frameBox = (): THREE.Box3 => {
+    const box = model.visibleBox();
+    if (!box.isEmpty()) return box;
+    const hidden = model.hiddenBox();
+    return hidden.isEmpty() ? EMPTY_PLATE : hidden;
+  };
+
+  let fresh = true;
+  let interacted = false;
+  canvas.addEventListener('pointerdown', () => { interacted = true; });
+  canvas.addEventListener('wheel', () => { interacted = true; }, { passive: true });
+
+  const fitWhenLoaded = (doc: ViewDoc): void => {
+    const parts = new Set<string>();
+    for (const sub of [doc.model.main, ...doc.model.submodels]) for (const p of sub.placements ?? []) parts.add(p.part);
+    void Promise.all([...parts].map((part) => shapes.load(part))).then(() => {
+      if (!interacted) rig.look(aimOf('iso').from, aimOf('iso').up, frameBox(), false);
+    });
+  };
+
+  const setDoc = (doc: ViewDoc): void => {
+    const wasEmpty = model.visibleBox().isEmpty();
+    model.setDoc(doc);
+    if (fresh || wasEmpty) {
+      fresh = false;
+      interacted = false;
+      fitWhenLoaded(doc);
+    }
+  };
+
+  return {
+    setDoc,
+    applyChanges(changes) {
+      if (changes.reset && changes.doc) setDoc(changes.doc);
+      else model.applyChanges(changes);
+    },
+    setSelection(ids) {
+      model.setSelection(ids);
+    },
+    setStep(index) {
+      model.setStep(index);
+    },
+    setGhost(g) {
+      ghost.set(g);
+      invalidate();
+    },
+    fit() {
+      rig.frame(frameBox(), null, true);
+    },
+    setView(name) {
+      const aim = aimOf(name);
+      rig.look(aim.from, aim.up, frameBox(), true);
+    },
+    thumbnail(part, colour, px) {
+      return thumbs.get(part, colour, px);
+    },
+    resize,
+    dispose() {
+      if (frame) cancelAnimationFrame(frame);
+      if (hoverFrame) cancelAnimationFrame(hoverFrame);
+      rig.stop();
+      observer.disconnect();
+      themeWatch.disconnect();
+      gestures.dispose();
+      model.dispose();
+      ghost.dispose();
+      ground.dispose();
+      thumbs.dispose();
+      materials.dispose();
+      renderer.dispose();
+      canvas.remove();
+      boxEl.remove();
+      host.classList.remove('fb-view-host');
+    },
+  };
+}
