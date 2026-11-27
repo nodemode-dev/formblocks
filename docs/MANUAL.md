@@ -180,3 +180,21 @@ Select the parts, open the command palette with **Ctrl+K**, choose **Pack** and 
 Select a use by clicking it in the viewport and press **Enter** (or choose **Edit Submodel** in the command palette). The rest of the model stays drawn but faded and cannot be picked, a path at the viewport's top left reads "Main model › Base", the tree and the Steps tab show only that submodel, and the step strip shows the submodel's own steps. Click "Main model" in the path to go back, or press **Esc** with nothing selected.
 
 New parts, steps, hiding and the Parts tab's "This submodel" scope all act on the submodel being edited. A use of a submodel has no studs of its own to seat by, so it moves with the arrow keys or the Details fields, or by pressing on one of the other selected parts.
+
+## Steps
+
+A model is built in **steps**, as in a set's instruction booklet. Every submodel has its own steps, numbered from 1. A new model has one empty step.
+
+### Walking through the steps
+
+The step strip under the viewport shows "Step 2 of 3" and a chip for each step; the chip of a step later than the one shown has a dashed outline. Use the first, previous, next and last buttons, click a chip, or press **Home**, **,** (comma), **.** (full stop) and **End** when the cursor is not in a text field.
+
+Showing step k draws the parts of steps 1 to k and hides every later part. The parts added in step k are drawn as they are and **the parts of earlier steps are drawn faded**, so the new parts stand out; once you have walked to a step this also holds at the last step, where the whole model is shown with the earlier steps faded. A model you have just opened is drawn plainly, with nothing faded, until you move to another step. The button at the right of the strip (**Dim Earlier Steps**, also in the command palette) turns the fading off, and then every part is drawn plainly. The model tree and the Parts tab still list the parts of later steps, which you can select, but they are not drawn until their step is shown. A model you open starts at its last step, so you see all of it.
+
+### Building in steps
+
+- New parts go into the step that is shown.
+- **Ctrl+Enter** (or the **New Step** button) adds an empty step after the one shown and shows it.
+- **Shift+,** and **Shift+.** move the selected parts one step back or on. Past the last step, moving on starts a new step.
+- The **Steps** tab lists the steps of the submodel being edited, each with the number of parts. Click a row to show that step, double-click to name it (Enter keeps the name, Esc drops it), open the row with the arrow at its left to see its parts, use the eye on a row to hide or show every part of that step, and use the row's delete button to delete the step; its parts move into the next one. The filter box narrows the rows to parts whose name, number or colour matches. The arrow keys move through the list.
+- Step names are saved in the file, as a line of FormBlocks' own that other LDraw programs ignore.
