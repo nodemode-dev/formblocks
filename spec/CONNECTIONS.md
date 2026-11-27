@@ -784,7 +784,9 @@ So the walk claims the face files and the module joins them into holes:
 2. Two faces are one hole when they face each other: inward directions opposed within 5 degrees, the second face's point within 0.05 LDU of the first's line, and in front of it, at most 40.5 LDU in (two beams' depth).
    Nearest pairs are taken first, so the two faces of each lug of a fork pair with each other and not across the gap.
 3. A hole from two faces has its `position` midway between them, its `axis` along the first face's inward direction, its `length` the distance between them, and its `source` the face file.
-4. A face left without a partner is a hole 20 deep going in from it, with `source` `one-face:<file>`: the one-sided connector hole `connhol3.dat` has a counterbore at one face only, and the bore it draws runs 18 LDU on from the counterbore's face, ending in a plain edge at its y = 8 [PART-3].
+4. A face left without a partner is a hole whose depth is measured, with `source` `one-face:<file>`: the one-sided connector hole `connhol3.dat` has a counterbore at one face only, and the bore it draws runs 18 LDU on from the counterbore's face, ending in a plain edge at its y = 8 [PART-3].
+   From 2.5 LDU in (past the counterbore's floor at 2), every 1 LDU along the inward direction, eight probes at right angles to it, 45 degrees apart, each from radius 5.5 to 6.5, look for the bore's wall, which a 16-sided radius 6 cylinder puts between radius 5.88 and 6.
+   The bore goes on while at least five of the eight meet a triangle of the part; the depth is the last such step plus half a step. When the first step already finds no wall, the hole is taken as 20 deep, a beam's depth.
 
 | File | First line | Counted as |
 | --- | --- | --- |
@@ -893,7 +895,7 @@ An entry for a part applies to the finished connectors; an entry for a sub-file 
 ### Where it will be wrong
 
 - Holes drawn without the face files (some Technic plates, `3709b.dat` among them) and axle holes built from teeth and sides alone are not found; the overrides file adds them.
-- A pin hole with a counterbore at one face only is taken as 20 deep from that face, which is wrong for a hole of another depth.
+- A pin hole with a counterbore at one face only is as deep as its wall is drawn; a bore drawn with gaps in its wall, or without a radius 6 wall at all, ends early or is taken as 20 deep.
 - A pin or an axle drawn from plain cylinders, or an axle hole drawn without the closed primitives, is not found.
 - Two half pins pushed into one hole from its two faces: the hole is taken whole by the first, so the second is not offered.
 - Every round hole takes an axle, including the few that real parts make too tight; every hole takes a pin from either face, including blind holes, whose depth the face files do not say.
@@ -911,7 +913,9 @@ Counted on 27 November 2026 with `part.connectors` through an engine on the 2026
 | `axle` | 321 | 400 | 20 (115), 9 (21), 18 (19), 14 (15), 40 (12) |
 | `axle_hole` | 938 | 1,550 | 20 (761), 10 (218), 8 (161), 18 (107), 40 (53) |
 
-4,085 of the pin holes are holes of one face, taken as 20 deep: most are in the housings of motors and hubs and in panels, whose holes have a counterbore on the outside only.
+4,085 of the pin holes are holes of one face: most are in the housings of motors and hubs and in panels, whose holes have a counterbore on the outside only.
+Measured again with the bore probed, on every seventh of the 2,475 files:
+of 659 one-face holes, 609 are 18 deep (the `connhol3.dat` bore), 27 are 8 deep and 2 are 7 (thin housing walls and the short holes of connector blocks), and 21 are 20 deep, measured so or taken so where no wall was found (`2479.dat`, a propeller, and `57915.dat`, a hovercraft hull, among them). The table above was counted before the probe and its numbers of holes do not change.
 A sample: `15092.dat` Plate 2 x 2 with 2 Pins (two pins), `6558.dat` (friction pins of 20 and 40), `3703.dat` Technic Brick 1 x 16 with Holes (fifteen holes), `6536.dat` Technic Cross Block 1 x 2 (one axle hole and one pin hole at right angles), `4519.dat` Technic Axle 3 (one axle of 60), `3749.dat` Technic Axle Pin (an axle and a pin).
 
 ### Example 9: `32524.dat`, Technic Beam 7
