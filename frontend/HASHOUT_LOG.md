@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Steps tab is a windowed list too, and a row node rests a frame before it is reused · 0.4.0 (src/ui/steps-tab.ts, src/ui/parts-list-scroller.ts)
+
+A step of 2,000 parts opened in the Steps tab made 2,000 nodes, so the tab now uses `RowScroller` like the tree and the parts list: its two kinds of row (a step, a part) keep separate piles of spare nodes (`kind`), the list takes focus with the same keys, Right and Left open and close a step, Enter shows a step or selects a part. Expanding a step by keyboard recorded layout shifts (0.0000035, after input) on `ui-steps-count`: a node let go and taken again in the same frame for another step kept its layout object, so the count's `auto` column, narrower for "7 parts" than "12 parts", moved its box. A node let go now waits two animation frames, so it has been painted hidden, before it can be taken for another key, and a row that appears is a new appearance, never a move; this holds for every row with `auto` columns in the three lists. It costs at most a second window's worth of nodes while scrolling fast. The slack under the canvas now allows for the scroller's own bottom padding, which the Steps list keeps. Walked headless: the car's steps opened, walked and expanded with no shift; the 2,000-part step expanded to 12 nodes, End showed its last part whole and Enter selected it.
+
 ## The parts list's foot says in full what its cut line holds · 0.4.0 (src/ui/parts-list.ts)
 
 Looked at headless with a model holding a part the library lacks: at the right column's width the foot's left cell read "Whole model · 1 not in t…", cut by its fixed column (which is fixed so the total never moves). The cell's tooltip now holds the whole line, the scope, the submodel counted and the missing count, so the cut text is always one point away.

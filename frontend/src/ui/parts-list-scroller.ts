@@ -4,7 +4,8 @@ export interface RowScrollerOptions<T> {
   rowVar: string;
   idPrefix: string;
   key: (item: T) => string;
-  create: () => HTMLElement;
+  create: (item: T) => HTMLElement;
+  kind?: (item: T) => string;
   update: (node: HTMLElement, item: T, index: number) => void;
   release?: (node: HTMLElement) => void;
   activate?: (item: T, index: number, e: KeyboardEvent) => void;
@@ -17,7 +18,9 @@ export class RowScroller<T> {
   readonly canvas: HTMLElement;
   private items: T[] = [];
   private readonly live = new Map<string, HTMLElement>();
-  private readonly spare: HTMLElement[] = [];
+  private readonly spare = new Map<string, HTMLElement[]>();
+  private readonly cooling: HTMLElement[] = [];
+  private pad = -1;
   private readonly marks = new Map<number, HTMLElement>();
   private readonly spareMarks: HTMLElement[] = [];
   private h = 0;
@@ -99,7 +102,9 @@ export class RowScroller<T> {
     if (!h) return;
     const view = this.host.clientHeight || h * 24;
     const exact = this.host.getBoundingClientRect().height || view;
-    const height = n * h + (n * h > view ? Math.ceil(exact % h) : 0);
+    if (this.pad < 0) this.pad = parseFloat(getComputedStyle(this.host).paddingBottom) || 0;
+    const slack = Math.ceil((((exact - this.pad) % h) + h) % h);
+    const height = n * h + (n * h > view ? slack : 0);
     if (height !== this.height) { this.height = height; this.canvas.style.height = `${height}px`; }
     const top = at ?? this.host.scrollTop;
     const first = Math.max(0, Math.floor(top / h) - OVER);
@@ -107,16 +112,16 @@ export class RowScroller<T> {
     const want = new Map<string, number>();
     for (let i = first; i < last; i++) want.set(this.o.key(this.items[i] as T), i);
     for (const [k, node] of this.live) {
-      if (want.has(k)) continue;
+      const i = want.get(k);
+      if (i !== undefined && node.dataset.kind === this.kindOf(this.items[i] as T)) continue;
       this.live.delete(k);
-      setHidden(node, true);
-      this.o.release?.(node);
-      this.spare.push(node);
+      this.drop(node);
     }
     for (const [k, i] of want) {
       let node = this.live.get(k);
       if (!node) {
-        node = this.spare.pop() ?? this.make();
+        const kind = this.kindOf(this.items[i] as T);
+        node = this.spare.get(kind)?.pop() ?? this.make(this.items[i] as T, kind);
         this.live.set(k, node);
         node.dataset.key = k;
       }
@@ -147,8 +152,27 @@ export class RowScroller<T> {
     else this.host.removeAttribute('aria-activedescendant');
   }
 
-  private make(): HTMLElement {
-    const node = this.o.create();
+  private kindOf(item: T): string { return this.o.kind?.(item) ?? ''; }
+
+  private drop(node: HTMLElement): void {
+    setHidden(node, true);
+    this.o.release?.(node);
+    this.cooling.push(node);
+    if (this.cooling.length > 1) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      for (const done of this.cooling.splice(0)) {
+        if (!done.hidden) continue;
+        const kind = done.dataset.kind ?? '';
+        const pile = this.spare.get(kind) ?? [];
+        pile.push(done);
+        this.spare.set(kind, pile);
+      }
+    }));
+  }
+
+  private make(item: T, kind: string): HTMLElement {
+    const node = this.o.create(item);
+    node.dataset.kind = kind;
     this.canvas.append(node);
     return node;
   }
