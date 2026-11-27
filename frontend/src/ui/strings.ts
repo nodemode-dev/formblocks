@@ -7,7 +7,7 @@ export const S = {
     viewport: 'Viewport',
     right: 'Colours, model and details',
     colours: 'Colour palette',
-    tabs: 'Model and steps',
+    tabs: 'Model, steps and parts',
     details: 'Details',
     strip: 'Steps',
     status: 'Status',
