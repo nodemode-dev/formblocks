@@ -44,7 +44,12 @@ export class Thumbs {
 
   release(node: HTMLElement): void {
     this.want.delete(node);
-    this.seen.delete(node);
+    const img = this.img(node);
+    if (img && img.dataset.key) {
+      img.classList.remove('is-loaded');
+      img.removeAttribute('src');
+      delete img.dataset.key;
+    }
   }
 
   dispose(): void {
