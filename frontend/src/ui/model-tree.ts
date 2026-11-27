@@ -218,6 +218,7 @@ tabHost('model', (host) => {
     if (s) void runCommand('submodel.enter', { name: s.name });
   });
   input.addEventListener('input', () => { filterText = input.value.trim(); paint(); });
+  scroller.leadFrom(input);
 
   docStore.onChange(paint);
   onColours(schedule);

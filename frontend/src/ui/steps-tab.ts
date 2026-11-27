@@ -174,6 +174,7 @@ tabHost('steps', (host) => {
     field.addEventListener('blur', () => finish(true));
   });
   input.addEventListener('input', () => { words = input.value.toLowerCase().split(/\s+/).filter(Boolean); paint(); });
+  scroller.leadFrom(input);
   docStore.onChange(paint);
   paint();
 });

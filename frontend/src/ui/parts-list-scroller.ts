@@ -21,6 +21,7 @@ export class RowScroller<T> {
   private readonly spare = new Map<string, HTMLElement[]>();
   private readonly cooling: HTMLElement[] = [];
   private pad = -1;
+  private field: HTMLElement | null = null;
   private readonly marks = new Map<number, HTMLElement>();
   private readonly spareMarks: HTMLElement[] = [];
   private h = 0;
@@ -59,6 +60,16 @@ export class RowScroller<T> {
   }
 
   refresh(): void { this.render(); }
+
+  leadFrom(field: HTMLElement): void {
+    this.field = field;
+    field.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' || !this.items.length) return;
+      e.preventDefault();
+      this.host.focus();
+      if (this.cur < 0) this.setCurrent(0, true);
+    });
+  }
 
   indexOfKey(key: string): number { return this.items.findIndex((it) => this.o.key(it) === key); }
 
@@ -185,7 +196,10 @@ export class RowScroller<T> {
     let next = -1;
     switch (e.key) {
       case 'ArrowDown': next = this.cur < 0 ? 0 : at + 1; break;
-      case 'ArrowUp': next = at - 1; break;
+      case 'ArrowUp':
+        if (at === 0 && this.field) { e.preventDefault(); this.field.focus(); return; }
+        next = at - 1;
+        break;
       case 'PageDown': next = at + page; break;
       case 'PageUp': next = at - page; break;
       case 'Home': next = 0; break;

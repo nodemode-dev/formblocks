@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Down from a list's filter box goes into the list, Up from its first row comes back · 0.4.0 (src/ui/parts-list-scroller.ts, src/ui/model-tree.ts, src/ui/steps-tab.ts, src/ui/parts-list.ts)
+
+Each of the right column's three lists has a filter box above it, and a person who has typed a filter wants the rows next, without reaching for the pointer or counting Tab presses past the buttons. `RowScroller.leadFrom` ties a field to its list: Down in the field focuses the list on its first row (or the row it was on), Up on the first row returns to the field, the way a search box and its results usually pair. Checked headless in all three tabs: Down, Down, Up, Up went from the box to rows 0 and 1 and back to the box.
+
 ## The Steps tab is a windowed list too, and a row node rests a frame before it is reused · 0.4.0 (src/ui/steps-tab.ts, src/ui/parts-list-scroller.ts)
 
 A step of 2,000 parts opened in the Steps tab made 2,000 nodes, so the tab now uses `RowScroller` like the tree and the parts list: its two kinds of row (a step, a part) keep separate piles of spare nodes (`kind`), the list takes focus with the same keys, Right and Left open and close a step, Enter shows a step or selects a part. Expanding a step by keyboard recorded layout shifts (0.0000035, after input) on `ui-steps-count`: a node let go and taken again in the same frame for another step kept its layout object, so the count's `auto` column, narrower for "7 parts" than "12 parts", moved its box. A node let go now waits two animation frames, so it has been painted hidden, before it can be taken for another key, and a row that appears is a new appearance, never a move; this holds for every row with `auto` columns in the three lists. It costs at most a second window's worth of nodes while scrolling fast. The slack under the canvas now allows for the scroller's own bottom padding, which the Steps list keeps. Walked headless: the car's steps opened, walked and expanded with no shift; the 2,000-part step expanded to 12 nodes, End showed its last part whole and Enter selected it.

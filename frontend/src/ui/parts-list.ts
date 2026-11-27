@@ -327,6 +327,7 @@ tabHost('parts', (host) => {
     refresh();
   });
   input.addEventListener('input', () => { words = input.value.toLowerCase().split(/\s+/).filter(Boolean); paint(); });
+  scroller.leadFrom(input);
 
   let selection = '';
   docStore.onChange(() => {
