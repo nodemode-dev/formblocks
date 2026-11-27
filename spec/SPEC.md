@@ -461,9 +461,10 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Id | Window | Kind |
 | --- | --- | --- |
 | `overlap.set` (on or off) | overlap switch, O | settings [S35] |
-| `overlap.check` (parts, or the whole model) | Model menu, "Check overlaps" | reads only; lists overlapping pairs [our own design] |
+| `overlap.check` (parts, or the whole model; nested pairs listed or not) | Model menu, "Show Overlaps", which selects the parts of each pair listed and says the counts in the status bar (0.5.0) | reads only; lists overlapping pairs [our own design] |
+| `overlap.nested` (on or off) | "Report nested pairs" in the status bar and in preferences | settings, built in 0.5.0 [our own design] |
 
-- `overlap.check` gives agents a way to confirm a build: it answers each overlapping pair of placement ids and the depth of the overlap in LDU. [our own design]
+- `overlap.check` gives agents a way to confirm a build: it answers each overlapping pair of placement ids with the depth of the overlap in LDU and the volume shared in cubic LDU, and how many nested pairs there are. It lists the nested pairs, marked as their own kind, when its `nested` argument is true or, without the argument, when the setting is on. [our own design]
 
 ## 9. Hiding and showing
 
