@@ -2,6 +2,7 @@ from app.cmd import args
 from app.cmd.registry import CommandError, Param, command
 from app.doc import convert, files, recent, views
 from app.doc.model import META, PLACE, SUB, key_of, new_placement
+from app.services import library_host
 
 PATH = 4096
 DISCARD = Param("discard", "boolean", "Drop unsaved changes to the open model; without it a model with unsaved changes is kept and the command refused.", False)
@@ -53,7 +54,8 @@ def open_model(doc, path: str, discard: bool | None = None) -> dict:
 
 
 def _write(doc, target, kind: str) -> int:
-    data = convert.write(doc.model, kind, doc.show_state() if kind == "fblk" else None)
+    project = kind == "fblk"
+    data = convert.write(doc.model, kind, doc.show_state() if project else None, library_host.update_name() if project else None)
     files.write(target, data)
     return len(data)
 

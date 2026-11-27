@@ -148,6 +148,20 @@ def use(folder: str | None) -> dict:
     return status()
 
 
+def update_name() -> str | None:
+    held = service()
+    try:
+        if held.library() is None:
+            return None
+        manifest = held.manifest()
+        found = held.library()
+        if manifest is not None and found is not None and Path(manifest.folder) == found.root and manifest.release:
+            return manifest.release
+        return held.index().release or None
+    except NoLibrary:
+        return None
+
+
 class Busy(RuntimeError):
     pass
 

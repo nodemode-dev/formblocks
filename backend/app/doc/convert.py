@@ -137,19 +137,19 @@ def _steps_out(model: Model, steps: list[dict]) -> list[Step]:
     return out
 
 
-def _state(model: Model, show: dict | None) -> ProjectState:
+def _state(model: Model, show: dict | None, library: str | None = None) -> ProjectState:
     project = model.meta.get("project") or {}
     lines = [_record(t) for t in (project.get("camera"), project.get("snap")) if t]
     state = read_state(lines)
     state.version = 1
-    state.library = project.get("library")
+    state.library = library or project.get("library")
     state.colour = project.get("colour")
     if show and model.submodel(show["submodel"]) is not None:
         state.show = Show(step=max(1, int(show["step"])), submodel=model.name_of(show["submodel"]))
     return state
 
 
-def to_model_file(model: Model, show: dict | None = None) -> ModelFile:
+def to_model_file(model: Model, show: dict | None = None, library: str | None = None) -> ModelFile:
     parts: list = []
     for block in model.meta["blocks"]:
         if "data" in block:
@@ -157,7 +157,7 @@ def to_model_file(model: Model, show: dict | None = None) -> ModelFile:
             continue
         key = block["model"]
         sub = model.submodel(key)
-        state = _state(model, show) if key == model.main else ProjectState(version=None)
+        state = _state(model, show, library) if key == model.main else ProjectState(version=None)
         body = ModelBlock(header=_header_out(sub["header"]), state=state, steps=_steps_out(model, sub["steps"]))
         parts.append(Submodel(sub["name"], body, [_record(t) for t in sub["trailer"]]))
     main = next((i for i, p in enumerate(parts) if isinstance(p, Submodel) and key_of(p.name) == model.main), None)
@@ -166,8 +166,8 @@ def to_model_file(model: Model, show: dict | None = None) -> ModelFile:
     return ModelFile(parts=parts, was_mpd=not model.meta.get("plain", False))
 
 
-def write(model: Model, kind: str, show: dict | None = None) -> bytes:
-    source = to_model_file(model, show)
+def write(model: Model, kind: str, show: dict | None = None, library: str | None = None) -> bytes:
+    source = to_model_file(model, show, library)
     if kind == "fblk":
         return write_model_file(source, project=True, as_mpd=True)
     if kind == "mpd":
