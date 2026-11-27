@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The start card greets an empty model with new, open and the recent files · 0.3.0 (src/ui/start-card.ts, src/styles/card.css, src/ui/strings.ts, src/ui/features.ts)
+
+`SPEC.md` 1.3 shows a start card in the viewport when no model is open, with new model, open and the recent files. The engine always holds a model (a new engine starts an empty Untitled), so "no model open" is read as a model with no placements, no file, no unsaved changes and nothing to undo: exactly the state of a first start or of New. The card says how to place the first part, offers New model and Open (the same window commands as the top bar, so unsaved changes are still asked about), and lists up to five recent files from `model.recent`, asked once per revision while the card shows. It is an overlay in the hud like the library card, so it moves nothing, and it steps aside while a part is held so the person can drop where it was; the first drop removes it for good. Below the library card in importance: with no library it stays hidden and the library card speaks. Checked headless: on an empty Untitled model the card listed three.fblk and tower.fblk, and clicking three.fblk opened it and hid the card.
+
 ## A refusal names the command it answered · 0.3.0 (src/ui/run.ts, src/ui/strings.ts)
 
 `SPEC.md` 0.4: a command that fails changes nothing and says why in the status bar, in plain words, with the command id for reference. The engine's sentence is shown as it is, followed by the id in brackets ("path names no file: /tmp/x.fblk (model.open)."), so a person can tell an agent or a report exactly which command said no. A request that never reached the engine (status 0: not reachable, or no answer in time) keeps its own sentence without an id, since no command answered. Checked headless: opening a missing file showed the engine's sentence with `(model.open)`.

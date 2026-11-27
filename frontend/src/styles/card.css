@@ -19,6 +19,9 @@
 .ui-library-progress { display: grid; flex: 1 1 auto; row-gap: var(--hair-gap); min-width: 0; color: var(--text-secondary); font-size: var(--fs-11); visibility: hidden; }
 .ui-library-progress[data-on="true"] { visibility: visible; }
 .ui-library-error:empty { display: none; }
+.ui-start-card { width: min(calc(var(--card-w) * 0.8), calc(100% - var(--space-8))); }
+.ui-start-card .ui-btn .ui-icon { color: var(--accent-color); }
+.ui-start-recent-box[hidden] { display: none; }
 
 .ui-hud-path { position: absolute; top: var(--hud-pad); left: var(--hud-pad); display: flex; align-items: center; max-width: calc(100% - var(--hud-pad) * 2 - var(--cell-w) * 2); padding: var(--hair-gap); border: var(--line-w) solid var(--line-2); border-radius: var(--radius); background: var(--hud-bg); }
 .ui-hud-path[hidden] { display: none; }

@@ -127,6 +127,13 @@ export const S = {
     corner: { title: 'Corner View', summary: 'Look down at the model\'s front left corner, the starting view.' },
     clear: { title: 'Clear View', summary: 'Hide or bring back both side columns for a clear view of the model.' },
   },
+  start: {
+    title: 'Start building',
+    lead: 'Pick a part in the palette on the left, then click in the viewport to drop it. R turns it, Esc lets go.',
+    newModel: 'New model',
+    open: 'Open...',
+    recent: 'Recent files',
+  },
   hud: {
     path: 'Where you are editing',
     here: 'The submodel being edited',
