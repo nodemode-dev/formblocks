@@ -42,7 +42,7 @@ FormBlocks is an open brick building app. Its parts are the LDraw Parts Library,
 </table>
 
 > [!IMPORTANT]
-> **Status:** pre-release, and early. What works today is the engine's side of the parts library: finding or fetching the library, searching it, its categories and colours, and a mesh of any part, from the command line and the engine's routes. There is no 3D viewport yet, so nothing can be placed, snapped or coloured in the window, and the window does not show the parts palette yet. The plan follows the specification's order: the library, then the model and its commands, the viewport and the palettes, connections and snapping, and steps and the parts list.
+> **Status:** pre-release, and early. In the window you can choose or fetch the parts library, find parts in the palette, place them with the pointer in the 3D view where they seat on studs, turn and colour them, select, nudge, hide, add and walk building steps, read the model tree and the details of a part, and save and open `.fblk`, `.ldr` and `.mpd` files; agents do the same through MCP and the command line. Not yet in the window: dragging placed parts with the pointer, the stamp, pivot, brush and sampler tools, turns finer than a quarter turn, the model information panel and the parts list (both answered by the engine already), and saving a picture of the view.
 
 ## Quick start
 
@@ -128,7 +128,7 @@ Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`CO
 
 ## Status
 
-Pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler; the app has its icons, and no desktop build has been run yet. The parts library side has been run against the full official library of release 2026-10; the window is still the template's shell, with no parts palette and no viewport. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
+Pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler; the app has its icons, and no desktop build has been run yet. The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
 
 ## Licensing
 
