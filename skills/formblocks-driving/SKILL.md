@@ -32,7 +32,7 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 | A picture of the model or of every step, and looking at your own build by saving a PNG and reading it back | `sub-skills/pictures/SUB-SKILL.md` |
 | Library status, no library installed, a folder the person already has, the fetch that only the person can consent to | `sub-skills/parts-library/SUB-SKILL.md` |
 | The window asking the person, Allow once and Always allow, saves outside the model's folder, declines, shared undo | `sub-skills/working-with-the-person/SUB-SKILL.md` |
-| Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
+| Claude Code, Codex, Cursor or Antigravity in a dock tab or outside the window, what each is given, the question and the fetch only the person answers | `sub-skills/agent-dock/SUB-SKILL.md` |
 
 ## Core loop
 
