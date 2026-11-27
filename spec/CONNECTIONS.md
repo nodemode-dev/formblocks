@@ -2,11 +2,11 @@
 
 FormBlocks' own model of where parts connect and how a dragged part seats on another. The LDraw library describes shapes only and records nothing about connections, so every rule here is our own design, derived from the geometry of official library files and from the LDraw specifications summarised in `spec/LDRAW.md`. No other program's connection data, format or documentation was read or used. Statements taken from LDraw documents or measured in a library file carry a source key in square brackets, listed under "Sources" at the foot; everything without a key is our own design.
 
-Version 0.1.0. Written for Phase 5 of the development plan. The code lives in `backend/app/connect/`.
+Version 0.1.0. Written for Phase 5 of the development plan. The code lives in `backend/app/connect/`. Clips, bars and hinges were added in 0.5.0 (see "Clips and bars", "Hinges" and "Snapping clips and hinges").
 
 ## Scope of this pass
 
-- Two connector kinds: `stud` and `anti_stud`. Pins, axles, clips, bars, hinges, ball joints and flexible parts are later kinds, added as modules without changing the service (see "Adding a kind").
+- Two connector kinds in 0.1.0: `stud` and `anti_stud`. 0.5.0 adds two modules: the clip module (`clip` and `bar`) and the hinge module (three pairs of hinge halves). Pins, axles, ball joints and flexible parts are later kinds, added as modules without changing the service (see "Adding a kind" and "Left for later").
 - Snapping while a part is dragged, a grid when nothing snaps, an overrides file for parts the derivation gets wrong, and the overlap check (the coarse check `spec/NAMES.md` names), which can be switched off.
 - All coordinates are LDraw coordinates in LDU, with -Y up [LDRAW]. The conversion to the window's scene happens only in the engine's mesh output [LDRAW]; nothing in this document is in scene coordinates.
 
@@ -35,9 +35,9 @@ A connector is one place on a part where another part can attach, in the part's 
 
 | Field | Meaning |
 | --- | --- |
-| `kind` | The registered kind's name, lower case with `_`. This pass registers `stud` and `anti_stud`. |
-| `position` | A point on the mating plane, in LDU, part coordinates. |
-| `axis` | A unit vector pointing out of the part, the way the connector faces: from a stud's base to its tip; from a receptacle out through its opening. |
+| `kind` | The registered kind's name, lower case with `_`. 0.1.0 registered `stud` and `anti_stud`; 0.5.0 adds `clip`, `bar` and the six hinge halves. |
+| `position` | A point on the mating plane, in LDU, part coordinates. For a clip, a bar or a hinge half, a point on the line it turns or slides about (see "Clips and bars" and "Hinges"). |
+| `axis` | A unit vector pointing out of the part, the way the connector faces: from a stud's base to its tip; from a receptacle out through its opening. For a clip, a bar or a hinge half it is the direction of a line, and its sign carries no meaning. |
 | `ref` | A unit vector at right angles to `axis` for kinds whose turn about the axis matters (a cross axle, a clip). `null` for studs and anti-studs, which are round. |
 | `length` | The distance along `axis` over which a partner may sit, for kinds that slide (an axle, a bar). 0 for studs and anti-studs. |
 | `source` | Where it came from: the primitive file name, `grid`, `tube:<file>` or `override`. Shown when a person inspects a part; never used by the snapping rule. |
@@ -157,6 +157,85 @@ Bricks and plates are open boxes: walls round the footprint, a ceiling 4 LDU abo
 - Receptacles that exist geometrically but are blocked in real use by a part feature not modelled as geometry: found. The overrides file removes them.
 - Rule T places a receptacle in every tube, including tubes in places a stud cannot reach from outside; the "blocked stud" test of the snapping rule and the overrides file are the remedies.
 - Both rules assume the underside faces +y, as official parts with studs are modelled [LIB]. A part drawn on its side gets no rule G anti-studs.
+
+## Clips and bars
+
+Added in 0.5.0. A clip is a pair of jaws that close round a rod; a bar is a rod with enough room round it for jaws to close on it. The clip module, `backend/app/connect/kinds/clip.py`, registers both kinds.
+
+### One size of bar
+
+The library's reference describes its clip primitives as made "to hold an 8LDu diameter pole or rod" [PRIM-M], and every clip primitive counted below has a gripping surface of radius 4 [PART-2]. So 0.5.0 knows one size class, 8 LDU across, and the kinds `clip` and `bar` are that class. A rod of another size would be another pair of kinds, never a test inside these two, because the snapping rule compares only kinds.
+
+### `clip`
+
+- `position`: the centre of the grip, on the line a held bar's axis lies on, midway across the jaws' width.
+- `axis`: along that line. A clip grips the same either way along it, so the sign of the axis carries no meaning here, unlike a stud's; the module writes the primitive's own direction.
+- `ref`: at right angles to `axis`, from the grip's centre out through the opening between the jaws, the way a bar enters.
+- `length`: the jaws' width along the axis, 8 LDU for every clip counted.
+- Mates with: `bar`.
+
+### `bar`
+
+- `position`: one end of the bar's free length, on its axis.
+- `axis`: along the bar, from that end to the other. Again the direction is a line, not a facing.
+- `ref`: `null`; a bar is round.
+- `length`: the free length, the stretch of the bar where jaws fit round it, in LDU.
+- Mates with: `clip`.
+
+### Deriving clips
+
+The walk claims clip primitives by exact file name, as it claims studs, and does not descend into them. The module's data file, `kinds/clip.json`, gives for each file the grip's centre `c`, its axis `a`, its opening `o` and its width `w` in the primitive's own axes, read by us from the radius 4 cylinder primitives each file references [PART-2]: the centre is the middle of the cylinder's run, the axis is the cylinder's own, and the opening is the middle of the arc the cylinders leave uncovered.
+
+For a claimed reference with accumulated transform `M'` (3 by 3 part `R'`): `position = M' c`, `axis = normalise(R' a)`, `ref = normalise(R' o)`, `length = w`. A clip is kept only when it is unscaled (each column of `R'` has length 1 within 0.01), since a scaled grip no longer holds an 8 LDU bar. Two clips closer than 0.5 LDU are one.
+
+Counted, each file read in the 2026-10 library; the description is the file's first line, and the reference entry is quoted where the reference has one [PRIM-M, PART-2]:
+
+| File | Description | Centre | Axis | Opening | Arc covered |
+| --- | --- | --- | --- | --- | --- |
+| `clip1.dat` | Vertical Clip for Flags; reference: "a vertical clip designed to hold an 8LDu diameter pole or rod" for flag parts | (0, 0, 0) | (0, 1, 0) | (0, 0, -1) | 180 degrees |
+| `clip2.dat` | Vertical Clip for Bricks; reference: the same, for brick parts | (0, 0, -10) | (0, 1, 0) | (0, 0, -1) | 180 |
+| `clip3.dat` | Clip Horizontal with Parallel Sides; reference: "a horizontal clip designed to hold an 8LDu diameter pole or rod" | (0, 2, 0) | (1, 0, 0) | (0, 0, -1) | 225 |
+| `clip5.dat` | Clip Symmetrical with Rounded Sides | (0, 0, 0) | (0, 1, 0) | (0, 0, -1) | 225 |
+| `clip6.dat` | Clip Horizontal with Rounded Sides | (0, 2, 0) | (1, 0, 0) | (0, 0, -1) | 225 |
+| `clip7.dat` | Clip for Round Arm 4 LDU (the 4 is the radius) | (0, 0, 0) | (0, 1, 0) | (0, 0, -1) | 225 |
+| `clip8.dat` | Top Clip with Rounded Tips and Centre Notch | (0, -6, 0) | (0, 0, 1) | (0, -1, 0) | 180 |
+| `clip9.dat` | Clip Vertical (Thin C-Clip) | (0, 0, -10) | (0, 1, 0) | (0, 0, -1) | 225 |
+| `clip10.dat` | Clip Vertical (Thin U-Clip) | (0, 0, -10) | (0, 1, 0) | (0, 0, -1) | 225 |
+| `clip11.dat` | Top Clip with Rounded Tips | (0, -5.994, 0) | (0, 0, 1) | (0, -1, 0) | 225 |
+| `clip12.dat` | Clip without Attachment (Thick C-Clip); reference: a thick C clip "for use with organic shape parts with a clip" | (0, 0, 0) | (0, 1, 0) | (0, 0, -1) | 225 |
+| `clip13.dat` | Clip Minimal (Thick C-Clip) | (0, 0, 0) | (0, 1, 0) | (0, 0, -1) | 225 |
+| `clip14.dat` | Clip Vertical (Thick U-Clip) with Centre Notch | (0, 0, -10) | (0, 1, 0) | (0, 0, -1) | 180 |
+| `clip15.dat` | Clip for Round Arm 4 LDU without Adapter | (0, 0, 0) | (0, 1, 0) | (0, 0, -1) | 225 |
+| `clip16.dat` | Vertical Thick Clip for Flags | (0, 0, 0) | (0, 1, 0) | (0, 0, -1) | 225 |
+
+Every one is 8 LDU wide along its axis.
+
+Not counted:
+
+| Files | Why not |
+| --- | --- |
+| `clip4.dat` | Its first line is "Clip for Roadsign and Click-Hinge". The reference still lists `clip4.dat` as a three-fingered clip for an 8 LDU rod [PRIM-M], but the file in the 2026-10 library has no radius 4 surface: its only cylinders are two of radius 1.5 at x = -5.069 and 5.069 [PART-2]. Left out until it is read against a part that uses it. |
+| `handle.dat`, `handle2.dat` | Handles for shields, gripped by a hand, not by a clip. |
+| `phandle1.dat`, `phandle2.dat` | "Bar Handle Attachment with Open Side" and "with 2 Open Sides": the join between a handle's bar and its plate, not the bar. |
+| `clh*.dat` | Click hinge fingers; see "Hinges". |
+
+### Deriving bars
+
+No primitive marks a bar. Bars are drawn with the library's ordinary cylinders [PRIM-M, PART-2]: `87994.dat`, Bar 3L, is one `4-4cyli.dat` with radius 4 and length 60; the handle of `2540.dat`, Plate 1 x 2 with Handle, is a `4-4cylo.dat` and two `4-4cylc.dat` on one line. So a bar is found from its shape:
+
+1. Candidates. A reference to a whole-circle cylinder, `4-4cyli.dat`, `4-4cylo.dat` or `4-4cylc.dat` (also from `p/48` and `p/8`, which the walk reduces to the same names), whose first and third columns of `R'` have length 4 within 0.05 (radius 4) and whose second column has length at least 1. In its own axes the cylinder has radius 1 and runs from y = 0 to y = 1 [PRIM-M], so its ends are `M' (0, 0, 0)` and `M' (0, 1, 0)`. Part circles are not candidates: a bar is drawn whole round, and a part circle of radius 4 is far more often a fillet, a hole's half or a jaw.
+2. Joining. Candidates on one line (axes parallel within 5 degrees, each one's ends within 0.05 LDU of the other's line) whose stretches overlap or meet within 0.5 LDU are one stretch.
+3. Free samples. Each stretch is sampled every 1 LDU, starting 0.5 in from its first end. A sample is free when eight probes from it, at right angles to the axis and 45 degrees apart, each running from radius 4.25 to radius 7.75, cross no triangle of the part. 7.75 is just over the outer radius of the thickest jaws read, 7.537 in `clip12.dat` and `clip13.dat` [PART-2]: a free sample is a place where those jaws could close. A hole of radius 4 has material round it, the solid bar under a 1 x N plate stands 2 LDU from the cavity's walls, and a bar's ends run into what holds them; none of these samples is free.
+4. Bars. Each run of consecutive free samples whose span is at least 6 LDU is one bar: `position` at the run's first end (its first sample less 0.5), `axis` along the stretch, `length` the run's span (its number of samples, in LDU). 6 is the jaws' width less 1 LDU at each side, so a handle whose free part is a clip's width, measured to the sampling step, still counts.
+
+A bar's triangles count in the body box; a clip's too.
+
+### Where it will be wrong
+
+- A bar drawn with part circles or raw triangles, a bar scaled unevenly, and a clip drawn without a clip primitive (some recent parts draw their jaws from cylinders): not found. The overrides file adds them.
+- Every free radius 4 rod is a bar, including rods not made to be gripped, such as a lever's shaft. That errs on the side of snapping, as studs do.
+- Jaws thinner than 7.75 fit a little nearer an end than the free length says; the free length is the stretch where every clip read fits.
+- A bar crossing another part's geometry within the same part (a ring round a pole) splits into two bars, which is right, but a ring thinner than the 1 LDU sampling step may be missed.
 
 ## Worked examples
 
@@ -551,6 +630,8 @@ All read on 26 November 2026. Everything not marked with a key is FormBlocks' ow
 - [LIB] LDraw.org Official Parts Library Specifications, revision 2.4, 3 February 2023: the origin and stud orientation rule for parts. https://www.ldraw.org/article/512.html
 - [PRIM] Primitives Reference, ldraw.org wiki: the names and descriptions of the stud, tube and underside primitives. https://wiki.ldraw.org/wiki/Primitives_Reference
 - [PART] Official library files fetched one by one from `https://library.ldraw.org/library/official/parts/` and `https://library.ldraw.org/library/official/p/`. Parts and sub-parts: `3001.dat`, `s/3001s01.dat`, `3003.dat`, `s/3003s01.dat`, `s/3003s02.dat`, `3023.dat`, `3023b.dat`, `s/3023bs01.dat`, `3039.dat`, `s/3039s01.dat`, `3068b.dat`, `s/3068bs01.dat`. Primitives: `stud.dat`, `studa.dat`, `stud2.dat`, `stud3.dat`, `stud4.dat`, `stud4a.dat`, `stud4o.dat`, `stud6.dat`, `stud9.dat`, `stud10.dat`, `stud12.dat`, `stud13.dat`, `stud15.dat`, `stud16.dat`, `stud17.dat`, `stud17a.dat`, `stud23.dat`, `stud26.dat`, `studel.dat`, `studh.dat`, `studp01.dat`, `studx.dat`, `stud2s.dat`, `stud-logo.dat`, `stud2-logo.dat`, `ridge.dat`, `stug-1x2.dat`, `stug-2x2.dat`, `stug2-1x2.dat`, `box3u2p.dat`, `box3u4a.dat`, `box4.dat`, `box4-4a.dat`, `box4t.dat`, `box5.dat`, `4-4cyli.dat`, `4-4ring3.dat`, and the circle, disc and edge primitives these reference. All carry `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`.
+- [PRIM-M] Primitives Reference, ldraw.org wiki, read again on 27 November 2026 for its "Miscellaneous primitives" section: the entries under Arm, Click-lock, Clip, Handle and Hinge, and the cylinder entries (`n-fcyli`, `n-fcylo`, `n-fcylc`). https://wiki.ldraw.org/wiki/Primitives_Reference
+- [PART-2] Official library files of the 2026-10 release, read on 27 November 2026 from the complete library unpacked on a check machine (never committed). Primitives: `clip1.dat` to `clip16.dat`, `clh1.dat` to `clh15.dat`, `clh2c.dat`, `clh3q.dat`, `clh5s.dat`, `clh6c.dat`, `clh6d.dat`, `clh6u.dat`, `clh-base.dat`, `clh-finger.dat`, `h1.dat`, `h2.dat`, `arm1.dat`, `arm2.dat`, `arm3.dat`, `phandle1.dat`, `phandle2.dat`, `handle.dat`, `handle2.dat`, `4-4cyli.dat`, `4-4cylo.dat`, `4-4cylc.dat` and the part-circle cylinders, cones and discs these reference. Parts and sub-parts: the ones the clip, bar and hinge examples name. Every file carries `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`. The numbers were taken by a throwaway script kept outside the repository, which walked the files with the walk of this document.
 - [ours] Hand arithmetic and a throwaway script, kept outside the repository and not part of FormBlocks, that walked the fetched files with the rules in this document; its output matched every number in the worked examples and the brick-on-brick snap table.
 
 No program other than that script, and no other program's data, documentation or connection format, was used.
