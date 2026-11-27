@@ -48,6 +48,16 @@ A tab's token is made when the tab opens, is good only for `/mcp`, and is revoke
 
 An agent outside the window (any of the four started in a terminal, through `./formblocks <program>` or its own configuration) reaches the engine through the stdio bridge, `./formblocks mcp`, which posts to `/mcp` with the person's window key read from the data folder. A call that changes the model waits for the person's answer in the window, unless the standing choice is allowed or blocked. Each call and its outcome is written into a read-only Outside agents tab in the dock, made at the first call; while that tab is in front, the head says how many calls are still running, which includes a change waiting for the person's answer. The Outside agents entry of the dock's More agents menu opens a dialog with the standing choice and the agents allowed by name.
 
+## What was run for 0.6.0, in the desktop build
+
+The dock module and its adapter did not change in this version. What is new is that the dock was opened in the built desktop app for the first time: the Linux `deb` made by `./formblocks desktop build` from a fresh clone of the branch, unpacked with `dpkg -x` and started under a virtual display with a scratch data folder and a scratch home folder, driven by synthetic pointer and key events.
+
+- The dock's button in the top bar opened the dock at the bottom with its Chat tab and the first-run guide. Chat named the real Claude Code 2.1.332, not signed in, with the sentence that says how to sign in; nothing was sent.
+- The New Terminal button opened a shell tab in the home folder (the desktop build's terminal folder); `pwd` typed into it printed that folder, so input, output and the pseudo-terminal work through the frozen engine.
+- Closing the window as a window manager does ended the shell, the engine, the shell tab's `bash` and the web view's processes, with no process left; the engine removed its lock and port files.
+
+Not run in the desktop build: the four program tabs and the Outside agents tab (they are the same routes the 0.5.0 runs above used from source), macOS and Windows.
+
 ## What was run for 0.5.0, on 27 November 2026
 
 All four programs were real this time; none was signed in, and no turn was taken with a model. Claude Code 2.1.332 was already on the computer; Codex 0.172.0 was installed from the npm registry into a scratch prefix; Cursor's agent 2026.11.22-e9042b2 and Antigravity 1.5.18 were installed by their own installers (both hosts answered this time) into a scratch home folder, which the engine was given as `HOME`, so the finder found them in their known install folders and not through an override. The engine ran from source on 127.0.0.1:9250 with a scratch data folder; each step was a request to the engine's own routes and a read of `/proc` for the process the tab started.
