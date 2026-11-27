@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## step.goto also walks by first, previous, next and last · 0.4.0 (app/cmd/commands/step.py)
+
+`SPEC.md` 11.6 names the step command with "number, or first, previous, next, last", and an agent walking a model had to read `step.list` and do the arithmetic to take one step on. `step.goto` keeps `index` and gains `to`; exactly one of the two is given. previous stops at the first step and next at the last, as the window's buttons do, rather than refusing, so an agent can call next until the answer's `shown` stops rising. Checked on 8344 with the car: first, previous (still 1), next (2), last (8), next (still 8), index 3, neither, both, and an unknown word.
+
 ## A Codex tab is told where it is, as a Claude Code tab is · 0.4.0 (app/services/agent_programs.py)
 
 A Claude Code tab gets the tab's note (it runs inside FormBlocks' dock, `formblocks_tab` is the window's engine, use the driving skill) through `--append-system-prompt`; a Codex tab got nothing, and in the desktop build, where its folder is the home folder with no `AGENTS.md`, it started with no idea what the server was for. Codex reads `developer_instructions` from its configuration, so the tab now passes the same note as `-c developer_instructions="..."`, a TOML string written by `json.dumps`. It is one more argument, never a token. Checked with the real Codex 0.172.0 in a scratch `CODEX_HOME`, without signing in: `codex debug prompt-input` with the tab's arguments carried the note in the model's input, and `codex mcp get formblocks_tab --json` still showed the header taken from `FORMBLOCKS_TAB_TOKEN`.
