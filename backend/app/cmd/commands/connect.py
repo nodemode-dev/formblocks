@@ -14,11 +14,14 @@ from app.services import connect_host
 @command(
     "part.connectors",
     "Part Connectors",
-    "List a library part's connectors as the connection model derives them: kind, position, axis and where each came from, with the counts, the body box and the footprint.",
-    params=(Param("part", "string", "The part's file name, such as 3001.dat (3001 is read as 3001.dat).", True, args.NAME_MAX),),
+    "List a library part's connectors as the connection model derives them: kind, position, axis, ref, length, index and where each came from, with the counts, the body box and the footprint; kind keeps only connectors of one kind.",
+    params=(
+        Param("part", "string", "The part's file name, such as 3001.dat (3001 is read as 3001.dat).", True, args.NAME_MAX),
+        Param("kind", "string", "Only connectors of this kind, such as stud, anti_stud, clip, bar or hinge_click_1; every kind when left out. Counts always cover every kind.", False, args.NAME_MAX),
+    ),
     kind="read",
 )
-def connectors(doc, part: str) -> dict:
+def connectors(doc, part: str, kind: str | None = None) -> dict:
     name = part.strip()
     if "." not in name.replace("\\", "/").rsplit("/", 1)[-1]:
         name += ".dat"
@@ -29,11 +32,14 @@ def connectors(doc, part: str) -> dict:
     counts: dict[str, int] = {}
     for c in info.connectors:
         counts[c.kind] = counts.get(c.kind, 0) + 1
+    wanted = None if kind is None or not kind.strip() else kind.strip()
+    if wanted is not None and wanted not in connect_host.service().registry.names():
+        raise CommandError("kind: %s is not a connector kind; the kinds are %s." % (wanted, ", ".join(connect_host.service().registry.names())))
     return {
         "part": info.name,
         "found": info.found,
         "description": info.description,
-        "connectors": [c.as_dict() for c in info.connectors],
+        "connectors": [c.as_dict() | {"index": i} for i, c in enumerate(info.connectors) if wanted is None or c.kind == wanted],
         "counts": counts,
         "shape": info.shape.as_dict(),
         "missing": list(info.missing),
