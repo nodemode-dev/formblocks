@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Proves a FormBlocks change with the checks that already exist, cheapest first, and mirrors CI. Use for doctor, compile, selfcheck, typecheck, the window build, the health probe, the MCP smoke, agents sync --check and the Form App Contract check.
+description: Proves a FormBlocks change with the checks that already exist, cheapest first, and mirrors CI. Use for doctor, compile, selfcheck, typecheck, the window build, the health probe, the MCP smoke, agents sync --check and the Form App Contract check, and for looking at the window headless with Playwright under 4x CPU and network throttling with the layout shift recorded.
 ---
 
 # Verify
@@ -24,12 +24,28 @@ The owner forbids self-written tests until asked: no test file, harness, fixture
 
 Every change to the window is looked at, not assumed. A browser runs headless here: `/usr/bin/google-chrome` with Playwright (the Python package, or `npx playwright`).
 
-1. Serve the window on ports of your own when others may be running the app: build it into a folder outside the tree (`npx vite build --outDir /tmp/[folder]` from `frontend/`), then start the engine with `FORMBLOCKS_DIST=/tmp/[folder]`, `FORMBLOCKS_PORT` set to a free port and a throwaway `FORMBLOCKS_DATA_DIR`. With the ports free, `./formblocks` (dev) or `./formblocks build` then `./formblocks serve` do the same on 5330 and 8330.
-2. The served page hands over the window key once per engine start. Open it with the browser first; a `curl` of the page before that takes the key, and the window then answers "A valid X-FormBlocks-Token is required".
-3. Launch Chrome with `--use-angle=swiftshader --enable-unsafe-swiftshader` when a WebGL context fails.
-4. Take a screenshot into `/tmp` and read it. Click and type through Playwright for anything you changed.
-5. Law 2, for real: through the DevTools protocol set `Emulation.setCPUThrottlingRate` to 4 and slow the network with `Network.emulateNetworkConditions`, add a `PerformanceObserver` on `layout-shift` before the page loads, hard-reload, and add up the entries without recent input. A score above 0 on load or on an interaction you built is a defect to fix.
-6. Scripts and screenshots stay under `/tmp`, never in the repository. Stop only the processes you started, by their process id.
+This is the method the 0.4.0 lanes used, several at once in one tree.
+
+1. Take an engine port, a window port and a data folder of your own; never the app's 8330 and 5330 when others may be running it.
+2. Start the engine through its entry point, not `setup/boot_backend`: from `backend/`, `FORMBLOCKS_PORT=[engine] FORMBLOCKS_DATA_DIR=[data] FORMBLOCKS_LDRAW_DIR=[library] FORMBLOCKS_CORS_ORIGINS=http://localhost:[window] venv/bin/python formblocks_engine.py`. `boot_backend` runs uvicorn with `--reload`, which restarts the engine whenever another lane edits `backend/`, and each start writes a new `session.token`, so your window and command line lose their key; it also never writes `engine.port`, which the command line and `./formblocks mcp` use to find the engine. Without `FORMBLOCKS_CORS_ORIGINS` the engine refuses a window on any port but 5330 with 403, which shows as a live channel that never opens.
+3. Start the window from `frontend/`: `FORMBLOCKS_BACKEND_PORT=[engine] FORMBLOCKS_DATA_DIR=[data] npx vite --port [window] --strictPort`. Vite puts the data folder's key into the page on each load. Point the command line and the MCP server at the same engine with `FORMBLOCKS_DATA_DIR=[data]`.
+4. Open it headless with Playwright for Python: `chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])`, a viewport such as 1440 by 900. Take screenshots into `/tmp/[lane]/` and read them. Click and type for everything you changed.
+5. Law 2, for real, before the page loads:
+
+   ```python
+   cdp = await page.context.new_cdp_session(page)
+   await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+   await cdp.send("Network.enable")
+   await cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 150, "downloadThroughput": 200 * 1024, "uploadThroughput": 100 * 1024})
+   await page.add_init_script("window.__shifts = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__shifts.push({value: e.value, input: e.hadRecentInput}); }).observe({type: 'layout-shift', buffered: true});")
+   await page.goto(url, timeout=150000)
+   await page.reload(wait_until="load", timeout=150000)
+   ```
+
+   Then do each interaction you built and add up `window.__shifts` entries without `input`. A score above 0 on load or on any of them is a defect to fix. Vite's development server sends hundreds of modules, so under this network a load takes over a minute: give it the time rather than lifting the throttle.
+6. The outside agent path: run `./formblocks mcp` as a child process speaking JSON-RPC on its standard input and output, call the tool in one thread, and answer the window's question from Playwright in the other. The question is a dialog; the dock's Chat holds a hidden button of the same name, so pick the visible one (`page.get_by_role("button", name="Allow once", exact=True).locator("visible=true")`). The answer from a test is yours as the person in a scratch data folder, never an agent's on a real one.
+7. Agent programs: only Claude Code may be real here, never signed in; the others are stand-ins (`sub-skills/add-dock-program/SUB-SKILL.md`). Say which were which.
+8. Scripts, screenshots and data stay under `/tmp`, never in the repository. Stop the engine, Vite and the browser when the check is done, each by the process id you started; never by name, since other lanes' engines carry the same name.
 
 ## What CI runs
 
