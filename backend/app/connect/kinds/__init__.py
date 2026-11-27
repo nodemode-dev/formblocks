@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from ..connector import MATE_COS, Connector, opposed
-from ..vec import IDENTITY, Pose, Vec3, distance, sub
+from ..vec import IDENTITY, Pose, Vec3, distance, dot, sub
 
 if TYPE_CHECKING:
     from ..geometry import Mesh
@@ -44,6 +44,8 @@ class Mate:
     correction: Pose
     residual: float
     freedom: Freedom
+    at: float | None = None
+    span: float = 0.0
 
 
 class Kind:
@@ -51,6 +53,8 @@ class Kind:
     mates_with: frozenset[str] = frozenset()
     version: str = "1"
     body: bool = True
+    takes_step: bool = False
+    spans: bool = False
 
     def claims(self, file_name: str) -> bool:
         return False
@@ -75,6 +79,16 @@ def axial_mate(a: Connector, b: Connector, spin_step: float, cos_limit: float = 
     if not opposed(a.axis, b.axis, cos_limit):
         return None
     return Mate(Pose(IDENTITY, sub(b.position, a.position)), distance(a.position, b.position), Freedom.spin(spin_step))
+
+
+def parallel(a: Vec3, b: Vec3, cos_limit: float = MATE_COS) -> bool:
+    return abs(dot(a, b)) >= cos_limit
+
+
+def line_mate(a: Connector, b: Connector, low: float = -180.0, high: float = 180.0, cos_limit: float = MATE_COS) -> Mate | None:
+    if not parallel(a.axis, b.axis, cos_limit):
+        return None
+    return Mate(Pose(IDENTITY, sub(b.position, a.position)), distance(a.position, b.position), Freedom.hinge(a.axis, low, high))
 
 
 class KindError(ValueError):
@@ -116,18 +130,22 @@ class Registry:
     def pair(self, a: str, b: str) -> bool:
         return b in self.partners(a)
 
+    def spans(self, name: str) -> bool:
+        kind = self.kinds.get(name)
+        return kind is not None and kind.spans
+
     def claimants(self, file_name: str) -> list[Kind]:
         return [kind for kind in self.all() if kind.claims(file_name)]
 
-    def mate(self, a: Connector, b: Connector) -> Mate | None:
+    def mate(self, a: Connector, b: Connector, step: float = 0.0) -> Mate | None:
         first = self.kinds.get(a.kind)
         second = self.kinds.get(b.kind)
         if first is None or second is None:
             return None
         if b.kind in first.mates_with:
-            return first.mate(a, b)
+            return first.mate(a, b, step) if first.takes_step else first.mate(a, b)  # type: ignore[call-arg]
         if a.kind in second.mates_with:
-            return _flip(second.mate(b, a))
+            return _flip(second.mate(b, a, step) if second.takes_step else second.mate(b, a))  # type: ignore[call-arg]
         return None
 
     def versions(self) -> dict[str, str]:
@@ -141,7 +159,7 @@ def _flip(found: Mate | None) -> Mate | None:
     if found is None:
         return None
     back = found.correction.inverse()
-    return Mate(back, found.residual, found.freedom)
+    return Mate(back, found.residual, found.freedom, found.at, found.span)
 
 
 REGISTRY = Registry()
