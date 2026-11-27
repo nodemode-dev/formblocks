@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A turn is previewed by patching the turned parts' instance matrices · 0.5.0 (model-scene.ts)
+
+`SPEC.md` 5.2 (decided in 0.5.0) turns the selected parts in place while the pivot dial is dragged; unlike a move there are no ghosts, because a turn about the selection's own centre leaves the parts where they are and a second set drawn over them would hide the turn. `ModelScene.setTurn(ids, matrix)` keeps one matrix and the set of placements it applies to; every instance whose pick is in the set is written as that matrix times its own world matrix, nothing else is touched and no batch, node or geometry is made, so a drag frame costs one 64 byte instance write per turned part (a use of a submodel turns every instance under it). `refresh` writes the same posed matrix, so a selection or hover tint during the drag keeps the turn. When the engine's change for a turned placement arrives, `applyChanges` takes it out of the set before patching it, so the new world matrix is drawn once and never turned a second time, whatever the order of the command's answer and the live channel's change. Checked headless on 7230: a 3001 turned on the dial showed turned while the button was down and was drawn once in its new place after the drop.
+
 ## Thumbnails are drawn at twice their size · 0.4.0 (thumbnails.ts)
 
 Mixing a dark part's edges toward its colour was not enough for a part covered in studs: a black Plate 6 x 8 at 32 pixels is mostly outlines, and still read grey in the Parts tab. A line is always one device pixel wide, so the only way to make it lighter in the picture is to draw the picture larger and let the image be shown at its CSS size, which every place that shows a thumbnail already sets (`.ui-plist-img`, `.pp-thumb img`). Thumbnails are now drawn at twice the pixels asked for. Checked headless on the house of the 0.4.0 walk: the black plate's picture averaged 66, 71, 75 drawn at size and 55, 62, 68 drawn at twice; the red and yellow bricks lost their speckled studs.

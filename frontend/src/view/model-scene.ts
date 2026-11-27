@@ -86,6 +86,9 @@ export class ModelScene {
   private fadeInk: THREE.Color | null = null;
   private lines = true;
   private readonly scratch = new THREE.Matrix4();
+  private turned = new Set<string>();
+  private readonly turn = new THREE.Matrix4();
+  private readonly posed = new THREE.Matrix4();
 
   constructor(
     private readonly shapes: ShapeStore,
@@ -173,6 +176,7 @@ export class ModelScene {
         if (!structural) for (const key of [...(this.byId.get(p.id) ?? [])]) this.removeSubtree(key);
         if (!structural) this.expandNew(p);
       } else if (!structural) {
+        this.turned.delete(p.id);
         for (const key of [...(this.byId.get(p.id) ?? [])]) this.patch(key, p);
       }
     }
@@ -268,6 +272,23 @@ export class ModelScene {
     for (const id of before) if (!this.dragged.has(id)) this.refreshPick(id);
     for (const id of this.dragged) if (!before.has(id)) this.refreshPick(id);
     this.changed();
+  }
+
+  setTurn(ids: string[], matrix: THREE.Matrix4 | null): void {
+    const before = this.turned;
+    this.turned = matrix ? new Set(ids) : new Set();
+    if (matrix) this.turn.copy(matrix);
+    for (const id of new Set([...before, ...this.turned])) {
+      for (const key of this.byPick.get(id) ?? []) {
+        const node = this.nodes.get(key);
+        if (node?.batch) node.batch.setMatrix(node.slot, this.poseOf(node));
+      }
+    }
+    this.changed();
+  }
+
+  private poseOf(node: Node): THREE.Matrix4 {
+    return node.pick && this.turned.has(node.pick) ? this.posed.multiplyMatrices(this.turn, node.world) : node.world;
   }
 
   setHover(id: string | null): void {
@@ -532,7 +553,7 @@ export class ModelScene {
       return;
     }
     const [face, line] = this.tints(node);
-    node.batch.setMatrix(node.slot, node.world);
+    node.batch.setMatrix(node.slot, this.poseOf(node));
     node.batch.setTint(node.slot, face, line);
     this.changed();
   }
