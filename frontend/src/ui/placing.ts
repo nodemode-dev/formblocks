@@ -1,5 +1,7 @@
 import { api, call, type Pose, type Ray } from '../io/api';
+import { settings } from '../io/settings';
 import { setDragPort, setHoldingCopies, showDragGhosts, type DragGhost } from '../view/drag-hub';
+import { previewTurn, setDialState, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
 import { currentColour, onCurrentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { store, stored } from './dom';
@@ -250,6 +252,7 @@ function pump(d: Dragging): void {
 function endDrag(d: Dragging): void {
   if (drag !== d) return;
   drag = null;
+  paintDial();
   d.token = ++serial;
   d.show(null);
   for (const fn of where) fn(null);
@@ -328,6 +331,7 @@ export function holdCopies(): boolean {
   drag = { grab, ids, copy: true, hold: true, rotation: sceneRotation(grabbed.matrix), turned: false, token: ++serial, ray: null, press: null, held: null, free: false, blocked: false, show: showDragGhosts, shown: null, busy: null, queued: false };
   setHoldingCopies(true);
   setPicking(true);
+  paintDial();
   tell(fill(S.place.holdingCopies, { count: countOf(ids.length) }));
   return true;
 }
@@ -352,6 +356,7 @@ setDragPort({
     }
     const d: Dragging = { grab: how.grab, ids, copy: how.copy, rotation: sceneRotation(grabbed.matrix), turned: false, token: ++serial, ray: null, press: how.press, held: null, free: false, blocked: false, show, shown: null, busy: null, queued: false };
     drag = d;
+    paintDial();
     tell(fill(how.copy ? S.place.copying : S.place.moving, { count: countOf(ids.length) }));
     return {
       move(ray, free) {
@@ -365,6 +370,177 @@ setDragPort({
       },
       cancel() {
         endDrag(d);
+      },
+    };
+  },
+});
+
+export const ANGLE_STEPS = [90, 45, 22.5, 15, 5, 1];
+
+export function angleStep(): number {
+  const v = Number(settings.value['angle_step']);
+  return ANGLE_STEPS.includes(v) ? v : 90;
+}
+
+export function nextAngleStep(): number {
+  const at = ANGLE_STEPS.indexOf(angleStep());
+  return ANGLE_STEPS[(at + 1) % ANGLE_STEPS.length] ?? 90;
+}
+
+interface PivotAxis { name: string; axis: number[]; scene: number[] }
+interface Pivot { ids: string[]; kind: string; about: number[]; scene: number[]; axes: PivotAxis[]; reach: number }
+interface TurnAnswer { blocked: boolean; lifted: number; up: number[] }
+
+interface Turning {
+  ids: string[];
+  axis: PivotAxis;
+  about: number[];
+  point: number[];
+  shown: number;
+  good: number;
+  up: number[];
+  blocked: boolean;
+  asking: number | null;
+  queued: number | null;
+  token: number;
+}
+
+let tool = false;
+let pivot: Pivot | null = null;
+let pivotToken = 0;
+let turning: Turning | null = null;
+const NO_LIFT = [0, 0, 0];
+
+export const pivotTool = (): boolean => tool;
+
+function dialAxes(p: Pivot): PivotAxis[] {
+  if (p.kind !== 'centre' || tool) return p.axes;
+  return p.axes.filter((a) => a.name === 'y');
+}
+
+function paintDial(): void {
+  const p = pivot;
+  if (!p || held || drag) { showDial(null); return; }
+  const axes: DialAxis[] = dialAxes(p).map((a) => ({ name: a.name, axis: a.scene }));
+  showDial({ point: p.scene, axes, reach: p.reach });
+}
+
+async function askPivot(): Promise<void> {
+  const ids = docStore.state.selection.filter((id) => docStore.placements.get(id)?.hidden === false);
+  const token = ++pivotToken;
+  if (!ids.length) {
+    pivot = null;
+    paintDial();
+    return;
+  }
+  try {
+    const answer = await api.run('part.pivot', { ids });
+    if (token !== pivotToken || turning) return;
+    pivot = answer.result as Pivot;
+  } catch {
+    if (token !== pivotToken) return;
+    pivot = null;
+  }
+  paintDial();
+}
+
+export function togglePivotTool(on = !tool): void {
+  if (on === tool) return;
+  tool = on;
+  paintDial();
+}
+
+docStore.onChange((c) => {
+  if (turning) return;
+  const chosen = docStore.state.selection;
+  const was = c.before?.selection ?? [];
+  const moved = chosen.some((id) => c.touched.has(id) || c.removed.has(id));
+  if (c.reset || moved || chosen.length !== was.length || chosen.some((id, i) => id !== was[i])) void askPivot();
+});
+
+onPick(() => paintDial());
+
+function showTurn(t: Turning, degrees: number, up: number[]): void {
+  previewTurn({ ids: t.ids, axis: t.axis.scene, point: t.point, degrees, up });
+  setDialState({ up, blocked: t.blocked });
+  const words = { count: countOf(t.ids.length), angle: Math.round(degrees * 100) / 100, axis: S.turn.axes[t.axis.name] ?? t.axis.name };
+  tell(fill(t.blocked ? S.turn.blocked : S.turn.turning, words));
+}
+
+async function askTurn(t: Turning, degrees: number): Promise<void> {
+  t.asking = degrees;
+  try {
+    const answer = await call<TurnAnswer>('POST', '/api/place/turn', { ids: t.ids, axis: t.axis.axis, angle: degrees, about: t.about });
+    if (turning !== t || t.shown !== degrees) return;
+    if (!answer.blocked) {
+      t.good = degrees;
+      t.up = answer.up;
+    }
+    t.blocked = answer.blocked;
+    showTurn(t, t.good, t.up);
+  } catch (err) {
+    if (turning === t) { noticeError(err); endTurn(t); }
+  } finally {
+    t.asking = null;
+    const next = t.queued;
+    t.queued = null;
+    if (next !== null && turning === t) void askTurn(t, next);
+  }
+}
+
+function endTurn(t: Turning): void {
+  if (turning !== t) return;
+  turning = null;
+  t.token = ++serial;
+  previewTurn(null);
+  setDialState(null);
+  noticeOver(told);
+  void askPivot();
+}
+
+async function putTurn(t: Turning): Promise<void> {
+  while (t.asking !== null || t.queued !== null) await new Promise((r) => window.setTimeout(r, 16));
+  if (turning !== t) return;
+  const angle = t.good;
+  if (Math.abs(angle % 360) < 1e-9) { endTurn(t); return; }
+  if (t.blocked && t.shown !== t.good) notice(fill(S.turn.blocked, { count: countOf(t.ids.length), angle }), 'error');
+  const changed = settled();
+  if (await runCommand('part.rotate', { ids: t.ids, axis_vector: t.axis.axis, angle, about: t.about })) await changed;
+  endTurn(t);
+}
+
+export function cancelTurn(): boolean {
+  if (!turning) return false;
+  endTurn(turning);
+  return true;
+}
+
+setTurnPort({
+  begin(ring) {
+    const p = pivot;
+    if (!p || turning || held || drag) return null;
+    const axis = dialAxes(p)[ring];
+    if (!axis) return null;
+    const t: Turning = { ids: p.ids.slice(), axis, about: p.about, point: p.scene, shown: 0, good: 0, up: NO_LIFT, blocked: false, asking: null, queued: null, token: ++serial };
+    turning = t;
+    setDialState({ active: ring, blocked: false, up: NO_LIFT });
+    showTurn(t, 0, NO_LIFT);
+    return {
+      move(raw, free) {
+        if (turning !== t) return;
+        const step = free ? 1 : angleStep();
+        const degrees = Math.round(raw / step) * step + 0;
+        if (degrees === t.shown) return;
+        t.shown = degrees;
+        if (!settings.value.overlap) showTurn(t, degrees, t.up);
+        if (t.asking !== null) t.queued = degrees;
+        else void askTurn(t, degrees);
+      },
+      drop() {
+        void putTurn(t);
+      },
+      cancel() {
+        endTurn(t);
       },
     };
   },
