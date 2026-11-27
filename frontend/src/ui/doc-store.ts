@@ -112,7 +112,13 @@ export class DocStore {
   }
 
   private emit(change: DocChange): void {
-    for (const fn of this.listeners) fn(change);
+    for (const fn of this.listeners) {
+      try {
+        fn(change);
+      } catch (err) {
+        queueMicrotask(() => { throw err; });
+      }
+    }
   }
 
   private reset(doc: ModelDoc): void {
