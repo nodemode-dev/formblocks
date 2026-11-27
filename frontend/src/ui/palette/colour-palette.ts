@@ -185,6 +185,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   function setFilter(next: Filter): void {
     filter = next;
     applyFilter();
+    scroller.scrollTop = 0;
   }
 
   function showInfo(code: number | null): void {

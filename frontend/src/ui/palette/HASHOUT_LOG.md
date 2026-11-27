@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## A new colour filter shows its answer from the top · 0.3.0 (colour-palette.ts)
+
+Looked at in the real window under 4x CPU: after choosing Blue lower in the list and typing "pearl", the list kept its old scroll position against a much shorter answer, so Recent's heading was cut off and the Pearl section sat half out of view. A change of the hue family or the typed words now scrolls the list back to its top, where Recent and then the first matching section are.
+
 ## The colour palette fits the shell's 200 pixel box · 0.3.0 (colour-palette.ts, colour-palette.css, colour-layout.ts, strings.ts)
 
 Mounted in the real window, the colour palette's host is `--colours-h`, 200 pixels, and the rows above the list (a 48 pixel current swatch with three lines, the pointed-swatch line, the search, the hue row, Recent and Favourites) took all of it: the list of colours was 0 pixels tall. The palette is now three parts: one current-colour row (a 32 pixel swatch, the name and number on one line, and under it the value and finish of the current colour, or the name, number, value and finish of whichever swatch is pointed at or focused, `SPEC.md` 3.1), the search and the hue row at the control's small size, and the scrolling list, which gets about 95 pixels, three rows of swatches. Recent and Favourites are now the first two sections of that list rather than rows of their own, placed by the same layout as the groups and not filtered by the search, so all swatches share one tab stop. Recent is always exactly one row, as many colours as fit across, and holds its row even when empty, so choosing the first colour does not push the list down under the pointer. The two empty-row notes went with the rows.
