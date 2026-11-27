@@ -685,8 +685,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 | Id | Window | Kind |
 | --- | --- | --- |
-| `model.info` | none yet | reads only [S21, S38] |
-| `model.set_info` (name, author, description, licence) | none yet | changes the model [S12; our own design] |
+| `model.info` (`table` false leaves out the parts list) | Info tab | reads only [S21, S38] |
+| `model.set_info` (title, which is the description, author, licence; the name is `submodel.rename`) | Info tab | changes the model [S12; our own design] |
 | `parts.list` (scope: `model`, `submodel`, `step` for up to the step shown, or `this_step` for the step shown alone; group by; `submodels`: `expand` or `row`; `text`) | Parts tab | reads only [S38, S39] |
 | `parts.list_save` (path, comma or tab) | "Save parts list" | writes a file [S21, S40] |
 
