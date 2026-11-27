@@ -265,3 +265,18 @@ A model never contains a library part's own lines: it refers to `3001.dat` by na
 - A dot after the model's name in the top bar means unsaved changes. Starting a new model or opening another one with unsaved changes asks **Save**, **Discard** or **Cancel**.
 
 The engine keeps the open model, so reloading the window shows the same model and the same selection. That is not a save: nothing is written to your file until you save.
+
+## Preferences and themes
+
+**Preferences** (Ctrl+, or the menu) is a box with a search field and four pages. Changes take effect at once, and **Reset this page** puts the page back to its first-start values.
+
+- **General**: **Another copy waits after a drop** (on at first start), **Snap**, **Grid step** (Stud, Plate or Fine) and **Overlap check**. Snap, grid step and overlap are the same switches as in the status bar, and the engine keeps them from one start to the next.
+- **Appearance**: **Theme**, **Dark** or **Light**.
+- **Keys**: a list of every command and the key it answers to. It is for reading; the table in this manual is the same list. The keys work when the cursor is not in a text field.
+- **Library and agents**: **Library in use** (the update and the folder it is read from), **Whose work the parts are** (the library's credit and licence text), **Use another folder** (a folder holding `parts`, `p` and `LDConfig.ldr`), and **Check for an update**, which asks `library.ldraw.org` whether the archive has changed and downloads nothing. The choices about outside agent programs are not on this page; they are in the agent dock's menu (see below).
+
+### Themes
+
+FormBlocks starts dark. The sun or moon button in the top bar, the command **Switch Theme** and the Appearance page all switch between the **dark** and the **light** theme, and the choice is kept for the next start. The window reads the theme from one set of colour tokens, so everything changes together, the viewport's ground and background included. **Clear View** (Ctrl+\) hides or brings back both side columns when you want the model to fill the window.
+
+The settings you choose are kept in `settings.json` in the data folder, together with your favourites, recent parts and the library folder.
