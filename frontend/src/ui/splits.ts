@@ -113,7 +113,7 @@ onShellMounted(({ hosts }) => {
     node.setAttribute('aria-orientation', 'horizontal');
     node.setAttribute('aria-label', label);
     node.title = S.split.hint;
-    right.append(node);
+    right.insertBefore(node, right.querySelector(`.ui-sec[data-sec="${name === 'colours' ? 'tabs' : 'details'}"]`));
     return { name, prop: `--ui-${name}-h`, grows, node };
   };
   const edges = [edge('colours', 1, S.split.colours), edge('details', -1, S.split.details)];

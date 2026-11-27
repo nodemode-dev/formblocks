@@ -13,7 +13,7 @@
 .ui-icon-btn.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-color); }
 
 .ui-input { height: var(--ctl-md); min-width: 0; padding: 0 var(--space-2); border: var(--line-w) solid var(--border-light); border-radius: var(--radius-sm); background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: var(--fs-13); user-select: text; -webkit-user-select: text; }
-.ui-input:focus { outline: none; border-color: var(--accent-color); }
+.ui-input:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 calc(var(--focus-w) - var(--line-w)) var(--accent-color); }
 .ui-input::placeholder { color: var(--text-muted); }
 
 .ui-note { color: var(--text-muted); font-size: var(--fs-11); line-height: var(--lh); }
