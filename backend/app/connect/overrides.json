@@ -16,6 +16,32 @@
       "add": [
         { "kind": "clip", "position": [0, -6, 0], "axis": [0, 0, 1], "ref": [0, -1, 0], "length": 8 }
       ]
+    },
+    {
+      "file": "3937.dat",
+      "description": "Hinge  1 x  2 Base",
+      "checked_against": "2026-10",
+      "author": "nodemode-ai",
+      "date": "2026-11-27",
+      "license": "Apache-2.0",
+      "reason": "The base's knuckles are drawn from cylinders and boxes, so no hinge half is derived. Measured: its two outer knuckles, radius 8, and their radius 4 bores run along x through (0, 10, 0) at x 16 to 20 and -20 to -16; the base's body lies below the axis.",
+      "mode": "patch",
+      "add": [
+        { "kind": "hinge_brick_base", "position": [0, 10, 0], "axis": [1, 0, 0], "ref": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3938.dat",
+      "description": "Hinge  1 x  2 Top",
+      "checked_against": "2026-10",
+      "author": "nodemode-ai",
+      "date": "2026-11-27",
+      "license": "Apache-2.0",
+      "reason": "The top's pins are drawn from cylinders, so no hinge half is derived. Measured: its radius 4 pins run along x through (0, 10, 0) from x 16 to 20 and -20 to -16, into the base's bores; the top's body lies above the axis.",
+      "mode": "patch",
+      "add": [
+        { "kind": "hinge_brick_top", "position": [0, 10, 0], "axis": [1, 0, 0], "ref": [0, -1, 0] }
+      ]
     }
   ]
 }
