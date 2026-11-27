@@ -1142,6 +1142,12 @@ Decided in 0.5.0. Which kinds pair is declared by each module (`mates_with`) and
 | `hinge_arm_2` | `hinge_arm_3` | parallel either way | point to point | hinge | whole |
 | `hinge_brick_top` | `hinge_brick_base` | parallel either way | point to point | hinge | whole |
 | `hinge_swivel_top` | `hinge_swivel_base` | parallel either way | point to point | hinge | whole |
+| `pin`, `pin_friction` | `pin_hole` | parallel either way | onto the hole's line, the collar at its face or 10 LDU steps further in | hinge about the pin | by stretches |
+| `pin_hole` | `pin`, `pin_friction`, `axle` | parallel either way | as seen from the shaft | hinge | whole |
+| `axle` | `axle_hole`, `pin_hole` | parallel either way; crosses a whole number of quarter turns apart for `axle_hole` | onto the hole's line, at a grid step from the axle's middle | slide in an axle hole, hinge in a pin hole | by stretches |
+| `axle_hole` | `axle` | as for `axle` | as seen from the axle | slide | whole |
+
+The last four rows were added in 0.6.0 with the pin and axle modules; "Pins and axles", "Compatibility of pins and axles", gives their reasons and what they leave unpaired. No pair crosses between the stud, clip, hinge and shaft families: a pin does not go into an anti-stud or a stud tube, a bar of 8 LDU does not go into a pin hole of 12, and a clip does not grip a pin or an axle.
 
 Not paired, on purpose:
 
