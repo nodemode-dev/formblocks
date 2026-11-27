@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Restarting a Claude Code tab does not send its first message again · 0.4.0 (app/services/agent_programs.py)
+
+A Claude Code tab opened with a prompt (the ask line, dock clause 4) kept that prompt in the command it restarts with, so the restart button (clause 5) started Claude Code with the same first message, and it set to work on it a second time. Once the tab is open its restart command is the same command without the prompt; a `resume` session id stays, since starting that session again is what a restart of a resumed tab means. Checked on the engine at 8341 with the real Claude Code (not signed in, so no turn ran): the first process's arguments held "hello there", the process after `POST /api/terminal/{id}/restart` did not.
+
 ## Codex says whether it is signed in · 0.4.0 (app/services/agent_programs.py)
 
 Dock clause 10's `signedIn` was read for Claude Code only and null for the other three. Codex has a status command, `codex login status`, which the real program from the npm registry (0.172.0) answers here with "Not logged in" and exit code 1; `codex_signed_in` runs it in the same child environment as the version call and reads true for exit 0 with "Logged in", false for "Not logged in", and null for anything else, so a changed wording reads as "cannot tell" rather than a wrong answer. It is part of the minute-long cached report, so opening the dock does not run it each time. Cursor's agent and Antigravity stay null: neither was available here to check a status command against, and Antigravity has none (module 2.2.0). Checked: `report(fresh=True)` with the real Codex and Claude Code, both signed out, gave false for both; the signed-in path was not run, since nothing here may sign in.

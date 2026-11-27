@@ -239,6 +239,8 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
             if filed:
                 remove_antigravity(own, token)
             raise
+        if kind == "claude" and prompt:
+            session.argv = agent_lookup.start_argv([found.path, *claude_args(port, None, resume)])
         session.on_close.append(lambda: guard.revoke_run_token(token))
         if filed:
             session.on_close.append(lambda: remove_antigravity(own, token))
