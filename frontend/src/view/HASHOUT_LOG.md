@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Each part's mesh is asked for once per window · 0.3.0 (shapes.ts)
+
+The store keys parts by their lower-cased name, as LDraw names are case-insensitive, and keeps one promise per part in flight, so a model with two hundred uses of one brick asks the engine once, and a thumbnail and a placement of the same part share the answer. A part the engine could not give (missing from the library, a bad buffer) is remembered with its reason and not asked for again in this window, so a model with a missing part does not retry on every change; its placements are simply not drawn. Meshes are kept for the life of the viewport: a model of a few hundred distinct parts holds a few tens of megabytes, which the engine's own cache sets as the expected size.
+
 ## One batch per part and colour, patched slot by slot · 0.3.0 (batch.ts)
 
 A batch is one `InstancedMesh` for the faces and one `LineSegments` over an instanced geometry for the edges, both reading the same instance matrix attribute, plus two tint attributes. Its arrays live on the CPU side and are created before the part's mesh arrives, so placements can be added to a batch whose shape is still loading and appear together when it lands. Adding a placement writes one slot at the end; removing one moves the last slot into the hole, so the drawn range stays dense and the draw count is the live count; moving one rewrites its 16 floats. Each write marks only its own range of the attribute (`addUpdateRange`), so placing one part uploads 96 bytes, not the batch. When a batch is full its arrays double and its two objects take the new attributes; this is the only time a batch is touched as a whole, and it happens about log2 of its size times. Frustum culling is off for batches because three's instanced bounding sphere is cached and goes stale as slots move; the near and far planes follow the model instead.
