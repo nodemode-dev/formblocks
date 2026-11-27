@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Preferences have a Building page with the angle step and the fading of earlier steps · 0.6.0 (src/ui/prefs.ts, src/ui/step-strip.ts, src/ui/strings.ts)
+
+`SPEC.md` 17.2 puts the angle step and "fade earlier steps while walking" on a Building page; 0.5.0 had four pages and these two only in the status bar and on the step strip. The page sits between General and Appearance. The angle step is a choice of 90, 45, 22.5, 15, 5 and 1 degrees that runs `angle.step` and follows the engine's `angle_step`, so the status bar's button and the page always agree; the fade switch is the step strip's own (`setFade`, `onFade` are now exported from `step-strip.ts`), so either one moves the other. Reset this page puts back 90 degrees and fading on. Strict seating, from the same page of 17.2, is not here because the engine has no such setting. Walked headless at 1280 by 720: 45 degrees changed the status bar to 45°, the switch turned fading off in `formblocks.fadeSteps`, Reset put back on and 90; layout shift 0.
+
 ## A parts list sorted by colour is saved grouped by colour · 0.6.0 (src/ui/parts-list.ts)
 
 `SPEC.md` 13.2 lets the table be grouped by part or by colour; the window sorts its rows itself and the Colour column already groups them by colour, but Save and Copy sent no `group`, so a list looked at by colour was written by part number. The request now carries `group: colour` while the table is sorted by Colour and `part` otherwise. A tab separated file (13.3) is chosen by the name's ending, `.tsv`, which the engine reads. Walked headless on the car: sorted by Colour and saved as `car-parts.tsv`, the request held `group: colour` and the file began with the black parts, tab separated.

@@ -49,6 +49,10 @@ function toggleFade(): void {
   for (const fn of fadeWatchers) fn();
 }
 
+export const fadeOn = (): boolean => fading;
+export function setFade(on: boolean): void { if (on !== fading) toggleFade(); }
+export function onFade(fn: () => void): void { fadeWatchers.add(fn); }
+
 docStore.onChange(() => lookNow());
 whenExtras(lookNow);
 
