@@ -129,12 +129,14 @@ onShellMounted(({ hosts }) => {
     noticeShown = true;
     setAttr(message, 'data-tone', tone);
     setText(message, text);
+    setTitle(message, text);
     if (tone !== 'error') timer = window.setTimeout(() => { noticeShown = false; paintHover(); }, CLEAR_AFTER_MS);
   };
   const paintHover = (): void => {
     if (noticeShown) return;
     setAttr(message, 'data-tone', 'hint');
     setText(message, hoverId ? hoverText(hoverId) : '');
+    setTitle(message, hoverId ? hoverText(hoverId) : '');
   };
   onViewportHover((id) => { hoverId = id; paintHover(); });
   onNotice(({ text, tone, over }) => {

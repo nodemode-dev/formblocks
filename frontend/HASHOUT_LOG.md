@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A notice cut short in the status bar shows whole on pointing · 0.6.0 (src/ui/status.ts)
+
+The status bar's notice column keeps its width so nothing beside it moves, and at 1440 pixels it holds about 45 characters: "Holding 6019: click or Space to drop, R to tur..." and "Click parts to give them the current colour, E..." lost the keys that end the tool. The notice and the part details shown while pointing now also set the column's tooltip to the whole text, so nothing moves and the rest is one pointer rest away. Checked headless on the built window at 4x CPU: holding 3001 put the whole sentence in both the text and the tooltip, both emptied when the notice cleared, and no layout shift was recorded.
+
 ## Ctrl+Enter in a list reaches the step keys · 0.6.0 (src/ui/parts-list-scroller.ts)
 
 The row lists (model tree, Steps tab, Parts tab) took Enter with any modifier as "activate this row" and stopped it there, so after clicking a part's row in the tree, Ctrl+Enter (New Step) and Ctrl+Shift+Enter (Move to New Step) did nothing, the usual order when a person picks parts in the tree and then moves them. Enter with Ctrl, Command or Alt now passes on to the window's keys; plain Enter and Shift+Enter still activate the row, and Space with Ctrl still toggles it as Ctrl+click does. Checked headless on the built window: with a tree row focused, Ctrl+Shift+Enter moved the selected plate into a new step, Ctrl+Enter made an empty step after it, Space selected the row and Ctrl+Space added the next one.
