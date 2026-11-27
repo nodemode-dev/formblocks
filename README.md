@@ -55,11 +55,18 @@ FormBlocks is an open brick building app. Its parts are the LDraw Parts Library,
 ```sh
 git clone https://github.com/nodemode-dev/formblocks.git
 cd formblocks
-./formblocks_oc_install    # the engine's venv and the window's packages
-./formblocks               # the window at http://localhost:5330
+./formblocks_oc_install    # the engine's venv and the window's packages, once
+./formblocks               # starts the engine and the window; open http://localhost:5330 in a browser
 ```
 
-On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. `./formblocks doctor` checks the toolchain, the installs and the ports.
+The launcher opens no browser by itself and runs until you close its terminal. On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. `./formblocks doctor` checks the toolchain, the installs and the ports.
+
+**What it needs:**
+
+- A computer you can run Python and Node on (it was run on Linux; macOS and Windows are made to work and were not run), and a browser, or the desktop app.
+- The LDraw Parts Library, about 147 MB as one archive and about 20,000 parts. It is not part of FormBlocks. On the first start the window asks whether to use a library folder you already have or to fetch the official one; nothing is downloaded until you press the fetch button, and only you can press it.
+- No account, no sign-in and no network except that one fetch. The first use of a library takes a little while to index.
+- Agent programs (Claude Code, Codex, Cursor, Antigravity) are optional, are the makers' own, and each needs its own sign-in with its maker.
 
 | Service | Address | Notes |
 | --- | --- | --- |
