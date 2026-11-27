@@ -137,9 +137,7 @@ def open_cells(mesh: Mesh, grid: dict[str, Any], studs: list[Vec3] | None = None
     if found or not studs:
         return found
     body = body_footprint(mesh, outline, grid, studs)
-    if body is None or (body.x0, body.x1, body.z0, body.z1, body.bottom) == (outline.x0, outline.x1, outline.z0, outline.z1, outline.bottom):
-        return []
-    return grid_cells(mesh, body, grid)
+    return [] if body is None else grid_cells(mesh, body, grid)
 
 
 def body_footprint(mesh: Mesh, outline: Footprint, grid: dict[str, Any], studs: list[Vec3]) -> Footprint | None:
@@ -156,6 +154,8 @@ def body_footprint(mesh: Mesh, outline: Footprint, grid: dict[str, Any], studs: 
             if abs(offset - round(offset)) * pitch > slack:
                 return None
     if x0 < outline.x0 - slack or x1 > outline.x1 + slack or z0 < outline.z0 - slack or z1 > outline.z1 + slack:
+        return None
+    if all(abs(a - b) <= slack for a, b in zip((x0, x1, z0, z1), (outline.x0, outline.x1, outline.z0, outline.z1))):
         return None
     inside = [
         (t[i], t[i + 1], t[i + 2])

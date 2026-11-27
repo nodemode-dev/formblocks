@@ -24,6 +24,20 @@ The mate is the pin's (`PinKind.mate`); `pin_hole` declares no partner and the r
 Pins do not take the grid step (`takes_step` false): a pin goes in until its collar stops it.
 Checked with `./formblocks cli run part.connectors` on the 2026-10 library: `3673.dat` two pins, `2780.dat` two friction pins, `6558.dat` friction pins of 20 and 40, `4274.dat` a pin and its stud, `32524.dat` seven holes 20 deep, `3700.dat` one hole at (0, 10, 0) along z, `2825.dat` two holes 10 deep, `32054.dat` a friction pin of 40.
 
+## Derivation time for 300 parts, before and after · 0.6.0 (kinds/stud.py)
+
+Every 83rd file of the 2026-10 `parts` folder (302 parts), derived with no cache in one process each, processor seconds, three code versions run in turn three times over so the machine's load (15 to 36 on two processors, a dozen agents) falls on each alike: 0.5.0's code, unpacked with `git archive`; this version as first written; and this version with the early exit below.
+A profile of the first version put the extra time in two places: `body_footprint` scanning every vertex of parts whose studs' rectangle is the outline itself (baseplates, parts with solid bottoms), where rule G on the body can only repeat what the outline gave, and the bars' side probes. The first is now skipped before the scan, and `CONNECTIONS.md` step 2 says a body as wide as the outline is not tried; the second runs only for bars that were found and was left as it is.
+
+| Run | 0.5.0 | 0.6.0 first | 0.6.0 with the early exit |
+| --- | --- | --- | --- |
+| 1 | 9.84 | 10.15 | 10.55 |
+| 2 | 9.90 | 10.70 | 9.93 |
+| 3 | 9.32 | 10.27 | 9.92 |
+| median | 9.84 | 10.27 | 9.93 |
+
+An earlier round, before the early exit, alternating only the first two: 9.60, 10.07, 12.76 against 10.39, 11.57, 15.66 while the load climbed. All three versions find the same 791 anti-studs on the sample (715 before 0.6.0), 56 bars, 2 clips, 7 hinge halves and 2,214 studs.
+
 ## A clip mates on a bar only with its body away from the bar's part · 0.6.0 (kinds/clip.py, kinds/clip.json)
 
 0.5.0's fault: the mate put the clip's centre on the bar's line and never asked which side of the bar the clip's own part went, so a 6019 held unturned over a 2540 seated at (0, 0, 0) with its plate inside the handle's plate; with the overlap check on it was blocked at 8 LDU, with it off it went in.
