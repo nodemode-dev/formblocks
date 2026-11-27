@@ -16,6 +16,7 @@ import { groundHit, pickBox, pickRay, type Hit, type ScreenRect } from './pick';
 import { ShapeStore } from './shapes';
 import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
+import { attachDial } from './turn-wire';
 
 export type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
 export { missingTokens } from './tokens';
@@ -152,9 +153,12 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   let boxStartX = 0;
   const drags = Ghost.many(shapes, table, materials, () => ink, invalidate, tableReady);
   scene.add(drags.group);
+  const dial = attachDial({ host, canvas, scene, rig, model, ink, size: () => ({ width, height }), invalidate });
 
   const gestures = new Gestures(canvas, {
     partAt: (x, y) => (ghost.active ? null : hitAt(x, y)?.id ?? null),
+    ringAt: (x, y) => (ghost.active ? null : dial.ringAt(x, y)),
+    turn: (phase, ring, x, y, free) => dial.turn(phase, ring, x, y, free),
     rayAt: (x, y) => {
       rig.ray(x, y, ray);
       return { origin: [ray.origin.x, ray.origin.y, ray.origin.z], dir: [ray.direction.x, ray.direction.y, ray.direction.z] };
@@ -236,7 +240,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
 
   bindExtras({
     renderer, scene, rig, model, ground, lights,
-    hide: [ghost.group],
+    hide: [ghost.group, dial.group],
     ink: () => ink,
     fullBox: () => model.hiddenBox(),
     redraw: touched,
@@ -300,6 +304,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       canvas.removeEventListener('webglcontextrestored', restored);
       themeWatch.disconnect();
       gestures.dispose();
+      dial.dispose();
       model.dispose();
       ghost.dispose();
       ground.dispose();
