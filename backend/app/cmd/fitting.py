@@ -29,11 +29,15 @@ def library_info(name: str, field: str = "part") -> PartInfo:
     return info
 
 
-def _hash(doc, key: str):
+def _hash(doc, key: str, stamp=None):
     try:
-        return connect_host.hash_of(doc.model, key)
+        return connect_host.hash_of(doc.model, key, stamp)
     except NoLibrary:
         raise CommandError(NO_LIBRARY) from None
+
+
+def stamp_of(doc) -> tuple:
+    return (id(doc.model), doc.revision)
 
 
 def _target(doc, key: str, on: str):
@@ -46,14 +50,20 @@ def _target(doc, key: str, on: str):
         raise CommandError("on: %s is hidden, and hidden parts offer no connectors." % on)
 
 
-def where(doc, key: str, info: PartInfo, rotation: list, *, position=None, on=None, origin=None, direction=None, snap=None, exclude=()) -> Fit:
-    hash_ = _hash(doc, key)
+def where(doc, key: str, info: PartInfo, rotation: list, **given) -> Fit:
+    return attempt(doc, key, info, rotation, **given)[1]
+
+
+def attempt(doc, key: str, info: PartInfo, rotation: list, *, position=None, on=None, origin=None, direction=None, hit=None, grip=None, snap=None, exclude=(), stamp=None) -> tuple[Fit, Fit]:
+    hash_ = _hash(doc, key, stamp)
     opts = connect_host.options(snap)
     quiet = replace(opts, overlap=OverlapSettings(enabled=False))
     moving = list(exclude)
     skip = moving + connect_host.hidden(doc.model, key)
     turn = tuple(float(v) for v in rotation)
-    if on is not None:
+    if hit is not None:
+        found = fit(info, turn, hit, hash_, options=quiet, exclude=skip, grip=grip)
+    elif on is not None:
         _target(doc, key, on)
         found = seat_on(info, turn, hash_.get(on), hash_, options=quiet)
         if found is None:
@@ -67,13 +77,13 @@ def where(doc, key: str, info: PartInfo, rotation: list, *, position=None, on=No
     else:
         raise CommandError("position: give a position, a placement to seat on (on), or a pointer ray (origin and direction).")
     if found.pose is None or not opts.overlap.enabled:
-        return found
+        return found, found
     joined = [] if found.seat is None else [pair.key for pair in found.seat.pairs if pair.key is not None]
     around = neighbours(hash_, info, found.pose, reach=0.0, exclude=moving)
     clashes = tuple(overlap_check(info, found.pose, around, opts.overlap, joined))
     if clashes:
-        return Fit(None, None, found.held, clashes, True)
-    return found
+        return found, Fit(None, None, found.held, clashes, True)
+    return found, found
 
 
 def refusal(found: Fit) -> str:
