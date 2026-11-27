@@ -422,8 +422,6 @@ This is 0.4.0, in active development and functional. Here is what is not there, 
 - Cursor and Antigravity were tested only through stand-in programs, and no agent program has been run signed in, so no real conversation has been seen with any of the four.
 - A very large model has not been tried.
 
-**Rough edges seen while writing this manual**
+**Rough edges**
 
-- Pressing Enter while a row of the tree has the keyboard does not enter a submodel; click the use in the viewport first.
-
-If you see anything else, it is a bug and not a feature: please say so.
+The rough edges seen while this manual was written were fixed before this version. If you see anything else, it is a bug and not a feature: please say so.

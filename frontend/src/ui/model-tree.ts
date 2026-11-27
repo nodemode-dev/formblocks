@@ -149,7 +149,10 @@ tabHost('model', (host) => {
     key: (r) => r.key,
     create: () => el(ROW),
     update: paintRow,
-    activate: (r, _i, e) => select(r.top, e),
+    activate: (r, _i, e) => {
+      if (e.key === 'Enter' && !r.inner && r.p.use && !e.shiftKey && !e.ctrlKey && !e.metaKey) void runCommand('submodel.enter', { id: r.p.id });
+      else select(r.top, e);
+    },
     side: (r, _i, dir) => toggle(r, dir === 'in'),
   });
 

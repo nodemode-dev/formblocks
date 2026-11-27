@@ -49,6 +49,10 @@ function selectionText(): string {
 function hoverText(id: string): string {
   const p = docStore.placements.get(id);
   if (!p) return id;
+  if (p.use) {
+    const sub = docStore.byName(p.part);
+    return `${id} · ${sub?.title || sub?.name || p.part}`;
+  }
   const info = partInfo(p.part);
   if (info === undefined) void askPart(p.part).then(() => undefined);
   const name = info?.description || p.part.replace(/\.dat$/i, '');

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A double-click or Enter on a use enters its submodel · 0.4.0 (src/ui/model-view.ts, src/ui/model-tree.ts, src/ui/status.ts)
+
+`SPEC.md` 8 enters a submodel on a double-click on its use, Enter with a use selected, or Edit on its row. Enter worked in the view; the tree's Enter only selected the row, and the view had no double-click at all. The view now remembers the one placement the last plain click picked and enters it on the double-click that follows when it is a use; the tree's Enter (not Space) on a use's own row enters it, and on any other row selects as before. A plain click on what is already the whole selection no longer sends `select.set` again: the double-click's second click did, and when it reached the engine after the enter it was refused (422) because the use is not in the submodel being edited. The status bar's hover line asked the parts library for a use's name, `/api/parts/base.ldr`, and got 404 for every hover; it now names the submodel by its title as the tree does. Checked headless with the house packed into a submodel `base`: the hover read "p13 · base" with no request, a double-click entered it, a double-click on a brick did not, Enter on the use's tree row entered it, and no request failed.
+
 ## The Submodels list keeps room for its heading and two rows · 0.4.0 (src/styles/tree.css)
 
 The Model tab gives the tree three parts of its height and the Submodels list one, with no floor, so at 900 pixels the list had 45 pixels: its heading and half a row, and the empty note cut after its first line. Its share now has a floor of three tree rows (84 pixels), the heading and two rows or the whole note, and the tree takes what is left. Looked at headless at 1440 by 900: the note "No submodels. Select parts and pack them to make one." shows whole, and a hard reload recorded no layout shift.
