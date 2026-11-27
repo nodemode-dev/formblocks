@@ -22,6 +22,8 @@
 
 .ui-plist-row { display: grid; grid-template-columns: var(--plist-thumb) minmax(0, 1fr) var(--plist-count-w); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-2); height: var(--plist-row-h); padding: 0 var(--space-2) 0 var(--space-1); border-radius: var(--radius-sm); color: var(--text-primary); font-size: var(--fs-12); cursor: default; }
 .ui-plist-row:hover { background: var(--bg-hover); }
+.ui-plist-row.is-far:hover { background: transparent; }
+.ui-plist-row.is-far .ui-plist-count { color: var(--text-secondary); }
 .ui-plist-row.is-selected { background: var(--row-selected); }
 .ui-plist-pic { display: grid; grid-area: 1 / 1 / 3 / 2; place-items: center; align-self: center; width: var(--plist-thumb); height: var(--plist-thumb); color: var(--text-muted); }
 .ui-plist-img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; }

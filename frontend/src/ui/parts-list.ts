@@ -214,9 +214,12 @@ tabHost('parts', (host) => {
     if (sw.dataset.value !== value) { sw.dataset.value = value; sw.style.background = value; }
     setText(q(node, '.ui-plist-colour'), `${r.colourName || T.columns.colour} · ${r.colour}`);
     setText(q(node, '.ui-plist-count'), String(r.count));
+    const far = !answer?.selectable;
+    setClass(node, 'is-far', far);
     const moved = r.movedFrom.length ? ` · ${fill(T.moved, { from: r.movedFrom.join(', '), to: r.number })}` : '';
     const kind = r.submodel ? `${T.submodel} · ` : '';
-    setTitle(node, `${kind}${r.number} · ${r.description || (r.missing ? T.missing : '')} · ${r.colourName} (${r.colour}) · ${r.count}${moved}`);
+    const what = `${kind}${r.number} · ${r.description || (r.missing ? T.missing : '')} · ${r.colourName} (${r.colour}) · ${r.count}`;
+    setTitle(node, `${what}${moved}${far ? `\n${T.notHere}` : ''}`);
   };
 
   const scroller = new RowScroller<PartRow>(list, {

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Parts list rows that cannot be selected say so before the click · 0.4.0 (src/ui/parts-list.ts, src/styles/partslist.css)
+
+With a submodel entered and the scope on Whole model, every row counts parts outside the submodel being edited, which the engine will not select (`select.set` takes ids of that submodel only). The click already said why in the status line; now such a row does not light up under the pointer, its count is quieter, and its tooltip ends with the same sentence, so the person learns it before clicking. Checked headless with the MPD's wheel entered: six rows marked on Whole model, the click said why, and on This submodel a click selected the wheel's brick.
+
 ## Down from a list's filter box goes into the list, Up from its first row comes back · 0.4.0 (src/ui/parts-list-scroller.ts, src/ui/model-tree.ts, src/ui/steps-tab.ts, src/ui/parts-list.ts)
 
 Each of the right column's three lists has a filter box above it, and a person who has typed a filter wants the rows next, without reaching for the pointer or counting Tab presses past the buttons. `RowScroller.leadFrom` ties a field to its list: Down in the field focuses the list on its first row (or the row it was on), Up on the first row returns to the field, the way a search box and its results usually pair. Checked headless in all three tabs: Down, Down, Up, Up went from the box to rows 0 and 1 and back to the box.
