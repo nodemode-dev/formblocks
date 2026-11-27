@@ -426,7 +426,6 @@ This is 0.4.0, in active development and functional. Here is what is not there, 
 
 - After Esc stops a held, moved or copied part, the status bar can keep showing the old "Holding..." or "Moving..." notice until another notice replaces it.
 - After **Shift+,** moves a part to an earlier step, the Details panel and the tree can still show its old step number until the model is reloaded, and a second move then counts from the old number.
-- The library card's size reads "about an unknown size" until you press **Ask the server**.
 - The **Submodels** list under the tree shows only part of its first row when the panel is small.
 - Pressing Enter while a row of the tree has the keyboard does not enter a submodel; click the use in the viewport first.
 

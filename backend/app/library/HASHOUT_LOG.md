@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## The card names a size before the server is asked · 0.4.0 (notice.py)
+
+The library card and the consent read "about an unknown size" until the person pressed Ask the server, although the archive's size is well known and changes slowly. `LAST_SIZE` holds the size `complete.zip` had at the last check, 146,853,687 bytes, and when the server has not been asked the card says "147 MB at the last check" and the consent "about 147 MB at the last check"; once the server answers, its own figure is shown and the button goes, as before. The consent itself is checked by address and licence only, so the words around the size can change without changing what a person agrees to. Checked in process: the card without a size and with 150,000,000 bytes.
+
 ## The fetch names the engine's version from one place · 0.3.0 (download.py)
 
 The download's user agent was the literal `FormBlocks/0.2.0`, a version site that the release's hand bump of `CLAUDE.md`'s list did not name, so it would have gone on saying 0.2.0. It is now made from `app.__version__`, which the release bumps, so the library's server is told the version that is running. Checked in process: `FormBlocks/0.2.0` before the release commit, from the one site.
