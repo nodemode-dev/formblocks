@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## Typing waits a beat, and only the newest answer is drawn · 0.3.0 (latest.ts)
+
+`SPEC.md` 2.3 asks that the list filter on every keystroke. Sending a request per key would queue a dozen searches behind each other on a slow engine and draw each in turn, so the box waits a short pause (the palette uses 120 ms, under the point where a person notices) and sends only what is typed then. Requests that are already out cannot be called back through the `get` the shell provides, which takes no signal, so each one carries a ticket from `Latest`: an answer whose ticket is no longer the newest is thrown away unread. That is what "the previous request dropped" means here, and it also keeps an older, slower answer from painting over a newer one. Enter flushes the pause so a person who types and presses Enter picks from the answer to what they typed.
+
 ## The engine's answers are read once, leniently, into plain shapes · 0.3.0 (types.ts)
 
 The palettes reach the engine only through the `get` and `put` the shell hands them, which answer `any`. `types.ts` turns each answer into one plain shape the rest of the folder trusts: a search page (`total`, `offset`, hits with `moved_to` read as `movedTo`), categories in the order the engine gives (it applies the person's order and puts starred categories first), a part's details with its description's runs of spaces made one (`SPEC.md` 2.3), colours without the two special numbers 16 and 24 (the engine marks them `swatch: false`, `SPEC.md` 3.2), and the library's status. A missing or wrong field becomes an empty value instead of an exception, so a newer engine that adds fields or an older one that lacks one does not break a panel. A refusal with status 409 is the engine's way of saying no library is installed, and 404 that a part is not in this library; two small tests name them so no module compares numbers.
