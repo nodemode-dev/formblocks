@@ -280,3 +280,74 @@ The engine keeps the open model, so reloading the window shows the same model an
 FormBlocks starts dark. The sun or moon button in the top bar, the command **Switch Theme** and the Appearance page all switch between the **dark** and the **light** theme, and the choice is kept for the next start. The window reads the theme from one set of colour tokens, so everything changes together, the viewport's ground and background included. **Clear View** (Ctrl+\) hides or brings back both side columns when you want the model to fill the window.
 
 The settings you choose are kept in `settings.json` in the data folder, together with your favourites, recent parts and the library folder.
+
+## Keys and mouse
+
+### Every key
+
+On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**. All of these work when the cursor is not in a text field; only the keys with Ctrl also work inside one. The same list, as the window itself reports it, is on the **Keys** page of Preferences. Each key below, and each mouse action after it, was tried in the running window.
+
+| Key | What it does |
+| --- | --- |
+| Ctrl+N | New model |
+| Ctrl+O | Open a model |
+| Ctrl+S | Save |
+| Ctrl+Shift+S | Save As |
+| Ctrl+Shift+P | Save Picture |
+| Ctrl+Z | Undo (while a part is held, let go of it) |
+| Ctrl+Shift+Z, Ctrl+Y | Redo |
+| Ctrl+K | Search commands |
+| Ctrl+, | Preferences |
+| Ctrl+J | Show or hide the agent dock |
+| Ctrl+F, `/` | Put the cursor in the parts search box |
+| Ctrl+A | Select all visible parts of the submodel being edited |
+| Ctrl+I | Invert the selection |
+| Esc | Step back: drop the held part, then clear the selection, then leave the submodel |
+| Delete, Backspace | Delete the selection |
+| Ctrl+D | Hold copies of the selection under the pointer |
+| Space | Drop the held part or copies |
+| R, Shift+R | Turn a quarter turn about the vertical axis, and back |
+| T, Shift+T | Tip a quarter turn about the left to right axis, and back |
+| Y, Shift+Y | Roll a quarter turn about the front to back axis, and back |
+| Left, Right | Nudge one grid step left or right |
+| Up, Down | Nudge one grid step away from you or towards you |
+| Shift+Up, Shift+Down | Nudge up or down (8 LDU at the Stud and Plate steps) |
+| Alt+Left, Alt+Right, Alt+Up, Alt+Down | The same nudges by exactly 1 LDU |
+| Alt+Shift+Up, Alt+Shift+Down | Nudge up or down by exactly 1 LDU |
+| H | Hide the selection |
+| Shift+H | Show every hidden part |
+| Alt+H | Hide everything except the selection |
+| Enter | Edit the selected use of a submodel |
+| S | Snap on or off |
+| G | Next grid step (Stud, Plate, Fine) |
+| O | Overlap check on or off |
+| F | Fit the camera to every visible part |
+| Shift+F | Fit the camera to the selection |
+| Alt+1, Alt+2, Alt+3, Alt+4 | Front, back, left and right views |
+| Alt+5, Alt+6 | Top and bottom views |
+| Alt+0 | Corner view, the starting view |
+| Ctrl+\ | Clear View: hide or bring back both side columns |
+| Home, End | First step, last step |
+| `,` (comma), `.` (full stop) | Previous step, next step |
+| Ctrl+Enter | New step after the one shown |
+| Shift+`,`, Shift+`.` | Move the selected parts one step back, one step on |
+
+Keys that have no key of their own are reached through **Search Commands**: Switch Theme, Dim Earlier Steps, Show Parts Tab, Copy Parts List, Save Parts List as CSV, About FormBlocks, and every engine command.
+
+### The mouse
+
+| Action | What it does |
+| --- | --- |
+| Click | Select a part; click empty space to clear. While a part is held, drop it |
+| Shift+click | Add a part to the selection |
+| Ctrl+click | Add a part, or remove it if it is selected |
+| Drag from empty space | Draw a selection box (left to right: wholly inside; right to left: touching) |
+| Press on a part and pull | Move it, or the selection it is in |
+| Alt+press on a part and pull | Drag copies |
+| Ctrl while dragging a part | No snapping for that drag |
+| Right button drag, or Alt+left drag | Orbit the camera |
+| Shift+right drag, Alt+Shift+left drag, or middle drag | Pan the camera |
+| Wheel | Zoom towards the pointer (Ctrl makes it faster) |
+| Two finger scroll on a trackpad | Orbit; with Shift, pan |
+| Middle click | Centre the view on the point |
+| Right click while a part is held | Let go of it |
