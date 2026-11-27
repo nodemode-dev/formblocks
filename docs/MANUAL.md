@@ -17,7 +17,7 @@ On the first start FormBlocks has no library, so the viewport shows a card calle
 1. **Use a library folder on this computer.** If you already have an LDraw library, type the folder's full path (it must hold `parts`, `p` and `LDConfig.ldr`) and press **Use this folder**. FormBlocks reads it where it is and never writes into it.
 2. **Fetch the library.** The card shows exactly what will happen before it happens:
    - **From**: `https://library.ldraw.org/library/updates/complete.zip`, the only address it will contact.
-   - **Size**: unknown until you press **Ask the server**, which asks `library.ldraw.org` how big the archive is and downloads nothing. The archive is about 147 MB.
+   - **Size**: "147 MB at the last check", the size FormBlocks was last told, until you press **Ask the server**, which asks `library.ldraw.org` how big the archive is now and downloads nothing.
    - **Licence**: CC BY 2.0 and CC BY 4.0. The parts are the work of the library's many authors; each part's own file names its author and licence, and the card ends with the credit line, which is also in Preferences under Library and agents.
    - A paragraph in plain words saying that FormBlocks will download the library and keep it on this computer, and that it fetches nothing else.
 
