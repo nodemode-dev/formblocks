@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/app-icon/formblocks-256.png" width="128" height="128" alt="FormBlocks icon: stacked bricks on a studded plate, with the outline of the next brick">
+</p>
+
 <h1 align="center">FormBlocks</h1>
 
 <p align="center">
@@ -59,7 +63,7 @@ On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. `./formblocks d
 | Window preview | http://localhost:5331 | `npm run preview` in `frontend/` after a build |
 | Engine | http://127.0.0.1:8330 | `FORMBLOCKS_PORT` moves it; `./formblocks backend` alone |
 
-The desktop app: `./formblocks install-desktop`, then `./formblocks desktop dev` to run it or `./build_app` to build and install it. The bundle needs the app's icons in `src-tauri/icons`, which this version does not carry yet.
+The desktop app: `./formblocks install-desktop`, then `./formblocks desktop dev` to run it or `./build_app` to build and install it. The bundle takes the app's icons from `src-tauri/icons`, made from the owner's art in `assets/`.
 
 ## The parts library
 
@@ -124,7 +128,7 @@ Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`CO
 
 ## Status
 
-Pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler once the app has its icons, which are not drawn yet. The parts library side has been run against the full official library of release 2026-10; the window is still the template's shell, with no parts palette and no viewport. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
+Pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler; the app has its icons, and no desktop build has been run yet. The parts library side has been run against the full official library of release 2026-10; the window is still the template's shell, with no parts palette and no viewport. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
 
 ## Licensing
 
