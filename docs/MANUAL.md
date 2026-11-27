@@ -424,7 +424,6 @@ This is 0.4.0, in active development and functional. Here is what is not there, 
 
 **Rough edges seen while writing this manual**
 
-- The **Submodels** list under the tree shows only part of its first row when the panel is small.
 - Pressing Enter while a row of the tree has the keyboard does not enter a submodel; click the use in the viewport first.
 
 If you see anything else, it is a bug and not a feature: please say so.

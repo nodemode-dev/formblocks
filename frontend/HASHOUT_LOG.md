@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Submodels list keeps room for its heading and two rows · 0.4.0 (src/styles/tree.css)
+
+The Model tab gives the tree three parts of its height and the Submodels list one, with no floor, so at 900 pixels the list had 45 pixels: its heading and half a row, and the empty note cut after its first line. Its share now has a floor of three tree rows (84 pixels), the heading and two rows or the whole note, and the tree takes what is left. Looked at headless at 1440 by 900: the note "No submodels. Select parts and pack them to make one." shows whole, and a hard reload recorded no layout shift.
+
 ## Earlier steps are dimmed at the last step from the start · 0.4.0 (src/ui/step-strip.ts)
 
 The last step was dimmed against only after the person had changed the step once in this model, so the same model looked plain when opened and dimmed a moment later, after any walk or a New Step, which read as a fault. `SPEC.md` 11.2 draws the step shown's parts normally and earlier ones a little faded with no exception for the last step, and its "the whole model is visible" holds with faded parts too; the switch beside New Step turns the dimming off. The strip now dims against the last step whenever the model has more than one step and dimming is on, and the "walked" memory is gone. Checked headless on the house of the 0.4.0 walk, three steps: opened, it drew the roof bright and the walls dimmed, the same as after walking.
