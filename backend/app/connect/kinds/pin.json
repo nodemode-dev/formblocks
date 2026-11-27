@@ -1,0 +1,39 @@
+{
+  "version": "1",
+  "unit_tolerance": 0.01,
+  "line_tolerance": 0.05,
+  "join_gap": 0.5,
+  "pin_step": 10,
+  "max_depth": 40.5,
+  "lone_depth": 20,
+  "pins": {
+    "connect.dat": {"kind": "pin", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Pin 1.0 with Base Collar"},
+    "connect2.dat": {"kind": "pin", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Pin 1.0 without Base Collar"},
+    "connect3.dat": {"kind": "pin", "tip": [0, -10, 0], "base": [0, 0, 0], "description": "Technic Pin 0.5 with Base Collar"},
+    "connect4.dat": {"kind": "pin", "tip": [0, -10, 0], "base": [0, 0, 0], "description": "Technic Pin 0.5 without Base Collar"},
+    "connect5.dat": {"kind": "pin", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Pin 1.0 with Base Collar and Slots"},
+    "connect6.dat": {"kind": "pin", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Pin 1.0 with Base Collar and Notches"},
+    "connect7.dat": {"kind": "pin", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Pin 1.0 with Base Collar, Rectangular Centre Hole and Thin Base Ribs"},
+    "connect8.dat": {"kind": "pin", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Pin 1.0 with Base Collar and Blind Hole"},
+    "connect10.dat": {"kind": "pin", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Pin 1.0 without Base Collar and Rectangular Centre Hole"},
+    "confric.dat": {"kind": "pin_friction", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Friction Pin 1.0 with Base Collar"},
+    "confric2.dat": {"kind": "pin_friction", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Friction Pin 1.0 without Base Collar"},
+    "confric3.dat": {"kind": "pin_friction", "tip": [0, -40, 0], "base": [0, 0, 0], "description": "Technic Friction Pin 2.0 with Base Collar and Rectangular Centre Hole"},
+    "confric4.dat": {"kind": "pin_friction", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Friction Pin 1.0 with Base Collar and Blind Hole"},
+    "confric5.dat": {"kind": "pin_friction", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Friction Pin 1.0 Slotted with Split Base Collar"},
+    "confric6.dat": {"kind": "pin_friction", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Friction Pin 1.0 Slotted without Base Collar"},
+    "confric8.dat": {"kind": "pin_friction", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Friction Pin Middle Slotted with Split Base Collar"},
+    "confric9.dat": {"kind": "pin_friction", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Friction Pin Middle Slotted with Unsplit Base Collar"},
+    "confric10.dat": {"kind": "pin_friction", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Friction Pin 1.0 with Base Collar and Rectangular Centre Hole"},
+    "confric11.dat": {"kind": "pin_friction", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Friction Pin 1.0 with Base Collar and Small Rectangular Centre Hole"},
+    "confric12.dat": {"kind": "pin_friction", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Friction Pin 1.0 with Rounded Base"}
+  },
+  "faces": {
+    "peghole.dat": {"face": [0, 0, 0], "floor": [0, 2, 0], "description": "Peg Hole End"},
+    "peghole2.dat": {"face": [0, 0, 0], "floor": [0, 2, 0], "description": "Peg Hole End Extended"},
+    "peghole3.dat": {"face": [0, 0, 0], "floor": [0, 2, 0], "description": "Peg Hole End Extended 1/2"},
+    "peghole4.dat": {"face": [0, 0, 0], "floor": [0, 2, 0], "description": "Peg Hole End Extended Short"},
+    "peghole5.dat": {"face": [0, 0, 0], "floor": [0, 2, 0], "description": "Peg Hole End Extended Medium"},
+    "peghole6.dat": {"face": [0, 0, 0], "floor": [0, 2, 0], "description": "Peg Hole End Extended"}
+  }
+}

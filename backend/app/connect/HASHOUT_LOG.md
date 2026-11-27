@@ -2,6 +2,18 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## Pins and pin holes: pieces by name, faces paired into holes · 0.6.0 (kinds/pin.py, kinds/pin.json, kinds/_shaft.py)
+
+`pin.py` registers `pin` and `pin_friction` from one class, each claiming the files whose `kind` in `pin.json` is its own, and `pin_hole`, which claims the `peghole` face files.
+The walk merges connectors of one kind that share a point before any `settle` runs, and `merge` folds two connectors with a length when their lengths agree and their axes are parallel either way.
+So a raw piece is made with its middle as `position` (`_shaft.piece`): the two halves of `3673.dat` share their collar point and run opposite ways, and as pieces their middles are 20 apart, where by the collar they would have been folded into one.
+For the same reason a raw face is the stretch from the face to the counterbore's floor, not the face point: two holes back to back share a face plane but not their counterbores.
+`settle` then joins pin pieces one way round only (`join(aligned=True)`), so `6558.dat` gets its 40 long side as one pin, and pairs faces nearest first, so a fork's lugs pair within themselves.
+A pin's `position` is its tip and its axis points to the collar, because the finished pins of one part may share a collar point too and must not be merged by `derive`'s second `merge`.
+The mate is the pin's (`PinKind.mate`); `pin_hole` declares no partner and the registry turns the pin's mate round, as for a bar, so the place along the shaft is worked out in one place (`_shaft.collar_place`, `_shaft.seat`).
+Pins do not take the grid step (`takes_step` false): a pin goes in until its collar stops it.
+Checked with `./formblocks cli run part.connectors` on the 2026-10 library: `3673.dat` two pins, `2780.dat` two friction pins, `6558.dat` friction pins of 20 and 40, `4274.dat` a pin and its stud, `32524.dat` seven holes 20 deep, `3700.dat` one hole at (0, 10, 0) along z, `2825.dat` two holes 10 deep, `32054.dat` a friction pin of 40.
+
 ## A clip mates on a bar only with its body away from the bar's part · 0.6.0 (kinds/clip.py, kinds/clip.json)
 
 0.5.0's fault: the mate put the clip's centre on the bar's line and never asked which side of the bar the clip's own part went, so a 6019 held unturned over a 2540 seated at (0, 0, 0) with its plate inside the handle's plate; with the overlap check on it was blocked at 8 LDU, with it off it went in.
