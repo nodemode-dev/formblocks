@@ -5,6 +5,7 @@ from app.cmd.registry import CommandError, Param, command
 from app.doc import transform, views
 from app.doc.model import new_placement
 from app.mesh import to_scene
+from app.services import connect_host, picking
 
 
 def _selected_if_editing(doc, key: str, new_ids: list[str]) -> None:
@@ -201,15 +202,32 @@ def _scene(vector: list) -> list:
 @command(
     "part.pivot",
     "Pivot",
-    "Say what placements turn about when the pivot dial turns them: the centre of the box around their shapes with the X, Y and Z axes, or, for one part joined by a hinge, the hinge's point and axis alone; each point and axis in LDraw's axes and in the window's scene axes, with the box's half diagonal as reach.",
-    params=(args.ids_param(),),
+    "Say what placements turn about when the pivot dial turns them: the centre of the box around their shapes with the X, Y and Z axes, or, for one part joined by a hinge, the hinge's point and axis alone;"
+    " with a pointer ray, the point where it meets a part of the submodel being edited, with X, Y and Z. Each point and axis in LDraw's axes and in the window's scene axes, with how far the box reaches from the point.",
+    params=(
+        args.ids_param(),
+        args.vector_param("origin", "A pointer ray's start in the window's scene axes (+Y up, LDU), to turn about the point it meets on a part.", False),
+        args.vector_param("direction", "That pointer ray's direction in the window's scene axes.", False),
+    ),
     kind="read",
 )
-def pivot(doc, ids: list | None = None) -> dict:
+def pivot(doc, ids: list | None = None, origin: list | None = None, direction: list | None = None) -> dict:
     chosen = args.ids(doc, ids)
     box = placing.pivot_box(doc, chosen)
     reach = 0.0 if box is None else round(float(np.linalg.norm(np.subtract(box[1], box[0]))) / 2, 3)
-    hinge = placing.hinge_of(doc, chosen)
+    hinge = None if origin is not None else placing.hinge_of(doc, chosen)
+    if (origin is None) != (direction is None):
+        raise CommandError("origin: give a pointer ray as origin and direction, both or neither.")
+    if origin is not None:
+        found = picking.pick(doc.model, doc.editing, origin, direction, skip=connect_host.hidden(doc.model, doc.editing, fitting.stamp_of(doc)), stamp=fitting.stamp_of(doc), ground=False)
+        if found is None:
+            raise CommandError("direction: the pointer ray meets no part, so there is no point to turn about.")
+        point = transform.settle_place(found.ldraw().point)
+        if box is not None:
+            lo, hi = box
+            reach = round(max(float(np.linalg.norm(np.subtract((x, y, z), point))) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])), 3)
+        axes = [{"name": k, "axis": v, "scene": _scene(v)} for k, v in AXIS_VECTORS.items()]
+        return {"ids": chosen, "kind": "point", "about": point, "scene": _scene(point), "axes": axes, "reach": reach, "on": found.key}
     if hinge is not None:
         point, axis = transform.settle_place(hinge[0]), transform.unit(hinge[1])
         axes = [{"name": "hinge", "axis": axis}]
