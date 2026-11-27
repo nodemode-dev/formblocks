@@ -1,4 +1,5 @@
 import type { PointerRay } from './doc-types';
+import { paintPort } from './click-hub';
 import { dragPort, holdingCopies, setDragDisplay, showDragGhosts, type DragGhost, type DragSession } from './drag-hub';
 import type { ScreenRect } from './pick';
 
@@ -31,7 +32,7 @@ export interface GestureHandlers {
 
 export type TurnPhase = 'begin' | 'move' | 'drop' | 'cancel' | 'point';
 
-type Drag = 'orbit' | 'pan' | 'box' | 'click' | 'part' | 'ring' | 'handle' | 'spent';
+type Drag = 'orbit' | 'pan' | 'box' | 'click' | 'part' | 'ring' | 'handle' | 'paint' | 'spent';
 
 const live = (p: { session: DragSession | null; kind: Drag; moved: boolean }): boolean => p.session !== null || (p.moved && (p.kind === 'box' || p.kind === 'ring' || p.kind === 'handle'));
 
@@ -50,6 +51,7 @@ interface Press {
   free: boolean;
   session: DragSession | null;
   ring: number;
+  painted: Set<string>;
 }
 
 const SLOP = 4;
@@ -184,7 +186,9 @@ export class Gestures {
     const ring = handle !== null ? handle : e.button === 0 && !this.placing() && !e.altKey && !mods.toggle ? this.h.ringAt?.(x, y) ?? null : null;
     const grab = ring === null && e.button === 0 && !this.placing() && !(e.altKey && e.shiftKey) ? this.h.partAt?.(x, y) ?? null : null;
     let kind: Drag;
-    if (e.button === 2) kind = e.shiftKey ? 'pan' : 'orbit';
+    const painting = e.button === 0 && !this.placing() && !e.altKey && !mods.shift && !mods.toggle && paintPort() !== null;
+    if (painting) kind = 'paint';
+    else if (e.button === 2) kind = e.shiftKey ? 'pan' : 'orbit';
     else if (e.button === 1) kind = 'pan';
     else if (handle !== null) kind = 'handle';
     else if (ring !== null) kind = 'ring';
@@ -192,7 +196,7 @@ export class Gestures {
     else if (e.button === 0 && e.altKey) kind = e.shiftKey ? 'pan' : 'orbit';
     else if (e.button === 0) kind = this.placing() ? 'click' : 'box';
     else return;
-    this.press = { id: e.pointerId, button: e.button, x, y, lastX: x, lastY: y, kind, moved: false, mods, grab, copy: e.altKey, free: kind === 'ring' ? e.shiftKey : mods.toggle, session: null, ring: ring ?? -1 };
+    this.press = { id: e.pointerId, button: e.button, x, y, lastX: x, lastY: y, kind, moved: false, mods, grab, copy: e.altKey, free: kind === 'ring' ? e.shiftKey : mods.toggle, session: null, ring: ring ?? -1, painted: new Set(kind === 'paint' && grab ? [grab] : []) };
     this.el.setPointerCapture(e.pointerId);
     if (e.button === 1) e.preventDefault();
   }
@@ -222,6 +226,9 @@ export class Gestures {
       if (first) this.h.turn?.('begin', p.ring, p.x, p.y, p.free);
       p.free = e.shiftKey;
       this.h.turn?.('move', p.ring, x, y, p.free);
+    } else if (p.kind === 'paint') {
+      const id = this.h.partAt?.(x, y) ?? null;
+      if (id) p.painted.add(id);
     } else if (p.kind === 'handle') {
       if (first && !this.h.handle?.('begin', p.ring, p.x, p.y)) { p.kind = 'spent'; return; }
       this.h.handle?.('move', p.ring, x, y);
@@ -256,6 +263,10 @@ export class Gestures {
     }
     if (p.kind === 'handle') {
       if (p.moved) this.h.handle?.('drop', p.ring, x, y);
+      return;
+    }
+    if (p.kind === 'paint' && p.moved) {
+      if (p.painted.size) paintPort()?.done([...p.painted]);
       return;
     }
     if (p.moved && p.kind !== 'click') return;

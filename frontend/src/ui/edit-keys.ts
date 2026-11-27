@@ -1,6 +1,6 @@
 import { api } from '../io/api';
 import { GRID_LDU, settings } from '../io/settings';
-import { setClickPort, setEmptyDoubleClick } from '../view/click-hub';
+import { setClickPort, setEmptyDoubleClick, setPaintPort } from '../view/click-hub';
 import { viewExtras } from '../view/extras';
 import { handlesOn, setHandles } from '../view/move-hub';
 import { commands, type WindowCommand } from './commands';
@@ -180,6 +180,15 @@ function brushOn(id: string): void {
   const colour = currentColour();
   if (p && p.colour !== colour) void runCommand('part.recolour', { ids: [id], colour });
 }
+
+setPaintPort({
+  active: () => brushing,
+  done(ids) {
+    const colour = currentColour();
+    const change = ids.filter((id) => docStore.placements.get(id)?.colour !== colour);
+    if (change.length) void runCommand('part.recolour', { ids: change, colour });
+  },
+});
 
 function selectTool(): void {
   const was = sampling ? E.sampling : stamping ? E.stamping : brushing ? E.brushing : '';

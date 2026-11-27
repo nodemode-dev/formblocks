@@ -12,6 +12,21 @@ export function clickPart(id: string, add: boolean): boolean {
   return port?.(id, add) ?? false;
 }
 
+export interface PaintPort {
+  active(): boolean;
+  done(ids: string[]): void;
+}
+
+let paint: PaintPort | null = null;
+
+export function setPaintPort(next: PaintPort | null): void {
+  paint = next;
+}
+
+export function paintPort(): PaintPort | null {
+  return paint?.active() ? paint : null;
+}
+
 let emptyDouble: (() => void) | null = null;
 
 export function setEmptyDoubleClick(next: (() => void) | null): void {
