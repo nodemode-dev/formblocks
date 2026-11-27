@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The step chips are one tab stop · 0.6.0 (src/ui/step-strip.ts)
+
+The chips are tabs in a tab list, but each was its own tab stop, so the car's eight steps cost eight presses of Tab between Previous Step and the fade switch, and a model of forty steps forty. The chip of the step shown now holds the only stop (`roving.ts`), Left and Right show the step before or after and move focus with it, Home and End the first and last; the stop follows the step shown whatever changed it. Walked headless on the car: Left from step 8 showed step 7 with focus on its chip, End showed step 8, and the Tab walk now passes one chip.
+
 ## The right column's dividers sit in the tab order where they are seen, and text fields show a two pixel ring · 0.6.0 (src/ui/splits.ts, src/styles/shell.css, src/styles/controls.css)
 
 A walk with Tab through the window at 1440 by 900 reached both dividers after Details' header, because they were appended at the end of the column; a person tabbing down the column met the palette's height after the details panel. Each divider is now put in the column's markup just before the section under it (they are absolutely placed, so the grid's three rows are untouched), and the border between sections became `.ui-sec ~ .ui-sec` so a divider between two sections does not drop it. Text fields showed focus only as a one pixel accent border, which reads as a hover on a dark surface; they now draw a second pixel as a ring from `--focus-w`, like every other control's outline. Walked again: the tab order is the palette's controls, its divider, the tabs, the details divider, Details; at 1280 by 720 the three sections measured as before (236, 297, 121) and Down on the palette's divider moved nothing because the column had no room for a row, as it should; layout shift 0.

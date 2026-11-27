@@ -4,6 +4,7 @@ import { docStore } from './doc-store';
 import { viewExtras, whenExtras } from '../view/extras';
 import { el, patchList, q, setAttr, setClass, setDisabled, setText, setTitle, store, stored } from './dom';
 import { icon } from './icons';
+import { roving, settleRoving } from './roving';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
 import { S, fill, plural } from './strings';
@@ -104,6 +105,7 @@ onShellMounted(({ hosts }) => {
     const chip = (e.target as HTMLElement).closest<HTMLElement>('.ui-step-chip');
     if (chip?.dataset.key) goto(Number(chip.dataset.key));
   });
+  roving(chips, () => Array.from(chips.querySelectorAll<HTMLElement>('.ui-step-chip')), (chip) => goto(Number(chip.dataset.key)), false);
 
   const paint = (): void => {
     const s = docStore.state;
@@ -128,6 +130,7 @@ onShellMounted(({ hosts }) => {
       },
     });
     const current = chips.querySelector<HTMLElement>('.is-current');
+    settleRoving(Array.from(chips.querySelectorAll<HTMLElement>('.ui-step-chip')), current ?? undefined);
     if (current) {
       const left = current.offsetLeft - chips.offsetLeft;
       if (left < chips.scrollLeft || left + current.offsetWidth > chips.scrollLeft + chips.clientWidth) chips.scrollLeft = left - chips.clientWidth / 2;
