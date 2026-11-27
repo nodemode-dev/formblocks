@@ -32,3 +32,24 @@ def publish(message: dict) -> None:
         hub.publish(message)
     except Exception:
         pass
+
+
+def _hub():
+    try:
+        from app.routers.live import hub
+    except Exception:
+        return None
+    return hub
+
+
+def windows() -> int:
+    hub = _hub()
+    if hub is None or hub.loop is None or hub.loop.is_closed():
+        return 0
+    return len(hub.clients)
+
+
+def to_windows(message: dict) -> None:
+    hub = _hub()
+    if hub is not None:
+        hub.publish(message)

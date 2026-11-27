@@ -3,7 +3,7 @@ from pathlib import Path
 
 from app.cmd.registry import CommandError, Param, command
 from app.doc import files
-from app.routers.picture import SIDE_MAX, SIDE_MIN, PictureProblem, broker, png_path, write_png
+from app.services.picture import SIDE_MAX, SIDE_MIN, PictureProblem, broker, png_path, write_png
 
 BACKGROUNDS = ("scene", "white", "transparent")
 VIEWS = ("current", "front", "back", "left", "right", "top", "bottom", "corner")
