@@ -896,6 +896,21 @@ An entry for a part applies to the finished connectors; an entry for a sub-file 
 - Every round hole takes an axle, including the few that real parts make too tight; every hole takes a pin from either face, including blind holes, whose depth the face files do not say.
 - Friction is not a turning limit yet: a friction pin turns as freely as a plain one.
 
+### What the library gains
+
+Counted on 27 November 2026 with `part.connectors` through an engine on the 2026-10 library, for every file of `parts` whose tree reaches a claimed file (2,475 of 24,985; no other file can gain these kinds). 2,458 of them gain at least one:
+
+| Kind | Parts | Connectors | Lengths seen most |
+| --- | --- | --- | --- |
+| `pin` | 167 | 294 | 20 (258), 10 (31) |
+| `pin_friction` | 59 | 82 | 20 (76), 40 (6) |
+| `pin_hole` | 1,557 | 9,539 | 20 (8,879), 10 (328), 40 (164), 19 (85), 18 (30) |
+| `axle` | 321 | 400 | 20 (115), 9 (21), 18 (19), 14 (15), 40 (12) |
+| `axle_hole` | 938 | 1,550 | 20 (761), 10 (218), 8 (161), 18 (107), 40 (53) |
+
+4,085 of the pin holes are holes of one face, taken as 20 deep: most are in the housings of motors and hubs and in panels, whose holes have a counterbore on the outside only.
+A sample: `15092.dat` Plate 2 x 2 with 2 Pins (two pins), `6558.dat` (friction pins of 20 and 40), `3703.dat` Technic Brick 1 x 16 with Holes (fifteen holes), `6536.dat` Technic Cross Block 1 x 2 (one axle hole and one pin hole at right angles), `4519.dat` Technic Axle 3 (one axle of 60), `3749.dat` Technic Axle Pin (an axle and a pin).
+
 ### Example 9: `32524.dat`, Technic Beam 7
 
 From the 2026-10 library [PART-3]: `32524.dat` references `beamhole.dat` at (0, 0, z) for z = -60, -40, -20, 0, 20 and 40, each with matrix `1 0 0 / 0 -1 0 / 0 0 1`, and two `peghole.dat` at (0, -10, 60) with the identity and at (0, 10, 60) with `1 0 0 / 0 -1 0 / 0 0 1`.
