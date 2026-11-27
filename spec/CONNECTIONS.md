@@ -885,8 +885,11 @@ Checked with `3673.dat` and with `2780.dat`, the friction pin, each seated betwe
 An entry in `overrides.json` gives these kinds in the form of "What a connector is". For a hole drawn without primitives, such as the three holes of `3709b.dat`, Technic Plate 2 x 4 with Holes, at x = -20, 0 and 20, a radius 6 cylinder from y = 0 to 4 over a `stud4a.dat` tube from 4 to 8, which the derivation does not find, the first is:
 
 ```json
-{ "kind": "pin_hole", "position": [-20, 4, 0], "axis": [0, 1, 0], "length": 8 }
+{ "kind": "pin_hole", "position": [-20, 4, 0], "axis": [0, 1, 0], "length": 12 }
 ```
+
+A hole's depth is measured between the planes where a seated pin's collar starts, its faces: in a beam those are the outer faces, the collar's 2 LDU sunk in the counterbore. `3709b.dat` has no counterbore (its top face closes the bore with `4-4ndis.dat` at radius 6, its tube ends flush at y = 8), so a collar rests on the plate and starts 2 LDU outside it.
+The entry's faces are therefore 2 LDU beyond the plate's on each side, y = -2 and y = 10, a depth of 12; with 8, a seated pin's collar would stand 2 LDU deep in the plate and the overlap check would refuse it.
 
 A pin entry gives the tip as `position`, the direction to the collar as `axis` and the shaft as `length`; an axle entry gives one end, the direction to the other, the length and an arm of the cross as `ref`; an axle hole its middle, direction, depth and `ref`.
 A matcher in `remove` finds a pin by its tip, an axle by its first end and a hole by its middle; for `pin_hole`, `axle` and `axle_hole` an axis given either way round matches, for a pin only its own way.
