@@ -2,9 +2,56 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## What the check finds in the library's models, and the rule chosen from it · 0.5.0 (overlap.py, solid.py)
+
+The owner has not decided what counts as an overlap.
+Proposed default, awaiting that decision: a pair is an overlap only when the parts' real solids share a region more than 1 LDU thick; a pair whose outlines meet without that is nested, is never counted, never blocks, and is reported apart (`nested_count` always, the pairs themselves when `overlap_nested` or the command's `nested` asks).
+The question for the owner: should a part that sits inside another's hollow without cutting into it (a rim in its tyre, a pin in its hole, two hinge halves) be reported as an overlap, or only counted apart unless asked?
+
+The library's models folder holds two models, `car.ldr` and `pyramid.ldr` (`car.dat` and `pyramid.dat` are one-line pointers to them).
+The pyramid's 13 bricks give no pair under any rule below.
+The car's 20 pairs of 0.4.0, measured on the 2026-10 library with `overlap.check nested=true` and the grids of `solid.py`; box and slabs are the 0.3.0 and 0.4.0 depths, real depth is the intersection's thickness and real volume its size:
+
+| Pairs | Parts | Box | Slabs | Real depth | Real volume | A person would say |
+| --- | --- | --- | --- | --- | --- | --- |
+| p2 and p56, p57; p4 and p54, p55 | 4600 wheel holder, 4624 rim | 11 | 5.5 | 1 | 40 | not a fault: the holder's pin in the rim's hole, faces touching |
+| p2 and p60, p61; p4 and p58, p59 | 4600, 3641 tyre | 11 | 5.5 | 0 | 0 | not a fault: the pin passes through the tyre's open middle |
+| p54 and p58, p55 and p59, p56 and p60, p57 and p61 | 4624 rim, 3641 tyre | 15 | 4 | 1 | 85 | not a fault: the rim seated in its tyre, faces touching |
+| p19 and p60, p61; p20 and p58, p59 | 3788 mudguard, 3641 | 3 | 3 | 0 | 0 | not a fault: the tyre turns under the arch with room to spare |
+| p23 and p24 | 3937 hinge base, 3938 hinge top | 13 | 4 | 0 | 0 | not a fault: the two halves interlock as made; joined since lane B2's hinge kinds |
+| p50 and p52 | 4214 roof holder, 4213 roof | 7 | 3.5 | 0 | 0 | not a fault: the holder's lugs in the roof's slots |
+| p15 and p50 | 4079 seat, 4214 | 4 | 4 | 0 | 0 | not a fault: the seat's back under the holder's frame, not touching |
+| p18 and p49 | 3829c01 steering wheel, 3823 windscreen | 13.7 | 7.5 | 0 | 0 | not a fault: the wheel in the hollow under the windscreen |
+
+None of the 20 is a fault; 8 touch (depth 1, a sheet one cell thick where two faces meet), 12 do not touch at all. Since the slab test sees only outlines, every one of them was a hollow it could not see.
+
+Two models are too few to choose a rule from, so the library itself was used as a second set of parts put together by design: its shortcut files that place two or more whole parts (5,056 of them), every 25th taken from two starting points, 405 assemblies, of which 314 have parts whose whole bounds meet, 1,200 such pairs not joined through connectors.
+And a set of faults was constructed (`faults.ldr`, kept in the lane's scratch folder, not here): a 2 by 4 brick pushed half way into another along x, down and along z, with both turned and with one turned against the other, at 0, 15, 30, 45, 60, 90 and 135 degrees about y, x, z, (1, 1, 1) and (1, 2, 3), 140 pairs;
+a brick sunk 1, 2, 3, 4 and 12 LDU into the top of another; a 1 by 1 plate pushed 1, 2, 4 and 10 LDU into a brick's side; a tyre half into a brick; a rim moved 3 LDU across inside its tyre;
+a brick on its side with its studs pushed 4 LDU into another's wall; a brick and a 1 by 1 plate clipping a brick's corner by 2, 3 and 4 LDU both ways; 158 pairs. What each candidate did:
+
+| Candidate | Car's 20 | 1,200 assembly pairs | 158 faults found |
+| --- | --- | --- | --- |
+| Body box, 0.3.0 | 20 | 1,182 | 155: misses the 1 LDU pushes and the studs pushed into a wall |
+| Slabs, 0.4.0 | 20 | 1,102 | 155, the same three missed |
+| Real solids, any shared cell | 8 | 298 | 158 |
+| Real solids, thicker than 1 LDU (chosen) | 0 | 53 | 156: misses only the two 1 LDU pushes |
+| Real solids, thicker than 2 LDU | 0 | 23 | 152: also misses the 2 LDU sink, push and both 2 LDU corner clips |
+| Real solids, thicker than 3 LDU | 0 | 19 | 149 |
+| Thicker than 1 LDU and at least 1 percent of the smaller part's volume | 0 | 29 | 153: misses the 2, 3 and 4 LDU corner clips between two bricks |
+| Joined through connectors, on top of any of these | drops the hinge pair, 1 | already left out | none of the faults is joined |
+
+Every half-way brick is found at every turn tried, the shallowest at 5 LDU deep (one brick turned 90 degrees about (1, 1, 1) against the other), well above the tolerance.
+The tolerance of 1 LDU is the smallest the 1 LDU cells can honour: two faces that touch fill one cell on each side at most, and the car's 8 touching pairs all measure exactly 1.
+A larger tolerance lets real 2 LDU faults through for 30 fewer assembly pairs; a volume share drops corner clips that a person would call faults, so neither was taken.
+A convex decomposition was not tried: a tyre's convex hull is a solid disc, so the rim in it would still overlap unless the tyre were cut into many pieces, which needs a decomposition library the engine does not have, and the cells already follow the hollow exactly.
+The 53 assembly pairs left over are parts drawn into each other in the library itself: the inside parts of electric housings (IR remote, pole reverser, distance sensor), a rim's pinhole insert, figure parts, a gearbox's halves, a few rims and tyres modelled 2 or 3 LDU into each other; `SPEC.md` 8.3 says such parts can show an overlap that is there by design.
+
 ## The check on 2,000 placements, before and after · 0.5.0 (overlap.py)
 
-A model repeats itself: every wheel sits in its tyre the same way, every brick on the one below it the same way. The answers of `measure` and of `joined` are therefore kept by the two part names and the second placement's pose seen from the first (rounded to a millionth, with the first's determinant for a scaled placement), not by the two poses in the model, so 33 copies of a car cost one car, and a ghost moved along a wall meets the same relative poses again. The joined memo also keys on the parts' connector tuples, so an overrides edit that moves a connector is not answered from before.
+A model repeats itself: every wheel sits in its tyre the same way, every brick on the one below it the same way.
+The answers of `measure` and of `joined` are therefore kept by the two part names and the second placement's pose seen from the first (rounded to a millionth, with the first's determinant for a scaled placement), not by the two poses in the model, so 33 copies of a car cost one car, and a ghost moved along a wall meets the same relative poses again.
+The joined memo also keys on the parts' connector tuples, so an overrides edit that moves a connector is not answered from before.
 
 Measured with `check_model` over every placement, nested pairs included, best of three, in processor time of one engine process (the machine runs a dozen agents on two processors, so wall time swung by a factor of three between runs; the processor times below repeated within 10 percent), on the 2026-10 library with all grids already in the disk cache, and each memo emptied before every "new" run:
 
@@ -14,7 +61,7 @@ Measured with `check_model` over every placement, nested pairs included, best of
 | 33 sample cars side by side | 2,013 | 627 (0.4.0: overlaps; 0.5.0: 0 overlaps, 627 nested) | 396 ms | 136 ms | 129 ms |
 | the sample car | 61 | 19 | 10 ms | 12 ms | 3 ms |
 
-The pairs are 19 and not 20 per car because lane B2's hinge kinds, registered this turn, join the hinge 3937 to 3938, and joined pairs are never reported. Filling the grids is the cost the table leaves out: the car's 21 distinct parts take about 1.5 s the first time a library is used and are read from `cache/solids` after that, about 2 ms each. Through the command line against an engine, `overlap.check` reports its own time as `ms`: 30 ms for the car once warm.
+The pairs are 19 and not 20 per car because lane B2's hinge kinds, registered this turn, join the hinge 3937 to 3938, and joined pairs are never reported. Filling the grids is the cost the table leaves out: the car's 26 distinct parts take 0.6 s the first time a library is used (their meshes already flattened) and are read from `cache/solids` after that, 2 ms each. Through the command line against an engine, `overlap.check` reports its own time as `ms`: 30 ms for the car once warm.
 
 ## An override matches a line either way round · 0.5.0 (overrides.py, kinds)
 
