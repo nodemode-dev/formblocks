@@ -324,7 +324,11 @@ export function holdCopies(): boolean {
 setDragPort({
   begin(how, show) {
     const grabbed = docStore.placements.get(how.grab);
-    if (held || drag || !grabbed || grabbed.use) return null;
+    if (held || drag || !grabbed) return null;
+    if (grabbed.use) {
+      notice(S.place.useStays);
+      return null;
+    }
     const chosen = docStore.state.selection;
     let ids: string[];
     if (chosen.includes(how.grab)) ids = chosen.slice();
