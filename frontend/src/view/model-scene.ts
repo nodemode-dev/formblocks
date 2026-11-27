@@ -324,7 +324,7 @@ export class ModelScene {
       batch: null,
       slot: -1,
     };
-    node.world.multiplyMatrices(ctx.world, sceneMatrix(p.position, p.rotation, p.matrix, this.scratch));
+    node.world.multiplyMatrices(ctx.world, sceneMatrix(p.matrix, this.scratch));
     this.nodes.set(key, node);
     this.index(this.byId, p.id, key);
     if (node.pick) this.index(this.byPick, node.pick, key);
@@ -352,7 +352,7 @@ export class ModelScene {
     }
     const colour = p.colour === MAIN_COLOUR ? node.ctx.colour : p.colour;
     const inEdited = lower(p.submodel ?? this.top) === this.edited;
-    node.world.multiplyMatrices(node.ctx.world, sceneMatrix(p.position, p.rotation, p.matrix, this.scratch));
+    node.world.multiplyMatrices(node.ctx.world, sceneMatrix(p.matrix, this.scratch));
     node.hidden = node.ctx.hidden || p.hidden;
     node.step = node.ctx.step ?? (inEdited ? p.step : null);
     if (lower(p.part) !== lower(node.part) || colour !== node.colour) {

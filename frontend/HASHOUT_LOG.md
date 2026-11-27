@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The ghost is drawn from the preview's scene pose · 0.3.0 (src/ui/placing.ts, src/io/api.ts)
+
+`POST /api/place/preview` answers the ghost's pose twice, in the scene's axes (`position`, `rotation`) and in LDraw's (`ldraw`). The ghost was handed the LDraw pose, which made the viewport convert it; it is now handed the scene pose, the frame the viewport draws in, so the window converts nothing (FormBlocks' rule 5). The LDraw position is still what the status bar shows, since every number a person reads is in LDraw's axes. The client's `Placement` type names the `matrix` each placement now carries. Checked: `npm run typecheck`; looked at in the release run.
+
 ## The mouse's back and forward buttons walk the steps · 0.3.0 (src/ui/step-strip.ts)
 
 `SPEC.md` 18.1: mouse buttons 4 and 5 show the previous and next step. The browser numbers them 3 and 4 from zero; a release of either anywhere in the window runs the previous or next step command, so the same enabled rule applies (nothing happens at the first or last step) and the browser's own back and forward are kept from the page. Checked headless with two steps: button 4 at step 1 stayed, button 5 moved to step 2 of 2.

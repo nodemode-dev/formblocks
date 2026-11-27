@@ -9,7 +9,7 @@ import { S, fill } from './strings';
 export type Axis = 'x' | 'y' | 'z';
 
 interface Held { part: string; colour: number; rotation: number[]; token: number }
-interface Free { ray: Ray; pose: Pose; snapped: boolean }
+interface Free { ray: Ray; scene: Pose; snapped: boolean }
 
 const IDENTITY = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 const SCENE_SENSE: Record<Axis, number> = { x: 1, y: -1, z: -1 };
@@ -64,8 +64,8 @@ function draw(): void {
     showGhost({ part: held.part, colour: held.colour, position: lastAt ?? [0, 0, 0], rotation: IDENTITY, blocked: false, snapped: false });
     return;
   }
-  lastAt = free.pose.position;
-  showGhost({ part: held.part, colour: held.colour, position: free.pose.position, rotation: free.pose.rotation, blocked, snapped: free.snapped });
+  lastAt = free.scene.position;
+  showGhost({ part: held.part, colour: held.colour, position: free.scene.position, rotation: free.scene.rotation, blocked, snapped: free.snapped });
 }
 
 async function ask(ray: Ray): Promise<void> {
@@ -74,9 +74,9 @@ async function ask(ray: Ray): Promise<void> {
   busy = true;
   try {
     const answer = await api.preview({ part: h.part, colour: h.colour, ray, rotation: h.rotation });
-    if (held?.token !== h.token || !answer.ldraw) return;
+    if (held?.token !== h.token || !answer.ldraw || !answer.position || !answer.rotation) return;
     blocked = answer.blocked;
-    if (!answer.blocked || !free) free = { ray, pose: answer.ldraw, snapped: answer.snapped };
+    if (!answer.blocked || !free) free = { ray, scene: { position: answer.position, rotation: answer.rotation }, snapped: answer.snapped };
     for (const fn of where) fn(answer.ldraw.position);
     draw();
   } catch (err) {

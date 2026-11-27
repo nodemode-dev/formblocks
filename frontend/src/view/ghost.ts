@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { sceneMatrix } from './axes';
+import { scenePose } from './axes';
 import { Batch, type Tint } from './batch';
 import type { ColourTable } from './colours';
 import type { GhostSpec } from './doc-types';
@@ -97,7 +97,7 @@ export class Ghost {
   private place(): void {
     const spec = this.spec;
     if (!spec || !this.batch) return;
-    sceneMatrix(spec.position, spec.rotation, undefined, this.matrix);
+    scenePose(spec.position, spec.rotation, this.matrix);
     this.batch.setMatrix(0, this.matrix);
     const b = this.ink.blocked;
     this.batch.setTint(0, spec.blocked ? [b.r, b.g, b.b, BLOCKED_WASH] : NONE, this.line());
