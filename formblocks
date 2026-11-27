@@ -52,6 +52,7 @@ case "$cmd" in
   mcp) exec setup/mcp "$@" ;;
   cli) exec setup/cli "$@" ;;
   agents) exec setup/agents "$@" ;;
+  claude|codex|cursor|antigravity) exec "setup/$cmd" "$@" ;;
   clean) exec setup/clean "$@" ;;
   version|--version|-V)
     printf 'FormBlocks %s' "$(version)"
