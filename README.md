@@ -65,6 +65,7 @@ The launcher opens no browser by itself and runs until you close its terminal. O
 
 - A computer you can run Python and Node on (it was run on Linux; macOS and Windows are made to work and were not run), and a browser, or the desktop app.
 - The LDraw Parts Library, about 147 MB as one archive and about 20,000 parts. It is not part of FormBlocks. On the first start the window asks whether to use a library folder you already have or to fetch the official one; nothing is downloaded until you press the fetch button, and only you can press it.
+- A browser or webview with WebGL 2: without it the 3D view stays blank.
 - No account, no sign-in and no network except that one fetch. The first use of a library takes a little while to index.
 - Agent programs (Claude Code, Codex, Cursor, Antigravity) are optional, are the makers' own, and each needs its own sign-in with its maker.
 
@@ -159,7 +160,7 @@ Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`CO
 ## Status
 
 In active development, functional. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler; the app has its icons.
-One desktop build has been made, on Linux x64 only (a deb of 50 MB and an AppImage of 121 MB, unsigned): its frozen engine started, the window drew and showed the sample car under a virtual display, and closing it ended every process; no macOS or Windows build has been run. The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. All four agent programs were run for real, none signed in: Claude Code 2.1.332, Codex 0.172.0, Cursor's agent and Antigravity 1.5.18, each found, started from a dock tab and from the launcher, and given a token that opened the engine's `/mcp` and nothing else, and stopped working when the tab closed. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
+One desktop build has been made, on Linux x64 only (a deb of 50 MB, an rpm of 133 MB and an AppImage of 125 MB, unsigned): each started its frozen engine, drew the window and showed the sample car under a virtual display, and closing it ended every process; a start that fails now shows the engine's reason in a dialog instead of hanging; no macOS or Windows build has been run. The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. All four agent programs were run for real, none signed in: Claude Code 2.1.332, Codex 0.172.0, Cursor's agent and Antigravity 1.5.18, each found, started from a dock tab and from the launcher, and given a token that opened the engine's `/mcp` and nothing else, and stopped working when the tab closed. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
 
 ## Licensing
 
