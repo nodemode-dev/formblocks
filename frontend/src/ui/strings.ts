@@ -321,6 +321,7 @@ export const S = {
     blocked: 'That place overlaps another part.',
     moving: 'Moving {count}: let go to put down, R to turn, Ctrl for no snapping, Esc to put back.',
     copying: 'Copying {count}: let go to drop the copies, R to turn, Ctrl for no snapping, Esc to stop.',
+    holdingCopies: 'Holding copies of {count}: click or Space to drop, R to turn, Esc to stop.',
     one: '1 part',
     many: '{n} parts',
   },
