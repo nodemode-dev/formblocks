@@ -159,7 +159,7 @@ class Server:
     @staticmethod
     def writes_outside(name: str, params) -> bool:
         given = params.get("path") if isinstance(params, dict) else None
-        if name != "model.save_as" or not isinstance(given, str):
+        if name not in ("model.save_as", "parts.list_save") or not isinstance(given, str):
             return False
         current = document().file
         if not current:

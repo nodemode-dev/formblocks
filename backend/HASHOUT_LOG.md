@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## parts.list_save · 0.3.0 (app/cmd/commands/info.py, app/automation/mcp.py)
+
+`SPEC.md` 13.3's "Save parts list" (the task's `model.export_parts_csv`, named by the specification's reserved id): the same rows written to a full path ending in `.csv`, `.tsv` or `.txt`, comma or tab separated by the ending unless `separator` says otherwise, through the same part file moved into place that a model save uses, so a failed write leaves the old file. It is a `file` command: not an undo step, and an outside agent waits for the person. `SPEC.md` 14.7 has a tool that writes outside the open model's folder ask every time, so the MCP server's `writes_outside` now covers this command as well as `model.save_as`. Checked against an engine on 8344 with the sample car: a `.csv` of a header and 32 rows that the standard CSV reader reads back to 61 parts, a `.tsv` tab separated, and an `.xls` path refused.
+
 ## parts.list · 0.3.0 (app/cmd/commands/info.py)
 
 `SPEC.md` 13.5's `parts.list {scope?, group?}`: the rows of the Parts list tab for the whole model, the submodel being edited, or that submodel up to its step shown (13.2), sorted by part or by colour, with the total and the number of rows. The task that asked for it named it `model.parts_list`; `spec/SPEC.md` 21.2 already reserved `parts.list` and `parts.list_save` for these, and the specification decides ids, so the catalogue's ids are the specification's. An unknown scope or group is refused with the choices named. Checked against an engine on 8344 with the sample car: the whole model 61 parts in 32 rows; shown at step 2, the step scope gave 15 parts in 10 rows, the five lines of step 1 and the ten of step 2.
