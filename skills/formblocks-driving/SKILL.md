@@ -17,6 +17,7 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 | Task | Load |
 | --- | --- |
 | Registering the server, the first call, the person's approval, results and refusals | `sub-skills/connect-and-status/SUB-SKILL.md` |
+| Search words, categories, part numbers, moved parts, parts of other systems | `sub-skills/finding-parts/SUB-SKILL.md` |
 | Finding parts, placing and seating them, checking overlaps, changing, saving, undo and redo | `sub-skills/building-models/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
 
