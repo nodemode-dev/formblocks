@@ -122,7 +122,8 @@ class BarKind(Kind):
         kept = [c for c in own if not c.source.startswith("cylinder:")]
         for origin, axis, stretches in self._lines(pieces):
             for low, high in stretches:
-                kept.extend(self._free(mesh, origin, axis, low, high))
+                if high - low >= self.least_free:
+                    kept.extend(self._free(mesh, origin, axis, low, high))
         return kept
 
     def _lines(self, pieces: list[Connector]) -> list[tuple[Vec3, Vec3, list[tuple[float, float]]]]:

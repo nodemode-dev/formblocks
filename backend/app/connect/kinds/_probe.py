@@ -65,7 +65,16 @@ class Slices:
         self.origin = origin
         self.axis = axis
         self.bins: dict[int, list[Tri]] = {}
+        ends = (add(origin, scale(axis, low)), add(origin, scale(axis, high)))
+        lo = [min(e[i] for e in ends) - reach - 1.0 for i in range(3)]
+        hi = [max(e[i] for e in ends) + reach + 1.0 for i in range(3)]
         for t in triangles:
+            if (
+                max(t[0], t[3], t[6]) < lo[0] or min(t[0], t[3], t[6]) > hi[0]
+                or max(t[1], t[4], t[7]) < lo[1] or min(t[1], t[4], t[7]) > hi[1]
+                or max(t[2], t[5], t[8]) < lo[2] or min(t[2], t[5], t[8]) > hi[2]
+            ):
+                continue
             t0, t1 = along(origin, axis, t)
             if t1 < low - 1.0 or t0 > high + 1.0:
                 continue
