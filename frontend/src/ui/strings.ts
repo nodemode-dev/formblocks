@@ -2,6 +2,7 @@ export const S = {
   app: 'FormBlocks',
   untitled: 'Untitled',
   unsaved: 'Unsaved changes',
+  noWebgl: 'The model view needs WebGL 2, which this browser or its graphics driver does not give. Turn on hardware acceleration in the browser\'s settings, or open FormBlocks in a browser that has WebGL 2; the rest of the window still works.',
   region: {
     parts: 'Parts palette',
     viewport: 'Viewport',

@@ -24,7 +24,7 @@ const SHELL = `<div class="ui-app">
 <div class="ui-topbar-tools" role="toolbar" aria-label="${S.region.editTools}"></div>
 </header>
 <aside class="ui-panel ui-parts" aria-label="${S.region.parts}"></aside>
-<main class="ui-main" aria-label="${S.region.viewport}"><div class="ui-viewport"></div><div class="ui-hud"></div></main>
+<main class="ui-main" aria-label="${S.region.viewport}"><div class="ui-viewport"></div><p class="ui-no-webgl" role="status" hidden>${S.noWebgl}</p><div class="ui-hud"></div></main>
 <aside class="ui-right" aria-label="${S.region.right}">
 ${head('colours', S.region.colours)}<div class="ui-sec-body ui-colours" id="ui-sec-colours"></div></section>
 <section class="ui-sec" data-sec="tabs" data-fold="open" aria-label="${S.region.tabs}"><div class="ui-sec-body ui-tabs" id="ui-sec-tabs"></div></section>

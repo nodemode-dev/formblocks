@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Without WebGL 2 the viewport says so · 0.6.0 (src/ui/shell.ts, src/ui/model-view.ts, src/ui/strings.ts, src/styles/shell.css)
+
+The renderer asks for WebGL 2 only; where a browser or its driver gives none, creating the viewport threw, the error went to a notice that soon closed, and the viewport stayed an empty dark rectangle. The shell now holds a hidden sentence in the viewport's place from the first paint, laid over the viewport's own box so showing it moves nothing, and the viewport's mount shows it when the renderer cannot start. Checked headless with Chrome started with WebGL turned off (`--disable-webgl --disable-3d-apis`): the sentence fills the viewport's 872 by 794 box at 1440 by 900 and the palette, colours, tree and status bar still work; with WebGL it stays hidden.
+
 ## A text field keeps its own editing keys · 0.6.0 (src/app.ts)
 
 The shortcut listener let every Ctrl (or Command) combination through while a text field had the focus, except undo and redo, so Ctrl+A in the model tree's filter selected every part instead of the filter's text, Ctrl+X cut the selected parts out of the model, and Ctrl+I inverted the selection. While typing, the combinations a text field uses for itself (A, C, X, V, Z, Y, I, with or without Shift, and Ctrl with Backspace, Delete, the arrows, Home and End) now stay with the field; the rest (save, open, find, Preferences, the palette) still work from a field. Checked headless on the built window: in the filter, Ctrl+A selected the text, Ctrl+X cut it, Ctrl+Z put it back, Ctrl+Shift+Left, Delete and R edited it, and the model's revision and selection did not change; outside a field Ctrl+A selected all 61 parts of the car.

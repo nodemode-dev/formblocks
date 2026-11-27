@@ -30,6 +30,8 @@ button { font: inherit; }
 .ui-parts { min-width: 0; min-height: 0; overflow: hidden; border-right: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
 .ui-main { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg-primary); }
 .ui-main > .ui-viewport { position: absolute; inset: 0; }
+.ui-main > .ui-no-webgl { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: var(--space-8); color: var(--text-secondary); font-size: var(--fs-14); text-align: center; }
+.ui-main > .ui-no-webgl[hidden] { display: none; }
 .ui-main > .ui-hud { position: absolute; inset: 0; z-index: var(--z-hud); pointer-events: none; }
 .ui-hud > * { pointer-events: auto; }
 .ui-right {
