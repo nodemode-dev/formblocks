@@ -37,6 +37,49 @@ function line(opacity = 1): THREE.LineBasicMaterial {
   return tinted(m, LINE_TINT);
 }
 
+const optionalVertex = `
+#include <common>
+#include <color_pars_vertex>
+attribute mat4 instanceMatrix;
+attribute vec4 ${LINE_TINT};
+attribute vec3 segA;
+attribute vec3 segB;
+attribute vec3 ctlA;
+attribute vec3 ctlB;
+varying vec4 vFbTint;
+varying float vKeep;
+vec2 onScreen(vec3 p) {
+  vec4 c = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0);
+  return c.xy / c.w;
+}
+void main() {
+  #include <color_vertex>
+  vFbTint = ${LINE_TINT};
+  vec2 a = onScreen(segA);
+  vec2 d = onScreen(segB) - a;
+  vec2 c0 = onScreen(ctlA) - a;
+  vec2 c1 = onScreen(ctlB) - a;
+  vKeep = (d.x * c0.y - d.y * c0.x) * (d.x * c1.y - d.y * c1.x) >= 0.0 ? 1.0 : 0.0;
+  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+}
+`;
+
+const optionalFragment = `
+#include <common>
+#include <color_pars_fragment>
+varying vec4 vFbTint;
+varying float vKeep;
+void main() {
+  if (vKeep < 0.5) discard;
+  gl_FragColor = vec4(mix(vColor.rgb, vFbTint.rgb, vFbTint.a), 1.0);
+  #include <colorspace_fragment>
+}
+`;
+
+function optional(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({ vertexShader: optionalVertex, fragmentShader: optionalFragment, vertexColors: true });
+}
+
 export interface FaceSet {
   solid: THREE.MeshPhongMaterial;
   solidTwo: THREE.MeshPhongMaterial;
@@ -59,6 +102,8 @@ export class Materials {
   };
   readonly lines = line();
   readonly ghostLines = line();
+  readonly optional = optional();
+  readonly ghostOptional = optional();
 
   faceList(set: FaceSet): THREE.Material[] {
     return [set.solid, set.solidTwo, set.clear, set.clearTwo];
@@ -68,5 +113,7 @@ export class Materials {
     for (const set of [this.faces, this.ghostFaces]) for (const m of this.faceList(set)) m.dispose();
     this.lines.dispose();
     this.ghostLines.dispose();
+    this.optional.dispose();
+    this.ghostOptional.dispose();
   }
 }

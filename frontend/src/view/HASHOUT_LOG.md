@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The optional line test runs in the vertex shader · 0.3.0 (materials.ts)
+
+The optional line material is a small shader of our own over three's colour chunks: each vertex takes the segment's two ends and its two control points through the instance matrix and the camera to the screen, and keeps the line when the controls' cross products against the segment have the same sign, the LDraw rule for an optional line; the fragment shader discards the line otherwise. Both vertices of a segment compute the same answer, so a line is drawn whole or not at all. It reads the same instanced tint as the edge lines, so a selected or faded part's optional lines follow its edges, and it ends in three's colour space chunk so it matches the other lines on screen. The ghost has its own copy, as for the other materials.
+
 ## An optional line carries its segment and its two controls on each end · 0.3.0 (part-shape.ts)
 
 An LDraw optional line is drawn only when its two control points fall on the same side of it as seen on screen, which is how a stud or a wheel gets its outline at any angle without a line down every facet. The test needs the whole segment and both controls in the vertex shader, so each of the segment's two vertices carries the segment's two ends and the two controls as attributes, beside its own position and its colour (code 24 resolves to the placement's edge colour, as for edges). The geometry is built per colour like the edge lines and shares the batch's instance matrices.
