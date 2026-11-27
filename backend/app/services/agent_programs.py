@@ -208,6 +208,39 @@ def codex_args(port: int) -> list[str]:
             "-c", f"developer_instructions={json.dumps(NOTE)}"]
 
 
+INTERPRETER_READS = frozenset("&|<>^%!\r\n\x00")
+TYPE_QUIET, TYPE_LIMIT = 0.8, 30.0
+
+
+def through_interpreter(path: str) -> bool:
+    return agent_lookup.windows() and path.lower().endswith((".cmd", ".bat"))
+
+
+def start_words(path: str, extra: list[str]) -> list[str]:
+    if through_interpreter(path) and any(INTERPRETER_READS & set(w) for w in extra):
+        raise ValueError(f"{Path(path).name} starts through the Windows command interpreter, which would act on a character in its arguments, so it was not started.")
+    return agent_lookup.start_argv([path, *extra])
+
+
+def as_typed(prompt: str) -> str:
+    return prompt.replace("\r\n", "\n").replace("\r", "\n") + "\r"
+
+
+def type_when_ready(session, prompt: str) -> None:
+    def wait() -> None:
+        start = time.monotonic()
+        seen, still = -1, start
+        while time.monotonic() - start < TYPE_LIMIT and session.alive and terminal.SESSIONS.get(session.id) is session:
+            if session.size != seen:
+                seen, still = session.size, time.monotonic()
+            elif seen > 0 and time.monotonic() - still >= TYPE_QUIET:
+                terminal.write(session.id, as_typed(prompt))
+                return
+            time.sleep(0.1)
+
+    threading.Thread(target=wait, name=f"first-message-{session.id}", daemon=True).start()
+
+
 def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None = None, resume: str | None = None) -> dict:
     if kind not in KINDS:
         raise ValueError(f"No agent program called {kind}")
@@ -215,13 +248,14 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
         if kind == "claude" and prompt and not resume:
             running = terminal.live("claude")
             if running is not None:
-                terminal.write(running.id, prompt.replace("\r\n", "\n").replace("\r", "\n") + "\r")
+                terminal.write(running.id, as_typed(prompt))
                 return running.describe()
         found = usable(kind)
         if found.state != "runs" or not found.path:
             raise LookupError(said(found))
-        extra = claude_args(port, prompt, resume) if kind == "claude" else codex_args(port) if kind == "codex" else []
-        argv = agent_lookup.start_argv([found.path, *extra])
+        typed = prompt if kind == "claude" and prompt and through_interpreter(found.path) else None
+        extra = claude_args(port, None if typed else prompt, resume) if kind == "claude" else codex_args(port) if kind == "codex" else []
+        argv = start_words(found.path, extra)
         own = tab_folder(kind) if kind in OWN_FOLDER else None
         folder = own or Path(terminal.workdir())
         token = guard.issue_run_token(SCOPE, kind)
@@ -241,7 +275,9 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
                 remove_antigravity(own, token)
             raise
         if kind == "claude" and prompt:
-            session.argv = agent_lookup.start_argv([found.path, *claude_args(port, None, resume)])
+            session.argv = start_words(found.path, claude_args(port, None, resume))
+        if typed:
+            type_when_ready(session, typed)
         session.on_close.append(lambda: guard.revoke_run_token(token))
         if filed:
             session.on_close.append(lambda: remove_antigravity(own, token))
