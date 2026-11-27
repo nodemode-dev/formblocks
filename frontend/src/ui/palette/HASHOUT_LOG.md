@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The engine's answers are read once, leniently, into plain shapes · 0.3.0 (types.ts)
+
+The palettes reach the engine only through the `get` and `put` the shell hands them, which answer `any`. `types.ts` turns each answer into one plain shape the rest of the folder trusts: a search page (`total`, `offset`, hits with `moved_to` read as `movedTo`), categories in the order the engine gives (it applies the person's order and puts starred categories first), a part's details with its description's runs of spaces made one (`SPEC.md` 2.3), colours without the two special numbers 16 and 24 (the engine marks them `swatch: false`, `SPEC.md` 3.2), and the library's status. A missing or wrong field becomes an empty value instead of an exception, so a newer engine that adds fields or an older one that lacks one does not break a panel. A refusal with status 409 is the engine's way of saying no library is installed, and 404 that a part is not in this library; two small tests name them so no module compares numbers.
+
 ## Four glyphs of the palette's own beside the window's icon set · 0.3.0 (glyphs.ts)
 
 The palettes use the window's icons where they exist (search, close, eye, eye with a stroke, back) through `icon()` from `ui/icons.ts`, and draw four of their own in the same 24 unit, 1.6 stroke, `currentColor` form: the favourite star (one five-pointed star whose fill is switched by CSS, so a starred part needs no second drawing), the drag grip of a category row, three squares of growing size for the thumbnail size switch, and a framed picture for the printed parts switch. They live in this folder because `ui/icons.ts` belongs to the shell's lane; `glyph()` looks in this folder first and falls back to `icon()`, so the shell can move these four into `icons.ts` later without a change to any caller.
