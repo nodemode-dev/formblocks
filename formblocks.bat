@@ -2,10 +2,13 @@
 setlocal EnableExtensions DisableDelayedExpansion
 if not defined FORMBLOCKS_CALLER_DIR set "FORMBLOCKS_CALLER_DIR=%CD%"
 cd /d "%~dp0"
-for %%p in (claude codex cursor antigravity) do if /i "%~1"=="%%p" goto :agent
-if /i "%~1"=="cli" goto :engine
-if /i "%~1"=="mcp" goto :engine
 set "CMD=%~1"
+if /i "%CMD%"=="claude" goto :agent
+if /i "%CMD%"=="codex" goto :agent
+if /i "%CMD%"=="cursor" goto :agent
+if /i "%CMD%"=="antigravity" goto :agent
+if /i "%CMD%"=="cli" goto :engine
+if /i "%CMD%"=="mcp" goto :engine
 set "ARG=%~2"
 if "%CMD%"=="" set "CMD=boot"
 if /i "%CMD%"=="boot" ( call setup\boot_all.bat & goto :done )
