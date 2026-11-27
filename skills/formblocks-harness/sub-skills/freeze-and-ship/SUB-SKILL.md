@@ -19,7 +19,7 @@ Nothing in this repository pushes, signs (beyond the frozen engine on macOS) or 
 | `./build_app` | a desktop build for a person, start to finish | Logs to `build_app.log`; `--no-install`, `--install`, `--open`, `--clean`, `--config FILE`. |
 | `./formblocks clean`, `clean --all` | removes build output; `--all` also the venv and `node_modules` | Ask before `--all`: other agents may be using them. |
 
-Windows has a `.bat` twin of every script. A desktop build needs WebKitGTK (`libwebkit2gtk-4.1-dev`) on Linux; where it is missing, as on the check machines here, no Tauri build runs: say so, never claim one passed.
+Windows has a `.bat` twin of every script. A desktop build needs WebKitGTK (`libwebkit2gtk-4.1-dev`) on Linux; where it is missing no Tauri build runs: say so, never claim one passed. One Linux build (deb and AppImage, unsigned) has run; its report is in `src-tauri/HASHOUT_LOG.md`. Its self-check imports numpy and every module, and the freeze must carry the connector data files (clip and hinge kinds included). macOS, Windows, signing and rpm are not run.
 
 ## Data files the freeze must carry
 
