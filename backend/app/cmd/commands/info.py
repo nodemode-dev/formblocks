@@ -78,6 +78,7 @@ def _choice(value: str | None, allowed: tuple[str, ...], field: str, default: st
 SCOPE = Param("scope", "string", "model for the whole model, submodel for the submodel being edited, step for it up to the step shown, this_step for the step shown alone; model when left out.", False, 10)
 GROUP = Param("group", "string", "part to sort by part number, colour to sort by colour; part when left out.", False, 10)
 SUBMODELS = Param("submodels", "string", "expand to count a submodel's parts once for each use, row to count each use of a submodel as one row of its own; expand when left out.", False, 10)
+TEXT = Param("text", "boolean", "Also answer the list as tab separated text with a header row, ready to paste into a spreadsheet.", False)
 
 
 def _table(doc, scope, group, submodels) -> dict:
@@ -105,8 +106,11 @@ def _table(doc, scope, group, submodels) -> dict:
 @command(
     "parts.list",
     "Parts List",
-    "Read the parts a model needs, one row per part and colour with its description, colour name, count and the placements of the submodel being edited that hold it; a submodel's parts counted once for each use unless submodels is row, a moved part counted under the number it moved to, parts missing from the library first and marked. With text true the answer also holds the list as tab separated text.",
-    params=(SCOPE, GROUP, SUBMODELS, Param("text", "boolean", "Also answer the list as tab separated text with a header row, ready to paste into a spreadsheet.", False)),
+    "Read the parts a model needs, one row per part and colour with its description, colour name, count"
+    " and the placements of the submodel being edited that hold it; a submodel's parts counted once for each use"
+    " unless submodels is row, a moved part counted under the number it moved to, parts missing from the library"
+    " first and marked. With text true the answer also holds the list as tab separated text.",
+    params=(SCOPE, GROUP, SUBMODELS, TEXT),
     kind="read",
 )
 def parts_list(doc, scope=None, group=None, submodels=None, text=False) -> dict:
@@ -122,7 +126,10 @@ ENDINGS = {".csv": "comma", ".tsv": "tab", ".txt": "comma"}
 @command(
     "parts.list_save",
     "Save Parts List",
-    "Write the parts list to a file as CSV in UTF-8 with a byte order mark and CR LF line ends: a header row, then one row per part and colour with LDraw part number, description, LDraw colour number, colour name and count; comma separated, or tab separated for a .tsv path or separator tab. A cell starting with =, +, - or @ is written after an apostrophe so a spreadsheet reads it as text.",
+    "Write the parts list to a file as CSV in UTF-8 with a byte order mark and CR LF line ends: a header row,"
+    " then one row per part and colour with LDraw part number, description, LDraw colour number, colour name and count;"
+    " comma separated, or tab separated for a .tsv path or separator tab."
+    " A cell starting with =, +, - or @ is written after an apostrophe so a spreadsheet reads it as text.",
     params=(
         Param("path", "string", "The full path to write, ending in .csv, .tsv or .txt.", True, 4096),
         Param("separator", "string", "comma or tab; from the path's ending when left out.", False, 10),
