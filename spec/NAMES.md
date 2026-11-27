@@ -81,7 +81,7 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **rest**: what a ghost or a dragged part does when the place under the pointer would cut into another part: it stands on the lowest top under its whole footprint where it fits.
 - **body slabs**: the stack of boxes, 4 LDU thick, that stands in for a part's body in the overlap check, following its outline up its height.
 - **pivot tool**: the tool that turns parts about a chosen point with a dial or a typed angle.
-- **pivot dial**: the ring the pivot tool shows for turning with the pointer.
+- **pivot dial**: the ring about the up axis shown around a selection for turning it with the pointer; with the pivot tool, three rings, one for each axis; for a hinged part, one ring about the hinge.
 - **brush**: the tool that recolours each part it touches with the current colour.
 - **sampler**: the tool that makes a clicked part's colour the current colour.
 - **hide tool**: the tool that hides each part it touches.
