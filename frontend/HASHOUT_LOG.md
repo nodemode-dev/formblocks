@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Earlier steps are dimmed at the last step from the start · 0.4.0 (src/ui/step-strip.ts)
+
+The last step was dimmed against only after the person had changed the step once in this model, so the same model looked plain when opened and dimmed a moment later, after any walk or a New Step, which read as a fault. `SPEC.md` 11.2 draws the step shown's parts normally and earlier ones a little faded with no exception for the last step, and its "the whole model is visible" holds with faded parts too; the switch beside New Step turns the dimming off. The strip now dims against the last step whenever the model has more than one step and dimming is on, and the "walked" memory is gone. Checked headless on the house of the 0.4.0 walk, three steps: opened, it drew the roof bright and the walls dimmed, the same as after walking.
+
 ## A part moved to another step shows its new step everywhere · 0.4.0 (src/ui/doc-store.ts, src/view/model-scene.ts)
 
 `step.move_parts` (Shift+, and Shift+.) changes a submodel's steps, not its placements, so the engine's changes answer carries the submodel with its new step lists and no placement. The store and the view kept each placement's old `step`: the Details panel and the tree still named the old step, the view drew the part by its old step, and a second Shift+. counted from the old step and jumped one too far (3 to 2, then to 4). Both now read the step lists of every submodel in a changes answer and give a placement whose step differs its new number, marking it touched in the store and patching its nodes in the view. The engine is unchanged; sending every placement of a submodel whose steps changed would cost a 2,000-part model's worth of JSON for each new step. Checked headless with a brick in step 3 of 3: Shift+, showed step 2 in the Details panel and the engine, Shift+. step 3 in both, and no fourth step was made.

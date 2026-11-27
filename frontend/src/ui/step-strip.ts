@@ -32,7 +32,6 @@ function moveSelection(by: number): void {
 
 const FADE_KEY = 'formblocks.fadeSteps';
 let fading = stored(FADE_KEY) !== 'off';
-let walked = false;
 const fadeWatchers = new Set<() => void>();
 
 function lookNow(): void {
@@ -40,7 +39,7 @@ function lookNow(): void {
   if (!x) return;
   const s = docStore.state;
   x.setFade(fading);
-  x.setLastStep(walked && s.steps > 1 && s.step === s.steps ? s.step : null);
+  x.setLastStep(s.steps > 1 && s.step === s.steps ? s.step : null);
 }
 
 function toggleFade(): void {
@@ -50,12 +49,7 @@ function toggleFade(): void {
   for (const fn of fadeWatchers) fn();
 }
 
-docStore.onChange((c) => {
-  const s = docStore.state;
-  if (c.reset || !c.before || c.before.submodel !== s.submodel) walked = false;
-  else if (c.before.step !== s.step) walked = true;
-  lookNow();
-});
+docStore.onChange(() => lookNow());
 whenExtras(lookNow);
 
 commands.add(
