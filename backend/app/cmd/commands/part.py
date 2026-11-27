@@ -83,6 +83,12 @@ def _recent(name: str) -> None:
     held.update({"recent_parts": [number, *kept][: settings.RECENT_LIMIT]})
 
 
+def _refuse_overlap(doc, moves: dict, field: str, verb: str) -> None:
+    clashes = placing.overlaps_after(doc, moves, fitting.stamp_of(doc))
+    if clashes:
+        raise CommandError("%s: it would overlap %s with the overlap check on, so nothing was %s." % (field, ", ".join("%s with %s by %s LDU" % (o.a, o.b, round(o.depth, 1)) for o in clashes), verb))
+
+
 def _moved(doc, chosen: list[str]) -> dict:
     return {"placements": [views.placement_json(doc.model, pid) for pid in chosen]}
 
@@ -90,14 +96,17 @@ def _moved(doc, chosen: list[str]) -> dict:
 @command(
     "part.move",
     "Move",
-    "Move placements by an offset in LDU, exactly, with no snapping.",
+    "Move placements by an offset in LDU, exactly, with no snapping; with the overlap check on, a move into a part that does not move is refused.",
     params=(args.ids_param(), args.vector_param("delta", "The offset in LDU along X, Y and Z (-Y is up).")),
 )
 def move(doc, delta: list, ids: list | None = None) -> dict:
     chosen = args.ids(doc, ids)
+    targets = {}
     for pid in chosen:
-        target = transform.add(args.placement(doc, pid)["position"], delta)
-        args.position(target, "delta")
+        targets[pid] = transform.add(args.placement(doc, pid)["position"], delta)
+        args.position(targets[pid], "delta")
+    _refuse_overlap(doc, {pid: (doc.model.placement(pid)["rotation"], where) for pid, where in targets.items()}, "ids", "moved")
+    for pid, target in targets.items():
         doc.model.edit_placement(pid)["position"] = target
     doc.label = "Move %s" % args.count(len(chosen))
     return _moved(doc, chosen)
@@ -106,7 +115,7 @@ def move(doc, delta: list, ids: list | None = None) -> dict:
 @command(
     "part.set_transform",
     "Set Position and Rotation",
-    "Put one placement at an exact position, rotation or both, as the details panel does.",
+    "Put one placement at an exact position, rotation or both, as the details panel does; with the overlap check on, a place inside another part is refused.",
     params=(
         Param("id", "string", "The placement's id, such as p12.", True, 40),
         args.vector_param("position", "The new position in LDU; unchanged when left out.", False),
@@ -117,11 +126,12 @@ def set_transform(doc, id: str, position: list | None = None, rotation: list | N
     args.placement(doc, id)
     if position is None and rotation is None:
         raise CommandError("position or rotation: give at least one of them.")
+    now = doc.model.placement(id)
+    where = args.position(position) if position is not None else now["position"]
+    turn = args.rotation(rotation) if rotation is not None else now["rotation"]
+    _refuse_overlap(doc, {id: (turn, where)}, "position" if position is not None else "rotation", "moved")
     p = doc.model.edit_placement(id)
-    if position is not None:
-        p["position"] = args.position(position)
-    if rotation is not None:
-        p["rotation"] = args.rotation(rotation)
+    p["position"], p["rotation"] = where, turn
     doc.label = "Set position of %s" % id
     return _moved(doc, [id])
 

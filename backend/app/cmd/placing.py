@@ -352,6 +352,10 @@ def _turn_clashes(doc, moves: dict, stamp) -> tuple:
     return tuple(found)
 
 
+def overlaps_after(doc, moves: dict, stamp=None) -> tuple:
+    return _turn_clashes(doc, moves, stamp)
+
+
 def turn_answer(found: Turned) -> dict:
     moves = []
     for pid, (matrix, position) in found.moves.items():

@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Nudges and typed values refuse an overlap · 0.6.0 (app/cmd/commands/part.py, app/cmd/placing.py)
+
+`SPEC.md` 5.3: nudges and typed values ignore connectors, "and the overlap check still applies". `part.move` and `part.set_transform` never asked it, so with the check on an arrow key put a brick 80 LDU into its neighbour and the details panel put one exactly on top of another. Both now work out every new place first and ask the same test a turn asks (`placing.overlaps_after`, the turn's own `_turn_clashes` under a public name: each moved part's real shape against its neighbours, the parts that move together and hidden parts left out, joined pairs judged as fitted), and refuse with the pairs and depths before anything is written, so a refused nudge leaves no undo step. With the check off nothing changes. Checked on 9230: a brick moved 80 LDU into another and one typed onto another's place were refused, both moved together and one stacked on top were not, and with the check off the same move went through.
+
 ## The self-check names every data file the engine reads · 0.5.0 (formblocks_engine.py)
 
 `--selfcheck` listed the stud kind's data, the overrides and the categories under `data_files`; the clip and hinge kinds' `clip.json` and `hinge.json`, added in 0.5.0, were caught only indirectly, as a module that fails to import. They are now named with the others, so a freeze that drops one says which file is missing. These five are every file the engine's package reads beside its code (the rest of `app/` that is not Python is hashout logs and `FORMAT.md`). Checked: `./formblocks freeze` then `src-tauri/engine/formblocks-engine --selfcheck` answers `data_files` ok and `modules` ok, and the frozen `_internal/app` holds all five.
