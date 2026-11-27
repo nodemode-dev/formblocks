@@ -1,0 +1,60 @@
+# Building and running
+
+## Requirements
+
+Node 22.12 or newer and Python 3.12 or newer. Rust and the Tauri toolchain are needed only for the desktop app (on Linux that also means `libwebkit2gtk-4.1-dev`). `./formblocks doctor` checks the toolchain, the installs and the ports and says which are in use.
+
+## Install and boot
+
+```sh
+git clone https://github.com/nodemode-dev/formblocks.git
+cd formblocks
+./formblocks_oc_install    # the engine's venv and the window's packages
+./formblocks               # the engine and the window together
+```
+
+On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. Neither has been run yet; only Linux has run FormBlocks from source.
+
+| Service | Address | Notes |
+| --- | --- | --- |
+| Window | http://localhost:5330 | Vite, this computer only; `./formblocks frontend` alone |
+| Window preview | http://localhost:5331 | `npm run preview` in `frontend/` after a build |
+| Engine | http://127.0.0.1:8330 | `FORMBLOCKS_PORT` moves it; `./formblocks backend` alone |
+
+The engine binds 127.0.0.1 only. Every route needs the window's key, which the engine writes into the data folder as `session.token` and the window's dev server reads; an agent's own token is never accepted where the key is needed. To run a second copy beside the first (for example while testing), give it its own ports and data folder: `FORMBLOCKS_PORT`, `FORMBLOCKS_DATA_DIR` and, if the engine refuses the window's address, `FORMBLOCKS_CORS_ORIGINS`.
+
+## Where things live
+
+| Folder | What |
+| --- | --- |
+| `backend/` | the engine (Python and FastAPI): `app/library/` the parts library, `app/mesh/` part meshes, `app/ldraw/` the LDraw reader, `app/cmd/` the command registry, `app/routers/` the routes |
+| `frontend/` | the window (vanilla TypeScript and Vite; one tokens file for colours, spacing and layers; the shared agent dock in `src/dock/`) |
+| `src-tauri/` | the desktop shell, which starts the frozen engine beside the window |
+| `setup/` | install and boot scripts |
+| `skills/` | the agent skill packs `formblocks-harness` and `formblocks-driving` |
+| `spec/` | the functional specification the app is written from |
+| `docs/` | the manual, the agent dock page, how FormBlocks came from the family's template, the release |
+
+The data folder holds the settings, the open model, the fetched library and its index, and the part meshes. It is `~/Library/Application Support/FormBlocks` on macOS, `%APPDATA%\FormBlocks` on Windows and `~/.local/share/FormBlocks` on Linux, or whatever `FORMBLOCKS_DATA_DIR` names.
+
+## Commands
+
+`./formblocks help` prints them: boot (also `dev` and no argument), `install`, `install-desktop`, `backend`, `frontend`, `build`, `serve`, `freeze`, `desktop dev|build`, `doctor`, `mcp`, `cli`, `agents sync|check|status|install`, the four agent program arms `claude`, `codex`, `cursor` and `antigravity`, `clean [--all]`, `version` and `help`. The README has the full table.
+
+## Before a pull request
+
+Run what CI runs:
+
+```sh
+(cd frontend && npm ci && npm run typecheck && npm run build)
+(cd backend && python -m compileall -q app formblocks_engine.py && python formblocks_engine.py --selfcheck)
+./formblocks agents check
+```
+
+CI also boots the engine and probes `/api/health`, runs `bash -n` over the shell scripts, and fails on a long dash in tracked markdown or a pictograph in tracked text. Keep a pull request to one change; a maintainer bumps every version site together when releasing.
+
+## The desktop app and releases
+
+`./formblocks install-desktop` checks the toolchain, `./formblocks desktop dev` runs the shell and `./build_app` builds and installs it. The bundle takes its icons from `src-tauri/icons`, made from the owner's art in `assets/`. No desktop build has been run on the machines this was written on.
+
+Nothing in this repository pushes, signs or publishes a release. The family's compiler, formcompiler, builds each release from `apps/formblocks.json` after `ci.yml` has passed on a `compile_vX.Y.Z` branch, and an owner publishes it. `docs/RELEASE.md` lists the version sites a release bumps by hand and says what formcompiler runs.
