@@ -2,6 +2,25 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The overlap threshold stays "thicker than 1 LDU", and a seated pin is a fitted pair · 0.6.0 (overlap.py, solid.py; no code changed)
+
+The default is still the proposed one; the owner has not decided what counts as an overlap. 0.5.0 left one question: the check missed 2 of its 158 constructed faults, a 2 by 4 brick sunk 1 LDU into another's top and a 1 by 1 plate pushed 1 LDU into a brick's side. Should the rule be "thicker than 1 LDU", "at least 1 LDU", or need a test finer than the 1 LDU cells near the threshold?
+
+Measured, with a reference made for the purpose in a scratch script (never in the engine): both parts' triangles filled into one shared lattice of 1/4, 1/8 and 1/16 LDU over the region where their cells meet, so that no cell is moved from one part's grid into the other's.
+The two missed faults are exactly 1.00 LDU thick at every step, as built. So are the sample car's eight pairs that 0.5.0 called touching: the wheel holder's pin in its rim's hole and each rim in its tyre are drawn 1.00 LDU into each other (volume 45 and 106 cubic LDU), at 1/16 LDU as at 1/4.
+No depth test can tell a brick pushed 1 LDU too far from a rim seated as the library draws it, so "at least 1 LDU" would report 8 overlaps in the sample car again, and a finer test would change nothing about those two faults. The rule stays "thicker than 1 LDU", and the two faults stay below what it reports: they are the library's own tolerance.
+
+Where a finer test would matter is the cells' own error near the threshold: a part's cells are looked up in the other part's grid, so a depth can come out one cell more or less than the shared region's. In one half of the library survey below (202 assemblies, 612 pairs), of the 200 unjoined pairs whose cells measure 1 or 2 LDU, the reference put one measured 1 at 1.5 LDU and two measured 2 at 1.0; and measuring every pair the other way round (the larger part's cells into the smaller's grid) changes 10 of the 1,202 survey pairs across the threshold.
+The reference costs 70 ms to 1.1 s per pair of distinct parts on this machine (a rim in its tyre is the slowest), against 3 ms for the whole sample car once warm, so it was not built into the check: three pairs in six hundred do not pay for making the car, the stack and every drag ten to a hundred times slower.
+
+The survey again, on the 2026-10 library, the 405 assemblies of 0.5.0 (every 25th shortcut from two starts): 1,202 pairs whose bounds meet, 11 of them joined through connectors.
+Measured as `measure` measures (the smaller part's cells looked up in the larger part's grid), 62 unjoined pairs and 1 fitted pair are thicker than 1 LDU, 63 in all, with the 0.5.0 release's code and with this branch alike. Measured with every pair in the file's order, as the 0.5.0 survey's script did, 52 and 1, which is the 53 that survey reported: the difference is the cells' error above, not a change in the check.
+The sample car: 0 overlaps and 19 nested pairs. The constructed faults: 156 of 158, missing the same two.
+
+Pins and holes became connector kinds this turn (lane B2's `pin.py`, `axle.py`), and nothing in the overlap check names a kind: `joined` asks the registry, which measures a pin's or an axle's segment by its distance to the line, as it does a bar's. Checked in a scratch process, each pin seated by `settle` with the check on: a Technic pin, a half pin, a friction pin and a long pin in a 1 by 2 Technic brick's hole, a friction pin in a 7 hole beam, an axle 2 in a cross hole and an axle 3 in a 1 by 2 Technic brick: each pair is joined, its solids share at most 1.0 LDU (the collar on the hole's face), it is never blocked, and `check_model` with nested pairs asked reports nothing. The library's models folder has no model with pins, so these pairs were built for the purpose.
+
+Time: no line of the check changed. Processor time of `check_model` over every placement, nested pairs included, each memo emptied, best of three, the 0.5.0 release's tree and this branch run in turn while the machine's load average was 12 to 13: the 2,000 brick wall 178 and 158 ms against 162 and 189 ms, the 33 cars 162 and 152 ms against 148 and 151 ms. Both are above the 0.5.0 figures (178 and 136 ms) by the same amount on the old code as on the new, which is this machine's load, not the check.
+
 ## Side-featured plates seated from above, by the engine and by the pointer · 0.6.0 (kinds/stud.py)
 
 Engine, with a scratch script on the 2026-10 library, a 3001 at (0, -24, 0) and each part fitted from a raw pose 8 LDU above the brick's top, its side feature over the brick's edge, overlap check off and then on:
