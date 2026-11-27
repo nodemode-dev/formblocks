@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Colour names and part descriptions are asked once and kept · 0.3.0 (src/io/lookup.ts)
+
+The tree, the details panel and the status bar name a placement's part by its description and its colour by name, and the colour table and a part's description do not change while a library is in use. So the colour table is read once (`GET /api/colours`) and indexed by code, and each part's description is asked once (`GET /api/parts/{name}`), with concurrent askers sharing one request. A part the library does not have is remembered as missing so it is not asked again on every revision. When a library arrives (after a fetch or a new folder) the colour table is read again if it was empty and the parts remembered as missing are forgotten, so they are asked again from the new library. Rows show the part number until the description arrives, in a box of the same size.
+
 ## The library's state and its fetch progress come from one store · 0.3.0 (src/io/library.ts)
 
 The library card, the status bar's progress and the parts palette's empty state all need the same facts, so one store reads `GET /api/library/status` at start, on reconnection and whenever a fetch or an index build ends, and keeps the progress the engine sends on the live channel in between. The engine sends `{"type":"library","stage":"fetch","step":...}` while it fetches (the steps are start, download, unpack, release and done), `stage: "index"` while it builds the parts index, and one closing event (`fetched`, `ready`, `index_failed` or `located`); any closing event ends the progress and reads the status again, which is how the card learns that the library is there. Asking the server for the archive's size is a separate call (`ask_server=true`), made only when the person opens the card's fetch side, because it is a network request and `SPEC.md` 17.3 allows none the person did not ask for.
