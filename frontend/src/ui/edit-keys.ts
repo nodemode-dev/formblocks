@@ -1,11 +1,13 @@
+import { api } from '../io/api';
 import { GRID_LDU, settings } from '../io/settings';
 import { commands, type WindowCommand } from './commands';
+import { anyDialogOpen } from './dialogs';
 import { docStore } from './doc-store';
 import { viewport } from './model-view';
-import { notice } from './notice';
-import { angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holding, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
+import { notice, noticeError } from './notice';
+import { angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holdPaste, holding, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
 import { runCommand } from './run';
-import { S } from './strings';
+import { S, fill } from './strings';
 
 const selected = (): string[] => docStore.state.selection;
 const some = (): boolean => selected().length > 0;
@@ -67,6 +69,50 @@ function duplicate(): void {
   void runCommand('part.duplicate', { ids, delta: [GRID_LDU[settings.value.grid_step].across, 0, 0] });
 }
 
+let copiedHere = '';
+
+const typingIn = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+
+async function copyOut(cut: boolean): Promise<void> {
+  const ids = selected();
+  if (!ids.length) return;
+  try {
+    const answer = await api.run(cut ? 'clipboard.cut' : 'clipboard.copy', { ids });
+    const got = answer.result as { text: string; count: number };
+    copiedHere = got.text;
+    const count = fill(got.count === 1 ? S.place.one : S.place.many, { n: got.count });
+    try {
+      await navigator.clipboard.writeText(got.text);
+      notice(fill(E.copied, { count }));
+    } catch {
+      notice(fill(E.copiedHere, { count }));
+    }
+  } catch (err) {
+    noticeError(err);
+  }
+}
+
+const partLines = (text: string): number => text.split(/\r?\n/).filter((l) => /^\s*1\s/.test(l)).length;
+
+function pasteText(text: string): void {
+  const n = partLines(text);
+  if (!n) { notice(E.nothingToPaste); return; }
+  holdPaste(text, n);
+}
+
+async function pasteFromMenu(): Promise<void> {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); } catch { text = ''; }
+  pasteText(partLines(text) ? text : copiedHere);
+}
+
+document.addEventListener('paste', (e) => {
+  if (typingIn(e.target) || typingIn(document.activeElement) || anyDialogOpen()) return;
+  const text = e.clipboardData?.getData('text/plain') ?? '';
+  e.preventDefault();
+  pasteText(partLines(text) ? text : copiedHere);
+});
+
 function escape(): void {
   if (cancelTurn() || cancelDrag()) return;
   if (holding()) { cancelPick(); return; }
@@ -96,6 +142,9 @@ commands.add(
   c('edit.escape', E.escape, sel, 'close', 'Escape', escape),
   c('edit.delete', E.del, ed, 'delete', 'Delete', () => { if (some()) void runCommand('part.delete', { ids: selected() }); }, ['Backspace'], some),
   c('edit.duplicate', E.duplicate, ed, 'duplicate', 'Mod+D', duplicate, undefined, some),
+  c('edit.copy', E.copy, ed, 'duplicate', 'Mod+C', () => { void copyOut(false); }, undefined, some),
+  c('edit.cut', E.cut, ed, 'delete', 'Mod+X', () => { void copyOut(true); }, undefined, some),
+  { ...c('edit.paste', E.paste, ed, 'duplicate', 'Mod+V', () => { void pasteFromMenu(); }), native: true },
   c('place.drop', E.drop, ed, 'brick', 'Space', () => { void drop(); }, undefined, holding),
   c('edit.turn', E.turn, ed, 'rotate', 'R', () => turn('y', 1)),
   c('edit.turnBack', E.turnBack, ed, 'rotate', 'Shift+R', () => turn('y', -1)),

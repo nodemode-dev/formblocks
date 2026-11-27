@@ -39,7 +39,7 @@ export const keepHolding = (): boolean => stored(KEEP) !== 'off';
 
 export function setKeepHolding(on: boolean): void { store(KEEP, on ? 'on' : 'off'); }
 
-export const holding = (): boolean => held !== null || drag?.hold === true;
+export const holding = (): boolean => held !== null || drag?.hold === true || pasting !== null;
 export const heldPart = (): string | null => held?.part ?? null;
 
 export function onPick(fn: (part: string | null) => void): void { pickListeners.add(fn); }
@@ -105,6 +105,7 @@ function aim(ray: Ray): void {
 
 export function pick(part: string, colour = currentColour()): void {
   if (drag?.hold) endDrag(drag);
+  if (pasting) endPaste(pasting);
   held = { part, colour, rotation: IDENTITY.slice(), token: ++serial };
   free = null;
   lastAt = null;
@@ -136,6 +137,10 @@ export function turnHeld(axis: Axis, turns: number): void {
 }
 
 export async function drop(): Promise<void> {
+  if (pasting) {
+    if (pasting.ray) await dropPaste(pasting, pasting.ray);
+    return;
+  }
   if (drag?.hold) {
     if (drag.ray) await put(drag, drag.ray, false);
     return;
@@ -173,8 +178,9 @@ onCurrentColour((code) => {
 
 docStore.onChange((c) => {
   const d = drag;
-  if (!d) return;
   const left = c.before !== null && c.before.editing.join('/') !== docStore.state.editing.join('/');
+  if (pasting && (c.reset || left)) endPaste(pasting);
+  if (!d) return;
   if (c.reset || left || d.ids.some((id) => c.removed.has(id))) endDrag(d);
 });
 
@@ -277,6 +283,7 @@ function settled(): Promise<void> {
 }
 
 export function turnDrag(axis: Axis, turns: number): boolean {
+  if (turnPaste(axis, turns)) return true;
   const d = drag;
   if (!d) return false;
   d.rotation = times(quarter(axis, turns * SCENE_SENSE[axis]), d.rotation);
@@ -287,6 +294,7 @@ export function turnDrag(axis: Axis, turns: number): boolean {
 }
 
 export function cancelDrag(): boolean {
+  if (pasting) { endPaste(pasting); return true; }
   if (!drag) return false;
   endDrag(drag);
   return true;
@@ -325,6 +333,7 @@ function steerHold(d: Dragging, ray: Ray, phase: PointerPhase): void {
 }
 
 export function holdCopies(): boolean {
+  if (pasting) endPaste(pasting);
   const ids = docStore.state.selection.filter((id) => docStore.placements.get(id)?.use === false);
   const grab = ids[0];
   const grabbed = grab ? docStore.placements.get(grab) : undefined;
@@ -336,6 +345,119 @@ export function holdCopies(): boolean {
   tell(fill(S.place.holdingCopies, { count: countOf(ids.length) }));
   return true;
 }
+
+interface PasteMove { id: string; part: string; colour: number; position: number[]; rotation: number[] }
+interface PasteAnswer { blocked: boolean; lead: string; marks?: number[][]; moves: PasteMove[]; ldraw: Pose | null }
+
+interface Pasting {
+  text: string;
+  count: number;
+  rotation: number[] | null;
+  turned: boolean;
+  ray: Ray | null;
+  token: number;
+  busy: boolean;
+  queued: boolean;
+  blocked: boolean;
+  shown: DragGhost[] | null;
+}
+
+let pasting: Pasting | null = null;
+
+export const pastingNow = (): boolean => pasting !== null;
+
+function pasteBody(p: Pasting, ray: Ray): Record<string, unknown> {
+  return { text: p.text, ray, ...(p.turned && p.rotation ? { rotation: p.rotation } : {}) };
+}
+
+async function askPaste(p: Pasting): Promise<void> {
+  const ray = p.ray;
+  if (!ray) return;
+  const token = p.token;
+  p.busy = true;
+  try {
+    const answer = await call<PasteAnswer>('POST', '/api/place/paste', pasteBody(p, ray));
+    if (pasting !== p || p.token !== token) return;
+    p.blocked = answer.blocked;
+    const lead = answer.moves.find((m) => m.id === answer.lead);
+    if (!p.turned && lead) p.rotation = lead.rotation;
+    if (answer.blocked && p.shown) p.shown = p.shown.map((g) => ({ ...g, blocked: true, marks: [] }));
+    else if (answer.moves.length) p.shown = answer.moves.map((m) => ({ id: m.id, part: m.part, colour: m.colour, position: m.position, rotation: m.rotation, blocked: answer.blocked, marks: m.id === answer.lead ? answer.marks ?? [] : [] }));
+    if (p.shown) showDragGhosts(p.shown);
+    for (const fn of where) fn(answer.ldraw?.position ?? null);
+  } catch (err) {
+    if (pasting === p) { noticeError(err); endPaste(p); }
+  } finally {
+    p.busy = false;
+    if (p.queued && pasting === p) { p.queued = false; void askPaste(p); }
+  }
+}
+
+function aimPaste(p: Pasting, ray: Ray): void {
+  p.ray = ray;
+  if (p.busy) p.queued = true;
+  else void askPaste(p);
+}
+
+function endPaste(p: Pasting): void {
+  if (pasting !== p) return;
+  pasting = null;
+  p.token = ++serial;
+  showDragGhosts(null);
+  setHoldingCopies(false);
+  setPicking(false);
+  paintDial();
+  for (const fn of where) fn(null);
+  noticeOver(told);
+}
+
+async function dropPaste(p: Pasting, ray: Ray): Promise<void> {
+  p.ray = ray;
+  while (p.busy) await new Promise((r) => window.setTimeout(r, 16));
+  if (pasting !== p) return;
+  await askPaste(p);
+  if (pasting !== p) return;
+  if (p.blocked) { notice(S.place.blocked, 'error'); return; }
+  const params = { text: p.text, origin: ray.origin, direction: ray.dir, ...(p.turned && p.rotation ? { rotation: p.rotation } : {}) };
+  const changed = settled();
+  if (await runCommand('clipboard.paste', params)) await changed;
+  if (pasting !== p) return;
+  if (!keepHolding()) { endPaste(p); return; }
+  p.token = ++serial;
+  aimPaste(p, ray);
+}
+
+export function holdPaste(text: string, count: number): void {
+  if (held) cancelPick();
+  if (drag) endDrag(drag);
+  if (pasting) endPaste(pasting);
+  pasting = { text, count, rotation: null, turned: false, ray: null, token: ++serial, busy: false, queued: false, blocked: false, shown: null };
+  setHoldingCopies(true);
+  setPicking(true);
+  paintDial();
+  tell(fill(S.place.holdingCopies, { count: countOf(count) }));
+}
+
+function turnPaste(axis: Axis, turns: number): boolean {
+  const p = pasting;
+  if (!p) return false;
+  if (!p.rotation) return true;
+  p.rotation = times(quarter(axis, turns * SCENE_SENSE[axis]), p.rotation);
+  p.turned = true;
+  p.token = ++serial;
+  if (p.ray) aimPaste(p, p.ray);
+  return true;
+}
+
+onViewportPointer((ray, phase) => {
+  const p = pasting;
+  if (!p) return false;
+  lastRay = ray;
+  if (phase === 'cancel') endPaste(p);
+  else if (phase === 'commit') void dropPaste(p, ray);
+  else aimPaste(p, ray);
+  return true;
+});
 
 setDragPort({
   begin(how, show) {
@@ -416,7 +538,7 @@ function dialAxes(p: Pivot): PivotAxis[] {
 
 function paintDial(): void {
   const p = pivot;
-  if (!p || held || drag) { showDial(null); return; }
+  if (!p || held || drag || pasting) { showDial(null); return; }
   const axes: DialAxis[] = dialAxes(p).map((a) => ({ name: a.name, axis: a.scene }));
   showDial({ point: p.scene, axes, reach: p.reach });
 }
