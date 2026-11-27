@@ -482,13 +482,15 @@ Checks: the grip stands 20 in front of the stud, its centre 4 below the plate's 
 
 `2540.dat` draws its handle as three cylinders on the line y = 2, z = -20: a `4-4cylo.dat` from x = 6 to -6 (matrix `0 -12 0 / 4 0 0 / 0 0 4`), and a `4-4cylc.dat` from x = -20 to -12 and another from x = 20 to 12 [PART-2]. Two legs, `phandle2.dat` at x = -9 and 9, carry the bar down to the plate and draw its surface where they join it. Step 2 joins nothing: the pieces are 6 LDU apart, more than 0.5. Step 3 finds every sample of each piece free, since the legs lie between the pieces. So the handle gives three bars, its middle between the legs and an end beyond each leg. The plate's own underside bar, `stud3.dat` at (0, 4, 0), is a radius 4 cylinder too and is a candidate, but every one of its samples has a probe that meets the cavity's walls 6 from its axis, so it gives none.
 
-| kind | position | axis | length |
-| --- | --- | --- | --- |
-| bar | (-12, 2, -20) | (-1, 0, 0) | 8 |
-| bar | (6, 2, -20) | (-1, 0, 0) | 12 |
-| bar | (20, 2, -20) | (-1, 0, 0) | 8 |
-| stud | (-10, 0, 0) and (10, 0, 0) | (0, -1, 0) | 0 |
-| anti_stud | (-10, 8, 0) and (10, 8, 0) | (0, 1, 0) | 0 |
+The side (step 5, since 0.6.0): the plate's front face, z = -10, from y = 0 to 8 and x = -20 to 20, lies 10 LDU from the handle's axis in +z, inside the probe from 7.75 to 12, at every sample of every piece; the probes at 45 degrees either side of +z reach z = -10 only at y = -8 and 12, past the plate's top and bottom, and the legs stand between the pieces, not round them. So only the direction (0, 0, 1) is taken, and each bar's ref is (0, 0, 1). The Bar 3L above has nothing round it: its ref is `null`.
+
+| kind | position | axis | ref | length |
+| --- | --- | --- | --- | --- |
+| bar | (-12, 2, -20) | (-1, 0, 0) | (0, 0, 1) | 8 |
+| bar | (6, 2, -20) | (-1, 0, 0) | (0, 0, 1) | 12 |
+| bar | (20, 2, -20) | (-1, 0, 0) | (0, 0, 1) | 8 |
+| stud | (-10, 0, 0) and (10, 0, 0) | (0, -1, 0) | | 0 |
+| anti_stud | (-10, 8, 0) and (10, 8, 0) | (0, 1, 0) | | 0 |
 
 The anti-studs were recomputed in 0.6.0; before, the plate had none. Rule G on the outline gives nothing, since the handle and its legs lie in the lowest 8 LDU and the outline runs from z = -26 to 10, 36 deep. On the body: the studs, from `stug-2x1.dat`, are at x = -10 and 10, so the body footprint is x -20 to 20, z -10 to 10, two cells; the vertices strictly inside it (the underside bar `stud3.dat`, the cavity `box5.dat` with `16 0 0 / 0 -4 0 / 0 0 6` at (0, 8, 0), the rim, the studs) reach down to y = 8, the bottom plane; the walls reach x = -20 and 20 and z = -10 and 10.
 From here it is Example 2 again: the faces in y = 8 are the rim and the underside bar's end disc, each candidate is 10 from the bar's axis and 6 from the rim, the probes clear to y = 4.1 and the rays meet a wall or the bar.
