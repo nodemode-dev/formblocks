@@ -430,6 +430,67 @@ Anti-studs by rule G (4). `yb = 24`; vertices with y >= 16 span x -20 to 20 and 
 
 Checks against the dimensions [LDRAW]: a 40 by 40 outline one brick high; two studs on the 20-deep flat top only; four receptacles under the full footprint with the tube at its centre. Seated squarely on a Brick 2 x 2 (`3003.dat`, studs at (+-10, 0, +-10) [PART]) the slope's origin sits at (0, -24, 10) from the brick's, and its four rule G receptacles then lie at (+-10, 0, -10) and (+-10, 0, 10) in the brick's coordinates: all four of the brick's studs.
 
+### Example 5: `4085c.dat`, Plate 1 x 1 with Clip Vertical (Thick U-Clip)
+
+Worked from the 2026-10 library [PART-2], and checked with `./formblocks cli run part.connectors part=4085c` on 27 November 2026.
+
+The tree: `4085c.dat` references `box5.dat`, `box3u2p.dat` and two `rect3.dat` for the plate and the clip's neck, `stud.dat` with a quarter turn about y at the origin, and `clip2.dat` at (0, 4, -10) with the identity.
+
+Clip (1). `clip2.dat`'s grip, from the table in "Deriving clips", has its centre at (0, 0, -10), axis (0, 1, 0), opening (0, 0, -1), width 8. With `M'` the translation (0, 4, -10): `position = (0, 4, -20)`, `axis = (0, 1, 0)`, `ref = (0, 0, -1)`, `length = 8`. The reference is unscaled, so it is kept.
+
+Stud (1) at (0, 0, 0), axis (0, -1, 0): the turned `stud.dat` is still unscaled and round.
+
+| kind | position | axis | ref | length | from |
+| --- | --- | --- | --- | --- | --- |
+| clip | (0, 4, -20) | (0, 1, 0) | (0, 0, -1) | 8 | `clip2.dat` |
+| stud | (0, 0, 0) | (0, -1, 0) | | 0 | `stud.dat` |
+
+Checks: the grip stands 20 in front of the stud, its centre 4 below the plate's top, the middle of the plate's 8 LDU thickness, so a vertical bar held in it passes the plate's front face at 10 from its edge; the opening faces away from the plate. Rule G gives no anti-stud: the clip's neck lies in the lowest 8 LDU and widens the footprint to z = -24, which is not whole cells ("Where it will be wrong" under "Deriving anti-studs").
+
+### Example 6: `87994.dat`, Bar 3L, and `2540.dat`, Plate 1 x 2 with Handle
+
+`87994.dat` is one `4-4cyli.dat` with matrix `4 0 0 / 0 60 0 / 0 0 4` at the origin, closed by two discs [PART-2]. Rule step 1: columns 1 and 3 have length 4, column 2 length 60, so it is one candidate from (0, 0, 0) to (0, 60, 0). Step 3: samples at y = 0.5, 1.5, ... 59.5; the only other triangles are the end discs, radius 4 in the planes y = 0 and y = 60, which no probe from radius 4.25 reaches. Step 4: one run of 60 samples.
+
+| kind | position | axis | length |
+| --- | --- | --- | --- |
+| bar | (0, 0, 0) | (0, 1, 0) | 60 |
+
+`2540.dat` draws its handle as three cylinders on the line y = 2, z = -20: a `4-4cylo.dat` from x = 6 to -6 (matrix `0 -12 0 / 4 0 0 / 0 0 4`), and a `4-4cylc.dat` from x = -20 to -12 and another from x = 20 to 12 [PART-2]. Two legs, `phandle2.dat` at x = -9 and 9, carry the bar down to the plate and draw its surface where they join it. Step 2 joins nothing: the pieces are 6 LDU apart, more than 0.5. Step 3 finds every sample of each piece free, since the legs lie between the pieces. So the handle gives three bars, its middle between the legs and an end beyond each leg. The plate's own underside bar, `stud3.dat` at (0, 4, 0), is a radius 4 cylinder too and is a candidate, but every one of its samples has a probe that meets the cavity's walls 6 from its axis, so it gives none.
+
+| kind | position | axis | length |
+| --- | --- | --- | --- |
+| bar | (-12, 2, -20) | (-1, 0, 0) | 8 |
+| bar | (6, 2, -20) | (-1, 0, 0) | 12 |
+| bar | (20, 2, -20) | (-1, 0, 0) | 8 |
+| stud | (-10, 0, 0) and (10, 0, 0) | (0, -1, 0) | 0 |
+
+Checks: the handle stands 10 out from the plate's front face at z = -10 and 2 LDU below its top; a clip 8 wide fits the middle stretch with 4 LDU to spare, and each end exactly.
+
+### Example 7: `44301a.dat` and `44302a.dat`, the locking 1 x 2 hinge plates with one and two fingers
+
+From the 2026-10 library [PART-2]:
+
+- `44301a.dat` references `s\44301s01.dat` with the identity, which references `clh6.dat` at (20, 2, 0) with matrix `0 0 -1 / 0 1 0 / 1 0 0`. `clh6.dat`'s half, from "Deriving hinge halves", has its point at (0, 0, -10), axis (1, 0, 0) and ref (0, 0, 1). So `position = (20 + 10, 2, 0) = (30, 2, 0)`, `axis = (0, 0, 1)`, `ref = (-1, 0, 0)`: the finger's pivot is 10 beyond the plate's end at x = 20, 2 below its top, along z, and the plate lies toward -x.
+- `44302a.dat` references `clh4.dat` twice at (26, 2, 0), with matrices `0 0 1 / 0 1 0 / 1 0 0` and `0 0 1 / 0 1 0 / -1 0 0`: the two mirrored halves of the dual finger. `clh4.dat`'s point (0, 0, 4) goes to (26 + 4, 2, 0) = (30, 2, 0) under both, so they merge into one connector; the first one's axis is (0, 0, 1) and its ref, from (0, 0, -1), is (-1, 0, 0).
+
+| part | kind | position | axis | ref | from |
+| --- | --- | --- | --- | --- | --- |
+| `44301a.dat` | hinge_click_1 | (30, 2, 0) | (0, 0, 1) | (-1, 0, 0) | `clh6.dat` |
+| `44302a.dat` | hinge_click_2 | (30, 2, 0) | (0, 0, 1) | (-1, 0, 0) | `clh4.dat` |
+
+Both also have two studs, at (-10, 0, 0) and (10, 0, 0). The two parts are drawn so their pivots are the same point: a `44301a.dat` turned a half turn about y (matrix `-1 0 0 / 0 1 0 / 0 0 -1`) and moved by (60, 0, 0) has its half at (-30 + 60, 2, 0) = (30, 2, 0), axis (0, 0, -1), ref (1, 0, 0). The axes are opposed, which for a line is parallel; the refs are 180 degrees apart; so the pair seats with the two plates lying flat end to end, 20 LDU apart.
+
+### Example 8: `4275b.dat` and `4276b.dat`, the 1 x 2 hinge plates with three and two fingers
+
+Each references its finger primitive at (20, 4, 0) with matrix `0 1 0 / 1 0 0 / 0 0 1`: `h2.dat` in `4275b.dat`, `h1.dat` in `4276b.dat` [PART-2]. Both primitives' halves have their point at (0, 10, 0), axis (0, 0, 1) and ref (0, -1, 0); the matrix swaps x and y, so `position = (20 + 10, 4 + 0, 0) = (30, 4, 0)`, `axis = (0, 0, 1)`, `ref = (-1, 0, 0)`.
+
+| part | kind | position | axis | ref | from |
+| --- | --- | --- | --- | --- | --- |
+| `4275b.dat` | hinge_plate_3 | (30, 4, 0) | (0, 0, 1) | (-1, 0, 0) | `h2.dat` |
+| `4276b.dat` | hinge_plate_2 | (30, 4, 0) | (0, 0, 1) | (-1, 0, 0) | `h1.dat` |
+
+The knuckles' axis is 10 beyond the plate's end and level with the middle of its 8 LDU thickness, as the reference's "depth of 8LDu" says; two plates, one turned a half turn and moved 60 along x, meet on it as in Example 7.
+
 ## Snapping while a part is dragged
 
 The engine runs the snap; the window sends the pointer and shows the result. The same function runs again on the drop, with the same input, so the preview and the committed placement never differ.
