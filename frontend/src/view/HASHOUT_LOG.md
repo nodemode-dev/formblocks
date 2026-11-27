@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The viewport reads the document in its own narrow shapes · 0.3.0 (doc-types.ts)
+
+The viewport takes the answers of `GET /api/doc` and `GET /api/doc/changes` as the engine sends them, but types only the fields it draws from: each placement's id, part, colour, position, rotation, hidden flag, use flag, submodel and step; each submodel's key, name and placements; the state's `submodel` and `editing`; and the change lists. Its types are its own rather than the shell's `io/api.ts`, because that file belongs to another lane and its `Placement` lacks `use`, which the viewport needs to expand a use of a submodel. Any object with these fields is accepted, so the shell can pass the engine's JSON straight through.
+
 ## The scene's colours are read from tokens, through a 1 pixel canvas · 0.3.0 (tokens.ts)
 
 The background, the ground's two line weights, the selection, the hover, the ghost's outline and the blocked ghost come from `--view-bg`, `--view-grid`, `--view-grid-strong`, `--view-select`, `--view-hover`, `--view-ghost` and `--view-blocked`, so a theme can set the 3D view apart from the panels. None of these exists in `tokens.css` at 0.3.0, so each falls back to the nearest token there is (`--bg-primary`, `--line-2`, `--text-muted`, `--accent-color`, `--accent-line`, `--text-secondary`, `--warn`) and its name is kept in `missingTokens` for the shell lane to add. A hidden probe in the host takes `color: var(...)`, and the computed colour is painted on a 1 by 1 canvas and read back, because the tokens file uses `color-mix()` and alpha hex, whose computed forms differ by browser; the canvas reads every form the browser can paint. The colours are taken as sRGB and kept in three's linear working space.
