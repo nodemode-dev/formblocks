@@ -31,6 +31,10 @@ Windows uses the `.bat` twins: `formblocks_oc_install.bat`, `formblocks.bat`, `b
 | `./formblocks desktop dev` | The Tauri shell with the frozen engine beside it (freezes once if there is none). |
 | `./formblocks mcp` | The MCP server on stdio (the formblocks-driving pack). |
 | `./formblocks cli [subcommand] [args]` | One catalogue command (`cli run [id] name=value`) or a subcommand of its own (`cli --help` lists them) from the shell. |
+| `./formblocks claude`, `codex`, `cursor`, `antigravity` | That agent program in the current folder with the MCP server attached; `--print-config` first shows what it would do. |
+| `./formblocks agents sync`, `check`, `status`, `install` | The skills mirrors and manifest, the kit's checks, what each agent program has been given, and registering FormBlocks for the person everywhere. |
+
+`./formblocks` and `./formblocks backend` run the engine with uvicorn's reload, which suits one person editing; with several agents in one tree, start your engine through `backend/formblocks_engine.py` instead (`sub-skills/verify/SUB-SKILL.md`, "Looking at the window").
 
 After booting, `python3 skills/formblocks-harness/scripts/health_probe.py --wait 30` waits for `GET /api/health`. A busy port stops the boot with a sentence. Move the engine with `FORMBLOCKS_PORT` (the window's proxy follows it) instead of stopping a process you did not start; other agents may boot from the same tree.
 
