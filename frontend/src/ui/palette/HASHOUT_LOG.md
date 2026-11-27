@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## A swatch shows its colour, its see-through and its finish · 0.3.0 (swatch.ts, swatch.css)
+
+A swatch is a button holding one chip whose colour is set as a custom property, `--cp-c`, from the library's value and alpha; that is the only place a colour that is not a token reaches the page, and it is data, not design. A colour with an alpha under 255 is drawn over a checker made of two token greys so it reads as see-through (`SPEC.md` 3.1). Chrome, metallic and pearl get a diagonal sheen, and the material finishes (glitter, speckle, fabric) a fine dot, both made from `--text-on-accent` mixed with transparent, so the finish groups can be told apart at a glance without new colours; rubber stays flat. The current colour is ringed by a gap in the panel's colour and a line in the text colour, drawn as a shadow so the ring takes no room and marking a swatch moves nothing. Each swatch is named for screen readers by name and number, and its tooltip carries name, number, value and finish (`SPEC.md` 3.1).
+
 ## The colour table is grouped, filtered and remembered by plain functions · 0.3.0 (colour-model.ts)
 
 The engine gives each colour a `group` (solid, transparent, chrome, pearl, metallic, rubber, material) and a `hue` family, read from the library's colour definitions (`SPEC.md` 3.1, 3.2). The palette keeps the groups in the specification's order and puts an unknown group under solid rather than dropping a colour. The name search splits on spaces and underscores and asks that every typed word start a word of the colour's name, label or finish, in any order, so "blue dark" finds Dark Blue (`SPEC.md` 3.1); a lone number finds the colour with that LDraw number. Each hue family's button is drawn in the library's own first solid colour of that family, so the palette adds no colours of its own (`SPEC.md` 3.2). Recent colours keep twelve, newest first, without repeats.
