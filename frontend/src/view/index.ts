@@ -145,8 +145,16 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     boxEl.style.height = `${rect.y1 - rect.y0}px`;
   };
   let boxStartX = 0;
+  const drags = Ghost.many(shapes, table, materials, () => ink, invalidate, tableReady);
+  scene.add(drags.group);
 
   const gestures = new Gestures(canvas, {
+    partAt: (x, y) => (ghost.active ? null : hitAt(x, y)?.id ?? null),
+    rayAt: (x, y) => {
+      rig.ray(x, y, ray);
+      return { origin: [ray.origin.x, ray.origin.y, ray.origin.z], dir: [ray.direction.x, ray.direction.y, ray.direction.z] };
+    },
+    showDrag: (ghosts) => drags.set(ghosts),
     orbit: (dx, dy) => rig.orbit(dx, dy),
     pan: (dx, dy) => rig.pan(dx, dy),
     zoomAt: (factor, x, y) => {
