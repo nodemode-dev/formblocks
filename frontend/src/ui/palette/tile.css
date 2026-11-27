@@ -1,5 +1,5 @@
 .pp-root {
-  --pp-thumb: calc(var(--space-8) * 2);
+  --pp-thumb: var(--thumb);
   --pp-pad: var(--space-1);
   --pp-gap: var(--space-1);
   --pp-line: calc(var(--fs-11) * var(--lh));
@@ -7,8 +7,8 @@
   --pp-tile-h: calc(var(--pp-pad) * 2 + var(--pp-thumb) + var(--space-1) + var(--pp-line) * 3);
 }
 
-.pp-root[data-size="small"] { --pp-thumb: calc(var(--space-6) * 2); }
-.pp-root[data-size="large"] { --pp-thumb: calc(var(--space-8) * 3); }
+.pp-root[data-size="small"] { --pp-thumb: var(--thumb-sm); }
+.pp-root[data-size="large"] { --pp-thumb: var(--thumb-lg); }
 
 .pp-probe {
   position: absolute;

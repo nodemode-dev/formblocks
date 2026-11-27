@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The three tile sizes read the thumbnail tokens · 0.3.0 (tile.css)
+
+"A tile is a fixed box" made the three sizes from the spacing scale because the tokens had no thumbnail sizes, and said `--thumb-sm`, `--thumb` and `--thumb-lg` in `tokens.css` would be their right home. Those tokens now exist with the same values (48, 64 and 96 pixels), so `--pp-thumb` reads them and a theme can change the sizes in one place. Nothing on screen moves. Checked headless: a medium tile's picture square is still 64 pixels wide.
+
 ## Recent parts are what the engine placed · 0.3.0 (parts-palette.ts, prefs.ts, ../side-panel.ts)
 
 This replaces the last paragraph of "Favourites, recent hidden parts and the category order are the engine's settings". The engine's `part.place` and `part.place_at_ray` now put each placed part at the front of `recent_parts`, as `SPEC.md` 2.4 counts recent parts, so the palette no longer pushes a part when it is picked: a pick that is cancelled is not recent, and a part placed by an agent is. Two writers of the same list would also have raced, the palette sending its whole local list over the engine's push. The side panel asks the palette to `refresh()` when the settings store reports a new `recent_parts`, which reads the lists again and keeps the scroll. Checked headless: with Recent holding 3001, a 2 by 2 plate picked in Categories and dropped with the pointer made the engine's list 3022, 3001, and the Recent tab showed both.
