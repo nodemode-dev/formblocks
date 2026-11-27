@@ -30,7 +30,16 @@ DEFAULTS: dict = {
     "grid_step": "stud",
     "snap": True,
     "overlap": False,
+    "angle_step": 90,
 }
+
+ANGLE_STEPS = (90, 45, 22.5, 15, 5, 1)
+
+
+def _angle(name: str, value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value not in ANGLE_STEPS:
+        raise SettingsError(f"{name} is one of {', '.join(str(v) for v in ANGLE_STEPS)} degrees.")
+    return int(value) if float(value).is_integer() else float(value)
 
 
 class SettingsError(ValueError):
@@ -106,6 +115,7 @@ CHECKS = {
     "grid_step": lambda n, v: _choice(n, v, GRID_STEPS),
     "snap": _switch,
     "overlap": _switch,
+    "angle_step": _angle,
 }
 
 
