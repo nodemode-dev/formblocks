@@ -80,7 +80,8 @@
 }
 
 .pp-thumb img.is-loaded { opacity: 1; }
-.pp-tile.is-waiting .pp-thumb-num { visibility: hidden; }
+.pp-tile.is-waiting .pp-thumb-num,
+.pp-thumb:has(img.is-loaded) .pp-thumb-num { visibility: hidden; }
 
 .pp-num {
   max-width: 100%;

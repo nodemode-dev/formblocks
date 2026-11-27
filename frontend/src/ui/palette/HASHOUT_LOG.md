@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The placeholder number goes once the picture is in · 0.3.0 (tile.css)
+
+Looked at with a stand-in picture that, like a real thumbnail, is transparent around the part, the part number of the placeholder showed through the picture's empty corners. The number is now hidden as soon as the picture in the same square is shown, by a rule on the square that asks whether it holds a loaded picture, so `Thumbs` needs no second class to keep in step. The square keeps its size, so nothing moves.
+
 ## A spare tile is really hidden · 0.3.0 (window-grid.css)
 
 Looked at after starring a part in Brick and opening Favourites, the grid said "1 part" but still showed fourteen Brick tiles around it with their pictures gone. The grid hides a node it keeps for later with the `hidden` attribute, and the tile's own `display: grid` won over the browser's rule for that attribute. The canvas now says that a hidden child is not displayed, whatever the child's class says, so every module that puts nodes into a windowed grid gets this without knowing it.
