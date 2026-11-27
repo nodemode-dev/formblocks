@@ -31,6 +31,10 @@ The first time a library is used, FormBlocks reads every part's file once to bui
 
 When a library is in place the card goes away, the palette lists the library's categories (83 in release 2026-10), and a card called **Start building** offers **New model** and **Open...**.
 
+### When FormBlocks will not start
+
+The engine checks three things before it takes the model: that it can write its data folder, that no other FormBlocks has that folder, and that the port is free. When one fails it stops at once and prints one line that starts with `formblocks-start-error:` and says what to do. Two that were run from source: with the data folder under `/proc` the line said FormBlocks "cannot write its data folder" and named `--user-data-dir` as the way out (the engine ended with exit code 4), and with the port already taken it said "Port 9260 on 127.0.0.1 is taken by another program, perhaps another FormBlocks" and named `FORMBLOCKS_PORT` (exit code 3; set it to 0 and the engine chooses a free port). A second copy on the same data folder is named in the same way. The desktop app shows that line in a dialog and then closes, instead of showing nothing; an engine folder missing from the install, an engine that stops before it is ready (the dialog gives its exit code) and one that does not answer within 90 seconds are named too. The dialogs were seen in the Linux package under a virtual display only. `./formblocks serve` and the launcher run the engine's Python directly and print a Python traceback for an unwritable data folder instead.
+
 ### Using FormBlocks without the window
 
 The same engine answers a command line and an MCP server, so a script or an agent program can do what the window does. `./formblocks help` lists the commands; `./formblocks cli help` lists the command line's own. Only you can give the consent to fetch the library.
