@@ -6,7 +6,7 @@ Reasons behind the connection service, newest first. The rules themselves are in
 
 `./formblocks cli run part.connectors part=<part>` on the 2026-10 library, each answer read against the part's file and its sub-files:
 3001 (8 studs from `stud.dat`, 3 tubes and 8 grid receptacles at y = 24: Example 1), 3003 (4 studs, the one `stud4.dat` tube at the centre and 4 grid), 3004 (2 studs, 2 grid; its `stud3.dat` underside bar passed over), 3020 (8 studs, 3 tubes, 8 grid at y = 8), 3024 (1 stud, 1 grid at (0, 8, 0)),
-3062b (the open `stud2a.dat` stud and the `stud4od.dat` tube at y = 24; rule G finds no open cell inside the tube, and the body is the outline, so the body rule is not tried), 3070b (no stud, 1 grid), 3040 (the move to 3040b followed; 1 stud at the back, grid at z = 0 and -20 under the slope),
+3062b (the open `stud2a.dat` stud and the `stud4od.dat` tube at y = 24; rule G on the outline also finds (0, 24, 0), inside the tube, and the merge keeps the tube's, the walk's first, so the body rule is not tried), 3070b (no stud, 1 grid), 3040 (the move to 3040b followed; 1 stud at the back, grid at z = 0 and -20 under the slope),
 2540 (2 studs, 2 grid from the body, three bars with ref (0, 0, 1)), 6019 (1 stud, 1 grid from the body at y = 8 although the clip reaches y = 10, the `clip3.dat` clip at (0, 2, -20) opening to -z). Every number agrees with the files; nothing was found to fix.
 
 ## The cache key already follows every kind's version · 0.6.0 (cache.py, kinds)
