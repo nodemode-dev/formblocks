@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## colours.favourite stars a colour · 0.6.0 (app/cmd/commands/colours.py)
+
+`SPEC.md` 3.2 and 3.4 have a colour starred or unstarred from its swatch with `colours.favourite` (colour, on or off), and the settings have kept `favourite_colours` since 0.3.0, but nothing could write it except a hand edit of `settings.json`. The command is of kind `view` like `colours.current`: a setting of the person's, never an undo step. A starred colour goes to the front of the list, so the window's favourites row shows the newest star first; `on` left out turns the star the other way, which is what a key on a swatch wants, and the answer says which way it went. 16 and 24 are refused with the reason, as the settings already refuse them as the current colour. Run against the engine on 9240: 1 starred, 4 starred on, 1 unstarred left `[4]`; 16 refused with 422.
+
 ## The four kinds of selection take add · 0.6.0 (app/cmd/commands/select.py, app/cmd/commands/select_kind.py)
 
 `SPEC.md` 6.2: in any pick mode Shift+click adds what the mode would select to the selection already made, so kinds can be combined. `select.by_colour`, `select.by_part`, `select.by_part_colour` and `select.attached` each take `add`; with it true the parts found are appended to the selection, each once and after the ones already there, through one helper (`select.choose`). One command per click keeps it a single change of the selection, which a window adding the found ids itself would have made two. Checked on 9230 through the window: same colour with Shift added the green parts to a yellow one.
