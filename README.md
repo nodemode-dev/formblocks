@@ -113,7 +113,7 @@ Nothing, unless you ask. It has no account and no telemetry, and the engine list
 
 ## Development
 
-`./formblocks help` prints this table's commands; the launcher's `.bat` twin, `formblocks.bat`, takes the same arms.
+`./formblocks help` prints the commands in this table. On Windows the launcher is `formblocks.bat`; no `.bat` file has been run.
 
 | Command | What it does |
 | --- | --- |
@@ -145,7 +145,7 @@ Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`CO
 
 ## Status
 
-Pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler; the app has its icons, and no desktop build has been run yet. The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
+In active development, functional. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler; the app has its icons, and no desktop build has been run yet. The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. Of the four agent programs, Claude Code and Codex were run for real (neither signed in) and Cursor and Antigravity through stand-in programs. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
 
 ## Licensing
 
