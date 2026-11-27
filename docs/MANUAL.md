@@ -227,3 +227,21 @@ Part,Description,Colour,Colour name,Count
 ```
 
 The **Part** and **Colour** columns are LDraw part and colour numbers, the numbers every LDraw program uses; there are no shop numbers yet. The file is UTF-8 with a byte order mark so spreadsheet programs read the characters correctly, and its lines end in CR LF. A cell that starts with `=`, `+`, `-` or `@` is written after an apostrophe so a spreadsheet reads it as text and never as a formula. The save uses whatever the tab is set to count, so choose **Whole model** first if you want the whole list.
+
+## Save Picture
+
+**Save Picture** writes a PNG picture of the viewport. Open it from the camera button in the top bar, from the **File** group of the menu, or with **Ctrl+Shift+P**. The panel asks:
+
+- **Size**: **View** (the viewport's own size in pixels, shown in the two boxes), **2x** or **4x** that size, or **Typed**, where you give the width and height. Each side may be 16 to 8192 pixels; anything else is refused before anything is drawn.
+- **Background**: **Scene** (the window's own background), **White** or **Transparent**.
+- **Ground**: whether the ground grid and axes are drawn.
+- **Steps**: the step shown ("Step 2 of 3") or **Whole model**.
+- **File**: the full path of the PNG file to write, ending in `.png`.
+
+**Save** draws the picture and writes it; the status bar says "Saved whole.png". **Copy** puts the picture on the clipboard instead, where the window is allowed to do that. The picture is what the viewport shows, from the same camera, with the same colours and edge lines, but without selection outlines, ghosts or buttons. A step picture draws the parts of earlier steps faded, as the viewport does while you walk through the steps. Saving a picture changes nothing in the model and is not an undo step.
+
+**Each Step** writes one picture for every step of the submodel being edited, into the folder of the file you named, numbered after it: with `/home/you/car.png` you get `car-01.png`, `car-02.png`, `car-03.png` for a model of three steps. Picture *n* shows the steps up to *n*, which is what an instruction booklet needs.
+
+The window draws the picture off screen in tiles, so a large size works, but it takes the time a large picture takes; the panel says "Drawing 872 by 794 pixels." and, for each step, "Drawing step 2 of 3." while it works.
+
+A picture is always drawn by the open window. A command line or an agent program that asks for a picture (`./formblocks cli run picture.save path=/home/you/car.png`) is refused when no window is open ("No FormBlocks window is open, and the engine cannot draw by itself"), and when a window is open it draws the picture for them.
