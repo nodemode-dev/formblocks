@@ -340,6 +340,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
     const was = library;
     library = !lib.found ? 'missing' : lib.ready ? 'ready' : 'indexing';
     if (library === 'indexing') later(INDEX_POLL_MS);
+    if (library === 'missing') later(INDEX_POLL_MS * 4);
     if (library === 'ready' && was !== 'ready') {
       await loadCategories();
       requery('restore');

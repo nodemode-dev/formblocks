@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## A palette without a library looks again on its own · 0.3.0 (parts-palette.ts)
+
+The parts palette asked for the library's status once and then waited for the shell's `refresh()`, while the colour palette, which has no `refresh()`, already asked every five seconds. If the shell missed the moment the library arrived, the left side would say "No parts library yet" beside a full colour palette. The parts palette now asks every six seconds while no library is found, which costs one small request and stops as soon as one is. Checked headless: with the engine started on an empty folder both palettes showed their no-library state in their own boxes; with the engine restarted on the library, both filled within forty seconds without a reload (83 categories, 320 swatches).
+
 ## What the engine decides is asked for after the write lands · 0.3.0 (prefs.ts, parts-palette.ts)
 
 Looked at headless: pressing H on the first result of "plate 2 x 2" hid 3022 in the settings, yet 3022 stayed first in the results. The palette searched again the moment the local list changed, before `PUT /api/settings` reached the engine, so the engine still had nothing hidden. The same race applied to the category order and stars, which the engine sorts. `PaletteSettings` now tells its listeners twice: once when the local list changes (enough for the star on a tile and for Favourites, Recent and Hidden with nothing typed, which the window builds from the names itself) and again, marked saved, when the engine has accepted the write. Searches that exclude hidden parts, searches inside a list, and the category list are asked for again only on the second. Checked headless: after H, the results start at 2420 and Hidden lists 3022.
