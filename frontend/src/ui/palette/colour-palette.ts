@@ -1,6 +1,6 @@
 import { patchList, setAttr, setClass, setHidden, setText } from '../dom';
-import { layoutRow, layoutSections, readMetrics, type Section } from './colour-layout';
-import { GROUPS, grouped, HUES, hueSample, matches, pushRecent, type Filter } from './colour-model';
+import { columns, layoutSections, readMetrics, type Section } from './colour-layout';
+import { finishOf, GROUPS, grouped, HUES, hueSample, matches, pushRecent, type Filter } from './colour-model';
 import { debounce } from './latest';
 import { StateBox } from './state-box';
 import { WORDS } from './strings';
@@ -13,7 +13,7 @@ const RETRY_MS = 3000;
 const NO_LIBRARY_POLL_MS = 5000;
 const TYPE_PAUSE_MS = 80;
 
-interface Strip { root: HTMLElement; list: HTMLElement; empty: HTMLElement }
+const LISTS = ['recent', 'favourites'] as const;
 
 export function createColourPalette(host: HTMLElement, deps: ColourDeps): ColourPalette {
   let table: Colour[] = [];
@@ -28,14 +28,12 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   const root = document.createElement('section');
   root.className = 'cp-root';
   root.setAttribute('aria-label', WORDS.colours.region);
-  root.innerHTML = `<div class="cp-current"><span class="cp-swatch cp-current-chip" aria-hidden="true"><span class="cp-chip"></span></span>`
-    + `<div class="cp-current-text"><div class="cp-current-label"></div><div class="cp-current-name"></div><div class="cp-current-code"></div></div></div>`
-    + `<div class="cp-info"></div>`
+  root.innerHTML = `<div class="cp-current" role="group"><span class="cp-swatch cp-current-chip" aria-hidden="true"><span class="cp-chip"></span></span>`
+    + `<div class="cp-current-text"><div class="cp-current-name"></div><div class="cp-info" aria-live="polite"></div></div></div>`
     + `<div class="cp-filter"><input class="ui-input cp-search" type="search" spellcheck="false" autocomplete="off"><div class="cp-hues" role="radiogroup"></div></div>`;
   const currentChip = root.querySelector('.cp-current-chip') as HTMLElement;
   const currentName = root.querySelector('.cp-current-name') as HTMLElement;
-  const currentCode = root.querySelector('.cp-current-code') as HTMLElement;
-  setText(root.querySelector('.cp-current-label'), WORDS.colours.current);
+  (root.querySelector('.cp-current') as HTMLElement).setAttribute('aria-label', WORDS.colours.current);
   const info = root.querySelector('.cp-info') as HTMLElement;
   const field = root.querySelector('.cp-search') as HTMLInputElement;
   field.placeholder = WORDS.colours.search;
@@ -43,9 +41,6 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   field.maxLength = 200;
   const hues = root.querySelector('.cp-hues') as HTMLElement;
   hues.setAttribute('aria-label', WORDS.colours.hues);
-
-  const recentStrip = strip(WORDS.colours.recent, WORDS.colours.recentEmpty);
-  const favouriteStrip = strip(WORDS.colours.favourites, WORDS.colours.favouritesEmpty);
 
   const stage = document.createElement('div');
   stage.className = 'pal-stage cp-stage';
@@ -55,15 +50,17 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   canvas.className = 'cp-canvas';
   scroller.appendChild(canvas);
   const sections = new Map<string, { root: HTMLElement; head: HTMLElement; grid: HTMLElement }>();
-  for (const g of GROUPS) {
+  for (const g of [...LISTS, ...GROUPS]) {
     const section = document.createElement('section');
     section.className = 'cp-group';
     section.hidden = true;
     const head = document.createElement('h3');
     head.className = 'cp-group-head';
-    head.textContent = WORDS.colours.groups[g] ?? g;
+    head.textContent = g === 'recent' ? WORDS.colours.recent : g === 'favourites' ? WORDS.colours.favourites : WORDS.colours.groups[g] ?? g;
     const grid = document.createElement('div');
     grid.className = 'cp-grid';
+    grid.setAttribute('role', 'group');
+    grid.setAttribute('aria-label', head.textContent);
     section.append(head, grid);
     canvas.appendChild(section);
     sections.set(g, { root: section, head, grid });
@@ -73,18 +70,23 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   const probe = document.createElement('div');
   probe.className = 'cp-probe';
   probe.setAttribute('aria-hidden', 'true');
-  root.append(recentStrip.root, favouriteStrip.root, stage, probe);
+  root.append(stage, probe);
   const sizer = new ResizeObserver(() => layout());
 
   function layout(): void {
     const m = readMetrics(probe);
+    const cols = columns(canvas, m);
     const shownSections: Section[] = [];
-    for (const [, s] of sections) {
-      shownSections.push({ head: s.head, items: (Array.from(s.grid.children) as HTMLElement[]).filter((n) => !n.hidden) });
+    for (const [g, s] of sections) {
+      const children = Array.from(s.grid.children) as HTMLElement[];
+      if (g === 'recent') {
+        children.forEach((n, i) => setHidden(n, i >= cols));
+        shownSections.push({ head: s.head, items: s.root.hidden ? [] : children.slice(0, cols), rows: s.root.hidden ? 0 : 1 });
+        continue;
+      }
+      shownSections.push({ head: s.head, items: s.root.hidden ? [] : children.filter((n) => !n.hidden) });
     }
     layoutSections(canvas, shownSections, m);
-    layoutRow(recentStrip.list, m);
-    layoutRow(favouriteStrip.list, m);
   }
   host.appendChild(root);
 
@@ -104,24 +106,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
     hues.appendChild(btn);
   }
 
-  const keys = [new SwatchKeys(recentStrip.list), new SwatchKeys(favouriteStrip.list), new SwatchKeys(scroller)];
-
-  function strip(label: string, empty: string): Strip {
-    const node = document.createElement('div');
-    node.className = 'cp-strip';
-    const head = document.createElement('div');
-    head.className = 'cp-strip-head';
-    head.textContent = label;
-    const list = document.createElement('div');
-    list.className = 'cp-strip-list';
-    list.setAttribute('role', 'group');
-    list.setAttribute('aria-label', label);
-    const note = document.createElement('div');
-    note.className = 'cp-strip-empty';
-    note.textContent = empty;
-    node.append(head, list, note);
-    return { root: node, list, empty: note };
-  }
+  const keys = new SwatchKeys(scroller);
 
   function stand(code: number): Colour {
     return byCode.get(code) ?? { code, name: '', label: WORDS.colours.unknown(code), value: '', edge: '', alpha: 255, finish: '', group: 'solid', hue: '', favourite: false };
@@ -142,17 +127,15 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
     if (chip.style.getPropertyValue('--cp-c') !== value) chip.style.setProperty('--cp-c', value);
     if (currentChip.dataset.group !== colour.group) currentChip.dataset.group = colour.group;
     setClass(currentChip, 'is-see-through', colour.alpha < 255);
-    setText(currentName, current >= 0 ? colour.label : '');
-    setText(currentCode, current >= 0 ? WORDS.colours.number(current) : '');
+    setText(currentName, current >= 0 ? `${colour.label} · ${WORDS.colours.number(current)}` : '');
   }
 
   function paintStrips(): void {
-    patchSwatches(recentStrip.list, recent.map(stand));
-    setHidden(recentStrip.empty, recent.length > 0);
-    const favourites = table.filter((c) => c.favourite);
-    patchSwatches(favouriteStrip.list, favourites);
-    setHidden(favouriteStrip.empty, favourites.length > 0 || loaded !== 'ready');
-    layout();
+    const recentGrid = sections.get('recent')?.grid;
+    if (recentGrid) patchSwatches(recentGrid, recent.map(stand));
+    const favouriteGrid = sections.get('favourites')?.grid;
+    if (favouriteGrid) patchSwatches(favouriteGrid, table.filter((c) => c.favourite));
+    applyFilter();
   }
 
   function paintGroups(): void {
@@ -165,16 +148,17 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
 
   function applyFilter(): void {
     let shown = 0;
-    for (const [, section] of sections) {
+    for (const [g, section] of sections) {
+      const own = (LISTS as readonly string[]).includes(g);
       let inSection = 0;
       for (const node of Array.from(section.grid.children) as HTMLElement[]) {
         const colour = byCode.get(Number(node.dataset.code));
-        const on = !!colour && matches(colour, filter);
+        const on = own || (!!colour && matches(colour, filter));
         setHidden(node, !on);
         if (on) inSection += 1;
       }
-      setHidden(section.root, inSection === 0);
-      shown += inSection;
+      setHidden(section.root, loaded !== 'ready' || (inSection === 0 && g !== 'recent'));
+      if (!own) shown += inSection;
     }
     for (const [hue, btn] of hueButtons) {
       const on = filter.hue === hue;
@@ -195,10 +179,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   }
 
   function settleKeys(): void {
-    const mark = (box: HTMLElement): HTMLElement | null => box.querySelector<HTMLElement>(`.cp-swatch[data-code="${current}"]`);
-    keys[0]?.settle(mark(recentStrip.list));
-    keys[1]?.settle(mark(favouriteStrip.list));
-    keys[2]?.settle(mark(scroller));
+    keys.settle(scroller.querySelector<HTMLElement>(`.cp-swatch[data-code="${current}"]`));
   }
 
   function setFilter(next: Filter): void {
@@ -207,7 +188,8 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   }
 
   function showInfo(code: number | null): void {
-    const text = code === null ? (current >= 0 ? describe(stand(current)) : WORDS.colours.infoEmpty) : describe(stand(code));
+    const mine = stand(current);
+    const text = code !== null ? describe(stand(code)) : current >= 0 ? WORDS.colours.detail(mine.value, WORDS.colours.finish(finishOf(mine))) : WORDS.colours.infoEmpty;
     setText(info, text);
     setAttr(info, 'title', text);
   }

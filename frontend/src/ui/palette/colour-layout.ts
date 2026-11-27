@@ -1,6 +1,10 @@
 export interface Metrics { size: number; gap: number; headGap: number; sectionGap: number }
 
-export interface Section { head: HTMLElement; items: HTMLElement[] }
+export interface Section { head: HTMLElement; items: HTMLElement[]; rows?: number }
+
+export function columns(canvas: HTMLElement, m: Metrics): number {
+  return Math.max(1, Math.floor((canvas.clientWidth + m.gap) / (m.size + m.gap)));
+}
 
 export function readMetrics(probe: HTMLElement): Metrics {
   const style = getComputedStyle(probe);
@@ -18,25 +22,19 @@ function place(node: HTMLElement, x: number, y: number): void {
 }
 
 export function layoutSections(canvas: HTMLElement, sections: Section[], m: Metrics): void {
-  const width = canvas.clientWidth;
   const step = m.size + m.gap;
-  const cols = Math.max(1, Math.floor((width + m.gap) / step));
+  const cols = columns(canvas, m);
   let y = 0;
   let first = true;
   for (const section of sections) {
-    if (section.items.length === 0) continue;
+    if (section.items.length === 0 && !section.rows) continue;
     if (!first) y += m.sectionGap;
     first = false;
     place(section.head, 0, y);
     y += section.head.offsetHeight + m.headGap;
     section.items.forEach((item, i) => place(item, (i % cols) * step, y + Math.floor(i / cols) * step));
-    y += Math.ceil(section.items.length / cols) * step - m.gap;
+    y += Math.max(section.rows ?? 0, Math.ceil(section.items.length / cols)) * step - m.gap;
   }
   const height = `${Math.max(0, y)}px`;
   if (canvas.style.height !== height) canvas.style.height = height;
-}
-
-export function layoutRow(list: HTMLElement, m: Metrics): void {
-  const step = m.size + m.gap;
-  (Array.from(list.children) as HTMLElement[]).forEach((item, i) => place(item, i * step, 0));
 }
