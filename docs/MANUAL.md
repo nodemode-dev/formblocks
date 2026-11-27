@@ -533,11 +533,14 @@ This is 0.6.0, in active development and functional. Here is what is not there, 
 
 **Not built in the window yet**
 
-- A tool bar and the hide tool: the stamp, brush, sampler, move handles and pivot tool are on keys (C, B, I, M, J) and in Search Commands, not in a row of buttons. Hide is H.
-- A context menu on the right button, a View menu for the camera, and saving a camera position.
+- A tool bar and the hide tool: the stamp, brush, sampler, move handles and pivot tool are on keys (C, B, I, M, J) and in Search Commands, not in a row of buttons, and the pick modes are on Q with no button in the top bar. Hide is H. The stamp takes the selection or one clicked part, not every part in a dragged box.
+- A context menu on the right button in the viewport, a View menu in the viewport's corner, and camera commands: a camera position is neither saved in the project file nor reachable from the command line or an agent.
+- Changing a key: the Keys page of Preferences lists every key and changes none.
+- Preferences for strict seating, edge lines, the ground, reduced motion, the thumbnail size, the field of view, the wheel's direction and how often a safety copy is made.
+- In the palette, a pin that keeps a part at the top of Recent. In the model tree, a small picture on each row, dragging a submodel's row into the viewport, and keeping which rows are open in the project file. In Details, typing a new turn or choosing a colour: those rows are read only, and the position is the one you can type.
 - Any limit on how far a hinge opens or a beam turns on a pin.
 - Ball joints, a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, a pin that holds its angle, and flexible parts such as hoses and strings. Pins and axles are the joins added in this version (see "Pins and axles").
-- Double-clicking a use of a submodel does not enter it (select it and press Enter) and there is no "Open alone" view of a submodel by itself.
+- An "Open alone" view of a submodel by itself; a submodel is edited in place (double-click a use, or select it and press Enter).
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
 - Instruction pages, photoreal rendering, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
