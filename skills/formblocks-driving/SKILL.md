@@ -29,7 +29,6 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 | Checking a build: the overlap check, floating parts, reading the model back, counting parts | `sub-skills/checking-a-model/SUB-SKILL.md` |
 | Library status, no library installed, a folder the person already has, the fetch that only the person can consent to | `sub-skills/parts-library/SUB-SKILL.md` |
 | The window asking the person, Allow once and Always allow, saves outside the model's folder, declines, shared undo | `sub-skills/working-with-the-person/SUB-SKILL.md` |
-| Finding parts, placing and seating them, checking overlaps, changing, saving, undo and redo | `sub-skills/building-models/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
 
 ## Core loop
