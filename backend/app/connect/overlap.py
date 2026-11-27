@@ -87,12 +87,44 @@ def depth(a: Oriented, b: Oriented) -> float | None:
     return least if least < math.inf else None
 
 
+def body_slabs(info: PartInfo, margin: float = MARGIN) -> tuple[Box, ...]:
+    whole = body_box(info, margin)
+    slabs = info.shape.slabs
+    if whole is None or len(slabs) < 2:
+        return () if whole is None else (whole,)
+    top, bottom = whole[0][1], whole[1][1]
+    shrunk = []
+    for lo, hi in slabs:
+        low = max(lo[1], top)
+        high = min(hi[1], bottom)
+        if low > high:
+            continue
+        x0, x1 = lo[0] + margin, hi[0] - margin
+        z0, z1 = lo[2] + margin, hi[2] - margin
+        if x0 > x1:
+            x0 = x1 = (lo[0] + hi[0]) / 2
+        if z0 > z1:
+            z0 = z1 = (lo[2] + hi[2]) / 2
+        shrunk.append(((x0, low, z0), (x1, high, z1)))
+    return tuple(shrunk) or (whole,)
+
+
 def overlaps(a_info: PartInfo, a_pose: Pose, b_info: PartInfo, b_pose: Pose, margin: float = MARGIN) -> float | None:
     a_box = body_box(a_info, margin)
     b_box = body_box(b_info, margin)
     if a_box is None or b_box is None:
         return None
-    return depth(oriented(a_box, a_pose), oriented(b_box, b_pose))
+    if depth(oriented(a_box, a_pose), oriented(b_box, b_pose)) is None:
+        return None
+    worst: float | None = None
+    b_parts = [oriented(slab, b_pose) for slab in body_slabs(b_info, margin)]
+    for slab in body_slabs(a_info, margin):
+        mine = oriented(slab, a_pose)
+        for theirs in b_parts:
+            found = depth(mine, theirs)
+            if found is not None and (worst is None or found > worst):
+                worst = found
+    return worst
 
 
 def check(
