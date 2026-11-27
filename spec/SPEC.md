@@ -439,6 +439,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - An overlap switch in the status bar (1.1), lit when the check is on; O toggles it. [S28, S35; our own design]
 - With the check on, parts that overlap another part are drawn as wireframe in the warning colour, so the clash can be seen through. [S35]
+  Built in 0.5.0 as the nearest the instanced drawing allows: each part of a real overlap (8.2, never a nested or fitted pair) keeps its shape with its faces washed almost to the background and its edges in the warning colour, and is drawn so again whenever the model changes; turning the check off draws it as before. [our own design]
 - The tooltip on the switch says plainly that the check is a guide, not a proof that a model can be built. [S35]
 - Beside it, a "Nested" switch, also in Preferences as "Report nested pairs", chooses whether nested pairs (8.2) are reported too; off by default, the proposed default awaiting the owner's decision. Built in 0.5.0. [our own design]
 

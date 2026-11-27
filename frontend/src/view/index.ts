@@ -35,6 +35,7 @@ export interface Viewport {
   setDoc(doc: ViewDoc): void;
   applyChanges(changes: ViewChanges): void;
   setSelection(ids: string[]): void;
+  setOverlaps(ids: string[]): void;
   setStep(index: number | null): void;
   setGhost(g: GhostSpec | null): void;
   fit(): void;
@@ -270,6 +271,9 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     },
     setSelection(ids) {
       model.setSelection(ids);
+    },
+    setOverlaps(ids) {
+      model.setOverlaps(ids);
     },
     setStep(index) {
       model.setStep(index);
