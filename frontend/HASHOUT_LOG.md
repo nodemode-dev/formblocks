@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The ghost shows the connectors it would join · 0.3.0 (src/ui/placing.ts)
+
+`SPEC.md` 4.2 asks for small marks at the connectors a seated ghost would join. The preview answers them as `marks` in the scene's axes and the viewport's ghost already draws a `marks` list; the placing module now keeps the marks of the last free place with its pose and hands them over. A blocked place keeps the last free place's marks, which the viewport does not draw while the ghost is blocked. Checked headless: a 2 by 2 plate held over a 2 by 4 brick showed the selection-coloured squares on the studs it would join.
+
 ## Nothing is drawn under the pointer until the engine has answered where · 0.3.0 (src/ui/placing.ts, src/view/ghost.ts)
 
 A pick showed the ghost at the origin until the first preview answer came back, so on a slow engine a brick flashed in the middle of the ground before jumping under the pointer. The ghost could not simply be left unset, because the viewport sends pointer rays only while a ghost is held. The placing module now sets the ghost with no position until the first answer, and the viewport keeps such a ghost held (its mesh loads, rays go out) but draws nothing; a new pick forgets the last place. After a turn, which asks again, the ghost stays at its last place in the new rotation. Checked headless with the first preview held back by a route: nothing was drawn while it waited, and the ghost appeared under the pointer when it was let through.
