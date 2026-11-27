@@ -4,6 +4,7 @@ import { setClickPort, setEmptyDoubleClick } from '../view/click-hub';
 import { viewExtras } from '../view/extras';
 import { commands, type WindowCommand } from './commands';
 import { anyDialogOpen } from './dialogs';
+import { currentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { viewport } from './model-view';
 import { notice, noticeError, noticeOver } from './notice';
@@ -136,6 +137,7 @@ function nextPickMode(): void {
 let sampling = false;
 
 function startSampler(): void {
+  stamping = brushing = false;
   sampling = true;
   notice(E.sampling);
 }
@@ -150,6 +152,7 @@ function sample(id: string): void {
 let stamping = false;
 
 function stamp(): void {
+  sampling = brushing = false;
   if (some()) { stamping = false; holdCopies(); return; }
   stamping = true;
   notice(E.stamping);
@@ -162,7 +165,30 @@ function stampFrom(id: string): void {
   holdCopies([id]);
 }
 
+let brushing = false;
+
+function startBrush(): void {
+  stamping = false;
+  sampling = false;
+  brushing = true;
+  notice(E.brushing);
+}
+
+function brushOn(id: string): void {
+  const p = docStore.placements.get(id);
+  const colour = currentColour();
+  if (p && p.colour !== colour) void runCommand('part.recolour', { ids: [id], colour });
+}
+
+function selectTool(): void {
+  const was = sampling ? E.sampling : stamping ? E.stamping : brushing ? E.brushing : '';
+  sampling = stamping = brushing = false;
+  togglePivotTool(false);
+  if (was) noticeOver(was);
+}
+
 setClickPort((id, add) => {
+  if (brushing && !add) { brushOn(id); return true; }
   if (stamping && !add) { stampFrom(id); return true; }
   if (sampling && !add) { sample(id); return true; }
   if (pickMode === 'one') return false;
@@ -174,6 +200,7 @@ function escape(): void {
   if (cancelTurn() || cancelDrag()) return;
   if (sampling) { sampling = false; noticeOver(E.sampling); return; }
   if (stamping) { stamping = false; noticeOver(E.stamping); return; }
+  if (brushing) { brushing = false; noticeOver(E.brushing); return; }
   if (holding()) { cancelPick(); return; }
   if (some()) { void runCommand('select.clear'); return; }
   if (docStore.state.editing.length > 1) { void runCommand('submodel.leave'); return; }
@@ -221,6 +248,8 @@ commands.add(
   c('select.pickMode', E.pickMode, sel, 'brick', 'Q', nextPickMode),
   c('colours.sampler', E.sampler, ed, 'brick', 'I', startSampler),
   c('edit.stamp', E.stamp, ed, 'duplicate', 'C', stamp),
+  c('colours.brush', E.brush, ed, 'brick', 'B', startBrush),
+  c('edit.selectTool', E.selectTool, sel, 'brick', 'V', selectTool),
   c('edit.escape', E.escape, sel, 'close', 'Escape', escape),
   c('edit.delete', E.del, ed, 'delete', 'Delete', () => { if (some()) void runCommand('part.delete', { ids: selected() }); }, ['Backspace'], some),
   c('edit.duplicate', E.duplicate, ed, 'duplicate', 'Mod+D', duplicate, undefined, some),

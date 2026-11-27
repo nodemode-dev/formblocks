@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## B is the brush and V the select tool · 0.6.0 (src/ui/edit-keys.ts)
+
+`SPEC.md` 3.2 and 18.2. B starts the brush: each plain click on a part, taken through the view's click port before it can select, runs `part.recolour` with the current colour on that part alone, one undo step each, and a part already in that colour is left alone so no empty step is made (3.3). It stays on until Esc or V. Dragging across parts to recolour each one crossed as one change is not built: a drag that starts on a part is a move (5.1), and the brush would need a gesture of its own in the view. V returns to the select tool from the brush, the sampler, the stamp or the pivot tool; the pick mode chosen with Q stays, as 6.2 asks. Only one of the brush, the sampler and the stamp is on at a time. Checked headless on 7230 with yellow current: two clicks made a red and a blue brick yellow, Ctrl+Z gave the blue one back, V and a click selected it.
+
 ## The status bar gives its words the room the switches and progress did not use · 0.6.0 (src/styles/status.css)
 
 At 1280 by 720 the status bar read "1 part sel..." and "Step 8 of...": every switch kept a 72 pixel text cell (wide enough for "Overlap off" but four times "Stud" or "90°"), and the progress cell kept 144 pixels beside the pointer's 173 for work that is shown now and then. The progress line now shares the pointer position's cell, which is hidden while work is shown (both reserved, so neither moves anything), the grid and angle switches keep half a cell and snap and nested four fifths, each still fixed so on and off change no width, and the selection gets a little more of the free room than the step. Between 1024 and 1279 pixels the pointer's cell is 115 pixels and the version is not shown. Measured headless with a part selected: at 1280 the selection cell is 158 pixels and shows "1 part selected in 1 colour" and the step cell "Step 8 of 8 · Main model" whole (124 and 103 cut before); at 1024 they are 130 and 108 (39 and 32 before); layout shift 0.
