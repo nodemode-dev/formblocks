@@ -245,3 +245,23 @@ The **Part** and **Colour** columns are LDraw part and colour numbers, the numbe
 The window draws the picture off screen in tiles, so a large size works, but it takes the time a large picture takes; the panel says "Drawing 872 by 794 pixels." and, for each step, "Drawing step 2 of 3." while it works.
 
 A picture is always drawn by the open window. A command line or an agent program that asks for a picture (`./formblocks cli run picture.save path=/home/you/car.png`) is refused when no window is open ("No FormBlocks window is open, and the engine cannot draw by itself"), and when a window is open it draws the picture for them.
+
+## Files
+
+### The three kinds of model file
+
+- **`.ldr`** is an LDraw model: plain text, one line for each part (its colour number, its place and turn, and its part file), with `0 STEP` between steps. Every LDraw program opens it.
+- **`.mpd`** is the same format holding several models in one file, one `0 FILE` section for the main model and one for each submodel.
+- **`.fblk`** is FormBlocks' project file. It is the same LDraw text, so other programs can still read the model, plus a few lines beginning `0 !FORMBLOCKS` that other programs skip: the library update the model was built with, the snap and grid step, and the step shown. Keep your work in `.fblk`; export `.ldr` or `.mpd` when you want to give the model to another program. Exported files do not carry FormBlocks' own lines.
+
+A model never contains a library part's own lines: it refers to `3001.dat` by name, and the file that holds the shape is in the parts library. Opening a file whose parts are not in your library still works; those parts are marked **Not in this library** in the lists.
+
+### New, open, save
+
+- **New Model** (Ctrl+N) starts a model called Untitled with one empty step.
+- **Open...** (Ctrl+O) opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file. A small box asks for its full path and lists your **recent files** under it; the start card lists them too. A `.dat` file, which is a single part, opens as a new model holding one of that part.
+- **Save** (Ctrl+S) writes to the file the model came from when it is a `.fblk`. A model that was never saved, or that came from an LDraw file, asks where first.
+- **Save As...** (Ctrl+Shift+S) asks for a path. Its box says: a path ending in `.fblk` is the project file; `.ldr` or `.mpd` exports LDraw without FormBlocks' own state. After saving, the status bar says "Saved house.ldr."
+- A dot after the model's name in the top bar means unsaved changes. Starting a new model or opening another one with unsaved changes asks **Save**, **Discard** or **Cancel**.
+
+The engine keeps the open model, so reloading the window shows the same model and the same selection. That is not a save: nothing is written to your file until you save.
