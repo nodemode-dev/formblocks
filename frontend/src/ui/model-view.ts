@@ -69,7 +69,8 @@ onShellMounted(({ hosts }) => {
   if (!load) return;
   const host = hosts.viewport;
   void load().then((m) => {
-    view = m.createViewport(host, {
+    if (typeof m.createViewport !== 'function') return;
+    view =m.createViewport(host, {
       fetchMesh: (part) => api.mesh(part),
       colours: () => colourTable(),
       onPick: pick,

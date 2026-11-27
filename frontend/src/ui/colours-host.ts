@@ -20,6 +20,7 @@ onShellMounted(({ hosts }) => {
   const load = palettes['./palette/index.ts'];
   if (!load) return;
   void load().then((m) => {
+    if (typeof m.mountColourPalette !== 'function') return;
     const palette = m.mountColourPalette(hosts.colours, { get: (path) => api.get(path), onChoose: chooseColour });
     palette.setCurrent(currentColour());
     onCurrentColour((code) => palette.setCurrent(code));

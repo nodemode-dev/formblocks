@@ -30,6 +30,7 @@ onShellMounted(({ hosts }) => {
   const load = palettes['./palette/index.ts'];
   if (!load) return;
   void load().then((m) => {
+    if (typeof m.mountPartsPalette !== 'function') return;
     const p = m.mountPartsPalette(hosts.panel, {
       get: (path) => api.get(path),
       put: (path, body) => api.put(path, body),
