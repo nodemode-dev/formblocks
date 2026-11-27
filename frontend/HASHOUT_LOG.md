@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Below 1024 pixels the status bar keeps the selection, the step and the switches · 0.3.0 (src/styles/status.css)
+
+At 900 pixels the eight cells left the selection and the step a letter each, because the pointer's place, the progress and the version keep fixed widths. Below 1024 pixels, where `SPEC.md` 1.4 already closes the side columns, those three cells take no width and are hidden (the library card shows a fetch's progress itself), the three text cells share the rest, and the switches' text is narrower. A media query cannot read a custom property, so the breakpoint is written as the number, as the shell's is. Looked at headless at 900 by 700: "Nothing selected", "Step 1 of 1 · Main model" and the three switches read whole.
+
 ## The start card greets an empty model with new, open and the recent files · 0.3.0 (src/ui/start-card.ts, src/styles/card.css, src/ui/strings.ts, src/ui/features.ts)
 
 `SPEC.md` 1.3 shows a start card in the viewport when no model is open, with new model, open and the recent files. The engine always holds a model (a new engine starts an empty Untitled), so "no model open" is read as a model with no placements, no file, no unsaved changes and nothing to undo: exactly the state of a first start or of New. The card says how to place the first part, offers New model and Open (the same window commands as the top bar, so unsaved changes are still asked about), and lists up to five recent files from `model.recent`, asked once per revision while the card shows. It is an overlay in the hud like the library card, so it moves nothing, and it steps aside while a part is held so the person can drop where it was; the first drop removes it for good. Below the library card in importance: with no library it stays hidden and the library card speaks. Checked headless: on an empty Untitled model the card listed three.fblk and tower.fblk, and clicking three.fblk opened it and hid the card.

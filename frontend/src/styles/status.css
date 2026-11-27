@@ -15,6 +15,11 @@
 .ui-status-progress[data-on="true"] { visibility: visible; }
 .ui-status-progress-text { overflow: hidden; text-overflow: ellipsis; }
 .ui-status-progress-bar { height: var(--progress-h); border-radius: var(--radius-pill); background: var(--line-2); overflow: hidden; }
+@media (max-width: 1023px) {
+  .ui-status { grid-template-columns: var(--space-2) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 0 auto 0 0; column-gap: var(--space-2); }
+  .ui-status-at, .ui-status-progress, .ui-status-version { visibility: hidden; }
+  .ui-status-switch { grid-template-columns: var(--icon-sm) calc(var(--cell-w) * 0.8); }
+}
 .ui-status-progress-fill { display: block; height: 100%; background: var(--accent-color); transform-origin: 0 50%; transform: scaleX(0); }
 .ui-status-dot { width: var(--space-2); height: var(--space-2); flex: none; border-radius: var(--radius-pill); background: var(--text-muted); }
 .ui-status-link[data-state="open"] .ui-status-dot { background: var(--ok); }
