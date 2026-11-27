@@ -352,6 +352,73 @@ def _turn_clashes(doc, moves: dict, stamp) -> tuple:
     return tuple(found)
 
 
+@dataclass(frozen=True)
+class Copied:
+    part: str
+    colour: int
+    position: list
+    rotation: list
+    use: bool
+
+
+def _part_bottom(part: str, pose: Pose) -> float | None:
+    box = placed_box(pose, connect_host.service().info(part).shape.bounds)
+    return None if box is None else box[1][1]
+
+
+def paste(doc, key: str, items: list, origin: list, direction: list, rotation: list | None = None, held: int | None = None, snap=None, stamp=None) -> Drag:
+    names = {"c%d" % (i + 1): item for i, item in enumerate(items)}
+    before = {cid: Pose.from_ldraw(item.position, item.rotation) for cid, item in names.items()}
+    parts = [cid for cid, item in names.items() if not item.use]
+    if not parts:
+        raise CommandError("text: the lines hold only uses of submodels, which cannot be held under the pointer; paste them with delta instead.")
+    bottoms = {cid: b for cid in parts if (b := _part_bottom(names[cid].part, before[cid])) is not None}
+    lead = max(bottoms, key=lambda cid: (bottoms[cid], -int(cid[1:]))) if bottoms else parts[0]
+    spin = Pose()
+    if rotation is not None:
+        spin = Pose(tuple(ldraw_rotation(rotation))).compose(Pose(before[lead].rotation).inverse())
+    turn = list(Pose(spin.rotation).compose(before[lead]).rotation)
+    found = attempt(doc, key, names[lead].part, origin, direction, None, held, (), snap, stamp, turn)
+    pose = None if found.tried is None else found.tried.pose
+    if pose is None:
+        return Drag(lead, list(names), found, {}, lead=lead, held=held)
+    rigid = pose.compose(before[lead].inverse())
+    moved = {cid: pose if cid == lead else rigid.compose(before[cid]) for cid in names}
+    lowest = max((b for cid in parts if (b := _part_bottom(names[cid].part, moved[cid])) is not None), default=0.0)
+    lifted = lowest if lowest > 1e-6 else 0.0
+    moves = {cid: Pose(tuple(round(v, 9) + 0.0 for v in p.rotation), tuple(round(v, 3) + 0.0 for v in p.moved((0.0, -lifted, 0.0)).translation)) for cid, p in moved.items()}
+    clashes = () if found.blocked else _pasted_clashes(doc, key, {cid: moves[cid] for cid in parts}, names, "" if lifted else lead, stamp)
+    return Drag(lead, list(names), found, moves, clashes, lead, round(lifted, 3), held)
+
+
+def _pasted_clashes(doc, key: str, moves: dict, names: dict, lead: str, stamp) -> tuple:
+    if not connect_host.options().overlap.enabled:
+        return ()
+    hash_ = connect_host.hash_of(doc.model, key, stamp)
+    held = connect_host.service()
+    found = []
+    for cid, pose in moves.items():
+        if cid == lead:
+            continue
+        placed = Placed.of(cid, 0, pose, held.info(names[cid].part))
+        for other in neighbours(hash_, placed.info, pose, reach=0.0, exclude=[]):
+            if joined(placed, other):
+                continue
+            depth = box_overlap(placed.info, pose, other.info, other.pose)
+            if depth is not None:
+                found.append(Overlap(cid, other.key, depth))
+    return tuple(found)
+
+
+def paste_answer(found: Drag, items: list) -> dict:
+    out = drag_answer(found)
+    names = {"c%d" % (i + 1): item for i, item in enumerate(items)}
+    for move in out["moves"]:
+        item = names[move["id"]]
+        move["part"], move["colour"] = item.part, item.colour
+    return out
+
+
 def overlaps_after(doc, moves: dict, stamp=None) -> tuple:
     return _turn_clashes(doc, moves, stamp)
 
