@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The pivot tool sets the pivot where the person clicks · 0.5.0 (src/ui/placing.ts)
+
+`SPEC.md` 5.2: with the pivot tool on (J) and parts selected, a plain click asks `part.pivot` with the selection and the click's ray; the engine answers the point on the part it meets, or the stud or other connector within 8 LDU of it, and the dial moves there with its three rings. The chosen point stays for turns of the same selection, so a part can be turned about one corner again and again; a new selection, leaving the tool, or a click that meets no part goes back to the engine's centre. Checked headless on 7230: with a 3001 selected and the tool on, a click on its front face moved the rings to that point without changing the selection, a quarter turn on the Y ring turned the brick about it as one Rotate step, and a click on the ground put the rings back about the brick's centre.
+
 ## The column writes nothing to the engine before it has heard the engine · 0.5.0 (src/ui/splits.ts)
 
 Checked headless with a fresh browser profile against an engine holding a layout (palette 300, details folded, the Parts tab): the tab bar's first `show` keeps the tab, which scheduled a write of the window's default layout 400 ms later, and the engine's answer, which comes after the window is shown even unthrottled (the fonts are ready first), was kept for the next start and then overwritten by that write, so the person's layout was lost. `keep` now writes only the local mirror until the engine's first settings answer has been read; after it, every change is written as before. Walked again under 4x CPU and a slow network and without throttling: the first load showed the defaults and left the engine's layout alone, the reload opened with the palette at 300, details folded and the Parts tab, with no layout shift.

@@ -1,7 +1,7 @@
 import { api, call, type Pose, type Ray } from '../io/api';
 import { settings } from '../io/settings';
 import { setDragPort, setHoldingCopies, showDragGhosts, type DragGhost } from '../view/drag-hub';
-import { previewTurn, setDialState, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
+import { previewTurn, setDialState, setPointPick, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
 import { currentColour, onCurrentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { store, stored } from './dom';
@@ -448,15 +448,37 @@ async function askPivot(): Promise<void> {
 export function togglePivotTool(on = !tool): void {
   if (on === tool) return;
   tool = on;
-  paintDial();
+  if (!on && pivot?.kind === 'point') void askPivot();
+  else paintDial();
 }
+
+async function askPivotAt(ray: Ray): Promise<void> {
+  const ids = pivot?.ids ?? [];
+  const token = ++pivotToken;
+  try {
+    const answer = await api.run('part.pivot', { ids, origin: ray.origin, direction: ray.dir });
+    if (token !== pivotToken || turning) return;
+    pivot = answer.result as Pivot;
+    paintDial();
+  } catch {
+    if (token === pivotToken) void askPivot();
+  }
+}
+
+setPointPick((ray) => {
+  if (!tool || !pivot || turning || held || drag) return false;
+  void askPivotAt(ray);
+  return true;
+});
 
 docStore.onChange((c) => {
   if (turning) return;
   const chosen = docStore.state.selection;
   const was = c.before?.selection ?? [];
+  const same = chosen.length === was.length && chosen.every((id, i) => id === was[i]);
+  if (same && !c.reset && pivot?.kind === 'point' && !chosen.some((id) => c.removed.has(id))) return;
   const moved = chosen.some((id) => c.touched.has(id) || c.removed.has(id));
-  if (c.reset || moved || chosen.length !== was.length || chosen.some((id, i) => id !== was[i])) void askPivot();
+  if (c.reset || moved || !same) void askPivot();
 });
 
 onPick(() => paintDial());
@@ -496,7 +518,8 @@ function endTurn(t: Turning): void {
   previewTurn(null);
   setDialState(null);
   noticeOver(told);
-  void askPivot();
+  if (pivot?.kind === 'point') paintDial();
+  else void askPivot();
 }
 
 async function putTurn(t: Turning): Promise<void> {
