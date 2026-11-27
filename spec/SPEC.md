@@ -1050,6 +1050,7 @@ The ids the engine's catalogue holds in 0.2.0 are the authority. The command tab
 | `submodel` | `list` (read), `enter`, `leave` (view), `create`, `dissolve`, `independent`, `rename`, `delete` (change) | `submodel.list`, `submodel.enter`, `submodel.leave`, `submodel.pack`, `submodel.unpack`, `submodel.independent`, `submodel.rename`, `submodel.delete` | 10 [our own design] |
 | `overlap` | `check` (read), `set` (view) | `overlap.check`, `overlap.set` | 8 [our own design] |
 | `snap`, `grid` | `snap.set`, `grid.step` (view) | `snap.set`, `grid.step`; the kind "settings" of 7.6 is registered as view: no undo step, no model change | 7 [our own design] |
+| `angle` | `angle.step` (view), built in 0.5.0 | the angle step of 5.2 and 17.2, registered as view like `grid.step` | 5, 17 [our own design] |
 | `parts` | `search`, `show`, `list` (read), `list_save` (file) | `parts.search`, `parts.info`, `parts.list`, `parts.list_save` | 2, 13 [our own design] |
 | `colours` | `list`, `used` (read), `current` (view) | `colours.list`, `colours.used`, `colours.current`; the kind "settings" of 3.4 is registered as view, as for the switches | 3 [our own design] |
 | `library` | `status` (read) | `library.status` | 17 [our own design] |
