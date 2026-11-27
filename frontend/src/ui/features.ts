@@ -8,3 +8,4 @@ import './steps-tab';
 import './details';
 import './file-actions';
 import './library-card';
+import './hud';

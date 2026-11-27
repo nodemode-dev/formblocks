@@ -90,6 +90,13 @@ export const S = {
     unused: 'unused',
     enterSub: 'Edit {name} in place',
   },
+  hud: {
+    path: 'Where you are editing',
+    here: 'The submodel being edited',
+    back: 'Go back to this level',
+    showAll: 'Show all ({n})',
+    showAllHint: 'Show every hidden part again · Shift+H',
+  },
   library: {
     title: 'The parts library',
     lead: 'FormBlocks builds with the LDraw parts library. Use a copy already on this computer, or fetch it once.',

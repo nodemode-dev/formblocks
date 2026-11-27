@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The path and Show all float over the viewport's corners · 0.3.0 (src/ui/hud.ts, src/styles/card.css, src/ui/strings.ts, src/ui/features.ts)
+
+`SPEC.md` 10.3 shows where the person is as a path at the top left of the viewport ("Main model › Wall › Window"), each name a way back to that level; 9.2 puts a "Show all" button in the top right corner with the number of hidden items while anything is hidden. Both are in the hud layer above the canvas, positioned absolutely, so appearing and disappearing moves nothing. The path is the engine's `editing` list, patched by depth and name, shown only below the main model; a click on an earlier name runs `submodel.leave` as many times as there are levels below it, stopping if the engine refuses one. The count is the hidden placements of the submodel being edited, a use counting as one (9.2), and the button runs `part.show` with no ids (9.5). Checked headless: inside a submodel Wall with one part hidden, the path read Main model › Wall and the button Show all (1).
+
 ## The switches call the catalogue's snap.set, grid.step and overlap.set · 0.3.0 (src/ui/status.ts)
 
 The engine lane added the three setting commands of `SPEC.md` 7.6 and 8.4 to the catalogue, which also keep snap and the grid step in the project file. `SPEC.md` 18.4 says keys call catalogue commands, so S, G, O and the three status bar buttons now run `snap.set`, `grid.step` and `overlap.set` instead of writing the settings route themselves, and read the settings again when the command returns (the engine's `settings` event does the same for changes made elsewhere). Checked with keys in the headless page: G moved Stud to Plate, S turned snap off, O turned the check on, and the reverse keys put all three back.
