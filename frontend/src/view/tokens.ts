@@ -9,6 +9,7 @@ export interface SceneInk {
   ghost: THREE.Color;
   blocked: THREE.Color;
   axisX: THREE.Color;
+  axisY: THREE.Color;
   axisZ: THREE.Color;
 }
 
@@ -21,6 +22,7 @@ const WANTED: Array<[keyof SceneInk, string, string]> = [
   ['ghost', '--view-ghost', '--text-secondary'],
   ['blocked', '--view-blocked', '--warn'],
   ['axisX', '--view-axis-x', '--danger'],
+  ['axisY', '--view-axis-y', '--ok'],
   ['axisZ', '--view-axis-z', '--accent-color'],
 ];
 
