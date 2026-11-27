@@ -1,4 +1,4 @@
-import type { ColourTable, DocChanges, ModelDoc, Ray } from '../io/api';
+import type { Colour, DocChanges, ModelDoc, Ray } from '../io/api';
 
 export type PointerPhase = 'move' | 'commit' | 'cancel';
 export type ViewName = 'iso' | 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom';
@@ -7,7 +7,7 @@ export interface Ghost { part: string; colour: number; position: number[]; rotat
 
 export interface ViewportDeps {
   fetchMesh(part: string): Promise<ArrayBuffer>;
-  colours(): Promise<ColourTable>;
+  colours(): Promise<Colour[]>;
   onPick(ids: string[], additive: boolean): void;
   onHover(id: string | null): void;
   onPointer(ray: Ray, phase: PointerPhase): void;

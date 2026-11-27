@@ -6,7 +6,7 @@ import type { Ghost, PointerPhase, ViewModule, Viewport, ViewName } from './moun
 import { noticeError } from './notice';
 import { runCommand } from './run';
 
-const views = import.meta.glob<ViewModule>('../view/index.ts');
+const views = import.meta.glob<ViewModule>('../view/index.ts', { eager: true });
 
 let view: Viewport | null = null;
 const ready = new Set<(v: Viewport) => void>();
@@ -65,24 +65,26 @@ function feed(v: Viewport): void {
 }
 
 onShellMounted(({ hosts }) => {
-  const load = views['../view/index.ts'];
-  if (!load) return;
+  const m = views['../view/index.ts'];
+  if (typeof m?.createViewport !== 'function') return;
   const host = hosts.viewport;
-  void load().then((m) => {
-    if (typeof m.createViewport !== 'function') return;
-    view =m.createViewport(host, {
+  try {
+    view = m.createViewport(host, {
       fetchMesh: (part) => api.mesh(part),
-      colours: () => colourTable(),
+      colours: () => colourTable().then((t) => t.colours),
       onPick: pick,
       onHover: (id) => { for (const fn of hover) fn(id); },
       onPointer: (ray, phase) => { for (const fn of pointer) if (fn(ray, phase)) return; },
     });
-    const v = view;
-    if (docStore.ready) feed(v);
-    for (const fn of ready) fn(v);
-    ready.clear();
-    new ResizeObserver(() => v.resize()).observe(host);
-  }, noticeError);
+  } catch (err) {
+    noticeError(err);
+    return;
+  }
+  const v = view;
+  if (docStore.ready) feed(v);
+  for (const fn of ready) fn(v);
+  ready.clear();
+  new ResizeObserver(() => v.resize()).observe(host);
 
   docStore.onChange((c) => {
     const v = view;

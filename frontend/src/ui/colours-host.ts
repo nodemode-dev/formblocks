@@ -6,7 +6,7 @@ import { noticeError } from './notice';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
 
-const palettes = import.meta.glob<PaletteModule>('./palette/index.ts');
+const palettes = import.meta.glob<PaletteModule>('./palette/index.ts', { eager: true });
 
 export function chooseColour(code: number): void {
   setCurrentColour(code);
@@ -17,12 +17,13 @@ export function chooseColour(code: number): void {
 }
 
 onShellMounted(({ hosts }) => {
-  const load = palettes['./palette/index.ts'];
-  if (!load) return;
-  void load().then((m) => {
-    if (typeof m.mountColourPalette !== 'function') return;
+  const m = palettes['./palette/index.ts'];
+  if (typeof m?.mountColourPalette !== 'function') return;
+  try {
     const palette = m.mountColourPalette(hosts.colours, { get: (path) => api.get(path), onChoose: chooseColour });
     palette.setCurrent(currentColour());
     onCurrentColour((code) => palette.setCurrent(code));
-  }, noticeError);
+  } catch (err) {
+    noticeError(err);
+  }
 });

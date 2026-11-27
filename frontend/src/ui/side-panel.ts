@@ -9,7 +9,7 @@ import { pick } from './placing';
 import { onShellMounted } from './shell';
 import { S } from './strings';
 
-const palettes = import.meta.glob<PaletteModule>('./palette/index.ts');
+const palettes = import.meta.glob<PaletteModule>('./palette/index.ts', { eager: true });
 
 let parts: PartsPalette | null = null;
 
@@ -27,27 +27,30 @@ commands.add({
 });
 
 onShellMounted(({ hosts }) => {
-  const load = palettes['./palette/index.ts'];
-  if (!load) return;
-  void load().then((m) => {
-    if (typeof m.mountPartsPalette !== 'function') return;
-    const p = m.mountPartsPalette(hosts.panel, {
+  const m = palettes['./palette/index.ts'];
+  if (typeof m?.mountPartsPalette !== 'function') return;
+  let p: PartsPalette;
+  try {
+    p = m.mountPartsPalette(hosts.panel, {
       get: (path) => api.get(path),
       put: (path, body) => api.put(path, body),
       thumbnail,
       currentColour,
       onChoose: (part) => pick(part),
     });
-    parts = p;
-    onCurrentColour((code) => p.setColour(code));
-    let found = library.usable;
-    let ready = !!library.status?.index_ready;
-    library.onChange((s) => {
-      const nowFound = !!s?.found;
-      const nowReady = !!s?.index_ready;
-      if (nowFound !== found || nowReady !== ready) p.refresh();
-      found = nowFound;
-      ready = nowReady;
-    });
-  }, noticeError);
+  } catch (err) {
+    noticeError(err);
+    return;
+  }
+  parts = p;
+  onCurrentColour((code) => p.setColour(code));
+  let found = library.usable;
+  let ready = !!library.status?.index_ready;
+  library.onChange((s) => {
+    const nowFound = !!s?.found;
+    const nowReady = !!s?.index_ready;
+    if (nowFound !== found || nowReady !== ready) p.refresh();
+    found = nowFound;
+    ready = nowReady;
+  });
 });
