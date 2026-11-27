@@ -172,9 +172,27 @@ tabHost('steps', (host) => {
   });
   list.addEventListener('dblclick', (e) => {
     const node = (e.target as HTMLElement).closest<HTMLElement>('.ui-steps-row');
-    const n = Number(node?.dataset.key?.slice(1));
+    if (node) startRename(node);
+  });
+  list.addEventListener('keydown', (e) => {
+    if (e.target !== list || e.altKey || e.ctrlKey || e.metaKey) return;
+    const r = scroller.itemAt(scroller.currentIndex);
+    if (r?.kind !== 'step') return;
+    if (e.key === 'F2') {
+      const node = list.querySelector<HTMLElement>(`.ui-steps-row[data-index="${scroller.currentIndex}"]`);
+      if (!node) return;
+      e.preventDefault();
+      startRename(node);
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      e.stopPropagation();
+      void runCommand('step.delete', { step: r.step.number });
+    }
+  });
+  const startRename = (node: HTMLElement): void => {
+    const n = Number(node.dataset.key?.slice(1));
     const step = docStore.editing()?.steps.find((st) => st.number === n);
-    if (!node || !step) return;
+    if (!step) return;
     const name = q(node, '.ui-steps-name');
     const field = el<HTMLInputElement>(`<input class="ui-input ui-steps-rename" type="text" maxlength="200" aria-label="${T.rename}" spellcheck="false">`);
     field.value = step.name ?? '';
@@ -190,11 +208,10 @@ tabHost('steps', (host) => {
     };
     field.addEventListener('keydown', (k) => {
       k.stopPropagation();
-      if (k.key === 'Enter') finish(true);
-      if (k.key === 'Escape') finish(false);
+      if (k.key === 'Enter' || k.key === 'Escape') { finish(k.key === 'Enter'); list.focus(); }
     });
     field.addEventListener('blur', () => finish(true));
-  });
+  };
   const DRAG = 'application/x-formblocks-steps';
   let dragging: Row | null = null;
   let over: HTMLElement | null = null;

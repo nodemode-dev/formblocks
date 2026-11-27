@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A step row is named with F2 and deleted with Delete · 0.6.0 (src/ui/steps-tab.ts)
+
+`SPEC.md` 11.3 has a step's name typed on its row and a step deleted from its row, but both needed the pointer: a double-click for the name field and the row's small delete button, which is out of the tab order like every button inside a windowed row. With the Steps list focused, F2 on a step row opens the same name field, Enter keeps and Esc drops what was typed, and either puts focus back on the list so the arrows go on; Delete or Backspace on a step row runs `step.delete` for that step and is kept from the window's own Delete, which would have deleted the selected parts. On a part row Delete is left to the window, which deletes the selection the row click made. Walked headless on the car: F2 on step 3, "Chassis" and Enter named it with focus back on the list; Delete then removed it and its three parts joined step 4 (seven steps left); layout shift 0.
+
 ## The step chips are one tab stop · 0.6.0 (src/ui/step-strip.ts)
 
 The chips are tabs in a tab list, but each was its own tab stop, so the car's eight steps cost eight presses of Tab between Previous Step and the fade switch, and a model of forty steps forty. The chip of the step shown now holds the only stop (`roving.ts`), Left and Right show the step before or after and move focus with it, Home and End the first and last; the stop follows the step shown whatever changed it. Walked headless on the car: Left from step 8 showed step 7 with focus on its chip, End showed step 8, and the Tab walk now passes one chip.
