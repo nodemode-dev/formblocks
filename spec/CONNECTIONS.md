@@ -665,17 +665,17 @@ A Bar 3L (`87994.dat`, Example 6) stands at (0, -80, 0), so its free length runs
 | -27 | -30 | -30 | -27 |
 | -21 | -30 | -30 | -24 |
 
-Every seat puts the clip's centre on the bar's axis, x = 0 and z = 0, joined to the bar. With one clip placed at -50 at the Stud step, a second clip held at the same height is refused (the stretch from -54 to -46 is taken), and one held at -37 seats at -30. Pointed at the bar's side with the pointer, the plate is anchored by its clip and seats the same way: rays at scene heights 50, 33 and 62 seat it at -50, -30 and -70.
+Every seat puts the clip's centre on the bar's axis, x = 0 and z = 0, joined to the bar. With one clip placed at -50 at the Stud step, a second clip held at the same height, or at -37, seats with two pairs with its clip at -42: hung under the first plate, its stud in the first plate's anti-stud (Example 5), and its clip on the bar from -46 to -38, just under the first clip's stretch from -54 to -46, which it meets without overlapping. With the overlap check on it seats the same way. Before 0.6.0, when the plate had no anti-stud, the one held at -50 was refused, the stretch being taken, and the one held at -37 seated at -30 with one pair. Pointed at the bar's side with the pointer, the plate is anchored by its clip and seats the same way: rays at scene heights 50, 33 and 62 seat it at -50, -30 and -70.
 
-Hinge halves, the first part placed at (0, -100, 0), clear of the ground:
+Hinge halves, the first part placed at (0, -100, 0), clear of the ground. Run again with a scratch script on 27 November 2026 for 0.6.0, after the hinge plates gained anti-studs (Examples 7 and 8); two rows changed, and the 0.5.0 result is given beside each:
 
 | Placed | Fitted | Raw position and turn | Result |
 | --- | --- | --- | --- |
 | `44302a.dat` | `44301a.dat` | (63, -102, 2), half turn about y | seated at (60, -100, 0), one pair, mark at (30, -98, 0) |
-| `44302a.dat` | `44301a.dat` | (2, -101, 1), unturned | not seated: the refs are 0 degrees apart |
+| `44302a.dat` | `44301a.dat` | (2, -101, 1), unturned | seated at (0, -108, 0), stacked squarely on the placed plate, its two anti-studs on that plate's two studs; the hinge halves still do not pair, the refs being 0 degrees apart, and the fingers lie 8 LDU apart, so the overlap check finds nothing. 0.5.0: not seated |
 | `44302a.dat` | `44301a.dat` | (38, -74, 1), quarter turn about z | seated at (28, -68, 0), folded at a right angle |
 | `4275b.dat` | `4276b.dat` | (58, -103, 4), half turn about y | seated at (60, -100, 0) |
-| `4275b.dat` | `4275b.dat` | (58, -103, 4), half turn about y | not seated: two three-finger halves do not pair |
+| `4275b.dat` | `4275b.dat` | (58, -103, 4), half turn about y | not seated: two three-finger halves do not pair; the grid places it at (60, -104, 10), rounding its body's cells. 0.5.0: the same, at (54, -104, 10), rounding its bounding box |
 
 ## The grid fallback
 
