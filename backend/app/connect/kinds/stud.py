@@ -6,11 +6,12 @@ from pathlib import Path
 from typing import Any
 
 from ..connector import Connector, make
-from ..geometry import Mesh
-from ..vec import DOWN, UP, Pose, apply, column, dot, length
+from ..geometry import Footprint, Mesh
+from ..vec import DOWN, UP, Pose, Vec3, apply, column, dot, length
 from . import Kind, Mate, axial_mate, register
 
 DATA_FILE = Path(__file__).with_name("stud.json")
+STUD_NAME = "stud"
 
 
 def _load(path: Path = DATA_FILE) -> dict[str, Any]:
@@ -34,7 +35,7 @@ def _unit_columns(transform: Pose, indices: tuple[int, ...], tolerance: float) -
 
 
 class StudKind(Kind):
-    name = "stud"
+    name = STUD_NAME
     mates_with = frozenset({"anti_stud"})
     version = VERSION
     body = False
@@ -118,7 +119,8 @@ class AntiStudKind(Kind):
         return kept
 
     def from_mesh(self, mesh: Mesh, connectors: list[Connector]) -> list[Connector]:
-        return [make(self.name, point, DOWN, source="grid") for point in open_cells(mesh, self.grid)]
+        studs = [c.position for c in connectors if c.kind == STUD_NAME and dot(c.axis, UP) >= self.upright]
+        return [make(self.name, point, DOWN, source="grid") for point in open_cells(mesh, self.grid, studs)]
 
     def mate(self, a: Connector, b: Connector) -> Mate | None:
         return axial_mate(a, b, SPIN)
@@ -127,11 +129,60 @@ class AntiStudKind(Kind):
 RAYS = ((1.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, -1.0))
 
 
-def open_cells(mesh: Mesh, grid: dict[str, Any]) -> list[tuple[float, float, float]]:
-    pitch = float(grid["pitch"])
-    footprint = mesh.footprint(float(grid["footprint_depth"]))
-    if footprint is None:
+def open_cells(mesh: Mesh, grid: dict[str, Any], studs: list[Vec3] | None = None) -> list[tuple[float, float, float]]:
+    outline = mesh.footprint(float(grid["footprint_depth"]))
+    if outline is None:
         return []
+    found = grid_cells(mesh, outline, grid)
+    if found or not studs:
+        return found
+    body = body_footprint(mesh, outline, grid, studs)
+    if body is None or (body.x0, body.x1, body.z0, body.z1, body.bottom) == (outline.x0, outline.x1, outline.z0, outline.z1, outline.bottom):
+        return []
+    return grid_cells(mesh, body, grid)
+
+
+def body_footprint(mesh: Mesh, outline: Footprint, grid: dict[str, Any], studs: list[Vec3]) -> Footprint | None:
+    pitch = float(grid["pitch"])
+    half = pitch / 2
+    slack = pitch * float(grid["cell_tolerance"])
+    inset = float(grid["body_inset"])
+    x0 = min(p[0] for p in studs) - half
+    x1 = max(p[0] for p in studs) + half
+    z0 = min(p[2] for p in studs) - half
+    z1 = max(p[2] for p in studs) + half
+    for x, _y, z in studs:
+        for offset in ((x - x0 - half) / pitch, (z - z0 - half) / pitch):
+            if abs(offset - round(offset)) * pitch > slack:
+                return None
+    if x0 < outline.x0 - slack or x1 > outline.x1 + slack or z0 < outline.z0 - slack or z1 > outline.z1 + slack:
+        return None
+    inside = [
+        (t[i], t[i + 1], t[i + 2])
+        for t in mesh.triangles
+        for i in (0, 3, 6)
+        if x0 + inset < t[i] < x1 - inset and z0 + inset < t[i + 2] < z1 - inset
+    ]
+    if not inside:
+        return None
+    yb = max(p[1] for p in inside)
+    floor = yb - float(grid["footprint_depth"])
+    near = [
+        (t[i], t[i + 2])
+        for t in mesh.triangles
+        for i in (0, 3, 6)
+        if t[i + 1] >= floor and t[i + 1] <= yb + slack and x0 - slack <= t[i] <= x1 + slack and z0 - slack <= t[i + 2] <= z1 + slack
+    ]
+    if not near:
+        return None
+    edges = (min(p[0] for p in near), max(p[0] for p in near), min(p[1] for p in near), max(p[1] for p in near))
+    if any(abs(a - b) > slack for a, b in zip(edges, (x0, x1, z0, z1))):
+        return None
+    return Footprint(x0, x1, z0, z1, yb)
+
+
+def grid_cells(mesh: Mesh, footprint: Footprint, grid: dict[str, Any]) -> list[tuple[float, float, float]]:
+    pitch = float(grid["pitch"])
     cells = footprint.whole_cells(pitch, float(grid["cell_tolerance"]))
     if cells is None:
         return []
