@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The search box keeps its shape whether or not it holds text · 0.3.0 (search-box.ts, search-box.css)
+
+A field with the search glyph inside its left edge and a clear button inside its right edge, both laid over the field so they take no width of their own; the clear button is always laid out and only made visible when there is text, so typing the first letter moves nothing. The browser's own cancel cross is hidden so there are not two. Down moves to the results, Enter picks the first result (or the current one) after flushing the pause, Escape empties the field and stays in it, and a further Escape is left to the window. The field takes at most 200 characters, the engine's limit for `q`. Its tooltip says that `/` comes back to it.
+
 ## Pointing at a part fills a fixed details line, not a floating card · 0.3.0 (part-info.ts, part-info.css)
 
 `SPEC.md` 2.1 says pointing at a thumbnail shows its number, description, category, keywords and the author and licence lines of its own file. A card that pops over the grid would cover the tiles next to the pointer and would have to be placed and sized each time; instead the palette ends in three fixed lines that are always there: number and description, category and keywords, author and licence. Pointing at a tile or moving the keyboard's current tile writes them; each line is cut with an ellipsis and carries its whole text as a tooltip. While nothing is pointed at, the lines say how to use the grid's keys. The details come from `PartDetails`, so a second look costs nothing, and a ticket keeps a slow answer for an earlier tile from overwriting the one now pointed at. The box is a polite live region, so keyboard users hear what the current tile is.
