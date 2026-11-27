@@ -6,7 +6,9 @@ Contents: [Starting](#starting-and-the-parts-library) · [The window](#the-windo
 
 ## Starting and the parts library
 
-FormBlocks is a brick building app that runs on your own computer. You start it with `./formblocks` from its folder (or from the desktop app) and it opens a window at `http://localhost:5330`. It has no account and no telemetry, and it reaches the internet only when you ask it to fetch the parts library.
+FormBlocks is a brick building app that runs on your own computer. From its folder, `./formblocks_oc_install` sets it up once (the engine's Python packages and the window's packages), and `./formblocks` starts it. The launcher opens no browser: it prints the two addresses it is serving and you open `http://localhost:5330` in a browser yourself, or you use the desktop app, which has a window of its own. Keep the terminal open while you build; closing it stops FormBlocks. `./formblocks doctor` says what is missing if it does not start. It has no account and no telemetry, and it reaches the internet only when you ask it to fetch the parts library.
+
+`./formblocks serve` is the other way to run it: the engine serves the built window itself on `http://127.0.0.1:8330` (it builds the window first when there is no build). The engine gives its key to the first page that loads, so use one browser tab; a second tab or window opened on that address shows "The engine did not answer". Starting `serve` again gives the key to a new first page.
 
 The bricks themselves are not part of FormBlocks. They are the **LDraw Parts Library**, an open collection of brick shapes made by many people and kept at `library.ldraw.org`. A model you save is an ordinary LDraw file that refers to parts by number, so other LDraw programs open it too.
 
@@ -24,6 +26,8 @@ On the first start FormBlocks has no library, so the viewport shows a card calle
    The download starts only when you press **Fetch the library**. That press is your consent. The status bar then reports the stages (starting, downloading, unpacking, reading the release, indexing parts). An agent program cannot press it for you: the engine refuses a fetch that an agent asks for, even one that quotes the address and the licence.
 
 A fetched library is kept in the `library` folder inside FormBlocks' data folder, which is `~/Library/Application Support/FormBlocks` on macOS, `%APPDATA%\FormBlocks` on Windows and `~/.local/share/FormBlocks` on Linux (or the folder named by `XDG_DATA_HOME`). Nothing is checked for updates by itself; **Check for an update** in Preferences asks the server whether a newer archive exists and downloads nothing.
+
+The first time a library is used, FormBlocks reads every part's file once to build its index of about 20,000 parts. The palette says "Reading the parts library" and the status bar counts "Indexing parts" up as a percentage; it takes a little while, and the palette fills when it is done. The index is kept in the data folder, so later starts do not repeat it, and it is built again only when the library changes.
 
 When a library is in place the card goes away, the palette lists the library's categories (83 in release 2026-10), and a card called **Start building** offers **New model** and **Open...**.
 
