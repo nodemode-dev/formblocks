@@ -27,7 +27,7 @@ The pages `spec/PROVENANCE.md` lists were read once for outcomes; do not go back
 | `spec/NAMES.md` | What FormBlocks calls its own tools and panels. Use these names in code and interface text. |
 | `spec/PROVENANCE.md` | The numbered public sources, the date each was read and what it established. |
 
-Where a plan, a task or the code differs from `spec/`, `spec/` is right. A command id comes from the specification: when a task asks for `model.parts_list` and section 21.2 reserves `parts.list`, the catalogue uses `parts.list` and the hashout log says so.
+Where a plan, a task or the code differs from `spec/`, `spec/` is right. A command id comes from the specification: when a task names an id and section 21.2 already reserves another for the same thing, the catalogue uses the reserved id and the hashout log says so.
 
 ## A change of behaviour starts in spec/
 
