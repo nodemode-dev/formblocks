@@ -1,6 +1,6 @@
 ---
 name: add-connector-kind
-description: Adds a connector kind to FormBlocks' connection model as a module that registers itself in backend/app/connect/kinds/, with its data beside it as JSON. Use when adding pins, axles, clips, bars, hinges or any joint beyond studs and anti-studs, when correcting the primitive list of an existing kind, or when a part's connectors come out wrong.
+description: Adds a connector kind to FormBlocks' connection model as a module that registers itself in backend/app/connect/kinds/, with its data beside it as JSON. Use when adding a joint beyond studs, anti-studs, clips, bars and the hinge families, such as pins or axles, when correcting the primitive list of an existing kind, or when a part's connectors come out wrong.
 ---
 
 # Add a connector kind
