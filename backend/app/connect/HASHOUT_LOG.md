@@ -43,6 +43,13 @@ Screenshots read: each part drawn sitting on the studs, nothing sunk into the br
 Asked to make the connector cache key change with any kind's version, I found it does: `ConnectService.info` passes `Registry.versions()`, every registered kind's name and version, and `Cached.valid` refuses a record unless that whole map is equal, so a bump, a new kind or a removed one all derive every part again. No code changed; `CONNECTIONS.md` "Caching and inspection" now says it in those words.
 Checked with one cache folder in scratch, 0.5.0's code (all kinds at 1) and this version's (stud, anti_stud, clip and bar at 2) run in turn: 0.5.0 derived 4085c, 2540 and 3001 in 245, 184 and 144 ms and then read them back in 16, 0.4 and 0.3 ms; this version, on the same folder, derived them again (149, 240, 97 ms) with the new anti-studs and bar sides, then read them back in 10, 0.2 and 0.4 ms; 0.5.0 run once more derived them again rather than reading the newer records.
 
+## A hole of one face is probed for its depth · 0.6.0 (kinds/pin.py, kinds/pin.json)
+
+The library count found 4,085 of 9,539 pin holes with a counterbore at one face only, all taken as 20 deep. Most are `connhol3.dat`, whose bore runs 18 from its face, but housings and connector blocks have shorter ones, and a pin seated in a hole too deep for it would stand 10 LDU off its place.
+`PinHoleKind.bore` walks in from the face in 1 LDU steps with eight radial probes from 5.5 to 6.5 (`bore_probe` in `pin.json`), reusing `_probe.Slices` so each step tests only the triangles near it; the depth is where fewer than five probes meet a wall. 20 stays the answer when the first step finds no wall.
+On every seventh of the 2,475 files that reach a claimed file: 609 holes measure 18, 27 measure 8, 2 measure 7, 21 come out at 20; 300 parts took 10.23 and 10.38 s of processor time against 10.42 and 10.06 s before the pin module, alternated, so the probe costs nothing measurable. The kind's version goes to 2, so records made with version 1 are derived again.
+Paired holes are not probed: their two faces already give the depth. Checked: 3700, 32524 and 2825 have no lone face and give what they gave; 64782 and 15458 (panels) and u9402 (a hub's bottom) give 18 deep holes.
+
 ## Pins and axles measured: time, cache, and the earlier examples · 0.6.0 (kinds/pin.py, kinds/axle.py)
 
 Derivation time, 300 parts (every 83rd file of the 2026-10 `parts` folder, no connector cache, one process each), the tree before the pin module (unpacked with `git archive` from the commit that wrote the pins and axles into the specification) and this tree run in turn:

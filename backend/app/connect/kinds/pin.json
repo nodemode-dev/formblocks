@@ -1,11 +1,12 @@
 {
-  "version": "1",
+  "version": "2",
   "unit_tolerance": 0.01,
   "line_tolerance": 0.05,
   "join_gap": 0.5,
   "pin_step": 10,
   "max_depth": 40.5,
   "lone_depth": 20,
+  "bore_probe": {"start": 2.5, "step": 1, "most": 40, "inner": 5.5, "outer": 6.5, "probes": 8, "least_hits": 5},
   "pins": {
     "connect.dat": {"kind": "pin", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Pin 1.0 with Base Collar"},
     "connect2.dat": {"kind": "pin", "tip": [0, -20, 0], "base": [0, 0, 0], "description": "Technic Pin 1.0 without Base Collar"},

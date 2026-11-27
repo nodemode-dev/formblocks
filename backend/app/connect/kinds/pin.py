@@ -8,7 +8,7 @@ from ..connector import MATE_COS, Connector, make
 from ..geometry import Mesh
 from ..vec import Pose, Vec3, add, dot, scale, sub
 from . import Freedom, Kind, Mate, parallel, register
-from ._probe import off_line
+from ._probe import Slices, crosses, off_line, ring
 from ._shaft import collar_place, ends, join, piece, placed_on, seat, unscaled, unscaled_across
 
 DATA_FILE = Path(__file__).with_name("pin.json")
@@ -19,7 +19,7 @@ def _load(path: Path = DATA_FILE) -> dict[str, Any]:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         raise RuntimeError(f"the pin kind's data file {path.name} cannot be read: {error}") from error
-    for key in ("version", "unit_tolerance", "line_tolerance", "join_gap", "pin_step", "max_depth", "lone_depth", "pins", "faces"):
+    for key in ("version", "unit_tolerance", "line_tolerance", "join_gap", "pin_step", "max_depth", "lone_depth", "bore_probe", "pins", "faces"):
         if key not in data:
             raise RuntimeError(f"the pin kind's data file {path.name} has no '{key}'")
     for file, pin in data["pins"].items():
@@ -93,6 +93,7 @@ class PinHoleKind(Kind):
         self.line_tolerance = float(data["line_tolerance"])
         self.most = float(data["max_depth"])
         self.lone = float(data["lone_depth"])
+        self.probe = data["bore_probe"]
 
     def claims(self, file_name: str) -> bool:
         return file_name in self.faces
@@ -126,9 +127,30 @@ class PinHoleKind(Kind):
             kept.append(make(self.name, middle, faces[i].axis, length=depth, source=faces[i].source[len(PIECE):]))
         for i, face in enumerate(faces):
             if i not in used:
-                middle = add(points[i], scale(face.axis, self.lone / 2))
-                kept.append(make(self.name, middle, face.axis, length=self.lone, source="one-face:" + face.source[len(PIECE):]))
+                depth = self.bore(mesh, points[i], face.axis)
+                middle = add(points[i], scale(face.axis, depth / 2))
+                kept.append(make(self.name, middle, face.axis, length=depth, source="one-face:" + face.source[len(PIECE):]))
         return kept
+
+    def bore(self, mesh: Mesh, face: Vec3, inward: Vec3) -> float:
+        probe = self.probe
+        start, step, most = float(probe["start"]), float(probe["step"]), float(probe["most"])
+        inner, outer, least = float(probe["inner"]), float(probe["outer"]), int(probe["least_hits"])
+        slices = Slices(face, inward, 0.0, most, outer + 0.5, mesh.triangles)
+        directions = ring(inward, int(probe["probes"]))
+        reached = 0.0
+        s = start
+        while s <= most + 1e-9:
+            centre = add(face, scale(inward, s))
+            near = slices.near(s)
+            walls = sum(1 for d in directions if any(crosses(add(centre, scale(d, inner)), add(centre, scale(d, outer)), t) for t in near))
+            if walls < least:
+                break
+            reached = s
+            s += step
+        if reached <= 0.0:
+            return self.lone
+        return round(reached + step / 2, 3)
 
 
 PINS = [register(PinKind(name)) for name in PIN_KINDS]
