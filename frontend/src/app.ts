@@ -18,6 +18,8 @@ function bindCommandButtons(root: HTMLElement): void {
   });
 }
 
+const TEXT_KEYS = /^Mod\+(Shift\+)?([ACXVZYI]|Backspace|Delete|Arrow\w+|Home|End)$/;
+
 function bindShortcuts(): void {
   window.addEventListener('keydown', (e) => {
     if (anyDialogOpen() || e.defaultPrevented) return;
@@ -26,7 +28,7 @@ function bindShortcuts(): void {
     const combo = comboOf(e);
     const cmd = commands.forCombo(combo);
     if (!cmd || (typing && !combo.startsWith('Mod+'))) return;
-    if (typing && /^Mod\+(Shift\+)?Z$/.test(combo)) return;
+    if (typing && TEXT_KEYS.test(combo)) return;
     if (commands.run(cmd.id)) e.preventDefault();
   });
 }

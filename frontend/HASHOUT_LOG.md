@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A text field keeps its own editing keys · 0.6.0 (src/app.ts)
+
+The shortcut listener let every Ctrl (or Command) combination through while a text field had the focus, except undo and redo, so Ctrl+A in the model tree's filter selected every part instead of the filter's text, Ctrl+X cut the selected parts out of the model, and Ctrl+I inverted the selection. While typing, the combinations a text field uses for itself (A, C, X, V, Z, Y, I, with or without Shift, and Ctrl with Backspace, Delete, the arrows, Home and End) now stay with the field; the rest (save, open, find, Preferences, the palette) still work from a field. Checked headless on the built window: in the filter, Ctrl+A selected the text, Ctrl+X cut it, Ctrl+Z put it back, Ctrl+Shift+Left, Delete and R edited it, and the model's revision and selection did not change; outside a field Ctrl+A selected all 61 parts of the car.
+
 ## The status bar switches ask the engine to flip, not to set · 0.6.0 (src/ui/status.ts, src/ui/overlaps.ts)
 
 Snap, the grid step, the overlap check and nested pairs worked out the next value in the window from the settings it last heard, so two presses before the first answer arrived sent the same value twice and the second press was lost. They now run the engine's `snap.toggle`, `grid.next`, `overlap.toggle` and `overlap.nested_toggle` (added by the editing lane this turn), which decide from the engine's own setting; the window shows what the settings answer says. The angle step already ran `angle.next`. Checked headless under 4x CPU with two clicks 20 ms apart on each switch: Snap, Overlap and Nested came back to where they started and the grid step moved two steps (Fine, Stud, Plate), each press one request.
