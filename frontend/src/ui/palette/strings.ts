@@ -64,6 +64,7 @@ export const WORDS = {
     recent: 'Recent',
     recentEmpty: 'Colours you choose appear here.',
     favourites: 'Favourites',
+    favouritesEmpty: 'No favourite colours yet.',
     search: 'Search colours',
     hues: 'Hue family',
     allHues: 'All',
