@@ -34,7 +34,8 @@ This repository holds no signing key, certificate or release token, and its work
 ## Before the first release
 
 - The desktop bundle takes the app's icons from `src-tauri/icons`, made from the owner's art in `assets/app-icon/`; nobody redraws them. Check that they are present and unchanged.
-- A desktop build has been made and run on each system the release names. Until then the release page says which systems it was not run on.
+- A desktop build has been made and run on each system the release names. Until then the release page says which systems it was not run on. Linux x64: formcompiler's three calls have been run from a fresh clone of the 0.6.0 branch with the entry's `tauri_config` (an uncompressed rpm), unsigned, and the deb, the rpm and the AppImage each started, drew the window and the sample car, and ended with nothing left running (`src-tauri/HASHOUT_LOG.md`). macOS and Windows: not built yet; the `desktop` job of `ci.yml` installs, freezes the engine and type-checks the shell on both for every push, and the shell's log lists what the first Mac and Windows runs must look at.
+- The installed app carries `LICENSE` and `NOTICE.md` beside the engine, so the licence and the parts library's attribution travel with every installer.
 - The app installs and starts on macOS, Windows and Linux from the installers of the family's candidate build.
 - No installer, release asset or extra carries any part of the LDraw Parts Library. A release is checked for it: the frozen engine and the bundle hold no `parts/`, `p/` or `LDConfig.ldr`. The person fetches the library after consent on first run, or points FormBlocks at a copy they have.
 - `.fblk` is added to formcompiler's registry of project files, and the owner has approved the trademark notice in `README.md` and `NOTICE.md` and the "instead of" line.
