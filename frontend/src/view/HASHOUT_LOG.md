@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Part colours come from the engine's table, 16 and 24 from the placement · 0.3.0 (colours.ts)
+
+The table is `GET /api/colours` as the shell hands it: code, value, edge and alpha. A triangle in 16 takes the placement's colour and one in 24 the placement's edge colour; any other code is its own colour, and a code from `0x2000000` to `0x2FFFFFF` is a direct colour read from its low 24 bits (`spec/LDRAW.md`, "Direct colours"). An edge line in a fixed colour is drawn in that colour's value, since that is what the line names. A code the table does not hold, blended codes included, takes the table's own 16, which is the fallback `spec/LDRAW.md` gives; the two hex values written in the file are that same 16 and 24 from today's `LDConfig.ldr`, used only before the table arrives, and are part data, not interface colours. Alpha is the table's 0 to 255 scaled to 0 to 1; anything under 1 is drawn in the transparent pass.
+
 ## A placement's scene matrix, until the engine sends it · 0.3.0 (axes.ts)
 
 `spec/LDRAW.md` puts the one conversion between LDraw's axes and the scene's in `backend/app/mesh/scene.py`, which maps each placement by `M' = C M C` with `C` the half turn about X. The meshes arrive converted, but at 0.3.0 the document's placements (and a ghost from `part.fit`) still carry LDraw positions and matrices, and no route gives the scene matrix. So `sceneMatrix` writes out `C M C` and `C t` element by element, and takes a placement's own `matrix` (16 numbers, row-major, scene axes, as `placement_to_scene` makes it) whenever the engine sends one, so the window's copy goes the moment the engine lane adds that field to `placement_json`. This is a deviation from the specification's "nowhere else" and is reported to the lead. Rays sent back through `onPointer` stay in scene axes, as the specification says, and the engine turns them back.
