@@ -147,6 +147,14 @@
   --row-selected: var(--accent-color-dim);
   --row-dim: 0.45;
 
+  --view-bg: var(--bg-primary);
+  --view-grid: var(--line-2);
+  --view-grid-strong: var(--text-muted);
+  --view-select: var(--accent-color);
+  --view-hover: var(--accent-line);
+  --view-ghost: var(--text-secondary);
+  --view-blocked: var(--warn);
+
   --transition-fast: 0.15s ease;
 
   --z-under: -1;
