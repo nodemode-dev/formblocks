@@ -1051,7 +1051,7 @@ The ids the engine's catalogue holds in 0.2.0 are the authority. The command tab
 | `select` | `get` (read), `set`, `add`, `remove`, `all`, `clear`, `invert`, `by_colour`, `by_part` (view) | `selection.get`, `selection.set`, `selection.add`, `selection.remove`, `selection.all`, `selection.none`, `selection.invert`, `selection.by_colour`, `selection.by_part` | 6 [our own design] |
 | `step` | `list` (read), `goto` (view), `break_after`, `delete`, `move_parts`, `rename` (change) | `step.list`, `step.show`, `step.add`, `step.delete`, `step.move_parts`, `step.rename` | 11 [our own design] |
 | `submodel` | `list` (read), `enter`, `leave` (view), `create`, `dissolve`, `independent`, `rename`, `delete` (change) | `submodel.list`, `submodel.enter`, `submodel.leave`, `submodel.pack`, `submodel.unpack`, `submodel.independent`, `submodel.rename`, `submodel.delete` | 10 [our own design] |
-| `overlap` | `check` (read), `set` (view) | `overlap.check`, `overlap.set` | 8 [our own design] |
+| `overlap` | `check` (read), `set` (view), `nested` (view, 0.5.0) | `overlap.check`, `overlap.set`, `overlap.nested` | 8 [our own design] |
 | `snap`, `grid` | `snap.set`, `grid.step` (view) | `snap.set`, `grid.step`; the kind "settings" of 7.6 is registered as view: no undo step, no model change | 7 [our own design] |
 | `angle` | `angle.step` (view), built in 0.5.0 | the angle step of 5.2 and 17.2, registered as view like `grid.step` | 5, 17 [our own design] |
 | `parts` | `search`, `show`, `list` (read), `list_save` (file) | `parts.search`, `parts.info`, `parts.list`, `parts.list_save` | 2, 13 [our own design] |
