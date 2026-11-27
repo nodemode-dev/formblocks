@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Placing a part puts it at the front of the recent parts · 0.3.0 (app/cmd/commands/part.py)
+
+`SPEC.md` 2.4: Recent lists the last thirty parts placed, newest first. The engine never wrote `recent_parts`, so the parts palette pushed a part when it was picked, which counts a pick that is cancelled and misses a part an agent or the command line places. `put`, the one tail of `part.place` and `part.place_at_ray`, now puts the library part's number (as the index writes it, `3001`) at the front of the list, without its repeat, kept to thirty; a use of a submodel is not a library part and is not listed. The settings store announces the change, so the palette's Recent follows a placement made anywhere. It is a setting, so undoing the placement leaves it listed. Checked from the command line: `part.place part=3001` wrote `recent_parts: ["3001"]`.
+
 ## The current colour and the recent colours are settings · 0.3.0 (app/core/settings.py)
 
 `SPEC.md` 3.4 has `colours.current` as a setting, and the colour palette's Recent row belongs to the person like the parts lists, but the engine kept neither, so the window held the current colour in its own local storage and Recent lived for one session. `current_colour` (first value 4, Red, the window's first value) is any colour number of 0 or more except 16 and 24, which are not colours of their own (3.2); a number the library does not define is allowed, as a model may use one (3.3). `recent_colours` keeps at most twelve numbers, the palette's own count, each once. Both are announced on the live channel like every setting. Checked in process: 16, `true` and thirteen recent numbers refused with a sentence, a repeated number kept once.

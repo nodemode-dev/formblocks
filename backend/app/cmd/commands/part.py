@@ -64,7 +64,19 @@ def put(doc, key: str, name: str, colour: int, where: list, turn: list, step: in
     pid = doc.model.insert(key, index, record)
     _selected_if_editing(doc, key, [pid])
     doc.label = "Place %s" % name
+    if doc.model.find(name) is None:
+        _recent(name)
     return pid
+
+
+def _recent(name: str) -> None:
+    from app.core import settings
+    from app.library.names import part_number
+
+    number = part_number(name)
+    held = settings.store()
+    kept = [n for n in held.get()["recent_parts"] if n.lower() != number]
+    held.update({"recent_parts": [number, *kept][: settings.RECENT_LIMIT]})
 
 
 def _moved(doc, chosen: list[str]) -> dict:
