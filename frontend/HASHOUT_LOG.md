@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The current colour is the window's, and choosing one recolours the selection · 0.3.0 (src/ui/current-colour.ts, src/ui/colours-host.ts, src/ui/features.ts, src/app.ts)
+
+`SPEC.md` 3.4 plans `colours.current` as a setting, but the engine's catalogue and its settings file have neither at 0.2.0 (a `PUT /api/settings` with `current_colour` is refused as unknown), so the current colour is kept by the window in local storage, Red (4) at the first start, and never 16 or 24, which are not swatches (3.2). It moves to the engine's settings when the engine lane adds the key; reported. The colour palette module is found by `import.meta.glob` like the viewport and mounted in the right column's top box; it is handed `get` and a choice callback. A choice sets the current colour and, while parts are selected, sends `part.recolour` with the selection, unless every selected part already has that colour, which `SPEC.md` 3.3 says changes nothing and adds no undo step. Feature modules that are new at 0.3.0 are imported by `ui/features.ts`, which `app.ts` imports, because `main.ts` belongs to the lead.
+
 ## The viewport's region mounts the view module and feeds it the store's answers · 0.3.0 (src/ui/model-view.ts, src/ui/mounts.ts, src/ui/doc-store.ts, index.html, src/styles/model.css)
 
 This replaces "The main area lists the model's parts until the viewport exists" below: the read-only list and its stylesheet are gone, and `model-view.ts` is now the host of the 3D view that `src/view/` builds. The view lane and the palettes lane write their modules at the same time as this one, so the two contracts are typed once in `ui/mounts.ts` from the brief all three lanes were given, and each module is found with `import.meta.glob`: when `src/view/index.ts` does not exist the glob is empty, the region stays an empty box in the background colour and the window compiles; when it exists Vite bundles it and the host mounts it into the box the shell made. The view's names follow its own lane (the corner view is `iso`).

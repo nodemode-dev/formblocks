@@ -5,6 +5,7 @@ import { anyDialogOpen } from './ui/dialogs';
 import { docStore } from './ui/doc-store';
 import { revealApp } from './ui/dom';
 import { mountShell, runMountHooks } from './ui/shell';
+import './ui/features';
 
 export { appContext, onShellMounted, type AppContext, type ShellHosts } from './ui/shell';
 
