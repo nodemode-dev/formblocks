@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The drawing buffer follows a change of pixel density · 0.3.0 (index.ts)
+
+The pixel ratio was set once, so a window dragged from a laptop's screen to an ordinary one (or back) kept a buffer of the wrong density, blurred or four times too large, because the host's CSS size, which the resize observer watches, does not change. `resize` now sets the ratio when it differs, a window `resize` event calls it, and each frame checks the ratio first, so the next frame after a density change is drawn at the new one whichever event the system sends. Checked headless: after emulating a ratio of 2, `resize()` gives a 2000 by 1400 buffer for the 1000 by 700 host. The emulated change did not deliver a `resize` event or a frame on its own in headless Chrome, so the event path itself was not seen to run here.
+
 ## A submodel's placement list comes from its steps in each change · 0.3.0 (model-scene.ts, doc-types.ts)
 
 Renaming a submodel made its parts vanish from every use. The engine answers a rename with the submodel under its new key and name, the old name in `removedSubmodels` and the uses as changed placements, but not the submodel's own placements, whose `submodel` field the window still held under the old name; the rebuild then found the new submodel empty. Each changed submodel in a change carries its steps with their placement ids, so the scene now takes the submodel's list from those steps and corrects the recorded submodel of any placement listed there, rebuilding when one moved, which also covers packing parts into a new submodel. Adding to a list is idempotent, since the steps may already hold an added id. Checked headless: a submodel of two bricks with two uses, renamed, then entered and given a round brick, shows both bricks and the new part in both uses; placing, moving, hiding, showing and deleting one part on the car still writes one 96-byte slot or none.

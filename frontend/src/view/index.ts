@@ -81,6 +81,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
 
   function draw(): void {
     frame = 0;
+    if (renderer.getPixelRatio() !== Math.min(window.devicePixelRatio || 1, 2)) resize();
     if (boundsDirty) {
       boundsDirty = false;
       const box = model.visibleBox();
@@ -97,6 +98,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const resize = (): void => {
     width = Math.max(1, host.clientWidth);
     height = Math.max(1, host.clientHeight);
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     rig.size(width, height);
     invalidate();
@@ -105,6 +108,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   rig.look(aimOf('iso').from, aimOf('iso').up, EMPTY_PLATE, false);
   const observer = new ResizeObserver(resize);
   observer.observe(host);
+  window.addEventListener('resize', resize);
 
   const ray = new THREE.Ray();
   const hitAt = (x: number, y: number): Hit | null => pickRay(rig.ray(x, y, ray), model.drawn(), (key) => model.pickOf(key));
@@ -252,6 +256,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       if (hoverFrame) cancelAnimationFrame(hoverFrame);
       rig.stop();
       observer.disconnect();
+      window.removeEventListener('resize', resize);
       themeWatch.disconnect();
       gestures.dispose();
       model.dispose();
