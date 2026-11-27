@@ -6,7 +6,7 @@ Security fixes go into the newest release. Please update before reporting, and c
 
 | Version | Supported |
 | --- | --- |
-| 0.1.x (latest release) | Yes |
+| The latest release | Yes |
 | Anything older | No |
 
 ## Reporting a vulnerability
@@ -29,4 +29,4 @@ Bugs that need someone to already control your computer, or to run a modified bu
 
 ## What FormBlocks sends over the network
 
-Nothing. FormBlocks has no account, no telemetry and no update check. When an agent program in the dock is missing, the dock shows the line that installs it; FormBlocks never runs that line. A program you start in a tab talks to its own service as it does anywhere. A request from FormBlocks itself to any address but 127.0.0.1 is a vulnerability.
+Nothing, unless you ask. FormBlocks has no account, no telemetry and no update check of its own. The one server it reaches is `library.ldraw.org`, only to fetch the parts library after your consent, to show the archive's size on the library card, or when you choose Check for an update. When an agent program in the dock is missing, the dock shows the line that installs it; FormBlocks never runs that line. A program you start in a tab talks to its own service as it does anywhere. A request from FormBlocks itself to any address but 127.0.0.1 and `library.ldraw.org`, or to that server without your asking, is a vulnerability.
