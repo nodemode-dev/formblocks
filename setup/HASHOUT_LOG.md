@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The engine reloads only when asked · 0.4.0 (boot_backend, boot_backend.bat, ../backend/boot_backend, ../backend/boot_backend.bat)
+
+Both pairs of boot scripts ran uvicorn with `--reload`, so any edit under `backend/` (another agent's, a skill sync's, a person's) restarted the engine: the open model in memory was reloaded from its store, a held part and any waiting question were lost, and every start wrote a new `session.token`, which cut off the window and the command line until they read it again. Reload is now off unless `FORMBLOCKS_RELOAD=1` is set or `--reload` is the script's first argument; with either it watches `backend/app` only. The shell scripts build the flag as an array so nothing is passed when it is off; the `.bat` twins set `RELOAD` the same way (not run here: no Windows). Checked on port 8349 with a scratch data folder: plain, with `FORMBLOCKS_RELOAD=1` and with `--reload`, the engine answered `/api/health` 200, and only the last two logged that uvicorn was watching for changes.
+
 ## agents install finds Claude Code the way the dock does · 0.4.0 (agents.py)
 
 `agents install claude` looked for `claude` with a bare PATH search (or `FORMBLOCKS_CLAUDE_BIN`), so a Claude Code in `~/.claude/local` or on the login shell's PATH only was reported missing here while the dock, `agents status` and `./formblocks claude` found it; and `claude mcp get` and `mcp add` ran with the caller's PATH, where a node-based `claude` may not find `node`. It now uses the family finder and runs both in the finder's child environment. Checked with the real Claude Code in a scratch `HOME` (a link in `~/.claude/local`), a PATH of `/usr/bin:/bin` and a shell without profiles: `agents install claude` ran `claude mcp add --scope user`, which wrote the entry into the scratch `~/.claude.json` without any sign-in; a second run said it was already set; `agents status` then showed the user scope.

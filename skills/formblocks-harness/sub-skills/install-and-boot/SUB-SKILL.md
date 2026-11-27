@@ -24,7 +24,7 @@ Windows uses the `.bat` twins: `formblocks_oc_install.bat`, `formblocks.bat`, `b
 
 | Command | Starts |
 | --- | --- |
-| `./formblocks` (also `boot`, `dev`) | The engine on 127.0.0.1:8330 with reload and the window's Vite server on localhost:5330; Ctrl-C stops both. |
+| `./formblocks` (also `boot`, `dev`) | The engine on 127.0.0.1:8330 and the window's Vite server on localhost:5330; Ctrl-C stops both. |
 | `./formblocks backend` | The engine only. |
 | `./formblocks frontend` | The window only; it proxies `/api` to the engine's port. |
 | `./formblocks build` then `./formblocks serve` | The window built into `frontend/dist`, served by the engine on 8330. |
@@ -34,7 +34,7 @@ Windows uses the `.bat` twins: `formblocks_oc_install.bat`, `formblocks.bat`, `b
 | `./formblocks claude`, `codex`, `cursor`, `antigravity` | That agent program in the current folder with the MCP server attached; `--print-config` first shows what it would do. |
 | `./formblocks agents sync`, `check`, `status`, `install` | The skills mirrors and manifest, the kit's checks, what each agent program has been given, and registering FormBlocks for the person everywhere. |
 
-`./formblocks` and `./formblocks backend` run the engine with uvicorn's reload, which suits one person editing; with several agents in one tree, start your engine through `backend/formblocks_engine.py` instead (`sub-skills/verify/SUB-SKILL.md`, "Looking at the window").
+`./formblocks` and `./formblocks backend` run the engine without reload, so an edit does not restart it, drop the open model or write a new window key. One person editing alone can ask for uvicorn's reload with `FORMBLOCKS_RELOAD=1` or `./formblocks backend --reload`; with several agents in one tree, leave it off, or start your engine through `backend/formblocks_engine.py` (`sub-skills/verify/SUB-SKILL.md`, "Looking at the window").
 
 After booting, `python3 skills/formblocks-harness/scripts/health_probe.py --wait 30` waits for `GET /api/health`. A busy port stops the boot with a sentence. Move the engine with `FORMBLOCKS_PORT` (the window's proxy follows it) instead of stopping a process you did not start; other agents may boot from the same tree.
 
