@@ -45,15 +45,17 @@ onShellMounted(({ hosts }) => {
     setHidden(recentBox, list.length === 0);
   };
 
-  const paint = (): void => {
+  const wanted = (): boolean => {
     const s = docStore.state;
     const empty = docStore.ready && docStore.placements.size === 0 && !s.path && !s.dirty && s.undo === null;
-    const show = empty && library.usable && !holding;
-    setHidden(card, !show);
-    if (show && asked !== s.revision) {
-      asked = s.revision;
-      void recentFiles().then((list) => fillRecent(list.slice(0, SHOWN)));
-    }
+    return empty && library.usable && !holding;
+  };
+  const paint = (): void => {
+    const revision = docStore.state.revision;
+    if (!wanted()) { setHidden(card, true); return; }
+    if (asked === revision) { setHidden(card, false); return; }
+    asked = revision;
+    void recentFiles().then((list) => fillRecent(list.slice(0, SHOWN)), () => undefined).then(() => { if (wanted()) setHidden(card, false); });
   };
   onPick((part) => { holding = part !== null; paint(); });
   docStore.onChange(paint);

@@ -47,12 +47,15 @@ class PathDialog extends Dialog {
     this.input.value = value;
     setHidden(this.recentHead, true);
     setHidden(this.recent, true);
-    if (mode === 'open') void recentFiles().then((list) => this.fillRecent(list));
+    const filled = mode === 'open' ? recentFiles().then((list) => this.fillRecent(list), () => undefined) : Promise.resolve();
     this.settle?.(null);
     return new Promise((resolve) => {
       this.settle = resolve;
-      this.open(this.input);
-      this.input.select();
+      void filled.then(() => {
+        if (this.settle !== resolve) return;
+        this.open(this.input);
+        this.input.select();
+      });
     });
   }
 

@@ -2,6 +2,14 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The open dialog appears with its recent files already in it · 0.3.0 (src/ui/file-actions.ts)
+
+Recorded with a `PerformanceObserver` on `layout-shift` in the release walk: Ctrl+O opened the path dialog at once and filled its recent files when `model.recent` answered a moment later, so the dialog grew and its buttons jumped 124 pixels down (a shift of 0.0026, marked as following input, so not counted in the score, but plainly a jump on screen). The dialog now asks for the recent files first and opens when they are written in, so it is painted once at its final size; the save dialog, which lists none, opens at once as before. A dialog asked again before the list came back opens only for the newest ask. Walked again the same way: no shift entry at all, with or without input.
+
+## The start card fills its recent files before it shows · 0.3.0 (src/ui/start-card.ts)
+
+In the same walk, Ctrl+N after a save showed the start card with the old list and then inserted the newly saved file above it, moving the earlier row 43 pixels down. The card now reads the recent files when it is about to show for a new revision and unhides itself once they are written, and only if it is still wanted (a pick or a placement in the meantime keeps it hidden). Walked again: no shift entry.
+
 ## No other vendor's product is named in the window · 0.3.0 (src/view/thumbnails.ts, src/styles/tokens.css, public/splash.html, ../backend/app/library/HASHOUT_LOG.md)
 
 A review for other products' names (rule 7) outside the README's "instead of" line, the trademark notice and `spec/PROVENANCE.md` found four. The thumbnail renderer's class was named after a word that is half of another brick program's name; it is `Snapshot` now. The font stacks of the tokens and of the splash named system fonts by their makers' product names (two families of one maker's and one of another's) behind Inter and JetBrains Mono, which the window bundles and loads before it reveals itself; the stacks are now the bundled face, then the generic `system-ui` or `ui-monospace`, then `sans-serif` or `monospace`, which reach the same system fonts without naming them. The library package's log gave a marketplace's name as an example keyword; it now describes it. The dock module's agent program names stay: they are the family's shared module, copied unchanged. Checked: `npm run typecheck`, a search of `frontend/src`, `frontend/public`, `backend/app`, `src-tauri/src` and the skills for the names, and the window looked at headless in Inter as before.
