@@ -31,7 +31,7 @@
 
 ## What it is
 
-FormBlocks is an open brick building app. Its parts are the LDraw Parts Library, the open library of brick shapes kept by many authors at ldraw.org; FormBlocks fetches it once, after you agree, or reads a copy you already have, and never bundles it. Models are LDraw files, so they open in every other LDraw program. It is written from its own functional specification in [`spec/`](spec), not from any other program.
+FormBlocks is an open brick building app for anyone who designs models from bricks on a computer, whether by hand or with an agent program, and wants files that other LDraw programs open too. Its parts are the LDraw Parts Library, an open library of brick shapes kept by many authors at ldraw.org and licensed CC BY 2.0 and CC BY 4.0; FormBlocks fetches it once, only after you agree to the address, size and licence it shows, or reads a copy you already have, and never bundles it. It is written from its own functional specification in [`spec/`](spec), not from any other program.
 
 <table>
   <tr>
