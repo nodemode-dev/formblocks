@@ -2,7 +2,7 @@
 
 This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.4.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
 
-Contents: [Starting](#starting-and-the-parts-library) · [The window](#the-window) · [Finding parts and colours](#finding-parts-and-colours) · [Placing, snapping and the grid](#placing-snapping-and-the-grid) · [Moving, turning and deleting](#moving-turning-and-deleting) · [Selecting](#selecting) · [Submodels](#submodels) · [Steps](#steps) · [The Parts tab](#the-parts-tab-and-its-csv) · [Save Picture](#save-picture) · [Files](#files) · [Preferences and themes](#preferences-and-themes) · [Keys and mouse](#keys-and-mouse) · [The agent dock](#the-agent-dock) · [What does not work yet](#what-does-not-work-yet)
+Contents: [Starting](#starting-and-the-parts-library) · [The window](#the-window) · [Finding parts and colours](#finding-parts-and-colours) · [Placing, snapping and the grid](#placing-snapping-and-the-grid) · [Moving, turning and deleting](#moving-turning-and-deleting) · [Selecting](#selecting) · [Submodels](#submodels) · [Steps](#steps) · [The Parts tab](#the-parts-tab-and-its-csv) · [The Info tab](#the-info-tab) · [Save Picture](#save-picture) · [Files](#files) · [Preferences and themes](#preferences-and-themes) · [Keys and mouse](#keys-and-mouse) · [The agent dock](#the-agent-dock) · [What does not work yet](#what-does-not-work-yet)
 
 ## Starting and the parts library
 
@@ -246,6 +246,19 @@ Part,Description,Colour,Colour name,Count
 
 The **Part** and **Colour** columns are LDraw part and colour numbers, the numbers every LDraw program uses; there are no shop numbers yet. The file is UTF-8 with a byte order mark so spreadsheet programs read the characters correctly, and its lines end in CR LF. A cell that starts with `=`, `+`, `-` or `@` is written after an apostrophe so a spreadsheet reads it as text and never as a formula. The save uses whatever the tab is set to count, so choose **Whole model** first if you want the whole list.
 
+## The Info tab
+
+The **Info** tab, the fourth tab of the right column after Parts, is the model's own information: what the model is called, who made it and how big it is. It is about the model, not the app; **About FormBlocks** in the Help group of the menu is about the app. The tab has four groups, and every value has its place from the start, so a value arriving or changing moves nothing else.
+
+- **Model**: **Name**, **Description**, **Author** and **Licence**, which you can change in place. The name is the main model's `Name:` line (renaming it renames every use of it too); the description is the title line an LDraw file starts with; the licence is chosen from a list (None, CC BY 4.0, CC BY-SA 4.0, CC BY-NC 4.0, CC BY-NC-SA 4.0, CC BY-ND 4.0, CC BY-NC-ND 4.0 and CC0 1.0). Press Enter or leave the field to set it, Esc to put the old value back. Each change is one undo step ("Change model information"), so Ctrl+Z takes it back. The licence line describes your model only; the parts keep their own.
+- **Counts**: **Placements** (as written in the file), **Parts in all** (counting through every use of a submodel), **Different parts**, **Colours**, **Parts list rows** (a part in a colour is one row), **Submodels**, **Steps** (of the main model), **Not in library** and **Overlaps** (pairs, counted as the overlap check counts them, so nested pairs are not in it). The library's sample car reads 61 placements, 26 different parts, 7 colours, 32 parts list rows, 8 steps and 0 overlaps.
+- **Size**: **Across**, **Deep** and **High** in studs, in studs and bricks or plates, and in millimetres (an LDU is 0.4 mm). The sample car is 4.5 studs (36 mm) across, 10.8 studs (86.4 mm) deep and 5.17 bricks, 15.5 plates or 49.6 mm high.
+- **File**: the **Path** the model was opened from or saved to, its **Format**, the library update it was last saved with ("Not recorded in the file" for an LDraw file that did not come from FormBlocks), and the library update now in use.
+
+Under the groups, **Not in this library** names each part number the library lacks and how many the model needs of it, or says "Every part is in the library." A model of one 2 x 4 brick and two copies of an unknown `99999x.dat` listed "99999x · 2 needed".
+
+The same values come from `model.info` and are changed with `model.set_info` and `submodel.rename`, so an agent reads and edits what the tab shows. The values are counted by the engine and the tab only shows them.
+
 ## Save Picture
 
 **Save Picture** writes a PNG picture of the viewport. Open it from the camera button in the top bar, from the **File** group of the menu, or with **Ctrl+Shift+P**. The panel asks:
@@ -432,7 +445,6 @@ This is 0.4.0, in active development and functional. Here is what is not there, 
 - Move handles (arrows along one axis) on the selection. Use the arrow keys or the Details fields.
 - Typing an angle on the pivot dial.
 - Packing and unpacking submodels by a key (Ctrl+G); use the command palette. Double-clicking a use of a submodel does not enter it (select it and press Enter) and there is no "Open alone" view of a submodel by itself.
-- A panel for the model's name, author, description and licence (the engine answers `model.info` and `model.set_info`, and an agent or the command line can use them), and the model's size in studs and millimetres.
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
 - Instruction pages, photoreal rendering, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
