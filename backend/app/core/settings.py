@@ -30,6 +30,7 @@ DEFAULTS: dict = {
     "grid_step": "stud",
     "snap": True,
     "overlap": False,
+    "overlap_nested": False,
     "angle_step": 90,
 }
 
@@ -115,6 +116,7 @@ CHECKS = {
     "grid_step": lambda n, v: _choice(n, v, GRID_STEPS),
     "snap": _switch,
     "overlap": _switch,
+    "overlap_nested": _switch,
     "angle_step": _angle,
 }
 
