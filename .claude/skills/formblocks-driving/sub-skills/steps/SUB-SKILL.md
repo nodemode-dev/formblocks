@@ -12,7 +12,7 @@ Each submodel has its own building steps, numbered from 1. Every placement is in
 | Command | Kind | Parameters | What it does |
 | --- | --- | --- | --- |
 | `step.list` | read | `submodel` | Each step's number, name and placement ids, and which step is shown. |
-| `step.goto` | view | `index` | Shows step `index` of the submodel being edited. New parts go into the step shown. |
+| `step.goto` | view | `index` or `to` | Shows step `index` of the submodel being edited, or the `first`, `previous`, `next` or `last` step. New parts go into the step shown. Walking a model step by step is `sub-skills/step-walking/SUB-SKILL.md`. |
 | `step.break_after` | change | `id` | Starts a new step after placement `id`, moving the placements after it in its step into the new step. With no `id`, adds an empty step after the step shown and shows it. |
 | `step.move_parts` | change | `ids`, `step` | Moves placements into another step of their submodel; one past the last starts a new step at the end. |
 | `step.rename` | change | `step`, `name`, `submodel` | Names a step; an empty name clears it. |
