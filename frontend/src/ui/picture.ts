@@ -81,7 +81,7 @@ class PictureDialog extends Dialog {
     const typed = el(`<div class="ui-pic-row"><span class="ui-pic-label"></span><div class="ui-pic-size"></div></div>`);
     const size = q(typed, '.ui-pic-size');
     size.append(this.width, el(`<span class="ui-pic-by">${T.by}</span>`), this.height);
-    const groundRow = el(`<label class="ui-pic-row ui-pic-check"><span class="ui-pic-label"></span><span class="ui-pic-switch"></span></label>`);
+    const groundRow = el(`<label class="ui-pic-row ui-pic-check"><span class="ui-pic-label">${T.groundLabel}</span><span class="ui-pic-switch"></span></label>`);
     q(groundRow, '.ui-pic-switch').append(this.ground, el(`<span>${T.ground}</span>`));
     const file = el(`<div class="ui-pic-row"><span class="ui-pic-label">${T.file}</span><div class="ui-pic-file"></div></div>`);
     q(file, '.ui-pic-file').append(this.path, this.choose);
