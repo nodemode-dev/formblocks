@@ -164,7 +164,8 @@ What it changes: only parts whose outline rule G found no anti-stud, and of thos
 
 ### Where it will be wrong
 
-- Footprints that are not whole cells (round and curved parts with no square outline, wedges, parts with side lugs in the lowest 8 LDU): rule G gives nothing, and only rule T speaks. The overrides file fills in.
+- Footprints that are not whole cells (round and curved parts with no square outline, wedges, parts with side lugs in the lowest 8 LDU): rule G on the outline gives nothing. Since 0.6.0 rule G on the body speaks for such a part when it has upward studs whose rectangle is its underside; a part without upward studs (a tile with a clip), or whose studs do not lie on one grid of cells, still gets only rule T. The overrides file fills in.
+- A side feature that reaches lower than the body keeps the outline's bottom plane for everything but rule G: the clip of `6019.dat` hangs 2 LDU below its plate, so the blocked-stud test looks at y = 10 and never finds a stud under that plate blocked, and on the ground the plate seats on the lattice with its clip 2 LDU into the ground. With the overlap check on, the solids refuse a seat where the clip cuts into another part.
 - Undersides with several levels (a brick with a step cut into its underside, an inverted slope whose bottom is narrower than its top, a bracket): rule G judges only the lowest plane and may miss receptacles in a higher recess.
 - Solid-looking bottoms that still take studs through holes smaller than the 3 LDU probe pattern: missed.
 - A cavity shallower than 3.9 LDU above a cell (some parts with a thick bottom and short holes): missed.
