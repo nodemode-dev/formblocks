@@ -1,5 +1,6 @@
 import { api, type Pose, type Ray } from '../io/api';
 import { currentColour, onCurrentColour } from './current-colour';
+import { store, stored } from './dom';
 import { onViewportPointer, setPicking, showGhost } from './model-view';
 import { notice, noticeError } from './notice';
 import { runCommand } from './run';
@@ -24,6 +25,12 @@ let dropping = false;
 let lastAt: number[] | null = null;
 const pickListeners = new Set<(part: string | null) => void>();
 const where = new Set<(at: number[] | null) => void>();
+
+const KEEP = 'formblocks.keepHolding';
+
+export const keepHolding = (): boolean => stored(KEEP) !== 'off';
+
+export function setKeepHolding(on: boolean): void { store(KEEP, on ? 'on' : 'off'); }
 
 export const holding = (): boolean => held !== null;
 export const heldPart = (): string | null => held?.part ?? null;
@@ -128,6 +135,7 @@ export async function drop(): Promise<void> {
   const ok = await runCommand('part.place_at_ray', { part: h.part, colour: h.colour, origin: at.ray.origin, direction: at.ray.dir, rotation: h.rotation });
   dropping = false;
   if (ok && held?.token === h.token) {
+    if (!keepHolding()) { cancelPick(); return; }
     held.token = ++serial;
     if (lastRay) aim(lastRay);
   }

@@ -141,6 +141,7 @@ export const api = {
   libraryFetch: (address: string, licence: string): Promise<unknown> => call('POST', '/api/library/fetch', { consent: { address, licence } }),
   libraryCancel: (): Promise<unknown> => call('POST', '/api/library/cancel'),
   libraryUse: (path: string | null): Promise<unknown> => call('POST', '/api/library/use', { path }),
+  libraryCheck: (): Promise<{ available: boolean; reason: string }> => call('POST', '/api/library/check_update'),
   preview,
   colours: (): Promise<ColourTable> => call('GET', '/api/colours'),
   part: (name: string): Promise<PartInfo> => call('GET', `/api/parts/${part(name)}`),
