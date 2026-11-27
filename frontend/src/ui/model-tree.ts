@@ -5,7 +5,7 @@ import { el, patchList, q, setAttr, setClass, setHidden, setHtml, setText, setTi
 import { icon } from './icons';
 import { RowScroller } from './parts-list-scroller';
 import { runCommand } from './run';
-import { tabHost } from './tabs';
+import { onTabShown, tabHost } from './tabs';
 import { S, fill, plural } from './strings';
 
 const T = S.tree;
@@ -13,7 +13,13 @@ const MAX_DEPTH = 8;
 
 interface Row { key: string; p: Placement; depth: number; inner: boolean; top: string }
 
-const ROW = `<div class="ui-tree-row" role="treeitem"><button class="ui-tree-twist" type="button" tabindex="-1"></button><span class="ui-tree-swatch"></span><span class="ui-tree-name"></span><span class="ui-tree-num"></span><span class="ui-tree-step"></span><button class="ui-tree-eye" type="button" tabindex="-1"></button></div>`;
+const ROW = [
+  '<div class="ui-tree-row" role="treeitem">',
+  '<button class="ui-tree-twist" type="button" tabindex="-1"></button>',
+  '<span class="ui-tree-swatch"></span><span class="ui-tree-name"></span><span class="ui-tree-num"></span><span class="ui-tree-step"></span>',
+  '<button class="ui-tree-eye" type="button" tabindex="-1"></button>',
+  '</div>',
+].join('');
 const SUB = `<button class="ui-tree-sub" type="button"><span class="ui-tree-sub-name"></span><span class="ui-tree-sub-uses"></span></button>`;
 
 const expanded = new Set<string>();
@@ -70,7 +76,21 @@ function select(id: string, e: Keys): void {
 }
 
 tabHost('model', (host) => {
-  host.innerHTML = `<div class="ui-tree"><div class="ui-tree-filter"><input class="ui-input" type="search" placeholder="${T.filter}" aria-label="${T.filter}" spellcheck="false" autocomplete="off"></div><div class="ui-tree-head"><span class="ui-tree-title"></span><span class="ui-tree-count"></span></div><div class="ui-tree-list ui-vlist" role="tree" tabindex="0" aria-label="${T.label}" aria-multiselectable="true"></div><p class="ui-note ui-tree-empty"></p><div class="ui-tree-subs"><div class="ui-tree-subs-head">${T.submodels}</div><div class="ui-tree-subs-list"></div><p class="ui-note ui-tree-subs-empty">${T.noSubmodels}</p></div></div>`;
+  host.innerHTML = [
+    '<div class="ui-tree">',
+    '<div class="ui-tree-filter">',
+    `<input class="ui-input" type="search" placeholder="${T.filter}" aria-label="${T.filter}" spellcheck="false" autocomplete="off">`,
+    '</div>',
+    '<div class="ui-tree-head"><span class="ui-tree-title"></span><span class="ui-tree-count"></span></div>',
+    `<div class="ui-tree-list ui-vlist" role="tree" tabindex="0" aria-label="${T.label}" aria-multiselectable="true"></div>`,
+    '<p class="ui-note ui-tree-empty"></p>',
+    '<div class="ui-tree-subs">',
+    `<div class="ui-tree-subs-head">${T.submodels}</div>`,
+    '<div class="ui-tree-subs-list"></div>',
+    `<p class="ui-note ui-tree-subs-empty">${T.noSubmodels}</p>`,
+    '</div>',
+    '</div>',
+  ].join('');
   const input = q<HTMLInputElement>(host, 'input');
   const list = q(host, '.ui-tree-list');
   const empty = q(host, '.ui-tree-empty');
@@ -201,5 +221,6 @@ tabHost('model', (host) => {
 
   docStore.onChange(paint);
   onColours(schedule);
+  onTabShown((tab) => { if (tab === 'model') { lastSelection = ''; paint(); } });
   paint();
 });

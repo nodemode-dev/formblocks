@@ -15,7 +15,19 @@
 .ui-tree-empty { grid-area: 3 / 1 / 4 / 2; align-self: start; margin: 0; padding: var(--space-3); }
 .ui-tree-empty[hidden] { display: none; }
 
-.ui-tree-row { --depth: 0; display: grid; grid-template-columns: var(--icon) var(--swatch) minmax(0, 1fr) auto calc(var(--space-6)) var(--ctl-sm); align-items: center; column-gap: var(--space-2); height: var(--tree-row-h); padding: 0 var(--space-1) 0 calc(var(--space-1) + var(--depth) * var(--tree-indent)); border-radius: var(--radius-sm); color: var(--text-primary); font-size: var(--fs-12); cursor: default; }
+.ui-tree-row {
+  --depth: 0;
+  display: grid;
+  grid-template-columns: var(--icon) var(--swatch) minmax(0, 1fr) auto calc(var(--space-6)) var(--ctl-sm);
+  align-items: center;
+  column-gap: var(--space-2);
+  height: var(--tree-row-h);
+  padding: 0 var(--space-1) 0 calc(var(--space-1) + var(--depth) * var(--tree-indent));
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: var(--fs-12);
+  cursor: default;
+}
 .ui-tree-row:hover { background: var(--bg-hover); }
 .ui-tree-row.is-selected { background: var(--row-selected); }
 .ui-tree-row.is-inner, .ui-tree-row.is-hidden { color: var(--text-muted); }

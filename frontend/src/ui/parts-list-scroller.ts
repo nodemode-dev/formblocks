@@ -98,7 +98,8 @@ export class RowScroller<T> {
     const n = this.items.length;
     if (!h) return;
     const view = this.host.clientHeight || h * 24;
-    const height = n * h + (n * h > view ? view % h : 0);
+    const exact = this.host.getBoundingClientRect().height || view;
+    const height = n * h + (n * h > view ? Math.ceil(exact % h) : 0);
     if (height !== this.height) { this.height = height; this.canvas.style.height = `${height}px`; }
     const top = at ?? this.host.scrollTop;
     const first = Math.max(0, Math.floor(top / h) - OVER);
