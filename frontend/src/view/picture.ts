@@ -51,6 +51,13 @@ function checkSide(value: number, name: string): number {
   return value;
 }
 
+const EMPTY_PLATE = new THREE.Box3(new THREE.Vector3(-320, 0, -320), new THREE.Vector3(320, 8, 320));
+
+function frameOf(host: PictureHost): THREE.Box3 {
+  const box = host.fullBox();
+  return box.isEmpty() ? EMPTY_PLATE.clone() : box;
+}
+
 function cameraFor(host: PictureHost, spec: PictureSpec, aspect: number): THREE.PerspectiveCamera {
   if (!spec.view || spec.view === 'current') {
     const camera = host.rig.camera.clone();
@@ -60,7 +67,7 @@ function cameraFor(host: PictureHost, spec: PictureSpec, aspect: number): THREE.
   }
   const rig = new CameraRig();
   rig.size(aspect * 1000, 1000);
-  const box = host.fullBox();
+  const box = frameOf(host);
   rig.setBounds(box);
   const aim = aimOf(spec.view);
   rig.look(aim.from, aim.up, box, false);
@@ -131,7 +138,7 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
     model.setLook(lookFor(host, spec, before, background));
     await model.ready();
     const camera = cameraFor(host, spec, width / height);
-    const focus = spec.view && spec.view !== 'current' ? host.fullBox().getCenter(new THREE.Vector3()) : host.rig.target;
+    const focus = spec.view && spec.view !== 'current' ? frameOf(host).getCenter(new THREE.Vector3()) : host.rig.target;
     scene.background = background ? background.clone() : null;
     renderer.setClearColor(background ?? 0x000000, background ? 1 : 0);
     ground.mesh.visible = spec.ground;
