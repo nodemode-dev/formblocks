@@ -16,8 +16,20 @@ The owner forbids self-written tests until asked: no test file, harness, fixture
 5. Window: from `frontend/`, `npm run typecheck` and `npm run build`. For a change to the window also reload it under 4x CPU and network throttling in a real browser and watch the first frame (law 2); say what you saw, or say it was not run.
 6. MCP: `python3 skills/formblocks-harness/scripts/mcp_smoke.py --root .` lists the tools, adds a step to the model, undoes it and checks the model is back where it was.
 7. Catalogue drift: `./formblocks agents sync --check` exits 1 when `agents/manifest.json`, the generated references or the skill mirrors no longer match the catalogue and the `skills/` folder. Run `./formblocks agents sync` after adding a command or a sub-skill, then check again.
-8. The contract: `python3 -I <kit>/tools/formapp.py validate .` from FormAnything's kit reports every MUST clause that failed with its file and line, and exits 0 when none did. A SHOULD that does not hold is reported and stops nothing.
-9. Text: no U+2014 in markdown and no emoji in any text file; shell scripts parse with `bash -n` and keep their executable bit.
+8. The contract: `python3 -I [kit]/tools/formapp.py validate .`, where `[kit]` is the `kit` folder of a FormAnything checkout, reports every MUST clause that failed with its file and line and exits 1 when one did, 0 when none did. A SHOULD that does not hold, and the clauses left for an owner to review, are listed and stop nothing. A change to `skills/` fails clause 6.11 until `./formblocks agents sync` has rewritten `agents/manifest.json`.
+9. Text: no U+2014 or U+2013 anywhere and no emoji in any text file; shell scripts parse with `bash -n` and keep their executable bit.
+10. The skill packs: `./formblocks agents check` runs the same gate as `agents sync --check` (mirrors, pack format, MCP configs, manifest, the command reference, the dock module). For a change inside `skills/`, also run the skill creator's validator on the pack (`sub-skills/laws-and-logs/SUB-SKILL.md`, "Skill packs").
+
+## Looking at the window
+
+Every change to the window is looked at, not assumed. A browser runs headless here: `/usr/bin/google-chrome` with Playwright (the Python package, or `npx playwright`).
+
+1. Serve the window on ports of your own when others may be running the app: build it into a folder outside the tree (`npx vite build --outDir /tmp/[folder]` from `frontend/`), then start the engine with `FORMBLOCKS_DIST=/tmp/[folder]`, `FORMBLOCKS_PORT` set to a free port and a throwaway `FORMBLOCKS_DATA_DIR`. With the ports free, `./formblocks` (dev) or `./formblocks build` then `./formblocks serve` do the same on 5330 and 8330.
+2. The served page hands over the window key once per engine start. Open it with the browser first; a `curl` of the page before that takes the key, and the window then answers "A valid X-FormBlocks-Token is required".
+3. Launch Chrome with `--use-angle=swiftshader --enable-unsafe-swiftshader` when a WebGL context fails.
+4. Take a screenshot into `/tmp` and read it. Click and type through Playwright for anything you changed.
+5. Law 2, for real: through the DevTools protocol set `Emulation.setCPUThrottlingRate` to 4 and slow the network with `Network.emulateNetworkConditions`, add a `PerformanceObserver` on `layout-shift` before the page loads, hard-reload, and add up the entries without recent input. A score above 0 on load or on an interaction you built is a defect to fix.
+6. Scripts and screenshots stay under `/tmp`, never in the repository. Stop only the processes you started, by their process id.
 
 ## What CI runs
 

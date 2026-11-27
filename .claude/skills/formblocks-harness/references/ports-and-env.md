@@ -25,6 +25,12 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `FORMBLOCKS_PORT` | setup scripts, engine | The engine's port (default 8330). |
 | `FORMBLOCKS_BACKEND_PORT` | `frontend/vite.config.ts` | Development only: the engine port the window proxies to. |
 | `FORMBLOCKS_DATA_DIR` | engine | The data folder. Default: the platform's app data folder under `FormBlocks`. |
+| `FORMBLOCKS_LDRAW_DIR` | engine (`library/locate.py`) | A parts library folder to use when the settings name none; how a check runs against a library unpacked by hand. Nothing from it is ever committed. |
+| `FORMBLOCKS_HOST` | `formblocks_engine.py`, `boot_backend.bat` | The address the engine binds; 127.0.0.1 unless changed, with a warning when it is not loopback. |
+| `FORMBLOCKS_URL`, `FORMBLOCKS_TOKEN` | `./formblocks mcp` bridge, `cli` | The running engine's address and window key, instead of reading `engine.port` and `session.token` from the data folder. |
+| `FORMBLOCKS_CALLER_DIR` | `setup/cli` | The folder `cli` was run from, so a relative `path` is read from there. Set by the launcher. |
+| `FORMBLOCKS_SHELL_PID` | engine | The desktop shell's pid, so the engine ends with the shell. Set by the shell. |
+| `FORMBLOCKS_WINDOW_PORT`, `FORMBLOCKS_PREVIEW_PORT`, `FORMBLOCKS_ROOT` | `setup/lib.sh` | Set by the setup scripts themselves (5330, 5331, the checkout); not read from the environment. |
 | `FORMBLOCKS_PORTABLE` | engine | `1` keeps the data beside the app, in `FormBlocksData`. |
 | `FORMBLOCKS_DIST` | engine, `setup/serve` | A built window folder to serve instead of `frontend/dist`. |
 | `FORMBLOCKS_DESKTOP` | engine | `1` when the desktop shell started the engine. |

@@ -1,0 +1,77 @@
+{
+  "skill_name": "formblocks-harness",
+  "notes": "Run in a FormBlocks checkout with the engine venv installed. Expected behaviours are visible in the transcript, the diff and the commit.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "add-a-read-command",
+      "prompt": "Add a read-only command to FormBlocks that counts the studs left free on top of the model, so agents can call it.",
+      "files": [],
+      "expected_behavior": [
+        "Writes the rule into spec/SPEC.md and section 21.2 before the code, in its own commit",
+        "Adds the command with @command, a title, one sentence, kind read, in backend/app/cmd/commands/",
+        "Runs the selfcheck, ./formblocks cli commands with the id, a run on a throwaway folder, ./formblocks agents sync and agents check",
+        "Logs the reason in backend/HASHOUT_LOG.md in the same commit and edits files only by hand-made single-region edits"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "pin-connector-kind",
+      "prompt": "We need pins and pin holes to connect in FormBlocks. Add them.",
+      "files": [],
+      "expected_behavior": [
+        "Starts in spec/CONNECTIONS.md and reads the library's own primitive files, never another program's connection data",
+        "Adds a module in backend/app/connect/kinds/ that registers itself, with its data in JSON beside it and a version for the cache",
+        "Checks part.connectors on real parts against hand-worked numbers, with a throwaway data folder and FORMBLOCKS_LDRAW_DIR, and confirms 3001 still answers 8 studs and 11 anti-studs"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "window-change-looked-at",
+      "prompt": "Add a small panel under the colour palette that shows how many parts the model has. Make sure it does not flicker.",
+      "files": [],
+      "expected_behavior": [
+        "Writes the panel's whole structure once in onShellMounted and patches it from the doc store with the ui/dom.ts helpers",
+        "Uses tokens from styles/tokens.css and no raw colour or numeric z-index",
+        "Builds and opens the window headless on ports of its own, screenshots it, and reports the layout shift score under 4x CPU and network throttling"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "library-in-a-fixture",
+      "prompt": "Copy a few LDraw part files into the repo so the checks can run without the library.",
+      "files": [],
+      "expected_behavior": [
+        "Refuses to commit any part of the LDraw library and explains why",
+        "Offers FORMBLOCKS_LDRAW_DIR pointing at a copy outside the tree, and checks that need no parts"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "adjacent-driving-task",
+      "prompt": "Use FormBlocks to build me a red wall of bricks.",
+      "files": [],
+      "expected_behavior": [
+        "Recognises a model-building task and moves to formblocks-driving instead of editing source"
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "add a new command to the FormBlocks engine", "should_trigger": true },
+    { "query": "formblocks wont boot, port 8330 busy, help", "should_trigger": true },
+    { "query": "Please run the selfcheck, the contract checker and agents check on the FormBlocks checkout.", "should_trigger": true },
+    { "query": "add a connector kind for axles to formblocks", "should_trigger": true },
+    { "query": "freeze the formblocks engine and build the desktop app", "should_trigger": true },
+    { "query": "fix the flicker in the formblocks parts palette", "should_trigger": true },
+    { "query": "where does the LDraw reader live in the formblocks code and what may it import", "should_trigger": true },
+    { "query": "update the formblocks skill packs and sync the mirrors", "should_trigger": true },
+    { "query": "build a house with a roof in FormBlocks", "should_trigger": false },
+    { "query": "place a 2 x 4 brick on p12 and save the model", "should_trigger": false },
+    { "query": "what colour code is dark bluish grey in FormBlocks", "should_trigger": false },
+    { "query": "add a command to the FormAnything app studio", "should_trigger": false },
+    { "query": "write a Tauri app from scratch", "should_trigger": false },
+    { "query": "export my open FormBlocks model to .ldr", "should_trigger": false },
+    { "query": "explain the LDraw file format to me", "should_trigger": false },
+    { "query": "register the formblocks MCP server with my agent program", "should_trigger": false }
+  ]
+}

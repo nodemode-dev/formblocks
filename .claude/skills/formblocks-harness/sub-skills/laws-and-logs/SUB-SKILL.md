@@ -34,3 +34,14 @@ A version is `x.yy.z` and is bumped by hand at every site in one commit: `src-ta
 ## Commits
 
 Commit only when asked, one coherent unit per commit, staged by path (never `git add -A`). Style: `type(scope): lowercase sentence describing the effect (x.y.z)`, with a body that says what changed, why, and what was run to check it.
+
+## Skill packs
+
+The packs in `skills/` are files like any other: hand-made edits, no emoji, no U+2014 or U+2013. They also pass the skill format gates, which `./formblocks agents check` and the skill creator's `scripts/validate_skill.py` both test:
+
+- `name` at most 64 characters, lower case, digits and hyphens, the same as its folder; no reserved word.
+- `description` at most 1024 characters, written to trigger rightly: what the pack is for and when to load it, in the first sentence. A sub-skill's description says when to load that sub-skill.
+- No XML or HTML tag in front matter or markdown: write placeholders in square brackets, `[name]`, never in angle brackets. A colon followed by a space inside an unquoted description breaks its YAML; quote the description or rephrase.
+- Each pack under 200 files and 30 MB, no archive file, no `README.md` inside a pack.
+- Every tool, command and path a pack names exists: check against `./formblocks cli commands` and `./formblocks cli --help`. A command another lane is still adding is named only in a section marked as arriving in that version.
+- Never edit `skills/formblocks-driving/references/command-catalogue.md`, `agents/manifest.json`, `.claude/skills` or `.agents/skills` by hand: `./formblocks agents sync` writes them.

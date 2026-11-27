@@ -1,0 +1,44 @@
+---
+name: changing-parts
+description: Changes parts already placed in a FormBlocks model by moving by an offset, setting an exact position or rotation, turning by quarter turns, duplicating, recolouring, hiding, showing and deleting, each as one undo step. Use when asked to move, shift, turn, rotate, copy, repeat, recolour, hide, show or remove placements, or to undo such a change.
+---
+
+# Changing parts
+
+Every command here is a `change` command: one undo step however many parts it touches, labelled for the person's Edit menu (`Move 3 parts`, `Rotate 1 part about Y`), and it waits for the person's approval when sent from outside the window.
+
+## Name the parts
+
+Each command takes `ids`, a list of placement ids such as `["p3", "p4"]`. Left out, it acts on the selection; a selection you did not set yourself may be the person's, so pass `ids`. Read ids from the answer that made the part, or from `model.tree`. An id stays the same while the model is open, through undo and redo, until the part is deleted.
+
+## The commands
+
+| Command | Parameters | What it does |
+| --- | --- | --- |
+| `part.move` | `ids`, `delta` | Moves by an exact offset in LDU, `[dx, dy, dz]`. No snapping: the parts go exactly where sent. Up is a negative `dy`. |
+| `part.set_transform` | `id`, `position`, `rotation` | Puts one placement at an exact position, an exact rotation, or both. |
+| `part.rotate` | `ids`, `axis`, `quarter_turns`, `about` | Turns by quarter turns about `x`, `y` or `z`, right-handed about the positive axis; negative turns go the other way. It turns about `about` when given, otherwise about the centre of the placements' origins, and works out the new positions and matrices. |
+| `part.duplicate` | `ids`, `delta` | Copies the placements with their colours and relative places, offset by `delta`. The copies go into the step shown and become the selection; the answer lists their new ids. |
+| `part.recolour` | `ids`, `colour` | Gives a colour code. Parts already in it are left as they are. |
+| `part.delete` | `ids` | Removes placements. Deleting the last use of a submodel keeps the submodel itself. |
+| `part.hide` | `ids` | Hides placements: they stay in the model, the parts list and the overlap check, but are not drawn and offer no studs. |
+| `part.hide_others` | `ids` | Hides every placement of the submodel being edited except these. |
+| `part.show` | `ids` | Shows them again; with no `ids`, shows every hidden placement in the model. |
+
+## Moving keeps nothing seated by itself
+
+`part.move` and `part.set_transform` ignore studs. To keep a moved part seated, move it by whole studs across (multiples of 20) and whole plates up or down (multiples of 8), and check with `overlap.check` afterwards. To move a part onto another part's studs, it is often simpler to delete it and `part.place` it again with `on` or a position, and read `seated` in the answer.
+
+## Turning in place
+
+- A quarter turn about Y of one 2 x 4 brick about its own origin turns it crosswise on the same spot; it may then overlap its neighbours.
+- To turn a whole group as one, give all their ids: they turn about the centre of their origins and keep their places relative to one another.
+- To turn about a stud, give `about` as that stud's position.
+
+## Repeating a row
+
+`part.duplicate` with a `delta` is the quickest way to repeat: duplicate one brick with `delta` `[80, 0, 0]`, then duplicate the new one, and so on. A course of five bricks becomes one brick and four duplicates. Duplicates do not snap, so pick a delta on the grid.
+
+## Undo
+
+`formblocks_undo` (or `./formblocks cli undo`) takes back the newest change, `steps` for more; `formblocks_redo` puts it back. The history is shared with the person: undo counts every change, theirs too, so undo only right after your own change, and read `labels` in the answer to see what was taken back. Parts made by an undone change lose their ids until it is redone.
