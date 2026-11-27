@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## Empty, loading and no-library states share the results' own box · 0.3.0 (state-box.ts, state-box.css)
+
+`SPEC.md` 0.4 and 1.4 ask that a panel never jump when its content arrives. The results area is a one-cell grid (`pal-stage`) whose cell holds both the scroller and the state box, so the state box lies exactly over the results and showing, hiding or rewording it moves nothing else. Its title and note are two nodes made once and rewritten by compare-before-write; the busy line under the title is always laid out and only made visible while something loads, so switching from "Loading parts" to "No part matches" does not move the note by a pixel. The box is a polite status region, so a screen reader hears "No part matches" without the focus leaving the search box. The running line stops for people who ask for reduced motion.
+
 ## A tile is a fixed box: picture, number, two lines of description · 0.3.0 (tile.ts, tile.css)
 
 Every tile has the same three rows at every moment: the thumbnail square, the part number on one line, and the description clamped to two lines. Its height is written in CSS from the tokens (`--pp-tile-h`), so a tile is full size while its page is still on the way (it is then blank and marked waiting), while its picture is on the way (the part number sits in the square, as `SPEC.md` 2.5 asks), and after; nothing in it can grow when text or a picture arrives. The three sizes of `SPEC.md` 2.1 change only `--pp-thumb` (48, 64 and 96 pixels, made from `--space-6` and `--space-8`, since the tokens have no thumbnail sizes; a `--thumb-sm`, `--thumb`, `--thumb-lg` set in `tokens.css` would be the right home). A hidden probe tile in the palette is measured to tell the windowed grid the size.
