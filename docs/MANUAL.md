@@ -78,3 +78,45 @@ The right column's top panel holds the colours. The big swatch at the top is the
 - every colour of the library, grouped by finish: **Solid**, **Transparent**, **Chrome**, **Pearl**, **Metallic**, **Rubber**, and **Glitter, speckle and fabric**. Transparent colours are drawn over a light check so they look transparent.
 
 Pointing at a swatch writes its name, LDraw number, value and finish into the big swatch's second line. Clicking a swatch makes it the current colour, **and also recolours the parts that are selected**, as one change you can undo. The colours are the ones in the library's colour file; FormBlocks adds none of its own.
+
+## Placing, snapping and the grid
+
+### Units
+
+FormBlocks measures in LDU, the LDraw unit. One stud is 20 LDU across (8 mm), a plate is 8 LDU high and a brick is 24 LDU, three plates, high. The ground is the plane Y = 0 and **up is minus Y**, so a brick standing on the ground has its origin at Y = -24. You rarely need the numbers: the **Details** panel also says a part's height in plates and bricks ("3 plates up (1 brick)").
+
+### Placing a part
+
+1. Pick a part in the palette. The status bar says "Holding 3001: click or Space to drop, R to turn, Esc to stop." and a ghost of the part, in the current colour and half transparent, follows the pointer.
+2. Move over the viewport. The status bar shows the ghost's place in LDU.
+3. Click, or press Space, to drop it. The part is placed in the step that is shown, becomes the selection, and appears in the model tree.
+4. By default **another copy waits** under the pointer after a drop, so you can lay a row of bricks with a click each. Press Esc to stop, or right click. The behaviour is the first switch in Preferences, **Another copy waits after a drop**.
+
+While the ghost is held you can still orbit, pan and zoom the camera, turn the ghost with R, T and Y (see the next section), change the current colour in the right column, and pick a different part, which replaces the one held. Moving the pointer out of the viewport hides the ghost without losing the pick.
+
+### Where the ghost goes
+
+With **Snap** on, which is the usual state, the ghost seats itself:
+
+- **On studs.** Over another part, the ghost jumps onto the nearest free studs that fit its underside, and small violet marks show the connections it will make. It stays in that seat while the pointer wanders a little, rather than flickering between two equal seats.
+- **On the ground.** Over empty ground it stands with its lowest point on the ground. A brick with a hollow underside lines up with the ground's stud lattice, so bricks set down side by side match stud for stud.
+- **Over a gap.** A part never stands inside another part. When the place under the pointer would cut into another part, the ghost rests instead on the highest surface under the whole of its footprint where it fits. A 1 x 8 brick held over the space between two 2 x 4 bricks lies across both tops, seated on the studs of each (tried with the 1 x 8, number 3008, and two 2 x 4 bricks four studs apart).
+- **Snap off.** Nothing seats. The ghost follows surfaces and the ground in grid steps only, and may be left floating.
+
+Snapping never turns a part: it seats only in the turn you gave it. To seat crosswise, press R and the snap runs again.
+
+### The three grid steps
+
+When a part does not seat, it moves in grid steps, and the same steps size the arrow key nudges. The status bar names the step in use; press **G** (or click the step in the status bar) to go through them.
+
+| Step | Across (X and Z) | Up and down (Y) |
+| --- | --- | --- |
+| **Stud** | 20 LDU, one stud | 8 LDU, one plate |
+| **Plate** | 10 LDU, half a stud | 8 LDU, one plate |
+| **Fine** | 1 LDU | 1 LDU |
+
+Stud is the step at the first start; the last one you chose is kept. Up and down is one plate even at the Stud step, because a brick is three plates high and any mix of bricks and plates then lands on the grid.
+
+### Snap, grid and the overlap check
+
+The three switches in the status bar are also keys: **S** turns snapping on and off, **G** goes to the next grid step, **O** turns the **overlap check** on and off. The overlap check is off at the first start. With it on, a place where the held part (or a dragged part) would go inside another part is not taken: the ghost stays at the last free place, its outline turns to the warning colour, and a click there says "That place overlaps another part." The check is coarse, a guide and not a proof that a model can be built. Holding Ctrl while you drag a part turns snapping off for that drag only.
