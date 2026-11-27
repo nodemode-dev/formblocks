@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A dock tab that is not in front keeps its layout · 0.4.0 (src/styles/dock-tokens.css)
+
+A terminal tab that received output while another tab was in front showed, once chosen, the lines it had when it was hidden, and new output did not move it: a shell that printed 1 to 30 in the background showed 8 to 16, and the outside agents tab never showed a call made after it was chosen. The dock hides a tab's host with the `hidden` attribute, which its stylesheet makes `display: none`, so the terminal emulator has no size while the output arrives and its view of the buffer is left behind when it is measured again. The app's dock stylesheet now keeps a hidden terminal laid out where it would be (absolute over the stage, inside the stage's padding) but invisible and not clickable, so it keeps rendering and is fitted at its real size; nothing in the dock folder changed and no visible box moves. Checked headless: the same background `seq 1 30` then showed 29, 30 and the prompt, and a call made while the agent tab was in front appeared at once.
+
 ## The right column has three tabs: Model, Steps and Parts · 0.4.0 (src/ui/tabs.ts, src/styles/tabs.css)
 
 The parts list is a tab beside Model and Steps, as the owner's 0.4.0 task asks. `SPEC.md` 13.1 puts it in a "Model information" panel over the viewport with an About tab; that panel is not built yet, and a tab beside the tree lets a person keep the list open while building, so both can stand: the panel's Parts list tab, when it comes, can show the same module. The tab names and panels are made from one list, so the bar, the panels, the kept choice and the keys all follow it: Left and Right move round the three, Home and End go to the first and last. The bar's three columns share the width equally and every panel exists in the shell before the first paint, so the Parts panel takes no room it did not already have. Checked: `npm run typecheck`; looked at headless with the parts list (next entries).
