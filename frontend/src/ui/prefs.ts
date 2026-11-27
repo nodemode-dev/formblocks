@@ -91,23 +91,27 @@ class Preferences extends Dialog {
     grid.addEventListener('change', () => { void runCommand('grid.step', { step: grid.value }).then(() => settings.refresh()); });
     const overlap = toggle(T.overlap.label);
     overlap.addEventListener('change', () => { void runCommand('overlap.set', { on: overlap.checked }).then(() => settings.refresh()); });
+    const nested = toggle(T.nested.label);
+    nested.addEventListener('change', () => { void runCommand('overlap.nested', { on: nested.checked }).then(() => settings.refresh()); });
     this.rows('general').append(
       row('drop', T.keep.label, T.keep.note, keep),
       row('snap', T.snap.label, T.snap.note, snap),
       row('grid', T.grid.label, T.grid.note, grid),
       row('overlap', T.overlap.label, T.overlap.note, overlap),
+      row('overlap nested hollow', T.nested.label, T.nested.note, nested),
     );
     const paint = (): void => {
       keep.checked = keepHolding();
       snap.checked = settings.value.snap;
       grid.value = settings.value.grid_step;
       overlap.checked = settings.value.overlap;
+      nested.checked = settings.value.overlap_nested === true;
     };
     settings.onChange(paint);
     paint();
     this.reset('general', () => {
       setKeepHolding(true);
-      void Promise.all([runCommand('snap.set', { on: true }), runCommand('grid.step', { step: 'stud' }), runCommand('overlap.set', { on: false })]).then(() => settings.refresh());
+      void Promise.all([runCommand('snap.set', { on: true }), runCommand('grid.step', { step: 'stud' }), runCommand('overlap.set', { on: false }), runCommand('overlap.nested', { on: false })]).then(() => settings.refresh());
       paint();
     });
   }
