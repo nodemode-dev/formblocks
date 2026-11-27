@@ -83,11 +83,9 @@ def ensure_file(kind: str, folder: Path, dry: bool) -> str:
 
 def skill_hint(kind: str, folder: Path) -> str | None:
     home = Path(os.environ.get("HOME", str(Path.home())))
-    places = {"claude": [folder / ".claude" / "skills", home / ".claude" / "skills"]}.get(kind, [folder / ".agents" / "skills", home / ".agents" / "skills"])
+    places = [folder / (".claude" if kind == "claude" else ".agents") / "skills", agents.user_skills(kind, home)]
     if any((p / SKILL / "SKILL.md").is_file() for p in places):
         return None
-    if kind == "antigravity":
-        return f"the {SKILL} skill is at {Path(agents.SOURCE) / SKILL / 'SKILL.md'}; ask Antigravity to read it before the first change"
     return f"the {SKILL} skill is not installed where this program looks for skills; ./formblocks agents install {kind} copies it for this user"
 
 
