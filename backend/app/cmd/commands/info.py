@@ -25,7 +25,7 @@ def _overlaps(doc) -> int | None:
     "Model Information",
     "Read the model's name, description (its title line), author, file, format and the library update it was saved with and the one in use;"
     " its counts (placements, parts through every use, different parts, colours, part and colour pairs, submodels, steps, missing parts, and overlapping pairs as overlap.check counts them);"
-    " the parts the library lacks by number; its size in LDU, studs, bricks and millimetres; and its parts list unless table is false.",
+    " the parts the library lacks by number; its size in LDU, studs, bricks and millimetres; the licences model.set_info accepts; and its parts list unless table is false.",
     params=(Param("table", "boolean", "Leave the parts list and its CSV text out of the answer when false; true when left out.", False),),
     kind="read",
 )
@@ -35,6 +35,7 @@ def info(doc, table=True) -> dict:
     answer["counts"]["colours"] = len({r["colour"] for r in rows})
     answer["counts"]["overlaps"] = _overlaps(doc)
     answer["missingParts"] = _missing(rows)
+    answer["licences"] = list(LICENCES)
     if not table:
         del answer["partsList"], answer["csv"]
     return answer
