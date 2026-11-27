@@ -21,6 +21,11 @@ Pins and holes became connector kinds this turn (lane B2's `pin.py`, `axle.py`),
 
 Time: no line of the check changed. Processor time of `check_model` over every placement, nested pairs included, each memo emptied, best of three, the 0.5.0 release's tree and this branch run in turn while the machine's load average was 12 to 13: the 2,000 brick wall 178 and 158 ms against 162 and 189 ms, the 33 cars 162 and 152 ms against 148 and 151 ms. Both are above the 0.5.0 figures (178 and 136 ms) by the same amount on the old code as on the new, which is this machine's load, not the check.
 
+## Lane B2's one-line rule for hinge axes agrees with the clip and hinge rules · 0.6.0 (held.py)
+
+Lane B2 changed `hinge_axes` in this lane's `held.py`: a placement joined on hinge freedoms that do not all lie on one line gets no axis. Read against "Turning a seated half" and "The mate of a clip on a bar": a clip's pair is a hinge about its bar, two clips of one part on one bar share that line, and two clips on two bars, or a clip and a hinge finger on different lines, really cannot turn, so giving no axis is right. Stud pairs are spins and stay out of the test, as before, so a clip plate seated on a bar and on studs still offers the bar's line, as in 0.5.0.
+Checked with a scratch script on the 2026-10 library: a 4085c on a 87994 answers the bar's line at y -50; a 6019 turned a half turn on a 2540's handle answers the handle's line, x along, at (0, 2, -20); 44301a on 44302a answers (30, -98, 0) along z, opening 180; a 44301a stacked on a 44302a's studs, its finger over the other's, answers none. No change was needed.
+
 ## The three pin holes of 3709b, 12 deep for a plate without counterbores · 0.6.0 (overrides.json)
 
 Lane B2's pin holes are found from the face files, and `3709b.dat`, Technic Plate 2 x 4 with Holes, draws its holes without them: a radius 6 cylinder from y 0 to 4 continued by a `stud4a.dat` tube to y 8, at x = -20, 0 and 20. The entry adds three `pin_hole` connectors at (x, 4, 0) along y.
