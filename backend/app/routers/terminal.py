@@ -54,7 +54,7 @@ async def list_terminals() -> dict:
 
 @router.get("/terminal/contract")
 async def contract() -> dict:
-    return {"contract": agent_programs.CONTRACT, "available": terminal.available(), "kinds": ["shell", *agent_programs.KINDS]}
+    return {"contract": agent_programs.CONTRACT, "available": terminal.available(), "kinds": ["shell", *agent_programs.KINDS, "agent"]}
 
 
 @router.post("/terminal")

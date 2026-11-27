@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The contract route names the agent tab's kind · 0.4.0 (app/routers/terminal.py)
+
+`GET /api/terminal/contract` lists the kinds of tab this engine can return, and the engine now returns `agent` (the read-only Outside agents tab) besides the shell and the four programs, so the list ends with it. Only `shell` and the programs can be opened by `POST`; `agent` is made by the engine. Checked on the engine at 8341: the route answered the six kinds.
+
 ## step.goto also walks by first, previous, next and last · 0.4.0 (app/cmd/commands/step.py)
 
 `SPEC.md` 11.6 names the step command with "number, or first, previous, next, last", and an agent walking a model had to read `step.list` and do the arithmetic to take one step on. `step.goto` keeps `index` and gains `to`; exactly one of the two is given. previous stops at the first step and next at the last, as the window's buttons do, rather than refusing, so an agent can call next until the answer's `shown` stops rising. Checked on 8344 with the car: first, previous (still 1), next (2), last (8), next (still 8), index 3, neither, both, and an unknown word.
