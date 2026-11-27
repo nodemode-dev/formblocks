@@ -446,15 +446,19 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The check is off at the first start; the last state chosen is remembered. [our own design]
 - With the check on, placing, dragging and duplicating never put a part where it would overlap; the part stays at the last free place (sections 4 and 5). [S22, S35]
 - With the check off, parts may share space freely. [S35]
-- Since 0.5.0 the check compares the parts' real shapes: each part's solid, studs included, is the inside of its triangles filled into cells of 1 LDU, and two parts overlap when their solids share a region thicker than 1 LDU across its thinnest direction. Parts that only touch, a stud in the hollow of the part above, and intersections 1 LDU thick or less, which is how near LDraw's own parts come to their neighbours, never count. The box and the slabs of `CONNECTIONS.md`, "The overlap check", stay as the quick first test and as the outline below. [our own design]
-- Two parts whose outlines (the box and slabs of `CONNECTIONS.md`) meet but whose solids do not overlap are a nested pair: one sits in the other's hollow by design, as a rim in its tyre, a pin in its hole or two hinge halves. A nested pair is never an overlap: it never blocks placing, dragging, duplicating or turning, and it is reported apart, as its own kind, so nothing is hidden. One setting, "Report nested pairs" (`overlap_nested`), chooses between reporting only real overlaps and reporting nested pairs too; off, reporting only real overlaps, is the proposed default awaiting the owner's decision. [our own design]
+- Since 0.5.0 the check compares the parts' real shapes: each part's solid, studs included, is the inside of its triangles filled into cells of 1 LDU, and two parts overlap when their solids share a region thicker than 1 LDU across its thinnest direction.
+  Parts that only touch, a stud in the hollow of the part above, and intersections 1 LDU thick or less, which is how near LDraw's own parts come to their neighbours, never count. The box and the slabs of `CONNECTIONS.md`, "The overlap check", stay as the quick first test and as the outline below. [our own design]
+- Two parts whose outlines (the box and slabs of `CONNECTIONS.md`) meet but whose solids do not overlap are a nested pair: one sits in the other's hollow by design, as a rim in its tyre, a pin in its hole or two hinge halves.
+  A nested pair is never an overlap: it never blocks placing, dragging, duplicating or turning, and it is reported apart, as its own kind, so nothing is hidden.
+  One setting, "Report nested pairs" (`overlap_nested`), chooses between reporting only real overlaps and reporting nested pairs too; off, reporting only real overlaps, is the proposed default awaiting the owner's decision. [our own design]
 - Two parts joined through seated connectors are never reported as overlapping each other, nor as nested. [our own design]
 - The check looks only at the parts being placed or moved against their neighbours, so its cost does not grow with the size of the model. [S35; our own design]
 - Turning the check on looks once over the whole model and marks any overlaps already there; it does not move anything. [our own design]
 
 ### 8.3 Edge cases
 
-- A solid is only as good as the part's triangles: a part whose surface is not closed, or one drawn with its inside parts overlapping (some electric and figure assemblies), can show an overlap that is there by design, and an overlap 1 LDU deep or less is never shown. Where a part is missing from the library, the outline of `CONNECTIONS.md` answers alone and every hit counts as an overlap. Turning the check off places a part anyway (the drag override of section 7.3 turns off snapping, not this check). [S35; our own design]
+- A solid is only as good as the part's triangles: a part whose surface is not closed, or one drawn with its inside parts overlapping (some electric and figure assemblies), can show an overlap that is there by design, and an overlap 1 LDU deep or less is never shown.
+  Where a part is missing from the library, the outline of `CONNECTIONS.md` answers alone and every hit counts as an overlap. Turning the check off places a part anyway (the drag override of section 7.3 turns off snapping, not this check). [S35; our own design]
 - Hidden parts take part in the check, because hiding is only a view. [our own design]
 - If the check cannot keep up while a large selection is dragged, the drag carries on and the check runs when the selection is put down, marking any overlap. [S35; our own design]
 
