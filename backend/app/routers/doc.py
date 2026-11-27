@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 from app.cmd import runner
 from app.doc.document import document
+from app.services import model_info
 
 router = APIRouter(tags=["doc"])
 
@@ -15,6 +16,17 @@ class StepBody(BaseModel):
 @router.get("/doc")
 def read() -> dict:
     return document().snapshot()
+
+
+def _tree() -> dict:
+    doc = document()
+    with doc.lock:
+        return model_info.tree(doc)
+
+
+@router.get("/doc/tree")
+async def tree() -> dict:
+    return await run_in_threadpool(_tree)
 
 
 @router.get("/doc/changes")
