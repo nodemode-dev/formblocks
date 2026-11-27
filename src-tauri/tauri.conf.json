@@ -31,7 +31,7 @@
     "active": true,
     "targets": "all",
     "category": "Productivity",
-    "shortDescription": "The smallest real Form app",
+    "shortDescription": "Brick building on the open LDraw parts library",
     "longDescription": "Brick building: pick parts from the open LDraw library, place and snap them in 3D, and save LDraw files.",
     "copyright": "Copyright 2026 NodeAgentc, Inc.",
     "resources": { "engine": "engine" },

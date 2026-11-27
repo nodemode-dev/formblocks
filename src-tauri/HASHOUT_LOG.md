@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The package says what FormBlocks is · 0.5.0 (tauri.conf.json)
+
+`bundle.shortDescription` still held the template's "The smallest real Form app". The Linux package carries it as the first line of its description, which package managers show in a list, so the first `deb` would have called FormBlocks the starter. It is now "Brick building on the open LDraw parts library", the summary the registry entry and the README use, cut to a line. `category` stays `Productivity`, the nearest of Tauri's fixed list. Checked in the first built package's control file (see the first desktop build's entry).
+
 ## The window may ask for the desktop's open and save dialogs · 0.3.0 (capabilities/default.json, ../NOTICE.md)
 
 The window's `io/dialog.ts` calls `plugin:dialog|open` and `plugin:dialog|save` through `@tauri-apps/api` for New, Open, Save as and the library folder, and the shell already registers the dialog plugin in `main.rs` exactly as FormAnything's template does today (`tauri_plugin_dialog::init()`, used also for the shell's own message box). The capability granted neither command, so in a desktop build both calls would be refused and the window would fall back to a typed path. `dialog:allow-open` and `dialog:allow-save` are now in the default capability, as FormCAD and FormVis grant them; nothing else of the plugin (message, ask, confirm) is opened to the page. Not checked in a desktop build: the desktop toolkit is missing here, so no Tauri build or `cargo check` against the capability schema was run.
