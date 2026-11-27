@@ -1,5 +1,6 @@
 import { api } from '../io/api';
 import { GRID_LDU, settings } from '../io/settings';
+import { setClickPort } from '../view/click-hub';
 import { commands, type WindowCommand } from './commands';
 import { anyDialogOpen } from './dialogs';
 import { docStore } from './doc-store';
@@ -113,6 +114,30 @@ document.addEventListener('paste', (e) => {
   pasteText(partLines(text) ? text : copiedHere);
 });
 
+const PICK_MODES = ['one', 'colour', 'part', 'both', 'attached'] as const;
+type PickMode = (typeof PICK_MODES)[number];
+let pickMode: PickMode = 'one';
+
+function byKind(mode: PickMode, ids: string[], add: boolean): void {
+  const extra = add ? { add: true } : {};
+  const one = docStore.placements.get(ids[0] ?? '');
+  if (mode === 'colour') void runCommand('select.by_colour', one && ids.length === 1 ? { colour: one.colour, ...extra } : extra);
+  else if (mode === 'part') void runCommand('select.by_part', one && ids.length === 1 ? { part: one.part, ...extra } : extra);
+  else if (mode === 'both') void runCommand('select.by_part_colour', { ids, ...extra });
+  else if (mode === 'attached') void runCommand('select.attached', { ids, ...extra });
+}
+
+function nextPickMode(): void {
+  pickMode = PICK_MODES[(PICK_MODES.indexOf(pickMode) + 1) % PICK_MODES.length] ?? 'one';
+  notice(fill(E.pickModeNow, { mode: E.pickModes[pickMode] ?? pickMode }));
+}
+
+setClickPort((id, add) => {
+  if (pickMode === 'one') return false;
+  byKind(pickMode, [id], add);
+  return true;
+});
+
 function escape(): void {
   if (cancelTurn() || cancelDrag()) return;
   if (holding()) { cancelPick(); return; }
@@ -139,6 +164,11 @@ const ed = S.group.edit;
 commands.add(
   c('select.all', E.all, sel, 'brick', 'Mod+A', () => { void runCommand('select.all'); }),
   c('select.invert', E.invert, sel, 'brick', 'Mod+I', () => { void runCommand('select.invert'); }),
+  c('select.sameColour', E.sameColour, sel, 'brick', undefined, () => byKind('colour', selected(), false), undefined, some),
+  c('select.samePart', E.samePart, sel, 'brick', undefined, () => byKind('part', selected(), false), undefined, some),
+  c('select.samePartColour', E.samePartColour, sel, 'brick', undefined, () => byKind('both', selected(), false), undefined, some),
+  c('select.attached', E.attached, sel, 'brick', undefined, () => byKind('attached', selected(), false), undefined, some),
+  c('select.pickMode', E.pickMode, sel, 'brick', 'Q', nextPickMode),
   c('edit.escape', E.escape, sel, 'close', 'Escape', escape),
   c('edit.delete', E.del, ed, 'delete', 'Delete', () => { if (some()) void runCommand('part.delete', { ids: selected() }); }, ['Backspace'], some),
   c('edit.duplicate', E.duplicate, ed, 'duplicate', 'Mod+D', duplicate, undefined, some),

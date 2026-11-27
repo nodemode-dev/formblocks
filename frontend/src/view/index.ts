@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import './viewport.css';
 import { CameraRig } from './camera';
+import { clickPart } from './click-hub';
 import { ColourTable } from './colours';
 import { bindExtras } from './extras';
 import type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
@@ -183,6 +184,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     },
     click: (x, y, mods: Mods) => {
       const hit = hitAt(x, y);
+      if (hit && !mods.toggle && clickPart(hit.id, mods.shift)) return;
       if (hit) deps.onPick([hit.id], pickMode(mods));
       else if (!mods.shift && !mods.toggle) deps.onPick([], 'set');
     },
