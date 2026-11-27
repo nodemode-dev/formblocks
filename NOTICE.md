@@ -57,6 +57,7 @@ FormBlocks was made from FormAnything's app template, which is FormCAD's skeleto
 | Work | Licence | Where |
 | --- | --- | --- |
 | The FormBlocks icon and mark, drawn by the owner: the six originals as sent, and every size made from them by resampling, nothing redrawn | the owner's own work, Copyright 2026 NodeAgentc, Inc. | `assets/formblocks_icon.png`, `assets/app-icon/`, `src-tauri/icons/`, `frontend/public/favicon.png`, `favicon.ico`, `apple-touch-icon.png`, `mark.png` |
+| A picture of the FormBlocks window with a small model, taken from the running app; the parts in it are drawn from the LDraw Parts Library, by its many authors, from library.ldraw.org, under CC BY 2.0 and CC BY 4.0 | the window: Apache-2.0 like the app; the parts drawn: CC BY 2.0 and CC BY 4.0 | `assets/screenshot.png` |
 
 ### Data fetched by the person, never bundled
 
