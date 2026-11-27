@@ -40,6 +40,17 @@ def selfcheck() -> int:
 
         gone = [str(p) for p in (stud.DATA_FILE, overrides.DEFAULT_PATH, categories.DATA_FILE) if not p.is_file()]
         info["data_files"] = "missing: " + ", ".join(gone) if gone else "ok"
+        import pkgutil
+
+        import app as package
+
+        broken = []
+        for module in pkgutil.walk_packages(package.__path__, "app."):
+            try:
+                importlib.import_module(module.name)
+            except Exception as exc:
+                broken.append(f"{module.name}: {exc}")
+        info["modules"] = "missing: " + "; ".join(broken)[:800] if broken else "ok"
     except Exception as exc:
         info["app"] = f"failed: {exc!r}"
         print(json.dumps(info))
