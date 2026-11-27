@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The doctor names what a Linux desktop build needs · 0.5.0 (doctor, doctor.bat)
+
+The doctor looked for WebKitGTK alone, so a computer with it and without GTK's, libsoup's or librsvg's development files, a C compiler or `patchelf` was called ready and the first build stopped inside a `-sys` crate (this machine stopped in `gdk-sys` before those files were installed). It now asks `pkg-config` for each library the shell's crates link (`webkit2gtk-4.1`, `javascriptcoregtk-4.1`, `libsoup-3.0`, `gtk+-3.0`, `librsvg-2.0`), naming the Debian package for a missing one, says when `pkg-config` itself is missing, checks for a C compiler, and for `patchelf` and `file`, which the AppImage step uses. On every system it now also checks the Tauri command line in `frontend/node_modules` and PyInstaller in the engine's venv, which `desktop build` needs and which `install` alone does not bring. Each is a warning, as WebKitGTK was, because a person who never builds the desktop app needs none of them. Checked on Linux: with the libraries present every line is `ok` and the versions are the ones the first build linked against; with `PKG_CONFIG_LIBDIR` pointed at an empty place the five libraries are each named with their package. The `.bat` twin gains the Tauri and PyInstaller lines and was not run (no Windows here).
+
 ## What the person types reaches an agent program, or the engine's command line, as typed · 0.5.0 (../formblocks.bat, cli.bat, agent_launch.py)
 
 The rule: no message, folder or other text the person or an agent supplies is ever handed to `cmd.exe` to read a second time. Every path where it was, reasoned through, since no `.bat` can run here:
