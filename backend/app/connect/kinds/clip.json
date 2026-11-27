@@ -1,6 +1,7 @@
 {
-  "version": "1",
+  "version": "2",
   "unit_tolerance": 0.01,
+  "clear_degrees": 85,
   "clips": {
     "clip1.dat": {"centre": [0, 0, 0], "axis": [0, 1, 0], "opening": [0, 0, -1], "width": 8, "description": "Vertical Clip for Flags"},
     "clip2.dat": {"centre": [0, 0, -10], "axis": [0, 1, 0], "opening": [0, 0, -1], "width": 8, "description": "Vertical Clip for Bricks"},
@@ -29,6 +30,7 @@
     "probe_from": 4.25,
     "probe_to": 7.75,
     "probes": 8,
-    "least_free": 6
+    "least_free": 6,
+    "side_reach": 12
   }
 }

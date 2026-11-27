@@ -2,6 +2,18 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## A clip mates on a bar only with its body away from the bar's part · 0.6.0 (kinds/clip.py, kinds/clip.json)
+
+0.5.0's fault: the mate put the clip's centre on the bar's line and never asked which side of the bar the clip's own part went, so a 6019 held unturned over a 2540 seated at (0, 0, 0) with its plate inside the handle's plate; with the overlap check on it was blocked at 8 LDU, with it off it went in.
+The rule is in the connectors, not in the overlap check, so it holds with the check off, the snap stays a pure function of connectors, and `joined`, `hinge_axes` and the count of pairs all agree, since each asks the same `mate`.
+A clip's `ref` already gave its opening, so its body is `-ref`; the bar was missing the other half, so `BarKind._side` probes the eight directions again from 7.75 to `side_reach` (12) over each found bar's run and keeps the normalised sum of those that meet the part as the bar's `ref`.
+The probe runs only for bars that were found, with its own `Slices` at the longer reach, so the free-length test and its cost are as before. `clear` takes the clip's `-ref` across the bar's axis and refuses the pair when it is less than `clear_degrees` (85, a right angle less the mate's 5 degrees) from the bar's ref; `place_on_bar` asks it first, for both kinds' mates.
+The clip module's version goes to 2, so cached bars are derived again with their side.
+The task offered a second reading, letting the snap pick a free turn of the clip about the bar; it was not taken, because the part would then land in a rotation the person did not give, against `SPEC.md` 7.3. `CONNECTIONS.md` "Snapping never turns a part" says how the person turns it instead.
+Checked with a scratch script on the 2026-10 library, 0.5.0's code against this: 2540's three bars face +z, its plate; 60478's and 18649's end handles face back along x to theirs; 87994 has no side.
+The 6019 over the 2540 unturned, overlap check off: 0.5.0 seated it on the handle at (0, 0, 0); now the clip pair is not offered and it takes the next seat as held, its stud in the 2540's anti-stud at (10, 8, 0), with its clip against the handle, which the check, when on, refuses at 5 LDU.
+Turned a half turn: seated on the handle at (0, 0, -40) with the check off and on, no overlap, as before; at the two end stretches at (-16, 0, -40) and (16, 0, -40); a quarter turn about x either way, body up or down, at (0, -18, -22) and (0, 22, -18), no overlap. A 4085c on a 87994 seats as in the clip-height table.
+
 ## Worked examples 5 to 8 and the worked snaps, old and new · 0.6.0 (kinds/stud.py, grid.py)
 
 Recomputed by hand from the part files and checked with a scratch script that ran 0.5.0's code (unpacked with `git archive`) and this version's on the same 2026-10 library, overlap check off and then on.

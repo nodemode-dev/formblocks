@@ -27,14 +27,30 @@ def _load(path: Path = DATA_FILE) -> dict[str, Any]:
 
 DATA = _load()
 VERSION = str(DATA["version"])
+CLEAR_COS = math.cos(math.radians(float(DATA["clear_degrees"])))
 
 
 def _vec(values: list[float]) -> Vec3:
     return (float(values[0]), float(values[1]), float(values[2]))
 
 
+def behind(clip: Connector, axis: Vec3) -> Vec3 | None:
+    if clip.ref is None:
+        return None
+    back = (-clip.ref[0], -clip.ref[1], -clip.ref[2])
+    across = sub(back, scale(axis, dot(back, axis)))
+    return None if length(across) < 1e-6 else normalise(across)
+
+
+def clear(clip: Connector, bar: Connector) -> bool:
+    if bar.ref is None:
+        return True
+    back = behind(clip, bar.axis)
+    return back is None or dot(back, bar.ref) <= CLEAR_COS
+
+
 def place_on_bar(clip: Connector, bar: Connector, step: float) -> Mate | None:
-    if not parallel(clip.axis, bar.axis):
+    if not parallel(clip.axis, bar.axis) or not clear(clip, bar):
         return None
     u = bar.axis
     full = bar.length
@@ -103,6 +119,7 @@ class BarKind(Kind):
         self.probe_to = float(bar["probe_to"])
         self.probes = int(bar["probes"])
         self.least_free = float(bar["least_free"])
+        self.side_reach = float(bar["side_reach"])
 
     def claims(self, file_name: str) -> bool:
         return file_name in self.cylinders
@@ -174,9 +191,23 @@ class BarKind(Kind):
                 continue
             if run and len(run) * self.step >= self.least_free:
                 start = add(origin, scale(axis, run[0] - half))
-                bars.append(make(self.name, start, axis, length=len(run) * self.step, source="bar"))
+                side = self._side(mesh, origin, axis, run, directions)
+                bars.append(make(self.name, start, axis, ref=side, length=len(run) * self.step, source="bar"))
             run = []
         return bars
+
+    def _side(self, mesh: Mesh, origin: Vec3, axis: Vec3, run: list[float], directions: list[Vec3]) -> Vec3 | None:
+        slices = Slices(origin, axis, run[0], run[-1], self.side_reach + 0.5, mesh.triangles)
+        total: Vec3 = (0.0, 0.0, 0.0)
+        for d in directions:
+            if any(
+                crosses(add(centre, scale(d, self.probe_to)), add(centre, scale(d, self.side_reach)), tri)
+                for t in run
+                for centre in (add(origin, scale(axis, t)),)
+                for tri in slices.near(t)
+            ):
+                total = add(total, d)
+        return None if length(total) < 1e-6 else normalise(total)
 
     def mate(self, a: Connector, b: Connector, step: float = 0.0) -> Mate | None:
         found = place_on_bar(b, a, step)
