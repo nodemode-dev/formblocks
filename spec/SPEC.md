@@ -431,6 +431,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `snap.set` (on or off) | snap switch, S | settings [S29] |
 | `grid.step` (stud, plate or fine) | grid step control, G | settings [S34; our own design] |
 | `view.ground` (shown or hidden) | View menu | settings [S28] |
+| `snap.toggle`, `grid.next`, `overlap.toggle`, `overlap.nested_toggle`, `angle.next` | S, G, O, the Nested switch, A and their status bar buttons | settings; decided in 0.6.0: a key or a switch asks the engine to flip or step its own setting, so quick presses are taken in order and two presses end where they began [our own design] |
 
 - Snap and grid settings are stored with the model in its project file and in preferences as the default for new models. [our own design]
 - Every command that moves or places parts accepts `--snap on|off` for that call alone. [our own design]
