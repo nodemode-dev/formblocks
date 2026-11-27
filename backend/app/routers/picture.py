@@ -15,6 +15,7 @@ SIDE_MIN = 16
 SIDE_MAX = 8192
 BODY_MAX = 256 * 1024 * 1024
 WAIT_SECONDS = 90.0
+POLL_SECONDS = 0.5
 
 
 class PictureProblem(ValueError):
@@ -61,8 +62,13 @@ class Broker:
             self.waiting[rid] = slot
         try:
             hub.publish({"type": "picture", "id": rid, "spec": spec})
-            if not slot["done"].wait(wait):
-                raise PictureProblem("The window did not finish the picture within %d seconds; nothing was written." % int(wait))
+            waited = 0.0
+            while not slot["done"].wait(POLL_SECONDS):
+                waited += POLL_SECONDS
+                if not self.window_open():
+                    raise PictureProblem("The FormBlocks window closed before it finished the picture; nothing was written.")
+                if waited >= wait:
+                    raise PictureProblem("The window did not finish the picture within %d seconds; nothing was written." % int(wait))
         finally:
             with self.lock:
                 self.waiting.pop(rid, None)
