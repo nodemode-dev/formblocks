@@ -15,10 +15,12 @@ const LONGER = 1.6;
 const SHORTEST = 30;
 const AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 const X = new THREE.Vector3(1, 0, 0);
-const ARROW = [0, 0, 0, 1, 0, 0, 0.86, 0.06, 0, 1, 0, 0, 0.86, -0.06, 0];
+const ON_HANDLE = 'is-on-handle';
+const ARROW =[0, 0, 0, 1, 0, 0, 0.86, 0.06, 0, 1, 0, 0, 0.86, -0.06, 0];
 
 export interface HandlesHost {
   scene: THREE.Scene;
+  canvas: HTMLCanvasElement;
   rig: CameraRig;
   model: ModelScene;
   ink: SceneInk;
@@ -44,6 +46,7 @@ export class MoveHandles {
   private hovered: number | null = null;
   private grip: Grip | null = null;
   private readonly matrix = new THREE.Matrix4();
+  private readonly moved: (e: PointerEvent) => void;
 
   constructor(private readonly h: HandlesHost) {
     this.group.name = 'move-handles';
@@ -62,6 +65,21 @@ export class MoveHandles {
       this.materials.push(material);
     });
     h.scene.add(this.group);
+    let hoverAt: { x: number; y: number } | null = null;
+    let frame = 0;
+    const look = (): void => {
+      frame = 0;
+      const found = hoverAt ? this.hit(hoverAt.x, hoverAt.y) : null;
+      this.hover(found);
+      h.canvas.classList.toggle(ON_HANDLE, found !== null);
+    };
+    this.moved = (e: PointerEvent): void => {
+      if (e.buttons || (!this.group.visible && this.hovered === null)) return;
+      const r = h.canvas.getBoundingClientRect();
+      hoverAt = { x: e.clientX - r.left, y: e.clientY - r.top };
+      if (!frame) frame = requestAnimationFrame(look);
+    };
+    h.canvas.addEventListener('pointermove', this.moved);
     onDial((spec) => { this.spec = spec; this.place(); });
     onHandles(() => this.place());
     this.paint();
@@ -135,6 +153,7 @@ export class MoveHandles {
   }
 
   dispose(): void {
+    this.h.canvas.removeEventListener('pointermove', this.moved);
     this.lines[0]?.geometry.dispose();
     for (const m of this.materials) m.dispose();
   }

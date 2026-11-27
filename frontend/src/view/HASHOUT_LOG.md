@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A move handle under the pointer is lit and the cursor says it moves · 0.6.0 (move-handles.ts, index.ts, viewport.css)
+
+The handles of M gave no sign before a press that the pointer was on one, unlike the dial's rings. The handles now look at the pointer on each move without a button down, once a frame, with the same 9 pixel test a press uses: the arrow under it is drawn wider, and the canvas takes the `is-on-handle` class, whose cursor is the move cursor; a class of its own, because the dial's hover clears `is-on-ring` whenever the pointer is off a ring. A class change on the canvas moves nothing. Checked headless on 7230: with the pointer on the X arrow the canvas had the class and the arrow was drawn wider; the drag then went as before.
+
 ## A drag with the brush recolours every part it crosses as one change · 0.6.0 (gestures.ts, click-hub.ts, ../ui/edit-keys.ts)
 
 `SPEC.md` 3.2: dragging across parts with the brush recolours each part the pointer crosses, as one undoable change. This replaces the "not built" of the brush entry in the window's log. While the window's paint port says the brush is on, a plain left press is a paint stroke instead of a part drag, a ring, a handle or a box: each pointer move adds the part under it (the same triangle pick as hover) to the stroke, and on release the window runs one `part.recolour` with every part crossed that is not already in the current colour. A press that does not travel four pixels is still a click, which the click port recolours alone. Shift, Ctrl and Alt presses, and the right and middle buttons, keep their usual meaning, so the camera still orbits and pans with the brush on. No colour is shown until the release. Checked headless on 7230 with white current: a stroke from the red brick to the yellow one made red, blue and yellow white and left green, and one Ctrl+Z gave all three back; layout shift 0.

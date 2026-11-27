@@ -159,7 +159,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const drags = Ghost.many(shapes, table, materials, () => ink, invalidate, tableReady);
   scene.add(drags.group);
   const dial = attachDial({ host, canvas, scene, rig, model, ink, size: () => ({ width, height }), invalidate });
-  const handles = new MoveHandles({ scene, rig, model, ink, size: () => ({ width, height }), invalidate });
+  const handles = new MoveHandles({ scene, canvas, rig, model, ink, size: () => ({ width, height }), invalidate });
 
   const gestures = new Gestures(canvas, {
     partAt: (x, y) => (ghost.active ? null : hitAt(x, y)?.id ?? null),

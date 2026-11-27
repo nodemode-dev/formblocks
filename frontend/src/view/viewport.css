@@ -21,6 +21,10 @@
   cursor: grabbing;
 }
 
+.fb-view-canvas.is-on-handle {
+  cursor: move;
+}
+
 .fb-view-box {
   position: absolute;
   left: 0;
