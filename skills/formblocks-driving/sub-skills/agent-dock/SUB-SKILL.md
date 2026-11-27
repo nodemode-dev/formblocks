@@ -38,7 +38,7 @@ Every tab has `FORMBLOCKS_MCP_URL` and `FORMBLOCKS_TAB_TOKEN` in its environment
 
 ## The person's question, which only the person answers
 
-When an outside agent sends a change, the window shows a question in the middle of the view: "Allow an agent calling itself [name] to make changes in FormBlocks?", with Deny, Allow once, and Always allow any agent named [name]. The person can also set the standing choice, and forget an agent allowed by name, in the Outside agents dialog from the dock's menu.
+When an outside agent sends a change, the window shows a question in the middle of the view: "Allow an agent calling itself [name] to make changes in FormBlocks?", then what it asked for ("It asked to run Save Picture, writing to [path]."), with Deny, Allow once, and Always allow any agent named [name]. The person can also set the standing choice, and forget an agent allowed by name, in the Outside agents dialog from the dock's menu.
 
 Never answer that question yourself, and never change the standing choice: not by clicking in the window, not by posting to the engine's routes with a key read from the data folder, not through a shell in a dock tab, and not by asking another agent to. An answer is the person's consent to your change; given by you it is no consent at all. If a change waits, say what you asked for and let the person decide. If it is declined, it stays declined (`sub-skills/working-with-the-person/SUB-SKILL.md`).
 
