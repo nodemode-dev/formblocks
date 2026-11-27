@@ -326,6 +326,16 @@ If no correction is left, or snapping is off, the grid fallback below places the
 - The person turns the dragged part a quarter turn at a time (a key or a button) about the anchor's axis, through the anchor, so the part turns on the stud it is held by; the snap then runs again.
 - The snap never turns a part itself. Parts with several connectors seat only at quarter turns, because their receptacles lie on the 20 LDU grid; a part with a single anti-stud also seats after a free rotation, made with the rotate command.
 
+### Moving several parts
+
+Decided in 0.3.0 (`spec/SPEC.md` 5.1). A move of several placements, or copies of them held under the pointer, is one rigid motion worked out from one of them, the lead, and the snap above runs for the lead alone:
+
+1. Each moving placement's lowest point is the largest y (LDraw's y points down) of its bounding box placed by its pose, after any turn made during the move. The lead is the placement with the lowest point; the grabbed placement is the lead whenever its lowest point is within 0.5 LDU of that, so a row of bricks on one level is led by the brick pressed on, and its held connector is kept. Another lead is held by its default anchor (the anti-stud nearest the centre of its footprint).
+2. The lead is snapped from the pointer ray with every moving placement left out of the pick, the seat and the overlap test, as for a single part. The motion that takes the lead from its old pose to its new one is applied to every other moving placement.
+3. The ground guard: if the lowest point of any moved placement then lies below the ground plane (y > 0), every moved placement is lifted by that depth, straight up, so the lowest point rests on y = 0 and x and z, and so the stud lattice, are kept. With the overlap check on, every moved placement is then tested against the placements that stay, the lead included when a lift moved it from its seat.
+
+So a stack of two bricks dragged by the top brick and pointed at the ground stands on the ground lattice with the lower brick seated on it, and pointed at another brick it seats the lower brick on that brick's studs. Before 0.3.0 the grabbed part always led, and the same drag carried the lower brick 24 LDU under the ground.
+
 ### Worked snaps: a 2 x 4 brick on a 2 x 4 brick
 
 The lower brick at the origin, the upper brick's connectors from Example 1, upper brick moved by `(dx, -24, dz)` after `q` quarter turns about y (a turn maps (x, z) to (z, -x)). Counted by hand from the two tables and checked with the throwaway script:

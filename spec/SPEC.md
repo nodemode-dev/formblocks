@@ -252,6 +252,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - A part that is seated needs a short pull (six pixels of pointer travel) before it comes loose, so a click does not nudge it by accident. [S29; our own design]
 - Letting go of the button puts the selection down; Esc during the drag puts it back where it was. [our own design]
 - The parts being moved never seat on each other; they keep their places relative to one another. [our own design]
+- A move seats the lowest point of what is being moved: the moved part whose lowest point is lowest (the part pressed on, when it is level with that one) is the part that seats under the pointer by the ghost's rules, and the others follow it, so a stack dragged by its top brick stands on whatever is under the pointer. [our own design]
+- Nothing moved with the mouse may end below the ground: when any part of what is being moved, or of copies held under the pointer, would reach below the ground plane, the whole of it is lifted straight up until its lowest point is on the ground. Nudges and typed values stay exact (5.3). [our own design]
 
 ### 5.2 Rotating
 
