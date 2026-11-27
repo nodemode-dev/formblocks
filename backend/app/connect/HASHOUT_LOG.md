@@ -21,6 +21,26 @@ Pins and holes became connector kinds this turn (lane B2's `pin.py`, `axle.py`),
 
 Time: no line of the check changed. Processor time of `check_model` over every placement, nested pairs included, each memo emptied, best of three, the 0.5.0 release's tree and this branch run in turn while the machine's load average was 12 to 13: the 2,000 brick wall 178 and 158 ms against 162 and 189 ms, the 33 cars 162 and 152 ms against 148 and 151 ms. Both are above the 0.5.0 figures (178 and 136 ms) by the same amount on the old code as on the new, which is this machine's load, not the check.
 
+## The whole library, before and after the body rule and the bar's side · 0.6.0 (kinds/stud.py, kinds/clip.py, grid.py)
+
+Every file of the 2026-10 `parts` folder, 24,985, derived with no cache by 0.5.0's code (unpacked with `git archive`) and by this lane's code (stud, anti-stud, clip and bar at version 2, without the pin and axle kinds, so only this lane's changes differ), one process each, 965 and 1,038 processor seconds; each part's connectors and its grid fallback reference point compared.
+The lists and a sample are kept in the lane's scratch folder (`survey_result.txt`, `survey_full.json`), not here.
+
+| What | Parts | Connectors |
+| --- | --- | --- |
+| gained anti-studs | 1,095 | 8,186 |
+| lost anti-studs | 0 | 0 |
+| grid fallback reference moved | 954 | |
+| any other connector changed (kind, position, axis, length or source) | 0 | |
+| bars | | 4,265 |
+| bars that gained a side (`ref`) | 572 | 1,025 |
+
+Gains by the description's first words: minifig heads 425 (the hole under a head takes a stud, as on the figure's neck), moved-to stubs 66, Plate 1 x N with clips, handles and fingers 65, hinge plates 53, Brick 1 x N with clips and handles 38, slopes 26, hinge bricks 26, then electric housings, train track, wings, wedges, car bases.
+The largest are hollow blocks with a full grid both ways: the Fabuland house and garage blocks (200 studs, 200 receptacles at y = 216), the 12V transformer case (64 studs on top, 195 receptacles over the 60 `box5.dat` cavities of its bottom at y = 144), level-crossing track (176) and a 6 x 28 train base (168).
+Spot checks against the files: 4085c, 6019, 2540, 78256, the hinge plates (Examples 5 to 8), 3665 (one receptacle under the back of the inverted slope), 18746 (the snowboard's two hollows under its studs), 35860, 15407, the transformer and the train base. None was found wrong, so no override was written for the survey; the remedy for one found later is an entry with `remove`.
+The grid reference moved only where a body was found on a part whose outline is not whole cells, and in every sampled case onto the lattice: minifig heads from -13 to -10, 41862 from -38.05 to -20, 44674 from -29.73 to -20.
+Bars with a side are mostly shield handles (48), pneumatic parts (39), figure accessories, flags (13), chains, boat sterns and wings: the side is the face the rod is drawn against.
+
 ## Lane B2's one-line rule for hinge axes agrees with the clip and hinge rules · 0.6.0 (held.py)
 
 Lane B2 changed `hinge_axes` in this lane's `held.py`: a placement joined on hinge freedoms that do not all lie on one line gets no axis. Read against "Turning a seated half" and "The mate of a clip on a bar": a clip's pair is a hinge about its bar, two clips of one part on one bar share that line, and two clips on two bars, or a clip and a hinge finger on different lines, really cannot turn, so giving no axis is right. Stud pairs are spins and stay out of the test, as before, so a clip plate seated on a bar and on studs still offers the bar's line, as in 0.5.0.
