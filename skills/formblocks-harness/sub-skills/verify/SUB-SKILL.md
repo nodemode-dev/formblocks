@@ -44,7 +44,7 @@ This is the method the 0.4.0 lanes used, several at once in one tree.
 
    Then do each interaction you built and add up `window.__shifts` entries without `input`. A score above 0 on load or on any of them is a defect to fix. Vite's development server sends hundreds of modules, so under this network a load takes over a minute: give it the time rather than lifting the throttle.
 6. The outside agent path: run `./formblocks mcp` as a child process speaking JSON-RPC on its standard input and output, call the tool in one thread, and answer the window's question from Playwright in the other. The question is a dialog; the dock's Chat holds a hidden button of the same name, so pick the visible one (`page.get_by_role("button", name="Allow once", exact=True).locator("visible=true")`). The answer from a test is yours as the person in a scratch data folder, never an agent's on a real one.
-7. Agent programs: only Claude Code may be real here, never signed in; the others are stand-ins (`sub-skills/add-dock-program/SUB-SKILL.md`). Say which were which.
+7. Agent programs: never sign in. Use the real programs where they install (all four did on 27 November 2026) and a stand-in where one cannot (`sub-skills/add-dock-program/SUB-SKILL.md`). Say which were which.
 8. Scripts, screenshots and data stay under `/tmp`, never in the repository. Stop the engine, Vite and the browser when the check is done, each by the process id you started; never by name, since other lanes' engines carry the same name.
 
 ## What CI runs
