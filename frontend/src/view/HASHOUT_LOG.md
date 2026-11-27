@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The hovered part is found again after a zoom · 0.3.0 (index.ts)
+
+Hover was asked for only when the pointer moved, so zooming with the wheel under a still pointer kept the old part's faint outline and the old status hint while a different part, or the ground, came under the pointer. A zoom now asks for the part under the pointer again in the next frame (one ray, under a millisecond on 2,000 placements). While a part is held for placing the ghost's own path answers instead. Checked headless: zooming out over the edge of the car's roof gave hover events for the ground, the windscreen, a roof plate and the ground again.
+
 ## The ghost shows the connectors it would join · 0.3.0 (ghost.ts, doc-types.ts)
 
 `SPEC.md` 4.2 asks for small marks at the connectors a seated ghost would join. The engine's placement preview already answers them as `marks`, points in the scene's axes (its `_scene_point` turns them), so the ghost takes an optional `marks` list as it comes and draws each as a square of 7 pixels in the selection colour, drawn over everything so a mark under the ghost's own wall still shows. Up to 64 marks fit in one fixed buffer that is rewritten in place, so moving the ghost never allocates; a blocked ghost shows none, since it will not seat. The shell's `Ghost` type already has the field; its placing module does not pass it yet. Looked at headless: six marks given on the studs of a held 2 by 4 brick appear on those studs.

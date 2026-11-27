@@ -138,7 +138,12 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const gestures = new Gestures(canvas, {
     orbit: (dx, dy) => rig.orbit(dx, dy),
     pan: (dx, dy) => rig.pan(dx, dy),
-    zoomAt: (factor, x, y) => rig.zoom(factor, pointAt(x, y)),
+    zoomAt: (factor, x, y) => {
+      rig.zoom(factor, pointAt(x, y));
+      if (ghost.active) return;
+      hoverAt = { x, y };
+      if (!hoverFrame) hoverFrame = requestAnimationFrame(hoverNow);
+    },
     focusAt: (x, y) => {
       const point = pointAt(x, y);
       if (point) rig.focusOn(point, true);
