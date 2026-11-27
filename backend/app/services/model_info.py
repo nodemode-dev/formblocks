@@ -1,9 +1,21 @@
 from __future__ import annotations
 
-from app.doc import views
+import csv
+import io
+
+from app.connect import Pose, placed_box
+from app.doc import partslist, views
 from app.library import NoLibrary
 from app.library.names import part_number
-from app.services import library_host
+from app.services import connect_host, library_host
+
+LDU_MM = 0.4
+STUD = 20.0
+BRICK = 24.0
+PLATE = 8.0
+GROUPS = ("part", "colour")
+SEPARATORS = {"comma": ",", "tab": "\t"}
+CSV_HEADER = ("Part", "Description", "Colour", "Colour name", "Count")
 
 
 class Labels:
@@ -22,11 +34,14 @@ class Labels:
 
     def part(self, name: str) -> dict:
         entry = None if self.index is None else self.index.get(name)
+        target = None if self.index is None else self.index.follow(name)
+        shown = target if target is not None else entry
         return {
             "number": part_number(name),
-            "description": entry.description if entry is not None else "",
+            "description": " ".join(shown.description.split()) if shown is not None else "",
+            "movedTo": target.number if target is not None and entry is not None and target is not entry else None,
             "missing": None if self.index is None else entry is None,
-            "printed": bool(entry is not None and entry.printed),
+            "printed": bool(shown is not None and shown.printed),
         }
 
     def colour(self, code: int) -> dict:
@@ -76,5 +91,98 @@ def tree(doc) -> dict:
         "selection": doc.selection(),
         "libraryReady": labels.index is not None,
         "submodels": submodels,
+        "revision": doc.revision,
+    }
+
+
+def parts_rows(doc, scope: str = "model", group: str = "part") -> list[dict]:
+    key, through = partslist.scope_key(doc, scope)
+    labels = Labels()
+    rows = []
+    for (part, colour), count in partslist.counts(doc.model, key, through).items():
+        rows.append({"part": part, **labels.part(part), "colour": colour, **labels.colour(colour), "count": count})
+
+    def order(row: dict):
+        part = (row["number"].lower(), row["part"])
+        return (0 if row["missing"] else 1, *((part, row["colour"]) if group == "part" else (row["colour"], part)))
+
+    rows.sort(key=order)
+    return rows
+
+
+def parts_csv(rows: list[dict], separator: str = "comma") -> str:
+    out = io.StringIO()
+    writer = csv.writer(out, delimiter=SEPARATORS[separator], quoting=csv.QUOTE_MINIMAL, lineterminator="\r\n")
+    writer.writerow(CSV_HEADER)
+    for row in rows:
+        writer.writerow((row["number"], row["description"], row["colour"], row["colourName"], row["count"]))
+    return out.getvalue()
+
+
+def _header_line(sub: dict, word: str) -> str:
+    mark = "0 %s" % word
+    for line in sub["header"]:
+        if isinstance(line, str) and line.lower().startswith(mark.lower()):
+            return line[len(mark) :].strip()
+    return ""
+
+
+def size(doc) -> dict | None:
+    low = [float("inf")] * 3
+    high = [float("-inf")] * 3
+    try:
+        held = connect_host.service()
+        for placed in partslist.walk(doc.model, doc.model.main):
+            box = placed_box(Pose.from_ldraw(placed.position, placed.rotation), held.info(placed.part).shape.bounds)
+            if box is None:
+                continue
+            for i in range(3):
+                low[i] = min(low[i], box[0][i])
+                high[i] = max(high[i], box[1][i])
+    except NoLibrary:
+        return None
+    if low[0] == float("inf"):
+        return None
+    across, tall, deep = (high[i] - low[i] for i in range(3))
+    return {
+        "ldu": {"across": across, "deep": deep, "high": tall},
+        "studs": {"across": round(across / STUD, 2), "deep": round(deep / STUD, 2)},
+        "bricks": round(tall / BRICK, 2),
+        "plates": round(tall / PLATE, 2),
+        "mm": {"across": round(across * LDU_MM, 1), "deep": round(deep * LDU_MM, 1), "high": round(tall * LDU_MM, 1)},
+        "box": {"min": low, "max": high},
+    }
+
+
+def info(doc) -> dict:
+    m = doc.model
+    main = m.submodel(m.main)
+    rows = parts_rows(doc)
+    project = m.meta.get("project") or {}
+    status = library_host.service().status()
+    ready = Labels().index
+    if status["update"] == "unknown" and ready is not None and ready.release:
+        status["update"] = ready.release
+    return {
+        "name": main["name"],
+        "title": views.title_of(main),
+        "author": _header_line(main, "Author:"),
+        "licence": _header_line(main, "!LICENSE"),
+        "path": doc.file,
+        "kind": doc.file_kind,
+        "builtWith": project.get("library"),
+        "library": status["update"] if status["installed"] else None,
+        "counts": {
+            "parts": sum(r["count"] for r in rows),
+            "differentParts": len({r["part"] for r in rows}),
+            "pairs": len(rows),
+            "missing": sum(r["count"] for r in rows if r["missing"]),
+            "submodels": len(m.keys()) - 1,
+            "steps": m.step_count(m.main),
+            "placements": len(m.all_ids()),
+        },
+        "size": size(doc),
+        "partsList": rows,
+        "csv": parts_csv(rows),
         "revision": doc.revision,
     }
