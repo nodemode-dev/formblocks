@@ -8,6 +8,7 @@ from . import ground
 from .connector import MATE_DISTANCE, Connector
 from .kinds import Registry, load
 from .shape import PartInfo, Placed
+from .spatial import SpatialHash, placed_box
 from .vec import (
     UP,
     Mat3,
@@ -15,14 +16,18 @@ from .vec import (
     Vec3,
     add,
     apply,
+    cross,
     distance,
     dot,
     inverse,
+    length,
     matmul,
     normalise,
     rotation_about,
+    round_vec,
     scale,
     sub,
+    tidy,
     transpose,
 )
 
@@ -209,3 +214,113 @@ def turn(pose: Pose, held: Held, quarter_turns: int) -> Pose:
     rotation = matmul(spin, pose.rotation)
     translation = add(apply(spin, sub(pose.translation, pivot)), pivot)
     return Pose(rotation, translation)
+
+
+@dataclass(frozen=True, slots=True)
+class HingeAxis:
+    placement: str
+    connector: int
+    partner: str
+    partner_connector: int
+    kind: str
+    partner_kind: str
+    point: Vec3
+    direction: Vec3
+    point_ldraw: Vec3
+    direction_ldraw: Vec3
+    angle: float
+    low: float
+    high: float
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "placement": self.placement,
+            "connector": self.connector,
+            "partner": self.partner,
+            "partner_connector": self.partner_connector,
+            "kind": self.kind,
+            "partner_kind": self.partner_kind,
+            "point": list(self.point),
+            "direction": list(self.direction),
+            "point_ldraw": list(self.point_ldraw),
+            "direction_ldraw": list(self.direction_ldraw),
+            "angle": self.angle,
+            "low": self.low,
+            "high": self.high,
+        }
+
+
+def _to_scene(v: Vec3) -> Vec3:
+    from app.mesh.scene import to_scene
+
+    import numpy as np
+
+    x, y, z = to_scene(np.asarray([v], dtype=np.float64))[0].tolist()
+    return tidy(round_vec((x, y, z), 1e-9), 9)
+
+
+def _signed(start: Vec3, end: Vec3, axis: Vec3) -> float:
+    a = sub(start, scale(axis, dot(start, axis)))
+    b = sub(end, scale(axis, dot(end, axis)))
+    if length(a) < 1e-9 or length(b) < 1e-9:
+        return 0.0
+    angle = math.degrees(math.atan2(dot(cross(a, b), axis), dot(a, b)))
+    return 180.0 if angle <= -180.0 + 1e-9 else round(angle, 6) + 0.0
+
+
+def hinge_axes(hash_: SpatialHash, key: str, *, exclude: Iterable[str] = (), registry: Registry | None = None) -> list[HingeAxis]:
+    registry = registry or load()
+    placed = hash_.get(key)
+    if placed is None:
+        return []
+    box = placed_box(placed.pose, placed.shape.bounds)
+    if box is None:
+        return []
+    skip = {key, *exclude}
+    found: list[HingeAxis] = []
+    for other in hash_.placements_near(box, MATE_DISTANCE):
+        if other.key in skip:
+            continue
+        for i, a in enumerate(placed.model_connectors):
+            for j, b in enumerate(other.model_connectors):
+                if not registry.pair(a.kind, b.kind):
+                    continue
+                mate = registry.mate(a, b)
+                if mate is None or mate.residual > MATE_DISTANCE or mate.freedom.motion != "hinge":
+                    continue
+                point = b.position if registry.spans(a.kind) else a.position
+                direction = normalise(a.axis)
+                angle = 0.0 if a.ref is None or b.ref is None else _signed(b.ref, a.ref, direction)
+                found.append(
+                    HingeAxis(
+                        key, i, other.key, j, a.kind, b.kind,
+                        _to_scene(point), _to_scene(direction), point, direction,
+                        angle, mate.freedom.low, mate.freedom.high,
+                    )
+                )
+    found.sort(key=lambda h: (hash_.get(h.partner).order if hash_.get(h.partner) is not None else 0, h.partner, h.partner_connector, h.connector))  # type: ignore[union-attr]
+    return found
+
+
+def turning(direction: Vec3, degrees: float) -> Mat3:
+    x, y, z = normalise(direction)
+    c = math.cos(math.radians(degrees))
+    s = math.sin(math.radians(degrees))
+    k = 1.0 - c
+    return (
+        c + x * x * k, x * y * k - z * s, x * z * k + y * s,
+        y * x * k + z * s, c + y * y * k, y * z * k - x * s,
+        z * x * k - y * s, z * y * k + x * s, c + z * z * k,
+    )
+
+
+def hinge_motion(axis: HingeAxis, degrees: float) -> Pose:
+    spin = turning(axis.direction_ldraw, degrees)
+    p = axis.point_ldraw
+    return Pose(spin, sub(p, apply(spin, p)))
+
+
+def turn_about(pose: Pose, axis: HingeAxis, degrees: float) -> Pose:
+    moved = hinge_motion(axis, degrees).compose(pose)
+    rotation = tuple(round(v, 9) + 0.0 for v in moved.rotation)
+    return Pose(rotation, tidy(round_vec(moved.translation, 0.001), 9))  # type: ignore[arg-type]
