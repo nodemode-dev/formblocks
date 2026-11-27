@@ -100,7 +100,7 @@ Clicking a thumbnail (or pressing Enter on it) **picks** the part: the palette m
 
 The right column's top panel holds the colours. The big swatch at the top is the **current colour**: the colour the next part you place gets. Under it:
 
-- a search box in which word order does not matter (`light blue`), and a row of hue families (reds, blues, greys and so on, and **All**) that narrows the list;
+- a search box in which word order does not matter (`light blue`), and a row of hue families (reds, blues, greys and so on, and **All**) that narrows the list. The library's names are spelt as the library spells them, so the greys are **Light Grey**, **Light Bluish Grey** and so on, and typing `gray` finds no colour; the first swatch listed is not always the one you mean (a search for `blue` can list Maersk Blue before Blue), so point at a swatch to read its name and number before you click;
 - **Recent**, the colours you used last;
 - every colour of the library, grouped by finish: **Solid**, **Transparent**, **Chrome**, **Pearl**, **Metallic**, **Rubber**, and **Glitter, speckle and fabric**. Transparent colours are drawn over a light check so they look transparent.
 
