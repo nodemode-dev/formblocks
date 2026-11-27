@@ -121,7 +121,11 @@ def sort(connectors: Iterable[Connector]) -> list[Connector]:
 
 
 def same_place(a: Connector, b: Connector, tolerance: float = MATE_DISTANCE) -> bool:
-    return distance(a.position, b.position) < tolerance
+    if distance(a.position, b.position) >= tolerance:
+        return False
+    if a.length == 0 and b.length == 0:
+        return True
+    return abs(a.length - b.length) < tolerance and abs(dot(a.axis, b.axis)) >= MATE_COS
 
 
 def merge(connectors: Iterable[Connector], tolerance: float = MATE_DISTANCE) -> list[Connector]:
