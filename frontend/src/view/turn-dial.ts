@@ -1,0 +1,232 @@
+import * as THREE from 'three';
+import { Line2 } from 'three/examples/jsm/lines/Line2.js';
+import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import type { DialSpec, DialState } from './turn-hub';
+import type { SceneInk } from './tokens';
+
+const SEGMENTS = 96;
+const LINE_PX = 2.5;
+const HOVER_PX = 4.5;
+const HIT_PX = 9;
+const DIMMED = 0.25;
+const WIDER = 1.15;
+const PAD = 8;
+const EDGE_ON = 0.2;
+const NUDGE = 1e-3;
+const Z = new THREE.Vector3(0, 0, 1);
+
+interface Ring {
+  line: Line2;
+  material: LineMaterial;
+  axis: THREE.Vector3;
+  name: string;
+}
+
+interface Grip {
+  ring: number;
+  plane: boolean;
+  last: number;
+  total: number;
+  ref: THREE.Vector3;
+  pressX: number;
+  pressY: number;
+  slope: THREE.Vector2;
+}
+
+const unit: number[] = [];
+for (let i = 0; i <= SEGMENTS; i++) {
+  const a = (i / SEGMENTS) * Math.PI * 2;
+  unit.push(Math.cos(a), Math.sin(a), 0);
+}
+
+const at = new THREE.Vector3();
+const next = new THREE.Vector3();
+const lifted = new THREE.Vector3();
+const hitPoint = new THREE.Vector3();
+const plane = new THREE.Plane();
+const spare = new THREE.Vector2();
+const spare2 = new THREE.Vector2();
+const drawn = new THREE.Vector2();
+
+export class TurnDial {
+  readonly group = new THREE.Group();
+  private readonly rings: Ring[] = [];
+  private spec: DialSpec | null = null;
+  private state: DialState = { active: null, blocked: false, up: [0, 0, 0] };
+  private hovered: number | null = null;
+  private readonly centre = new THREE.Vector3();
+  private radius = 0;
+  private grip: Grip | null = null;
+
+  constructor(private ink: SceneInk, private readonly changed: () => void) {
+    this.group.name = 'pivot-dial';
+    this.group.visible = false;
+    const geometry = new LineGeometry();
+    geometry.setPositions(unit);
+    for (let i = 0; i < 3; i++) {
+      const material = new LineMaterial({ linewidth: LINE_PX, worldUnits: false, depthTest: false, depthWrite: false, transparent: true });
+      const line = new Line2(geometry, material);
+      line.renderOrder = 30;
+      line.frustumCulled = false;
+      line.visible = false;
+      line.onBeforeRender = (renderer) => { material.resolution.copy(renderer.getSize(drawn)); };
+      this.group.add(line);
+      this.rings.push({ line, material, axis: new THREE.Vector3(0, 1, 0), name: '' });
+    }
+  }
+
+  get shown(): boolean {
+    return this.group.visible;
+  }
+
+  setInk(ink: SceneInk): void {
+    this.ink = ink;
+    this.paint();
+  }
+
+  show(spec: DialSpec | null): void {
+    this.spec = spec;
+    this.grip = null;
+    this.hovered = null;
+    if (!spec || !spec.axes.length) {
+      this.group.visible = false;
+      this.changed();
+      return;
+    }
+    this.centre.set(spec.point[0] ?? 0, spec.point[1] ?? 0, spec.point[2] ?? 0);
+    this.radius = spec.reach * WIDER + PAD;
+    this.rings.forEach((r, i) => {
+      const a = spec.axes[i];
+      r.line.visible = !!a;
+      if (!a) return;
+      r.name = a.name;
+      r.axis.set(a.axis[0] ?? 0, a.axis[1] ?? 0, a.axis[2] ?? 0).normalize();
+      r.line.quaternion.setFromUnitVectors(Z, r.axis);
+      r.line.position.copy(this.centre);
+      r.line.scale.setScalar(this.radius);
+    });
+    this.group.visible = true;
+    this.paint();
+  }
+
+  setState(state: DialState): void {
+    this.state = state;
+    this.group.position.set(state.up[0] ?? 0, state.up[1] ?? 0, state.up[2] ?? 0);
+    if (state.active === null) this.grip = null;
+    this.paint();
+  }
+
+  hover(index: number | null): void {
+    if (index === this.hovered) return;
+    this.hovered = index;
+    this.paint();
+  }
+
+  hit(x: number, y: number, camera: THREE.Camera, width: number, height: number): number | null {
+    if (!this.group.visible) return null;
+    let best: number | null = null;
+    let near = HIT_PX;
+    this.rings.forEach((r, index) => {
+      if (!r.line.visible) return;
+      const from = this.screen(this.ringPoint(r, 0, at), camera, width, height, spare).clone();
+      for (let i = 1; i <= SEGMENTS; i++) {
+        const to = this.screen(this.ringPoint(r, i, next), camera, width, height, spare2);
+        const d = segmentDistance(x, y, from, to);
+        if (d < near) { near = d; best = index; }
+        from.copy(to);
+      }
+    });
+    return best;
+  }
+
+  begin(index: number, x: number, y: number, ray: THREE.Ray, camera: THREE.Camera, width: number, height: number): void {
+    const r = this.rings[index];
+    if (!r) return;
+    const centre = lifted.copy(this.centre).add(this.group.position);
+    const facing = Math.abs(ray.direction.dot(r.axis)) > EDGE_ON;
+    const grip: Grip = { ring: index, plane: false, last: 0, total: 0, ref: new THREE.Vector3(), pressX: x, pressY: y, slope: new THREE.Vector2() };
+    if (facing && ray.intersectPlane(plane.setFromNormalAndCoplanarPoint(r.axis, centre), hitPoint)) {
+      grip.plane = true;
+      grip.ref.copy(hitPoint).sub(centre);
+    } else {
+      let closest = 0;
+      let near = Infinity;
+      for (let i = 0; i < SEGMENTS; i++) {
+        const d = this.screen(this.ringPoint(r, i, at), camera, width, height, spare).distanceTo(spare2.set(x, y));
+        if (d < near) { near = d; closest = i; }
+      }
+      const p = this.ringPoint(r, closest, new THREE.Vector3());
+      const tangent = next.copy(r.axis).cross(at.copy(p).sub(centre));
+      const a = this.screen(p, camera, width, height, new THREE.Vector2());
+      const b = this.screen(p.clone().addScaledVector(tangent, NUDGE), camera, width, height, new THREE.Vector2());
+      grip.slope.copy(b.sub(a)).divideScalar(NUDGE);
+    }
+    this.grip = grip;
+  }
+
+  angle(x: number, y: number, ray: THREE.Ray): number {
+    const g = this.grip;
+    const r = g ? this.rings[g.ring] : undefined;
+    if (!g || !r) return 0;
+    if (!g.plane) {
+      const len = g.slope.lengthSq();
+      return len > 0 ? THREE.MathUtils.radToDeg(((x - g.pressX) * g.slope.x + (y - g.pressY) * g.slope.y) / len) : 0;
+    }
+    const centre = lifted.copy(this.centre).add(this.group.position);
+    if (!ray.intersectPlane(plane.setFromNormalAndCoplanarPoint(r.axis, centre), hitPoint)) return THREE.MathUtils.radToDeg(g.total);
+    const v = hitPoint.sub(centre);
+    const a = Math.atan2(at.copy(g.ref).cross(v).dot(r.axis), g.ref.dot(v));
+    let d = a - g.last;
+    if (d > Math.PI) d -= Math.PI * 2;
+    else if (d < -Math.PI) d += Math.PI * 2;
+    g.total += d;
+    g.last = a;
+    return THREE.MathUtils.radToDeg(g.total);
+  }
+
+  axisOf(index: number): number[] | null {
+    return this.spec?.axes[index]?.axis ?? null;
+  }
+
+  dispose(): void {
+    this.rings[0]?.line.geometry.dispose();
+    for (const r of this.rings) r.material.dispose();
+  }
+
+  private ringPoint(r: Ring, i: number, out: THREE.Vector3): THREE.Vector3 {
+    out.set(unit[i * 3] ?? 0, unit[i * 3 + 1] ?? 0, 0).multiplyScalar(this.radius).applyQuaternion(r.line.quaternion);
+    return out.add(this.centre).add(this.group.position);
+  }
+
+  private screen(p: THREE.Vector3, camera: THREE.Camera, width: number, height: number, out: THREE.Vector2): THREE.Vector2 {
+    const v = at.copy(p).project(camera);
+    return out.set(((v.x + 1) / 2) * width, ((1 - v.y) / 2) * height);
+  }
+
+  private colourOf(name: string): THREE.Color {
+    if (name === 'x') return this.ink.axisX;
+    if (name === 'y') return this.ink.axisY;
+    if (name === 'z') return this.ink.axisZ;
+    return this.ink.select;
+  }
+
+  private paint(): void {
+    const active = this.state.active;
+    this.rings.forEach((r, i) => {
+      const lit = active === i || (active === null && this.hovered === i);
+      r.material.color.copy(this.state.blocked && active === i ? this.ink.blocked : this.colourOf(r.name));
+      r.material.linewidth = lit ? HOVER_PX : LINE_PX;
+      r.material.opacity = active !== null && active !== i ? DIMMED : 1;
+    });
+    this.changed();
+  }
+}
+
+function segmentDistance(x: number, y: number, a: THREE.Vector2, b: THREE.Vector2): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = dx * dx + dy * dy;
+  const t = len > 0 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len)) : 0;
+  return Math.hypot(x - (a.x + t * dx), y - (a.y + t * dy));
+}

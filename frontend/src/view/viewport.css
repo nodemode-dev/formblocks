@@ -13,6 +13,14 @@
   outline: none;
 }
 
+.fb-view-canvas.is-on-ring {
+  cursor: grab;
+}
+
+.fb-view-canvas.is-on-ring:active {
+  cursor: grabbing;
+}
+
 .fb-view-box {
   position: absolute;
   left: 0;
