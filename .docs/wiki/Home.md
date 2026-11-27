@@ -7,6 +7,7 @@ Version: 0.4.0 (in active development, functional).
 ## Start here
 
 - [[Building]] · install, boot, the commands, the desktop app, the release
+- [[Window]] · the window's regions, turning parts, clips and hinges, overlaps and the Info tab in short
 - [[Parts-Library]] · what is fetched, from where, under which licence, and who agrees to it
 - [[Agents]] · the agent dock, the four programs, outside agents and what asks you first
 

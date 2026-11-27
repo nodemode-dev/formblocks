@@ -1,0 +1,25 @@
+# The window in short
+
+The full walk through is `docs/MANUAL.md` in the repository. This page is the map: what the window has, where to find it, and the keys that matter most. Everything here was seen working in the running window.
+
+## Where things are
+
+- **Left:** the parts palette. Type to search; `brick 2 x 4` puts 3001 first.
+- **Middle:** the 3D view, the step strip under it, and the status bar at the bottom with the switches **Snap**, the grid step, the **angle step**, **Overlap** and **Nested**.
+- **Right:** three sections that fold to their headers. **Colours** at the top; the tabs **Model**, **Steps**, **Parts** and **Info** in the middle, which take whatever height the others leave; **Details** at the bottom. Drag a divider to change a height, double-click it to put it back, click a header to fold a section, and use Reset Right Column in Search Commands (Ctrl+K) to go back to the first layout. Heights and folds are kept from one start to the next.
+
+## Turning parts
+
+Select parts and a pivot dial shows: one ring about the up axis. Drag along it to turn in angle steps, Shift for whole degrees, Esc to put the parts back. Press **A** for the next angle step (90, 45, 22.5, 15, 5 or 1 degrees), **J** for the pivot tool with three rings and a click to set the pivot, and hold Alt with **R**, **T** or **Y** to turn by the angle step. A turn never leaves a part under the ground. A hinge half turns about its hinge.
+
+## Clips and hinges
+
+A clip seats on a bar and slides along it in grid steps; two hinge halves of one family seat on one pivot line once the half is turned the right way round. The manual's "Clips, bars and hinges" lists the five hinge families and what is not built yet (pins, axles, ball joints, hinge limits).
+
+## Overlaps and nested pairs
+
+The overlap check compares the parts' real shapes: parts overlap when they cut more than 1 LDU into each other. A part resting in a hollow it fits, such as a rim in its tyre, is a nested pair: never a block, counted apart, and listed only when **Nested** is on. **Show Overlaps** in the Model menu selects the parts of every overlap and says the count in the status bar.
+
+## The Info tab
+
+The model's name, description, author and licence (editable, each change one undo step), its counts and size, its file, and the parts the library lacks.
