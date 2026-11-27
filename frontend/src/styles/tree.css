@@ -6,7 +6,8 @@
 .ui-tree-count { overflow: hidden; color: var(--text-muted); font-weight: var(--fw-regular); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .ui-vlist { position: relative; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; outline-offset: calc(var(--focus-w) * -1); }
 .ui-vlist-canvas { position: relative; width: 100%; contain: strict; }
-.ui-vlist-canvas > * { position: absolute; top: 0; right: 0; left: 0; scroll-snap-align: start; will-change: transform; }
+.ui-vlist-canvas > * { position: absolute; top: 0; right: 0; left: 0; will-change: transform; }
+.ui-vlist-canvas > .ui-vlist-mark { right: auto; width: var(--line-w); height: var(--tree-row-h); visibility: hidden; pointer-events: none; scroll-snap-align: start; will-change: auto; }
 .ui-vlist-canvas > [hidden] { display: none; }
 .ui-vlist:focus-visible .ui-vlist-canvas > .is-current { box-shadow: inset 0 0 0 var(--focus-w) var(--accent-line); }
 

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The windowed lists snap to fixed slots, not to their rows · 0.4.0 (src/ui/parts-list-scroller.ts, src/styles/tree.css)
+
+The first version snapped on the row nodes themselves. A browser that re-lays a snapped list keeps the element it last snapped to in place, and the scroller reuses a row's node for the same key wherever that key moves, so sorting the parts list or adding a part scrolled the list by a row to follow the node that used to be at the top. Snapping now happens on marks: one invisible, unclickable element per index in the drawn window, placed at that index and reused by index, never by key, so the mark at the top stays where it is whatever the rows do, and the rows carry no snap of their own. Walked again headless: the parts list stayed at 0 through four sorts, a filter, three scopes and a placement, and the tree's keys and wheel still stop with a whole row on top.
+
 ## A parts list row's number has a column of its own · 0.4.0 (src/styles/partslist.css)
 
 Recorded with a `PerformanceObserver` on `layout-shift` in the first headless walk of the Parts tab: sorting, filtering, changing the scope and placing a part each moved the swatch and the colour name of some rows by up to 20 pixels, because a reused row node took a part number of another width ("3004", then "3023b") and the second line was a flex row. Placing a part counted against the score (no recent input, 0.0000034). The second line is now a grid whose number column is `--num-w` wide and cut with an ellipsis, so the swatch and the name never move when the number does. Walked again the same way: no shift entry for any of the six actions.

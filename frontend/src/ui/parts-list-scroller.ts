@@ -18,6 +18,8 @@ export class RowScroller<T> {
   private items: T[] = [];
   private readonly live = new Map<string, HTMLElement>();
   private readonly spare: HTMLElement[] = [];
+  private readonly marks = new Map<number, HTMLElement>();
+  private readonly spareMarks: HTMLElement[] = [];
   private h = 0;
   private height = -1;
   private cur = -1;
@@ -126,6 +128,19 @@ export class RowScroller<T> {
       setClass(node, 'is-current', i === this.cur);
       this.o.update(node, this.items[i] as T, i);
       setHidden(node, false);
+    }
+    for (const [i, mark] of this.marks) {
+      if (i >= first && i < last) continue;
+      this.marks.delete(i);
+      setHidden(mark, true);
+      this.spareMarks.push(mark);
+    }
+    for (let i = first; i < last; i++) {
+      if (this.marks.has(i)) continue;
+      const mark = this.spareMarks.pop() ?? this.canvas.appendChild(el('<div class="ui-vlist-mark" aria-hidden="true"></div>'));
+      mark.style.transform = `translateY(${i * h}px)`;
+      setHidden(mark, false);
+      this.marks.set(i, mark);
     }
     if (this.cur >= 0 && this.cur < n) setAttr(this.host, 'aria-activedescendant', `${this.o.idPrefix}-${this.cur}`);
     else this.host.removeAttribute('aria-activedescendant');
