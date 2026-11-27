@@ -506,7 +506,7 @@ From the 2026-10 library [PART-2]:
 | `44301a.dat` | hinge_click_1 | (30, 2, 0) | (0, 0, 1) | (-1, 0, 0) | `clh6.dat` |
 | `44302a.dat` | hinge_click_2 | (30, 2, 0) | (0, 0, 1) | (-1, 0, 0) | `clh4.dat` |
 
-Both also have two studs, at (-10, 0, 0) and (10, 0, 0). The two parts are drawn so their pivots are the same point: a `44301a.dat` turned a half turn about y (matrix `-1 0 0 / 0 1 0 / 0 0 -1`) and moved by (60, 0, 0) has its half at (-30 + 60, 2, 0) = (30, 2, 0), axis (0, 0, -1), ref (1, 0, 0). The axes are opposed, which for a line is parallel; the refs are 180 degrees apart; so the pair seats with the two plates lying flat end to end, 20 LDU apart.
+Both also have two studs, at (-10, 0, 0) and (10, 0, 0), and since 0.6.0 two anti-studs, at (-10, 8, 0) and (10, 8, 0), from rule G on the body: the finger reaches x = 35.35 on `44301a.dat` and 36 on `44302a.dat` in the lowest 8 LDU, so the outline is not whole cells, and the body round the studs is the 1 x 2 plate, x -20 to 20, z -10 to 10, bottom plane y = 8. The two parts are drawn so their pivots are the same point: a `44301a.dat` turned a half turn about y (matrix `-1 0 0 / 0 1 0 / 0 0 -1`) and moved by (60, 0, 0) has its half at (-30 + 60, 2, 0) = (30, 2, 0), axis (0, 0, -1), ref (1, 0, 0). The axes are opposed, which for a line is parallel; the refs are 180 degrees apart; so the pair seats with the two plates lying flat end to end, 20 LDU apart.
 
 ### Example 8: `4275b.dat` and `4276b.dat`, the 1 x 2 hinge plates with three and two fingers
 
@@ -516,6 +516,8 @@ Each references its finger primitive at (20, 4, 0) with matrix `0 1 0 / 1 0 0 / 
 | --- | --- | --- | --- | --- | --- |
 | `4275b.dat` | hinge_plate_3 | (30, 4, 0) | (0, 0, 1) | (-1, 0, 0) | `h2.dat` |
 | `4276b.dat` | hinge_plate_2 | (30, 4, 0) | (0, 0, 1) | (-1, 0, 0) | `h1.dat` |
+
+Each also has two studs, `stud2.dat` at (-10, 0, 0) and (10, 0, 0), and since 0.6.0 two anti-studs at (-10, 8, 0) and (10, 8, 0), found by rule G on the body as in Example 7: the fingers reach x = 34 in the lowest 8 LDU.
 
 The knuckles' axis is 10 beyond the plate's end and level with the middle of its 8 LDU thickness, as the reference's "depth of 8LDu" says; two plates, one turned a half turn and moved 60 along x, meet on it as in Example 7.
 
