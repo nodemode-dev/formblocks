@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## A part's details are asked for once and kept · 0.3.0 (part-details.ts)
+
+Two things need `GET /api/parts/{name}`: the details line that shows a part's description, category, keywords, author and licence when it is pointed at (`SPEC.md` 2.1), and the Favourites, Recent and Hidden lists, which are lists of names that need a description each. `PartDetails` keeps one promise per name, so pointing at the same tile ten times asks once and two callers asking at the same moment share the request. A part the library does not have (status 404) is kept as `null`, which is how the lists learn to grey it with "not in this library" (`SPEC.md` 2.7); any other failure is not kept, so the next look asks again. The store holds the two thousand most recently read names and forgets the oldest, enough for every favourite the settings allow; `forget()` empties it when the library changes.
+
 ## Favourites, recent, hidden parts and the category order are the engine's settings · 0.3.0 (prefs.ts)
 
 `SPEC.md` 2.4 says these lists belong to the person and are the same for every model, and the engine keeps them in `settings.json` under `favourite_parts`, `recent_parts`, `hidden_parts`, `category_order` and `starred_categories`. `PaletteSettings` reads them with `GET /api/settings` and writes a change with `PUT /api/settings`, sending only the lists that changed and always the whole list, which is what the engine's checks expect. A star shows at once: the local copy changes and the listeners hear it before the request goes, and writes never overlap, so two quick stars become two ordered writes and the second carries both. The engine's answer is taken as the truth only when nothing newer is waiting; a refused write says why in the status bar and reads the settings again, so the star goes back to what the engine holds. New favourites and hidden parts go to the front of their list and the recent list keeps thirty, newest first (`SPEC.md` 2.4). Names are compared without case, as the engine compares them.
