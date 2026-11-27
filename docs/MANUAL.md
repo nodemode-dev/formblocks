@@ -198,3 +198,32 @@ Showing step k draws the parts of steps 1 to k and hides every later part. The p
 - **Shift+,** and **Shift+.** move the selected parts one step back or on. Past the last step, moving on starts a new step.
 - The **Steps** tab lists the steps of the submodel being edited, each with the number of parts. Click a row to show that step, double-click to name it (Enter keeps the name, Esc drops it), open the row with the arrow at its left to see its parts, use the eye on a row to hide or show every part of that step, and use the row's delete button to delete the step; its parts move into the next one. The filter box narrows the rows to parts whose name, number or colour matches. The arrow keys move through the list.
 - Step names are saved in the file, as a line of FormBlocks' own that other LDraw programs ignore.
+
+## The Parts tab and its CSV
+
+The **Parts** tab in the right column is the shopping list: every part and colour the model needs, with how many of each.
+
+Each row shows a small picture of the part in its colour, the description and number, the colour (swatch, name and LDraw number) and the count. The foot says what is counted and the total, for example "Whole model · 5 parts in 4 rows". At the top are a filter box (name, number or colour), two buttons, a menu that chooses **which parts to count**, and a button that chooses how submodels count.
+
+- **Whole model** counts everything. **This submodel** counts only the submodel being edited. **Up to this step** counts the step shown and the steps before it. **This step only** counts the step shown alone.
+- A submodel's parts count once for each use, so the list is what you would need to build the whole model. The button at the right of the menu switches to **Count each submodel as one row**, where a submodel is a row of its own.
+- Click a column heading (**Number**, **Description**, **Colour**, **Count**) to sort by it, and again to turn the order round.
+- Clicking a row selects the placements it counts, when they are in the submodel being edited; otherwise the tab says to enter the submodel or choose **This submodel**. A row whose parts are all hidden says to show them first.
+- Parts the library does not have are listed first and marked **Not in this library**, with the number the file gives them; the foot counts them. A part whose number moved in the library is counted under the number it moved to.
+- Hidden parts are counted like any other.
+
+### Copy and save
+
+The first button, **Copy as text**, puts the list on the clipboard as tab separated text with a header row, ready to paste into a spreadsheet. The second, **Save as CSV**, asks for the full path of the file (a path ending in `.tsv` writes tab separated text instead), writes it, and says "Saved the parts list as parts.csv." in the status bar. The same two actions are in the command palette.
+
+The CSV has a header row and then one row for each part and colour, with five columns and nothing else:
+
+```
+Part,Description,Colour,Colour name,Count
+3001,Brick 2 x 4,1,Blue,1
+3001,Brick 2 x 4,2,Green,1
+3001,Brick 2 x 4,4,Red,2
+3022,Plate 2 x 2,14,Yellow,1
+```
+
+The **Part** and **Colour** columns are LDraw part and colour numbers, the numbers every LDraw program uses; there are no shop numbers yet. The file is UTF-8 with a byte order mark so spreadsheet programs read the characters correctly, and its lines end in CR LF. A cell that starts with `=`, `+`, `-` or `@` is written after an apostrophe so a spreadsheet reads it as text and never as a formula. The save uses whatever the tab is set to count, so choose **Whole model** first if you want the whole list.
