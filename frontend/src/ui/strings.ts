@@ -85,6 +85,8 @@ export const S = {
     projections: { perspective: 'Perspective view.', orthographic: 'Orthographic view.' } as Record<string, string>,
     sampler: { title: 'Sampler', summary: 'Click a part to make its colour the current colour; the tool then ends.' },
     sampling: 'Click a part to take its colour, Esc to stop.',
+    stamp: { title: 'Stamp', summary: 'Pick up copies of the selection under the pointer, or, with nothing selected, of the next part clicked; each click drops another set.' },
+    stamping: 'Click a part to pick up a copy of it, Esc to stop.',
   },
   status: {
     link: { idle: 'Starting', connecting: 'Connecting to the engine', open: 'Engine connected', closed: 'Engine not reachable' } as Record<string, string>,
