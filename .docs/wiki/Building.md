@@ -13,6 +13,8 @@ cd formblocks
 ./formblocks               # the engine and the window together
 ```
 
+The launcher opens no browser: it prints its two addresses, you open `http://localhost:5330` yourself, and it runs until you close its terminal. `./formblocks serve` has the engine serve the built window on `http://127.0.0.1:8330` instead; it gives its key to the first page that loads, so use one tab there (a second shows "The engine did not answer").
+
 On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. Neither has been run yet; only Linux has run FormBlocks from source.
 
 | Service | Address | Notes |
