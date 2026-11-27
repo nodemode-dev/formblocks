@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## Filtering colours moves no swatch, it places them · 0.3.0 (colour-layout.ts, colour-palette.ts, colour-palette.css)
+
+Recorded under 4x CPU and a slow network, typing "pearl" into the colour search gave a layout shift of 0.026 whose sources were the group sections: hiding swatches let the CSS grid close the gaps and the sections below slid up. The swatches and the section heads are now placed the way the parts grid places tiles: each is absolutely positioned and given a `transform` from one small layout function, which reads the swatch size, the gaps and the space between sections from a probe sized by the tokens and works the columns out from the panel's width. The section and grid elements stay for `patchList` and for screen readers, as `display: contents`. A filter, a resize or a new colour now changes transforms only, which the browser does not count as a shift. The recent and favourite rows are placed the same way, so the colour `setCurrent` puts at the front of Recent pushes the others along by transform, not by layout. Recorded again: no shift on load, search, scroll, category, star, size or colour filter.
+
 ## A new tile size starts from fresh tiles · 0.3.0 (window-grid.ts)
 
 Switching the thumbnail size grew every tile in place, and the browser counted every line inside every tile as moved (0.0004, attributed to the click). When the tile box changes, the grid now lets go of all its tile nodes and draws the view with new ones: tiles that appear are not shifts, and there are only as many as fit the view, about thirty. This is the one time the grid replaces tiles rather than reusing them, and the canvas around them stays. Recorded again under 4x CPU and a slow network: no shift on a size switch.

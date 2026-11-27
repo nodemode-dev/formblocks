@@ -105,12 +105,17 @@
 .cp-strip-empty { grid-area: 1 / 2; }
 
 .cp-strip-list {
-  display: flex;
-  gap: var(--space-1);
+  position: relative;
   height: var(--ctl-sm);
   margin: calc(var(--focus-w) * -2);
   padding: calc(var(--focus-w) * 2);
   overflow: hidden;
+}
+
+.cp-strip-list > .cp-swatch {
+  position: absolute;
+  top: calc(var(--focus-w) * 2);
+  left: calc(var(--focus-w) * 2);
 }
 
 .cp-strip-empty {
@@ -130,20 +135,42 @@
 
 .cp-scroll { padding: var(--space-2) var(--space-3) var(--space-3); }
 
-.cp-group[hidden] { display: none; }
-.cp-group + .cp-group { margin-top: var(--space-3); }
+.cp-canvas {
+  position: relative;
+  width: 100%;
+  contain: layout style;
+}
+
+.cp-group, .cp-grid { display: contents; }
+.cp-group[hidden], .cp-grid > [hidden] { display: none; }
 
 .cp-group-head {
-  margin: 0 0 var(--space-2);
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: calc(var(--fs-11) * var(--lh));
+  margin: 0;
   color: var(--text-muted);
   font-size: var(--fs-11);
   font-weight: var(--fw-medium);
+  line-height: var(--lh);
+  white-space: nowrap;
 }
 
-.cp-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, var(--ctl-sm));
-  gap: var(--space-1);
+.cp-canvas .cp-swatch {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
-.cp-grid > [hidden] { display: none; }
+.cp-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--ctl-sm);
+  height: 0;
+  margin: 0 var(--space-1) var(--space-3) 0;
+  padding: 0 0 var(--space-2);
+  visibility: hidden;
+  pointer-events: none;
+}

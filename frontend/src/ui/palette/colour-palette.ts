@@ -1,4 +1,5 @@
 import { patchList, setAttr, setClass, setHidden, setText } from '../dom';
+import { layoutRow, layoutSections, readMetrics, type Section } from './colour-layout';
 import { GROUPS, grouped, HUES, hueSample, matches, pushRecent, type Filter } from './colour-model';
 import { debounce } from './latest';
 import { StateBox } from './state-box';
@@ -50,7 +51,10 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   stage.className = 'pal-stage cp-stage';
   const scroller = document.createElement('div');
   scroller.className = 'pal-scroller cp-scroll';
-  const sections = new Map<string, { root: HTMLElement; grid: HTMLElement }>();
+  const canvas = document.createElement('div');
+  canvas.className = 'cp-canvas';
+  scroller.appendChild(canvas);
+  const sections = new Map<string, { root: HTMLElement; head: HTMLElement; grid: HTMLElement }>();
   for (const g of GROUPS) {
     const section = document.createElement('section');
     section.className = 'cp-group';
@@ -61,12 +65,27 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
     const grid = document.createElement('div');
     grid.className = 'cp-grid';
     section.append(head, grid);
-    scroller.appendChild(section);
-    sections.set(g, { root: section, grid });
+    canvas.appendChild(section);
+    sections.set(g, { root: section, head, grid });
   }
   const state = new StateBox();
   stage.append(scroller, state.node);
-  root.append(recentStrip.root, favouriteStrip.root, stage);
+  const probe = document.createElement('div');
+  probe.className = 'cp-probe';
+  probe.setAttribute('aria-hidden', 'true');
+  root.append(recentStrip.root, favouriteStrip.root, stage, probe);
+  const sizer = new ResizeObserver(() => layout());
+
+  function layout(): void {
+    const m = readMetrics(probe);
+    const shownSections: Section[] = [];
+    for (const [, s] of sections) {
+      shownSections.push({ head: s.head, items: (Array.from(s.grid.children) as HTMLElement[]).filter((n) => !n.hidden) });
+    }
+    layoutSections(canvas, shownSections, m);
+    layoutRow(recentStrip.list, m);
+    layoutRow(favouriteStrip.list, m);
+  }
   host.appendChild(root);
 
   const hueButtons = new Map<string, HTMLButtonElement>();
@@ -133,6 +152,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
     const favourites = table.filter((c) => c.favourite);
     patchSwatches(favouriteStrip.list, favourites);
     setHidden(favouriteStrip.empty, favourites.length > 0 || loaded !== 'ready');
+    layout();
   }
 
   function paintGroups(): void {
@@ -170,6 +190,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
     else if (loaded === 'failed') state.show({ title: WORDS.colours.failed, note: WORDS.state.failedNote, tone: 'warn' });
     else if (shown === 0) state.show({ title: WORDS.colours.noMatch, note: WORDS.colours.noMatchNote });
     else state.show(null);
+    layout();
     settleKeys();
   }
 
@@ -244,6 +265,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   paintStrips();
   applyFilter();
   showInfo(null);
+  sizer.observe(scroller);
   void load();
 
   return {
@@ -268,6 +290,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
       gone = true;
       if (timer) window.clearTimeout(timer);
       typed.cancel();
+      sizer.disconnect();
       root.remove();
     },
   };
