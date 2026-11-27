@@ -95,9 +95,13 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 
 ## Model information and files
 
-- **Model information**: the panel with the About and Parts list tabs.
-- **About**: the tab with the model's name, author, description, licence line, counts and size.
+- **Model information**: the facts about the model as a whole: its name, description, author, licence line, file, counts and size, shown in the Info tab.
+- **Info tab**: the fourth tab of the right column, after Parts, with the model information; named Info rather than About so it is not taken for the About FormBlocks dialog, which is about the app.
+- **Parts tab**: the third tab of the right column, with the parts list.
 - **parts list**: the table of every part and colour the model needs, with counts.
+- **section**: one of the right column's three parts, the colour palette, the tabs and the details panel, each with a header it can be folded to.
+- **fold**: to close a section of the right column to its header; **open** it again with the header.
+- **divider**: the line between two sections of the right column that is dragged to change their heights.
 - **project file**: a `.fblk` file: the model as an LDraw multi-part document plus FormBlocks' own view state.
 - **Export LDraw**: writing the model as a plain `.ldr` or `.mpd` file.
 - **Insert LDraw model**: bringing another LDraw file in as a new submodel.
