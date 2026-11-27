@@ -127,8 +127,11 @@
   --parts-w: 272px;
   --right-w: 296px;
   --viewport-min-w: 320px;
-  --colours-h: 200px;
+  --colours-h: 320px;
   --details-h: 228px;
+  --split-h: 6px;
+  --split-min: 120px;
+  --split-tabs-min: 120px;
   --tab-h: 32px;
   --strip-h: 40px;
   --step-chip-w: 32px;

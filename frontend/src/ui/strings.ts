@@ -14,6 +14,11 @@ export const S = {
     fileTools: 'File',
     editTools: 'Edit and window',
   },
+  split: {
+    colours: 'Height of the colour palette',
+    details: 'Height of the details panel',
+    hint: 'Drag to resize, or use the Up and Down keys; double-click to restore',
+  },
   keys: { ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', ',': 'Comma', '.': 'Full stop', '\\': 'Backslash', Escape: 'Esc', Delete: 'Delete', Backspace: 'Backspace', Enter: 'Enter', Home: 'Home', End: 'End', Space: 'Space' } as Record<string, string>,
   keyMod: { mac: 'Cmd', other: 'Ctrl' },
   keyAlt: { mac: 'Option', other: 'Alt' },

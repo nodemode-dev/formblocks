@@ -13,3 +13,4 @@ import './start-card';
 import './view-keys';
 import './about';
 import './prefs';
+import './splits';

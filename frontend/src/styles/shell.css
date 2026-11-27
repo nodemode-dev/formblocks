@@ -32,7 +32,11 @@ button { font: inherit; }
 .ui-main > .ui-viewport { position: absolute; inset: 0; }
 .ui-main > .ui-hud { position: absolute; inset: 0; z-index: var(--z-hud); pointer-events: none; }
 .ui-hud > * { pointer-events: auto; }
-.ui-right { display: grid; grid-template-rows: var(--colours-h) minmax(0, 1fr) var(--details-h); min-width: 0; min-height: 0; overflow: hidden; border-left: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
+.ui-right { --ui-colours-h: var(--colours-h); --ui-details-h: var(--details-h); position: relative; display: grid; grid-template-rows: var(--ui-colours-h) minmax(0, 1fr) var(--ui-details-h); min-width: 0; min-height: 0; overflow: hidden; border-left: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
+.ui-split { position: absolute; left: 0; right: 0; height: var(--split-h); z-index: var(--z-raised); cursor: row-resize; touch-action: none; }
+.ui-split-colours { top: calc(var(--ui-colours-h) - var(--split-h) / 2); }
+.ui-split-details { bottom: calc(var(--ui-details-h) - var(--split-h) / 2); }
+.ui-split:hover, .ui-split:focus-visible, .ui-split.is-dragging { background: var(--accent-line); outline: none; }
 .ui-colours, .ui-tabs, .ui-details { min-width: 0; min-height: 0; overflow: hidden; }
 .ui-tabs, .ui-details { border-top: var(--line-w) solid var(--line-1); }
 .ui-strip { min-width: 0; overflow: hidden; border-top: var(--line-w) solid var(--line-1); background: var(--surface-1); }
