@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A paste by offset refuses an overlap · 0.6.0 (app/cmd/commands/clipboard.py, app/cmd/placing.py)
+
+`SPEC.md` 8.2: with the check on, placing and duplicating never put a part where it would overlap. A paste at a pointer ray already followed the drag's rule; a paste without one, where the lines put the parts moved by `delta`, did not ask at all, so pasting a copy back with no offset stacked it inside its original. `placing.refuse_copies` now tests each pasted part's real shape at its new place against the model (`overlap_check`, with seated pairs judged as fitted, as for a turn) before anything is inserted, and the paste is refused with the pairs. Uses of submodels are not tested, as in a turn. `part.duplicate` keeps its old behaviour: with no offset it copies exactly onto the originals, which agents use before moving the copies, so refusing it would break that use. Checked on 9230: a copy pasted with no offset was refused with the check on, one pasted a brick higher or 100 LDU across was not, and with the check off the first went through.
+
 ## The self-check names the pin and axle kinds' data files · 0.6.0 (formblocks_engine.py)
 
 The pin and axle kinds of this version each read a JSON file beside their module, `app/connect/kinds/pin.json` and `axle.json`, and stop the engine with a sentence when it cannot be read, as the stud, clip and hinge kinds do.

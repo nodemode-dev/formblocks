@@ -107,6 +107,7 @@ def paste(doc, text: str | None = None, origin: list | None = None, direction: l
         raise CommandError("origin: give a pointer ray as origin and direction, both or neither.")
     items = _copied(doc, given)
     if origin is None:
+        placing.refuse_copies(doc, items, delta or [0.0, 0.0, 0.0], fitting.stamp_of(doc), "delta", "pasted")
         made = _put(doc, items, None, delta or [0.0, 0.0, 0.0])
         doc.label = "Paste %s" % args.count(len(made))
         return {"placements": [views.placement_json(doc.model, pid) for pid in made]}

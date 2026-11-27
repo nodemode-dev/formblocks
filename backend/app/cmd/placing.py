@@ -410,6 +410,25 @@ def _pasted_clashes(doc, key: str, moves: dict, names: dict, lead: str, stamp) -
     return tuple(found)
 
 
+def refuse_copies(doc, items: list, delta: list, stamp, field: str, verb: str) -> None:
+    names = {"c%d" % (i + 1): item for i, item in enumerate(items)}
+    if not connect_host.options().overlap.enabled:
+        return
+    opts = connect_host.options().overlap
+    hash_ = connect_host.hash_of(doc.model, doc.editing, stamp)
+    clashes = []
+    for cid, item in names.items():
+        if item.use:
+            continue
+        info = connect_host.service().info(item.part)
+        pose = Pose.from_ldraw(tuple(transform.add(item.position, delta)), tuple(item.rotation))
+        placed = Placed.of(cid, 0, pose, info)
+        around = neighbours(hash_, info, pose, reach=0.0)
+        clashes.extend(overlap_check(info, pose, around, opts, [o.key for o in around if joined(placed, o)]))
+    if clashes:
+        raise CommandError("%s: the copies would overlap %s with the overlap check on, so nothing was %s." % (field, ", ".join("%s by %s LDU" % (o.b, round(o.depth, 1)) for o in clashes), verb))
+
+
 def paste_answer(found: Drag, items: list) -> dict:
     out = drag_answer(found)
     names = {"c%d" % (i + 1): item for i, item in enumerate(items)}
