@@ -79,7 +79,7 @@ def overlap_check(doc, ids=None) -> dict:
     try:
         for key in keys:
             found = check_model(connect_host.hash_of(m, key), OverlapSettings(enabled=True), only=chosen)
-            pairs.extend({"submodel": m.name_of(key)} | o.as_dict() for o in found)
+            pairs.extend({"submodel": m.name_of(key)} | o.as_dict() | {"parts": [m.placement(o.a)["part"], m.placement(o.b)["part"]]} for o in found)
     except NoLibrary:
         raise CommandError(fitting.NO_LIBRARY) from None
     return {"checked": len(chosen) if chosen is not None else len(m.all_ids()), "overlaps": pairs, "count": len(pairs)}
