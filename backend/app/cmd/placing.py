@@ -312,8 +312,23 @@ def turn(doc, ids: list, axis: list, degrees: float, about: list, stamp=None) ->
     was, now = _lowest(doc, before), _lowest(doc, after)
     floor = max(0.0, was if was is not None else 0.0)
     lifted = now - floor if now is not None and now > floor + 1e-6 else 0.0
+    if lifted and on_hinge(doc, ids, axis, about):
+        moves = {pid: (matrix, transform.settle_place(where)) for pid, (matrix, where) in after.items()}
+        return Turned(list(ids), list(axis), float(degrees), list(about), moves, 0.0, (Overlap(ids[0], "ground", round(lifted, 3)),))
     moves = {pid: (matrix, transform.settle_place(transform.add(where, (0.0, -lifted, 0.0)))) for pid, (matrix, where) in after.items()}
     return Turned(list(ids), list(axis), float(degrees), list(about), moves, round(lifted, 3) + 0.0, _turn_clashes(doc, moves, stamp))
+
+
+def on_hinge(doc, ids: list, axis: list, about: list) -> bool:
+    hinge = hinge_of(doc, ids)
+    if hinge is None:
+        return False
+    point, direction = hinge
+    line = transform.unit(direction)
+    offset = transform.sub(about, point)
+    along = sum(offset[i] * line[i] for i in range(3))
+    off_line = math.sqrt(max(0.0, sum(v * v for v in offset) - along * along))
+    return off_line < 0.5 and abs(abs(sum(transform.unit(axis)[i] * line[i] for i in range(3))) - 1.0) < 1e-6
 
 
 def _turn_clashes(doc, moves: dict, stamp) -> tuple:

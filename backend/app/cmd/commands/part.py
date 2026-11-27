@@ -140,7 +140,7 @@ def _axis(axis: str | None, axis_vector: list | None) -> tuple[list, str]:
         unit = transform.unit(axis_vector)
     except ValueError:
         raise CommandError("axis_vector needs a direction that is not zero.") from None
-    named = next((k.upper() for k, v in AXIS_VECTORS.items() if v == unit), None)
+    named = next((sign + k.upper() for k, v in AXIS_VECTORS.items() for sign, w in (("", v), ("-", [-c + 0.0 for c in v])) if w == unit), None)
     return unit, named or "(%s)" % ", ".join("%g" % round(v, 4) for v in unit)
 
 
@@ -180,6 +180,9 @@ def rotate(doc, axis: str | None = None, quarter_turns: int | None = None, ids: 
     degrees = _angle(quarter_turns, angle)
     pivot = args.position(about, "about") if about is not None else centre_of(doc, chosen)
     found = placing.turn(doc, chosen, direction, degrees, pivot, fitting.stamp_of(doc))
+    ground = next((o for o in found.clashes if o.b == "ground"), None)
+    if ground is not None:
+        raise CommandError("ids: %s turns on its hinge and would go %s LDU into the ground, which a hinge cannot be lifted off, so nothing was turned." % (ground.a, round(ground.depth, 1)))
     if found.blocked:
         raise CommandError("ids: the turn would overlap %s with the overlap check on, so nothing was turned." % ", ".join("%s with %s by %s LDU" % (o.a, o.b, round(o.depth, 1)) for o in found.clashes))
     for pid, (matrix, where) in found.moves.items():
