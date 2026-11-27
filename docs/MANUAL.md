@@ -250,7 +250,7 @@ A submodel is a group of parts that you build once and use as many times as you 
 
 ### Making one
 
-Select the parts, open the command palette with **Ctrl+K**, choose **Pack** and type a name in the form (the name is required and `.ldr` is added for you; the ids box can stay empty, and then the selection is used). The selected parts are replaced, in the same place, by one **use** of the new submodel, which becomes the selection. The tree shows it with the word `submodel`, and the **Submodels** list under the tree names each submodel with the number of uses. **Unpack** (also in the palette) puts a selected use's parts back into the model at the same places, and **Make Independent** copies a submodel for one use so it can be changed alone.
+Select the parts, open the command palette with **Ctrl+K**, choose **Pack** and type a name in the form (the name is required and `.ldr` is added for you; the ids box can stay empty, and then the selection is used). The selected parts are replaced, in the same place, by one **use** of the new submodel, which becomes the selection. The tree shows it with the word `submodel`, and the **Submodels** list under the tree names each submodel with the number of uses. **Unpack** (also in the palette) puts a selected use's parts back into the model at the same places, and **Make Independent** copies a submodel for one use so it can be changed alone. **Ctrl+G** packs the selection (it asks for the name) and **Ctrl+Shift+G** unpacks the selected use. Each row of the model tree also has a menu with actions for it: pack, rename (Enter keeps the new name, Esc puts the old one back, and every use is renamed), make independent, unpack, hide or show, and delete, which asks first when the submodel is still used and is one change that Undo puts back.
 
 ### Editing a submodel in place
 
@@ -507,7 +507,7 @@ This is 0.5.0, in active development and functional. Here is what is not there, 
 - A context menu on the right button, a View menu for the camera, and saving a camera position.
 - Any limit on how far a hinge opens.
 - Pins and the holes that take them, axles, ball joints, a bar into a hole made for it, the click positions of a click hinge, and flexible parts such as hoses and strings. Clips, bars and hinges are the joins added in this version (see "Clips, bars and hinges").
-- Packing and unpacking submodels by a key (Ctrl+G); use the command palette. Double-clicking a use of a submodel does not enter it (select it and press Enter) and there is no "Open alone" view of a submodel by itself.
+- Double-clicking a use of a submodel does not enter it (select it and press Enter) and there is no "Open alone" view of a submodel by itself.
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
 - Instruction pages, photoreal rendering, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
