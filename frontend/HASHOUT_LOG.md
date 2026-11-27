@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The switches call the catalogue's snap.set, grid.step and overlap.set · 0.3.0 (src/ui/status.ts)
+
+The engine lane added the three setting commands of `SPEC.md` 7.6 and 8.4 to the catalogue, which also keep snap and the grid step in the project file. `SPEC.md` 18.4 says keys call catalogue commands, so S, G, O and the three status bar buttons now run `snap.set`, `grid.step` and `overlap.set` instead of writing the settings route themselves, and read the settings again when the command returns (the engine's `settings` event does the same for changes made elsewhere). Checked with keys in the headless page: G moved Stud to Plate, S turned snap off, O turned the check on, and the reverse keys put all three back.
+
 ## One panel's error does not stop the others or pass for a failed read · 0.3.0 (src/ui/doc-store.ts)
 
 The store calls its listeners from inside the request that read the change, so a listener that threw (the viewport, during its own lane's work) was caught as if the engine could not be read: the status bar said the model could not be read, and the panels after it in the list never heard of the change. Each listener is now called on its own; a throw is raised again in a microtask, so it still reaches the console with its stack and the dev overlay, and the next listener runs. Seen in the headless page after pressing S with a part selected; after the change the status bar showed the selection and the hint.

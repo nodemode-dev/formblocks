@@ -11,6 +11,7 @@ import { icon } from './icons';
 import { onViewportHover } from './model-view';
 import { onNotice, type Tone } from './notice';
 import { onPointerPlace } from './placing';
+import { runCommand } from './run';
 import { S, fill, plural } from './strings';
 
 const CLEAR_AFTER_MS = 6000;
@@ -26,9 +27,9 @@ const BAR = `<span class="ui-status-link" data-state="idle"><span class="ui-stat
 <span class="ui-status-version"></span>`;
 
 commands.add(
-  { id: 'snap.toggle', title: T.snap.title, summary: T.snap.summary, icon: 'snap', group: S.group.view, keys: 'S', run: () => { void settings.set({ snap: !settings.value.snap }); } },
-  { id: 'grid.next', title: T.grid.title, summary: T.grid.summary, icon: 'grid', group: S.group.view, keys: 'G', run: () => { void settings.set({ grid_step: settings.nextGrid() }); } },
-  { id: 'overlap.toggle', title: T.overlap.title, summary: T.overlap.summary, icon: 'overlap', group: S.group.view, keys: 'O', run: () => { void settings.set({ overlap: !settings.value.overlap }); } },
+  { id: 'snap.toggle', title: T.snap.title, summary: T.snap.summary, icon: 'snap', group: S.group.view, keys: 'S', run: () => { void runCommand('snap.set', { on: !settings.value.snap }).then(() => settings.refresh()); } },
+  { id: 'grid.next', title: T.grid.title, summary: T.grid.summary, icon: 'grid', group: S.group.view, keys: 'G', run: () => { void runCommand('grid.step', { step: settings.nextGrid() }).then(() => settings.refresh()); } },
+  { id: 'overlap.toggle', title: T.overlap.title, summary: T.overlap.summary, icon: 'overlap', group: S.group.view, keys: 'O', run: () => { void runCommand('overlap.set', { on: !settings.value.overlap }).then(() => settings.refresh()); } },
 );
 
 function switchButton(id: string, cls: string): HTMLButtonElement {
