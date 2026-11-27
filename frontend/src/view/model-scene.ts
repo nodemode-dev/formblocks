@@ -4,6 +4,7 @@ import { Batch, type Tint } from './batch';
 import type { ColourTable } from './colours';
 import type { ViewChanges, ViewDoc, ViewPlacement, ViewState, ViewSubmodel } from './doc-types';
 import type { Materials } from './materials';
+import { missingShape } from './missing';
 import type { ShapeStore } from './shapes';
 import type { SceneInk } from './tokens';
 
@@ -220,12 +221,11 @@ export class ModelScene {
     const missing = new Map<string, string>();
     for (const batch of this.batches.values()) {
       instances += batch.count;
-      if (batch.shape) {
+      const why = this.shapes.failure(batch.part);
+      if (why) missing.set(batch.part, why);
+      else if (batch.shape) {
         triangles += batch.shape.triangles * batch.count;
         if (batch.count) drawn++;
-      } else {
-        const why = this.shapes.failure(batch.part);
-        if (why) missing.set(batch.part, why);
       }
     }
     return { instances, triangles, batches: drawn, missing: [...missing].map(([part, reason]) => ({ part, reason })) };
@@ -547,8 +547,8 @@ export class ModelScene {
     this.batches.set(key, batch);
     const made = batch;
     void Promise.all([this.shapes.load(part), this.tableReady]).then(([shape]) => {
-      if (!shape || this.batches.get(key) !== made) return;
-      made.attach(shape, this.table);
+      if (this.batches.get(key) !== made) return;
+      made.attach(shape ?? missingShape(), this.table);
       this.changed();
     });
     return batch;
