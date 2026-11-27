@@ -48,10 +48,10 @@ The person sees every change in the window as it lands. Ask them to look when a 
 
 ## Arriving in 0.3.0
 
-These commands are being added to the catalogue in 0.3.0. Check `formblocks_list_commands` before using them: until the catalogue lists them, they do not exist.
+These commands are being added to the catalogue in 0.3.0. Check `formblocks_list_commands` before using them: until the catalogue lists them, they do not exist. The plan called the first two `model.parts_list` and `model.export_parts_csv`; they take the ids `spec/SPEC.md` reserved for them, so look for these:
 
-- `model.parts_list`: the parts list of the model, each part and colour with its count, with submodels counted once per use.
-- `model.export_parts_csv`: the same list written as a CSV file.
-- `part.place_at_ray`: placing a part where a ray from a point meets the model or the ground, as the window's pointer does.
+- `parts.list` (read): the parts a model needs, one row per part and colour with description, colour name and count, a submodel's parts counted once per use, parts missing from the library first. `scope` is `model`, `submodel` or `step` (up to the step shown); `group` sorts by `part` or `colour`.
+- `parts.list_save` (file): the same rows written to a full path ending in `.csv`, `.tsv` or `.txt`. Like any file command from outside it waits for the person, and a path outside the model's folder asks every time.
+- `part.place_at_ray` (change): places a part where a ray meets the model or the ground, as the window's pointer drops it. Its `origin`, `direction` and `rotation` are in the window's scene axes, +Y up, not the LDraw axes every other command uses; prefer `part.place` with a position or `on`.
 
 Read each one's parameters from the catalogue when it appears; do not guess them from these lines.

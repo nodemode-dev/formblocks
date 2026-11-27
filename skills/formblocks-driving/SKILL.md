@@ -94,4 +94,4 @@ Standard library only. Run them; there is no need to read them.
 
 ## Arriving in 0.3.0
 
-The catalogue gains `model.parts_list`, `model.export_parts_csv` and `part.place_at_ray` in 0.3.0. Use them only once `formblocks_list_commands` lists them, with the parameters it gives; `sub-skills/checking-a-model/SUB-SKILL.md` says what each is for.
+The catalogue gains the parts list (`parts.list`, the plan's `model.parts_list`), saving it as CSV (`parts.list_save`, the plan's `model.export_parts_csv`) and `part.place_at_ray` in 0.3.0. Use them only once `formblocks_list_commands` lists them, with the parameters it gives; `sub-skills/checking-a-model/SUB-SKILL.md` says what each is for.
