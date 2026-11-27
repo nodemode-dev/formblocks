@@ -1,16 +1,17 @@
-import { q, setAttr, setHidden, store, stored } from './dom';
+import { q, setAttr, setHidden, stored } from './dom';
+import { icon } from './icons';
 import { onShellMounted } from './shell';
-import { S } from './strings';
+import { columnLayout, isFolded, keepTab, onColumn, openSection } from './splits';
+import { S, fill } from './strings';
 
-export type TabName = 'model' | 'steps' | 'parts';
+export type TabName = 'model' | 'steps' | 'parts' | 'info';
 
-const KEY = 'formblocks.rightTab';
-const NAMES: TabName[] = ['model', 'steps', 'parts'];
+const NAMES: TabName[] = ['model', 'steps', 'parts', 'info'];
 const isTab = (v: string | null | undefined): v is TabName => NAMES.includes(v as TabName);
 const hosts = new Map<TabName, HTMLElement>();
 const waiting = new Map<TabName, Array<(host: HTMLElement) => void>>();
 const shown = new Set<(tab: TabName) => void>();
-const kept = stored(KEY);
+const kept = columnLayout().tab ?? stored('formblocks.rightTab');
 let current: TabName = isTab(kept) ? kept : 'model';
 
 export const currentTab = (): TabName => current;
@@ -27,18 +28,26 @@ export function tabHost(name: TabName, fn: (host: HTMLElement) => void): void {
 
 let show: (name: TabName) => void = () => undefined;
 
-export function showTab(name: TabName): void { show(name); }
+export function showTab(name: TabName): void {
+  openSection('tabs');
+  show(name);
+}
 
 onShellMounted(({ hosts: shell }) => {
   const box = shell.tabs;
   const bar = NAMES.map((n) => `<button class="ui-tab" type="button" role="tab" data-tab="${n}" id="ui-tab-${n}" aria-controls="ui-tabpanel-${n}">${S.tabs[n]}</button>`).join('');
   const panels = NAMES.map((n) => `<div class="ui-tabpanel" role="tabpanel" data-tab="${n}" id="ui-tabpanel-${n}" aria-labelledby="ui-tab-${n}"></div>`).join('');
-  box.innerHTML = `<div class="ui-tabbar" role="tablist" aria-label="${S.region.tabs}">${bar}</div>${panels}`;
+  const fold = [
+    `<button class="ui-icon-btn ui-tabfold" type="button" data-fold="tabs" aria-expanded="true" aria-controls="ui-sec-tabs" title="${fill(S.column.fold, { name: S.column.tabs })}">`,
+    `<span class="ui-sec-chev">${icon('chevronDown')}</span>`,
+    '</button>',
+  ].join('');
+  box.innerHTML = `<div class="ui-tabhead"><div class="ui-tabbar" role="tablist" aria-label="${S.region.tabs}">${bar}</div>${fold}</div>${panels}`;
   const panes = Object.fromEntries(NAMES.map((n) => [n, q(box, `.ui-tabpanel[data-tab="${n}"]`)])) as Record<TabName, HTMLElement>;
   const tabs = Object.fromEntries(NAMES.map((n) => [n, q(box, `.ui-tab[data-tab="${n}"]`)])) as Record<TabName, HTMLElement>;
   show = (name: TabName): void => {
     current = name;
-    store(KEY, name);
+    keepTab(name);
     for (const n of NAMES) {
       setHidden(panes[n], n !== name);
       setAttr(tabs[n], 'aria-selected', String(n === name));
@@ -48,7 +57,7 @@ onShellMounted(({ hosts: shell }) => {
   };
   q(box, '.ui-tabbar').addEventListener('click', (e) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>('.ui-tab')?.dataset.tab;
-    if (isTab(t)) show(t);
+    if (isTab(t)) showTab(t);
   });
   q(box, '.ui-tabbar').addEventListener('keydown', (e) => {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -56,10 +65,12 @@ onShellMounted(({ hosts: shell }) => {
     if (step === undefined && edge === undefined) return;
     e.preventDefault();
     const next: TabName = edge ?? (NAMES[(NAMES.indexOf(current) + (step ?? 0) + NAMES.length) % NAMES.length] as TabName);
-    show(next);
+    showTab(next);
     tabs[next].focus();
   });
+  onColumn((l) => { if (isTab(l.tab) && l.tab !== current) show(l.tab); });
   show(current);
+  if (isFolded('tabs')) for (const n of NAMES) panes[n].inert = true;
   for (const n of NAMES) {
     hosts.set(n, panes[n]);
     for (const fn of waiting.get(n) ?? []) fn(panes[n]);
