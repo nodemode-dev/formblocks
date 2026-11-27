@@ -148,6 +148,20 @@ Bricks and plates are open boxes: walls round the footprint, a ceiling 4 LDU abo
 7. Enclosed: four horizontal rays from `(cx, yb - 2, cz)` in +x, -x, +z and -z each hit a triangle of the part. A point in open air outside the part, such as the missing corner of an L-shaped plate, fails because a ray going outward meets nothing.
 8. Every candidate that passes 5, 6 and 7 is an anti-stud with `position = c` and `axis = (0, 1, 0)`.
 
+### Rule G on the body the studs belong to
+
+Decided in 0.6.0. A plate that carries a clip, a handle or a hinge finger on its side has that feature in its lowest 8 LDU, so step 2 measures an outline wider than the plate, the outline is not whole cells, and rule G gave nothing: such a plate had no anti-stud and could not seat on studs from above. The receptacles belong to the body the studs stand on, not to the whole outline, so when rule G on the outline gives no anti-stud, it runs once more on the body:
+
+1. The body's studs: the part's `stud` connectors whose axis is within 5 degrees of `(0, -1, 0)`, from the walk, after settling.
+2. The body footprint: from the least stud x less 10 to the greatest plus 10, and the same in z. Every one of those studs must lie on a cell centre of it (its offset from the first cell centre within 0.5 LDU of a multiple of 20), and the footprint must lie inside the outline of step 2 grown by 0.5 LDU; otherwise the body rule gives nothing.
+3. The body's bottom plane: the greatest y of the vertices strictly inside the body footprint (more than 0.5 LDU in from each edge). A side feature that reaches lower than the body, as the clip of `6019.dat` does by 2 LDU, does not move it.
+4. The body's walls: among the vertices from that plane up 8 LDU and within the body footprint grown by 0.5, the least and greatest x and z must lie within 0.5 LDU of the footprint's edges, so the studs' rectangle is the part's own underside and not a smaller patch of it.
+5. Steps 4 to 8 then run on the body footprint and its bottom plane exactly as on an outline. The anti-studs found carry `source` `grid`, as any rule G anti-stud does.
+
+Why the studs: they are the one feature of a plate the derivation already knows to sit on the 20 LDU grid, and the side features never carry them. A part with no upward stud (a tile with a clip) gets nothing from this rule.
+
+What it changes: only parts whose outline rule G found no anti-stud, and of those only parts with upward studs, can gain anti-studs. A part whose outline gives even one rule G anti-stud is never looked at again, so every brick, plate, tile and slope of the worked examples keeps its connectors to the last digit, and so does the brick-on-brick table. The survey of the 2026-10 library in `backend/app/connect/HASHOUT_LOG.md` lists every part that gained or lost.
+
 ### Where it will be wrong
 
 - Footprints that are not whole cells (round and curved parts with no square outline, wedges, parts with side lugs in the lowest 8 LDU): rule G gives nothing, and only rule T speaks. The overrides file fills in.
