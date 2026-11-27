@@ -8,7 +8,7 @@ Version 0.1.0. Written for Phase 5 of the development plan. The code lives in `b
 
 - Two connector kinds: `stud` and `anti_stud`. Pins, axles, clips, bars, hinges, ball joints and flexible parts are later kinds, added as modules without changing the service (see "Adding a kind").
 - Snapping while a part is dragged, a grid when nothing snaps, an overrides file for parts the derivation gets wrong, and the overlap check (the coarse check `spec/NAMES.md` names), which can be switched off.
-- All coordinates are LDraw coordinates in LDU, with -Y up [LDRAW]. The conversion to the window's scene happens only in the engine's render output [LDRAW]; nothing in this document is in scene coordinates.
+- All coordinates are LDraw coordinates in LDU, with -Y up [LDRAW]. The conversion to the window's scene happens only in the engine's mesh output [LDRAW]; nothing in this document is in scene coordinates.
 
 ## Terms
 
@@ -129,7 +129,7 @@ Anti-studs come from two rules whose results are joined, with any two closer tha
 
 During the same walk, a reference to an underside tube is a receptacle at the tube's free end, because the tube's inner radius, 6, is a stud's radius [LDRAW, PART].
 
-- Counted, read: `stud4.dat`, `stud4a.dat`, `stud4o.dat`, `stud16.dat`. Counted by their reference descriptions as ring underside studs of the same size: `stud4od.dat`, `stud4oda.dat`, `stud4h.dat`, `stud4s.dat`, `stud4s2.dat`, `stud4f1n.dat` and the other `stud4f*` files, `stud16a.dat`, `stud16od.dat`, `stud21a.dat`, `stud22a.dat` [PRIM]. Not counted: fractions of a tube (`1-4stud4.dat` and the like), which cannot hold a stud alone; `stud18a.dat` ("Snap"), `stud23.dat` and `stud23d.dat` (square), until read and placed in a real part; and `stud3.dat` (solid bar).
+- Counted, read: `stud4.dat`, `stud4a.dat`, `stud4o.dat`, `stud16.dat`. Counted by their reference descriptions as ring underside studs of the same size: `stud4od.dat`, `stud4oda.dat`, `stud4h.dat`, `stud4s.dat`, `stud4s2.dat`, the eleven fillet tubes of the 2026-10 library (`stud4f1n.dat`, `stud4f1s.dat`, `stud4f1w.dat`, `stud4f2n.dat`, `stud4f2s.dat`, `stud4f2w.dat`, `stud4f3n.dat`, `stud4f3s.dat`, `stud4f4n.dat`, `stud4f4s.dat`, `stud4f5n.dat`, named from the primitive folder's file names and first lines only; the list is exact, so a fillet tube added by a later release counts only once it is added here and to the kind's data file), `stud16a.dat`, `stud16od.dat`, `stud21a.dat`, `stud22a.dat` [PRIM]. Not counted: fractions of a tube (`1-4stud4.dat` and the like), which cannot hold a stud alone; `stud18a.dat` ("Snap"), `stud23.dat` and `stud23d.dat` (square), until read and placed in a real part; and `stud3.dat` (solid bar).
 - In the tube primitive's own axes the tube runs from y = -4 (the closed ring, the end that meets the partner) to y = 0 (the end against the part's ceiling) [PART]. Parts stretch it along y to the depth of the cavity: `s\3001s01.dat` scales it by -5, `s\3039s01.dat` by -3 [PART].
 - Record `position = M' (0, -4, 0)` and `axis = normalise(R' (0, -1, 0))`.
 - Keep it only if the tube is not scaled across: the first and third columns of `R'` have length 1 within 0.01. The second column may have any length.
@@ -293,6 +293,7 @@ The engine runs the snap; the window sends the pointer and shows the result. The
 - The dragged part, its current rotation, and its connectors in part coordinates.
 - Every other placement in the current submodel, with its connectors in model coordinates, kept in a spatial hash of 20 LDU cells and updated when a placement changes.
 - The ground, which acts as an endless plate (`spec/SPEC.md` section 7.3): a `stud` at every point `(10 + 20i, 0, 10 + 20k)` of the submodel, axis `(0, -1, 0)`, for whole numbers `i` and `k`. Ground studs are made on demand near the raw pose, never stored, never counted as blocked, and rank after every placement in the last tie-break. This is the same lattice the grid fallback puts regular parts' studs on at the Stud step.
+- Open, not decided in 0.2.0: the ground studs under a placement that lies on the ground and has no anti-studs underneath, such as a baseplate. No connector of that placement mates with them, so they are free, and a part held over the baseplate can seat on them through the baseplate when the baseplate's own studs, 4 LDU higher, are not chosen first; checked on the 2026-10 library, a 3001 fitted at (10, -10, 10) over a 3811 lying on the ground seated on three ground studs at y = -24, inside the baseplate. With the overlap check on such a seat is refused. Whether a placement's body covering the lattice should take the ground studs under it is left for the owner to decide.
 - The pointer ray, already in LDraw coordinates.
 
 ### The raw pose
@@ -305,14 +306,16 @@ The engine runs the snap; the window sends the pointer and shows the result. The
 
 - A pair is one connector `a` of the dragged part, placed by the raw pose, and one connector `b` of another placement, whose kinds are a registered pair (`stud` with `anti_stud`, either way round), whose axes are opposed within 5 degrees, and whose positions are within the reach: `|b - a| <= 15` LDU.
 - Why 15: over a stud grid of pitch 20, any point is at most 10 x sqrt(2) = 14.142 LDU from the nearest grid point, so 15 always finds a seat while the pointer is over studs, and stays under the 20 LDU pitch so a part is never pulled more than about one stud away.
-- Each pair proposes a correction, the translation `d = b - a`, rounded to 0.5 LDU.
+- `b` must be free (`spec/SPEC.md` 4.2): a connector of another placement is taken when it mates with a connector of a third placement, and a ground stud is taken when a connector of a placement mates with it. Taken connectors are neither proposed nor counted in `n(d)`, so a part dragged beside a brick standing on the ground never seats on the ground studs inside that brick. Being taken is not being blocked: a taken ground stud does not reject a seat, it is only not offered, and ground studs are still never counted as blocked. The placements being moved are left out of the neighbours, so a moved part's own pairs never make its old seat look taken. Only connectors that a correction within reach could bring a dragged connector to (those inside the dragged part's box grown by the reach and the mating distance) need this test.
+- Each pair proposes a correction, the translation `d = b - a`. Corrections that round to the same multiple of 0.5 LDU are one candidate; the rounding only tells corrections apart and is never applied. The correction a candidate applies is the exact `b - a` of its best-ranked pair (lowest placement index and connector index, the ground last), so a seated part lands exactly on its partner's connector wherever the pointer was; rounding the applied correction to 0.5 would leave a part up to 0.25 LDU off its partner, against `spec/SPEC.md` 7.4.
+- The seated translation is then rounded to 0.001 LDU, the precision connector positions have, and the correction is given again from it, so a placement written to a file reads `120` and not `120.00000000000001`.
 
 ### Choosing the seat
 
 For each distinct correction `d`:
 
 1. Move the dragged part by `d` and count `n(d)`: every pair, over all neighbouring placements and both directions, that now mates (positions within 0.5, axes opposed within 5 degrees). This is how one drop seats on several parts at once, as a brick bridging two bricks below it in a wall.
-2. Blocked studs: a stud of another placement is blocked when, in the dragged part's coordinates, its position lies within 0.5 LDU of the dragged part's bottom plane, inside its footprint grown by 5.5 LDU on every side (a stud's radius less the tolerance), and it is not one of the mated pairs. The same test runs the other way for the dragged part's own studs under another placement. With "strict seating" on (the default), a correction with any blocked stud is rejected, since a stud would be standing where a wall or the underside is.
+2. Blocked studs: a stud of another placement is blocked when, in the dragged part's coordinates, its position lies within 0.5 LDU of the dragged part's bottom plane, inside its footprint grown by 5.5 LDU on every side (a stud's radius less the tolerance), it points up into the dragged part (its axis, in the dragged part's coordinates, within 5 degrees of `(0, -1, 0)`), and it is not one of the mated pairs. Without the third condition a stud on a side face, or one pointing down, that happens to lie at the height of the bottom plane would refuse a seat although it cannot stand under a wall. The same test runs the other way for the dragged part's own studs under another placement. With "strict seating" on (the default), a correction with any blocked stud is rejected, since a stud would be standing where a wall or the underside is.
 3. Among the corrections left, the seat is the one with the greatest `n(d)`; then the smallest `|d|`; then the one whose pairs include the placement under the pointer; then the one whose first pair has the lowest placement index and connector index. The last step makes the choice the same on every run.
 4. Keep the current seat while it is still a candidate and no candidate has more pairs or is at least 5 LDU nearer with the same number, so the part does not flicker between two equal seats while the pointer sits between them.
 
@@ -362,7 +365,9 @@ What is rounded:
 
 - Across: the least x and least z of the part's footprint (as in rule G, step 2, after the part's rotation) are rounded to the step. For regular parts this puts the studs on the lines 10 + 20k at the Stud step, the same lattice the studs of other regular parts lie on, whatever the part's size. Rounding the origin instead would put a 1 x 1 part's stud, at its origin, on 20k, and a 2 x 4 brick's studs on 10 + 20k: they would not line up.
 - Up: the bottom plane `yb` (after rotation) is rounded to the step, so parts rest on the ground at y = 0 and on each other's top faces.
-- A part without a footprint of whole cells is rounded by its bounding box's least corner instead.
+- A part without a footprint of whole cells is rounded by its bounding box's least corner instead across; up, an upright part still rounds its own bottom plane, so it rests on the ground at y = 0 like any other.
+- "After the part's rotation" is exact for an upright part, one turned only about the vertical, as the person turns parts a quarter turn at a time: the footprint's four corners are turned and their least x and z rounded. A tipped or rolled part (turned about x or z) has a different face lowest, which the measures kept for a part do not describe; it is rounded by its turned bounding box instead: the box's least x and least z across, its greatest y (its lowest point) up, the same fallback as a footprint that is not whole cells.
+- The translation is computed as the rounded target less the turned reference point, so a part lands on exact numbers. A part with no measures (one not in the library) has its origin rounded.
 - The grid's origin is the submodel's origin.
 
 ## The overrides file
@@ -477,7 +482,9 @@ A connector kind is a module that registers itself with the connection service. 
 | `mates_with` | The kinds it pairs with. The service makes the pairing symmetric. |
 | `claims(file_name)` | True for the primitive files that are this kind's connectors (`stud.dat` for `stud`, the tube list for `anti_stud`). The walk does not descend into a claimed file. |
 | `from_reference(file_name, M)` | The connectors one claimed reference makes, in part coordinates, given the accumulated transform. Rule T is this hook for `anti_stud`; the stud walk is this hook for `stud`. |
+| `settle(mesh, own)` | Optional. Corrects the connectors this kind's `from_reference` made, once the walk is over and the bottom plane is known, before any `from_mesh`; it may move or drop them. The last step of rule T (a tube's free end moved down to the bottom plane, or dropped when higher) is this hook for `anti_stud`, because the bottom plane is not known while the walk runs. Without it a kind's connectors stay as the walk made them. |
 | `from_mesh(mesh, connectors)` | Optional. Connectors found from the whole flattened part after the walk. Rule G is this hook for `anti_stud`. |
+| `version`, `body` | The kind's version, part of the cache key (see "Caching and inspection"); and whether the triangles of files it claims count in the overlap check's body box (false for studs, true for tubes). |
 | `mate(a, b)` | Given `a` of this kind and `b` of a kind in `mates_with`, both in model coordinates: `None`, or a mate: the rigid correction (rotation and translation) that brings `a` onto `b`, the residual distance, and the freedom left. |
 
 ### Freedom
@@ -491,7 +498,7 @@ A mate reports what motion the pair still allows, and the snapping rule uses it 
 
 ### How the service uses a module
 
-- The walk asks every registered module `claims` for each reference and calls `from_reference` on the ones that claim it; then it calls each `from_mesh`.
+- The walk asks every registered module `claims` for each reference and calls `from_reference` on the ones that claim it; then it calls each module's `settle` with its own connectors, then each `from_mesh`; then connectors of one kind closer than 0.5 LDU are merged, the walk's first; then the part's own override entry applies.
 - Candidate pairs come from the registered pairings, the reach, and `mate`; counting, blocked tests, tie-breaking and hysteresis stay as in "Snapping while a part is dragged". A module may add a blocked test of its own through an optional `blocks(connector, other_part)` member; the stud module's blocked-stud test is that member.
 - Overrides may name the new kind as soon as the module exists; entries written earlier become active then.
 - The `ref` and `length` fields already exist in every connector, so later kinds need no change to the connector shape, the overrides format, or the cache.

@@ -1,0 +1,190 @@
+import json
+import os
+import threading
+import time
+from pathlib import Path
+
+from app.core import config
+
+FILE_NAME = "settings.json"
+FORMAT = 1
+QUALITIES = ("standard", "low", "high")
+GRID_STEPS = ("stud", "plate", "fine")
+RECENT_LIMIT = 30
+LIST_LIMIT = 2000
+TEXT_LIMIT = 200
+
+DEFAULTS: dict = {
+    "library_folder": None,
+    "quality": "standard",
+    "category_order": [],
+    "starred_categories": [],
+    "favourite_parts": [],
+    "hidden_parts": [],
+    "recent_parts": [],
+    "favourite_colours": [],
+    "grid_step": "stud",
+    "snap": True,
+    "overlap": False,
+}
+
+
+class SettingsError(ValueError):
+    pass
+
+
+def _texts(name: str, value, limit: int = LIST_LIMIT) -> list[str]:
+    if not isinstance(value, list):
+        raise SettingsError(f"{name} is a list of names.")
+    if len(value) > limit:
+        raise SettingsError(f"{name} holds at most {limit} names.")
+    seen: set[str] = set()
+    kept: list[str] = []
+    for item in value:
+        if not isinstance(item, str) or not item.strip() or len(item) > TEXT_LIMIT:
+            raise SettingsError(f"Each name in {name} is text of 1 to {TEXT_LIMIT} characters.")
+        text = item.strip()
+        if text.lower() not in seen:
+            seen.add(text.lower())
+            kept.append(text)
+    return kept
+
+
+def _codes(name: str, value) -> list[int]:
+    if not isinstance(value, list) or len(value) > LIST_LIMIT:
+        raise SettingsError(f"{name} is a list of at most {LIST_LIMIT} colour numbers.")
+    kept: list[int] = []
+    for item in value:
+        if isinstance(item, bool) or not isinstance(item, int) or item < 0:
+            raise SettingsError(f"Each entry of {name} is a colour number, 0 or more.")
+        if item not in kept:
+            kept.append(item)
+    return kept
+
+
+def _choice(name: str, value, allowed: tuple[str, ...]) -> str:
+    if not isinstance(value, str) or value.lower() not in allowed:
+        raise SettingsError(f"{name} is one of {', '.join(allowed)}.")
+    return value.lower()
+
+
+def _switch(name: str, value) -> bool:
+    if not isinstance(value, bool):
+        raise SettingsError(f"{name} is true or false.")
+    return value
+
+
+def _folder(name: str, value) -> str | None:
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str) or len(value) > 4096:
+        raise SettingsError(f"{name} is a folder path or null.")
+    return str(Path(value).expanduser())
+
+
+CHECKS = {
+    "library_folder": _folder,
+    "quality": lambda n, v: _choice(n, v, QUALITIES),
+    "category_order": _texts,
+    "starred_categories": _texts,
+    "favourite_parts": _texts,
+    "hidden_parts": _texts,
+    "recent_parts": lambda n, v: _texts(n, v, RECENT_LIMIT),
+    "favourite_colours": _codes,
+    "grid_step": lambda n, v: _choice(n, v, GRID_STEPS),
+    "snap": _switch,
+    "overlap": _switch,
+}
+
+
+def clean(changes: dict) -> dict:
+    if not isinstance(changes, dict):
+        raise SettingsError("Settings are given as one JSON object.")
+    unknown = sorted(set(changes) - set(CHECKS))
+    if unknown:
+        raise SettingsError(f"There is no setting called {', '.join(unknown)}.")
+    return {name: CHECKS[name](name, value) for name, value in changes.items()}
+
+
+class Store:
+    def __init__(self, data_dir: Path) -> None:
+        self.path = Path(data_dir) / FILE_NAME
+        self.lock = threading.RLock()
+        self.values: dict = {}
+        self.extra: dict = {}
+        self.notice = ""
+        self.read()
+
+    def read(self) -> None:
+        with self.lock:
+            self.values, self.extra = dict(DEFAULTS), {}
+            try:
+                raw = json.loads(self.path.read_text(encoding="utf-8"))
+                if not isinstance(raw, dict):
+                    raise ValueError("not an object")
+            except FileNotFoundError:
+                return
+            except (OSError, ValueError, UnicodeDecodeError):
+                self.set_aside()
+                return
+            for name, value in raw.items():
+                if name == "format":
+                    continue
+                if name not in CHECKS:
+                    self.extra[name] = value
+                    continue
+                try:
+                    self.values[name] = CHECKS[name](name, value)
+                except SettingsError:
+                    pass
+
+    def set_aside(self) -> None:
+        aside = self.path.with_name(f"settings.unreadable-{time.strftime('%Y%m%d-%H%M%S')}.json")
+        try:
+            os.replace(self.path, aside)
+            self.notice = f"The settings file could not be read; it was kept as {aside.name} and the first values are used."
+        except OSError:
+            self.notice = "The settings file could not be read; the first values are used."
+
+    def write(self) -> None:
+        body = {"format": FORMAT, **self.extra, **self.values}
+        part = self.path.with_name(self.path.name + ".part")
+        part.write_text(json.dumps(body, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        os.replace(part, self.path)
+
+    def get(self) -> dict:
+        with self.lock:
+            return json.loads(json.dumps(self.values))
+
+    def take_notice(self) -> str:
+        with self.lock:
+            notice, self.notice = self.notice, ""
+            return notice
+
+    def update(self, changes: dict) -> dict:
+        checked = clean(changes)
+        with self.lock:
+            if any(self.values.get(name) != value for name, value in checked.items()):
+                self.values.update(checked)
+                self.write()
+            return self.get()
+
+    def reset(self, names: list[str] | None = None) -> dict:
+        chosen = list(CHECKS) if not names else names
+        unknown = sorted(set(chosen) - set(CHECKS))
+        if unknown:
+            raise SettingsError(f"There is no setting called {', '.join(unknown)}.")
+        return self.update({name: json.loads(json.dumps(DEFAULTS[name])) for name in chosen})
+
+
+_STORES: dict[str, Store] = {}
+_GUARD = threading.Lock()
+
+
+def store() -> Store:
+    folder = config.data_dir()
+    key = os.path.normcase(str(folder.resolve()))
+    with _GUARD:
+        if key not in _STORES:
+            _STORES[key] = Store(folder)
+        return _STORES[key]

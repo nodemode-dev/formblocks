@@ -58,7 +58,7 @@ The window's 3D scene is right-handed with +Y up [ours, following the 3D library
 
 - `C` is a rotation (determinant +1) and is its own inverse [ours, by arithmetic]. It keeps every triangle's winding and every part's handedness.
 - Negating y alone would also put up at +Y, but its determinant is -1: it would mirror every model and reverse every triangle's winding. It must not be used [ours, by arithmetic].
-- Where it is applied, once: in the engine, in the single function that turns engine state into render data for the window. That function maps mesh vertex positions and normals by `p' = C p` and every placement's 4 by 4 transform by `M' = C M C`; because `C C` is the identity, `M' (C p) = C (M p)`, so a part's mesh and its placement stay consistent [ours]. Positions sent back by the window (a pick point, a drag ray) pass through the same function's inverse, which is again `C`, before any command sees them [ours].
+- Where it is applied, once: in the engine's mesh output. A part is flattened entirely in LDraw axes, and its finished vertex positions and normals are mapped by `p' = C p` once, at the end, before the mesh is cached or handed out; so every part mesh the engine serves (its mesh route, its mesh cache) is already in scene axes [ours]. The same module, and no other, holds `C` and maps every placement's 4 by 4 transform by `M' = C M C` for the window; because `C C` is the identity, `M' (C p) = C (M p)`, so a part's mesh and its placement stay consistent [ours]. Positions sent back by the window (a pick point, a drag ray) pass through the same module's inverse, which is again `C`, before any command sees them [ours].
 - Everything else stays in LDraw axes: the document, the commands, files, the connection model, the command line and the MCP tools [ours]. The window never converts a second time [ours].
 
 ## Colours
@@ -95,7 +95,7 @@ The window's 3D scene is right-handed with +Y up [ours, following the 3D library
 | Field | Meaning [COL] |
 | --- | --- |
 | `name` | Required identifier, for people. Starts with a letter; `a-z`, `0-9`, `_`. |
-| `CODE x` | Required. An integer 0 to 511 for LDraw use. |
+| `CODE x` | Required. A whole number from 0. The extension describes 0 to 511 for LDraw use [COL], but today's file defines 118 of its 322 colours above 511, up to 31002 (10351 among them) [CFG], so FormBlocks reads, keeps and offers every code from 0 up and refuses none for its size [ours]. |
 | `VALUE v` | Required 24-bit RGB, written with `#` or `0x`. |
 | `EDGE e` | Required. A colour code or an RGB value. |
 | `ALPHA a` | Optional, 0 to 255. Official transparent colours use 128. |
@@ -192,7 +192,9 @@ The file format has no way to name a step and no place for a program's view stat
 ### Rules for every `!FORMBLOCKS` line
 
 - Each is an ordinary type 0 line: `0 !FORMBLOCKS <WORD> <parameters>`, the word in capitals [FF], numbers in decimal with `.` and at most three places, names as the rest of the line, trimmed [ours].
-- They are written only inside a `0 FILE` block. Never before the first `0 FILE`, where the MPD extension discards text [MPD]; never in a block of their own, which another program would show as a submodel or drop as unreferenced; never after `0 NOFILE` [ours].
+- In a multi-part file they are written only inside a `0 FILE` block. Never before the first `0 FILE`, where the MPD extension discards text [MPD]; never in a block of their own, which another program would show as a submodel or drop as unreferenced; never after `0 NOFILE` [ours].
+- A plain `.ldr` (one model, no `0 FILE`, as "Export LDraw" writes a model with no submodels and no data) has no block to put them in: the whole file is the model, so its `STEPNAME` lines stand in its own steps, after its header. The MPD rule about text before the first `0 FILE` does not apply to a file that has none [MPD, ours].
+- No `!FORMBLOCKS` line is ever the first line of a model: the format reads the first line of a model as its title [FF], so a model with no title is given one (its name without the extension) before any type 0 line of FormBlocks' own is written [ours].
 - A line that belongs to one placement goes directly before that placement's type 1 line, or before the `0 BFC INVERTNEXT` that precedes it, never between the two, because any non-BFC line clears a pending `INVERTNEXT` [BFC, ours].
 - On reading, FormBlocks takes out the `!FORMBLOCKS` lines it understands and writes them afresh on every save, so they never pile up. A `!FORMBLOCKS` line with a word it does not know is kept in place and written back unchanged, like any unknown META line, so state written by a later FormBlocks survives an earlier one [ours].
 - A program that does not know these lines treats them as it treats any META command it does not know. If it keeps unknown META lines in place, as FormBlocks itself does, everything survives the round trip. If it drops them, the model (parts, colours, positions, rotations, submodels, steps) is untouched and only step names and view state are lost; FormBlocks then opens the file with the defaults of `SPEC.md`. If it moves them, a placement line that no longer stands before a type 1 line is ignored, and a step name still inside its step still names it [ours].
@@ -314,7 +316,12 @@ Measured in today's `complete.zip`, whose single top folder is `ldraw/` [ZIP]:
 
 - Ordinary curved primitives use 16 segments to a circle; a series built on 48 segments is the high-resolution set [PRIM].
 - Two uses are described on the ldraw.org forums: a part may name a high-resolution primitive itself, as `48\4-4cyli.dat`, which is then found through the normal `p` lookup; or a program may put `p/8` or `p/48`, one of them and never both, ahead of `p` to swap every ordinary primitive for a coarser or finer one; a program may ignore both folders as long as it keeps the folder prefix when it looks a name up [F-RES].
-- FormBlocks in this pass: only the first use. A `48\` or `8\` reference is honoured as written; plain names are never swapped [ours]. A "low detail" setting that puts `p/8` ahead of `p` for very large models is left for later and would change the cache key [ours].
+- FormBlocks honours both uses through one setting, the primitive quality, kept in its settings file and passed per call to the mesh command and route [ours]:
+  - `standard`, the default: only the first use. A `48\` or `8\` reference is honoured as written; plain names are never swapped [ours].
+  - `low`: `p/8` is looked in ahead of `p` for plain names, so every ordinary primitive that has a coarse version is swapped for it, for very large models [F-RES, ours].
+  - `high`: `p/48` is looked in ahead of `p` for plain names, for close views and pictures [F-RES, ours].
+  - Never both folders at once [F-RES]. A name written with `8\` or `48\` is always looked up as written, whatever the setting [ours].
+- The quality is part of the key of every cached mesh and of the connection model's library key, because another quality gives other triangles; changing it never serves a mesh made at another quality [ours].
 
 ## Stud and underside primitives
 
@@ -416,7 +423,16 @@ The release name and the SHA-256 key the mesh cache, so a new library never reus
 
 ### A library the person already has
 
-A folder the person points to is accepted when it holds `parts` and `p` [F-LIB] and an `LDConfig.ldr` at its root [ours]. FormBlocks reads it in place, never writes into it, and records its release name the same way [ours].
+A folder the person points to is accepted when it holds `parts` and `p` [F-LIB] and an `LDConfig.ldr` at its root [ours]. FormBlocks reads it in place, never writes into it, and records its release name the same way [ours]. A folder whose child `ldraw` is complete is taken as that child, since people point at the folder they unzipped into [ours].
+
+None of the pages read names a standard place for the library on a computer, so where FormBlocks looks is its own choice, in this order, the first complete folder winning [ours]:
+
+1. the folder named in FormBlocks' settings (the person's "Use another folder");
+2. the folder named by the environment variable `FORMBLOCKS_LDRAW_DIR`;
+3. the folder FormBlocks fetched into, `library/ldraw` in its data folder;
+4. the usual places: `ldraw`, `LDraw` and `Documents/LDraw` in the home folder and `.local/share/ldraw`; then on Windows `LDraw` at the system drive's root and `Documents/LDraw` in the public folder, on macOS `/Applications/LDraw` and `/Library/LDraw`, on Linux `/usr/share/ldraw`, `/usr/local/share/ldraw` and `/opt/ldraw`.
+
+When the person named a folder (1 or 2) and it is not complete, the search stops there and says what it lacks, rather than quietly using a library the person did not choose. Every place tried is reported with what it lacks, for the library card [ours].
 
 ## Licence and attribution
 

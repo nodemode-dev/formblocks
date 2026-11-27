@@ -9,7 +9,7 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **command**: one action in the command catalogue, the same for the window, the command line and the MCP tools.
 - **command catalogue**: the one list of commands, grouped by area (`part`, `selection`, `step` and so on).
 - **command line**: `./formblocks cli`, which runs one command without the window.
-- **MCP tools**: the commands offered to agents, one tool per command, named `formblocks_<area>_<verb>`.
+- **MCP tools**: the commands offered to agents, one tool per command, named `cmd_<area>_<verb>`, beside six fixed tools named `formblocks_` and a word (`spec/SPEC.md` 21.1).
 - **library**: the LDraw parts library on the person's computer, found or fetched with consent.
 - **library update**: the name of the library release in use, such as `2026-10`.
 - **library card**: the card in the viewport that finds or fetches the library, showing where from, how large and under which licence.

@@ -1,0 +1,15 @@
+{
+  "id": "formblocks",
+  "name": "FormBlocks",
+  "group": "other",
+  "status": "in-development",
+  "kind": "bricks",
+  "summary": "Brick building on the open LDraw parts library: find parts, place and snap them in 3D, colour them and save LDraw files.",
+  "identifier": "ai.nodemode.formblocks",
+  "repository": "https://github.com/nodemode-dev/formblocks",
+  "licence": "Apache-2.0",
+  "project_extensions": [".fblk"],
+  "minimum_os": {
+    "macos": "macOS 14"
+  }
+}

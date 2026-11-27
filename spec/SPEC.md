@@ -24,8 +24,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 0.3 One command catalogue
 
 - Every action in this specification is a command in one catalogue owned by the engine. The window's menus, buttons, keys and mouse gestures, the command line `./formblocks cli`, and the MCP tools all call the same commands with the same arguments. [our own design]
-- A command has an id written as `area.verb` (for example `part.place`), named arguments, and a result. The command line spells it `./formblocks cli <area> <verb> [arguments]`; the MCP tool is named `formblocks_<area>_<verb>`. [our own design]
-- Each command is marked as one of: reads only; changes the model (undoable); changes settings or files. MCP tools that change the model or files ask the person once in the window before the first change an outside agent makes in a session. [our own design]
+- A command has an id written as `area.verb` (for example `part.place`), named arguments, and a result. The command line runs it as `./formblocks cli run <area>.<verb> [name=value ...]`; the MCP tool is named `cmd_<area>_<verb>`, the id with its dots and dashes made underscores, the form every Form app's MCP server uses. [our own design]
+- Each command has one of four kinds, and the kind alone decides whether it is an undo step, by the rule of section 16.2: `read` (reads only; no revision); `view` (changes only what is shown: the selection, the step shown, the submodel being edited; moves the revision, is no undo step); `change` (changes the model, hiding and showing included; exactly one undo step however many parts it touches); `file` (starts, opens or writes a model file; never an undo step, and new and open start a new history). Settings and the camera are not model changes either, and are never undo steps. Undo and redo themselves are not commands of the catalogue. MCP tools of kind `change` or `file` ask the person in the window before an outside agent's change runs, unless the person has allowed that agent always or blocked agents; `read` and `view` tools never ask. [our own design]
 - The window never changes the model by itself; it sends a command and draws what the engine reports back. [our own design]
 - The command tables in each section below give the id, how the window reaches it, and its kind. They are the plan for the catalogue, not a final list of argument names. [our own design]
 
@@ -91,6 +91,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - In Categories, a list of category names, each opening to a grid of part thumbnails. [S14, S16]
 - A size control with three thumbnail sizes. [S16]
 - A switch that shows or hides printed and stickered parts; they are hidden by default so the plain shapes are easy to find. [S16; our own design]
+- A part counts as printed when a word of its description is one of "pattern", "patterned", "print", "printed", "sticker", "stickers" or "decorated", or its category starts with "Sticker" (so the sticker shortcuts count too). Words are taken as search takes them, case ignored. A number with a pattern suffix whose description names only colours (an assembly in other colours) stays plain. On the 2026-10 library this marks 12,611 of 20,342 listed parts printed. [S5; our own design]
 - Pointing at a thumbnail shows its part number, description, category and keywords, and the part's author and licence lines from its own file. [S5, S48; our own design]
 
 ### 2.2 Categories
@@ -152,7 +153,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `parts.hide` (part, on or off) | context menu | settings [S17; our own design] |
 | `parts.category_order` (names) | dragging a category | settings [S17; our own design] |
 
-- `./formblocks cli parts search "brick 2 x 4"` prints the ranked list as part number, description and category, one per line, or as JSON with `--json`. [our own design]
+- `./formblocks cli parts search "brick 2 x 4"` prints the ranked list as JSON, the same answer as `parts.search`; with `--lines` it prints part number, description and category, one per line, separated by tabs. `--json` is accepted and changes nothing. [our own design]
 
 ## 3. The colour palette
 
@@ -239,7 +240,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `part.place` (part, colour, position, rotation, submodel, step, on) | dropping the ghost | changes the model [S22; our own design] |
 | `part.fit` (part, rotation, pointer ray or target placement) | moving the ghost | reads only; answers where the part would go and which connectors it would join [our own design] |
 
-- `part.place` with `on` set to a placement and no position seats the part on that placement's first free compatible connectors, so an agent can build without coordinates: `./formblocks cli part place 3001 --colour 4 --on p12`. [our own design]
+- `part.place` with `on` set to a placement and no position seats the part on that placement's first free compatible connectors, so an agent can build without coordinates: `./formblocks cli run part.place part=3001 colour=4 on=p12`. [our own design]
 - `part.place` answers the new placement's id, position, rotation and the connectors it joined. [our own design]
 
 ## 5. Moving, rotating, duplicating, deleting
@@ -998,35 +999,32 @@ These are outside FormBlocks 0.x. Each is described here so a later plan can pic
 
 ### 21.1 How the command line and MCP tools reach a command
 
-- `./formblocks cli <area> <verb> [arguments]` runs one command and prints its answer; `--json` prints the answer as JSON. [our own design]
-- When a FormBlocks window is running, the command acts on the model open in it, and the window shows the result at once; with `--file <path>` it acts on that file instead, without a window, and writes the file back only when `--save` is given. [our own design]
-- The command line exits 0 when the command did what was asked, 1 when it failed (and changed nothing), and 2 when it was refused, for example for want of consent or approval. [our own design]
-- Each command is also an MCP tool named `formblocks_<area>_<verb>` with the same arguments; the tool's description says whether it reads only, changes the model, or writes files. [our own design]
+- `./formblocks cli run <area>.<verb> [name=value ...]` runs one command and prints its answer as JSON, one object, indented; `--compact` prints it on one line. The parameters are `name=value` words, each value read as JSON when it is JSON (`colour=4`, `position=[0,-24,0]`, `snap=false`) and as text otherwise, or one JSON object. A relative `path` is read from the folder the person ran the command in. `./formblocks cli commands [FILTER]` prints the catalogue. JSON is the default because agents and scripts read the command line too; the few subcommands that print lists for people (`parts search`) take `--lines` for one line per item. [our own design]
+- Beside `run`, the command line has subcommands of its own for what is not a catalogue command or needs no running model: `doc`, `undo`, `redo`, `mcp`, `parts search` and `parts show`, `part-mesh`, `library status`, `library use`, `library fetch --i-consent`, `library check-update` and `colours`. [our own design]
+- When a FormBlocks engine is running, the command acts on the model open in it, and the window shows the result at once; with none it runs in the command line's own process on the same data folder, so the same open model and its undo history carry across runs. Acting on a file without opening it (`--file <path>`, written back with `--save`) is not built in 0.2.0. [our own design]
+- The command line exits 0 when the command did what was asked, 1 when it failed or was refused (and changed nothing), for example for want of consent, and 2 for a usage mistake, with a sentence on standard error. [our own design]
+- Each command is also an MCP tool named `cmd_<area>_<verb>` (`part.place` is `cmd_part_place`) with the same arguments; the tool's description says its kind: reads only, changes the view, changes the model (one undo step), or opens or writes files. Beside them the server offers six fixed tools, each named `formblocks_` and a word: `formblocks_status` (call it first), `formblocks_list_commands`, `formblocks_get_doc`, `formblocks_execute` (any command by its id), `formblocks_undo` and `formblocks_redo`. [our own design]
 - Placements have short ids (for example `p12`) that stay the same for the life of the open model, including across undo and redo, so an agent can refer to the parts it placed. [our own design]
 - Agents get the same answers a person sees: every change answers what changed, the new ids, the connectors joined and the undo label. [our own design]
 
 ### 21.2 The areas
 
-| Area | Commands | Section |
-| --- | --- | --- |
-| `app` | `state` | 1 [our own design] |
-| `view` | `panel`, `clear`, `layout_reset`, `ground` | 1, 7 [our own design] |
-| `parts` | `search`, `categories`, `info`, `thumbnail`, `favourite`, `recent`, `hide`, `category_order`, `list`, `list_save` | 2, 13 [S16, S19, S21] |
-| `colours` | `list`, `used`, `current`, `favourite` | 3 [S23] |
-| `part` | `place`, `fit` | 4 [S22] |
-| `placement` | `get`, `set`, `colour` | 5, 12, 3 [our own design] |
-| `selection` | `get`, `set`, `add`, `remove`, `all`, `none`, `invert`, `by_colour`, `by_part`, `by_part_colour`, `attached`, `box`, `move`, `rotate`, `duplicate`, `delete`, `recolour` | 5, 6, 3 [S24, S31] |
-| `clipboard` | `copy`, `cut`, `paste` | 5 [S28] |
-| `snap`, `grid` | `set`; `step` | 7 [S29, S34] |
-| `overlap` | `set`, `check` | 8 [S35] |
-| `hide` | `set`, `others`, `show_all`, `list` | 9 [S36] |
-| `submodel` | `pack`, `unpack`, `independent`, `new`, `rename`, `delete`, `enter`, `leave`, `list` | 10 [S30, S32] |
-| `step` | `list`, `show`, `add`, `delete`, `move_parts`, `rename` | 11 [S33] |
-| `model` | `tree`, `info`, `set_info` | 12, 13 [S38] |
-| `file` | `new`, `open`, `save`, `export_ldraw`, `insert_ldraw`, `recent`, `recovery`, `close`, `convert` | 14 [S40] |
-| `camera` | `get`, `set`, `orbit`, `pan`, `zoom`, `fit`, `view`, `projection` | 15 [S42] |
-| `edit` | `undo`, `redo`, `history` | 16 [S28] |
-| `prefs`, `keys`, `library` | `get`, `set`, `reset`; `list`, `set`; `status`, `locate`, `fetch`, `check_update` | 17 [our own design] |
-| `picture` | `save`, `copy` | 19 [S37] |
+The ids the engine's catalogue holds in 0.2.0 are the authority. The command tables of the sections above were written before the catalogue and use the plan's ids; where the two differ, the catalogue's id is the one every surface uses, and the section's id is given beside it here. [our own design]
 
-- This table is the starting list for the engine's command registry in Phase 3; a command added later is added here in the same change. [our own design]
+| Area | Commands in the catalogue (kind) | The sections' ids they answer | Section |
+| --- | --- | --- | --- |
+| `model` | `new` (file), `open` (file), `save` (file), `save_as` (file), `insert` (change), `recent` (read), `report` (read), `tree` (read) | `file.new`, `file.open`, `file.save`, `file.export_ldraw` (`save_as` with an `.ldr` or `.mpd` path), `file.insert_ldraw`, `file.recent`, the open report of 14.6, `model.tree` | 12, 14 [our own design] |
+| `part` | `place` (change), `fit` (read), `connectors` (read), `move`, `set_transform`, `rotate`, `recolour`, `duplicate`, `delete`, `hide`, `hide_others`, `show` (change) | `part.place`, `part.fit`, `selection.move`, `placement.set`, `selection.rotate`, `selection.recolour` and `placement.colour`, `selection.duplicate`, `selection.delete`, `hide.set`, `hide.others`, `hide.show_all` (`show` with no ids) | 3, 4, 5, 9 [our own design] |
+| `select` | `get` (read), `set`, `add`, `remove`, `all`, `clear`, `invert`, `by_colour`, `by_part` (view) | `selection.get`, `selection.set`, `selection.add`, `selection.remove`, `selection.all`, `selection.none`, `selection.invert`, `selection.by_colour`, `selection.by_part` | 6 [our own design] |
+| `step` | `list` (read), `goto` (view), `break_after`, `delete`, `move_parts`, `rename` (change) | `step.list`, `step.show`, `step.add`, `step.delete`, `step.move_parts`, `step.rename` | 11 [our own design] |
+| `submodel` | `list` (read), `enter`, `leave` (view), `create`, `dissolve`, `independent`, `rename`, `delete` (change) | `submodel.list`, `submodel.enter`, `submodel.leave`, `submodel.pack`, `submodel.unpack`, `submodel.independent`, `submodel.rename`, `submodel.delete` | 10 [our own design] |
+| `overlap` | `check` (read) | `overlap.check` | 8 [our own design] |
+| `parts` | `search`, `show` (read) | `parts.search`, `parts.info` | 2 [our own design] |
+| `colours` | `list` (read) | `colours.list` | 3 [our own design] |
+| `library` | `status` (read) | `library.status` | 17 [our own design] |
+
+Undo, redo and the history are not catalogue commands: they are the MCP tools `formblocks_undo` and `formblocks_redo`, the command line's `undo` and `redo`, and the engine's history route (`edit.undo`, `edit.redo`, `edit.history` of 16.4). Fetching the library, using another library folder and checking for an update are the engine's library routes and the command line's `library fetch`, `library use` and `library check-update`, never catalogue commands, so no agent tool can start a fetch (17.5). [our own design]
+
+Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.info`, `model.set_info`, `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`, `parts.list`, `parts.list_save`; `colours.used`, `colours.current`, `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `snap.set`, `grid.step`, `overlap.set`; `hide.list`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `camera.get`, `camera.set`, `camera.orbit`, `camera.pan`, `camera.zoom`, `camera.fit`, `camera.view`, `camera.projection`; `prefs.get`, `prefs.set`, `prefs.reset`; `keys.list`, `keys.set`; `picture.save`, `picture.copy`. [our own design]
+
+- A command added later is added to this section in the same change, with its kind. An id, once released, is not renamed: agents and saved scripts call it. [our own design]

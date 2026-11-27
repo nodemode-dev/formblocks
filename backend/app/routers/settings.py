@@ -1,0 +1,35 @@
+from fastapi import APIRouter, Body, HTTPException
+from fastapi.concurrency import run_in_threadpool
+
+from app.core import settings
+from app.services import library_host
+
+router = APIRouter(tags=["settings"])
+
+
+def shown() -> dict:
+    store = settings.store()
+    return {"settings": store.get(), "defaults": settings.DEFAULTS, "notice": store.take_notice()}
+
+
+@router.get("")
+def read() -> dict:
+    return shown()
+
+
+def change(body: dict) -> dict:
+    checked = settings.clean(body)
+    if "library_folder" in checked:
+        library_host.use(checked.pop("library_folder"))
+    values = settings.store().update(checked)
+    library_host.apply_settings(values)
+    library_host.publish({"type": "settings"})
+    return shown()
+
+
+@router.put("")
+async def write(body: dict = Body(...)) -> dict:
+    try:
+        return await run_in_threadpool(change, body)
+    except (settings.SettingsError, library_host.UseError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc))

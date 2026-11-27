@@ -1,0 +1,122 @@
+from __future__ import annotations
+
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass, field
+
+from .bfc import INVERTNEXT, Bfc
+from .formblocks import STATE_TYPES, NextPlacement, ProjectState, StepName, clean_name, read_state, state_records
+from .header import Header, Title, header_length, read_header
+from .lines import Blank, Record, SubfileRef
+from .meta import StepBreak
+
+
+def _is_invertnext(record: Record) -> bool:
+    return isinstance(record, Bfc) and record.statement == INVERTNEXT
+
+
+@dataclass
+class Step:
+    lines: list[Record] = field(default_factory=list)
+    name: str | None = None
+    flags: dict[int, NextPlacement] = field(default_factory=dict)
+    closed: bool = False
+
+    def placements(self) -> Iterator[tuple[int, SubfileRef]]:
+        for index, record in enumerate(self.lines):
+            if isinstance(record, SubfileRef):
+                yield index, record
+
+
+@dataclass
+class ModelBlock:
+    header: list[Record] = field(default_factory=list)
+    state: ProjectState = field(default_factory=lambda: ProjectState(version=None))
+    steps: list[Step] = field(default_factory=lambda: [Step()])
+
+    def read_header(self) -> Header:
+        return read_header(self.header)
+
+    def placements(self) -> Iterator[tuple[int, int, SubfileRef]]:
+        for number, step in enumerate(self.steps, 1):
+            for index, record in step.placements():
+                yield number, index, record
+
+
+def split_steps(records: Sequence[Record]) -> list[Step]:
+    steps: list[Step] = []
+    current = Step()
+    pending: NextPlacement | None = None
+    passed_invert = False
+    for record in records:
+        if isinstance(record, StepBreak):
+            current.closed = True
+            steps.append(current)
+            current, pending = Step(), None
+            continue
+        if isinstance(record, NextPlacement):
+            pending, passed_invert = record, False
+            continue
+        if isinstance(record, StepName):
+            if current.name is None:
+                current.name = clean_name(record.name)
+            pending = None
+            continue
+        if isinstance(record, STATE_TYPES):
+            pending = None
+            continue
+        if _is_invertnext(record) and pending is not None and not passed_invert:
+            passed_invert = True
+        elif isinstance(record, SubfileRef) and pending is not None:
+            current.flags[len(current.lines)] = pending
+            pending = None
+        else:
+            pending = None
+        current.lines.append(record)
+    trailing_blanks = all(isinstance(r, Blank) for r in current.lines) and current.name is None
+    if not steps or not trailing_blanks:
+        steps.append(current)
+    return steps
+
+
+def join_steps(steps: Sequence[Step], placement_state: bool = True) -> list[Record]:
+    out: list[Record] = []
+    last = len(steps) - 1
+    for number, step in enumerate(steps):
+        if step.name:
+            out.append(StepName(name=clean_name(step.name)))
+        for index, record in enumerate(step.lines):
+            flag = step.flags.get(index) if placement_state else None
+            if flag is not None and (flag.hidden or flag.open) and isinstance(record, SubfileRef):
+                line = NextPlacement(hidden=flag.hidden, open=flag.open)
+                if index > 0 and _is_invertnext(step.lines[index - 1]):
+                    out.insert(len(out) - 1, line)
+                else:
+                    out.append(line)
+            out.append(record)
+        if step.closed or number < last:
+            out.append(StepBreak())
+    return out
+
+
+def read_block(records: Sequence[Record]) -> ModelBlock:
+    end = header_length(records)
+    body = records[end:]
+    return ModelBlock(header=list(records[:end]), state=read_state(body), steps=split_steps(body))
+
+
+def _needs_title(header: list[Record], body: list[Record], project: bool) -> bool:
+    if any(isinstance(r, Title) for r in header):
+        return False
+    if project:
+        return True
+    first = next((r for r in (*header, *body) if not isinstance(r, Blank)), None)
+    return first is not None and first.line_type == 0
+
+
+def write_block(block: ModelBlock, project: bool = False, main: bool = True, title: str = "") -> list[Record]:
+    header = list(block.header)
+    body: list[Record] = state_records(block.state) if project and main else []
+    body += join_steps(block.steps, placement_state=project)
+    if _needs_title(header, body, project):
+        header.insert(0, Title(text=title))
+    return header + body
