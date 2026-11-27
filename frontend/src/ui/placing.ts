@@ -165,6 +165,13 @@ onCurrentColour((code) => {
   draw();
 });
 
+docStore.onChange((c) => {
+  const d = drag;
+  if (!d) return;
+  const left = c.before !== null && c.before.editing.join('/') !== docStore.state.editing.join('/');
+  if (c.reset || left || d.ids.some((id) => c.removed.has(id))) endDrag(d);
+});
+
 interface Moved { id: string; position: number[]; rotation: number[]; ldraw: Pose }
 interface DragAnswer { blocked: boolean; snapped: boolean; marks?: number[][]; lead: string; moves: Moved[]; ldraw: Pose | null; held: number | null }
 

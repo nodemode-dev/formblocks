@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A drag or held copies end when the model under them changes · 0.4.0 (src/ui/placing.ts)
+
+A drag or a Ctrl+D hold names its placements by id. When an agent or another window starts a new model, opens a file, leaves or enters a submodel, or deletes one of those placements, the ids no longer mean what the person took hold of, and the next request would fail or, worse, copy whatever now carries the id. The placing module now ends the session on any change that resets the model, changes the submodel being edited or removes one of its ids, as Esc would. Walked headless: copies of a brick held under the pointer, then `model.new` through the engine; a click afterwards sent no drag request and made nothing.
+
 ## Ctrl+D holds the copies under the pointer · 0.4.0 (src/ui/placing.ts, src/ui/edit-keys.ts, src/view/gestures.ts, src/view/drag-hub.ts)
 
 `SPEC.md` 5.4 asked for copies held as a ghost; 0.3.0 copied one grid step aside "until the window drags", and it now does. Ctrl+D opens the same kind of session a pull opens, marked `hold` and with copy on, but steered by the pointer without a button: the hub carries a flag that makes the gestures treat it like a held ghost (moves go to `place`, a click commits, a right click cancels) and a display the gestures register, so the placing module can show the copies' ghosts without a press. A drop runs `part.duplicate_at_ray`; with "keep holding" on (the same preference the palette's ghost uses) another set waits, copies of the same originals, until Esc. Picking a part in the palette ends the hold. The copies appear at the first pointer move, because the window keeps no ray while nothing is held. A selection of submodel uses alone falls back to the grid step copy, since the engine refuses to seat a use. Walked headless: Ctrl+D on a 2 by 4 brick, two clicks dropped copies at (100, -24, 0) and (100, -24, 80), each "Duplicate 1 part"; after Esc a click on empty ground added nothing; layout shift 0.
