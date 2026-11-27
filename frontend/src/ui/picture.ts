@@ -116,6 +116,7 @@ class PictureDialog extends Dialog {
     setText(this.note, '');
     this.paint();
     this.open(this.save);
+    this.paint();
   }
 
   override close(): void {
@@ -147,7 +148,7 @@ class PictureDialog extends Dialog {
     }
     if (!this.busy) setText(this.note, size ? '' : fill(T.badSize, { min: SIDE_MIN, max: SIDE_MAX }));
     for (const b of [this.save, this.copy, this.each]) setDisabled(b, !size || this.busy);
-    this.onFrame(size ? size.width / size.height : null);
+    this.onFrame(size && this.isOpen ? size.width / size.height : null);
   }
 
   private spec(step: PictureSpec['step']): PictureSpec | null {
@@ -263,13 +264,19 @@ let dialog: PictureDialog | null = null;
 function frameOver(host: HTMLElement): (aspect: number | null) => void {
   const frame = el('<div class="ui-pic-frame" hidden aria-hidden="true"></div>');
   host.append(frame);
-  return (aspect) => {
-    setHidden(frame, aspect === null);
-    if (aspect === null) return;
+  let shown: number | null = null;
+  const place = (): void => {
+    setHidden(frame, shown === null);
+    if (shown === null) return;
     const w = host.clientWidth;
     const h = host.clientHeight;
-    frame.style.setProperty('--pic-frame-w', `${Math.min(w, h * aspect)}px`);
+    frame.style.setProperty('--pic-frame-w', `${Math.min(w, h * shown)}px`);
     frame.style.setProperty('--pic-frame-h', `${h}px`);
+  };
+  new ResizeObserver(() => { if (shown !== null) place(); }).observe(host);
+  return (aspect) => {
+    shown = aspect;
+    place();
   };
 }
 
