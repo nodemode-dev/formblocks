@@ -1,6 +1,7 @@
 import { onShellMounted } from './app';
 import type { DockAdapter, DockAgentStatus, DockChannel, DockChatEvent, DockErrorKind, DockKind, DockTerminal } from './dock/adapter';
 import { Dock } from './dock/dock';
+import { openOutsideAgents } from './dock-outside';
 import { ApiError, keyHeaders } from './io/api';
 import { chatApi, chatSocket } from './io/chat-api';
 import { live } from './io/live';
@@ -126,6 +127,7 @@ export function formblocksDock(): DockAdapter<Extra> {
     },
     consent: { subscribe: (add, withdraw) => outsideAgents.subscribe(add, withdraw), answer: (id, choice) => outsideAgents.answer(id, choice) },
     storedChoice: { get: () => outsideAgents.get(), set: (value) => outsideAgents.set(value) },
+    openSettings: () => openOutsideAgents(),
   };
 }
 

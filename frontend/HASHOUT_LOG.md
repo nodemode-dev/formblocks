@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Outside agents has a place in the window · 0.4.0 (src/dock-outside.ts, src/dock-adapter.ts, src/io/outside-agents.ts, src/styles/dock-tokens.css)
+
+Dock clause 15 keeps the standing choice (ask, allowed, blocked) in the engine, and the guide's step about outside agents tells the person they can change their answer "under Outside agents in the menu here"; but the module shows that menu entry only when the adapter gives `openSettings`, and FormBlocks gave none, so the entry was missing and the sentence was untrue. `openSettings` now opens a small dialog of the app's own (`Dialog` from `ui/dialogs.ts`): one sentence on what an outside agent is, the three choices as radio buttons with a sentence each (`POST /api/agents/choice`), the agents allowed always by name with "Ask again" beside each (`POST /api/agents/policy` with `ask`), and the module's own wording when the engine reports that the stored choice was changed outside the app. The dialog is built once, hidden, and opened only after the engine's answer has been written into it, so it appears at its final size. Its words live in the file beside it, as the adapter's do. Checked headless against an engine at 8341: the entry shows in the More agents menu, the dialog opened with Ask me each time chosen, Block every agent made `GET /api/agents` answer `blocked`, and Ask me each time put it back.
+
 ## The Parts tab's markup is written in ordinary lines · 0.4.0 (src/ui/parts-list.ts)
 
 The registry's Refusals check refused FormBlocks on a 1,083 character line: the Parts tab's whole panel written as one template string. The panel, the row and the sort button are now arrays of short strings joined once, with a helper for the two action buttons, so no line of the file passes 240 characters; the markup made is the same. Looked at again headless with the car: the same panel, rows and foot.
