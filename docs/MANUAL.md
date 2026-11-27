@@ -358,9 +358,10 @@ The engine keeps the open model, so reloading the window shows the same model an
 
 ## Preferences and themes
 
-**Preferences** (Ctrl+, or the menu) is a box with a search field and four pages. Changes take effect at once, and **Reset this page** puts the page back to its first-start values.
+**Preferences** (Ctrl+, or the menu) is a box with a search field and five pages. Changes take effect at once, and **Reset this page** puts the page back to its first-start values.
 
 - **General**: **Another copy waits after a drop** (on at first start), **Snap**, **Grid step** (Stud, Plate or Fine) and **Overlap check**. Snap, grid step and overlap are the same switches as in the status bar, and the engine keeps them from one start to the next.
+- **Building**: the **Angle step** (90, 45, 22.5, 15, 5 or 1 degrees, the same setting as the status bar's and the A key) and **Dim earlier steps**, the same switch as the step strip's button.
 - **Appearance**: **Theme**, **Dark** or **Light**.
 - **Keys**: a list of every command and the key it answers to. It is for reading; the table in this manual is the same list. The keys work when the cursor is not in a text field.
 - **Library and agents**: **Library in use** (the update and the folder it is read from), **Whose work the parts are** (the library's credit and licence text), **Use another folder** (a folder holding `parts`, `p` and `LDConfig.ldr`), and **Check for an update**, which asks `library.ldraw.org` whether the archive has changed and downloads nothing. The choices about outside agent programs are not on this page; they are in the agent dock's menu (see below).
