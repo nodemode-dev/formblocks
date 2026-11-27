@@ -255,6 +255,12 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The parts being moved never seat on each other; they keep their places relative to one another. [our own design]
 - A move seats the lowest point of what is being moved: the moved part whose lowest point is lowest (the part pressed on, when it is level with that one) is the part that seats under the pointer by the ghost's rules, and the others follow it, so a stack dragged by its top brick stands on whatever is under the pointer. [our own design]
 - Nothing moved with the mouse may end below the ground: when any part of what is being moved, or of copies held under the pointer, would reach below the ground plane, the whole of it is lifted straight up until its lowest point is on the ground. Nudges and typed values stay exact (5.3). [our own design]
+- Decided in 0.4.0, where this section was silent: [our own design]
+  - The pull counts from the press on any part, seated or not, so a press that moves less than six pixels is a click (6.1) whatever is under it.
+  - Shift held at the press adds a part that is not selected to the selection before the drag, and the whole selection moves; without Shift a part that is not selected becomes the selection alone. A press with Ctrl that does not move toggles the part (6.1); one that moves drags with snapping off (7.3) and selects as a plain press does.
+  - Alt held at the press on a part copies instead of moving: copies of what would have moved follow the pointer, the originals stay, and letting go drops the copies, which become the selection, as one undoable change ("Duplicate"). Alt with a left drag from empty space still orbits and Shift with Alt still pans (15.1); only a press on a part is a copy.
+  - While a selection is dragged, the parts stay drawn where they are and a ghost of each shows where it would go, by the ghost's rules of 4.2: seated with its marks, resting on what is under its whole footprint (`CONNECTIONS.md`, "Resting on what is under the whole footprint"), or on the ground; blocked, the ghosts stay at the last free place in the warning colour and letting go there changes nothing.
+  - The engine works out every place: the window sends the pointer's ray on each move and on the drop, and the drop runs the same rule once more, so the parts land where the ghosts were. Each drag is one undo step ("Move"); Esc, or losing the pointer, puts nothing down and adds no step, and the selection the press made stays.
 
 ### 5.2 Rotating
 
@@ -317,7 +323,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - A click on a part selects that part alone; a click on empty space or the ground clears the selection. [S31]
 - Shift+click adds a part to the selection; Ctrl+click (Cmd+click on macOS) adds it if it is not selected and removes it if it is. [S31; our own design]
-- Dragging from empty space draws a box. Dragged left to right, it selects the parts wholly inside; dragged right to left, it selects every part it touches. With Shift held, the box adds to the selection. [S31; our own design]
+- Dragging from empty space draws a box. Dragged left to right, it selects the parts wholly inside; dragged right to left, it selects every part it touches. With Shift held, the box adds to the selection; with Ctrl held, decided in 0.4.0, it adds the parts it finds that are not selected, or, when all are, takes them away, as a Ctrl click does. Esc while the box is drawn drops it and selects nothing. [S31; our own design]
 - Ctrl+A (Cmd+A) selects every visible part of the submodel being edited; Esc clears the selection. [S28; our own design]
 - Ctrl+I (Cmd+I) inverts: every visible part that was not selected becomes selected and the rest are let go. [S31; our own design]
 
@@ -742,7 +748,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 15.1 Orbit, pan, zoom
 
-- Dragging with the right button orbits the camera around its focus point; Alt+left drag (Option on macOS) does the same for a one-button mouse or a trackpad. [S14, S42]
+- Dragging with the right button orbits the camera around its focus point; Alt+left drag (Option on macOS) from empty space does the same for a one-button mouse or a trackpad (Alt+left drag on a part copies it, 5.1). [S14, S42]
 - Dragging with the middle button pans; Shift+right drag and Shift+Alt+left drag also pan. [S14, S42]
 - The wheel zooms towards the point under the pointer; Ctrl+= and Ctrl+minus (Cmd on macOS) zoom in and out at the centre. [S28, S42; our own design]
 - On a trackpad, a two-finger drag orbits, a two-finger drag with Shift pans, and a pinch zooms. [our own design]
@@ -927,8 +933,9 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Shift+left click, Ctrl+left click | add to the selection; toggle in the selection | [S31; our own design] |
 | Left drag from empty space | box selection, direction decides wholly inside or touching | [S31; our own design] |
 | Left drag on a part | move the selection | [S24] |
+| Alt+left drag on a part | copy the selection, decided in 0.4.0 (5.1) | [our own design] |
 | Double click on a use of a submodel; on empty space | enter it; leave to the level above | [S32] |
-| Right drag; Alt+left drag | orbit | [S14, S42] |
+| Right drag; Alt+left drag from empty space | orbit | [S14, S42] |
 | Middle drag; Shift+right drag; Shift+Alt+left drag | pan | [S14, S42] |
 | Wheel | zoom towards the pointer | [S42; our own design] |
 | Middle click | set the focus point under the pointer | [S42; our own design] |
