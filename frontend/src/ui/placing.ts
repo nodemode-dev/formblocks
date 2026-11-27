@@ -533,7 +533,7 @@ setTurnPort({
         const degrees = Math.round(raw / step) * step + 0;
         if (degrees === t.shown) return;
         t.shown = degrees;
-        if (!settings.value.overlap) showTurn(t, degrees, t.up);
+        if (!settings.value.overlap && t.axis.name !== 'hinge') showTurn(t, degrees, t.up);
         if (t.asking !== null) t.queued = degrees;
         else void askTurn(t, degrees);
       },

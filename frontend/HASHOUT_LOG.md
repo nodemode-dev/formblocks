@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A turn about a hinge waits for the engine before it shows an angle · 0.5.0 (src/ui/placing.ts)
+
+With the overlap check off the dial shows each step at once, because nothing could then block it. A turn about a hinge can be blocked with the check off, by the ground, which stops it rather than lifting it off its hinge (`SPEC.md` 5.2, decided in 0.5.0), so the angle would show and then jump back. A hinge ring now waits for `/api/place/turn`'s answer as the check does. Checked headless on 7230 with a Hinge Plate 1 x 2 with 2 Fingers joined to one with 3: the dial showed one ring in the selection colour about the hinge, a drag folded the plate up 90 degrees about the hinge, and `part.pivot` still found it hinged afterwards.
+
 ## Reset Right Column, and the headers' summaries · 0.5.0 (src/ui/splits.ts, src/ui/colours-host.ts, src/ui/details.ts)
 
 `SPEC.md` 1.5 lists `view.layout_reset`; the engine has no layout command yet, so the window registers the id as a window command in the View group: it forgets which sections the person opened last, opens every section and puts both heights back to the tokens' defaults, keeping the tab shown, and the change is kept like any other. The headers carry what a folded section would otherwise hide: the palette's names the current colour with its swatch (`colours-host.ts`, which already followed the current colour), the details panel's names the selection, which moved there from the panel's own title row, so the open panel is one row shorter and the folded one still says what is selected; with nothing selected it is empty rather than repeating "Details". Both are left aligned in the header so a longer name grows to the right and moves nothing. Walked headless at 1440 by 900: with the palette and details folded, Reset Right Column from the command palette opened both at 256 and 204.
