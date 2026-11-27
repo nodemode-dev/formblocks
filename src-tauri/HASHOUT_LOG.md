@@ -2,6 +2,16 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## A start that fails says why, and never hangs · 0.6.0 (src/main.rs)
+
+Tried on the 0.5.0 code in the Linux build: with the engine folder missing, the app showed nothing at all and kept running. `fail` was called inside `setup`, before the event loop runs, and its `blocking_show` waits for that loop, so the dialog could never appear. The two calls made there (engine missing, engine not started) now go through `fail_later`, which shows the dialog from a thread of its own once the loop runs.
+
+`fail` now shows its dialog before it closes the splash, as FormSculpt does: the splash is the only window at that point, and closing the last window can end the app before the dialog is drawn.
+
+The engine (`backend/HASHOUT_LOG.md`, "A start that cannot go on says why") ends a start it cannot finish with one `formblocks-start-error:` line naming the cause and the remedy. The shell keeps the first such line it reads and shows it as the dialog's text; an engine that ends without one gets a sentence with its exit code. The plugin sends `Terminated` only after both pipes are drained, so the line is never lost to the race. An engine that neither prints its address nor ends is given 90 seconds, the family's limit, after which the dialog says so and the shell ends it; one flag makes sure only one of the waiter and the reader acts.
+
+Each case run in the built deb under the virtual display, the dialog read in a screenshot and its OK pressed: the engine folder moved away ("missing from this installation"); `--user-data-dir` under `/proc` (the engine's data folder sentence); a second copy on the data folder of a running one with no session bus (the engine's already running sentence, naming the first engine's process; the first copy kept running); with a session bus the second copy on the same folder ended at once and left the first in front, and a third on another folder ran as its own app; a stand-in engine that sleeps (the 90 second sentence after 90 seconds, and the stand-in was ended); a stand-in that exits 7 ("stopped before it was ready (exit code 7)"). After each OK the app ended. A taken port cannot happen in the desktop app, which asks the engine for port 0. The parts library not yet fetched is not a failure: the window's library card offers a folder or the fetch, seen in the same build.
+
 ## macOS and Windows, read against formcompiler and the family's Apache-2.0 apps · 0.6.0 (tauri.conf.json, capabilities/, entitlements.plist, icons/, ../apps/formblocks.json)
 
 Nothing of FormBlocks has been built on a Mac or on Windows. This entry is what reading alone found, on 27 November 2026, comparing the shell's files with what formcompiler's `contract` build mode does (`scripts/run_build.py`, `tauri_config.py`, `plan.py`, the release workflows and `docs/REGISTRY.md`) and with FormCAD, FormVis, FormSculpt and FormDeck.

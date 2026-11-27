@@ -19,6 +19,7 @@ struct Backend(Mutex<Option<CommandChild>>);
 const FALLBACK_SIZE: (f64, f64) = (1200.0, 800.0);
 const MIN_SIZE: (f64, f64) = (720.0, 480.0);
 const SCREEN_FRACTION: f64 = 0.8;
+const ENGINE_WAIT_SECONDS: u64 = 90;
 
 fn kill_backend(handle: &tauri::AppHandle) {
     let state = handle.state::<Backend>();
@@ -74,10 +75,15 @@ fn close_splash(handle: &tauri::AppHandle) {
 }
 
 fn fail(handle: &tauri::AppHandle, message: &str) {
-    close_splash(handle);
     handle.dialog().message(message).title("FormBlocks").blocking_show();
+    close_splash(handle);
     kill_backend(handle);
     handle.exit(1);
+}
+
+fn fail_later(handle: &tauri::AppHandle, message: &'static str) {
+    let handle = handle.clone();
+    std::thread::spawn(move || fail(&handle, message));
 }
 
 fn show_main_window(handle: &tauri::AppHandle) {
@@ -234,7 +240,7 @@ fn main() {
                 (Some(program), _) => app.shell().command(program),
                 (None, Some((python, script))) => app.shell().command(python).args([script]),
                 (None, None) => {
-                    fail(&handle, "The FormBlocks engine is missing. Reinstall the app.");
+                    fail_later(&handle, "The FormBlocks engine is missing from this installation. Reinstall FormBlocks.");
                     return Ok(());
                 }
             };
@@ -252,7 +258,7 @@ fn main() {
             let (mut rx, child) = match engine.spawn() {
                 Ok(pair) => pair,
                 Err(_) => {
-                    fail(&handle, "The FormBlocks engine failed to start. Please relaunch the app.");
+                    fail_later(&handle, "The FormBlocks engine could not be started. Relaunch FormBlocks; if it happens again, reinstall it.");
                     return Ok(());
                 }
             };
@@ -260,28 +266,55 @@ fn main() {
             win_job::hold(child.pid());
             *app.state::<Backend>().0.lock().unwrap() = Some(child);
 
+            let settled = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+            {
+                let settled = settled.clone();
+                let handle = handle.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(ENGINE_WAIT_SECONDS));
+                    if !settled.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                        fail(&handle, &format!("The FormBlocks engine did not answer within {ENGINE_WAIT_SECONDS} seconds. Close other copies of FormBlocks and relaunch it; if it happens again, reinstall the app."));
+                    }
+                });
+            }
             tauri::async_runtime::spawn(async move {
                 let pattern = regex::Regex::new(r"http://127\.0\.0\.1:(\d+)").unwrap();
                 let key_pattern = regex::Regex::new(r"formblocks-window-key: ([A-Za-z0-9_-]{32,})").unwrap();
+                let error_pattern = regex::Regex::new(r"formblocks-start-error: ([^\r\n]+)").unwrap();
                 let mut port: Option<u16> = None;
                 let mut key: Option<String> = None;
+                let mut reason: Option<String> = None;
+                let mut code: Option<i32> = None;
                 while let Some(event) = rx.recv().await {
                     let text = match event {
                         CommandEvent::Stdout(bytes) | CommandEvent::Stderr(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
-                        CommandEvent::Terminated(_) => break,
+                        CommandEvent::Terminated(payload) => {
+                            code = payload.code;
+                            break;
+                        }
                         _ => continue,
                     };
                     if key.is_none() {
                         key = key_pattern.captures(&text).map(|c| c[1].to_string());
+                    }
+                    if reason.is_none() {
+                        reason = error_pattern.captures(&text).map(|c| c[1].trim().to_string());
                     }
                     if let Some(found) = pattern.captures(&text).and_then(|c| c[1].parse::<u16>().ok()) {
                         port = Some(found);
                         break;
                     }
                 }
-                match port {
-                    Some(port) => open_main(&handle, port, key),
-                    None => fail(&handle, "The FormBlocks engine failed to start. Please relaunch the app."),
+                if settled.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                    return;
+                }
+                match (port, reason) {
+                    (Some(port), _) => open_main(&handle, port, key),
+                    (None, Some(reason)) => fail(&handle, &reason),
+                    (None, None) => fail(&handle, &match code {
+                        Some(code) => format!("The FormBlocks engine stopped before it was ready (exit code {code}). Relaunch the app; if it happens again, reinstall it."),
+                        None => "The FormBlocks engine stopped before it was ready. Relaunch the app; if it happens again, reinstall it.".to_string(),
+                    }),
                 }
             });
             Ok(())
