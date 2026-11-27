@@ -52,3 +52,6 @@
 :root[data-ft-dock-side="right"] .ui-app > .ft-dock { grid-area: 2 / 4 / 5 / 5; }
 
 .ft-dock .ui-input { width: auto; min-height: 0; }
+.ft-dock .ft-dock-menu { max-height: calc(100% - var(--dock-head-h) - 2 * var(--dock-space-1)); overflow-y: auto; overscroll-behavior: contain; }
+.ft-dock .ft-dock-menu-row { max-width: 100%; }
+.ft-dock .ft-dock-menu-how, .ft-dock .ft-dock-menu-cmd { max-width: 100%; overflow-wrap: anywhere; }

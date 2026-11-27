@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The More agents menu fits the dock · 0.4.0 (src/styles/dock-tokens.css)
+
+With the dock at the bottom, the rows of the More agents menu ran past the dock's right edge and the menu ran past its foot. The box that cut them is the dock itself (`.ft-dock` keeps `overflow: hidden` for its terminals); what pushed them out was the app's side. A row is a column with `align-items: flex-start`, so each note took its min-content width, and the engine's notes then held a whole PATH with no space in it, so a note measured 1180 pixels in a 340 pixel menu; and the menu, 368 pixels tall, sat in a 280 pixel dock. The app's dock stylesheet now keeps the menu inside the dock (its height at most the dock's below the head, scrolling inside itself) and lets a note or an install line break anywhere. Nothing in the dock folder changed. Checked headless at 1400 by 860, dock at the bottom and at the right: every row ends at 1379 in a menu that ends at 1392, and the menu ends at 830 in a dock that ends at 834.
+
 ## The open dialog appears with its recent files already in it · 0.3.0 (src/ui/file-actions.ts)
 
 Recorded with a `PerformanceObserver` on `layout-shift` in the release walk: Ctrl+O opened the path dialog at once and filled its recent files when `model.recent` answered a moment later, so the dialog grew and its buttons jumped 124 pixels down (a shift of 0.0026, marked as following input, so not counted in the score, but plainly a jump on screen). The dialog now asks for the recent files first and opens when they are written in, so it is painted once at its final size; the save dialog, which lists none, opens at once as before. A dialog asked again before the list came back opens only for the newest ask. Walked again the same way: no shift entry at all, with or without input.
