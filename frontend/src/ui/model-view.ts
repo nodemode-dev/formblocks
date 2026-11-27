@@ -15,7 +15,7 @@ function where(p: Placement): string {
 }
 
 onShellMounted(({ hosts }) => {
-  const main = hosts.main;
+  const main = hosts.viewport;
   main.innerHTML = VIEW;
   const list = q<HTMLOListElement>(main, '.ui-model-list');
   const empty = q(main, '.ui-model-empty');
