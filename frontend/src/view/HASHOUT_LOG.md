@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Parts being moved fade while their ghosts are held · 0.4.0 (model-scene.ts, gestures.ts, index.ts)
+
+`SPEC.md` 5.1 keeps a dragged selection drawn where it is while a ghost of each part shows where it would go. Drawn at full strength, and selected, the originals and the half-clear ghosts read as two equal sets of parts, and on a busy model it was hard to tell which was which. While a move is dragged the originals are now washed 70 percent toward the background, faces and edges, stronger than the step fade, so they stay in sight as a reference and the ghosts are what the eye takes. A copy drag (Alt) and held copies (Ctrl+D) leave the originals as they are, since they stay. `showDrag` now says whether the drag moves, and `ModelScene.setDragged` tints only the placements whose state changed. The fade ends when the drag ends, which is after the engine's change has arrived, so the parts never show at full strength in the old place. Checked headless on the car: a plate pulled off the bonnet showed dark in place under its ghost, and Escape brought it back at full colour.
+
 ## Picking a part allocates nothing per placement · 0.4.0 (pick.ts)
 
 `pickRay` runs on every pointer move. It made two matrices for every pickable placement (the placement's and its inverse) and a candidate object for every box the ray met, about 4,400 matrices a move on a 2,196-part model, which the collector then had to clear while the person was dragging. It now keeps one matrix, one inverse and a pool of candidates for the module's life; a candidate holds its batch and slot only, and its matrix is read again for the few candidates whose triangles are tested. The ground plane is made once. Checked in Node with three's own build on 2,220 placed boxes: 0.25 to 0.36 ms a pick before, 0.20 to 0.23 after, with nothing allocated per placement.

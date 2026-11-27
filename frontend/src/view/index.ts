@@ -157,7 +157,10 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       rig.ray(x, y, ray);
       return { origin: [ray.origin.x, ray.origin.y, ray.origin.z], dir: [ray.direction.x, ray.direction.y, ray.direction.z] };
     },
-    showDrag: (ghosts) => drags.set(ghosts),
+    showDrag: (ghosts, moving) => {
+      drags.set(ghosts);
+      model.setDragged(ghosts && moving ? ghosts.map((g) => g.id) : []);
+    },
     orbit: (dx, dy) => rig.orbit(dx, dy),
     pan: (dx, dy) => rig.pan(dx, dy),
     zoomAt: (factor, x, y) => {

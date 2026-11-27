@@ -10,6 +10,7 @@ import type { SceneInk } from './tokens';
 
 const MAIN_COLOUR = 16;
 const FADE = 0.55;
+const LEFT_BEHIND = 0.7;
 const SELECT_FACE = 0.38;
 const HOVER_LINE = 0.85;
 
@@ -78,6 +79,7 @@ export class ModelScene {
   private step: number | null = null;
   private selection = new Set<string>();
   private hover: string | null = null;
+  private dragged = new Set<string>();
   private fade = true;
   private lastStep: number | null = null;
   private plain = false;
@@ -250,6 +252,15 @@ export class ModelScene {
     this.selection = next;
     for (const id of touched) this.refreshPick(id);
     if (touched.size) this.changed();
+  }
+
+  setDragged(ids: string[]): void {
+    if (!ids.length && !this.dragged.size) return;
+    const before = this.dragged;
+    this.dragged = new Set(ids);
+    for (const id of before) if (!this.dragged.has(id)) this.refreshPick(id);
+    for (const id of this.dragged) if (!before.has(id)) this.refreshPick(id);
+    this.changed();
   }
 
   setHover(id: string | null): void {
@@ -483,6 +494,7 @@ export class ModelScene {
     const bg = this.fadeInk ?? this.ink.background;
     const current = this.step ?? this.lastStep;
     const faded = (this.edited !== this.top && node.pick === null) || (this.fade && current !== null && node.step !== null && node.step < current);
+    if (node.pick && this.dragged.has(node.pick)) return [[bg.r, bg.g, bg.b, LEFT_BEHIND], [bg.r, bg.g, bg.b, LEFT_BEHIND]];
     if (this.plain) return [faded ? [bg.r, bg.g, bg.b, FADE] : NONE, faded ? [bg.r, bg.g, bg.b, FADE] : NONE];
     if (node.pick && this.selection.has(node.pick)) {
       const s = this.ink.select;

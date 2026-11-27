@@ -22,7 +22,7 @@ export interface GestureHandlers {
   place(x: number, y: number, phase: 'move' | 'commit' | 'cancel'): void;
   partAt?(x: number, y: number): string | null;
   rayAt?(x: number, y: number): PointerRay;
-  showDrag?(ghosts: DragGhost[] | null): void;
+  showDrag?(ghosts: DragGhost[] | null, moving: boolean): void;
 }
 
 type Drag = 'orbit' | 'pan' | 'box' | 'click' | 'part' | 'spent';
@@ -78,7 +78,7 @@ export class Gestures {
     this.on('lostpointercapture', () => { if (this.press?.session) this.cancel(); });
     const show = h.showDrag;
     if (show) {
-      setDragDisplay((ghosts) => show(ghosts));
+      setDragDisplay((ghosts) => show(ghosts, false));
       this.off.push(() => setDragDisplay(null));
     }
   }
@@ -129,7 +129,7 @@ export class Gestures {
     const port = dragPort();
     const show = this.h.showDrag;
     const press = this.h.rayAt ? this.h.rayAt(p.x, p.y) : null;
-    if (port && show && p.grab) p.session = port.begin({ grab: p.grab, copy: p.copy, extend: p.mods.shift, press }, (ghosts) => show(ghosts));
+    if (port && show && p.grab) p.session = port.begin({ grab: p.grab, copy: p.copy, extend: p.mods.shift, press }, (ghosts) => show(ghosts, !p.copy));
     if (!p.session) p.kind = 'spent';
   }
 
