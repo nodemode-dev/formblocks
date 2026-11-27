@@ -2,11 +2,11 @@
 
 FormBlocks' own model of where parts connect and how a dragged part seats on another. The LDraw library describes shapes only and records nothing about connections, so every rule here is our own design, derived from the geometry of official library files and from the LDraw specifications summarised in `spec/LDRAW.md`. No other program's connection data, format or documentation was read or used. Statements taken from LDraw documents or measured in a library file carry a source key in square brackets, listed under "Sources" at the foot; everything without a key is our own design.
 
-Version 0.1.0. Written for Phase 5 of the development plan. The code lives in `backend/app/connect/`. Clips, bars and hinges were added in 0.5.0 (see "Clips and bars", "Hinges" and "Snapping clips and hinges").
+Version 0.1.0. Written for Phase 5 of the development plan. The code lives in `backend/app/connect/`. Clips, bars and hinges were added in 0.5.0 (see "Clips and bars", "Hinges" and "Snapping clips and hinges"), pins and axles in 0.6.0 (see "Pins and axles").
 
 ## Scope of this pass
 
-- Two connector kinds in 0.1.0: `stud` and `anti_stud`. 0.5.0 adds two modules: the clip module (`clip` and `bar`) and the hinge module (three pairs of hinge halves). Pins, axles, ball joints and flexible parts are later kinds, added as modules without changing the service (see "Adding a kind" and "Left for later").
+- Two connector kinds in 0.1.0: `stud` and `anti_stud`. 0.5.0 adds two modules: the clip module (`clip` and `bar`) and the hinge module (three pairs of hinge halves). 0.6.0 adds the pin module (`pin`, `pin_friction` and `pin_hole`) and the axle module (`axle` and `axle_hole`). Ball joints and flexible parts are later kinds, added as modules without changing the service (see "Adding a kind" and "Left for later").
 - Snapping while a part is dragged, a grid when nothing snaps, an overrides file for parts the derivation gets wrong, and the overlap check (the coarse check `spec/NAMES.md` names), which can be switched off.
 - All coordinates are LDraw coordinates in LDU, with -Y up [LDRAW]. The conversion to the window's scene happens only in the engine's mesh output [LDRAW]; nothing in this document is in scene coordinates.
 
