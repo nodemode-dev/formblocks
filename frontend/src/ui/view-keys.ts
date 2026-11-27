@@ -1,5 +1,7 @@
-import { commands, type WindowCommand } from './commands';
-import { store, stored } from './dom';
+import { commands, keyLabel, type WindowCommand } from './commands';
+import { el, setAttr, setClass, store, stored } from './dom';
+import { icon } from './icons';
+import { onShellMounted } from './shell';
 import { fitView, setView, viewport } from './model-view';
 import type { ViewName } from './mounts';
 import { S } from './strings';
@@ -41,5 +43,20 @@ const cmd = (id: string, words: { title: string; summary: string }, ic: string, 
 commands.add(
   cmd('view.fit', T.fit, 'fit', 'F', fitView, has),
   ...views.map(([name, keys, words]) => cmd(`view.${name}`, words, 'brick', keys, () => setView(name), has)),
-  cmd('view.clear', T.clear, 'grid', 'Mod+\\', toggleClear),
+  cmd('view.clear', T.clear, 'columns', 'Mod+\\', toggleClear),
 );
+
+onShellMounted(({ hosts }) => {
+  const b = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="view.clear">${icon('columns')}</button>`);
+  b.title = `${T.clear.title} · ${keyLabel('Mod+\\')}`;
+  b.setAttribute('aria-label', T.clear.title);
+  hosts.tools.prepend(b);
+  const paint = (): void => {
+    const open = clearState() === 'off' || (clearState() === null && !narrow());
+    setClass(b, 'is-on', open);
+    setAttr(b, 'aria-pressed', String(open));
+  };
+  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-clear'] });
+  window.matchMedia('(max-width: 1023px)').addEventListener('change', paint);
+  paint();
+});

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A top bar button shows and hides the side columns · 0.3.0 (src/ui/view-keys.ts, src/ui/icons.ts)
+
+`SPEC.md` 1.2 lets each side column be collapsed and opened again, and below 1024 pixels both start collapsed (1.4), so a person who does not know Ctrl+backslash needs a control. The top bar's first window tool is now that command's button (a frame with two column lines, drawn here), lit while the columns are shown, whether that comes from the width or from the person's choice; it follows the root attribute and the width so it is right after a resize too. Checked headless at 900 by 700: the button opened both columns and the viewport kept 332 pixels, above the 320 of 1.4.
+
 ## Below 1024 pixels the status bar keeps the selection, the step and the switches · 0.3.0 (src/styles/status.css)
 
 At 900 pixels the eight cells left the selection and the step a letter each, because the pointer's place, the progress and the version keep fixed widths. Below 1024 pixels, where `SPEC.md` 1.4 already closes the side columns, those three cells take no width and are hidden (the library card shows a fetch's progress itself), the three text cells share the rest, and the switches' text is narrower. A media query cannot read a custom property, so the breakpoint is written as the number, as the shell's is. Looked at headless at 900 by 700: "Nothing selected", "Step 1 of 1 · Main model" and the three switches read whole.
