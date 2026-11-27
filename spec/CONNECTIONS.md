@@ -47,7 +47,7 @@ Rules:
 - Positions are rounded to 0.001 LDU and axes are normalised when a connector is made, so the same part always gives the same numbers.
 - A part's connectors are kept in one list sorted by `kind`, then `y`, then `z`, then `x`. Sorting makes the list stable, so two runs and two machines give the same order.
 - To get a placed connector in model coordinates: `position_model = P * position` (as a point), `axis_model = normalise(R * axis)` where `R` is the 3 by 3 part of `P`.
-- Two connectors mate when their kinds are a registered pair, their model positions are within 0.5 LDU of each other, and their model axes point in opposite directions within 5 degrees (`dot <= -cos 5 degrees`). The tolerances are wide enough for the three-decimal rounding of official files and narrow enough that a neighbouring stud, 20 LDU away, can never qualify.
+- Two connectors mate when their kinds are a registered pair, their model positions are within 0.5 LDU of each other, and their model axes point in opposite directions within 5 degrees (`dot <= -cos 5 degrees`). The tolerances are wide enough for the three-decimal rounding of official files and narrow enough that a neighbouring stud, 20 LDU away, can never qualify. Clips, bars and hinge halves keep the two tolerances but compare lines, not facings, and a clip meets a bar anywhere along it: see "Snapping clips and hinges".
 
 ## The first two kinds
 
@@ -511,6 +511,48 @@ The lower brick at the origin, the upper brick's connectors from Example 1, uppe
 | 0 | (10, 0) | 0 | 8 | not a candidate |
 
 So every whole-stud offset and both rotations seat, and the half-stud offsets that the tubes alone would allow are refused because the lower brick's other studs would hit the upper brick's walls. A 2 x 4 brick moved by (10, -24, 0) onto a 1 x 2 plate (Example 2) is different: the plate's studs at x = -10 and 10 land in the brick's tubes at x = -10 and 10, nothing else lies under the brick, so 2 pairs mate with no blocked stud and it seats, as real parts do. On a 1 x 4 plate the same offset leaves the end stud at x = -30 under the brick's end wall, and it is refused.
+
+## Snapping clips and hinges
+
+Added in 0.5.0. The rule above applies unchanged to clips, bars and hinge halves: candidate pairs within the reach of 15 LDU, one correction per pair, counting, the blocked tests, tie-breaking and hysteresis. What these kinds bring is their own mate, a reach measured to a line, what a bar can still take, and the anchor.
+
+### Snapping never turns a part
+
+The standing rule holds for every kind. A mate whose axes are not already lined up proposes nothing; the person turns the part first, a quarter turn or the fine angle at a time (`spec/SPEC.md` 5.2), and the snap then seats it by moving it only.
+
+### The mate of two hinge halves
+
+1. The kinds are the two halves of one family (`hinge_click_1` with `hinge_click_2`, `hinge_plate_2` with `hinge_plate_3`, `hinge_arm_2` with `hinge_arm_3`).
+2. Their axes are parallel or opposed within 5 degrees: `|dot| >= cos 5 degrees`. A pivot is a line, so either way round is the same axis.
+3. Their refs, each projected into the plane at right angles to the first half's axis, are at least 30 degrees apart. Two halves folded flat onto each other would put both parts in one place, and no hinge closes that far.
+4. The correction is the translation `d = b - a` of the two points, so the axes then coincide and the knuckles' middles meet: the pair seats when the axes coincide. The residual is `|d|`, and the pair mates when it is at most 0.5 LDU, as for studs.
+5. The freedom left is `hinge(axis, -180, 180)`: a turn about the shared axis. Turning limits are not modelled (see "Hinges").
+
+### The mate of a clip on a bar
+
+1. The kinds are `clip` and `bar`; the axes are parallel or opposed within 5 degrees.
+2. With the bar's end `p`, its unit axis `u`, its free length `L` and the clip's centre `c` and width `w`, the clip's place along the bar is `t = (c - p) . u`, then moved to the nearest allowed place.
+3. Allowed places: the clip's jaws stay on the free length, so `t` lies from `w / 2` to `L - w / 2`; within that stretch the places are `L / 2 + k s` for whole numbers `k`, where `s` is the grid step's across value (20 at Stud, 10 at Plate, 1 at Fine; see "The grid fallback"). The middle of the bar is always a place. When no other place falls in the stretch, or the free length is shorter than the clip, the middle is the only one. So a clip slides along a bar in grid steps measured from the bar's middle, and at the Fine step anywhere along it.
+4. The correction is the translation from `c` to `p + t u`, which puts the clip's centre on the bar's axis. The residual is its length; the pair mates within 0.5 LDU.
+5. The freedom left is `hinge(u, -180, 180)`: a clip turns on its bar. It also slides, but sliding is what the snap does, a step at a time, while the part is dragged.
+
+### Reach to a line
+
+For a bar, the reach of 15 LDU, and the 0.5 LDU of mating, are measured from the clip's centre to the bar's free length (the segment from `p` to `p + L u`), not to the bar's `position`. So a clip held anywhere along a long bar finds it. Bars are kept in the spatial hash by every cell their free length passes through.
+
+### What a bar can still take
+
+A bar holds several clips side by side. A seated clip takes only its own stretch of the bar, `t - w / 2` to `t + w / 2`; a bar is never taken whole. Another clip may seat on the same bar where its stretch overlaps no taken stretch by more than 0.5 LDU; a candidate that would overlap is not proposed. Studs, anti-studs and hinge halves are taken whole, as before.
+
+### The anchor
+
+Step 2 of "The raw pose" gains one case. When the person took hold of the part by a connector of a kind that does not rest on a face, that is any kind that is neither the ground's (`stud`) nor a partner of it (`anti_stud`): a clip, a bar or a hinge half, that connector is the anchor whatever way the face met looks, and the raw pose puts it on the hit point. When the part was taken from the palette and the face met looks sideways, the anchor is its clip, bar or hinge half nearest the centre of its bottom face, when it has one. A face that looks up or down still picks an anti-stud or a stud first, as before. So a plate with a clip, held by the clip and pointed at the side of a bar, has the clip's centre put on the bar's surface, 4 LDU from its axis, well within the reach, and it seats on the bar.
+
+### Turning a seated half
+
+- The quarter turn about the anchor is offered only for a mate whose freedom is a spin. Held by a clip or a hinge half that is seated, the part has a hinge freedom: `turn_step` answers none, and the part is turned about the hinge axis instead.
+- Held by a clip, a bar or a hinge half that is not seated, a quarter turn is about the vertical through the anchor, not about the anchor's own axis: turning a clip about its own axis would never line it up with a bar.
+- The engine gives the hinge axes a placement is joined on, one per joined pair whose freedom is a hinge: the partner placement, the axis as a point and a direction (in the window's scene axes, and in LDraw axes), the opening angle (the turn about the direction from the partner's ref to the placement's own, so flat reads 180) and the allowed range. Turning about one moves the turned half, and whatever moves with it, as one rigid body about that line; the partner stays where it is. The motion is a turn about a line through the axis point, so the joined point stays joined.
 
 ## The grid fallback
 
