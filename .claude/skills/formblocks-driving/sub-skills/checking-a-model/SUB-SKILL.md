@@ -38,20 +38,14 @@ The overlap check does not find a part floating in the air. That is what `seated
 
 Check the counts against the plan: the number of placements, the number in each step, the parts in each colour.
 
-## Counting parts today
+## Counting parts
 
-Until the parts list commands arrive (below), count from `model.tree`: group its placements by `part` and `colour`. A use of a submodel is one placement there; count the submodel's own placements once per use to get what the build needs.
+- `parts.list` counts what the model needs, one row per part and colour, a submodel's parts once per use, missing parts first; `parts.list_save` writes it as CSV. `sub-skills/parts-list/SUB-SKILL.md` gives the scopes and the answer.
+- `model.info` (read) answers the model's name, author, file and library update, `counts` (`parts`, `differentParts`, `pairs`, `missing`, `submodels`, `steps`, `placements`), its `size` in LDU, studs, bricks and millimetres, and the parts list with it.
+- `colours.used` (read) lists each colour of the model with its number, name and how many parts are in it, most used first; `known` false marks a colour the library does not define.
+
+Check the counts against the plan: parts in each colour, kinds of part, the number of steps.
 
 ## Looking at the result
 
-The person sees every change in the window as it lands. Ask them to look when a shape matters (a roof line, a face), and describe what you built in words: footprint in studs, height in bricks, colours, steps.
-
-## Arriving in 0.3.0
-
-These commands are being added to the catalogue in 0.3.0. Check `formblocks_list_commands` before using them: until the catalogue lists them, they do not exist. The parts list commands take the ids `spec/SPEC.md` reserved for them:
-
-- `parts.list` (read): the parts a model needs, one row per part and colour with description, colour name and count, a submodel's parts counted once per use, parts missing from the library first. `scope` is `model`, `submodel` or `step` (up to the step shown); `group` sorts by `part` or `colour`.
-- `parts.list_save` (file): the same rows written to a full path ending in `.csv`, `.tsv` or `.txt`. Like any file command from outside it waits for the person, and a path outside the model's folder asks every time.
-- `part.place_at_ray` (change): places a part where a ray meets the model or the ground, as the window's pointer drops it. Its `origin`, `direction` and `rotation` are in the window's scene axes, +Y up, not the LDraw axes every other command uses; prefer `part.place` with a position or `on`.
-
-Read each one's parameters from the catalogue when it appears; do not guess them from these lines.
+Numbers do not show a wall one stud off its line or a slope facing the wrong way. With the window open, save a picture and read it back (`sub-skills/pictures/SUB-SKILL.md`): that is how an agent sees its own build. Without the window, describe what you built in words (footprint in studs, height in bricks, colours, steps) and ask the person to look when a shape matters.
