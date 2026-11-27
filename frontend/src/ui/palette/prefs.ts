@@ -3,7 +3,6 @@ import { noticeError } from '../notice';
 export type PrefKey = 'favourite_parts' | 'recent_parts' | 'hidden_parts' | 'category_order' | 'starred_categories';
 
 const KEYS: PrefKey[] = ['favourite_parts', 'recent_parts', 'hidden_parts', 'category_order', 'starred_categories'];
-const RECENT_LIMIT = 30;
 
 type Lists = Record<PrefKey, string[]>;
 
@@ -60,10 +59,6 @@ export class PaletteSettings {
 
   restoreAll(): void {
     this.set('hidden_parts', []);
-  }
-
-  pushRecent(name: string): void {
-    this.set('recent_parts', [name, ...this.without('recent_parts', name)].slice(0, RECENT_LIMIT));
   }
 
   toggleCategoryStar(name: string): void {

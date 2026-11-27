@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## Recent parts are what the engine placed · 0.3.0 (parts-palette.ts, prefs.ts, ../side-panel.ts)
+
+This replaces the last paragraph of "Favourites, recent hidden parts and the category order are the engine's settings". The engine's `part.place` and `part.place_at_ray` now put each placed part at the front of `recent_parts`, as `SPEC.md` 2.4 counts recent parts, so the palette no longer pushes a part when it is picked: a pick that is cancelled is not recent, and a part placed by an agent is. Two writers of the same list would also have raced, the palette sending its whole local list over the engine's push. The side panel asks the palette to `refresh()` when the settings store reports a new `recent_parts`, which reads the lists again and keeps the scroll. Checked headless: with Recent holding 3001, a 2 by 2 plate picked in Categories and dropped with the pointer made the engine's list 3022, 3001, and the Recent tab showed both.
+
 ## Recent colours start from the engine's list · 0.3.0 (colour-palette.ts)
 
 The engine now keeps `recent_colours` and `colours.current` pushes to it, so the Recent row is read from `GET /api/settings` when the colour table loads, with the current colour at its front as before, and then follows `setCurrent` locally, which mirrors the engine's own push. Recent therefore survives a restart instead of living for one session. Checked headless: after choosing Blue and Yellow and reloading, Recent showed Yellow, Blue.

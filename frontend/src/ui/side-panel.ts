@@ -1,5 +1,6 @@
 import { api } from '../io/api';
 import { library } from '../io/library';
+import { settings } from '../io/settings';
 import { commands } from './commands';
 import { currentColour, onCurrentColour } from './current-colour';
 import { whenViewport } from './model-view';
@@ -52,5 +53,13 @@ onShellMounted(({ hosts }) => {
     if (nowFound !== found || nowReady !== ready) p.refresh();
     found = nowFound;
     ready = nowReady;
+  });
+  let recent = JSON.stringify(settings.value.recent_parts ?? null);
+  settings.onChange((s) => {
+    const now = JSON.stringify(s.recent_parts ?? null);
+    if (now === recent) return;
+    const first = recent === 'null';
+    recent = now;
+    if (!first) p.refresh();
   });
 });

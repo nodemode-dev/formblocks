@@ -296,9 +296,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
   function choose(index: number): void {
     const hit = source?.at(index);
     if (!hit || hit.missing) return;
-    const part = hit.movedTo || hit.name;
-    prefs.pushRecent(part);
-    deps.onChoose(part);
+    deps.onChoose(hit.movedTo || hit.name);
   }
 
   function toggleHide(index: number): void {
