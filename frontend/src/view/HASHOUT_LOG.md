@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Picking a part allocates nothing per placement · 0.4.0 (pick.ts)
+
+`pickRay` runs on every pointer move. It made two matrices for every pickable placement (the placement's and its inverse) and a candidate object for every box the ray met, about 4,400 matrices a move on a 2,196-part model, which the collector then had to clear while the person was dragging. It now keeps one matrix, one inverse and a pool of candidates for the module's life; a candidate holds its batch and slot only, and its matrix is read again for the few candidates whose triangles are tested. The ground plane is made once. Checked in Node with three's own build on 2,220 placed boxes: 0.25 to 0.36 ms a pick before, 0.20 to 0.23 after, with nothing allocated per placement.
+
 ## A dark part's thumbnail keeps its colour · 0.4.0 (thumbnails.ts)
 
 A black part's picture in the palette and the Parts tab came out light grey, while the same part in the view was dark. The library gives black a grey edge colour, lighter than the part, and a thumbnail is 32 to 64 pixels across: a plate's stud outlines, drawn one pixel wide, cover most of its top, so the picture took the edge's colour. When a colour's edge is lighter than its face, the thumbnail now draws the edges 70 percent of the way toward the face colour through the batch's line tint; a light part, whose edges are darker than its face, keeps them as they are, so a white brick still shows its outline. Checked headless on the car: the black Plate 2 x 4 in the Parts tab measured 90, 95, 99 on average before and 57, 65, 70 after, close to its top in the view; the red bricks are unchanged.
