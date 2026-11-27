@@ -1160,14 +1160,14 @@ A part may carry connectors of several kinds, and one drop may join pairs of sev
 
 ## Left for later
 
-What 0.5.0 does not model, each a later module registered with the service, written into this document first:
+What 0.6.0 does not model, each a later module registered with the service, written into this document first. Pins, pin holes, axles and axle holes, the first two items of this list until 0.5.0, are modelled since 0.6.0 ("Pins and axles"); its "Still left for later" lists what those kinds leave out.
 
-- Pins and pin holes: the friction and plain pin primitives (`confric*.dat` and kin) and the round holes of beams (`beamhole.dat`, `peghole*.dat`). A pin in a hole leaves a spin of any angle and, for a long pin, a slide.
-- Axles and axle holes: the cross-shaped `axle*.dat` and `axlehol*.dat` families. An axle leaves a slide and no spin; its `ref` gives the cross's turn.
 - Ball joints: the ball and socket primitives such as `joint8ball.dat`. Their freedom is a turn about a point, which the `Freedom` record does not yet describe.
 - A bar into a hole made for it or into an open stud (see "Compatibility between kinds").
 - Hinge turning limits, the click positions of click hinges (the 22.5 degree steps of the dual finger read in "Deriving hinge halves"), and hinges of the larger scale.
 - Flexible parts: hoses, strings and chains.
+- Gears meshing, pins and holes of other systems of sizes, friction as a held angle and the click steps of axle connectors (see "Pins and axles", "Still left for later").
+- A side of more than one direction: a bar whose part lies on two opposite sides, or a clip whose body does not lie straight behind its opening (see "Deriving bars", "Where it will be wrong").
 
 ## Adding a kind
 
