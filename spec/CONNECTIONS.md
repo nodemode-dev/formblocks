@@ -237,6 +237,69 @@ A bar's triangles count in the body box; a clip's too.
 - Jaws thinner than 7.75 fit a little nearer an end than the free length says; the free length is the stretch where every clip read fits.
 - A bar crossing another part's geometry within the same part (a ring round a pole) splits into two bars, which is right, but a ring thinner than the 1 LDU sampling step may be missed.
 
+## Hinges
+
+Added in 0.5.0. A hinge joint is two halves on one pivot axis: the knuckles (fingers) of one half sit between the knuckles of the other, and the two turn about the axis. Each half is one connector. The two halves of a joint are two different kinds, so a half never seats on a half like itself (two three-finger halves would occupy the same places). The hinge module, `backend/app/connect/kinds/hinge.py`, registers them.
+
+### A hinge half
+
+- `position`: the middle of the half's knuckles, on the pivot axis. Halves made to meet are drawn so that this point is the same on both, so seated halves share it.
+- `axis`: along the pivot axis; a line, its sign without meaning.
+- `ref`: at right angles to `axis`, from the axis into the half's own part, toward where its knuckles join it. The angle between two seated halves' refs about the axis is how far the hinge is open: 180 degrees when the two parts lie flat on either side.
+- `length`: 0.
+- Mates with: the other half of its family.
+
+### Three families
+
+The library draws three hinge systems with their own primitives, and their sizes differ, so each is its own pair of kinds and none mates across [PRIM-M, PART-2]:
+
+| Family | Half with fewer knuckles | Half with more knuckles | Size, as read |
+| --- | --- | --- | --- |
+| Click hinge | `hinge_click_1`: a single finger, `clh1.dat` and the other single-finger files | `hinge_click_2`: a dual finger, drawn as two mirrored half files such as `clh4.dat` | pins of radius 2.25 at the pivot, fingers 12 to 15 LDU from base to tip |
+| Plate hinge | `hinge_plate_2`: two fingers, `h1.dat` | `hinge_plate_3`: three fingers, `h2.dat` | round knuckles of radius 4 on a 20 LDU long axis; the reference: "the standard two-fingered hinge" and "three-fingered hinge with a depth of 8LDu - the thickness of a plate" |
+| Arm hinge | `hinge_arm_2`: two fingers, `arm1.dat` | `hinge_arm_3`: three fingers, `arm2.dat`, `arm3.dat` | discs of radius 10; the reference: "hinge component of the cylindrical arm with a radius of 10LDu" |
+
+### Deriving hinge halves
+
+The walk claims hinge primitives by exact file name and does not descend into them. The module's data file, `kinds/hinge.json`, gives for each file its kind, the pivot point `p`, the axis `a` and the ref `r` in the primitive's own axes, read by us from each file [PART-2]: the axis is the one the click pins (`4-4cylc.dat` or `4-4disc.dat` scaled to radius 2.25), the dual finger's click positions (`clh-finger.dat` turned in steps of 22.5 degrees), the plate fingers' round knuckles or the arm's discs are turned about; the point is the middle of the knuckles along it; the ref points to the side where the file's geometry meets its part.
+
+For a claimed reference: `position = M' p`, `axis = normalise(R' a)`, `ref = normalise(R' r)`. A half is kept only when unscaled (each column of `R'` of length 1 within 0.01). The two mirrored files of a dual click finger each give the same point, so they merge into one connector, the first one's axis kept.
+
+| File | Description | Kind | Point | Axis | Ref |
+| --- | --- | --- | --- | --- | --- |
+| `clh1.dat` | Click Lock Hinge Single Finger for Bricks | `hinge_click_1` | (0, 0, -10) | (1, 0, 0) | (0, 0, 1) |
+| `clh2.dat` | Click Lock Hinge Single Finger for Plate Top | `hinge_click_1` | (0, -7, 0) | (1, 0, 0) | (0, 1, 0) |
+| `clh3.dat` | Click Lock Hinge Single Finger for Arms Narrow Slot | `hinge_click_1` | (0, 0, -10) | (1, 0, 0) | (0, 0, 1) |
+| `clh6.dat` | Click Lock Hinge Single Finger for Plate Ends | `hinge_click_1` | (0, 0, -10) | (1, 0, 0) | (0, 0, 1) |
+| `clh6d.dat` | Click Lock Hinge Single Finger for Plate Ends - Opening Downwards | `hinge_click_1` | (0, 0, -10) | (1, 0, 0) | (0, 0, 1) |
+| `clh6u.dat` | Click Lock Hinge Single Finger for Plate Ends - Opening Upwards | `hinge_click_1` | (0, 0, -10) | (1, 0, 0) | (0, 0, 1) |
+| `clh8.dat` | Click Lock Hinge Single Finger for Crevices and Ledges | `hinge_click_1` | (0, 0, -7) | (1, 0, 0) | (0, 0, 1) |
+| `clh9.dat` | Click Lock Hinge Single Finger for Plate Top with Groove | `hinge_click_1` | (0, -7, 0) | (1, 0, 0) | (0, 1, 0) |
+| `clh12.dat` | Click Lock Hinge Single Finger Tall | `hinge_click_1` | (0, -7, 0) | (1, 0, 0) | (0, 1, 0) |
+| `clh13.dat` | Click Lock Hinge Single Finger for Plate Top with Wide Groove 2L | `hinge_click_1` | (0, -7, 0) | (1, 0, 0) | (0, 1, 0) |
+| `clh15.dat` | Click Lock Hinge Single Finger for Arms Wide Slot | `hinge_click_1` | (0, 0, -10) | (1, 0, 0) | (0, 0, 1) |
+| `clh4.dat` | Click Lock Hinge Half Dual Finger - 4.5LDU | `hinge_click_2` | (0, 0, 4) | (1, 0, 0) | (0, 0, -1) |
+| `clh5.dat` | Click Lock Hinge Half Dual Finger for Arms | `hinge_click_2` | (0, 0, 10) | (1, 0, 0) | (0, 0, -1) |
+| `clh7.dat` | Click Lock Hinge Half Dual Finger 3-Position Type 1 | `hinge_click_2` | (0, 0, 4) | (1, 0, 0) | (0, 0, -1) |
+| `clh10.dat` | Click Lock Hinge Half Dual Finger 7-Position | `hinge_click_2` | (0, 0, 4) | (1, 0, 0) | (0, 0, -1) |
+| `clh11.dat` | Click Lock Hinge Half Dual Finger - Missing Clicks 2 and 4 | `hinge_click_2` | (0, 0, 4) | (1, 0, 0) | (0, 0, -1) |
+| `clh14.dat` | Click Lock Hinge Half Dual Finger 7-Position for Arms | `hinge_click_2` | (0, 0, 10) | (1, 0, 0) | (0, 0, -1) |
+| `h1.dat` | Hinge Plate 2 Fingers | `hinge_plate_2` | (0, 10, 0) | (0, 0, 1) | (0, -1, 0) |
+| `h2.dat` | Hinge Plate 3 Fingers | `hinge_plate_3` | (0, 10, 0) | (0, 0, 1) | (0, -1, 0) |
+| `arm1.dat` | Hinge Arm 2 Finger | `hinge_arm_2` | (0, 0, -10) | (0, 1, 0) | (0, 0, 1) |
+| `arm2.dat` | Hinge Arm 3 Finger without Ribs with Round Middle Finger | `hinge_arm_3` | (0, 0, -10) | (0, 1, 0) | (0, 0, 1) |
+| `arm3.dat` | Hinge Arm 3 Finger without Ribs with Truncated Middle Finger | `hinge_arm_3` | (0, 0, -10) | (0, 1, 0) | (0, 0, 1) |
+
+The half files of a dual click finger carry the library's own note "Requires 2 halves rotated 180 degrees apart on Z-axis" [PRIM-M]: such a turn leaves the point (0, 0, 4) where it is, which is why both halves give one point.
+
+Not counted: `clh2c.dat`, `clh3q.dat`, `clh5s.dat`, `clh6c.dat`, `clh-base.dat` and `clh-finger.dat`, the pieces the counted files are built from (claiming a piece would count the files that use it twice, and `clh-finger.dat` is part of the dual finger, not a single finger); the hinge primitives of the larger scale, `dhinge*.dat`, `ddoorhinge*.dat` and `dtruncdoorhinge*.dat`, which belong to another system of sizes, left for later.
+
+### Where it will be wrong
+
+- Hinges drawn without these primitives (the 1 x 2 hinge brick base and top, `3937.dat` and `3938.dat`, are drawn from cylinders and boxes) are not found. The overrides file adds them, as an entry with a hinge kind.
+- The pivot point is the middle of the knuckles, so two halves seat with their middles together. A part whose knuckles are offset along the axis from the partner's by design would need an override.
+- Turning limits are not modelled: a hinge turns all the way round, and the overlap check, when on, is what refuses a turn that cuts into another part.
+
 ## Worked examples
 
 Each example is worked from the official files fetched on 26 November 2026 [PART]. The numbers were also produced by a throwaway script, outside the repository, that walked the fetched files with the rules above; it agreed with the hand working below.
