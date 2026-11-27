@@ -101,7 +101,7 @@ A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), 
 
 The agent dock in the window (Ctrl+J) holds Chat for Claude Code, a terminal tab for each of Claude Code, Codex, Cursor and Antigravity, and a plain shell; each tab is connected to this engine with a token of its own that is revoked when the tab closes. A program that is not installed shows the line that installs it and nothing is run for you. An agent program started outside the window with `./formblocks claude` (or `codex`, `cursor`, `antigravity`) reads the model freely, and the window asks you before it changes anything: **Deny**, **Allow once** or **Always allow**, with a read-only Outside agents tab logging each call.
 
-[docs/AGENT_DOCK.md](docs/AGENT_DOCK.md) says what each program gets and what was run; Claude Code and Codex were real programs there, Cursor and Antigravity were stand-ins. Every `cli` subcommand prints JSON, so an agent can read the library's status, search parts and read a part's mesh counts; fetching the library is the one thing it is refused, because only you can agree to that download.
+[docs/AGENT_DOCK.md](docs/AGENT_DOCK.md) says what each program gets and what was run; all four programs were real there (none signed in, so no turn with a model was run). Every `cli` subcommand prints JSON, so an agent can read the library's status, search parts and read a part's mesh counts; fetching the library is the one thing it is refused, because only you can agree to that download.
 
 ## What FormBlocks sends over the network
 
@@ -151,7 +151,7 @@ Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`CO
 
 ## Status
 
-In active development, functional. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler; the app has its icons, and no desktop build has been run yet. The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. Of the four agent programs, Claude Code and Codex were run for real (neither signed in) and Cursor and Antigravity through stand-in programs. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
+In active development, functional. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler; the app has its icons, and no desktop build has been run yet. The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. All four agent programs were run for real, none signed in: Claude Code 2.1.332, Codex 0.172.0, Cursor's agent and Antigravity 1.5.18, each found, started from a dock tab and from the launcher, and given a token that opened the engine's `/mcp` and nothing else, and stopped working when the tab closed. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
 
 ## Licensing
 
