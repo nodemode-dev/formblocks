@@ -304,6 +304,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Copy, cut and paste use the usual keys. Paste brings the copied parts in as a ghost under the pointer rather than on top of the originals. [S28; our own design]
 - The clipboard holds the copied parts as LDraw lines, so parts can be pasted between FormBlocks windows and into any text editor, and LDraw lines copied from elsewhere can be pasted in. [S1; our own design]
 - Duplicates keep the colours and relative positions of the originals; a duplicated use of a submodel is another use of the same submodel, not a new submodel. [S30; our own design]
+- Decided in 0.6.0, the clipboard: copy writes one LDraw part line (type 1) per selected placement as a saved file writes it, and the engine also keeps the last text copied, so the command line and agents, which have no system clipboard, can paste without giving it. Paste reads only the part lines of any LDraw text, refuses a name that is neither in the library nor a submodel of the model, and holds the parts under the pointer as Ctrl+D holds copies (5.1, 5.4): the lowest of them seats by the snap and the rest keep their places relative to it, R, T and Y turn them, a click or Space drops them as one undo step ("Paste"), another set waits until Esc. Uses of submodels alone cannot be held, as for Ctrl+D, and are pasted where their lines put them, moved by an offset. [our own design]
 
 ### 5.5 Deleting
 
