@@ -70,3 +70,5 @@ Run them, do not read them into context. Both use the Python standard library on
 ## Reference
 
 `references/ports-and-env.md` holds the port table, every `FORMBLOCKS_*` variable with who reads it, and what the engine keeps in its data folder. Load it when you need an exact variable or path.
+
+`evals/evals.json` holds the pack's evaluations and trigger tests, for whoever changes this pack.
