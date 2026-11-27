@@ -922,7 +922,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | I | sampler | [our own design] |
 | M | show or hide move handles | [our own design] |
 | Ctrl+A, Esc, Ctrl+I | select all, select none, invert | [S28, S31; our own design] |
-| R, T, Y (Shift reverses, Alt fine angle) | turn, tip, roll | [S24; our own design] |
+| R, T, Y (Shift reverses, Alt turns by the angle step, 5.2) | turn, tip, roll | [S24; our own design] |
+| A | next angle step: 90, 45, 22.5, 15, 5, 1 degrees (decided in 0.5.0) | [our own design] |
 | Arrow keys; Shift+Up, Shift+Down (Alt for one LDU) | nudge across; nudge up and down | [S14, S26; our own design] |
 | Space | drop the held ghost | [S22] |
 | S | snap on or off | [S29; our own design] |
