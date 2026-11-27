@@ -591,6 +591,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - "Move to previous step" and "Move to next step" (Shift+comma, Shift+full stop) move the selected parts one step back or on. [S21; our own design]
 - "Move to new step" puts the selected parts in a new step right after the step shown. [S21]
 - Part rows can be dragged from one step row to another. [S14]
+- Added in 0.6.0: a step row can be dragged onto another step row to give it that number, the steps between closing up, and Alt+Up and Alt+Down on a focused step or part row move it one step; the step shown stays the same step. This is `step.reorder` (step, to); "Move to new step" is `step.move_to_new` (parts), since `step.move_parts` starts a new step only at the end. [our own design]
 - Deleting a step moves its parts into the next step, or into the step before it when it is the last. [S33; our own design]
 - A step's name is typed on its row; it is kept in the file as one line of FormBlocks' own at the start of the step, as `LDRAW.md`, "Step names", sets out. [S33; our own design]
 - Each of these is one undoable change. [our own design]
