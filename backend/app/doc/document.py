@@ -183,9 +183,18 @@ class Document:
         with self.lock:
             return self.history.labels()
 
+    def shows(self) -> dict:
+        key = self.editing
+        step = self.step
+        steps = self.model.submodel(key)["steps"]
+        drawn = [i for s in steps[:step] for i in s["items"] if isinstance(i, str)]
+        added = [i for i in steps[step - 1]["items"] if isinstance(i, str)] if steps else []
+        return {"submodel": self.model.name_of(key), "step": step, "of": len(steps), "placements": drawn, "added": added}
+
     def state(self) -> dict:
         return {
             "selection": self.selection(),
+            "shows": self.shows(),
             "step": self.step,
             "steps": self.model.step_count(self.editing),
             "submodel": self.model.name_of(self.editing),
