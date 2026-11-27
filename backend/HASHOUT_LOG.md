@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## parts.list · 0.3.0 (app/cmd/commands/info.py)
+
+`SPEC.md` 13.5's `parts.list {scope?, group?}`: the rows of the Parts list tab for the whole model, the submodel being edited, or that submodel up to its step shown (13.2), sorted by part or by colour, with the total and the number of rows. The task that asked for it named it `model.parts_list`; `spec/SPEC.md` 21.2 already reserved `parts.list` and `parts.list_save` for these, and the specification decides ids, so the catalogue's ids are the specification's. An unknown scope or group is refused with the choices named. Checked against an engine on 8344 with the sample car: the whole model 61 parts in 32 rows; shown at step 2, the step scope gave 15 parts in 10 rows, the five lines of step 1 and the ten of step 2.
+
 ## model.info · 0.3.0 (app/cmd/commands/info.py)
 
 `SPEC.md` 13.5's read behind the About tab, for agents and the command line: the same answer as `GET /api/doc/info`, from the same function, so a person and an agent read the same counts. It reads only, so an outside agent is never asked. Checked against an engine on 8344 with the sample car: 61 parts and 32 rows.
