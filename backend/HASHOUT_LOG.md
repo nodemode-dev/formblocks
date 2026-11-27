@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A Codex tab is told where it is, as a Claude Code tab is · 0.4.0 (app/services/agent_programs.py)
+
+A Claude Code tab gets the tab's note (it runs inside FormBlocks' dock, `formblocks_tab` is the window's engine, use the driving skill) through `--append-system-prompt`; a Codex tab got nothing, and in the desktop build, where its folder is the home folder with no `AGENTS.md`, it started with no idea what the server was for. Codex reads `developer_instructions` from its configuration, so the tab now passes the same note as `-c developer_instructions="..."`, a TOML string written by `json.dumps`. It is one more argument, never a token. Checked with the real Codex 0.172.0 in a scratch `CODEX_HOME`, without signing in: `codex debug prompt-input` with the tab's arguments carried the note in the model's input, and `codex mcp get formblocks_tab --json` still showed the header taken from `FORMBLOCKS_TAB_TOKEN`.
+
 ## Restarting a Claude Code tab does not send its first message again · 0.4.0 (app/services/agent_programs.py)
 
 A Claude Code tab opened with a prompt (the ask line, dock clause 4) kept that prompt in the command it restarts with, so the restart button (clause 5) started Claude Code with the same first message, and it set to work on it a second time. Once the tab is open its restart command is the same command without the prompt; a `resume` session id stays, since starting that session again is what a restart of a resumed tab means. Checked on the engine at 8341 with the real Claude Code (not signed in, so no turn ran): the first process's arguments held "hello there", the process after `POST /api/terminal/{id}/restart` did not.

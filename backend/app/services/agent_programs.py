@@ -204,7 +204,8 @@ def claude_args(port: int, prompt: str | None, resume: str | None) -> list[str]:
 
 def codex_args(port: int) -> list[str]:
     return ["-c", f'mcp_servers.{SERVER}.url="{mcp_url(port)}"',
-            "-c", f'mcp_servers.{SERVER}.env_http_headers={{"{HEADER}"="{TOKEN_VAR}"}}']
+            "-c", f'mcp_servers.{SERVER}.env_http_headers={{"{HEADER}"="{TOKEN_VAR}"}}',
+            "-c", f"developer_instructions={json.dumps(NOTE)}"]
 
 
 def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None = None, resume: str | None = None) -> dict:
