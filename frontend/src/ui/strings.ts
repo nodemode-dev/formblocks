@@ -81,6 +81,10 @@ export const S = {
     leave: { title: 'Leave Submodel', summary: 'Go back to the level above the submodel being edited.' },
     zoomIn: { title: 'Zoom In', summary: 'Move the camera nearer to the centre of the view.' },
     zoomOut: { title: 'Zoom Out', summary: 'Move the camera farther from the centre of the view.' },
+    projection: { title: 'Perspective or Orthographic', summary: 'Switch the view between perspective, where far parts look smaller, and orthographic, where every part keeps its size.' },
+    projections: { perspective: 'Perspective view.', orthographic: 'Orthographic view.' } as Record<string, string>,
+    sampler: { title: 'Sampler', summary: 'Click a part to make its colour the current colour; the tool then ends.' },
+    sampling: 'Click a part to take its colour, Esc to stop.',
   },
   status: {
     link: { idle: 'Starting', connecting: 'Connecting to the engine', open: 'Engine connected', closed: 'Engine not reachable' } as Record<string, string>,
