@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The installers carry the licence and the notices, and name the publisher · 0.6.0 (tauri.conf.json)
+
+Apache-2.0 asks that whoever receives the work gets the licence and the NOTICE file, and `NOTICE.md` also holds the parts library's attribution; the 0.5.0 packages held neither (read from the unpacked deb, rpm and AppImage). `bundle.resources` now maps `../LICENSE` and `../NOTICE.md` beside `engine`, as FormSculpt and FormDeck do, so they land in `/usr/lib/FormBlocks/` on Linux, in `Resources` on macOS and beside the program on Windows. `packaged.rs` looks for `engine/formblocks-engine` by name, so nothing else moves. `publisher` is `NodeAgentc, Inc.`, the holder `LICENSE` and `copyright` name, as FormVis and FormDeck have it; without it Tauri writes `nodemode`, taken from the identifier, as the publisher of the Windows installers. Checked in the Linux build: `/usr/lib/FormBlocks/` holds `LICENSE`, `NOTICE.md` and `engine/`, and the app started as before. Not seen: the Windows installers' publisher line.
+
 ## A start that fails says why, and never hangs · 0.6.0 (src/main.rs)
 
 Tried on the 0.5.0 code in the Linux build: with the engine folder missing, the app showed nothing at all and kept running. `fail` was called inside `setup`, before the event loop runs, and its `blocking_show` waits for that loop, so the dialog could never appear. The two calls made there (engine missing, engine not started) now go through `fail_later`, which shows the dialog from a thread of its own once the loop runs.
