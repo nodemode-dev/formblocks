@@ -5,7 +5,9 @@
   "families": {
     "click": ["hinge_click_1", "hinge_click_2"],
     "plate": ["hinge_plate_2", "hinge_plate_3"],
-    "arm": ["hinge_arm_2", "hinge_arm_3"]
+    "arm": ["hinge_arm_2", "hinge_arm_3"],
+    "brick": ["hinge_brick_top", "hinge_brick_base"],
+    "swivel": ["hinge_swivel_top", "hinge_swivel_base"]
   },
   "halves": {
     "clh1.dat": {"kind": "hinge_click_1", "point": [0, 0, -10], "axis": [1, 0, 0], "ref": [0, 0, 1], "description": "Click Lock Hinge Single Finger for Bricks"},

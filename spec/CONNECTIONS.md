@@ -258,6 +258,10 @@ The library draws three hinge systems with their own primitives, and their sizes
 | Click hinge | `hinge_click_1`: a single finger, `clh1.dat` and the other single-finger files | `hinge_click_2`: a dual finger, drawn as two mirrored half files such as `clh4.dat` | pins of radius 2.25 at the pivot, fingers 12 to 15 LDU from base to tip |
 | Plate hinge | `hinge_plate_2`: two fingers, `h1.dat` | `hinge_plate_3`: three fingers, `h2.dat` | round knuckles of radius 4 on a 20 LDU long axis; the reference: "the standard two-fingered hinge" and "three-fingered hinge with a depth of 8LDu - the thickness of a plate" |
 | Arm hinge | `hinge_arm_2`: two fingers, `arm1.dat` | `hinge_arm_3`: three fingers, `arm2.dat`, `arm3.dat` | discs of radius 10; the reference: "hinge component of the cylindrical arm with a radius of 10LDu" |
+| Brick hinge | `hinge_brick_top` | `hinge_brick_base` | no primitive: the 1 x 2 hinge brick's top and base, `3938.dat` and `3937.dat`, are drawn from cylinders and boxes; the halves come only from the overrides file |
+| Swivel plate | `hinge_swivel_top` | `hinge_swivel_base` | no primitive: the 1 x 4 hinge plates that turn flat about a vertical axis, `2430.dat` and `2429.dat`; from the overrides file only |
+
+The last two families have no files in `kinds/hinge.json`, only their kind names, so that override entries can give those parts their halves; they pair and turn like the others.
 
 ### Deriving hinge halves
 
@@ -691,6 +695,8 @@ Decided in 0.5.0. Which kinds pair is declared by each module (`mates_with`) and
 | `hinge_click_1` | `hinge_click_2` | parallel either way | point to point | hinge | whole |
 | `hinge_plate_2` | `hinge_plate_3` | parallel either way | point to point | hinge | whole |
 | `hinge_arm_2` | `hinge_arm_3` | parallel either way | point to point | hinge | whole |
+| `hinge_brick_top` | `hinge_brick_base` | parallel either way | point to point | hinge | whole |
+| `hinge_swivel_top` | `hinge_swivel_base` | parallel either way | point to point | hinge | whole |
 
 Not paired, on purpose:
 
