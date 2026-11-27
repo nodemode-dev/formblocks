@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## What the engine decides is asked for after the write lands · 0.3.0 (prefs.ts, parts-palette.ts)
+
+Looked at headless: pressing H on the first result of "plate 2 x 2" hid 3022 in the settings, yet 3022 stayed first in the results. The palette searched again the moment the local list changed, before `PUT /api/settings` reached the engine, so the engine still had nothing hidden. The same race applied to the category order and stars, which the engine sorts. `PaletteSettings` now tells its listeners twice: once when the local list changes (enough for the star on a tile and for Favourites, Recent and Hidden with nothing typed, which the window builds from the names itself) and again, marked saved, when the engine has accepted the write. Searches that exclude hidden parts, searches inside a list, and the category list are asked for again only on the second. Checked headless: after H, the results start at 2420 and Hidden lists 3022.
+
 ## Filtering colours moves no swatch, it places them · 0.3.0 (colour-layout.ts, colour-palette.ts, colour-palette.css)
 
 Recorded under 4x CPU and a slow network, typing "pearl" into the colour search gave a layout shift of 0.026 whose sources were the group sections: hiding swatches let the CSS grid close the gaps and the sections below slid up. The swatches and the section heads are now placed the way the parts grid places tiles: each is absolutely positioned and given a `transform` from one small layout function, which reads the swatch size, the gaps and the space between sections from a probe sized by the tokens and works the columns out from the panel's width. The section and grid elements stay for `patchList` and for screen readers, as `display: contents`. A filter, a resize or a new colour now changes transforms only, which the browser does not count as a shift. The recent and favourite rows are placed the same way, so the colour `setCurrent` puts at the front of Recent pushes the others along by transform, not by layout. Recorded again: no shift on load, search, scroll, category, star, size or colour filter.

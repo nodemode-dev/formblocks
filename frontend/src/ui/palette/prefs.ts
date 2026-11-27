@@ -18,14 +18,14 @@ const same = (a: string[], b: string[]): boolean => a.length === b.length && a.e
 
 export class PaletteSettings {
   private lists: Lists = blank();
-  private readonly listeners = new Set<(changed: Set<PrefKey>) => void>();
+  private readonly listeners = new Set<(changed: Set<PrefKey>, saved: boolean) => void>();
   private readonly dirty = new Set<PrefKey>();
   private writing = false;
   private loaded = false;
 
   constructor(private readonly io: Io) {}
 
-  on(fn: (changed: Set<PrefKey>) => void): () => void {
+  on(fn: (changed: Set<PrefKey>, saved: boolean) => void): () => void {
     this.listeners.add(fn);
     return () => { this.listeners.delete(fn); };
   }
@@ -96,6 +96,7 @@ export class PaletteSettings {
     try {
       const answer = await this.io.put('/api/settings', body);
       if (this.dirty.size === 0) this.adopt(answer, false);
+      this.tell(new Set(Object.keys(body) as PrefKey[]), true);
     } catch (err) {
       noticeError(err);
       try { this.adopt(await this.io.get('/api/settings'), false); } catch { this.dirty.clear(); }
@@ -121,7 +122,7 @@ export class PaletteSettings {
     if (changed.size || first) this.tell(first ? new Set(KEYS) : changed);
   }
 
-  private tell(changed: Set<PrefKey>): void {
-    for (const fn of this.listeners) fn(changed);
+  private tell(changed: Set<PrefKey>, saved = false): void {
+    for (const fn of this.listeners) fn(changed, saved);
   }
 }

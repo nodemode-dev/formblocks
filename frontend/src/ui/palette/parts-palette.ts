@@ -386,12 +386,16 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
     })();
   }
 
-  prefs.on((changed) => {
+  prefs.on((changed, saved) => {
     grid.refill();
-    if (changed.has('category_order') || changed.has('starred_categories')) void loadCategories();
     const pref = LIST_PREF[list];
-    if (pref && changed.has(pref) && !text.trim()) requery('stay');
-    else if (changed.has('hidden_parts') && list !== 'hidden') requery('stay');
+    if (saved) {
+      if (changed.has('category_order') || changed.has('starred_categories')) void loadCategories();
+      const searchedList = pref !== null && changed.has(pref) && text.trim() !== '';
+      if (searchedList || (changed.has('hidden_parts') && list !== 'hidden')) requery('stay');
+    } else if (pref && changed.has(pref) && !text.trim()) {
+      requery('stay');
+    }
     paint();
   });
 
