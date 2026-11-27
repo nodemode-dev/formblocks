@@ -2,6 +2,40 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## macOS and Windows, read against formcompiler and the family's Apache-2.0 apps · 0.6.0 (tauri.conf.json, capabilities/, entitlements.plist, icons/, ../apps/formblocks.json)
+
+Nothing of FormBlocks has been built on a Mac or on Windows. This entry is what reading alone found, on 27 November 2026, comparing the shell's files with what formcompiler's `contract` build mode does (`scripts/run_build.py`, `tauri_config.py`, `plan.py`, the release workflows and `docs/REGISTRY.md`) and with FormCAD, FormVis, FormSculpt and FormDeck.
+
+What formcompiler does with this entry: on each runner, from the checkout's root, `./formblocks install --lite`, `./formblocks install-desktop` and `./formblocks desktop build --config <file>` in bash (Git Bash on Windows, since `windows_shell` is `bash`, so the `.bat` twins are not what runs), with no `--target` for the four platforms named, so the bundles land in `src-tauri/target/release/bundle`. The config holds the entry's `tauri_config` (the uncompressed rpm) and, on a Mac without a certificate, an ad hoc identity; the updater is never added because `updater.tauri` is false. `MACOSX_DEPLOYMENT_TARGET` is taken from `bundle.macOS.minimumSystemVersion`. On a Mac the certificate is put into a keychain before the build, so `setup/freeze_backend`, which runs inside `desktop build` before `tauri build`, signs the engine's Mach-O files with the identity the build is given.
+
+Each difference, and what was decided:
+
+| What | FormBlocks | The others | Decided |
+| --- | --- | --- | --- |
+| The engine in the bundle | the PyInstaller folder as the resource `engine/`, found by `packaged.rs` in `Resources/engine` (macOS), beside the program (Windows), `lib/FormBlocks/engine` (Linux) | FormCAD the same; FormVis, FormSculpt and FormDeck an `externalBin` named per target triple | kept: no triple suffix is needed while no platform is built with `--target`, and formcompiler's Windows start check never takes a helper ending in `-engine` for the app |
+| Minimum systems | `minimumSystemVersion` 14.0; `catalog.minimum_os` macOS 14, Windows empty, Linux glibc 2.35 | FormCAD and FormVis the same | kept: it is the owner's answer |
+| Entitlements | library validation off, unsigned executable memory | the same two keys in all four | kept |
+| Capabilities | the engine's origin, window controls, `shell:allow-open`, `dialog:allow-open` and `allow-save`, the two app commands | FormCAD and FormVis the same shape | kept; nothing the window calls is missing (`app_ready`, `set_window_title`, the two dialogs) |
+| Icons | the five files `bundle.icon` names, from the owner's art | the same five | kept |
+| Publisher | none, so Tauri takes `nodemode` from the identifier for the Windows installers | FormVis and FormDeck `NodeAgentc, Inc.` | fixed in its own commit |
+| LICENSE and NOTICE in the installed app | absent | FormSculpt and FormDeck ship both as resources | fixed in its own commit |
+| A licence page in the Windows installers (`licenseFile`) | none | FormVis and FormDeck | left out: it adds a page that has never been seen here; the rpm already says Apache-2.0 from `Cargo.toml` |
+| Updater | no plugin, no `plugins.updater`, `createUpdaterArtifacts` false, `updater.tauri` false | FormVis, FormSculpt and FormDeck carry the plugin's block; FormCAD none | kept off: no update feed for a prelaunch app, and nothing here may hold a key |
+| File associations | none | each declares its project file | left out: the shell does not open a file given at start (taken out in 0.2.0), so `.fblk` would open an empty window; the owner's decision |
+
+Where the code would fail without WebGL: the viewport is three.js 0.186, which asks for WebGL 2 only, with antialiasing, instanced meshes, multisampled render targets for pictures and `fwidth` in the ground's shader (all WebGL 2 core, no extension asked for). WebKitGTK here gave WebGL 2 through Mesa's software renderer. Safari's web view has WebGL 2 on macOS 14, and WebView2 on Windows unless the graphics driver is blocked or the session is remote. Where it cannot be created, `createViewport` throws, `ui/model-view.ts` passes the error to the notice line, and the viewport stays an empty dark area: seen in Chrome with WebGL turned off. A sentence in the viewport naming WebGL 2 belongs to the window's view code, which another lane owns.
+
+What only the owner's Mac and Windows runs can tell:
+
+1. macOS: whether Apple's notary accepts the engine's Mach-O files under `Contents/Resources/engine`, signed by the freeze with the hardened runtime and a timestamp, and whether Tauri's signature of the app keeps them valid.
+2. macOS: that the window opens on `http://127.0.0.1:<port>` in the web view with no transport security exception (FormCAD relies on the same).
+3. macOS: the splash's rounded corners, the overlay title bar and the traffic light inset at 38 pixels (`traffic_lights.rs`), on macOS 14 and on the Intel runner's build.
+4. Windows: that `./formblocks install --lite` and the freeze run in Git Bash (the new `desktop` job of `ci.yml` runs them on every push), and that no console window flashes when the shell starts the engine.
+5. Windows: the NSIS and MSI installers with thousands of engine files, the install path's length under `Program Files`, and the publisher shown in Apps and Features.
+6. Windows: what formcompiler's start check sees when it starts `formblocks-engine.exe` alone: it serves on 127.0.0.1:8330 with the default data folder until it is ended.
+7. Both: WebGL 2 in the system's web view on the machines the owner uses, and the dock's terminals (pywinpty on Windows) in the built app.
+8. Both: that closing the window ends the engine and the dock's programs (the job object on Windows), as it does on Linux.
+
 ## The Tauri command line and API package match the crate · 0.5.0 (frontend/package.json, frontend/package-lock.json, NOTICE.md)
 
 The crate in `Cargo.lock` is tauri 2.12.5, the command line was 2.11.4 and `@tauri-apps/api` 2.12.4. The older command line still set `STATIC_VCRUNTIME` for tauri-build, which tauri-build 2.7.4 answers with a deprecation warning on every build. Both packages are now pinned exactly to 2.12.5, which the npm registry has (2.12.6 is newer, but the pin follows the crate, not the newest), and the lock file was written by `npm install`. The 2.12.5 command line's binary no longer holds the name `STATIC_VCRUNTIME` at all, so tauri-build reads the static C runtime choice from its own default on Windows (`build.windows.staticVCRuntime`, true unless set), which is what the old variable asked for. Checked: `npx tauri info` names the command line and the API package 2.12.5. Not run: a full desktop build (about 40 minutes here) or any Windows build, so the warning's absence is read from the binary, not seen in a build log.
