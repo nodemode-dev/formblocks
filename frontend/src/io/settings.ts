@@ -9,6 +9,8 @@ const FIRST: Settings = { grid_step: 'stud', snap: true, overlap: false, quality
 export class SettingsStore {
   private now: Settings = FIRST;
   private known = false;
+  private asked = 0;
+  private taken = 0;
   private readonly listeners = new Set<(s: Settings) => void>();
   private readonly errors = new Set<(err: unknown) => void>();
 
@@ -32,16 +34,20 @@ export class SettingsStore {
   }
 
   async refresh(): Promise<void> {
+    const asked = ++this.asked;
     try {
-      this.take((await api.settings()).settings);
+      const answer = (await api.settings()).settings;
+      if (asked > this.taken) this.take(answer, asked);
     } catch (err) {
       for (const fn of this.errors) fn(err);
     }
   }
 
   async set(change: Partial<Settings>): Promise<boolean> {
+    const asked = ++this.asked;
     try {
-      this.take((await api.setSettings(change)).settings);
+      const answer = (await api.setSettings(change)).settings;
+      if (asked > this.taken) this.take(answer, asked);
       return true;
     } catch (err) {
       for (const fn of this.errors) fn(err);
@@ -54,7 +60,8 @@ export class SettingsStore {
     return GRID_STEPS[(at + 1) % GRID_STEPS.length] ?? 'stud';
   }
 
-  private take(next: Settings): void {
+  private take(next: Settings, asked: number): void {
+    this.taken = asked;
     const same = this.known && JSON.stringify(next) === JSON.stringify(this.now);
     this.now = next;
     this.known = true;

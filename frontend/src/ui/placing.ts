@@ -383,11 +383,6 @@ export function angleStep(): number {
   return ANGLE_STEPS.includes(v) ? v : 90;
 }
 
-export function nextAngleStep(): number {
-  const at = ANGLE_STEPS.indexOf(angleStep());
-  return ANGLE_STEPS[(at + 1) % ANGLE_STEPS.length] ?? 90;
-}
-
 interface PivotAxis { name: string; axis: number[]; scene: number[] }
 interface Pivot { ids: string[]; kind: string; about: number[]; scene: number[]; axes: PivotAxis[]; reach: number }
 interface TurnAnswer { blocked: boolean; lifted: number; up: number[] }

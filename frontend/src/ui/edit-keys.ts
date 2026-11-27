@@ -3,7 +3,7 @@ import { commands, type WindowCommand } from './commands';
 import { docStore } from './doc-store';
 import { viewport } from './model-view';
 import { notice } from './notice';
-import { angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holding, nextAngleStep, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
+import { angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holding, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
 import { runCommand } from './run';
 import { S } from './strings';
 
@@ -58,7 +58,7 @@ function tipOrRoll(which: 'right' | 'forward', sign: number, byStep: boolean): v
 }
 
 function nextAngle(): void {
-  void runCommand('angle.step', { step: nextAngleStep() }).then(() => settings.refresh());
+  void runCommand('angle.next').then(() => settings.refresh());
 }
 
 function duplicate(): void {

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A switch asks the engine to flip it, and an older settings answer never overwrites a newer one · 0.6.0 (src/io/settings.ts, src/ui/edit-keys.ts, src/ui/placing.ts)
+
+Two faults made quick presses of a status bar switch go wrong under throttling. The window worked out the next value from its own copy (`on: !settings.value.overlap`, the next angle step after the one it last read), so a second press before the first answer sent the same value; and the settings store took every answer of `GET /api/settings` in the order the answers arrived, so a slow early answer could put back a value a later one had already replaced. A key now runs the engine's own flip (`angle.next` for A and the angle step button; the engine has `snap.toggle`, `overlap.toggle`, `overlap.nested_toggle` and `grid.next` too, which the status bar's S, G, O and Nested switches should call), and the store numbers each request and drops an answer older than the last one it took. `nextAngleStep` went with the window's own arithmetic. Checked headless on 7230 at 6x CPU and 400 ms latency: A pressed twice in one moment ended at 22.5 degrees in the engine and on the button.
+
 ## A part picked from the search field leaves the field · 0.5.0 (src/ui/side-panel.ts)
 
 Typing a number in the parts palette's search and pressing Enter picks the first match and holds it, but the cursor stayed in the search field, and the window's keys act only when the cursor is not in a text field. So R, T, Y, A and O typed letters into the search instead of turning the held part, and Esc cleared the search instead of putting the part down; a person had to click somewhere first, and a click in the viewport drops the part. Choosing a part now takes the cursor out of a text field inside the palette, so the next key turns, drops or cancels the held part; the search keeps its words for the next pick. Checked in headless Chrome on 7270: "3004", Enter, R turned the held ghost a quarter turn (the preview's rotation became the turn about Y), the search still read "3004" and the focus was on the page.
