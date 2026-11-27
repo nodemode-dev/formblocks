@@ -321,7 +321,7 @@ def parts_list(pos: list, opts: dict):
         raise Usage("parts list needs one model file.")
     from pathlib import Path
 
-    from app.doc import files
+    from app.doc import files, partslist
     from app.library import NoLibrary
     from app.services import library_host, model_info
 
@@ -333,11 +333,11 @@ def parts_list(pos: list, opts: dict):
         library_host.service().index()
     except NoLibrary:
         pass
-    rows = model_info.rows_for(model, model.main, None, "colour" if opts.get("--by-colour") else "part")
+    rows = model_info.rows_for(model, model.main, group="colour" if opts.get("--by-colour") else "part")
     target = opts.get("--csv")
     if target is None:
         return {"file": caller_path(pos[0]), "rows": rows, "count": sum(r["count"] for r in rows), "pairs": len(rows)}
-    data = model_info.parts_csv(rows, "tab" if opts.get("--tab") else "comma").encode("utf-8")
+    data = partslist.table_text(rows, "tab" if opts.get("--tab") else "comma").encode("utf-8")
     written = Path(caller_path(target))
     try:
         files.write(written, data, "--csv")

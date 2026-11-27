@@ -1,8 +1,5 @@
 from __future__ import annotations
 
-import csv
-import io
-
 from app.connect import Pose, placed_box
 from app.doc import partslist, views
 from app.library import NoLibrary
@@ -13,9 +10,6 @@ LDU_MM = 0.4
 STUD = 20.0
 BRICK = 24.0
 PLATE = 8.0
-GROUPS = ("part", "colour")
-SEPARATORS = {"comma": ",", "tab": "\t"}
-CSV_HEADER = ("Part", "Description", "Colour", "Colour name", "Count")
 
 
 class Labels:
@@ -95,32 +89,13 @@ def tree(doc) -> dict:
     }
 
 
+def rows_for(model, key: str, first: int = 0, last: int | None = None, group: str = "part") -> list[dict]:
+    return partslist.rows(model, partslist.tally(model, key, first, last), Labels(), group)
+
+
 def parts_rows(doc, scope: str = "model", group: str = "part") -> list[dict]:
-    key, through = partslist.scope_key(doc, scope)
-    return rows_for(doc.model, key, through, group)
-
-
-def rows_for(model, key: str, through: int | None = None, group: str = "part") -> list[dict]:
-    labels = Labels()
-    rows = []
-    for (part, colour), count in partslist.counts(model, key, through).items():
-        rows.append({"part": part, **labels.part(part), "colour": colour, **labels.colour(colour), "count": count})
-
-    def order(row: dict):
-        part = (row["number"].lower(), row["part"])
-        return (0 if row["missing"] else 1, *((part, row["colour"]) if group == "part" else (row["colour"], part)))
-
-    rows.sort(key=order)
-    return rows
-
-
-def parts_csv(rows: list[dict], separator: str = "comma") -> str:
-    out = io.StringIO()
-    writer = csv.writer(out, delimiter=SEPARATORS[separator], quoting=csv.QUOTE_MINIMAL, lineterminator="\r\n")
-    writer.writerow(CSV_HEADER)
-    for row in rows:
-        writer.writerow((row["number"], row["description"], row["colour"], row["colourName"], row["count"]))
-    return out.getvalue()
+    key, first, last = partslist.span(doc, scope)
+    return rows_for(doc.model, key, first, last, group)
 
 
 def _header_line(sub: dict, word: str) -> str:
@@ -187,6 +162,6 @@ def info(doc) -> dict:
         },
         "size": size(doc),
         "partsList": rows,
-        "csv": parts_csv(rows),
+        "csv": partslist.table_text(rows, bom=False),
         "revision": doc.revision,
     }
