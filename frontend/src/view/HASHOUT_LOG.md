@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A placement's scene matrix, until the engine sends it · 0.3.0 (axes.ts)
+
+`spec/LDRAW.md` puts the one conversion between LDraw's axes and the scene's in `backend/app/mesh/scene.py`, which maps each placement by `M' = C M C` with `C` the half turn about X. The meshes arrive converted, but at 0.3.0 the document's placements (and a ghost from `part.fit`) still carry LDraw positions and matrices, and no route gives the scene matrix. So `sceneMatrix` writes out `C M C` and `C t` element by element, and takes a placement's own `matrix` (16 numbers, row-major, scene axes, as `placement_to_scene` makes it) whenever the engine sends one, so the window's copy goes the moment the engine lane adds that field to `placement_json`. This is a deviation from the specification's "nowhere else" and is reported to the lead. Rays sent back through `onPointer` stay in scene axes, as the specification says, and the engine turns them back.
+
 ## The viewport reads the document in its own narrow shapes · 0.3.0 (doc-types.ts)
 
 The viewport takes the answers of `GET /api/doc` and `GET /api/doc/changes` as the engine sends them, but types only the fields it draws from: each placement's id, part, colour, position, rotation, hidden flag, use flag, submodel and step; each submodel's key, name and placements; the state's `submodel` and `editing`; and the change lists. Its types are its own rather than the shell's `io/api.ts`, because that file belongs to another lane and its `Placement` lacks `use`, which the viewport needs to expand a use of a submodel. Any object with these fields is accepted, so the shell can pass the engine's JSON straight through.
