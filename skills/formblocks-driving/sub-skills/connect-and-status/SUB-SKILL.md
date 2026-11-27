@@ -20,16 +20,7 @@ The server is the launcher's `mcp` command: `[checkout]/formblocks mcp` on stdio
 
 ## When a change waits
 
-Reading and view commands never wait. A change or file command (and undo and redo) from an outside agent is gated by the person:
-
-| `outside_agents` | `engine` | What happens to a change |
-| --- | --- | --- |
-| `ask` | `running` | The window asks the person; the call waits up to two minutes for the answer. |
-| `allowed`, or this program allowed before | either | It runs at once. |
-| `blocked` | either | Refused: nothing was changed. |
-| `ask` | `headless` | Refused: the app is not open, so nobody can allow it. Ask the person to start FormBlocks, then try again. |
-
-A refusal says which of these it was. When the person declines, do not send the same change again another way; say what you wanted to do and let them choose.
+Reading and view commands never wait. A change or file command (and undo and redo) from an outside agent waits for the person in the window, or is refused when nobody can be asked. `sub-skills/working-with-the-person/SUB-SKILL.md` says when the window asks, what each answer does, and what to do after a decline.
 
 ## Results and errors
 
