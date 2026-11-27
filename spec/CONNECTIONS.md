@@ -192,7 +192,7 @@ The library's reference describes its clip primitives as made "to hold an 8LDu d
 
 - `position`: one end of the bar's free length, on its axis.
 - `axis`: along the bar, from that end to the other. Again the direction is a line, not a facing.
-- `ref`: `null`; a bar is round.
+- `ref`: decided in 0.6.0, the side of the bar its own part is on: a unit vector at right angles to `axis`, from the bar's axis toward the part's material that lies round the free length beyond the jaws (see "Deriving bars", step 5). `null` when nothing of the part lies round it there, as on a Bar 3L, or when what lies there is spread evenly round it. A bar is still round: the ref says where a clip's body may not go, not how the bar is turned.
 - `length`: the free length, the stretch of the bar where jaws fit round it, in LDU.
 - Mates with: `clip`.
 
@@ -241,6 +241,7 @@ No primitive marks a bar. Bars are drawn with the library's ordinary cylinders [
 2. Joining. Candidates on one line (axes parallel within 5 degrees, each one's ends within 0.05 LDU of the other's line) whose stretches overlap or meet within 0.5 LDU are one stretch.
 3. Free samples. Each stretch is sampled every 1 LDU, starting 0.5 in from its first end. A sample is free when eight probes from it, at right angles to the axis and 45 degrees apart, each running from radius 4.25 to radius 7.75, cross no triangle of the part. 7.75 is just over the outer radius of the thickest jaws read, 7.537 in `clip12.dat` and `clip13.dat` [PART-2]: a free sample is a place where those jaws could close. A hole of radius 4 has material round it, the solid bar under a 1 x N plate stands 2 LDU from the cavity's walls, and a bar's ends run into what holds them; none of these samples is free.
 4. Bars. Each run of consecutive free samples whose span is at least 6 LDU is one bar: `position` at the run's first end (its first sample less 0.5), `axis` along the stretch, `length` the run's span (its number of samples, in LDU). 6 is the jaws' width less 1 LDU at each side, so a handle whose free part is a clip's width, measured to the sampling step, still counts.
+5. The side, added in 0.6.0. From every sample of the run, the same eight directions are probed again, each from radius 7.75 to radius 12, beyond the thickest jaws. A direction whose probe crosses a triangle of the part at any sample is taken. The bar's `ref` is the sum of the taken directions, normalised; it is `null` when no direction is taken or the sum is shorter than 0.000001. 12 is past the back of the clips read: the neck of `clip3.dat` in `6019.dat` and of `clip2.dat` in `4085c.dat` meets its plate 10 LDU behind the grip's centre, so a clip's body begins within that reach, and a part's material that near the bar is where such a body would be.
 
 A bar's triangles count in the body box; a clip's too.
 
