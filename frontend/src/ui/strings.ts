@@ -71,6 +71,17 @@ export const S = {
     grid: { title: 'Next Grid Step', summary: 'The size of a move when a part does not seat: Stud, Plate or Fine.' },
     overlap: { title: 'Overlap Check', summary: 'Keep parts from being put inside each other. The check is coarse: a guide, not a proof that a model can be built.', on: 'Overlap on', off: 'Overlap off' },
   },
+  steps: {
+    first: { title: 'First Step', summary: 'Show the first step.' },
+    prev: { title: 'Previous Step', summary: 'Show the step before the one shown.' },
+    next: { title: 'Next Step', summary: 'Show the step after the one shown.' },
+    last: { title: 'Last Step', summary: 'Show the last step, which is the whole model.' },
+    brk: { title: 'New Step', summary: 'Add an empty step after the one shown and show it. New parts go into it.' },
+    back: { title: 'Move to Previous Step', summary: 'Move the selected parts one step back.' },
+    on: { title: 'Move to Next Step', summary: 'Move the selected parts one step on; past the last step this starts a new one.' },
+    label: 'Step {step} of {steps}',
+    chip: 'Step {n} · {parts}',
+  },
   place: {
     holding: 'Holding {part}: click or Space to drop, R to turn, Esc to stop.',
     blocked: 'That place overlaps another part.',

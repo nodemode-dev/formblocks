@@ -1,0 +1,10 @@
+.ui-strip { display: grid; grid-template-columns: auto calc(var(--cell-w) * 1.4) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); padding: 0 var(--space-2); }
+.ui-strip-nav, .ui-strip-tools { display: flex; align-items: center; gap: var(--hair-gap); }
+.ui-strip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.ui-strip-chips { display: flex; align-items: center; gap: var(--space-1); min-width: 0; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.ui-strip-chips::-webkit-scrollbar { display: none; }
+.ui-step-chip { flex: none; width: var(--step-chip-w); height: var(--ctl-sm); padding: 0; border: var(--line-w) solid var(--line-2); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text-secondary); font-size: var(--fs-11); font-variant-numeric: tabular-nums; cursor: pointer; }
+.ui-step-chip:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ui-step-chip.is-later { color: var(--text-muted); border-style: dashed; }
+.ui-step-chip.is-empty { opacity: var(--row-dim); }
+.ui-step-chip.is-current { border-color: var(--accent-color); background: var(--accent-soft); color: var(--text-primary); opacity: 1; }
