@@ -1,0 +1,30 @@
+export const S = {
+  app: 'FormBlocks',
+  untitled: 'Untitled',
+  unsaved: 'Unsaved changes',
+  region: {
+    parts: 'Parts palette',
+    viewport: 'Viewport',
+    right: 'Colours, model and details',
+    colours: 'Colour palette',
+    tabs: 'Model and steps',
+    details: 'Details',
+    strip: 'Steps',
+    status: 'Status',
+    fileTools: 'File',
+    editTools: 'Edit and window',
+  },
+  menu: 'Menu',
+  close: 'Close',
+  cancel: 'Cancel',
+  waiting: 'Waiting for the engine.',
+  regionLoading: 'Loading',
+};
+
+export function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+export function fill(text: string, values: Record<string, string | number>): string {
+  return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
+}

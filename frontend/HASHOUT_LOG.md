@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Every word the window shows lives in one strings module · 0.3.0 (src/ui/strings.ts)
+
+The window's sentences, labels and tooltips are kept in `S`, grouped by the region that shows them, so the words can be read, reviewed and one day translated in one file, and a module never spells a sentence inline. `plural` writes a count with the right noun and `fill` puts named values into a sentence (`{n}`), which is how a sentence with a number in it stays one string rather than pieces glued in code. The dock keeps its own words in its copied module and is not changed.
+
 ## The engine client speaks the model's real answers · 0.3.0 (src/io/api.ts)
 
 The types now follow what the engine answers at 0.2.0, read from a running engine rather than guessed: a placement carries `open` and `use` besides its part, colour, place and step; a submodel carries its uses and its steps, each step naming its placement ids; the document's state (selection, step shown, step count, submodel and path of submodels being edited, file and its kind, unsaved mark, the labels of the next undo and redo, revision) comes with both `GET /api/doc` and `GET /api/doc/changes`, and a changes answer either lists what was added, changed and removed since a revision or says `reset` and carries the whole document. Beside them: settings (grid step, snap, overlap), the library's status with its card, the colour table, one part's description, and a part's mesh as raw bytes, which is the one call that does not read JSON. `get` and `put` are the plain calls the palettes are handed.
