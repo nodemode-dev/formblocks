@@ -192,7 +192,7 @@ Hold **Alt** at the press to drag copies instead: the status bar says "Copying 1
 - **Left** and **Right** move the selection one grid step to the left and right of the screen; **Up** and **Down** move it away from you and towards you.
 - **Shift+Up** and **Shift+Down** move it up and down, 8 LDU (one plate) at a time at the Stud and Plate steps.
 - Hold **Alt** with any of these to move by exactly 1 LDU whatever the grid step.
-- In **Details**, the X, Y and Z fields hold the place of the selected part, or the centre of several. Type a number and press Enter to move there exactly; Esc puts the old number back. A nudge or a typed place ignores the studs: the part goes exactly where you sent it.
+- In **Details**, the X, Y and Z fields hold the place of the selected part, or the centre of several. Type a number and press Enter to move there exactly; Esc puts the old number back. A nudge or a typed place ignores the studs: the part goes exactly where you sent it. With the overlap check on, a nudge or a typed place that would put the part into another part is refused and nothing moves. **Ctrl+Z** while you are dragging or holding a part cancels that drag or lets go of the part; it does not undo an earlier change.
 
 ### Turning
 
