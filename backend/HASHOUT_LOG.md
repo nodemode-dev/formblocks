@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A project file keeps the snap switch and grid step · 0.3.0 (app/cmd/commands/model.py, app/doc/convert.py)
+
+`SPEC.md` 7.6 stores the snap and grid settings with the model in its project file and in preferences as the default for new models. A `.fblk` save now writes `0 !FORMBLOCKS SNAP <ON or OFF> <STUD, PLATE or FINE>` from the current settings instead of the line the file was read with, and opening a project whose line is well formed sets the snap switch and grid step to it, which the settings store announces; a model without the line (a plain LDraw file, a new model) leaves the person's settings as they are, which is the default of 7.6. The settings stay the one source of the switches while a model is open, so there is no second copy to disagree; the line is only their record in the file. Checked against an engine on 8344: with snapping off at the Plate step a save wrote `SNAP OFF PLATE`, and after setting snapping on at the Stud step, opening that file put it back to off and plate; opening the sample car changed nothing.
+
 ## snap.set, grid.step and overlap.set · 0.3.0 (app/cmd/commands/switches.py)
 
 The toolbar's three switches (`SPEC.md` 7.6 and 8.4, keys S, G and O) had only the settings route behind them, so an agent could not turn snapping off for a run of exact placements or turn the overlap check on to confirm a build. Each command writes the person's setting through the settings store, which announces the change on the live channel, and answers the three values. The specification gives them the kind "settings", which the catalogue does not have; they are registered as `view`, the kind that changes no model and makes no undo step, and so, like the selection commands, they run for an outside agent without a question; a setting changes no file and is undone by setting it back. A wrong step is refused naming the parameter. Checked against an engine on 8344: `grid.step PLATE` set `plate`, `huge` was refused with the three steps named, `overlap.set` and `snap.set` answered the values.
