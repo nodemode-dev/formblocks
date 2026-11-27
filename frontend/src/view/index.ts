@@ -19,6 +19,7 @@ import { ShapeStore } from './shapes';
 import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
 import { attachDial } from './turn-wire';
+import { MoveHandles } from './move-handles';
 
 export type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
 export { missingTokens } from './tokens';
@@ -158,10 +159,19 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const drags = Ghost.many(shapes, table, materials, () => ink, invalidate, tableReady);
   scene.add(drags.group);
   const dial = attachDial({ host, canvas, scene, rig, model, ink, size: () => ({ width, height }), invalidate });
+  const handles = new MoveHandles({ scene, rig, model, ink, size: () => ({ width, height }), invalidate });
 
   const gestures = new Gestures(canvas, {
     partAt: (x, y) => (ghost.active ? null : hitAt(x, y)?.id ?? null),
     ringAt: (x, y) => (ghost.active ? null : dial.ringAt(x, y)),
+    handleAt: (x, y) => (ghost.active ? null : handles.hit(x, y)),
+    handle: (phase, index, x, y) => {
+      if (phase === 'begin') return handles.begin(index, x, y);
+      if (phase === 'move') handles.move(x, y);
+      else if (phase === 'drop') handles.drop();
+      else handles.cancel();
+      return true;
+    },
     turn: (phase, ring, x, y, free) => dial.turn(phase, ring, x, y, free),
     rayAt: (x, y) => {
       rig.ray(x, y, ray);
@@ -246,6 +256,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     ground.setInk(ink);
     model.setInk(ink);
     ghost.setInk(ink);
+    handles.setInk(ink);
     invalidate();
   });
   themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -272,7 +283,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
 
   bindExtras({
     renderer, scene, rig, model, ground, lights,
-    hide: [ghost.group, dial.group],
+    hide: [ghost.group, dial.group, handles.group],
     ink: () => ink,
     fullBox: () => model.hiddenBox(),
     redraw: touched,
@@ -346,6 +357,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       themeWatch.disconnect();
       gestures.dispose();
       dial.dispose();
+      handles.dispose();
       model.dispose();
       ghost.dispose();
       ground.dispose();

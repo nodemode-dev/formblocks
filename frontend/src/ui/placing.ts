@@ -1,6 +1,7 @@
 import { api, call, type Pose, type Ray } from '../io/api';
-import { settings } from '../io/settings';
+import { GRID_LDU, settings } from '../io/settings';
 import { setDropPort } from '../view/click-hub';
+import { setMovePort } from '../view/move-hub';
 import { setDragPort, setHoldingCopies, showDragGhosts, type DragGhost } from '../view/drag-hub';
 import { PART_DRAG_TYPE } from './palette/tile';
 import { previewTurn, setDialState, setPointPick, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
@@ -459,6 +460,41 @@ onViewportPointer((ray, phase) => {
   else if (phase === 'commit') void dropPaste(p, ray);
   else aimPaste(p, ray);
   return true;
+});
+
+const HANDLE_AXES: Array<{ name: string; ldraw: number[] }> = [
+  { name: 'X', ldraw: [1, 0, 0] },
+  { name: 'Y', ldraw: [0, -1, 0] },
+  { name: 'Z', ldraw: [0, 0, -1] },
+];
+
+setMovePort({
+  begin(index) {
+    const p = pivot;
+    const axis = HANDLE_AXES[index];
+    if (!p || !axis || turning || held || drag || pasting) return null;
+    const ids = p.ids.slice();
+    const grid = GRID_LDU[settings.value.grid_step];
+    const step = index === 1 ? grid.up : grid.across;
+    let along = 0;
+    return {
+      ids,
+      move(raw) {
+        along = Math.round(raw / step) * step + 0;
+        tell(fill(S.edit.handleMoving, { count: countOf(ids.length), n: along, axis: axis.name }));
+        return along;
+      },
+      async drop() {
+        noticeOver(told);
+        if (!along) return;
+        const changed = settled();
+        if (await runCommand('part.move', { ids, delta: axis.ldraw.map((v) => v * along + 0) })) await changed;
+      },
+      cancel() {
+        noticeOver(told);
+      },
+    };
+  },
 });
 
 setDropPort({

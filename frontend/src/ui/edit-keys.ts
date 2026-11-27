@@ -2,6 +2,7 @@ import { api } from '../io/api';
 import { GRID_LDU, settings } from '../io/settings';
 import { setClickPort, setEmptyDoubleClick } from '../view/click-hub';
 import { viewExtras } from '../view/extras';
+import { handlesOn, setHandles } from '../view/move-hub';
 import { commands, type WindowCommand } from './commands';
 import { anyDialogOpen } from './dialogs';
 import { currentColour } from './current-colour';
@@ -249,6 +250,7 @@ commands.add(
   c('colours.sampler', E.sampler, ed, 'brick', 'I', startSampler),
   c('edit.stamp', E.stamp, ed, 'duplicate', 'C', stamp),
   c('colours.brush', E.brush, ed, 'brick', 'B', startBrush),
+  c('edit.handles', E.handles, ed, 'next', 'M', () => setHandles(!handlesOn())),
   c('edit.selectTool', E.selectTool, sel, 'brick', 'V', selectTool),
   c('edit.escape', E.escape, sel, 'close', 'Escape', escape),
   c('edit.delete', E.del, ed, 'delete', 'Delete', () => { if (some()) void runCommand('part.delete', { ids: selected() }); }, ['Backspace'], some),
