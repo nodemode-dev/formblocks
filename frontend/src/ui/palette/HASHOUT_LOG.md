@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The four lists are tabs in four fixed slots · 0.3.0 (list-tabs.ts, list-tabs.css)
+
+Categories, Favourites, Recent and Hidden (`SPEC.md` 2.1) are four tabs in four equal columns. Hidden appears only when something is hidden, as the specification asks, but its slot is always there and only its visibility changes, so hiding the first part does not move or resize the other three tabs. The tabs follow the usual tab pattern: one tab stop on the chosen tab, Left and Right move between the tabs that are shown and choose as they go.
+
 ## The search box keeps its shape whether or not it holds text · 0.3.0 (search-box.ts, search-box.css)
 
 A field with the search glyph inside its left edge and a clear button inside its right edge, both laid over the field so they take no width of their own; the clear button is always laid out and only made visible when there is text, so typing the first letter moves nothing. The browser's own cancel cross is hidden so there are not two. Down moves to the results, Enter picks the first result (or the current one) after flushing the pause, Escape empties the field and stays in it, and a further Escape is left to the window. The field takes at most 200 characters, the engine's limit for `q`. Its tooltip says that `/` comes back to it.

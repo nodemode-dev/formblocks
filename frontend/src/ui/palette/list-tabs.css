@@ -1,0 +1,28 @@
+.pp-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--hair-gap);
+  padding: var(--hair-gap);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+}
+
+.pp-tab {
+  height: var(--ctl-sm);
+  min-width: 0;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-12);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.pp-tab:hover { color: var(--text-primary); }
+.pp-tab.is-on { background: var(--surface-raised); color: var(--text-primary); }
+.pp-tab.is-absent { visibility: hidden; }
