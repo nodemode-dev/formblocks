@@ -48,6 +48,12 @@ def place(doc, part: str, colour: int, position: list | None = None, rotation: l
         if found.blocked:
             raise CommandError(fitting.refusal(found))
         where, turn = args.position([float(v) for v in found.pose.translation]), [float(v) for v in found.pose.rotation]
+    pid = put(doc, key, name, colour, where, turn, step)
+    fitted = {} if found is None else {k: v for k, v in found.as_dict().items() if k in ("seated", "joined", "marks")}
+    return {"placement": views.placement_json(doc.model, pid)} | fitted
+
+
+def put(doc, key: str, name: str, colour: int, where: list, turn: list, step: int | None = None) -> str:
     record = new_placement(name, args.colour(colour), where, turn)
     if step is None:
         index = doc.target_step(key)
@@ -58,8 +64,7 @@ def place(doc, part: str, colour: int, position: list | None = None, rotation: l
     pid = doc.model.insert(key, index, record)
     _selected_if_editing(doc, key, [pid])
     doc.label = "Place %s" % name
-    fitted = {} if found is None else {k: v for k, v in found.as_dict().items() if k in ("seated", "joined", "marks")}
-    return {"placement": views.placement_json(doc.model, pid)} | fitted
+    return pid
 
 
 def _moved(doc, chosen: list[str]) -> dict:
