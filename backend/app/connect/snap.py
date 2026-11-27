@@ -7,11 +7,11 @@ from dataclasses import dataclass
 from . import ground
 from .connector import MATE_DISTANCE, Connector
 from .geometry import Box
-from .kinds import Registry, load
+from .kinds import Mate, Registry, load
 from .overlap import body_box
 from .shape import PartInfo, Placed
 from .spatial import SpatialHash, cell_of, placed_box
-from .vec import Pose, Vec3, add, distance, length, round_vec, sub, tidy
+from .vec import Pose, Vec3, add, distance, dot, length, round_vec, scale, sub, tidy
 
 REACH = 15.0
 CORRECTION_STEP = 0.5
@@ -29,6 +29,7 @@ class SnapSettings:
     strict: bool = True
     ground: bool = True
     hysteresis: float = HYSTERESIS
+    slide_step: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,21 +109,51 @@ class Seat:
         }
 
 
+def _end(connector: Connector) -> Vec3:
+    return add(connector.position, scale(connector.axis, connector.length))
+
+
+def _segment_box(connector: Connector, margin: float = 0.0) -> Box:
+    a, b = connector.position, _end(connector)
+    return (
+        (min(a[0], b[0]) - margin, min(a[1], b[1]) - margin, min(a[2], b[2]) - margin),
+        (max(a[0], b[0]) + margin, max(a[1], b[1]) + margin, max(a[2], b[2]) + margin),
+    )
+
+
+def to_segment(point: Vec3, connector: Connector) -> float:
+    t = max(0.0, min(connector.length, dot(sub(point, connector.position), connector.axis)))
+    return distance(point, add(connector.position, scale(connector.axis, t)))
+
+
 class _Index:
-    def __init__(self, near: Iterable[Placed], size: float = 20.0) -> None:
+    def __init__(self, near: Iterable[Placed], size: float = 20.0, registry: Registry | None = None) -> None:
         self.size = size
         self.placed = list(near)
+        self.registry = registry or load()
         self.cells: dict[tuple[int, int, int], list[tuple[Placed, int, Connector]]] = {}
+        self.long: list[tuple[Placed, int, Connector]] = []
+        self.slots: dict[tuple[str, int], list[tuple[float, float]]] = {}
         for placed in self.placed:
             for index, connector in enumerate(placed.model_connectors):
-                self.cells.setdefault(cell_of(connector.position, size), []).append((placed, index, connector))
+                if connector.length > 0 and self.registry.spans(connector.kind):
+                    self.long.append((placed, index, connector))
+                else:
+                    self.cells.setdefault(cell_of(connector.position, size), []).append((placed, index, connector))
 
     def near(self, point: Vec3, radius: float) -> list[tuple[Placed, int, Connector]]:
         found = []
         for item in self.in_box(((point[0] - radius, point[1] - radius, point[2] - radius), (point[0] + radius, point[1] + radius, point[2] + radius))):
-            if distance(item[2].position, point) <= radius:
+            c = item[2]
+            gap = to_segment(point, c) if c.length > 0 and self.registry.spans(c.kind) else distance(c.position, point)
+            if gap <= radius:
                 found.append(item)
         return found
+
+    def around(self, connector: Connector, radius: float) -> list[tuple[Placed, int, Connector]]:
+        if connector.length > 0 and self.registry.spans(connector.kind):
+            return [item for item in self.in_box(_segment_box(connector, radius)) if to_segment(item[2].position, connector) <= radius]
+        return self.near(connector.position, radius)
 
     def in_box(self, box: Box) -> list[tuple[Placed, int, Connector]]:
         lo, hi = box
@@ -136,8 +167,16 @@ class _Index:
                         p = item[2].position
                         if lo[0] <= p[0] <= hi[0] and lo[1] <= p[1] <= hi[1] and lo[2] <= p[2] <= hi[2]:
                             found.append(item)
+        for item in self.long:
+            if _meets(_segment_box(item[2]), box):
+                found.append(item)
         found.sort(key=lambda item: (item[0].order, item[0].key, item[1]))
         return found
+
+    def free_at(self, key: str, index: int, found: Mate, margin: float) -> bool:
+        if found.at is None:
+            return True
+        return all(abs(found.at - at) >= found.span + span - margin for at, span in self.slots.get((key, index), ()))
 
     def occupy(self, registry: Registry, settings: SnapSettings, zone: Box | None = None) -> None:
         self.taken: set[tuple[str, int]] = set()
@@ -147,11 +186,15 @@ class _Index:
         else:
             items = self.in_box(zone)
         for placed, j, a in items:
-            for other, _k, b in self.near(a.position, settings.mate_distance):
+            for other, _k, b in self.around(a, settings.mate_distance):
                 if other.key == placed.key:
                     continue
                 found = registry.mate(a, b)
-                if found is not None and found.residual <= settings.mate_distance:
+                if found is None or found.residual > settings.mate_distance:
+                    continue
+                if found.at is not None and a.length > 0 and registry.spans(a.kind):
+                    self.slots.setdefault((placed.key, j), []).append((found.at, found.span))
+                else:
                     self.taken.add((placed.key, j))
             if registry.pair(a.kind, ground.KIND):
                 lattice, b = ground.nearest(a.position)
@@ -201,11 +244,11 @@ def _proposals(
             proposals[key] = (rank, d)
 
     for a in held:
-        for placed, j, b in index.near(a.position, settings.reach):
+        for placed, j, b in index.around(a, settings.reach):
             if (placed.key, j) in index.taken:
                 continue
-            found = registry.mate(a, b)
-            if found is not None:
+            found = registry.mate(a, b, settings.slide_step)
+            if found is not None and index.free_at(placed.key, j, found, settings.mate_distance):
                 propose(found.correction.translation, (placed.order, placed.key, j, (0, 0)))
         if settings.ground and registry.pair(a.kind, ground.KIND):
             for lattice, b in ground.studs_near(a.position, settings.reach):
@@ -220,11 +263,11 @@ def _proposals(
 def _pairs(moved: Sequence[Connector], index: _Index, registry: Registry, settings: SnapSettings) -> list[Pair]:
     pairs: list[Pair] = []
     for i, a in enumerate(moved):
-        for placed, j, b in index.near(a.position, settings.mate_distance):
+        for placed, j, b in index.around(a, settings.mate_distance):
             if (placed.key, j) in index.taken:
                 continue
             found = registry.mate(a, b)
-            if found is not None and found.residual <= settings.mate_distance:
+            if found is not None and found.residual <= settings.mate_distance and index.free_at(placed.key, j, found, settings.mate_distance):
                 pairs.append(Pair(i, placed.key, placed.order, j))
         if settings.ground and registry.pair(a.kind, ground.KIND):
             lattice, b = ground.nearest(a.position)
@@ -281,7 +324,7 @@ def candidates(
     settings: SnapSettings = SnapSettings(),
 ) -> list[Candidate]:
     registry = registry or load()
-    index = _Index(near)
+    index = _Index(near, registry=registry)
     box = placed_box(pose, held.shape.bounds)
     zone = None if box is None else _grow(box, settings.reach + settings.mate_distance + 0.01)
     index.occupy(registry, settings, zone)
