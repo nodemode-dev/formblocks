@@ -30,9 +30,9 @@
 .ui-plist-mark:empty { display: none; }
 .ui-plist-mark .ui-icon { width: var(--icon-lg); height: var(--icon-lg); }
 .ui-plist-desc { grid-area: 1 / 2 / 2 / 3; align-self: end; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-plist-sub { display: flex; grid-area: 2 / 2 / 3 / 3; align-items: center; align-self: start; gap: var(--space-1); min-width: 0; overflow: hidden; color: var(--text-muted); font-size: var(--fs-11); white-space: nowrap; }
-.ui-plist-num { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono); }
-.ui-plist-swatch { flex: none; width: var(--swatch); height: var(--swatch); border: var(--line-w) solid var(--swatch-line); border-radius: var(--radius-xs); background: var(--line-2); }
+.ui-plist-sub { display: grid; grid-area: 2 / 2 / 3 / 3; grid-template-columns: var(--num-w) var(--swatch) minmax(0, 1fr); align-items: center; align-self: start; column-gap: var(--space-1); min-width: 0; overflow: hidden; color: var(--text-muted); font-size: var(--fs-11); white-space: nowrap; }
+.ui-plist-num { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono); }
+.ui-plist-swatch { width: var(--swatch); height: var(--swatch); border: var(--line-w) solid var(--swatch-line); border-radius: var(--radius-xs); background: var(--line-2); }
 .ui-plist-colour { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ui-plist-count { grid-area: 1 / 3 / 3 / 4; align-self: center; overflow: hidden; font-variant-numeric: tabular-nums; font-weight: var(--fw-medium); text-align: right; white-space: nowrap; }
 .ui-plist-row.is-missing .ui-plist-desc, .ui-plist-row.is-missing .ui-plist-mark { color: var(--warn); }
