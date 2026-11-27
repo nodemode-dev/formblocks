@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The status bar gives its words the room the switches and progress did not use · 0.6.0 (src/styles/status.css)
+
+At 1280 by 720 the status bar read "1 part sel..." and "Step 8 of...": every switch kept a 72 pixel text cell (wide enough for "Overlap off" but four times "Stud" or "90°"), and the progress cell kept 144 pixels beside the pointer's 173 for work that is shown now and then. The progress line now shares the pointer position's cell, which is hidden while work is shown (both reserved, so neither moves anything), the grid and angle switches keep half a cell and snap and nested four fifths, each still fixed so on and off change no width, and the selection gets a little more of the free room than the step. Between 1024 and 1279 pixels the pointer's cell is 115 pixels and the version is not shown. Measured headless with a part selected: at 1280 the selection cell is 158 pixels and shows "1 part selected in 1 colour" and the step cell "Step 8 of 8 · Main model" whole (124 and 103 cut before); at 1024 they are 130 and 108 (39 and 32 before); layout shift 0.
+
 ## Preferences have a Building page with the angle step and the fading of earlier steps · 0.6.0 (src/ui/prefs.ts, src/ui/step-strip.ts, src/ui/strings.ts)
 
 `SPEC.md` 17.2 puts the angle step and "fade earlier steps while walking" on a Building page; 0.5.0 had four pages and these two only in the status bar and on the step strip. The page sits between General and Appearance. The angle step is a choice of 90, 45, 22.5, 15, 5 and 1 degrees that runs `angle.step` and follows the engine's `angle_step`, so the status bar's button and the page always agree; the fade switch is the step strip's own (`setFade`, `onFade` are now exported from `step-strip.ts`), so either one moves the other. Reset this page puts back 90 degrees and fading on. Strict seating, from the same page of 17.2, is not here because the engine has no such setting. Walked headless at 1280 by 720: 45 degrees changed the status bar to 45°, the switch turned fading off in `formblocks.fadeSteps`, Reset put back on and 90; layout shift 0.
