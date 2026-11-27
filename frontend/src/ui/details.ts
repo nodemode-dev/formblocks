@@ -39,7 +39,7 @@ function centreOf(list: Placement[]): number[] {
 }
 
 const VIEW = `<div class="ui-details-box">
-<div class="ui-details-head"><span class="ui-details-title"></span><span class="ui-details-id"></span></div>
+<div class="ui-details-head"><span class="ui-details-id"></span></div>
 <p class="ui-note ui-details-empty"></p>
 <div class="ui-details-body">
 <div class="ui-details-row"><span class="ui-details-label">${T.colour}</span><span class="ui-details-colour"><span class="ui-tree-swatch"></span><span class="ui-details-colour-name"></span></span></div>
@@ -53,7 +53,8 @@ const VIEW = `<div class="ui-details-box">
 onShellMounted(({ hosts }) => {
   const box = hosts.details;
   box.innerHTML = VIEW;
-  const title = q(box, '.ui-details-title');
+  hosts.summaries.details.innerHTML = '<span class="ui-sec-sum-text"></span>';
+  const title = q(hosts.summaries.details, '.ui-sec-sum-text');
   const idText = q(box, '.ui-details-id');
   const empty = q(box, '.ui-details-empty');
   const body = q(box, '.ui-details-body');
@@ -73,7 +74,7 @@ onShellMounted(({ hosts }) => {
     setHidden(empty, list.length > 0);
     setHidden(body, list.length === 0);
     setText(empty, T.none);
-    if (!list.length) { setText(title, T.title); setText(idText, ''); return; }
+    if (!list.length) { setText(title, ''); setTitle(title, ''); setText(idText, ''); return; }
     const one = list.length === 1 ? list[0] : undefined;
     if (one) {
       const info = one.use ? undefined : partInfo(one.part);
