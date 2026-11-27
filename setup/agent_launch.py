@@ -67,7 +67,9 @@ def ensure_file(kind: str, folder: Path, dry: bool) -> str:
         raise SystemExit(f"[formblocks] {path} is not an MCP servers file FormBlocks can read, so it was left alone and nothing was started.")
     have = data.get("mcpServers", {}).get(agents.SERVER)
     if have is not None:
-        mine = agents.ours(have) or str(have.get("command", "")).endswith("/" + agents.LAUNCHER)
+        problems = []
+        agents.check_server(str(path), have, problems)
+        mine = agents.ours(have) or not problems
         return f"{path} already names {agents.SERVER}" + ("" if mine else ", in an entry FormBlocks did not write; it was left alone")
     if dry:
         return f"would add {agents.SERVER} to {path}"

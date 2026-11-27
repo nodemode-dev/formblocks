@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## Antigravity finds the server in the repository too · 0.4.0 (../.agents/mcp_config.json, agent_launch.py)
+
+Antigravity reads its MCP servers from `.agents/mcp_config.json` in the folder it works in (dock module 2.2.0), and the repository named the server for the other three programs but not for it. The file now holds the same `formblocks` entry as `.codex/config.toml`: `sh -c` running the launcher at the checkout's top (`git rev-parse --show-toplevel`, else the folder) with `mcp`, so it is right wherever the repository is cloned and holds no path of this computer. It is the repository's file and has no token: a dock tab's own entry, with its token, goes into the tab's folder under the data folder, never here. The Antigravity and Cursor arms now take any entry that `agents check` accepts as FormBlocks' own, so started in the repository they find this entry and add nothing. Checked: both arms' `--print-config` at the repository's root said the file already names `formblocks`, and the entry's command started the bridge.
+
 ## Cursor gets a rule of its own in the repository · 0.4.0 (../.cursor/rules/formblocks.mdc)
 
 The repository gave Claude Code `CLAUDE.md` and `.claude/skills`, Codex `AGENTS.md` and `.agents/skills`, and Cursor only `.cursor/mcp.json`: its rules folder, where Cursor looks for standing instructions, was missing. `.cursor/rules/formblocks.mdc` always applies and is short on purpose: it sends Cursor to `AGENTS.md` and `CLAUDE.md` for the laws (so they are written once), names the two packs under `.agents/skills` (the harness for the code, the driving pack for the running app through the `formblocks` server of `.cursor/mcp.json`), and repeats the two rules an agent most needs at hand: the person answers in the window before a change, and only the person fetches the parts library. It is hand-written, not a mirror, so `agents sync` leaves it alone and `agents check` checks it.
