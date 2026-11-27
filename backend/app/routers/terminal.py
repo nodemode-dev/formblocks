@@ -132,10 +132,15 @@ async def attach(ws: WebSocket, sid: str) -> None:
         await ws.send_text(session.scrollback())
         if not session.alive:
             await ws.send_bytes(json.dumps({"type": "exit"}).encode())
+        if session.status:
+            await ws.send_bytes(json.dumps({"type": "status", "text": session.status}).encode())
         while True:
             text = await queue.get()
             if text is None:
                 await ws.send_bytes(json.dumps({"type": "exit"}).encode())
+                continue
+            if isinstance(text, dict):
+                await ws.send_bytes(json.dumps({"type": "status", "text": str(text.get("status", ""))}).encode())
                 continue
             await ws.send_text(text)
 

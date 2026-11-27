@@ -1,4 +1,5 @@
 import json
+import threading
 import time
 
 from app.core import guard
@@ -9,7 +10,9 @@ PATH = "/mcp"
 AGENT_HEADER = b"x-formblocks-agent"
 MAX_BODY = 1024 * 1024
 ARGS_SHOWN = 160
-DIM, BOLD, CYAN, GREEN, RED, YELLOW, RESET = "\x1b[2m", "\x1b[1m", "\x1b[36m", "\x1b[32m", "\x1b[31m", "\x1b[33m", "\x1b[0m"
+_lock = threading.Lock()
+_pending = {"n": 0}
+DIM, BOLD, CYAN, GREEN, RED, YELLOW, RESET ="\x1b[2m", "\x1b[1m", "\x1b[36m", "\x1b[32m", "\x1b[31m", "\x1b[33m", "\x1b[0m"
 
 
 def _calls(body: bytes) -> tuple[list[dict], str]:
@@ -77,10 +80,18 @@ def _session():
     return session
 
 
+def _running(session, change: int) -> None:
+    with _lock:
+        _pending["n"] = max(0, _pending["n"] + change)
+        n = _pending["n"]
+    terminal.set_status(session, "" if n == 0 else "1 call running" if n == 1 else f"{n} calls running")
+
+
 def asked(client: str, calls: list[dict]) -> None:
     if not calls:
         return
     session = _session()
+    _running(session, len(calls))
     stamp = time.strftime("%H:%M:%S")
     who = _clean(client)[:80] or "an agent"
     for c in calls:
@@ -93,6 +104,7 @@ def answered(calls: list[dict], body: bytes) -> None:
         return
     outcomes = _outcomes(body)
     session = _session()
+    _running(session, -len(calls))
     for c in calls:
         state, said = outcomes.get(json.dumps(c["id"]), ("error", "no answer"))
         if state == "ok":
@@ -138,4 +150,8 @@ class AgentFeed:
                     held["calls"] = []
             await send(message)
 
-        await self.app(scope, taking, giving)
+        try:
+            await self.app(scope, taking, giving)
+        finally:
+            if held["calls"]:
+                answered(held["calls"], b"")

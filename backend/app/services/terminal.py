@@ -42,9 +42,11 @@ class Session:
         self.argv = argv
         self.env = env
         self.on_close: list = []
+        self.status = ""
 
     def describe(self) -> dict:
-        return {"id": self.id, "title": self.title, "alive": self.alive, "kind": self.kind, "tip": self.cwd}
+        out = {"id": self.id, "title": self.title, "alive": self.alive, "kind": self.kind, "tip": self.cwd}
+        return out | {"status": self.status} if self.status else out
 
     def keep(self, text: str) -> None:
         with self.lock:
@@ -241,6 +243,13 @@ def feed(title: str = "Outside agents") -> tuple[Session, bool]:
         session.alive = True
         SESSIONS[session.id] = session
         return session, True
+
+
+def set_status(session: Session, text: str) -> None:
+    if session.status == text:
+        return
+    session.status = text
+    _send(session, {"status": text})
 
 
 def feed_write(session: Session, text: str) -> None:
