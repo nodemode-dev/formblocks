@@ -91,6 +91,7 @@ export const S = {
   partsList: {
     label: 'Parts list',
     filter: 'Filter by name, number or colour',
+    filterShort: 'Filter rows',
     scope: 'Which parts to count',
     scopes: { model: 'Whole model', submodel: 'This submodel', step: 'Up to this step', this_step: 'This step only' } as Record<string, string>,
     asRows: 'Count each submodel as one row',
