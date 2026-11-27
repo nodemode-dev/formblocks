@@ -54,6 +54,7 @@ export interface GhostSpec {
   position: number[];
   rotation: number[];
   blocked?: boolean;
+  marks?: number[][];
 }
 
 export interface PointerRay {

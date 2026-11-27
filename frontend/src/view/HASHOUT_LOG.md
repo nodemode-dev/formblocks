@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The ghost shows the connectors it would join · 0.3.0 (ghost.ts, doc-types.ts)
+
+`SPEC.md` 4.2 asks for small marks at the connectors a seated ghost would join. The engine's placement preview already answers them as `marks`, points in the scene's axes (its `_scene_point` turns them), so the ghost takes an optional `marks` list as it comes and draws each as a square of 7 pixels in the selection colour, drawn over everything so a mark under the ghost's own wall still shows. Up to 64 marks fit in one fixed buffer that is rewritten in place, so moving the ghost never allocates; a blocked ghost shows none, since it will not seat. The shell's `Ghost` type already has the field; its placing module does not pass it yet. Looked at headless: six marks given on the studs of a held 2 by 4 brick appear on those studs.
+
 ## Fitting frames the box's corners, not its sphere · 0.3.0 (camera.ts)
 
 The first fit placed the camera so the bounding sphere filled the narrower field of view, which for a long, low model such as the car left it a small shape in the middle of the window, most of all in the front view. The fit now turns the eight corners of the box into the camera's frame for the chosen direction and takes the least distance at which each corner is inside the vertical and the horizontal field, measured from the corner's own depth, then adds 12 percent. The focus stays the box's centre, so an orbit after a fit still turns about the middle of the model. Looked at headless: the car fills about two thirds of the height in the front view and a little more of the corner view than before.

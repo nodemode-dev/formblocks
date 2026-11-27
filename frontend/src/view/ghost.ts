@@ -9,6 +9,8 @@ import type { SceneInk } from './tokens';
 
 const NONE: Tint = [0, 0, 0, 0];
 const BLOCKED_WASH = 0.45;
+const MARKS = 64;
+const MARK_PX = 7;
 
 export class Ghost {
   readonly group = new THREE.Group();
@@ -16,6 +18,8 @@ export class Ghost {
   private spec: GhostSpec | null = null;
   private inside = true;
   private readonly matrix = new THREE.Matrix4();
+  private readonly markAt = new Float32Array(MARKS * 3);
+  private readonly marks: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
 
   constructor(
     private readonly shapes: ShapeStore,
@@ -27,6 +31,14 @@ export class Ghost {
   ) {
     this.group.name = 'ghost';
     this.group.renderOrder = 10;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(this.markAt, 3).setUsage(THREE.DynamicDrawUsage));
+    geometry.setDrawRange(0, 0);
+    const material = new THREE.PointsMaterial({ size: MARK_PX, sizeAttenuation: false, depthTest: false, transparent: true });
+    this.marks = new THREE.Points(geometry, material);
+    this.marks.frustumCulled = false;
+    this.marks.renderOrder = 20;
+    this.group.add(this.marks);
   }
 
   get active(): boolean {
@@ -62,6 +74,8 @@ export class Ghost {
 
   dispose(): void {
     this.drop();
+    this.marks.geometry.dispose();
+    this.marks.material.dispose();
   }
 
   private make(spec: GhostSpec): void {
@@ -87,6 +101,11 @@ export class Ghost {
     this.batch.setMatrix(0, this.matrix);
     const b = this.ink.blocked;
     this.batch.setTint(0, spec.blocked ? [b.r, b.g, b.b, BLOCKED_WASH] : NONE, this.line());
+    this.marks.material.color.copy(this.ink.select);
+    const marks = spec.blocked ? [] : (spec.marks ?? []).slice(0, MARKS);
+    marks.forEach((m, i) => this.markAt.set([m[0] ?? 0, m[1] ?? 0, m[2] ?? 0], i * 3));
+    this.marks.geometry.setDrawRange(0, marks.length);
+    this.marks.geometry.attributes.position!.needsUpdate = true;
     this.group.visible = this.inside;
     this.changed();
   }
@@ -94,5 +113,6 @@ export class Ghost {
   private drop(): void {
     this.batch?.dispose();
     this.batch = null;
+    this.marks.geometry.setDrawRange(0, 0);
   }
 }
