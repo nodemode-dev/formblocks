@@ -299,7 +299,19 @@ def hinge_axes(hash_: SpatialHash, key: str, *, exclude: Iterable[str] = (), reg
                     )
                 )
     found.sort(key=lambda h: (hash_.get(h.partner).order if hash_.get(h.partner) is not None else 0, h.partner, h.partner_connector, h.connector))  # type: ignore[union-attr]
+    if found and not all(_on_line(found[0], h) for h in found[1:]):
+        return []
     return found
+
+
+def _on_line(first: HingeAxis, other: HingeAxis) -> bool:
+    from .connector import MATE_COS
+
+    u = first.direction_ldraw
+    if abs(dot(u, other.direction_ldraw)) < MATE_COS:
+        return False
+    d = sub(other.point_ldraw, first.point_ldraw)
+    return length(sub(d, scale(u, dot(d, u)))) <= MATE_DISTANCE
 
 
 def turning(direction: Vec3, degrees: float) -> Mat3:

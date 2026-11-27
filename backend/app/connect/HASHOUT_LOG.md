@@ -14,6 +14,14 @@ Reasons behind the connection service, newest first. The rules themselves are in
 Asked to make the connector cache key change with any kind's version, I found it does: `ConnectService.info` passes `Registry.versions()`, every registered kind's name and version, and `Cached.valid` refuses a record unless that whole map is equal, so a bump, a new kind or a removed one all derive every part again. No code changed; `CONNECTIONS.md` "Caching and inspection" now says it in those words.
 Checked with one cache folder in scratch, 0.5.0's code (all kinds at 1) and this version's (stud, anti_stud, clip and bar at 2) run in turn: 0.5.0 derived 4085c, 2540 and 3001 in 245, 184 and 144 ms and then read them back in 16, 0.4 and 0.3 ms; this version, on the same folder, derived them again (149, 240, 97 ms) with the new anti-studs and bar sides, then read them back in 10, 0.2 and 0.4 ms; 0.5.0 run once more derived them again rather than reading the newer records.
 
+## A part joined on two lines gives no hinge axis · 0.6.0 (held.py)
+
+Pins made the case common: a beam on two pins in two holes has two hinge pairs, each a turn about its own pin, and `placing.hinge_of` took the first, so the dial turned the beam about one pin and tore it off the other.
+`CONNECTIONS.md` "Turning a part on a pin or an axle" says a placement turns about an axis only when every hinge axis it is joined on lies on that one line; `hinge_axes` now answers nothing otherwise, which also covers a part on two hinges whose lines differ, so `part.pivot` falls back to the centre and its X, Y and Z.
+Several axes on one line stay (a pin through two beams, an axle through two holes of one part, the two halves of one hinge), and pairs that are not hinges (studs, an axle locked in a cross hole) are not looked at, as before.
+The test is in `held.py` because both callers, `part.pivot` and the turn's check of a hinge, read `hinge_axes`; the window and the commands are unchanged.
+Checked through an engine on port 9220: a `32524.dat` on two `3673.dat` in two holes of another `32524.dat` answers the centre; one of the pins, joined to both beams on its one line, answers its hinge; the beams on one pin of Example 10 still answer theirs.
+
 ## Axles and axle holes: sections joined, crosses compared · 0.6.0 (kinds/axle.py, kinds/axle.json)
 
 `axle.py` registers `axle` and `axle_hole` from one base class over the two tables of `axle.json`; both claim 1 LDU sections scaled along their length and join pieces on one line either way round, an axle into a segment from one end, a hole into its middle with its depth.
