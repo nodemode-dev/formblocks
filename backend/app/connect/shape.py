@@ -13,6 +13,7 @@ class PartShape:
     body: Box | None
     footprint: Footprint | None
     cells: tuple[int, int] | None
+    slabs: tuple[Box, ...] = ()
 
     @classmethod
     def of(cls, mesh: Mesh) -> PartShape:
@@ -22,6 +23,7 @@ class PartShape:
             body=mesh.body_bounds(),
             footprint=footprint,
             cells=footprint.whole_cells() if footprint is not None else None,
+            slabs=mesh.body_slabs(),
         )
 
     @property
@@ -40,6 +42,7 @@ class PartShape:
             "body": box(self.body),
             "footprint": None if self.footprint is None else self.footprint.as_dict(),
             "cells": None if self.cells is None else list(self.cells),
+            "slabs": [box(slab) for slab in self.slabs],
         }
 
     @classmethod
@@ -57,11 +60,13 @@ class PartShape:
                 float(foot["x0"]), float(foot["x1"]), float(foot["z0"]), float(foot["z1"]), float(foot["bottom"])
             )
         cells = record.get("cells")
+        slabs = record.get("slabs")
         return cls(
             bounds=box(record.get("bounds")),
             body=box(record.get("body")),
             footprint=footprint,
             cells=(int(cells[0]), int(cells[1])) if isinstance(cells, list) and len(cells) == 2 else None,
+            slabs=tuple(found for slab in slabs if (found := box(slab)) is not None) if isinstance(slabs, list) else (),
         )
 
 

@@ -15,7 +15,7 @@ from .overrides import Overrides
 from .shape import PartInfo, PartShape
 
 FORMAT = "formblocks-connectors-cache"
-VERSION = 1
+VERSION = 2
 _SAFE = re.compile(r"[^a-z0-9._-]+")
 
 
