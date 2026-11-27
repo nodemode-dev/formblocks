@@ -299,7 +299,7 @@ The engine runs the snap; the window sends the pointer and shows the result. The
 ### The raw pose
 
 1. Find the first face the ray meets among the other placements, or else the ground plane y = 0 of the submodel.
-2. Pick the dragged part's anchor: when the face looks up (its normal within 45 degrees of (0, -1, 0)), the anchor is the dragged part's anti-stud nearest the point where the person took hold of it (for a part taken from the palette, the anti-stud nearest the centre of its footprint); when the face looks down, its stud nearest that point; otherwise, or when the part has no such connector, the centre of its bottom face.
+2. Pick the dragged part's anchor: when the face looks up (its normal within 45 degrees of (0, -1, 0)), the anchor is the dragged part's anti-stud nearest the point where the person took hold of it (for a part taken from the palette, the anti-stud nearest the centre of its footprint). Decided in 0.4.0: the window gives that point as the ray of the press (`press` on `POST /api/place/drag`); the engine meets it with the grabbed placement's own triangles and answers `held`, the index of the part's connector nearest the point met, which the window then sends as `held` for the rest of the drag and to the command that puts the selection down, so every pose of one drag is worked from the same point; when the face looks down, its stud nearest that point; otherwise, or when the part has no such connector, the centre of its bottom face.
 3. The raw pose is the current rotation with a translation that puts the anchor on the hit point.
 
 ### Resting on what is under the whole footprint
