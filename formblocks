@@ -21,9 +21,10 @@ usage: ./formblocks [command] [options]
   doctor                check the toolchain, installs and ports
   mcp                   the engine's MCP server over stdio
   cli [command] [args]  run a catalogue command from the command line
-  agents sync|check|install [--dry-run]
+  agents sync|check|status|install [--dry-run]
                         mirror skills into .claude/skills and .agents/skills and write agents/manifest.json;
-                        check the kit; register FormBlocks with Claude Code, Codex, Cursor and Antigravity
+                        check the kit; say per program what FormBlocks has given it (status [--json]);
+                        register FormBlocks with Claude Code, Codex, Cursor and Antigravity
   claude|codex|cursor|antigravity [--print-config] [args]
                         start that agent program in this folder with FormBlocks' MCP server attached
   clean [--all]         remove build output (--all also the engine venv and node_modules)
