@@ -34,7 +34,7 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `FORMBLOCKS_PORTABLE` | engine | `1` keeps the data beside the app, in `FormBlocksData`. |
 | `FORMBLOCKS_DIST` | engine, `setup/serve` | A built window folder to serve instead of `frontend/dist`. |
 | `FORMBLOCKS_DESKTOP` | engine | `1` when the desktop shell started the engine. |
-| `FORMBLOCKS_CORS_ORIGINS` | engine guard | Extra window origins accepted, for development only. |
+| `FORMBLOCKS_CORS_ORIGINS` | engine guard | Extra window origins accepted, for development only. A window on a port other than 5330 needs its origin here (`http://localhost:[window]`), or the engine refuses it with 403. |
 | `FORMBLOCKS_API_DOCS` | engine | `1` turns on the generated API pages. |
 | `FORMBLOCKS_LOG_LEVEL`, `FORMBLOCKS_LOG_BYTES` | engine | The log's level and size before it rotates. |
 | `FORMBLOCKS_WINDOW_KEY_STDOUT` | engine guard | Set by the desktop shell: the window key is handed over on standard output instead of in the page. |
@@ -53,6 +53,7 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `meshes/`, `cache/connectors/` | Part meshes and derived connectors, keyed by the library update, so a part is flattened and derived once. |
 | `session.token` | The window key of this start, mode 0600; sent as the header `x-formblocks-token`. |
 | `engine.lock` | The pid of the engine that holds the folder, so a second engine on the same folder refuses to start. |
-| `engine.port` | The running engine's pid and port; the stdio MCP server and `cli` read it to bridge to that engine. |
+| `engine.port` | The running engine's pid and port; the stdio MCP server and `cli` read it to bridge to that engine. Written only by `formblocks_engine.py`, not by `setup/boot_backend`'s uvicorn. |
+| `agent-tabs/cursor/`, `agent-tabs/antigravity/` | The working folders of Cursor's and Antigravity's dock tabs (mode 0700), with their MCP file, `AGENTS.md`, Cursor's rule and a copy of the driving pack, written at each open. |
 | `agents.json`, `agents.key` | The person's standing choice for outside agents (ask, allowed, blocked, and the programs always allowed), sealed with the key so a hand edit is noticed and falls back to asking. |
 | `Logs/formblocks-engine.log` | The engine's log, rotated by size. |
