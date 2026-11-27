@@ -1,10 +1,10 @@
 ---
 name: formblocks-harness
-description: "Use when asked to install, boot, verify, debug or extend the FormBlocks repository (the formblocks launcher, formblocks_engine.py, the engine's LDraw reader, parts library, part meshes, connection model and model commands). Works on the checkout itself as a developer agent: the ./formblocks dispatcher and setup scripts, ports 5330, 5331 and 8330, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity, the clean room and spec/ as the authority), and the three places a feature is added: a command, a router and a pane. Not for building models in a running FormBlocks through MCP; that is the formblocks-driving skill."
+description: "Use when asked to install, boot, verify, debug, extend or release the FormBlocks repository itself: its engine code (the LDraw reader, parts library, part meshes, connection model, the model and its command catalogue), its window, its setup scripts or its skill packs. Works on the checkout as a developer agent: the ./formblocks launcher, ports 5330, 5331 and 8330, doctor, selfcheck, the contract checker, agents check, looking at the window headless, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens, no emoji, HASHOUT logs, one commit identity), the clean room with spec/ as the authority, the packages and their dependency order, and adding a command, a connector kind, a router or a pane. Also the parts library and its scratch copy for checks, freezing the engine and the release. Not for building models in a running FormBlocks through its MCP tools or command line; that is formblocks-driving."
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.2.0"
+  pack-version: "0.3.0"
   audience: developer agent
 ---
 
