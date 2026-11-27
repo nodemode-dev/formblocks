@@ -6,7 +6,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from app.connect import Hit, ground_hit, placed_box
+from app.connect import Hit, Pose, ground_hit, placed_box
+from app.doc import partslist
 from app.mesh import MeshError, Triangles, box_entries, from_scene, hit_placed, part_mesh, to_scene
 from app.services import connect_host, library_host
 
@@ -60,12 +61,34 @@ def triangles(part: str) -> Triangles | None:
     return made
 
 
+@dataclass(frozen=True)
+class Item:
+    key: str
+    part: str
+    pose: Pose
+    bounds: tuple | None
+
+
+def _items(model, key: str, hash_) -> list[Item]:
+    held = connect_host.service()
+    found = []
+    for placed in hash_.all():
+        record = model.placement(placed.key)
+        inner = None if record is None else model.find(record["part"])
+        if inner is None:
+            found.append(Item(placed.key, placed.info.name, placed.pose, placed.shape.bounds))
+            continue
+        for part in partslist.walk(model, inner, None, record["colour"], record["position"], record["rotation"], (key,)):
+            found.append(Item(placed.key, part.part, Pose.from_ldraw(part.position, part.rotation), held.info(part.part).shape.bounds))
+    return found
+
+
 class Boxes:
-    def __init__(self, placed: list) -> None:
+    def __init__(self, items: list[Item]) -> None:
         kept = []
         lows, highs = [], []
-        for item in placed:
-            box = placed_box(item.pose, item.shape.bounds)
+        for item in items:
+            box = placed_box(item.pose, item.bounds)
             if box is None:
                 continue
             corners = to_scene(np.asarray(box, dtype=np.float64))
@@ -84,7 +107,7 @@ def boxes(model, key: str, stamp) -> Boxes:
         known = _BOXES.get(key)
         if stamp is not None and known is not None and known[0] == marker:
             return known[1]
-    made = Boxes(hash_.all())
+    made = Boxes(_items(model, key, hash_))
     with _LOCK:
         _BOXES[key] = (marker, made)
     return made
@@ -115,7 +138,7 @@ def pick(model, key: str, origin, direction, skip=(), stamp=None, ground: bool =
             item = held.placed[int(index)]
             if item.key in left_out:
                 continue
-            shape = triangles(item.info.name)
+            shape = triangles(item.part)
             if shape is None:
                 continue
             found = hit_placed(shape, item.pose.translation, item.pose.rotation, o, d)

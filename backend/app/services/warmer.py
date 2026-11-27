@@ -22,14 +22,12 @@ def _warm_once() -> None:
         with doc.lock:
             key = doc.editing
             stamp = fitting.stamp_of(doc)
-            parts = {doc.model.placement(pid)["part"] for pid in doc.model.ids(key)}
-            picking.boxes(doc.model, key, stamp)
+            parts = {item.part for item in picking.boxes(doc.model, key, stamp).placed}
             connect_host.hidden(doc.model, key, stamp)
         for part in sorted(parts):
             if _WAKE.is_set():
                 return
-            if doc.model.find(part) is None:
-                picking.triangles(part)
+            picking.triangles(part)
     except NoLibrary:
         return
 

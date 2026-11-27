@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A use of a submodel is picked on its parts' triangles · 0.3.0 (app/services/picking.py, app/services/warmer.py)
+
+A use has no part triangles of its own, so the pick passed through it and the ghost fell to the ground behind it. The pick's items are now the submodel's library placements as before plus, for each use, every library part inside it at its world place (`partslist.walk` from the use's position, turn and colour, cut before it could reach the submodel being edited again), each item answering for the use's id. A hit on any of them is a hit on the use, which is what the person pointed at; the ghost then rests on it at the grid, since uses offer no connectors in 0.x. The warmer loads the triangles of exactly the items the boxes hold, so the parts inside uses are warm too. Checked against an engine on 8344: two stacked 3001 bricks packed into `Tower` and a second use placed at x = 200; a ray down at x = 205 picked the second use at scene y = 24, and a preview there rested a 3001 on it on the grid.
+
 ## part.fit's ray meets real triangles too · 0.3.0 (app/cmd/fitting.py, app/services/picking.py)
 
 `part.fit` with `origin` and `direction` still met placement boxes through the connection lane's `first_hit`, so an agent asking where a ray puts a part could get another answer than the window's preview for the same ray. It now asks `picking.pick_ldraw`, which turns the LDraw ray into scene axes with the mesh package's conversion, picks on triangles and gives the hit back as a connection `Hit` in LDraw axes; the hidden and moving placements are passed through as before. Checked against an engine on 8344 with a 3001 at (0, -24, 0): rays straight down at (5, 3) and (25, 3) seat on it with 8 and 6 pairs, one at (300, 3) seats on the ground lattice, and one pointing up answers no position.
