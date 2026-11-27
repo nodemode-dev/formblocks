@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The engine client speaks the model's real answers · 0.3.0 (src/io/api.ts)
+
+The types now follow what the engine answers at 0.2.0, read from a running engine rather than guessed: a placement carries `open` and `use` besides its part, colour, place and step; a submodel carries its uses and its steps, each step naming its placement ids; the document's state (selection, step shown, step count, submodel and path of submodels being edited, file and its kind, unsaved mark, the labels of the next undo and redo, revision) comes with both `GET /api/doc` and `GET /api/doc/changes`, and a changes answer either lists what was added, changed and removed since a revision or says `reset` and carries the whole document. Beside them: settings (grid step, snap, overlap), the library's status with its card, the colour table, one part's description, and a part's mesh as raw bytes, which is the one call that does not read JSON. `get` and `put` are the plain calls the palettes are handed.
+
+Placing asks `POST /api/place/preview`, which the engine lane is adding at 0.3.0. Until an engine answers it, the first 404 or 405 switches the client to the catalogue's `part.fit` with the pointer ray as `origin` and `direction`, which answers the same place, rotation, seat and block, so placing works against either engine and nothing else in the window knows which one it talked to.
+
 ## The splash shows the owner's mark · 0.3.0 (public/splash.html)
 
 This replaces the placeholder of "The splash is FormCAD's" below: the inline square with the letter F is gone and the card shows `mark.png`, the mark without its tile, at 96 pixels. The picture is a plain `img` with its width and height written in the tag, so the card lays out the same before and after the picture decodes. The picture has transparent margins around the bricks, so it is pulled up and down by 12 pixels to keep the gap to the words what it was. Looked at headless at 360 by 280: the bricks sit centred over "Starting FormBlocks" and the bar.
