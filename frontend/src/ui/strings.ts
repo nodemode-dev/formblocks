@@ -113,8 +113,8 @@ export const S = {
     saveButton: 'Save',
     filterCsv: 'Parts list',
     filterTsv: 'Parts list, tab separated',
-    cmdSave: { title: 'Save Parts List', summary: 'Save the parts list as a CSV file with LDraw part numbers, descriptions, LDraw colour numbers, colour names and counts.' },
-    cmdShow: { title: 'Show Parts List', summary: 'Show the Parts tab: every part and colour the model needs, with counts.' },
+    cmdSave: { title: 'Save Parts List as CSV', summary: 'Choose a file and save the parts list in it as CSV, with LDraw part and colour numbers and names.' },
+    cmdShow: { title: 'Show Parts Tab', summary: 'Show the Parts tab: every part and colour the model needs, with counts.' },
     cmdCopy: { title: 'Copy Parts List', summary: 'Copy the parts list as tab separated text, ready to paste into a spreadsheet.' },
   },
   tree: {
