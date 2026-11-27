@@ -542,7 +542,7 @@ This is 0.5.0, in active development and functional. Here is what is not there, 
 
 **Not proven**
 
-- Only Linux has run FormBlocks from source. macOS and Windows are made to work and have not been run, and no `.bat` file has been run. One desktop (Tauri) build has been made, on Linux only, unsigned (a deb and an AppImage); it started its engine and drew the window under a virtual display. No macOS or Windows desktop build, signing or updater has been run.
+- Only Linux has run FormBlocks from source. macOS and Windows are made to work and have not been run, and no `.bat` file has been run. One desktop (Tauri) build has been made, on Linux only, unsigned (a deb, an rpm and an AppImage); each started its engine and drew the window under a virtual display, and a start that fails showed its reason in a dialog. No macOS or Windows desktop build, signing or updater has been run.
 - The window was run headless with software drawing, so how fast it draws on a real graphics card is not measured.
 - No agent program has been run signed in, so no real conversation has been seen with any of the four. The launcher and the dock's terminal on Windows, and a first message typed into a tab there, were made to work and checked only by taking the Windows paths on Linux; no `.bat` file has run.
 - A very large model has not been tried.
