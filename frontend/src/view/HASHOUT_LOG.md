@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## On a slow machine the camera moves without edge lines, and they come back when it stops · 0.4.0 (pace.ts, batch.ts, model-scene.ts, picture.ts, index.ts)
+
+With optional lines cheap, the edges were the next cost after the faces: about 290 ms of a 750 ms frame on the 2,196-placement check model in software rendering, for lines that a moving eye barely reads. `Pace` looks at each frame before it is drawn: when the camera has moved since the last frame and the last moving frame was more than 60 ms earlier, the machine cannot keep up, so the batches hide their edge and optional lines; 180 ms after the camera stops it shows them again and asks for one frame. On a machine that keeps up nothing changes, since its frames come every 16 ms. A picture always draws the lines whatever the pace was. Measured with the right button orbiting the check model: the median slow frame fell from 750 ms to 483 ms and the busy time of the orbit from 42 s to 22 s, and once still the view had its 98 draw calls and 802,224 line segments back.
+
 ## A part with no mesh is drawn as a marked box · 0.4.0 (missing.ts, model-scene.ts)
 
 Opening every file of the library's `models` folder in turn showed that a placement whose mesh the engine refuses was simply not drawn: `car.dat` and `pyramid.dat` are "moved to" notes that hold one reference to `car.ldr` or `pyramid.ldr`, which the mesh route answers 404 because they are models, not parts, and the view showed an empty ground with a fit around nothing. `spec/LDRAW.md` ("Looking a file up", rule 6) keeps such a placement and draws it as a marked box. The batch of a part whose mesh failed now takes one shared box of 20 by 24 by 20 LDU, a brick's footprint and height hanging below the origin as a part does, with its edges and the diagonals of each face as edge lines, drawn in the placement's colour and picked, selected and moved like any part. The reason stays with the shape store, and the view's counts list the part as missing rather than as drawn.

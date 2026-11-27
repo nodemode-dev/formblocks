@@ -118,6 +118,7 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
   const background = spec.background === 'white' ? WHITE : transparent ? null : host.ink().background;
 
   const before = model.look();
+  const linesShown = model.linesShown;
   const sceneBackground = scene.background;
   const groundShown = ground.mesh.visible;
   const hidden = host.hide.map((o) => o.visible);
@@ -126,6 +127,7 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
   const target = new THREE.WebGLRenderTarget(Math.min(width, TILE), Math.min(height, TILE), { samples: SAMPLES, colorSpace: THREE.SRGBColorSpace });
 
   try {
+    model.showLines(true);
     model.setLook(lookFor(host, spec, before, background));
     await model.ready();
     const camera = cameraFor(host, spec, width / height);
@@ -167,6 +169,7 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
     ground.mesh.visible = groundShown;
     host.hide.forEach((o, i) => { o.visible = hidden[i] ?? true; });
     model.setLook(before);
+    model.showLines(linesShown);
     host.redraw();
   }
 }

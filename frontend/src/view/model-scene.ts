@@ -82,6 +82,7 @@ export class ModelScene {
   private lastStep: number | null = null;
   private plain = false;
   private fadeInk: THREE.Color | null = null;
+  private lines = true;
   private readonly scratch = new THREE.Matrix4();
 
   constructor(
@@ -207,6 +208,16 @@ export class ModelScene {
     this.plain = look.plain;
     this.fadeInk = look.fadeInk;
     this.refreshAll();
+  }
+
+  get linesShown(): boolean {
+    return this.lines;
+  }
+
+  showLines(on: boolean): void {
+    if (on === this.lines) return;
+    this.lines = on;
+    for (const batch of this.batches.values()) batch.showLines(on);
   }
 
   ready(): Promise<void> {
@@ -544,6 +555,7 @@ export class ModelScene {
     let batch = this.batches.get(key);
     if (batch) return batch;
     batch = new Batch(part, colour, this.root, this.materials, this.materials.faces, this.materials.lines);
+    batch.showLines(this.lines);
     this.batches.set(key, batch);
     const made = batch;
     void Promise.all([this.shapes.load(part), this.tableReady]).then(([shape]) => {

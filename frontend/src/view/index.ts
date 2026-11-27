@@ -10,6 +10,7 @@ import { Ground } from './ground';
 import { makeLights } from './lights';
 import { Materials } from './materials';
 import { ModelScene } from './model-scene';
+import { Pace } from './pace';
 import { aimOf } from './named-views';
 import { groundHit, pickBox, pickRay, type Hit, type ScreenRect } from './pick';
 import { ShapeStore } from './shapes';
@@ -80,9 +81,11 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const ghost = new Ghost(shapes, table, materials, ink, invalidate, tableReady);
   const thumbs = new Thumbnails((part) => shapes.load(part), table, materials, tableReady);
   scene.add(lights.group, ground.mesh, model.root, ghost.group);
+  const pace = new Pace(model, rig.camera, invalidate);
 
   function draw(): void {
     frame = 0;
+    pace.before(performance.now());
     if (renderer.getPixelRatio() !== Math.min(window.devicePixelRatio || 1, 2)) resize();
     if (boundsDirty) {
       boundsDirty = false;
