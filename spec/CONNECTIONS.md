@@ -619,6 +619,34 @@ Step 2 of "The raw pose" gains one case. When the person took hold of the part b
 - Held by a clip, a bar or a hinge half that is not seated, a quarter turn is about the vertical through the anchor, not about the anchor's own axis: turning a clip about its own axis would never line it up with a bar.
 - The engine gives the hinge axes a placement is joined on, one per joined pair whose freedom is a hinge: the partner placement, the axis as a point and a direction (in the window's scene axes, and in LDraw axes), the opening angle (the turn about the direction from the partner's ref to the placement's own, so flat reads 180) and the allowed range. Turning about one moves the turned half, and whatever moves with it, as one rigid body about that line; the partner stays where it is. The motion is a turn about a line through the axis point, so the joined point stays joined.
 
+### Worked snaps: a clip along a bar, and hinge halves
+
+Run with `part.fit` through an engine on the 2026-10 library on 27 November 2026, each part fitted from a raw position near its partner, snapping on and the overlap check off.
+
+A Bar 3L (`87994.dat`, Example 6) stands at (0, -80, 0), so its free length runs from y = -80 to -20 and its middle is y = -50. A Plate 1 x 1 with Clip (`4085c.dat`, Example 5), unturned, is fitted with its clip's centre 2 LDU to the side of the bar and 1 LDU off it, at the heights in the first column. The clip's jaws keep it from y = -76 to -24.
+
+| Clip's raw height | Stud step | Plate step | Fine step |
+| --- | --- | --- | --- |
+| -76 | -70 | -70 | -76 |
+| -63 | -70 | -60 | -63 |
+| -55 | -50 | -50 | -55 |
+| -47 | -50 | -50 | -47 |
+| -38 | -30 | -40 | -38 |
+| -27 | -30 | -30 | -27 |
+| -21 | -30 | -30 | -24 |
+
+Every seat puts the clip's centre on the bar's axis, x = 0 and z = 0, joined to the bar. With one clip placed at -50 at the Stud step, a second clip held at the same height is refused (the stretch from -54 to -46 is taken), and one held at -37 seats at -30. Pointed at the bar's side with the pointer, the plate is anchored by its clip and seats the same way: rays at scene heights 50, 33 and 62 seat it at -50, -30 and -70.
+
+Hinge halves, the first part placed at (0, -100, 0), clear of the ground:
+
+| Placed | Fitted | Raw position and turn | Result |
+| --- | --- | --- | --- |
+| `44302a.dat` | `44301a.dat` | (63, -102, 2), half turn about y | seated at (60, -100, 0), one pair, mark at (30, -98, 0) |
+| `44302a.dat` | `44301a.dat` | (2, -101, 1), unturned | not seated: the refs are 0 degrees apart |
+| `44302a.dat` | `44301a.dat` | (38, -74, 1), quarter turn about z | seated at (28, -68, 0), folded at a right angle |
+| `4275b.dat` | `4276b.dat` | (58, -103, 4), half turn about y | seated at (60, -100, 0) |
+| `4275b.dat` | `4275b.dat` | (58, -103, 4), half turn about y | not seated: two three-finger halves do not pair |
+
 ## The grid fallback
 
 When the snap finds no seat, when snapping is off, or when the part has no connectors, the raw pose is rounded to a grid. The person picks the step, named as in `spec/NAMES.md`; Stud is the default. The steps and their values are the same as in `spec/SPEC.md` section 7.2.
