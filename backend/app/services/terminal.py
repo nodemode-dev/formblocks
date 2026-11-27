@@ -59,6 +59,7 @@ class Session:
 
 
 SESSIONS: dict[str, Session] = {}
+_feed_lock = threading.Lock()
 _loop: asyncio.AbstractEventLoop | None = None
 _port = {"value": config.BACKEND_PORT}
 
@@ -229,6 +230,23 @@ def get(sid: str) -> Session:
 
 def live(kind: str) -> Session | None:
     return next((s for s in SESSIONS.values() if s.kind == kind and s.alive), None)
+
+
+def feed(title: str = "Outside agents") -> tuple[Session, bool]:
+    with _feed_lock:
+        session = next((s for s in SESSIONS.values() if s.kind == "agent"), None)
+        if session is not None:
+            return session, False
+        session = Session(uuid.uuid4().hex[:12], title, "", None, "agent")
+        session.alive = True
+        SESSIONS[session.id] = session
+        return session, True
+
+
+def feed_write(session: Session, text: str) -> None:
+    text = text.replace("\r\n", "\n").replace("\n", "\r\n")
+    session.keep(text)
+    _send(session, text)
 
 
 def listing() -> list[dict]:
