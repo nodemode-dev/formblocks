@@ -1,6 +1,6 @@
 .pp-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, auto);
   gap: var(--hair-gap);
   padding: var(--hair-gap);
   border-radius: var(--radius);
@@ -16,7 +16,7 @@
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
-  font-size: var(--fs-12);
+  font-size: var(--fs-11);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

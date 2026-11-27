@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The four tab names fit the default panel whole · 0.3.0 (list-tabs.css)
+
+Looked at in the 264 pixel panel, four equal columns at the 12 pixel size cut "Categories" and "Favourites" to "Categ..." and "Favour...". The columns are now sized by their names at the 11 pixel size, which fits all four in full, the Hidden slot included. The widths still do not depend on which tab is chosen or whether Hidden is shown, so no tab moves.
+
 ## A tile is as narrow as its picture · 0.3.0 (tile.css)
 
 Looked at in the 264 pixel panel, the medium size gave two columns of wide tiles with a lot of empty card around each picture, because the least tile width added `--space-2` to the picture and its padding. The least width is now the picture plus its padding, which gives four columns at the small size, three at the medium and two at the large in the default panel; the grid still shares the spare width out, so the columns fill the panel.
