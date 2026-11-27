@@ -46,12 +46,13 @@ class DragBody(BaseModel):
     held: int | None = Field(None, ge=0)
     ids: list[str] = Field(default_factory=list, max_length=args.ID_MAX)
     snap: bool | None = None
+    copy: bool = False
 
 
 def drag(body: DragBody) -> dict:
     doc = document()
     with doc.lock:
-        found = placing.drag(doc, doc.editing, body.grab, body.ray.origin, body.ray.dir, body.rotation, body.held, body.ids or None, body.snap, stamp=fitting.stamp_of(doc))
+        found = placing.drag(doc, doc.editing, body.grab, body.ray.origin, body.ray.dir, body.rotation, body.held, body.ids or None, body.snap, stamp=fitting.stamp_of(doc), copy=body.copy)
         return placing.drag_answer(found) | {"revision": doc.revision}
 
 

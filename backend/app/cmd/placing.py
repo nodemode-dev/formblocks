@@ -115,11 +115,11 @@ def dragged(doc, key: str, grab: str, ids) -> list:
     return chosen
 
 
-def drag(doc, key: str, grab: str, origin: list, direction: list, rotation: list | None = None, held: int | None = None, ids=None, snap=None, stamp=None) -> Drag:
+def drag(doc, key: str, grab: str, origin: list, direction: list, rotation: list | None = None, held: int | None = None, ids=None, snap=None, stamp=None, copy: bool = False) -> Drag:
     chosen = dragged(doc, key, grab, ids)
     record = doc.model.placement(grab)
     turn = record["rotation"] if rotation is None else None
-    found = attempt(doc, key, record["part"], origin, direction, rotation, held, chosen, snap, stamp, turn)
+    found = attempt(doc, key, record["part"], origin, direction, rotation, held, () if copy else chosen, snap, stamp, turn)
     pose = None if found.tried is None else found.tried.pose
     if pose is None:
         return Drag(grab, chosen, found, {})
@@ -132,11 +132,11 @@ def drag(doc, key: str, grab: str, origin: list, direction: list, rotation: list
         else:
             moved = rigid.compose(Pose.from_ldraw(p["position"], p["rotation"]))
         moves[pid] = Pose(tuple(round(v, 9) + 0.0 for v in moved.rotation), tuple(round(v, 3) + 0.0 for v in moved.translation))
-    clashes = () if found.blocked else _clashes(doc, key, moves, grab, stamp)
+    clashes = () if found.blocked else _clashes(doc, key, moves, grab, stamp, () if copy else list(moves))
     return Drag(grab, chosen, found, moves, clashes)
 
 
-def _clashes(doc, key: str, moves: dict, grab: str, stamp) -> tuple:
+def _clashes(doc, key: str, moves: dict, grab: str, stamp, staying_out) -> tuple:
     if len(moves) < 2 or not connect_host.options().overlap.enabled:
         return ()
     hash_ = connect_host.hash_of(doc.model, key, stamp)
@@ -146,7 +146,7 @@ def _clashes(doc, key: str, moves: dict, grab: str, stamp) -> tuple:
         if pid == grab:
             continue
         placed = Placed.of(pid, 0, pose, held.info(doc.model.placement(pid)["part"]))
-        for other in neighbours(hash_, placed.info, pose, reach=0.0, exclude=list(moves)):
+        for other in neighbours(hash_, placed.info, pose, reach=0.0, exclude=list(staying_out)):
             if joined(placed, other):
                 continue
             depth = box_overlap(placed.info, pose, other.info, other.pose)

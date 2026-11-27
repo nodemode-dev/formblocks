@@ -61,6 +61,39 @@ def move_at_ray(doc, grab: str, origin: list, direction: list, rotation=None, he
 
 
 @command(
+    "part.duplicate_at_ray",
+    "Duplicate at Pointer",
+    "Drop copies of a selection where a pointer ray in the window's scene axes takes the copy of the grabbed placement, seated, on the grid or refused as the drag preview with copy answers; the copies keep their colours and places relative to one another, go into the step shown and become the selection. One undo step.",
+    params=(
+        Param("grab", "string", "The placement whose copy is held under the pointer, such as p12.", True, 40),
+        *placing.ray_params(),
+        placing.scene_rotation_param(),
+        placing.held_param(),
+        args.ids_param("The placements copied with it; the selection when the grabbed placement is in it, else that placement alone."),
+        fitting.snap_param(),
+    ),
+)
+def duplicate_at_ray(doc, grab: str, origin: list, direction: list, rotation=None, held=None, ids=None, snap=None) -> dict:
+    key = doc.editing
+    found = placing.drag(doc, key, grab, origin, direction, rotation, held, ids, snap, copy=True)
+    if not found.moves:
+        raise CommandError("direction: the pointer ray meets no part and never reaches the ground, so there is nowhere to put the copies.")
+    if found.blocked:
+        pairs = list(found.found.final.overlaps if found.found.final is not None else ()) + list(found.clashes)
+        raise CommandError("ids: the copies would overlap %s with the overlap check on, so none was made." % ", ".join("%s by %s LDU" % (o.b, round(o.depth, 1)) for o in pairs))
+    made = []
+    for pid, pose in found.moves.items():
+        copy = dict(doc.model.placement(pid))
+        copy["position"] = args.position([float(v) for v in pose.translation])
+        copy["rotation"] = [float(v) for v in pose.rotation]
+        copy["hidden"] = False
+        made.append(doc.model.insert(key, doc.target_step(key), copy))
+    doc.view["selection"] = list(made)
+    doc.label = "Duplicate %s" % args.count(len(made))
+    return {"placements": [views.placement_json(doc.model, pid) for pid in made], "from": list(found.moves), "preview": placing.drag_answer(found)}
+
+
+@command(
     "part.pick",
     "Pick at Pointer",
     "Name the placement of the submodel being edited that a pointer ray in the window's scene axes meets first on its real triangles, with the point and the face's normal, or the ground; hidden parts are passed through.",
