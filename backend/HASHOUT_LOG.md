@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A drag is held where the person took hold · 0.4.0 (app/cmd/placing.py, app/routers/place.py)
+
+`CONNECTIONS.md` "The raw pose" holds a dragged part by its anti-stud nearest the point where the person took hold of it, but the drag route had only a connector index to go on, which the window cannot know, so every drag held the part by the middle of its underside and a brick pressed at one end jumped half its length under the pointer at the first move. `POST /api/place/drag` now takes the ray of the press as `press`; the engine meets it with the grabbed placement's own triangles (the same ray test as picking, on that placement alone), turns the point into the part's axes and answers `held`, the index of the part's connector nearest it. The window sends that index as `held` from then on and to `part.move_at_ray` or `part.duplicate_at_ray` on the drop, which already take it, so the drop seats exactly as the last preview did. `held` given wins over `press`. Checked against the 2026-10 library: a 3001 at the origin pressed straight down at its end stud (30, 10) and pointed at x = 130 lands with its centre at x = 100, the pressed end under the pointer; without `press` it lands at 120.
+
 ## The contract route names the agent tab's kind · 0.4.0 (app/routers/terminal.py)
 
 `GET /api/terminal/contract` lists the kinds of tab this engine can return, and the engine now returns `agent` (the read-only Outside agents tab) besides the shell and the four programs, so the list ends with it. Only `shell` and the programs can be opened by `POST`; `agent` is made by the engine. Checked on the engine at 8341: the route answered the six kinds.

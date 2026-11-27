@@ -47,12 +47,14 @@ class DragBody(BaseModel):
     ids: list[str] = Field(default_factory=list, max_length=args.ID_MAX)
     snap: bool | None = None
     copies: bool = Field(False, alias="copy")
+    press: Ray | None = None
 
 
 def drag(body: DragBody) -> dict:
     doc = document()
     with doc.lock:
-        found = placing.drag(doc, doc.editing, body.grab, body.ray.origin, body.ray.dir, body.rotation, body.held, body.ids or None, body.snap, stamp=fitting.stamp_of(doc), copy=body.copies)
+        press = None if body.press is None else [body.press.origin, body.press.dir]
+        found = placing.drag(doc, doc.editing, body.grab, body.ray.origin, body.ray.dir, body.rotation, body.held, body.ids or None, body.snap, stamp=fitting.stamp_of(doc), copy=body.copies, press=press)
         return placing.drag_answer(found) | {"revision": doc.revision}
 
 
