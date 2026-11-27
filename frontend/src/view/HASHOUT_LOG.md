@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## What 2,000 placements cost here, and what could not be measured · 0.3.0 (measurement only)
+
+A model of 2,000 placements (eight brick and plate parts in ten colours, built by 2,000 `part.place` commands on an engine of its own) draws in 81 draw calls a frame, and the window's JavaScript spends 0.85 ms a frame issuing them, measured between the first and last draw call of each frame while orbiting with the right button. Selecting all 2,000 takes 7 ms and uploads the tint arrays once; a click or a wheel step tests a ray in under a millisecond. This machine has no GPU: headless Chrome draws through SwiftShader on the CPU, where a frame of about two million triangles with 4x multisampling took a median 617 ms (434 ms with the low-quality meshes), so the plan's "orbits smoothly on the development machine" could not be shown here; the JavaScript side leaves the frame budget almost entirely to the GPU. Layout shift measured with CPU throttled 4x and the network slowed, on a hard reload and through a box drag in both directions, a click, a right-drag orbit, a wheel zoom, a preset view and a fit: 0. No DOM node outside the canvas changed while the car's meshes arrived.
+
 ## The model is drawn again when the GPU context comes back · 0.3.0 (index.ts)
 
 A system under memory pressure, a driver reset or a software renderer can take the WebGL context away. three keeps the scene on the CPU side and rebuilds its GPU objects when the context is restored, but the viewport draws only on demand, so after a restore the canvas stayed empty until the person happened to move the camera. The canvas's `webglcontextrestored` event now asks for a frame. Checked headless with the lose-context extension: after a loss and a restore with no input in between, the car is drawn again in full.
