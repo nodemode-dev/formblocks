@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The model tree and the parts list end on a whole row, and an empty Submodels list takes its note's height · 0.6.0 (src/styles/tree.css, src/styles/partslist.css)
+
+Both lists are windowed with fixed rows and snap their scrolling to row starts, but their boxes took whatever height the tab gave, so the last row was cut through its middle (at 1280 by 720 the tree showed four and a half rows). Each list is now `round(down, 100%, row)` high and starts at the top of its area, so the few pixels left over are empty space under the last whole row. The Submodels list under the tree had a floor of three tree rows (84 pixels) whether or not it held a submodel, which at 1024 by 700 left the tree three rows; its row is now `minmax(auto, 1fr)`: as tall as its note when there is no submodel, at least two rows when there are, and still a fifth of a tall tab. Measured headless with the car: the tree shows four whole rows at 1024 by 700 and 1280 by 720 (it showed three and four and a half), eight at 1440 by 900.
+
 ## The right column shows whole rows: the palette and Details on a 28 pixel step · 0.6.0 (src/ui/splits.ts, src/ui/details.ts, src/ui/palette/colour-layout.ts, src/ui/palette/colour-palette.css, src/styles/details.css, src/styles/shell.css, src/styles/tokens.css)
 
 Looked at headless with the car and a part selected, at 1920 by 1080, 1440 by 900, 1366 by 768, 1280 by 720 and 1024 by 700, the dock closed, at the bottom and at the right. At 1280 by 720 the palette's 216 pixels held the current colour, the search, the hues, Recent and the word "Solid", and no solid swatch; Details at 148 pixels showed the Position row and cut the Height row through its middle; with the dock at the bottom at 1440 by 900 the palette sat at its least height with the same empty Solid heading. The least heights were set without the Recent row and the Details id line, so a section at its least showed less than `SPEC.md` 1.2 promises, and nothing kept a row from being cut.

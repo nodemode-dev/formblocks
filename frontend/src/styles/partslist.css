@@ -14,7 +14,7 @@
 .ui-plist-sort-btn.is-on .ui-plist-dir { visibility: visible; }
 .ui-plist-sort-btn.is-up .ui-plist-dir { transform: rotate(180deg); }
 
-.ui-plist-list { grid-area: 3 / 1 / 4 / 2; min-height: 0; padding: 0 var(--space-1); }
+.ui-plist-list { grid-area: 3 / 1 / 4 / 2; align-self: start; height: round(down, 100%, var(--plist-row-h)); min-height: 0; padding: 0 var(--space-1); }
 .ui-plist-empty { grid-area: 3 / 1 / 4 / 2; align-self: start; margin: 0; padding: var(--space-3); pointer-events: none; }
 .ui-plist-empty[hidden] { display: none; }
 

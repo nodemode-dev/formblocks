@@ -1,4 +1,4 @@
-.ui-tree { display: grid; grid-template-rows: auto auto minmax(0, 4fr) minmax(calc(var(--tree-row-h) * 3), 1fr); height: 100%; min-height: 0; }
+.ui-tree { display: grid; grid-template-rows: auto auto minmax(0, 4fr) minmax(auto, 1fr); height: 100%; min-height: 0; }
 .ui-tree-filter { padding: var(--space-2) var(--space-2) var(--space-1); }
 .ui-tree-filter .ui-input { width: 100%; height: var(--ctl-sm); font-size: var(--fs-12); }
 .ui-tree-head { display: grid; grid-template-columns: minmax(0, 1fr) var(--num-w); column-gap: var(--space-2); padding: var(--space-1) var(--space-3); color: var(--text-secondary); font-size: var(--fs-11); font-weight: var(--fw-bold); }
@@ -11,7 +11,7 @@
 .ui-vlist-canvas > [hidden] { display: none; }
 .ui-vlist:focus-visible .ui-vlist-canvas > .is-current { box-shadow: inset 0 0 0 var(--focus-w) var(--accent-line); }
 
-.ui-tree-list { grid-area: 3 / 1 / 4 / 2; min-height: 0; padding: 0 var(--space-1); }
+.ui-tree-list { grid-area: 3 / 1 / 4 / 2; align-self: start; height: round(down, 100%, var(--tree-row-h)); min-height: 0; padding: 0 var(--space-1); }
 .ui-tree-empty { grid-area: 3 / 1 / 4 / 2; align-self: start; margin: 0; padding: var(--space-3); }
 .ui-tree-empty[hidden] { display: none; }
 
@@ -46,9 +46,10 @@
 .ui-tree-eye:hover { background: var(--bg-hover); color: var(--text-primary); }
 .ui-tree-eye .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
 
-.ui-tree-subs { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-top: var(--line-w) solid var(--line-1); }
+.ui-tree-subs { display: grid; grid-template-rows: auto minmax(auto, 1fr); border-top: var(--line-w) solid var(--line-1); }
 .ui-tree-subs-head { padding: var(--space-2) var(--space-3) var(--space-1); color: var(--text-secondary); font-size: var(--fs-11); font-weight: var(--fw-bold); }
 .ui-tree-subs-list { grid-area: 2 / 1 / 3 / 2; min-height: 0; overflow-y: auto; padding: 0 var(--space-1) var(--space-1); }
+.ui-tree-subs-list:not(:empty) { min-height: calc(var(--tree-row-h) * 2 + var(--space-1)); }
 .ui-tree-subs-empty { grid-area: 2 / 1 / 3 / 2; margin: 0; padding: 0 var(--space-3); }
 .ui-tree-subs-empty[hidden] { display: none; }
 .ui-tree-sub { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); align-items: center; width: 100%; height: var(--tree-row-h); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); font-size: var(--fs-12); text-align: left; cursor: pointer; }
