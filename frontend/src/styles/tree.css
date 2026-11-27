@@ -1,0 +1,40 @@
+.ui-tree { display: grid; grid-template-rows: auto auto minmax(0, 3fr) minmax(0, 1fr); height: 100%; min-height: 0; }
+.ui-tree-filter { padding: var(--space-2) var(--space-2) var(--space-1); }
+.ui-tree-filter .ui-input { width: 100%; height: var(--ctl-sm); font-size: var(--fs-12); }
+.ui-tree-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); padding: var(--space-1) var(--space-3); color: var(--text-secondary); font-size: var(--fs-11); font-weight: var(--fw-bold); }
+.ui-tree-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-tree-count { color: var(--text-muted); font-weight: var(--fw-regular); font-variant-numeric: tabular-nums; }
+.ui-tree-list { grid-area: 3 / 1 / 4 / 2; min-height: 0; overflow-y: auto; padding: 0 var(--space-1) var(--space-2); }
+.ui-tree-empty { grid-area: 3 / 1 / 4 / 2; align-self: start; margin: 0; padding: var(--space-3); }
+.ui-tree-empty[hidden] { display: none; }
+
+.ui-tree-row { --depth: 0; display: grid; grid-template-columns: var(--icon) var(--swatch) minmax(0, 1fr) auto calc(var(--space-6)) var(--ctl-sm); align-items: center; column-gap: var(--space-2); height: var(--tree-row-h); padding: 0 var(--space-1) 0 calc(var(--space-1) + var(--depth) * var(--tree-indent)); border-radius: var(--radius-sm); color: var(--text-primary); font-size: var(--fs-12); cursor: default; content-visibility: auto; contain-intrinsic-size: auto var(--tree-row-h); }
+.ui-tree-row:hover { background: var(--bg-hover); }
+.ui-tree-row.is-selected { background: var(--row-selected); }
+.ui-tree-row.is-inner, .ui-tree-row.is-hidden { color: var(--text-muted); }
+.ui-tree-row.is-hidden .ui-tree-swatch, .ui-tree-row.is-inner .ui-tree-swatch { opacity: var(--row-dim); }
+.ui-tree-row.is-missing .ui-tree-name { color: var(--warn); }
+.ui-tree-twist { display: inline-grid; place-items: center; width: var(--icon); height: var(--icon); padding: 0; border: 0; background: transparent; color: var(--text-muted); cursor: pointer; }
+.ui-tree-twist:empty { cursor: default; }
+.ui-tree-twist .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.ui-tree-swatch { width: var(--swatch); height: var(--swatch); border: var(--line-w) solid var(--swatch-line); border-radius: var(--radius-xs); background: var(--line-2); }
+.ui-tree-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-tree-num { max-width: calc(var(--cell-w) * 1.2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--fs-11); }
+.ui-tree-step { color: var(--text-muted); font-size: var(--fs-11); font-variant-numeric: tabular-nums; text-align: right; }
+.ui-tree-eye { display: inline-grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer; visibility: hidden; }
+.ui-tree-eye[hidden] { display: inline-grid; visibility: hidden; }
+.ui-tree-row:hover .ui-tree-eye:not([hidden]), .ui-tree-row.is-hidden .ui-tree-eye:not([hidden]), .ui-tree-eye:focus-visible { visibility: visible; }
+.ui-tree-eye:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ui-tree-eye .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
+
+.ui-tree-subs { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-top: var(--line-w) solid var(--line-1); }
+.ui-tree-subs-head { padding: var(--space-2) var(--space-3) var(--space-1); color: var(--text-secondary); font-size: var(--fs-11); font-weight: var(--fw-bold); }
+.ui-tree-subs-list { grid-area: 2 / 1 / 3 / 2; min-height: 0; overflow-y: auto; padding: 0 var(--space-1) var(--space-1); }
+.ui-tree-subs-empty { grid-area: 2 / 1 / 3 / 2; margin: 0; padding: 0 var(--space-3); }
+.ui-tree-subs-empty[hidden] { display: none; }
+.ui-tree-sub { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); align-items: center; width: 100%; height: var(--tree-row-h); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); font-size: var(--fs-12); text-align: left; cursor: pointer; }
+.ui-tree-sub:hover { background: var(--bg-hover); }
+.ui-tree-sub.is-editing { background: var(--row-selected); }
+.ui-tree-sub-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-tree-sub-uses { color: var(--text-muted); font-size: var(--fs-11); }
+.ui-tree-sub.is-unused .ui-tree-sub-uses { color: var(--warn); }

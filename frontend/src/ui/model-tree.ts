@@ -1,0 +1,186 @@
+import type { Placement, SubmodelInfo } from '../io/api';
+import { askPart, colourOf, onColours, partInfo } from '../io/lookup';
+import { docStore } from './doc-store';
+import { el, patchList, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from './dom';
+import { icon } from './icons';
+import { runCommand } from './run';
+import { tabHost } from './tabs';
+import { S, fill, plural } from './strings';
+
+const T = S.tree;
+const MAX_DEPTH = 8;
+
+interface Row { key: string; p: Placement; depth: number; inner: boolean; top: string }
+
+const ROW = `<div class="ui-tree-row" role="treeitem"><button class="ui-tree-twist" type="button" tabindex="-1"></button><span class="ui-tree-swatch"></span><span class="ui-tree-name"></span><span class="ui-tree-num"></span><span class="ui-tree-step"></span><button class="ui-tree-eye" type="button" tabindex="-1"></button></div>`;
+const SUB = `<button class="ui-tree-sub" type="button"><span class="ui-tree-sub-name"></span><span class="ui-tree-sub-uses"></span></button>`;
+
+const expanded = new Set<string>();
+let filterText = '';
+
+const subOf = (p: Placement): SubmodelInfo | undefined => (p.use ? docStore.byName(p.part) : undefined);
+
+function nameOf(p: Placement): { name: string; missing: boolean } {
+  if (p.use) {
+    const s = subOf(p);
+    return { name: s?.title || s?.name || p.part, missing: false };
+  }
+  const info = partInfo(p.part);
+  if (info === undefined) void askPart(p.part).then(() => schedule());
+  return { name: info?.description || p.part.replace(/\.dat$/i, ''), missing: info === null };
+}
+
+function matches(p: Placement, words: string[]): boolean {
+  if (!words.length) return true;
+  const hay = `${p.id} ${p.part} ${nameOf(p).name} ${colourOf(p.colour)?.label ?? ''} ${p.colour}`.toLowerCase();
+  return words.every((w) => hay.includes(w));
+}
+
+function rows(): Row[] {
+  const out: Row[] = [];
+  const words = filterText.toLowerCase().split(/\s+/).filter(Boolean);
+  const walk = (list: Placement[], depth: number, prefix: string, top: string | null, seen: Set<string>): void => {
+    for (const p of list) {
+      const key = prefix ? `${prefix}/${p.id}` : p.id;
+      const t = top ?? p.id;
+      const sub = subOf(p);
+      if (matches(p, words) || depth > 0) out.push({ key, p, depth, inner: depth > 0, top: t });
+      if (sub && expanded.has(key) && depth < MAX_DEPTH && !seen.has(sub.key)) {
+        const next = new Set(seen);
+        next.add(sub.key);
+        walk(docStore.placementsOf(sub), depth + 1, key, t, next);
+      }
+    }
+  };
+  const editing = docStore.editing();
+  walk(docStore.placementsOf(editing), 0, '', null, new Set(editing ? [editing.key] : []));
+  return out;
+}
+
+let schedule: () => void = () => undefined;
+
+function select(id: string, e: MouseEvent): void {
+  const toggle = e.metaKey || e.ctrlKey;
+  if (e.shiftKey) { if (!docStore.isSelected(id)) void runCommand('select.add', { ids: [id] }); return; }
+  if (toggle) { void runCommand(docStore.isSelected(id) ? 'select.remove' : 'select.add', { ids: [id] }); return; }
+  void runCommand('select.set', { ids: [id] });
+}
+
+tabHost('model', (host) => {
+  host.innerHTML = `<div class="ui-tree"><div class="ui-tree-filter"><input class="ui-input" type="search" placeholder="${T.filter}" aria-label="${T.filter}" spellcheck="false" autocomplete="off"></div><div class="ui-tree-head"><span class="ui-tree-title"></span><span class="ui-tree-count"></span></div><div class="ui-tree-list" role="tree" aria-label="${T.label}" aria-multiselectable="true"></div><p class="ui-note ui-tree-empty"></p><div class="ui-tree-subs"><div class="ui-tree-subs-head">${T.submodels}</div><div class="ui-tree-subs-list"></div><p class="ui-note ui-tree-subs-empty">${T.noSubmodels}</p></div></div>`;
+  const input = q<HTMLInputElement>(host, 'input');
+  const list = q(host, '.ui-tree-list');
+  const empty = q(host, '.ui-tree-empty');
+  const title = q(host, '.ui-tree-title');
+  const count = q(host, '.ui-tree-count');
+  const subs = q(host, '.ui-tree-subs-list');
+  const subsEmpty = q(host, '.ui-tree-subs-empty');
+  let lastSelection = '';
+
+  const paintRow = (node: HTMLElement, r: Row): void => {
+    const p = r.p;
+    const { name, missing } = nameOf(p);
+    const sub = subOf(p);
+    node.style.setProperty('--depth', String(r.depth));
+    setClass(node, 'is-inner', r.inner);
+    setClass(node, 'is-hidden', p.hidden);
+    setClass(node, 'is-missing', missing);
+    const on = !r.inner && docStore.isSelected(p.id);
+    setClass(node, 'is-selected', on);
+    setAttr(node, 'aria-selected', String(on));
+    const twist = q<HTMLButtonElement>(node, '.ui-tree-twist');
+    const open = expanded.has(r.key);
+    setHtml(twist, sub ? icon(open ? 'chevronDown' : 'chevronRight') : '', sub ? (open ? 'open' : 'shut') : 'none');
+    setAttr(twist, 'aria-label', sub ? (open ? T.collapse : T.expand) : '');
+    if (sub) setAttr(node, 'aria-expanded', String(open));
+    else node.removeAttribute('aria-expanded');
+    const swatch = q(node, '.ui-tree-swatch');
+    const colour = colourOf(p.colour);
+    const value = colour?.value ?? '';
+    if (swatch.dataset.value !== value) { swatch.dataset.value = value; swatch.style.background = value; }
+    setTitle(swatch, colour ? `${colour.label} (${p.colour})` : String(p.colour));
+    setText(q(node, '.ui-tree-name'), missing ? fill(T.missing, { name }) : name);
+    setText(q(node, '.ui-tree-num'), p.use ? T.use : p.part.replace(/\.dat$/i, ''));
+    setText(q(node, '.ui-tree-step'), String(p.step ?? 1));
+    const eye = q<HTMLButtonElement>(node, '.ui-tree-eye');
+    setHidden(eye, r.inner);
+    setHtml(eye, icon(p.hidden ? 'eyeOff' : 'eye'), p.hidden ? 'off' : 'on');
+    setAttr(eye, 'aria-label', p.hidden ? T.show : T.hide);
+    setTitle(eye, p.hidden ? T.show : T.hide);
+    setTitle(node, `${p.id} · ${name}`);
+  };
+
+  const paint = (): void => {
+    const editing = docStore.editing();
+    const all = rows();
+    patchList<Row>(list, all, { key: (r) => r.key, create: () => el(ROW), update: paintRow });
+    setText(title, editing?.main ? S.status.main : (editing?.title || editing?.name || ''));
+    setText(count, plural(docStore.placementsOf(editing).length, S.status.part, S.status.parts));
+    setText(empty, filterText ? T.noMatch : T.empty);
+    setHidden(empty, all.length > 0);
+    const others = docStore.allSubmodels().filter((s) => !s.main);
+    patchList<SubmodelInfo>(subs, others, {
+      key: (s) => s.key,
+      create: () => el(SUB),
+      update: (node, s) => {
+        setText(q(node, '.ui-tree-sub-name'), s.title || s.name);
+        setText(q(node, '.ui-tree-sub-uses'), s.uses ? plural(s.uses, T.useWord, T.usesWord) : T.unused);
+        setClass(node, 'is-unused', s.uses === 0);
+        setClass(node, 'is-editing', s.key === editing?.key);
+        setTitle(node, fill(T.enterSub, { name: s.name }));
+      },
+    });
+    setHidden(subsEmpty, others.length > 0);
+    const sel = docStore.state.selection.join();
+    if (sel !== lastSelection) {
+      lastSelection = sel;
+      const first = list.querySelector<HTMLElement>('.ui-tree-row.is-selected');
+      if (first) {
+        const top = first.offsetTop - list.offsetTop;
+        if (top < list.scrollTop || top + first.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top - list.clientHeight / 2;
+      }
+    }
+  };
+
+  let queued = false;
+  schedule = (): void => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; paint(); });
+  };
+
+  list.addEventListener('click', (e) => {
+    const node = (e.target as HTMLElement).closest<HTMLElement>('.ui-tree-row');
+    const key = node?.dataset.key;
+    if (!node || !key) return;
+    const top = key.split('/')[0] ?? key;
+    const id = key.split('/').pop() ?? key;
+    if ((e.target as HTMLElement).closest('.ui-tree-twist')) {
+      if (expanded.has(key)) expanded.delete(key);
+      else expanded.add(key);
+      paint();
+      return;
+    }
+    if ((e.target as HTMLElement).closest('.ui-tree-eye')) {
+      const p = docStore.placements.get(id);
+      if (p) void runCommand(p.hidden ? 'part.show' : 'part.hide', { ids: [id] });
+      return;
+    }
+    select(top, e);
+  });
+  list.addEventListener('dblclick', (e) => {
+    const key = (e.target as HTMLElement).closest<HTMLElement>('.ui-tree-row')?.dataset.key;
+    const p = key && !key.includes('/') ? docStore.placements.get(key) : undefined;
+    if (p?.use) void runCommand('submodel.enter', { id: p.id });
+  });
+  subs.addEventListener('click', (e) => {
+    const key = (e.target as HTMLElement).closest<HTMLElement>('.ui-tree-sub')?.dataset.key;
+    const s = key ? docStore.submodels.get(key) : undefined;
+    if (s) void runCommand('submodel.enter', { name: s.name });
+  });
+  input.addEventListener('input', () => { filterText = input.value.trim(); paint(); });
+
+  docStore.onChange(paint);
+  onColours(schedule);
+  paint();
+});
