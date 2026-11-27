@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The palette's first match is the window's command when the titles are the same · 0.6.0 (src/ui/command-palette.ts)
+
+Twenty four window commands share their title with an engine command (Copy, Cut, Delete, Duplicate, Hide, Select Same Colour, Move to New Step and more, several added this turn). The palette ranked a window command one point under an engine command of the same score, so typing "Select Same Colour" and pressing Enter opened the engine command's argument form, which waited over the window, instead of selecting the parts in the selected part's colour. The window's command acts on what is selected and shown, which is what a person typing its name means, so it now ranks one point over; engine commands with no window twin are still listed and run as before. Checked headless on the built window: with one red brick selected, "Select Same Colour" and Enter selected the three red bricks of the model and left no dialog open; "Pack" lists the window's Pack first and the engine's "Pack into a Submodel" after it.
+
 ## The window no longer works out the next grid step · 0.6.0 (src/io/settings.ts)
 
 `SettingsStore.nextGrid()` chose the grid step after the one the window last heard of. Since G and the status bar's grid button run the engine's `grid.next`, nothing called it, and a window rule for a setting the engine owns was left for the next caller to reach for. It is removed; `GRID_STEPS` stays for the Preferences choice. The type check passes.
