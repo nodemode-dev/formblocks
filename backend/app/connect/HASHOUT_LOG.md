@@ -43,6 +43,12 @@ Screenshots read: each part drawn sitting on the studs, nothing sunk into the br
 Asked to make the connector cache key change with any kind's version, I found it does: `ConnectService.info` passes `Registry.versions()`, every registered kind's name and version, and `Cached.valid` refuses a record unless that whole map is equal, so a bump, a new kind or a removed one all derive every part again. No code changed; `CONNECTIONS.md` "Caching and inspection" now says it in those words.
 Checked with one cache folder in scratch, 0.5.0's code (all kinds at 1) and this version's (stud, anti_stud, clip and bar at 2) run in turn: 0.5.0 derived 4085c, 2540 and 3001 in 245, 184 and 144 ms and then read them back in 16, 0.4 and 0.3 ms; this version, on the same folder, derived them again (149, 240, 97 ms) with the new anti-studs and bar sides, then read them back in 10, 0.2 and 0.4 ms; 0.5.0 run once more derived them again rather than reading the newer records.
 
+## The connectors table shows ref and length when a part has them · 0.6.0 (report.py)
+
+`part.connectors` answers each connector's `ref` and `length` in its JSON, but the table it prints, the one an override's author reads, had only kind, position, axis and source, so a pin's length, a hole's depth and an axle's cross were not in it.
+The table now has `ref` and `length` columns whenever one of the part's connectors has a ref or a length, as the worked examples of clips, bars, hinges, pins and axles in `CONNECTIONS.md` list them; a part with only studs and anti-studs keeps the four columns, so the stud examples read as before.
+Checked with `./formblocks cli run part.connectors` in process: 6536 and 3673 print the six columns, 3001 the four.
+
 ## A hole of one face is probed for its depth · 0.6.0 (kinds/pin.py, kinds/pin.json)
 
 The library count found 4,085 of 9,539 pin holes with a counterbore at one face only, all taken as 20 deep. Most are `connhol3.dat`, whose bore runs 18 from its face, but housings and connector blocks have shorter ones, and a pin seated in a hole too deep for it would stand 10 LDU off its place.
