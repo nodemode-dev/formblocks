@@ -397,6 +397,7 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**. All of these work w
 | Esc | Step back: drop the held part, then clear the selection, then leave the submodel |
 | Delete, Backspace | Delete the selection |
 | Ctrl+D | Hold copies of the selection under the pointer |
+| Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut and paste parts as LDraw lines; paste holds the copies under the pointer |
 | Space | Drop the held part or copies |
 | R, Shift+R | Turn a quarter turn about the vertical axis, and back |
 | T, Shift+T | Tip a quarter turn about the left to right axis, and back |
@@ -413,6 +414,17 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**. All of these work w
 | Shift+H | Show every hidden part |
 | Alt+H | Hide everything except the selection |
 | Enter | Edit the selected use of a submodel |
+| Ctrl+G, Ctrl+Shift+G | Pack the selection into a submodel, unpack the selected use |
+| Q | Next pick mode: one part, same colour, same part, same part and colour, attached |
+| B, I, C, V | Brush, colour sampler, stamp, and back to the select tool |
+| M | Show or hide move handles on the selection |
+| P | Perspective or orthographic view |
+| Ctrl+=, Ctrl+- | Zoom in and out at the centre of the view |
+| S (over a colour swatch) | Star or unstar the colour |
+| digits, with J on | Type an angle for the pivot dial; Enter turns, Esc stops |
+| Ctrl+Shift+Enter | Move the selected parts to a new step after the one shown |
+| F2, Delete (on a step in the Steps tab) | Name the step, delete it |
+| Alt+Up, Alt+Down (on a step or part in the Steps tab) | Move it earlier or later |
 | S | Snap on or off |
 | G | Next grid step (Stud, Plate, Fine) |
 | O | Overlap check on or off |
