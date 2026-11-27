@@ -90,6 +90,17 @@ export const S = {
     unused: 'unused',
     enterSub: 'Edit {name} in place',
   },
+  top: {
+    palette: { title: 'Search Commands', summary: 'Open the command palette to find and run any command by name.' },
+    undo: { title: 'Undo', summary: 'Undo the last change to the model; while a part is held, stop holding it instead.' },
+    redo: { title: 'Redo', summary: 'Redo the last change that was undone.' },
+    undoWhat: 'Undo {what}',
+    redoWhat: 'Redo {what}',
+    nothingToUndo: 'Nothing to undo',
+    nothingToRedo: 'Nothing to redo',
+    toLight: 'Switch to the light theme',
+    toDark: 'Switch to the dark theme',
+  },
   files: {
     cmdNew: { title: 'New Model', summary: 'Start a new model named Untitled with one empty step.' },
     cmdOpen: { title: 'Open...', summary: 'Open a .fblk, .ldr, .mpd or .dat file.' },
