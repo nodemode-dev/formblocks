@@ -53,7 +53,7 @@ A command's sentence starts with the parameter it is about (`part:`, `on:`, `ids
 | "part: ... is not in the LDraw parts library in use" | Search with `parts.search` and place the number it answers. A number with letters (`3068b`) is a different part from the bare number. |
 | "No LDraw parts library is installed" | Nothing can be placed. Tell the person; only they can find or fetch the library (`sub-skills/parts-library/SUB-SKILL.md`). |
 | "position: give a position, a placement to seat on (on), or a pointer ray" | `part.place` needs `position` or `on`. |
-| "position: the part would overlap ... with the overlap check on" | The person's overlap check is on and the place is taken. Pick another place; the check is coarse inside arches and hollows, so tell the person if a part is refused where it should fit. |
+| "position: the part would overlap ... by ... LDU with the overlap check on, so it was not placed." | The person's overlap check is on and the place is taken by more than 1 LDU of real shape. Pick another place; a part whose surface is not closed can be refused where it should fit, so tell the person if that happens. |
 | "... must stay within 1000000 LDU of the origin" | A position or offset is out of range: check signs and units. |
 | "on: ... has no free connector that ... can seat on" | Every stud of that placement is taken. Seat on another placement, or give a position. |
 | "on: ... is hidden" | Hidden parts offer no connectors. Show it with `part.show` first, or use a position. |
@@ -87,6 +87,6 @@ A command's sentence starts with the parameter it is about (`part:`, `on:`, `ids
 
 - `part.place` answering `"seated": false`: the part did not join anything. With the overlap check off (its first setting) it was put on the grid step instead and may float in the air or sit inside another part. Undo it and fix the position, unless a loose part is what you meant.
 - `part.place` with `on` seating on a different part of the target than you wanted: `on` takes the first free studs nearest the target's middle. Give a position for an exact place.
-- `overlap.check` answering a `count` above 0: two parts share space. Undo the newer one or move it.
+- `overlap.check` answering a `count` above 0: two parts share space. Undo the newer one or move it. A `nested_count` above 0 is not a fault: those parts sit in each other's hollows by design, and are listed only with `nested: true`.
 - `model.open` answering an `issueCount` above 0: some lines could not be read; `model.report` lists them. The rest of the file opened.
 - A JSON-RPC timeout on a `change` sent from outside: the person may still have the question open. Read the model before sending again.
