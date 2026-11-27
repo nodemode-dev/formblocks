@@ -4,6 +4,7 @@ import { Dialog } from './dialogs';
 import { el, q, setAttr, setClass, setHidden, setHtml, setText, setTitle, store, stored } from './dom';
 import { icon } from './icons';
 import { invoke } from './run';
+import { S } from './strings';
 
 export function fuzzyScore(query: string, text: string): number | null {
   const needle = Array.from(query.toLowerCase()), raw = Array.from(text), hay = raw.map((c) => c.toLowerCase()), m = needle.length, n = hay.length;
@@ -42,16 +43,16 @@ function loadRecent(): string[] {
 }
 
 export class CommandPalette extends Dialog {
-  private readonly input = el<HTMLInputElement>('<input class="ui-input ui-palette-input" type="search" placeholder="Search commands" aria-label="Search commands" spellcheck="false" autocomplete="off">');
-  private readonly list = el('<div class="ui-palette-list" role="listbox" aria-label="Commands"></div>');
-  private readonly empty = el('<p class="ui-note ui-palette-empty" hidden>No command matches.</p>');
+  private readonly input = el<HTMLInputElement>(`<input class="ui-input ui-palette-input" type="search" placeholder="${S.common.searchCommands}" aria-label="${S.common.searchCommands}" spellcheck="false" autocomplete="off">`);
+  private readonly list = el(`<div class="ui-palette-list" role="listbox" aria-label="${S.common.commands}"></div>`);
+  private readonly empty = el(`<p class="ui-note ui-palette-empty" hidden>${S.common.noMatch}</p>`);
   private readonly rows: HTMLElement[] = [];
   private hits: Hit[] = [];
   private selected = 0;
   private recent: string[] = loadRecent();
 
   constructor() {
-    super('Commands', 'palette');
+    super(S.common.commands, 'palette');
     for (let i = 0; i < SHOWN; i++) {
       const row = el('<button class="ui-palette-row" type="button" role="option" tabindex="-1" hidden><span class="ui-palette-icon"></span><span class="ui-palette-name"></span><span class="ui-palette-meta"></span></button>');
       row.dataset.index = String(i);

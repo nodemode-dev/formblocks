@@ -1,5 +1,6 @@
 import { el, q, setText } from './dom';
 import { icon } from './icons';
+import { S } from './strings';
 
 let openCount = 0;
 export const anyDialogOpen = (): boolean => openCount > 0;
@@ -16,7 +17,7 @@ export class Dialog {
     this.scrim = el(
       `<div class="ui-scrim" hidden><div class="ui-dialog${kind ? ` ui-dialog-${kind}` : ''}" role="dialog" aria-modal="true" tabindex="-1">` +
       `<div class="ui-dialog-head"><span class="ui-dialog-title"></span>` +
-      `<button class="ui-icon-btn" type="button" data-close title="Close" aria-label="Close">${icon('close')}</button></div>` +
+      `<button class="ui-icon-btn" type="button" data-close title="${S.close}" aria-label="${S.close}">${icon('close')}</button></div>` +
       `<div class="ui-dialog-body"></div><div class="ui-dialog-foot"></div></div></div>`);
     this.frame = q(this.scrim, '.ui-dialog');
     this.title = q(this.scrim, '.ui-dialog-title');

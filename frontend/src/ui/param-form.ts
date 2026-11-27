@@ -1,6 +1,7 @@
 import type { CatalogueCommand, CommandParam } from '../io/catalogue';
 import { Dialog } from './dialogs';
 import { el, q, setHidden, setText } from './dom';
+import { S } from './strings';
 
 interface Row { box: HTMLElement; label: HTMLElement; input: HTMLInputElement; note: HTMLElement }
 
@@ -16,14 +17,14 @@ export class ParamForm extends Dialog {
   private readonly rows: Row[] = [];
   private readonly summary = el<HTMLParagraphElement>('<p class="ui-note"></p>');
   private readonly form = el<HTMLFormElement>('<form class="ui-param-form"></form>');
-  private readonly submit = el<HTMLButtonElement>('<button class="ui-btn ui-btn-primary" type="submit">Run</button>');
+  private readonly submit = el<HTMLButtonElement>(`<button class="ui-btn ui-btn-primary" type="submit">${S.common.run}</button>`);
   private current: CatalogueCommand | null = null;
 
   constructor(private readonly send: (name: string, params: Record<string, unknown>) => Promise<boolean>) {
-    super('Command');
+    super(S.common.command);
     this.form.id = 'ui-param-form';
     this.submit.setAttribute('form', this.form.id);
-    const cancel = el<HTMLButtonElement>('<button class="ui-btn" type="button">Cancel</button>');
+    const cancel = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.cancel}</button>`);
     cancel.addEventListener('click', () => this.close());
     this.body.append(this.summary, this.form);
     this.foot.append(cancel, this.submit);

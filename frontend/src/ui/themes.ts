@@ -1,5 +1,6 @@
 import { commands } from './commands';
 import { store } from './dom';
+import { S } from './strings';
 
 export type Theme = 'dark' | 'light';
 
@@ -25,9 +26,9 @@ export function setTheme(theme: Theme): void {
 
 commands.add({
   id: 'theme.toggle',
-  title: 'Switch Theme',
-  summary: 'Switch the window between the dark and the light theme. The choice is kept for the next start.',
+  title: S.common.theme.title,
+  summary: S.common.theme.summary,
   icon: 'sun',
-  group: 'Window',
+  group: S.group.window,
   run: () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark'),
 });

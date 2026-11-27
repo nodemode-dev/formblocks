@@ -1,4 +1,5 @@
 import { ApiError } from '../io/api';
+import { S } from './strings';
 
 export type Tone = 'info' | 'ok' | 'error';
 export interface Notice { text: string; tone: Tone }
@@ -15,5 +16,5 @@ export function notice(text: string, tone: Tone = 'info'): void {
 }
 
 export function noticeError(err: unknown): void {
-  notice(err instanceof ApiError || err instanceof Error ? err.message : 'Something went wrong', 'error');
+  notice(err instanceof ApiError || err instanceof Error ? err.message : S.common.wrong, 'error');
 }
