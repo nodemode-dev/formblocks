@@ -977,10 +977,12 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 | Id | Window | Kind |
 | --- | --- | --- |
-| `picture.save` (path, width, height, background, ground, step, view or camera) | Save picture, Save | writes a file [S37, S39] |
-| `picture.copy` (same, without path) | Save picture, Copy | clipboard [our own design] |
+| `picture.save` (path, width, height, scale, background, ground, step, view, fade) | Save picture, Save | writes a file [S37, S39] |
+| `picture.steps` (folder, name, and the same size and look) | Save picture, Each Step | writes a file for each step [our own design] |
+| none: the window alone | Save picture, Copy | clipboard [our own design] |
 
-- `./formblocks cli picture save model.ldr out.png --size 1600x1200 --view corner --step 5 --background transparent` draws a picture of a model file without the person opening it; when no window is running, FormBlocks draws it in a hidden window and closes it. [S37; our own design]
+- A picture is drawn by the open window: the engine has no renderer of its own. `./formblocks cli run picture.save path=out.png width=1600 height=1200 view=corner step=5 background=transparent` asks the running window to draw the open model and writes the PNG. With no window open it is refused with a message saying so, and nothing is written; the command line does not open a hidden window. [our own design]
+- Built in 0.4.0: `picture.save` takes `path`, `step` (`shown`, `all` or a number), `width` and `height` (both or neither), `scale` (1, 2 or 4 times the view), `background`, `ground`, `view` (`current` or a named view fitted to the model) and `fade`; `picture.steps` writes one picture per step as `name-01.png`, `name-02.png` and so on into an existing folder. Copy to the clipboard is a button of the window only, not a command. [our own design]
 - An agent can call `picture.save` to look at its own work, which is how an agent checks a build visually. [our own design]
 
 ## 20. Later, described but not in this plan
