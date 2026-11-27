@@ -35,6 +35,7 @@ export interface Viewport {
   fit(): void;
   setView(name: ViewName): void;
   thumbnail(part: string, colour: number, px: number): Promise<string>;
+  refreshColours(): void;
   resize(): void;
   dispose(): void;
 }
@@ -254,6 +255,12 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     },
     thumbnail(part, colour, px) {
       return thumbs.get(part, colour, px);
+    },
+    refreshColours() {
+      void deps.colours().then((rows) => {
+        table.load(rows);
+        model.recolour();
+      }, () => undefined);
     },
     resize,
     dispose() {

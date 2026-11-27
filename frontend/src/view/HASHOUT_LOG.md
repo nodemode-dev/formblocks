@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The colour table is read again when the library arrives · 0.3.0 (index.ts, ../ui/mounts.ts, ../ui/model-view.ts)
+
+Seen in the first-run walk: a window started without a library read the colour table once, got the engine's 409, and kept an empty table for its whole life, so after the person chose a library folder every part was drawn in the fallback for colour 16, a pale yellow, whatever its colour (red, white, grey and black walls and roof all came out yellow), while the panels named the right colours. The viewport now has `refreshColours()`, which reads the table through the host again, loads it and recolours every batch in place (no batch is rebuilt). The host calls it whenever the shared colour lookup has read a table, which `io/lookup.ts` does again when a library is found. Checked headless: started with no library, a folder chosen on the library card, then a saved house opened: red, white and red courses, a dark grey plate and a black roof.
+
 ## A use of a submodel is never fetched as a mesh · 0.3.0 (index.ts)
 
 Opening a model with submodels sent `GET /api/parts/Tower.ldr/mesh` for each submodel, which the engine rightly answers 404, since a submodel is not a library part. The scene never asked (it expands a use into its submodel's placements), but the fit that waits for the meshes of a newly opened model gathered the part of every placement, uses included. It now skips a placement the engine marks `use`; the submodel's own parts are in the same list, so the fit still waits for every shape it draws. Checked headless with a fetch wrapper that logged the caller of any `.ldr/mesh` request: before, a reload of a model with a submodel Tower asked once from `fitWhenLoaded`; after, nothing asked.

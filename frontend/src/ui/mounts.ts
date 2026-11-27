@@ -22,6 +22,7 @@ export interface Viewport {
   fit(): void;
   setView(name: ViewName): void;
   thumbnail(part: string, colour: number, px: number): Promise<string>;
+  refreshColours(): void;
   resize(): void;
   dispose(): void;
 }

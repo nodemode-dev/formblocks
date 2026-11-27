@@ -1,6 +1,6 @@
 import { onShellMounted } from './shell';
 import { api, type Ray } from '../io/api';
-import { colourTable } from '../io/lookup';
+import { colourTable, onColours } from '../io/lookup';
 import { docStore } from './doc-store';
 import type { Ghost, PointerPhase, ViewModule, Viewport, ViewName } from './mounts';
 import { noticeError } from './notice';
@@ -85,6 +85,7 @@ onShellMounted(({ hosts }) => {
   for (const fn of ready) fn(v);
   ready.clear();
   new ResizeObserver(() => v.resize()).observe(host);
+  onColours(() => v.refreshColours());
 
   docStore.onChange((c) => {
     const v = view;
