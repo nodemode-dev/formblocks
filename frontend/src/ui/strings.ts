@@ -90,6 +90,17 @@ export const S = {
     unused: 'unused',
     enterSub: 'Edit {name} in place',
   },
+  view: {
+    fit: { title: 'Fit', summary: 'Move the camera so every visible part fills the view.' },
+    front: { title: 'Front View', summary: 'Look at the model from the front.' },
+    back: { title: 'Back View', summary: 'Look at the model from the back.' },
+    left: { title: 'Left View', summary: 'Look at the model from the left.' },
+    right: { title: 'Right View', summary: 'Look at the model from the right.' },
+    top: { title: 'Top View', summary: 'Look down on the model from above.' },
+    bottom: { title: 'Bottom View', summary: 'Look up at the model from below.' },
+    corner: { title: 'Corner View', summary: 'Look down at the model\'s front left corner, the starting view.' },
+    clear: { title: 'Clear View', summary: 'Hide or bring back both side columns for a clear view of the model.' },
+  },
   hud: {
     path: 'Where you are editing',
     here: 'The submodel being edited',

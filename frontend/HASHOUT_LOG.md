@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The view keys fit, turn to the preset views, and clear the side columns · 0.3.0 (src/ui/view-keys.ts, src/ui/strings.ts, src/ui/features.ts)
+
+`SPEC.md` 15.2: F fits every visible part, Alt+1 to Alt+6 show the front, back, left, right, top and bottom, Alt+0 the corner view; 1.2 and 18.2: Ctrl+backslash hides or brings back the side columns for a clear view. The camera keys are window commands that call the viewport's `fit` and `setView` (the camera is the window's, not a model change, 15.3), off while no viewport is mounted. The clear view sets `data-clear` on the root, which the shell's grid reads, so the columns close by changing two track sizes and nothing is rebuilt; the choice is kept in local storage and set again at start (1.2), and below 1024 pixels, where the columns start closed (1.4), the same key opens them. Shift+F (fit the selection) and P (the projection) wait for the viewport to offer them. Checked headless: Alt+5 showed the brick from above and Ctrl+backslash widened the viewport from 872 to 1440 pixels and back.
+
 ## The path and Show all float over the viewport's corners · 0.3.0 (src/ui/hud.ts, src/styles/card.css, src/ui/strings.ts, src/ui/features.ts)
 
 `SPEC.md` 10.3 shows where the person is as a path at the top left of the viewport ("Main model › Wall › Window"), each name a way back to that level; 9.2 puts a "Show all" button in the top right corner with the number of hidden items while anything is hidden. Both are in the hud layer above the canvas, positioned absolutely, so appearing and disappearing moves nothing. The path is the engine's `editing` list, patched by depth and name, shown only below the main model; a click on an earlier name runs `submodel.leave` as many times as there are levels below it, stopping if the engine refuses one. The count is the hidden placements of the submodel being edited, a use counting as one (9.2), and the button runs `part.show` with no ids (9.5). Checked headless: inside a submodel Wall with one part hidden, the path read Main model › Wall and the button Show all (1).
