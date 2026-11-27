@@ -18,6 +18,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Lengths are kept in LDU, the LDraw unit of about 0.4 mm. [S1]
 - One stud pitch is 20 LDU, a brick is 24 LDU high and a plate 8 LDU high. [S1]
 - Positions use the LDraw axes: right-handed, with -Y pointing up. Every number the person types, sees in a panel, or passes on the command line or to an MCP tool means the same thing as the same number in an LDraw file. [S1; our own design]
+- One exception, decided in 0.3.0: a pointer ray belongs to the viewport, so the commands and routes that take one (`part.place_at_ray`, `part.move_at_ray`, `part.duplicate_at_ray`, `part.pick`, and the window's `POST /api/place/preview`, `/api/place/drag` and `/api/place/pick`) take its origin, its direction and a held rotation in the window's scene axes, +Y up, which are LDraw's turned half way round the X axis (`LDRAW.md`, "The one conversion to a +Y-up scene"). Their answers give the resulting pose in LDraw's axes beside the scene's, and every placement they make is stored and reported in LDraw's axes. An agent that works in LDraw positions uses `part.place` and `part.fit`, which take LDraw's axes. [our own design]
 - Panels that show a height also show it in plates and bricks, because "-48" is harder to read than "6 plates up". [our own design]
 - Rotations are kept as the 3 by 3 matrix an LDraw file carries; panels show them as three angles in degrees about X, Y and Z. [S1; our own design]
 
