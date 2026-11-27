@@ -50,10 +50,9 @@ python -c "import winpty" 2>/dev/null && extra+=(--hidden-import winpty --collec
 python -c "import ptyprocess" 2>/dev/null && extra+=(--hidden-import ptyprocess)
 [ -z "${FORMBLOCKS_PYI_ARCH:-}" ] || extra+=(--target-arch "$FORMBLOCKS_PYI_ARCH")
 [ ! -d "$FORMBLOCKS_ROOT/backend/app/data" ] || extra+=(--add-data "$src/backend/app/data${sep}app/data")
-for f in app/connect/kinds/stud.json app/connect/overrides.json app/library/categories.json; do
-  [ -f "$FORMBLOCKS_ROOT/backend/$f" ] || app_die "engine data file missing: backend/$f"
-  extra+=(--add-data "$src/backend/$f${sep}$(dirname "$f")")
-done
+while IFS= read -r d; do
+  extra+=(--add-data "$src/backend/$d/*.json${sep}$d")
+done < <(find app -name '*.json' ! -path '*/__pycache__/*' -exec dirname {} \; | sort -u)
 rm -rf build/pyinstaller dist-engine
 PYTHONPATH="$src/backend${PYTHONPATH:+$sep$PYTHONPATH}" pyinstaller --noconfirm --clean --onedir --name formblocks-engine \
   --distpath dist-engine --workpath build/pyinstaller --specpath build/pyinstaller \
