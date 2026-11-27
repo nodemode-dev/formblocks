@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The current colour and the recent colours are settings · 0.3.0 (app/core/settings.py)
+
+`SPEC.md` 3.4 has `colours.current` as a setting, and the colour palette's Recent row belongs to the person like the parts lists, but the engine kept neither, so the window held the current colour in its own local storage and Recent lived for one session. `current_colour` (first value 4, Red, the window's first value) is any colour number of 0 or more except 16 and 24, which are not colours of their own (3.2); a number the library does not define is allowed, as a model may use one (3.3). `recent_colours` keeps at most twelve numbers, the palette's own count, each once. Both are announced on the live channel like every setting. Checked in process: 16, `true` and thirteen recent numbers refused with a sentence, a repeated number kept once.
+
 ## Duplicating under the pointer: copy in the drag and part.duplicate_at_ray · 0.3.0 (app/cmd/placing.py, app/routers/place.py, app/cmd/commands/pointer.py)
 
 Ctrl+D (`SPEC.md` 5.4) holds copies of the selection as a ghost under the pointer, dropped like any ghost. That is the drag with one difference: the originals stay, so they are not left out of the pick, the seat or the overlap test, and a copy may seat on its own original. `POST /api/place/drag` takes `copy: true` for that preview, and `part.duplicate_at_ray` drops the copies at the poses it answers, with the originals' colours, unhidden, in the step shown, as the new selection and as one undo step "Duplicate n parts"; with the overlap check on, a copy that would overlap anything, its original included, refuses the whole drop. `part.duplicate` with an offset is unchanged for exact copies. Checked against an engine on 8344: copies of a two-brick stack dropped beside it at x = 200 with their colours and became the selection; with the check on, copies held by the upper brick over the stack were refused naming p2 and 23 LDU, and copies held by the lower brick stacked on top at y = -72 and -96.

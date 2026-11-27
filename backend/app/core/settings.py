@@ -11,8 +11,10 @@ FORMAT = 1
 QUALITIES = ("standard", "low", "high")
 GRID_STEPS = ("stud", "plate", "fine")
 RECENT_LIMIT = 30
+RECENT_COLOURS = 12
 LIST_LIMIT = 2000
 TEXT_LIMIT = 200
+NOT_SWATCHES = (16, 24)
 
 DEFAULTS: dict = {
     "library_folder": None,
@@ -23,6 +25,8 @@ DEFAULTS: dict = {
     "hidden_parts": [],
     "recent_parts": [],
     "favourite_colours": [],
+    "current_colour": 4,
+    "recent_colours": [],
     "grid_step": "stud",
     "snap": True,
     "overlap": False,
@@ -50,9 +54,15 @@ def _texts(name: str, value, limit: int = LIST_LIMIT) -> list[str]:
     return kept
 
 
-def _codes(name: str, value) -> list[int]:
-    if not isinstance(value, list) or len(value) > LIST_LIMIT:
-        raise SettingsError(f"{name} is a list of at most {LIST_LIMIT} colour numbers.")
+def _colour(name: str, value) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0 or value in NOT_SWATCHES:
+        raise SettingsError(f"{name} is a colour number, 0 or more, and not 16 or 24, which are not colours of their own.")
+    return value
+
+
+def _codes(name: str, value, limit: int = LIST_LIMIT) -> list[int]:
+    if not isinstance(value, list) or len(value) > limit:
+        raise SettingsError(f"{name} is a list of at most {limit} colour numbers.")
     kept: list[int] = []
     for item in value:
         if isinstance(item, bool) or not isinstance(item, int) or item < 0:
@@ -91,6 +101,8 @@ CHECKS = {
     "hidden_parts": _texts,
     "recent_parts": lambda n, v: _texts(n, v, RECENT_LIMIT),
     "favourite_colours": _codes,
+    "current_colour": _colour,
+    "recent_colours": lambda n, v: _codes(n, v, RECENT_COLOURS),
     "grid_step": lambda n, v: _choice(n, v, GRID_STEPS),
     "snap": _switch,
     "overlap": _switch,
