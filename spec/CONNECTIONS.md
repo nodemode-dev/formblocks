@@ -616,6 +616,8 @@ Added in 0.5.0. The rule above applies unchanged to clips, bars and hinge halves
 
 The standing rule holds for every kind. A mate whose axes are not already lined up proposes nothing; the person turns the part first, a quarter turn or the fine angle at a time (`spec/SPEC.md` 5.2), and the snap then seats it by moving it only.
 
+How the rule reads for a clip on a bar, decided in 0.6.0. A clip on a bar is free to turn about the bar, so for a clip held the wrong way round (its body toward the bar's part, "The mate of a clip on a bar", step 2) a free seat often exists a half or a quarter turn away about the bar. Choosing that seat would be choosing among seats only if it moved the part; it does not, it turns it: the rotation the part lands in would differ from the one the person gave, and `SPEC.md` 7.3 says a part seats only in the rotation the person gave it. So the snap does not choose it. It offers only the seats that fit as held: the wrong-way clip pair is not proposed and not counted, and the part seats on whatever else fits as held (studs, another bar) or falls to the grid. To seat the clip the person turns the part. Held by its clip and not seated, a quarter turn is about the vertical through the clip ("Turning a seated half"), so on a horizontal handle two quarter turns bring the clip's body round to the open side and the snap then seats it; on a vertical bar every quarter turn is a turn about the bar, and the person turns until it fits. Nothing in this changes for any other kind.
+
 ### The mate of two hinge halves
 
 1. The kinds are the two halves of one family (`hinge_click_1` with `hinge_click_2`, `hinge_plate_2` with `hinge_plate_3`, `hinge_arm_2` with `hinge_arm_3`).
