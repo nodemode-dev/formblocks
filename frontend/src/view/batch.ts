@@ -118,7 +118,7 @@ export class Batch {
 
   private grow(): void {
     this.capacity *= 2;
-    const grow = (from: Float32Array, size: number): Float32Array => {
+    const grow = (from: Float32Array, size: number): Float32Array<ArrayBuffer> => {
       const to = new Float32Array(this.capacity * size);
       to.set(from);
       return to;
