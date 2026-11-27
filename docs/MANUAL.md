@@ -234,6 +234,16 @@ The selection is what the keys act on. The status bar counts it ("3 parts select
 
 The selection belongs to the engine like the rest of the model, so it is still there if you reload the page.
 
+### Selecting by kind, and the tools
+
+- The **Select** menu selects by what parts are: **Same Colour** (every visible part in the colours of the selection), **Same Part**, **Same Part and Colour**, and **Attached**, which adds every part joined to the selection through seated connectors, however far the chain goes. The same four are commands in Search Commands, and an agent can ask each to add to the selection instead of replacing it.
+- **Q** goes to the next pick mode: one part, same colour, same part, same part and colour, or attached. The status bar says "A click selects: same colour." and a plain click then selects that kind from the part you click; Shift adds.
+- **B**, the brush, recolours each part you click with the current colour; dragging across parts recolours every part the stroke crosses, as one undo step. **I**, the sampler, makes the colour of the next part you click the current colour, selects nothing and ends. **C**, the stamp, holds copies of the selection under the pointer, or with nothing selected of the next part you click, and each click drops another set. **V**, the select tool, or Esc, ends the brush, the sampler or the stamp. In the status bar a notice says what each is waiting for ("Click a part to take its colour, Esc to stop."). The sampler and, with a part clicked, the select tool were tried in the window.
+- **M** shows move handles on the selection: three arrows along X, up and Z. Dragging one moves the selection along it in grid steps ("Moving 1 part 20 LDU along X: let go to put down, Esc to put back."), a drop is one undo step and Esc puts everything back. M again hides them. The handles were seen drawn on a selected brick; dragging one was not tried here.
+- **P** switches the view between perspective, where far parts look smaller, and orthographic, where every part keeps its size; **Ctrl+=** and **Ctrl+-** zoom towards and away from the centre of the view. The view is only a view: no switch changes the model. P and the orthographic notice were tried.
+- A part dragged from the palette into the viewport is placed where you let go, seated like a click.
+- A double click on empty space inside a submodel leaves it, as **Leave Submodel** in Search Commands and Esc with nothing selected do.
+
 ## Submodels
 
 A submodel is a group of parts that you build once and use as many times as you like, such as a wall or a wheel. Every use shows the same contents, so a change inside it shows in all its uses. In an LDraw file a submodel is one more `0 FILE` section.
@@ -491,8 +501,8 @@ This is 0.5.0, in active development and functional. Here is what is not there, 
 
 **Not built in the window yet**
 
-- The tools that need a tool bar: the stamp, the brush, the colour sampler and the hide tool (the pivot tool is on the J key). You recolour by choosing a colour with parts selected, and hide with H.
-- Move handles (arrows along one axis) on the selection. Use the arrow keys or the Details fields.
+- A tool bar and the hide tool: the stamp, brush, sampler, move handles and pivot tool are on keys (C, B, I, M, J) and in Search Commands, not in a row of buttons. Hide is H.
+- A context menu on the right button, a View menu for the camera, and saving a camera position.
 - Any limit on how far a hinge opens.
 - Pins and the holes that take them, axles, ball joints, a bar into a hole made for it, the click positions of a click hinge, and flexible parts such as hoses and strings. Clips, bars and hinges are the joins added in this version (see "Clips, bars and hinges").
 - Packing and unpacking submodels by a key (Ctrl+G); use the command palette. Double-clicking a use of a submodel does not enter it (select it and press Enter) and there is no "Open alone" view of a submodel by itself.
