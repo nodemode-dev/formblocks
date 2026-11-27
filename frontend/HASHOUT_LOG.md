@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The mouse's back and forward buttons walk the steps · 0.3.0 (src/ui/step-strip.ts)
+
+`SPEC.md` 18.1: mouse buttons 4 and 5 show the previous and next step. The browser numbers them 3 and 4 from zero; a release of either anywhere in the window runs the previous or next step command, so the same enabled rule applies (nothing happens at the first or last step) and the browser's own back and forward are kept from the page. Checked headless with two steps: button 4 at step 1 stayed, button 5 moved to step 2 of 2.
+
 ## A top bar button shows and hides the side columns · 0.3.0 (src/ui/view-keys.ts, src/ui/icons.ts)
 
 `SPEC.md` 1.2 lets each side column be collapsed and opened again, and below 1024 pixels both start collapsed (1.4), so a person who does not know Ctrl+backslash needs a control. The top bar's first window tool is now that command's button (a frame with two column lines, drawn here), lit while the columns are shown, whether that comes from the width or from the person's choice; it follows the root attribute and the width so it is right after a resize too. Checked headless at 900 by 700: the button opened both columns and the viewport kept 332 pixels, above the 320 of 1.4.

@@ -99,4 +99,10 @@ onShellMounted(({ hosts }) => {
   };
   docStore.onChange(paint);
   paint();
+
+  hosts.root.addEventListener('mouseup', (e) => {
+    if (e.button !== 3 && e.button !== 4) return;
+    e.preventDefault();
+    commands.run(e.button === 3 ? 'step.prev' : 'step.next');
+  });
 });
