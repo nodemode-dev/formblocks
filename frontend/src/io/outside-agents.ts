@@ -2,7 +2,7 @@ import type { ConsentChoice, ConsentRequest, StoredChoice, StoredChoiceState } f
 import { call } from './api';
 import { live } from './live';
 
-interface Question { id: string; tool: string; client: string; wait: number }
+interface Question { id: string; tool: string; client: string; wait: number; what: string }
 interface AgentsState { choice?: unknown; sealBroken?: unknown }
 
 const adders: Array<(r: ConsentRequest) => void> = [];
@@ -24,7 +24,7 @@ function arrive(q: Question): void {
   const request: ConsentRequest = {
     id: q.id,
     agent: q.client,
-    what: q.tool ? `use ${q.tool.replace(/_/g, ' ')}` : 'change your model',
+    what: q.what || (q.tool ? `use ${q.tool.replace(/_/g, ' ')}` : 'change your model'),
     offers: ['deny', 'once', 'always'],
     always: q.client ? 'agent' : 'all',
     escape: 'deny',
@@ -35,7 +35,7 @@ function arrive(q: Question): void {
   else early.push(request);
 }
 
-const question = (m: Record<string, unknown>): Question => ({ id: text(m.id), tool: text(m.tool), client: text(m.client), wait: typeof m.wait === 'number' ? m.wait : 0 });
+const question = (m: Record<string, unknown>): Question => ({ id: text(m.id), tool: text(m.tool), client: text(m.client), wait: typeof m.wait === 'number' ? m.wait : 0, what: text(m.what) });
 
 async function recover(): Promise<void> {
   let list: Question[];

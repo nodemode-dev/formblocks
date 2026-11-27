@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The person sees what an outside agent asks to do, and where it would write · 0.4.0 (app/services/consent.py, app/automation/mcp.py)
+
+The question in the window named only the MCP tool, so a call through `formblocks_execute` read "It asked to use formblocks execute" whatever it ran, and a save, a CSV or a picture asked the person to agree without saying where the file would go; agreeing to that is not agreeing to the path. A question now carries `what`, written by the MCP layer from the command's title and, for the commands in `WRITES`, the path or folder it would write: "run Save Picture, writing to /tmp/b7/consent-pic.png". It is cut to 300 characters with unprintable characters blanked, since an agent chose the path. The window shows it after "It asked to"; an engine without it still shows the tool. Checked on 8347 with the window open and an outside agent's batch over `/mcp`: the window read "It asked to run Save Picture, writing to /tmp/b7/consent-pic.png.", Allow once let it through, and the window drew a 320 by 200 PNG that the engine wrote there.
+
 ## A picture written outside the model's folder asks every time · 0.4.0 (app/automation/mcp.py)
 
 An outside agent whose writes the person allowed once may save into the model's own folder without asking again, but a file anywhere else asks each time (`model.save_as`, `parts.list_save`). `picture.save` and `picture.steps` came later and were missing from that list, so an allowed agent could write a PNG anywhere the person can. `WRITES` now names each writing command with the parameter that holds its target: `path` for a file, `folder` for `picture.steps`, which writes inside the folder it is given, so that folder itself is what must be the model's folder or under it. Checked in process with the car open: a picture in the car's folder or a folder under it does not ask, one in `/tmp/b7`, one reached through `..` and a step folder one level up do.

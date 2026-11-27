@@ -16,6 +16,7 @@ STATE_FILE = "agents.json"
 KEY_FILE = "agents.key"
 CHOICES = ("ask", "allowed", "blocked")
 NAME_MAX = 80
+WHAT_MAX = 300
 
 
 class Refused(PermissionError):
@@ -23,17 +24,18 @@ class Refused(PermissionError):
 
 
 class Question:
-    def __init__(self, client: str, tool: str) -> None:
+    def __init__(self, client: str, tool: str, what: str = "") -> None:
         self.id = uuid.uuid4().hex[:16]
         self.client = client
         self.tool = tool
+        self.what = "".join(c if c.isprintable() else " " for c in what)[:WHAT_MAX]
         self.asked = time.time()
         self.event = threading.Event()
         self.allowed = False
 
     def view(self) -> dict:
         left = max(0, int(self.asked + WAIT - time.time()))
-        return {"id": self.id, "tool": self.tool, "client": self.client, "wait": left}
+        return {"id": self.id, "tool": self.tool, "client": self.client, "wait": left} | ({"what": self.what} if self.what else {})
 
 
 _lock = threading.Lock()
@@ -121,13 +123,13 @@ def _finish(question: Question, allowed: bool, reason: str) -> None:
     events.publish({"type": "consent_done", "id": question.id, "allowed": allowed, "reason": reason})
 
 
-def ask(client: str, tool: str, every_time: bool = False) -> None:
+def ask(client: str, tool: str, every_time: bool = False, what: str = "") -> None:
     standing = allowed_without_asking(client)
     if standing is True and not every_time:
         return
     if standing is False:
         raise Refused("The person has blocked outside agents in FormBlocks. Nothing was changed.")
-    question = Question(client[:NAME_MAX], tool)
+    question = Question(client[:NAME_MAX], tool, what)
     with _lock:
         _waiting[question.id] = question
     events.publish({"type": "consent", **question.view()})

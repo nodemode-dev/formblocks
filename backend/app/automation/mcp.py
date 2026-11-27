@@ -151,7 +151,7 @@ class Server:
         self.legacy = False
         self.handlers = {n: h for n, _, _, _, h in FIXED}
 
-    def gate(self, tool: str, every_time: bool = False) -> None:
+    def gate(self, tool: str, every_time: bool = False, what: str = "") -> None:
         if self.who == TAB:
             if consent.allowed_without_asking(self.client) is False:
                 raise consent.Refused("The person has blocked agents in FormBlocks. Nothing was changed.")
@@ -163,7 +163,7 @@ class Server:
             if standing is False:
                 raise consent.Refused("The person has blocked outside agents in FormBlocks. Nothing was changed.")
             raise consent.Refused("FormBlocks is not open, so nobody can allow this change. Ask the person to start the app, then try again; reading works without it.")
-        consent.ask(self.client, tool, every_time)
+        consent.ask(self.client, tool, every_time, what)
 
     @staticmethod
     def writes_outside(name: str, params) -> bool:
@@ -184,7 +184,9 @@ class Server:
         if entry is None:
             return _result({"ok": False, "error": "There is no command %s. formblocks_list_commands lists them." % name}, True)
         if not entry.read_only:
-            self.gate(tool, self.writes_outside(entry.name, params))
+            target = params.get(WRITES.get(entry.name, ""), "") if isinstance(params, dict) else ""
+            what = "run %s%s" % (entry.title, ", writing to %s" % target if isinstance(target, str) and target else "")
+            self.gate(tool, self.writes_outside(entry.name, params), what)
         r = runner.run(name, params)
         return _result(r, not r["ok"])
 
