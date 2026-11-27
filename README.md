@@ -139,7 +139,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Repository
 
-`backend/` the engine (`app/library/` the parts library, `app/mesh/` part meshes, `app/ldraw/` the LDraw reader, `app/routers/` the routes) · `frontend/` the window · `src-tauri/` the desktop shell · `setup/` install and boot scripts · `skills/` agent skill packs · `spec/` the functional specification · `apps/` the proposed registry entry and portal row · `docs/` how it is made and released
+`backend/` the engine (`app/library/` the parts library, `app/mesh/` part meshes, `app/ldraw/` the LDraw reader, `app/routers/` the routes) · `frontend/` the window · `src-tauri/` the desktop shell · `setup/` install and boot scripts · `skills/` agent skill packs · `spec/` the functional specification · `apps/` the proposed registry entry and portal row · `docs/` the manual (`MANUAL.md`), the agent dock page and how it is made and released
 
 Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md) · Conduct: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) · Security: [`SECURITY.md`](SECURITY.md) · Notices: [`NOTICE.md`](NOTICE.md)
 
