@@ -13,7 +13,7 @@ const palettes = import.meta.glob<PaletteModule>('./palette/index.ts', { eager: 
 
 let parts: PartsPalette | null = null;
 
-const thumbnail = (part: string, colour: number, px: number): Promise<string> =>
+export const thumbnail = (part: string, colour: number, px: number): Promise<string> =>
   new Promise((resolve, reject) => whenViewport((v) => { v.thumbnail(part, colour, px).then(resolve, reject); }));
 
 commands.add({
