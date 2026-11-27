@@ -36,6 +36,11 @@ A subclass of `Kind` from `backend/app/connect/kinds/__init__.py`:
 | `from_mesh(mesh, connectors)` | Optional: connectors found from the whole flattened part. |
 | `mate(a, b)` | `None`, or a `Mate`: the correction that brings `a` onto `b`, the residual, and the `Freedom` left (`Freedom.spin`, `slide`, `hinge` or `fixed`). `axial_mate` covers round connectors on a shared axis. |
 | `blocks(connector, other)` | Optional: a blocked test of the kind's own, as the stud's blocked-stud test is. |
+| `line` | True when the connector is a line, not a facing: its axis has no sign, the mate compares lines (clips, bars and hinge halves). |
+| `takes_step` | True when the seat moves in grid steps: `mate(a, b, step)` is then also given the grid step's across value, and gets 0 when pairs are only being counted. |
+| `spans` | True when a connector is a segment from `position` along `axis` for `length` (a bar): reach and mating distance are measured to the segment, the spatial hash keeps it by every cell it passes, and it is taken stretch by stretch. A `Mate` then says where along the partner it sits (`at`) and half the stretch it takes (`span`). |
+
+`kinds/clip.py` (clip and bar) and `kinds/hinge.py` (the five hinge families, three read from primitives and two from overrides only) are the worked examples; each has its numbers in `clip.json` or `hinge.json`. `mates_with` is declared once per kind and the registry makes it symmetric, so a half pairs only with the other half of its own family.
 
 Connectors already carry `ref` (for kinds whose turn about the axis matters) and `length` (for kinds that slide), so the connector shape does not change.
 
@@ -48,5 +53,6 @@ Connectors already carry `ref` (for kinds whose turn about the axis matters) and
 1. Selfcheck: `backend/venv/bin/python backend/formblocks_engine.py --selfcheck` imports the kinds.
 2. With a library in reach, `./formblocks cli run part.connectors part=[number]` for each part you worked by hand: the counts, positions, axes and `source` must match your numbers. Run it with a throwaway data folder (`--settings-dir ''`) so no old cache answers.
 3. Place two parts that should mate with `part.fit` and `part.place` and read `seated` and `joined`; run `overlap.check`.
-4. Check the stud kind still answers as before: `part.connectors` for `3001` gives 8 studs and 11 anti-studs, as `spec/CONNECTIONS.md` Example 1 works out.
-5. Log the kind, its sources and the parts you checked in `backend/app/connect/HASHOUT_LOG.md`, in the same commit as the module.
+4. Check the stud kind still answers as before: `part.connectors` for `3001` gives 8 studs and 11 anti-studs, as `spec/CONNECTIONS.md` Example 1 works out. `part.connectors` takes `kind` to list one kind, and its counts always cover every kind.
+5. A mate that is a line needs the half turned first: snapping never turns a part. Check a pair with `part.fit` once turned and once not, as `spec/CONNECTIONS.md`, "Worked snaps: a clip along a bar, and hinge halves", does, and read `seated`.
+6. Log the kind, its sources and the parts you checked in `backend/app/connect/HASHOUT_LOG.md`, in the same commit as the module.
