@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A picture written outside the model's folder asks every time · 0.4.0 (app/automation/mcp.py)
+
+An outside agent whose writes the person allowed once may save into the model's own folder without asking again, but a file anywhere else asks each time (`model.save_as`, `parts.list_save`). `picture.save` and `picture.steps` came later and were missing from that list, so an allowed agent could write a PNG anywhere the person can. `WRITES` now names each writing command with the parameter that holds its target: `path` for a file, `folder` for `picture.steps`, which writes inside the folder it is given, so that folder itself is what must be the model's folder or under it. Checked in process with the car open: a picture in the car's folder or a folder under it does not ask, one in `/tmp/b7`, one reached through `..` and a step folder one level up do.
+
 ## The mesh route draws what the library's models folder holds · 0.4.0 (app/routers/parts.py)
 
 `GET /api/parts/{name}/mesh` answered 404 for any name the parts index did not list, but the index lists `parts/` only, while the resolver also finds files in the library's `models/` (`car.dat`, `pyramid.dat`), and a model that refers to one of them was drawn with a missing box. The route now asks the resolver, library only, when the index has no entry, and gives 404 only when neither finds it; the mesh builder already resolved through the same resolver. Checked on 8347 with the 2026-10 library: `car.dat`, `car.ldr` and `pyramid.dat` answered 200 with their meshes, `3001` still 200, a made-up name and `../parts/3001.dat` 404.

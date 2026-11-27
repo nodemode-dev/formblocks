@@ -61,6 +61,7 @@ def _result(data, error: bool = False) -> dict:
 
 
 STEPS = {"steps": {"type": "integer", "minimum": 1, "maximum": 200, "description": "How many steps; 1 when omitted."}}
+WRITES = {"model.save_as": "path", "parts.list_save": "path", "picture.save": "path", "picture.steps": "folder"}
 
 
 def t_status(server, a):
@@ -158,15 +159,17 @@ class Server:
 
     @staticmethod
     def writes_outside(name: str, params) -> bool:
-        given = params.get("path") if isinstance(params, dict) else None
-        if name not in ("model.save_as", "parts.list_save") or not isinstance(given, str):
+        field = WRITES.get(name)
+        given = params.get(field) if field and isinstance(params, dict) else None
+        if not isinstance(given, str):
             return False
         current = document().file
         if not current:
             return True
         folder = Path(current).expanduser().resolve().parent
         target = Path(given.strip()).expanduser().resolve()
-        return folder != target.parent and folder not in target.parents
+        where = target if field == "folder" else target.parent
+        return folder != where and folder not in where.parents
 
     def run_command(self, name: str, params, tool: str) -> dict:
         entry = registry.resolve(name)
