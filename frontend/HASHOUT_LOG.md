@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The current colour is the engine's setting · 0.3.0 (src/ui/current-colour.ts)
+
+This replaces the first half of "The current colour is the window's, and choosing one recolours the selection". The engine now keeps `current_colour` in the settings and has `colours.current`, which also puts the colour at the front of `recent_colours`, so a choice runs that command and the settings store's answer, or a change an agent or the command line made, sets the colour the window shows. Local storage stays as the first guess before the engine answers, so the swatch does not change in the first frames of a start; while the window's own `colours.current` is on its way, an older settings event is not taken, so two quick choices never flicker back, and when the command ends the engine's value is taken whatever it is. 16 and 24 are never taken. Checked headless: choosing Blue then Yellow left the engine at 14 with recent 14, 1, and after a reload Yellow was the current swatch.
+
 ## The ghost is drawn from the preview's scene pose · 0.3.0 (src/ui/placing.ts, src/io/api.ts)
 
 `POST /api/place/preview` answers the ghost's pose twice, in the scene's axes (`position`, `rotation`) and in LDraw's (`ldraw`). The ghost was handed the LDraw pose, which made the viewport convert it; it is now handed the scene pose, the frame the viewport draws in, so the window converts nothing (FormBlocks' rule 5). The LDraw position is still what the status bar shows, since every number a person reads is in LDraw's axes. The client's `Placement` type names the `matrix` each placement now carries. Checked: `npm run typecheck`; looked at in the release run.
