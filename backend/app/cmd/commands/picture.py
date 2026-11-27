@@ -1,9 +1,9 @@
 from contextlib import contextmanager
 from pathlib import Path
 
-from app.cmd.registry import CommandError, Param, command
+from app.cmd.registry import CommandError, Param, command, precheck
 from app.doc import files
-from app.services.picture import SIDE_MAX, SIDE_MIN, PictureProblem, broker, png_path, write_png
+from app.services.picture import NO_WINDOW, SIDE_MAX, SIDE_MIN, PictureProblem, broker, png_path, write_png
 
 BACKGROUNDS = ("scene", "white", "transparent")
 VIEWS = ("current", "front", "back", "left", "right", "top", "bottom", "corner")
@@ -160,3 +160,32 @@ def steps(doc, folder: str, name=None, width=None, height=None, scale=None, back
         data = _draw(doc, spec, number)
         written.append(_write(str(target), data, "folder")["written"])
     return {"folder": str(where), "written": written, "count": len(written), "submodel": spec["submodel"]}
+
+
+def _window() -> None:
+    if not broker.window_open():
+        raise CommandError(NO_WINDOW)
+
+
+@precheck("picture.save")
+def save_first(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None) -> None:
+    _target(path, "path")
+    _spec(doc, width, height, scale, background, ground, view, fade)
+    _step(doc, step)
+    _window()
+
+
+@precheck("picture.steps")
+def steps_first(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None) -> None:
+    try:
+        where = files.resolve(folder, "folder")
+    except files.FileProblem as err:
+        raise CommandError(str(err)) from None
+    if not where.is_dir():
+        raise CommandError("folder is not an existing folder: %s." % where)
+    if any(c in (name or "") for c in '/\\:*?"<>|'):
+        raise CommandError("name cannot hold / \\ : * ? \" < > or |.")
+    _spec(doc, width, height, scale, background, ground, view, fade)
+    if doc.model.step_count(doc.editing) > STEPS_MAX:
+        raise CommandError("This submodel has more than %d steps; at most %d pictures are written at once." % (STEPS_MAX, STEPS_MAX))
+    _window()

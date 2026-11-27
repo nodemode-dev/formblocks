@@ -6,7 +6,9 @@ from app import __version__
 from app.automation import forms
 from app.cmd import registry, runner
 from app.core import config
+from app.doc import events
 from app.doc.document import document
+from app.doc.files import FileProblem
 from app.services import consent
 
 MODERN = "2026-07-28"
@@ -163,6 +165,9 @@ class Server:
             if standing is False:
                 raise consent.Refused("The person has blocked outside agents in FormBlocks. Nothing was changed.")
             raise consent.Refused("FormBlocks is not open, so nobody can allow this change. Ask the person to start the app, then try again; reading works without it.")
+        standing = consent.allowed_without_asking(self.client)
+        if (standing is not True or every_time) and standing is not False and not events.windows():
+            raise consent.Refused("No FormBlocks window is open, so nobody can allow this change. Ask the person to open the window, then try again; reading works without it.")
         consent.ask(self.client, tool, every_time, what)
 
     @staticmethod
@@ -184,6 +189,12 @@ class Server:
         if entry is None:
             return _result({"ok": False, "error": "There is no command %s. formblocks_list_commands lists them." % name}, True)
         if not entry.read_only:
+            doc = document()
+            try:
+                with doc.lock:
+                    registry.check_first(doc, entry, params)
+            except (registry.CommandError, FileProblem) as err:
+                return _result({"ok": False, "command": entry.name, "error": str(err)}, True)
             target = params.get(WRITES.get(entry.name, ""), "") if isinstance(params, dict) else ""
             what = "run %s%s" % (entry.title, ", writing to %s" % target if isinstance(target, str) and target else "")
             self.gate(tool, self.writes_outside(entry.name, params), what)

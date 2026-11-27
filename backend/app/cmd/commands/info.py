@@ -1,4 +1,4 @@
-from app.cmd.registry import CommandError, Param, command
+from app.cmd.registry import CommandError, Param, command, precheck
 from app.doc import files, partslist
 from app.services import model_info
 
@@ -149,3 +149,14 @@ def parts_list_save(doc, path: str, separator=None, scope=None, group=None, subm
     data = partslist.table_text(answer["rows"], split).encode("utf-8")
     files.write(target, data)
     return {"written": str(target), "separator": split, "scope": answer["scope"], "submodels": answer["submodels"], "rows": answer["pairs"], "count": answer["count"], "bytes": len(data)}
+
+
+@precheck("parts.list_save")
+def parts_list_save_first(doc, path: str, separator=None, scope=None, group=None, submodels=None) -> None:
+    ending = files.resolve(path).suffix.lower()
+    if ending not in ENDINGS:
+        raise CommandError("path must end in .csv, .tsv or .txt, not %s." % (ending or "no extension"))
+    _choice(separator, tuple(partslist.SEPARATORS), "separator", ENDINGS[ending])
+    _choice(scope, partslist.SCOPES, "scope", "model")
+    _choice(group, partslist.GROUPS, "group", "part")
+    _choice(submodels, partslist.EXPAND, "submodels", "expand")

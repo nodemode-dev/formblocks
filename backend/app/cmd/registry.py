@@ -111,6 +111,23 @@ class Command:
 
 
 COMMANDS: dict[str, Command] = {}
+PRECHECKS: dict[str, Callable] = {}
+
+
+def precheck(name: str):
+    def wrap(fn):
+        PRECHECKS[name] = fn
+        return fn
+
+    return wrap
+
+
+def check_first(doc, entry: "Command", given) -> dict:
+    params = entry.clean(given)
+    early = PRECHECKS.get(entry.name)
+    if early is not None:
+        early(doc, **params)
+    return params
 
 
 def command(name: str, title: str, summary: str, params=(), read_only: bool = False, kind: str = ""):
