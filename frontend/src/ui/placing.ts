@@ -1,5 +1,7 @@
-import { api, type Pose, type Ray } from '../io/api';
+import { api, call, type Pose, type Ray } from '../io/api';
+import { setDragPort, type DragGhost } from '../view/drag-hub';
 import { currentColour, onCurrentColour } from './current-colour';
+import { docStore } from './doc-store';
 import { store, stored } from './dom';
 import { onViewportPointer, setPicking, showGhost } from './model-view';
 import { notice, noticeError } from './notice';
@@ -154,4 +156,154 @@ onCurrentColour((code) => {
   if (!held) return;
   held.colour = code;
   draw();
+});
+
+interface Moved { id: string; position: number[]; rotation: number[]; ldraw: Pose }
+interface DragAnswer { blocked: boolean; snapped: boolean; marks?: number[][]; lead: string; moves: Moved[]; ldraw: Pose | null }
+
+interface Dragging {
+  grab: string;
+  ids: string[];
+  copy: boolean;
+  rotation: number[];
+  turned: boolean;
+  token: number;
+  ray: Ray | null;
+  free: boolean;
+  blocked: boolean;
+  show: (ghosts: DragGhost[] | null) => void;
+  shown: DragGhost[] | null;
+  busy: Promise<void> | null;
+  queued: boolean;
+}
+
+let drag: Dragging | null = null;
+const SETTLE_MS = 600;
+
+export const dragging = (): boolean => drag !== null;
+
+const sceneRotation = (matrix: number[]): number[] => [0, 1, 2, 4, 5, 6, 8, 9, 10].map((i) => matrix[i] ?? 0);
+
+function dragBody(d: Dragging, ray: Ray): Record<string, unknown> {
+  return { grab: d.grab, ray, ids: d.ids, copy: d.copy, ...(d.turned ? { rotation: d.rotation } : {}), ...(d.free ? { snap: false } : {}) };
+}
+
+function ghostsOf(answer: DragAnswer): DragGhost[] {
+  const out: DragGhost[] = [];
+  for (const m of answer.moves) {
+    const p = docStore.placements.get(m.id);
+    if (!p) continue;
+    out.push({ id: m.id, part: p.part, colour: p.colour, position: m.position, rotation: m.rotation, blocked: answer.blocked, marks: m.id === answer.lead ? answer.marks ?? [] : [] });
+  }
+  return out;
+}
+
+async function askDrag(d: Dragging): Promise<void> {
+  const ray = d.ray;
+  if (!ray) return;
+  const token = d.token;
+  try {
+    const answer = await call<DragAnswer>('POST', '/api/place/drag', dragBody(d, ray));
+    if (drag !== d || d.token !== token) return;
+    d.blocked = answer.blocked;
+    if (answer.blocked && d.shown) d.shown = d.shown.map((g) => ({ ...g, blocked: true, marks: [] }));
+    else if (answer.moves.length) d.shown = ghostsOf(answer);
+    if (d.shown) d.show(d.shown);
+    for (const fn of where) fn(answer.ldraw?.position ?? null);
+  } catch (err) {
+    if (drag === d) { noticeError(err); endDrag(d); }
+  }
+}
+
+function pump(d: Dragging): void {
+  if (d.busy) { d.queued = true; return; }
+  d.busy = askDrag(d).finally(() => {
+    d.busy = null;
+    if (d.queued && drag === d) { d.queued = false; pump(d); }
+  });
+}
+
+function endDrag(d: Dragging): void {
+  if (drag !== d) return;
+  drag = null;
+  d.token = ++serial;
+  d.show(null);
+  for (const fn of where) fn(null);
+}
+
+function settled(): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(done, SETTLE_MS);
+    const off = docStore.onChange(done);
+    function done(): void {
+      window.clearTimeout(timer);
+      off();
+      resolve();
+    }
+  });
+}
+
+export function turnDrag(axis: Axis, turns: number): boolean {
+  const d = drag;
+  if (!d) return false;
+  d.rotation = times(quarter(axis, turns * SCENE_SENSE[axis]), d.rotation);
+  d.turned = true;
+  d.token = ++serial;
+  if (d.ray) pump(d);
+  return true;
+}
+
+export function cancelDrag(): boolean {
+  if (!drag) return false;
+  endDrag(drag);
+  return true;
+}
+
+const countOf = (n: number): string => (n === 1 ? S.place.one : fill(S.place.many, { n }));
+
+setDragPort({
+  begin(how, show) {
+    const grabbed = docStore.placements.get(how.grab);
+    if (held || drag || !grabbed || grabbed.use) return null;
+    const chosen = docStore.state.selection;
+    let ids: string[];
+    if (chosen.includes(how.grab)) ids = chosen.slice();
+    else if (how.extend) {
+      ids = [...chosen, how.grab];
+      void runCommand('select.add', { ids: [how.grab] });
+    } else {
+      ids = [how.grab];
+      void runCommand('select.set', { ids });
+    }
+    const d: Dragging = { grab: how.grab, ids, copy: how.copy, rotation: sceneRotation(grabbed.matrix), turned: false, token: ++serial, ray: null, free: false, blocked: false, show, shown: null, busy: null, queued: false };
+    drag = d;
+    notice(fill(how.copy ? S.place.copying : S.place.moving, { count: countOf(ids.length) }));
+    return {
+      move(ray, free) {
+        if (drag !== d) return;
+        d.ray = ray;
+        d.free = free;
+        pump(d);
+      },
+      drop(ray, free) {
+        if (drag !== d) return;
+        d.ray = ray;
+        d.free = free;
+        void (async () => {
+          while (d.busy) await d.busy;
+          if (drag !== d) return;
+          await askDrag(d);
+          if (drag !== d) return;
+          if (d.blocked) { endDrag(d); notice(S.place.blocked, 'error'); return; }
+          const params = { grab: d.grab, origin: ray.origin, direction: ray.dir, ids: d.ids, ...(d.turned ? { rotation: d.rotation } : {}), ...(d.free ? { snap: false } : {}) };
+          const changed = settled();
+          if (await runCommand(d.copy ? 'part.duplicate_at_ray' : 'part.move_at_ray', params)) await changed;
+          endDrag(d);
+        })();
+      },
+      cancel() {
+        endDrag(d);
+      },
+    };
+  },
 });
