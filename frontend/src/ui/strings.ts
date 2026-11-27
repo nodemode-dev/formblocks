@@ -26,6 +26,7 @@ export const S = {
     fold: 'Fold {name} to its header',
     open: 'Open {name}',
     squeezed: '{name} is folded for lack of height; open it to fold another section instead',
+    reset: { title: 'Reset Right Column', summary: 'Open the colour palette, the tabs and the details panel again at their first heights.' },
   },
   keys: { ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', ',': 'Comma', '.': 'Full stop', '\\': 'Backslash', Escape: 'Esc', Delete: 'Delete', Backspace: 'Backspace', Enter: 'Enter', Home: 'Home', End: 'End', Space: 'Space' } as Record<string, string>,
   keyMod: { mac: 'Cmd', other: 'Ctrl' },
