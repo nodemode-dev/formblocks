@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## agents install finds Claude Code the way the dock does · 0.4.0 (agents.py)
+
+`agents install claude` looked for `claude` with a bare PATH search (or `FORMBLOCKS_CLAUDE_BIN`), so a Claude Code in `~/.claude/local` or on the login shell's PATH only was reported missing here while the dock, `agents status` and `./formblocks claude` found it; and `claude mcp get` and `mcp add` ran with the caller's PATH, where a node-based `claude` may not find `node`. It now uses the family finder and runs both in the finder's child environment. Checked with the real Claude Code in a scratch `HOME` (a link in `~/.claude/local`), a PATH of `/usr/bin:/bin` and a shell without profiles: `agents install claude` ran `claude mcp add --scope user`, which wrote the entry into the scratch `~/.claude.json` without any sign-in; a second run said it was already set; `agents status` then showed the user scope.
+
 ## The Codex arm tells Codex what the server is · 0.4.0 (agent_launch.py)
 
 The Claude Code arm appends a note naming the `formblocks` server, the person's answer in the window and the driving skill's path; the Codex arm passed only the server. It now passes the same note as `-c developer_instructions="..."`, which Codex reads from its configuration, so no file of the person's is touched. Checked with the real Codex 0.172.0 in a scratch `CODEX_HOME`: `./formblocks codex debug prompt-input`, run from a scratch folder, carried the note in the model's input.
