@@ -841,7 +841,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Camera | Wheel direction | towards the pointer zooms in | [our own design] |
 | Keys | A key for every command | the map of section 18 | [S21, S24, S42] |
 | Library and agents | Library folder, update name, attribution; "Check for an update" and "Use another folder" | the folder found or fetched | [S6, S7, S11; our own design] |
-| Library and agents | MCP tools on or off, and whether agents' changes ask first | on, ask once per session | [our own design] |
+| Library and agents | MCP tools on or off, and whether agents' changes ask first | on; each change or file command from an outside agent asks, with deny, allow once and always allow for that agent, until the person chooses always allow or allows or blocks every outside agent (0.3; decided in 0.3.0 for what was built, replacing "ask once per session") | [our own design] |
 
 ### 17.3 Rules
 
