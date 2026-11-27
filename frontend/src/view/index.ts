@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import './viewport.css';
 import { CameraRig } from './camera';
 import { ColourTable } from './colours';
+import { bindExtras } from './extras';
 import type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
 import { Gestures, type Mods } from './gestures';
 import { Ghost } from './ghost';
@@ -216,6 +217,16 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       if (!interacted) rig.look(aimOf('iso').from, aimOf('iso').up, frameBox(), false);
     });
   };
+
+  bindExtras({
+    renderer, scene, rig, model, ground, lights,
+    hide: [ghost.group],
+    ink: () => ink,
+    fullBox: () => model.hiddenBox(),
+    redraw: touched,
+    size: () => ({ width, height }),
+    frame: (box) => rig.frame(box, null, true),
+  });
 
   let shownPath: string | null | undefined;
   const setDoc = (doc: ViewDoc): void => {

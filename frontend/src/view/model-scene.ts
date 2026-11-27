@@ -44,6 +44,21 @@ interface Sub {
   ids: string[];
 }
 
+export interface SceneLook {
+  step: number | null;
+  lastStep: number | null;
+  fade: boolean;
+  plain: boolean;
+  fadeInk: THREE.Color | null;
+}
+
+export interface SceneStats {
+  instances: number;
+  triangles: number;
+  batches: number;
+  missing: Array<{ part: string; reason: string }>;
+}
+
 const NONE: Tint = [0, 0, 0, 0];
 const lower = (s: string): string => s.toLowerCase();
 
@@ -62,6 +77,10 @@ export class ModelScene {
   private step: number | null = null;
   private selection = new Set<string>();
   private hover: string | null = null;
+  private fade = true;
+  private lastStep: number | null = null;
+  private plain = false;
+  private fadeInk: THREE.Color | null = null;
   private readonly scratch = new THREE.Matrix4();
 
   constructor(
@@ -162,6 +181,54 @@ export class ModelScene {
     if (step === this.step) return;
     this.step = step;
     this.refreshAll();
+  }
+
+  setFade(on: boolean): void {
+    if (on === this.fade) return;
+    this.fade = on;
+    this.refreshAll();
+  }
+
+  setLastStep(step: number | null): void {
+    if (step === this.lastStep) return;
+    this.lastStep = step;
+    this.refreshAll();
+  }
+
+  look(): SceneLook {
+    return { step: this.step, lastStep: this.lastStep, fade: this.fade, plain: this.plain, fadeInk: this.fadeInk };
+  }
+
+  setLook(look: SceneLook): void {
+    this.step = look.step;
+    this.lastStep = look.lastStep;
+    this.fade = look.fade;
+    this.plain = look.plain;
+    this.fadeInk = look.fadeInk;
+    this.refreshAll();
+  }
+
+  ready(): Promise<void> {
+    const parts = [...this.batches.values()].map((batch) => this.shapes.load(batch.part));
+    return Promise.all([...parts, this.tableReady]).then(() => undefined);
+  }
+
+  stats(): SceneStats {
+    let instances = 0;
+    let triangles = 0;
+    let drawn = 0;
+    const missing = new Map<string, string>();
+    for (const batch of this.batches.values()) {
+      instances += batch.count;
+      if (batch.shape) {
+        triangles += batch.shape.triangles * batch.count;
+        if (batch.count) drawn++;
+      } else {
+        const why = this.shapes.failure(batch.part);
+        if (why) missing.set(batch.part, why);
+      }
+    }
+    return { instances, triangles, batches: drawn, missing: [...missing].map(([part, reason]) => ({ part, reason })) };
   }
 
   setSelection(ids: string[]): void {
@@ -400,8 +467,10 @@ export class ModelScene {
   }
 
   private tints(node: Node): [Tint, Tint] {
-    const bg = this.ink.background;
-    const faded = (this.edited !== this.top && node.pick === null) || (this.step !== null && node.step !== null && node.step < this.step);
+    const bg = this.fadeInk ?? this.ink.background;
+    const current = this.step ?? this.lastStep;
+    const faded = (this.edited !== this.top && node.pick === null) || (this.fade && current !== null && node.step !== null && node.step < current);
+    if (this.plain) return [faded ? [bg.r, bg.g, bg.b, FADE] : NONE, faded ? [bg.r, bg.g, bg.b, FADE] : NONE];
     if (node.pick && this.selection.has(node.pick)) {
       const s = this.ink.select;
       return [[s.r, s.g, s.b, SELECT_FACE], [s.r, s.g, s.b, 1]];
