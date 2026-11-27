@@ -22,6 +22,8 @@ export interface DragPort {
 }
 
 let port: DragPort | null = null;
+let display: ((ghosts: DragGhost[] | null) => void) | null = null;
+let holding = false;
 
 export function setDragPort(next: DragPort | null): void {
   port = next;
@@ -29,4 +31,20 @@ export function setDragPort(next: DragPort | null): void {
 
 export function dragPort(): DragPort | null {
   return port;
+}
+
+export function setDragDisplay(next: ((ghosts: DragGhost[] | null) => void) | null): void {
+  display = next;
+}
+
+export function showDragGhosts(ghosts: DragGhost[] | null): void {
+  display?.(ghosts);
+}
+
+export function setHoldingCopies(on: boolean): void {
+  holding = on;
+}
+
+export function holdingCopies(): boolean {
+  return holding;
 }

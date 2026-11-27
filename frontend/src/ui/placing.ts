@@ -1,9 +1,10 @@
 import { api, call, type Pose, type Ray } from '../io/api';
-import { setDragPort, type DragGhost } from '../view/drag-hub';
+import { setDragPort, setHoldingCopies, showDragGhosts, type DragGhost } from '../view/drag-hub';
 import { currentColour, onCurrentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { store, stored } from './dom';
 import { onViewportPointer, setPicking, showGhost } from './model-view';
+import type { PointerPhase } from './mounts';
 import { notice, noticeError } from './notice';
 import { runCommand } from './run';
 import { S, fill } from './strings';
@@ -34,7 +35,7 @@ export const keepHolding = (): boolean => stored(KEEP) !== 'off';
 
 export function setKeepHolding(on: boolean): void { store(KEEP, on ? 'on' : 'off'); }
 
-export const holding = (): boolean => held !== null;
+export const holding = (): boolean => held !== null || drag?.hold === true;
 export const heldPart = (): string | null => held?.part ?? null;
 
 export function onPick(fn: (part: string | null) => void): void { pickListeners.add(fn); }
@@ -98,6 +99,7 @@ function aim(ray: Ray): void {
 }
 
 export function pick(part: string, colour = currentColour()): void {
+  if (drag?.hold) endDrag(drag);
   held = { part, colour, rotation: IDENTITY.slice(), token: ++serial };
   free = null;
   lastAt = null;
@@ -128,6 +130,10 @@ export function turnHeld(axis: Axis, turns: number): void {
 }
 
 export async function drop(): Promise<void> {
+  if (drag?.hold) {
+    if (drag.ray) await put(drag, drag.ray, false);
+    return;
+  }
   const h = held;
   if (!h || !free || blocked || dropping) {
     if (h && blocked) notice(S.place.blocked, 'error');
@@ -145,6 +151,7 @@ export async function drop(): Promise<void> {
 }
 
 onViewportPointer((ray, phase) => {
+  if (drag?.hold) { steerHold(drag, ray, phase); return true; }
   if (!held) return false;
   if (phase === 'cancel') { cancelPick(); return true; }
   if (phase === 'commit') void drop();
@@ -177,6 +184,7 @@ interface Dragging {
   shown: DragGhost[] | null;
   busy: Promise<void> | null;
   queued: boolean;
+  hold?: boolean;
 }
 
 let drag: Dragging | null = null;
@@ -235,6 +243,10 @@ function endDrag(d: Dragging): void {
   d.token = ++serial;
   d.show(null);
   for (const fn of where) fn(null);
+  if (d.hold) {
+    setHoldingCopies(false);
+    setPicking(false);
+  }
 }
 
 function settled(): Promise<void> {
@@ -267,6 +279,48 @@ export function cancelDrag(): boolean {
 
 const countOf = (n: number): string => (n === 1 ? S.place.one : fill(S.place.many, { n }));
 
+async function put(d: Dragging, ray: Ray, free: boolean): Promise<void> {
+  d.ray = ray;
+  d.free = free;
+  while (d.busy) await d.busy;
+  if (drag !== d) return;
+  await askDrag(d);
+  if (drag !== d) return;
+  if (d.blocked) {
+    notice(S.place.blocked, 'error');
+    if (!d.hold) endDrag(d);
+    return;
+  }
+  const params = { grab: d.grab, origin: ray.origin, direction: ray.dir, ids: d.ids, ...holdBy(d), ...(d.turned ? { rotation: d.rotation } : {}), ...(d.free ? { snap: false } : {}) };
+  const changed = settled();
+  if (await runCommand(d.copy ? 'part.duplicate_at_ray' : 'part.move_at_ray', params)) await changed;
+  if (!d.hold || !keepHolding()) { endDrag(d); return; }
+  if (drag !== d) return;
+  d.token = ++serial;
+  pump(d);
+}
+
+function steerHold(d: Dragging, ray: Ray, phase: PointerPhase): void {
+  if (phase === 'cancel') endDrag(d);
+  else if (phase === 'commit') void put(d, ray, false);
+  else {
+    d.ray = ray;
+    pump(d);
+  }
+}
+
+export function holdCopies(): boolean {
+  const ids = docStore.state.selection.filter((id) => docStore.placements.get(id)?.use === false);
+  const grab = ids[0];
+  const grabbed = grab ? docStore.placements.get(grab) : undefined;
+  if (held || drag || !grab || !grabbed) return false;
+  drag = { grab, ids, copy: true, hold: true, rotation: sceneRotation(grabbed.matrix), turned: false, token: ++serial, ray: null, press: null, held: null, free: false, blocked: false, show: showDragGhosts, shown: null, busy: null, queued: false };
+  setHoldingCopies(true);
+  setPicking(true);
+  notice(fill(S.place.holdingCopies, { count: countOf(ids.length) }));
+  return true;
+}
+
 setDragPort({
   begin(how, show) {
     const grabbed = docStore.placements.get(how.grab);
@@ -292,20 +346,7 @@ setDragPort({
         pump(d);
       },
       drop(ray, free) {
-        if (drag !== d) return;
-        d.ray = ray;
-        d.free = free;
-        void (async () => {
-          while (d.busy) await d.busy;
-          if (drag !== d) return;
-          await askDrag(d);
-          if (drag !== d) return;
-          if (d.blocked) { endDrag(d); notice(S.place.blocked, 'error'); return; }
-          const params = { grab: d.grab, origin: ray.origin, direction: ray.dir, ids: d.ids, ...holdBy(d), ...(d.turned ? { rotation: d.rotation } : {}), ...(d.free ? { snap: false } : {}) };
-          const changed = settled();
-          if (await runCommand(d.copy ? 'part.duplicate_at_ray' : 'part.move_at_ray', params)) await changed;
-          endDrag(d);
-        })();
+        if (drag === d) void put(d, ray, free);
       },
       cancel() {
         endDrag(d);

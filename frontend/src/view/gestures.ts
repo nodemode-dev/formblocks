@@ -1,5 +1,5 @@
 import type { PointerRay } from './doc-types';
-import { dragPort, type DragGhost, type DragSession } from './drag-hub';
+import { dragPort, holdingCopies, setDragDisplay, type DragGhost, type DragSession } from './drag-hub';
 import type { ScreenRect } from './pick';
 
 export interface Mods {
@@ -63,6 +63,11 @@ export class Gestures {
     const key = (e: KeyboardEvent): void => this.key(e);
     window.addEventListener('keydown', key, true);
     this.off.push(() => window.removeEventListener('keydown', key, true));
+    const show = h.showDrag;
+    if (show) {
+      setDragDisplay((ghosts) => show(ghosts));
+      this.off.push(() => setDragDisplay(null));
+    }
   }
 
   dispose(): void {
@@ -71,8 +76,8 @@ export class Gestures {
     this.off.length = 0;
   }
 
-  get dragging(): boolean {
-    return this.press?.session != null;
+  private placing(): boolean {
+    return this.h.placing() || holdingCopies();
   }
 
   private key(e: KeyboardEvent): void {
@@ -119,13 +124,13 @@ export class Gestures {
     if (this.press) return;
     const { x, y } = this.at(e);
     const mods: Mods = { shift: e.shiftKey, toggle: e.ctrlKey || e.metaKey };
-    const grab = e.button === 0 && !this.h.placing() && !(e.altKey && e.shiftKey) ? this.h.partAt?.(x, y) ?? null : null;
+    const grab = e.button === 0 && !this.placing() && !(e.altKey && e.shiftKey) ? this.h.partAt?.(x, y) ?? null : null;
     let kind: Drag;
     if (e.button === 2) kind = e.shiftKey ? 'pan' : 'orbit';
     else if (e.button === 1) kind = 'pan';
     else if (grab) kind = 'part';
     else if (e.button === 0 && e.altKey) kind = e.shiftKey ? 'pan' : 'orbit';
-    else if (e.button === 0) kind = this.h.placing() ? 'click' : 'box';
+    else if (e.button === 0) kind = this.placing() ? 'click' : 'box';
     else return;
     this.press = { id: e.pointerId, button: e.button, x, y, lastX: x, lastY: y, kind, moved: false, mods, grab, copy: e.altKey, session: null };
     this.el.setPointerCapture(e.pointerId);
@@ -136,7 +141,7 @@ export class Gestures {
     const { x, y } = this.at(e);
     const p = this.press;
     if (!p || p.id !== e.pointerId) {
-      if (this.h.placing()) this.h.place(x, y, 'move');
+      if (this.placing()) this.h.place(x, y, 'move');
       else this.h.hover(x, y);
       return;
     }
@@ -150,7 +155,7 @@ export class Gestures {
     if (p.kind === 'orbit') this.h.orbit(dx, dy);
     else if (p.kind === 'pan') this.h.pan(dx, dy);
     else if (p.kind === 'box') this.h.boxing(this.rect(p, x, y));
-    else if (p.kind === 'click' && this.h.placing()) this.h.place(x, y, 'move');
+    else if (p.kind === 'click' && this.placing()) this.h.place(x, y, 'move');
     else if (p.kind === 'part') {
       if (first) this.begin(p);
       const ray = this.ray(e);
@@ -177,11 +182,11 @@ export class Gestures {
     }
     if (p.moved && p.kind !== 'click') return;
     if (p.button === 0 && !p.copy) {
-      if (this.h.placing()) this.h.place(x, y, 'commit');
+      if (this.placing()) this.h.place(x, y, 'commit');
       else this.h.click(x, y, p.mods);
     } else if (p.button === 1) {
       this.h.focusAt(x, y);
-    } else if (p.button === 2 && this.h.placing()) {
+    } else if (p.button === 2 && this.placing()) {
       this.h.place(x, y, 'cancel');
     }
   }
