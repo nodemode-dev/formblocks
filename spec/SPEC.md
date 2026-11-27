@@ -188,7 +188,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 | Id | Window | Kind |
 | --- | --- | --- |
-| `colours.list` (filter by finish, hue, text) | full list | reads only [S3; our own design] |
+| `colours.list` (group, the finish group; hue, one family named as in 3.1, plural: reds, oranges, yellows, greens, blues, purples, pinks, browns, greys, or all; text) | full list | reads only [S3; our own design] |
 | `colours.used` | "used in this model" row | reads only [S23; our own design] |
 | `colours.current` (colour) | clicking a swatch | settings [S23; our own design] |
 | `colours.favourite` (colour, on or off) | star on a swatch | settings [S23; our own design] |
