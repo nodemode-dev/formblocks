@@ -250,7 +250,7 @@ a brick on its side with its studs pushed 4 LDU into another's wall; a brick and
 | Joined through connectors, on top of any of these | drops the hinge pair, 1 | already left out | none of the faults is joined |
 
 Every half-way brick is found at every turn tried, the shallowest at 5 LDU deep (one brick turned 90 degrees about (1, 1, 1) against the other), well above the tolerance.
-The tolerance of 1 LDU is the smallest the 1 LDU cells can honour: two faces that touch fill one cell on each side at most, and the car's 8 touching pairs all measure exactly 1.
+The tolerance of 1 LDU is the smallest the 1 LDU cells can honour: two faces that touch fill one cell on each side at most, and the car's 8 nested pairs (the wheel holder's pins in their rims and the rims in their tyres) all measure exactly 1: they do not touch, the library draws them 1 LDU into each other (corrected in 0.6.0).
 A larger tolerance lets real 2 LDU faults through for 30 fewer assembly pairs; a volume share drops corner clips that a person would call faults, so neither was taken.
 A convex decomposition was not tried: a tyre's convex hull is a solid disc, so the rim in it would still overlap unless the tyre were cut into many pieces, which needs a decomposition library the engine does not have, and the cells already follow the hollow exactly.
 The 53 assembly pairs left over are parts drawn into each other in the library itself: the inside parts of electric housings (IR remote, pole reverser, distance sensor), a rim's pinhole insert, figure parts, a gearbox's halves, a few rims and tyres modelled 2 or 3 LDU into each other; `SPEC.md` 8.3 says such parts can show an overlap that is there by design.
