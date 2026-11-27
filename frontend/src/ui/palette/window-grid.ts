@@ -48,6 +48,12 @@ export class WindowGrid {
   setBox(box: Box): void {
     if (box.minWidth === this.box.minWidth && box.height === this.box.height && box.gap === this.box.gap) return;
     this.box = box;
+    for (const node of [...this.live.values(), ...this.spare]) {
+      this.hooks.release(node);
+      node.remove();
+    }
+    this.live.clear();
+    this.spare.length = 0;
     this.schedule();
   }
 

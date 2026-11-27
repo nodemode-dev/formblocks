@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## A new tile size starts from fresh tiles · 0.3.0 (window-grid.ts)
+
+Switching the thumbnail size grew every tile in place, and the browser counted every line inside every tile as moved (0.0004, attributed to the click). When the tile box changes, the grid now lets go of all its tile nodes and draws the view with new ones: tiles that appear are not shifts, and there are only as many as fit the view, about thirty. This is the one time the grid replaces tiles rather than reusing them, and the canvas around them stays. Recorded again under 4x CPU and a slow network: no shift on a size switch.
+
 ## A tile's text starts where it always started · 0.3.0 (tile.css)
 
 Recorded under 4x CPU and a slow network, scrolling the grid gave twelve small layout shifts whose sources were the part number, the placeholder number and the description. A reused tile node keeps its place in the canvas but gets a new part, and each of those lines was centred by its own width, so "3001" and "48201" began at different points and the browser counted the new start as the line moving. The lines now fill the tile's width and centre their text inside it, so their box never moves when their text changes; only the picture square is centred, and its width is fixed. The same run then recorded no shift while scrolling, in a category or in Favourites.
