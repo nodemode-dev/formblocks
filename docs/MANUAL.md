@@ -213,6 +213,7 @@ Two rules hold for every turn, by key, by pointer or from an agent. A turn never
 ### Copying, deleting and undoing
 
 - **Ctrl+D** holds copies of the selection under the pointer: a click or Space drops them (and they become the selection), Esc stops. Another set waits under the pointer after each drop until you press Esc.
+- **Ctrl+C**, **Ctrl+X** and **Ctrl+V** copy, cut and paste. A copy puts the selection on the clipboard as LDraw part lines, text that other LDraw programs paste too, and the status bar says "Copied 1 part to the clipboard."; if the page may not use the system clipboard it says so and Ctrl+V still pastes inside this window. Paste holds the parts under the pointer, seated like a drag of copies ("Holding copies of 1 part: click or Space to drop, R to turn, Esc to stop."), and a click or Space drops them in the step shown. Lines that are not part lines give "The clipboard holds no LDraw part lines to paste." Cut is a copy followed by removing the parts. Seen in the window: a brick copied and pasted, held under the pointer on its studs with the status bar words above; cut, pasting into another program and the "no part lines" refusal were not tried.
 - **Delete** or **Backspace** removes the selection.
 - **Ctrl+Z** undoes the last change, **Ctrl+Shift+Z** or **Ctrl+Y** redoes it. While a part is held, Ctrl+Z lets go of it instead. The Undo button's tooltip names the change it would undo ("Undo Place 3001.dat").
 
