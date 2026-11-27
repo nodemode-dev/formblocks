@@ -48,6 +48,8 @@ export const ICONS: Record<string, string> = {
   sizeSmall: s('<rect x="8" y="8" width="8" height="8" rx="1"/>'),
   sizeMedium: s('<rect x="6" y="6" width="12" height="12" rx="1.2"/>'),
   sizeLarge: s('<rect x="4" y="4" width="16" height="16" rx="1.5"/>'),
+  picture: s('<path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h2.5l1.5-2.5h6L16.5 7H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/><circle cx="12" cy="13" r="3.5"/>'),
+  fade: s('<rect x="3.5" y="9.5" width="11" height="11" rx="1.5" stroke-dasharray="2 2.2"/><rect x="9.5" y="3.5" width="11" height="11" rx="1.5"/>'),
   printed: s('<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M8 15l3-4 2.5 3 1.5-2 2 3"/><circle cx="9" cy="9.5" r="1"/>'),
 };
 
