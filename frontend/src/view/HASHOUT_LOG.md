@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A dark part's thumbnail keeps its colour · 0.4.0 (thumbnails.ts)
+
+A black part's picture in the palette and the Parts tab came out light grey, while the same part in the view was dark. The library gives black a grey edge colour, lighter than the part, and a thumbnail is 32 to 64 pixels across: a plate's stud outlines, drawn one pixel wide, cover most of its top, so the picture took the edge's colour. When a colour's edge is lighter than its face, the thumbnail now draws the edges 70 percent of the way toward the face colour through the batch's line tint; a light part, whose edges are darker than its face, keeps them as they are, so a white brick still shows its outline. Checked headless on the car: the black Plate 2 x 4 in the Parts tab measured 90, 95, 99 on average before and 57, 65, 70 after, close to its top in the view; the red bricks are unchanged.
+
 ## Held copies hide when the pointer leaves the view · 0.4.0 (gestures.ts)
 
 `SPEC.md` 4.2 hides a held ghost while the pointer is outside the viewport and keeps the pick. Copies held by Ctrl+D are drawn by the drag ghost set, which the viewport's `leave` does not know, so they stayed where the pointer had left them while the person used the palette. When the pointer leaves with copies held, the gestures now clear the set through the hub's display; the placing module still holds them and shows them again at the next move inside. Looked at headless: the copy was drawn seated on the brick while the pointer was over the view and gone with the pointer over the palette, the status still saying the copies were held.
