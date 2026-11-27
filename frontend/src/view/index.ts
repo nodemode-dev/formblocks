@@ -289,6 +289,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       if (frame) cancelAnimationFrame(frame);
       if (hoverFrame) cancelAnimationFrame(hoverFrame);
       rig.stop();
+      pace.dispose();
       observer.disconnect();
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('webglcontextrestored', restored);
