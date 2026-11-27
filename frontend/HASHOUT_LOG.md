@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The window no longer works out the next grid step · 0.6.0 (src/io/settings.ts)
+
+`SettingsStore.nextGrid()` chose the grid step after the one the window last heard of. Since G and the status bar's grid button run the engine's `grid.next`, nothing called it, and a window rule for a setting the engine owns was left for the next caller to reach for. It is removed; `GRID_STEPS` stays for the Preferences choice. The type check passes.
+
 ## Without WebGL 2 the viewport says so · 0.6.0 (src/ui/shell.ts, src/ui/model-view.ts, src/ui/strings.ts, src/styles/shell.css)
 
 The renderer asks for WebGL 2 only; where a browser or its driver gives none, creating the viewport threw, the error went to a notice that soon closed, and the viewport stayed an empty dark rectangle. The shell now holds a hidden sentence in the viewport's place from the first paint, laid over the viewport's own box so showing it moves nothing, and the viewport's mount shows it when the renderer cannot start. Checked headless with Chrome started with WebGL turned off (`--disable-webgl --disable-3d-apis`): the sentence fills the viewport's 872 by 794 box at 1440 by 900 and the palette, colours, tree and status bar still work; with WebGL it stays hidden.

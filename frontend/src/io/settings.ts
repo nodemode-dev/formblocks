@@ -55,11 +55,6 @@ export class SettingsStore {
     }
   }
 
-  nextGrid(): GridStep {
-    const at = GRID_STEPS.indexOf(this.now.grid_step);
-    return GRID_STEPS[(at + 1) % GRID_STEPS.length] ?? 'stud';
-  }
-
   private take(next: Settings, asked: number): void {
     this.taken = asked;
     const same = this.known && JSON.stringify(next) === JSON.stringify(this.now);
