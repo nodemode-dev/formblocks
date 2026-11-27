@@ -23,7 +23,7 @@
 }
 
 .pp-cat:hover { background: var(--bg-hover); }
-.pp-cat.is-active { background: var(--accent-soft); }
+.pp-cats:focus .pp-cat.is-active { background: var(--accent-soft); }
 .pp-cats:focus-visible .pp-cat.is-active { border-color: var(--accent-color); }
 .pp-cat.is-drop { border-top-color: var(--accent-color); }
 .pp-cat.is-dragging { opacity: 0.5; }
@@ -36,7 +36,7 @@
   opacity: 0;
 }
 
-.pp-cat:hover .pp-cat-grip, .pp-cat.is-active .pp-cat-grip { opacity: 1; }
+.pp-cat:hover .pp-cat-grip, .pp-cats:focus .pp-cat.is-active .pp-cat-grip { opacity: 1; }
 
 .pp-cat-name {
   overflow: hidden;
@@ -65,7 +65,7 @@
 }
 
 .pp-cat-star .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
-.pp-cat:hover .pp-cat-star, .pp-cat.is-active .pp-cat-star, .pp-cat.is-starred .pp-cat-star { opacity: 1; }
+.pp-cat:hover .pp-cat-star, .pp-cats:focus .pp-cat.is-active .pp-cat-star, .pp-cat.is-starred .pp-cat-star { opacity: 1; }
 .pp-cat-star:hover { color: var(--text-primary); }
 .pp-cat.is-starred .pp-cat-star { color: var(--warn); }
 .pp-cat.is-starred .pal-star-fill { fill: currentColor; }
