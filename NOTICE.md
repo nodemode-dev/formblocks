@@ -27,6 +27,8 @@ FormBlocks was made from FormAnything's app template, which is FormCAD's skeleto
 | @fontsource/inter 5.3.0, @fontsource/jetbrains-mono 5.3.0 | OFL-1.1 (fonts), MIT (package) | `frontend/package.json` |
 | @tauri-apps/api 2.12.4 | Apache-2.0 OR MIT | `frontend/package.json` |
 | @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT, Copyright (c) 2017-2019 The xterm.js authors and others; the agent dock's terminal, loaded only when a tab opens | `frontend/package.json` |
+| three 0.186.1 | MIT, Copyright 2010-2026 three.js authors; the 3D viewport and the part thumbnails | `frontend/package.json`, `frontend/src/view/` |
+| @types/three 0.186.0 | MIT, from the DefinitelyTyped project; type declarations for three, development only and erased by the build | `frontend/package.json` (development) |
 | @tauri-apps/cli 2.11.4, typescript 7.0.2, vite 8.3.5 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
 
 ### Engine (backend)
@@ -48,6 +50,12 @@ FormBlocks was made from FormAnything's app template, which is FormCAD's skeleto
 | tauri-build 2.7.4 | MIT OR Apache-2.0; the shell's build script, not shipped | `src-tauri/Cargo.toml` (build dependency), exact version in `src-tauri/Cargo.lock` |
 | windows-sys 0.61.2 (Windows) | MIT OR Apache-2.0 | `src-tauri/Cargo.toml` |
 | objc2, objc2-app-kit (macOS) | MIT OR Apache-2.0 OR Zlib | `src-tauri/Cargo.toml` |
+
+### The app's own art
+
+| Work | Licence | Where |
+| --- | --- | --- |
+| The FormBlocks icon and mark, drawn by the owner: the six originals as sent, and every size made from them by resampling, nothing redrawn | the owner's own work, Copyright 2026 NodeAgentc, Inc. | `assets/formblocks_icon.png`, `assets/app-icon/`, `src-tauri/icons/`, `frontend/public/favicon.png`, `favicon.ico`, `apple-touch-icon.png`, `mark.png` |
 
 ### Data fetched by the person, never bundled
 
