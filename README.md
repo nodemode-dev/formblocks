@@ -16,7 +16,7 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-d69e2e?style=flat-square">
+  <img alt="Status: in active development, functional" src="https://img.shields.io/badge/status-in%20active%20development%2C%20functional-d69e2e?style=flat-square">
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@ FormBlocks is an open brick building app. Its parts are the LDraw Parts Library,
 </table>
 
 > [!IMPORTANT]
-> **Status:** pre-release, and early. In the window you can choose or fetch the parts library, find parts in the palette, place them with the pointer in the 3D view where they seat on studs, turn and colour them, select, nudge, hide, add and walk building steps, read the model tree and the details of a part, and save and open `.fblk`, `.ldr` and `.mpd` files; agents do the same through MCP and the command line. Not yet in the window: dragging placed parts with the pointer, the stamp, pivot, brush and sampler tools, turns finer than a quarter turn, the model information panel and the parts list (both answered by the engine already), and saving a picture of the view.
+> **Status:** in active development, functional. In the window you can choose or fetch the parts library, find parts in the palette, place them with the pointer in the 3D view where they seat on studs (including across a gap, resting on the tops of what is under them), drag placed parts and copies of them, select with the pointer or a box, turn and colour parts, nudge, hide, pack parts into submodels, add and walk building steps with the earlier steps dimmed, read the model tree and the details of a part, count what a model needs in the Parts tab and save it as CSV, save a picture of the view (and one picture per step), and save and open `.fblk`, `.ldr` and `.mpd` files. The agent dock runs Claude Code, Codex, Cursor and Antigravity beside the model. Not yet in the window: the stamp, pivot, brush and sampler tools, move handles, turns finer than a quarter turn and a panel for the model's own information. [docs/MANUAL.md](docs/MANUAL.md) walks through all of it and ends with what does not work yet.
 
 ## Quick start
 
