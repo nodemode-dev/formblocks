@@ -87,6 +87,8 @@ export const S = {
     sampling: 'Click a part to take its colour, Esc to stop.',
     stamp: { title: 'Stamp', summary: 'Pick up copies of the selection under the pointer, or, with nothing selected, of the next part clicked; each click drops another set.' },
     stamping: 'Click a part to pick up a copy of it, Esc to stop.',
+    handles: { title: 'Move Handles', summary: 'Show or hide three arrows on the selection, along X, up and Z; drag one to move the selection along it in grid steps.' },
+    handleMoving: 'Moving {count} {n} LDU along {axis}: let go to put down, Esc to put back.',
     brush: { title: 'Brush', summary: 'Recolour each part clicked with the current colour, until Esc or V.' },
     brushing: 'Click parts to give them the current colour, Esc to stop.',
     selectTool: { title: 'Select Tool', summary: 'Go back to choosing parts with the pointer, ending the brush, the sampler or the stamp.' },
