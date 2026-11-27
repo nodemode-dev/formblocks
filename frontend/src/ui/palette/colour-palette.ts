@@ -1,4 +1,5 @@
 import { patchList, setAttr, setClass, setHidden, setText, store, stored } from '../dom';
+import { roving, settleRoving } from '../roving';
 import { columns, layoutSections, readMetrics, type Section } from './colour-layout';
 import { finishOf, GROUPS, grouped, HUES, hueSample, matches, pushRecent, type Filter } from './colour-model';
 import { debounce } from './latest';
@@ -134,6 +135,11 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
     hues.appendChild(btn);
   }
 
+  roving(hues, () => [...hueButtons.values()], (btn) => {
+    const hue = [...hueButtons].find(([, b]) => b === btn)?.[0];
+    if (hue !== undefined && hue !== filter.hue) setFilter({ ...filter, hue });
+  }, false);
+
   const keys = new SwatchKeys(scroller);
 
   function stand(code: number): Colour {
@@ -222,6 +228,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
       const value = sample ? cssColour(sample) : '';
       if (dot && dot.style.getPropertyValue('--cp-c') !== value) dot.style.setProperty('--cp-c', value);
     }
+    settleRoving([...hueButtons.values()], hueButtons.get(filter.hue));
     if (loaded === 'loading') state.show({ title: WORDS.colours.loading, note: '', tone: 'busy' });
     else if (loaded === 'nolibrary') state.show({ title: WORDS.colours.noLibrary, note: WORDS.colours.noLibraryNote });
     else if (loaded === 'failed') state.show({ title: WORDS.colours.failed, note: WORDS.state.failedNote, tone: 'warn' });
