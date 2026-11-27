@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## No other vendor's product is named in the window · 0.3.0 (src/view/thumbnails.ts, src/styles/tokens.css, public/splash.html, ../backend/app/library/HASHOUT_LOG.md)
+
+A review for other products' names (rule 7) outside the README's "instead of" line, the trademark notice and `spec/PROVENANCE.md` found four. The thumbnail renderer's class was named after a word that is half of another brick program's name; it is `Snapshot` now. The font stacks of the tokens and of the splash named system fonts by their makers' product names (two families of one maker's and one of another's) behind Inter and JetBrains Mono, which the window bundles and loads before it reveals itself; the stacks are now the bundled face, then the generic `system-ui` or `ui-monospace`, then `sans-serif` or `monospace`, which reach the same system fonts without naming them. The library package's log gave a marketplace's name as an example keyword; it now describes it. The dock module's agent program names stay: they are the family's shared module, copied unchanged. Checked: `npm run typecheck`, a search of `frontend/src`, `frontend/public`, `backend/app`, `src-tauri/src` and the skills for the names, and the window looked at headless in Inter as before.
+
 ## The tree's part count has a fixed column · 0.3.0 (src/styles/tree.css)
 
 Measured with a `PerformanceObserver` on `layout-shift` under 4x CPU and a 200 KB/s network with 150 ms latency, a hard reload of the sample car at 1024 by 768 recorded one shift of 0.000006 on `ui-tree-count`: the count at the right of the tree's head ("0 parts", then "61 parts") sat in an `auto` column, so the column grew with the words and the count's box moved 7 pixels. The column is now `--num-w` wide and the count is right-aligned and cut if ever too long, the same fix as the file name's column, so the count changes its text and never its box. Measured again the same way at 1440 by 900, 1280 by 720, 1024 by 768, 900 by 700 and 1920 by 1080, on a load and a hard reload, with the car, with an empty model and with no library: 0 each time.

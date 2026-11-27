@@ -8,7 +8,7 @@ import type { PartShape } from './part-shape';
 
 const NONE = [0, 0, 0, 0] as const;
 
-class Studio {
+class Snapshot {
   readonly canvas = document.createElement('canvas');
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -56,7 +56,7 @@ class Studio {
   }
 }
 
-let studio: Studio | null = null;
+let snapshot: Snapshot | null = null;
 
 export class Thumbnails {
   private readonly made = new Map<string, Promise<string>>();
@@ -74,8 +74,8 @@ export class Thumbnails {
     if (!url) {
       url = Promise.all([this.load(part), this.tableReady]).then(([shape]) => {
         if (!shape) throw new Error(`no mesh for ${part}`);
-        studio ??= new Studio();
-        return studio.draw(shape, colour, this.table, this.materials, px);
+        snapshot ??= new Snapshot();
+        return snapshot.draw(shape, colour, this.table, this.materials, px);
       });
       url.catch(() => this.made.delete(key));
       this.made.set(key, url);
