@@ -41,5 +41,5 @@ exit /b 0
 :usage
 echo formblocks.bat [command]
 echo   boot ^| install [--lite] ^| install-desktop ^| backend ^| frontend ^| build ^| serve ^| freeze
-echo   desktop dev ^| desktop build [--config file] ^| doctor ^| mcp ^| cli [command] ^| agents sync^|check^|install [--dry-run] ^| clean [--all] ^| version ^| help
+echo   desktop dev ^| desktop build [--config file] ^| doctor ^| mcp ^| cli [command] ^| agents sync^|check^|status^|install [--dry-run] ^| claude^|codex^|cursor^|antigravity [--print-config] ^| clean [--all] ^| version ^| help
 exit /b 0
