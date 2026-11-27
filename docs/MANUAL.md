@@ -50,3 +50,31 @@ Everything you see is the engine's model. The window draws it and sends your cli
 ### Start card, menus and the command palette
 
 With an empty model the viewport shows **Start building**, which says what to do first and offers **New Model** and **Open...** (and your recent files, once you have some). The menu button lists the window commands; **Search Commands** (Ctrl+K) opens a box where typing finds any command by name, including the engine's own, such as **Pack** and **Unpack** for submodels, and runs it. A command that needs values asks for them in a small form.
+
+## Finding parts and colours
+
+### Parts
+
+Click in the search box at the top of the palette (or press `/` or Ctrl+F when the cursor is not in a text field) and type. The list narrows as you type and the order of the words does not matter: `brick 2 x 4` finds 157 parts in the 2026-10 library with the plain **Brick 2 x 4**, number 3001, first. A part number alone, such as `3022`, finds that part. Press Down in the box to move into the results, Enter to pick the highlighted part, and Esc to clear the box.
+
+With the box empty, the palette shows one of three lists, chosen with the tabs under the box:
+
+- **Categories**: the library's own categories (Brick, Plate, Slope, Technic and so on) with a count each. Choosing one opens a grid of its parts, and the arrow at the left of the count line goes back. A star at the right of a category's row keeps it near the top.
+- **Favourites**: parts you starred. Pointing at a thumbnail shows a star at its corner; press it, or press S while the thumbnail is highlighted, to add or remove the part.
+- **Recent**: the parts you placed last, newest first.
+
+A part you do not want to see again can be hidden from the palette with the crossed eye at the other corner of its thumbnail; a **Hidden** tab then appears, from which you can bring parts back. Printed and stickered parts are left out of the lists by default so the plain shapes are easy to find; the switch beside the size buttons shows them. Favourites, recent parts and hidden parts belong to you, not to the model, and are the same for every model.
+
+The three size buttons change how large the thumbnails are. Thumbnails are drawn by FormBlocks from the part's own file, so the first time a list is shown they appear a moment after the names.
+
+Clicking a thumbnail (or pressing Enter on it) **picks** the part: the palette marks it and a half transparent ghost of it follows the pointer over the viewport. The next sections say what to do with the ghost.
+
+### Colours
+
+The right column's top panel holds the colours. The big swatch at the top is the **current colour**: the colour the next part you place gets. Under it:
+
+- a search box in which word order does not matter (`light blue`), and a row of hue families (reds, blues, greys and so on, and **All**) that narrows the list;
+- **Recent**, the colours you used last;
+- every colour of the library, grouped by finish: **Solid**, **Transparent**, **Chrome**, **Pearl**, **Metallic**, **Rubber**, and **Glitter, speckle and fabric**. Transparent colours are drawn over a light check so they look transparent.
+
+Pointing at a swatch writes its name, LDraw number, value and finish into the big swatch's second line. Clicking a swatch makes it the current colour, **and also recolours the parts that are selected**, as one change you can undo. The colours are the ones in the library's colour file; FormBlocks adds none of its own.
