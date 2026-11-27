@@ -9,7 +9,7 @@ import type { SceneInk } from './tokens';
 
 const MAIN_COLOUR = 16;
 const FADE = 0.55;
-const SELECT_FACE = 0.18;
+const SELECT_FACE = 0.38;
 const HOVER_LINE = 0.85;
 
 interface Context {
