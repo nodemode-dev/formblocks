@@ -624,6 +624,7 @@ def install_cursor(home, dry, said):
 
 def install_antigravity(home, dry, said):
     install_json("Antigravity", home / ".gemini" / "config" / "mcp_config.json", home, dry, said, skills=False)
+    copy_skills(user_skills("antigravity", home), dry, said)
 
 
 def install(clients, dry):
@@ -637,6 +638,104 @@ def install(clients, dry):
     return 0
 
 
+PROGRAM_TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
+
+
+def finder():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("formblocks_agent_lookup", os.path.join(BACKEND, "app", "services", "agent_lookup.py"))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def json_server(path):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8") or "{}")
+    except (OSError, ValueError):
+        return None
+    servers = data.get("mcpServers") if isinstance(data, dict) else None
+    return servers.get(SERVER) if isinstance(servers, dict) else None
+
+
+def toml_server(path):
+    import tomllib
+
+    try:
+        with open(path, "rb") as f:
+            return (tomllib.load(f).get("mcp_servers") or {}).get(SERVER)
+    except (OSError, tomllib.TOMLDecodeError):
+        return None
+
+
+def where_registered(kind, home):
+    codex_home = Path(os.environ.get("CODEX_HOME", home / ".codex"))
+    user = {"claude": (json_server, home / ".claude.json"), "codex": (toml_server, codex_home / "config.toml"),
+            "cursor": (json_server, home / ".cursor" / "mcp.json"), "antigravity": (json_server, home / ".gemini" / "config" / "mcp_config.json")}[kind]
+    repo = {"claude": (json_server, ".mcp.json"), "codex": (toml_server, ".codex/config.toml"), "cursor": (json_server, ".cursor/mcp.json"),
+            "antigravity": (json_server, ".agents/mcp_config.json")}[kind]
+    out = []
+    if repo[0](Path(ROOT, *repo[1].split("/"))) is not None:
+        out.append({"scope": "repository", "file": repo[1]})
+    entry = user[0](user[1])
+    if entry is not None:
+        out.append({"scope": "user", "file": str(user[1]), "ours": ours(entry)})
+    return out
+
+
+def where_skills(kind, home):
+    folder = ".claude/skills" if kind == "claude" else ".agents/skills"
+    out = []
+    for scope, base in (("repository", Path(ROOT) / folder), ("user", user_skills(kind, home))):
+        for name in USE_SKILLS:
+            if (base / name / "SKILL.md").is_file():
+                out.append({"scope": scope, "path": str(base / name) if scope == "user" else f"{folder}/{name}"})
+    return out
+
+
+def user_skills(kind, home):
+    return {"claude": home / ".claude" / "skills", "antigravity": home / ".gemini" / "config" / "skills"}.get(kind, home / ".agents" / "skills")
+
+
+def instructions_of(kind):
+    files = {"claude": ["CLAUDE.md"], "codex": ["AGENTS.md"], "cursor": [".cursor/rules/formblocks.mdc", "AGENTS.md"], "antigravity": ["AGENTS.md"]}[kind]
+    return [f for f in files if os.path.isfile(os.path.join(ROOT, *f.split("/")))]
+
+
+def program_status(kind, lookup, home):
+    found = lookup.check(lookup.find(kind, override_vars=(f"FORMBLOCKS_{kind.upper()}_BIN",)))
+    return {"program": kind, "title": PROGRAM_TITLES[kind], "found": found.state, "path": found.path, "how": found.how, "version": found.version,
+            "error": found.error, "install": lookup.install(kind), "server": where_registered(kind, home), "skills": where_skills(kind, home),
+            "instructions": instructions_of(kind), "outside": f"./{LAUNCHER} {kind}"}
+
+
+def status(as_json):
+    home = Path(os.environ.get("HOME", str(Path.home())))
+    lookup = finder()
+    report = [program_status(kind, lookup, home) for kind in PROGRAM_TITLES]
+    if as_json:
+        print(json.dumps({"programs": report}, indent=2))
+        return 0
+    for r in report:
+        if r["found"] == "runs":
+            head = f"found at {lookup.short(r['path'])}, version {r['version'] or 'unknown'}"
+        elif r["found"] == "broken":
+            head = f"found at {lookup.short(r['path'])} but it does not start: {r['error']}"
+        else:
+            head = f"not found; install it with: {r['install']}"
+        servers = "; ".join(f"{s['scope']} ({s['file']})" + ("" if s.get("ours", True) else ", an entry FormBlocks did not write") for s in r["server"])
+        skills = "; ".join(f"{s['scope']} ({s['path']})" for s in r["skills"])
+        user_server = any(s["scope"] == "user" for s in r["server"])
+        print(f"{r['title']}: {head}")
+        print(f"  {SERVER} server: {servers or 'not registered'}" + ("" if user_server else f"; for this user everywhere: ./{LAUNCHER} agents install {r['program']}"))
+        print(f"  skills: {skills or 'not installed'}")
+        print(f"  instructions: {', '.join(r['instructions']) or 'none'}")
+        print(f"  in the dock: each {r['title']} tab gets the window's address and a token of its own; outside it: {r['outside']}")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(prog=f"{LAUNCHER} agents", description="the agents kit")
     sub = parser.add_subparsers(dest="action", required=True)
@@ -646,7 +745,11 @@ def main():
     inst = sub.add_parser("install", help=f"register {DISPLAY}'s MCP server with Claude Code, Codex, Cursor and Antigravity for this user")
     inst.add_argument("clients", nargs="*", choices=["claude", "codex", "cursor", "antigravity"], help="which clients (default all four)")
     inst.add_argument("--dry-run", action="store_true", help="say what would change and change nothing")
+    stat = sub.add_parser("status", help="for each agent program: found or not, its version, and where FormBlocks' server, skills and instructions are for it")
+    stat.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args()
+    if args.action == "status":
+        return status(args.json)
     if args.action == "install":
         return install(args.clients, args.dry_run)
     if args.action == "sync" and not args.check:
