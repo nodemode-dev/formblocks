@@ -1,0 +1,22 @@
+{
+  "version": "1",
+  "unit_tolerance": 0.01,
+  "line_tolerance": 0.05,
+  "join_gap": 0.5,
+  "least_axle": 4,
+  "cross_degrees": 5,
+  "axles": {
+    "axle.dat": {"start": [0, 0, 0], "end": [0, 1, 0], "ref": [1, 0, 0], "description": "Technic Axle"},
+    "axlehol8.dat": {"start": [0, 0, 0], "end": [0, 1, 0], "ref": [1, 0, 0], "description": "Technic Axle Perimeter"},
+    "axleend2.dat": {"start": [0, 0, 0], "end": [0, 2.5, 0], "ref": [1, 0, 0], "description": "Technic Axle End Beveled"}
+  },
+  "holes": {
+    "axlehole.dat": {"start": [0, 0, 0], "end": [0, 1, 0], "ref": [1, 0, 0], "description": "Technic Axle Hole Closed"},
+    "axl2hole.dat": {"start": [0, 0, 0], "end": [0, 1, 0], "ref": [1, 0, 0], "description": "Technic Axle Hole Reduced Closed"},
+    "axl3hole.dat": {"start": [0, 0, 0], "end": [0, 1, 0], "ref": [1, 0, 0], "description": "Technic Axle Hole Semi-Reduced"},
+    "axl4hole.dat": {"start": [0, 0, 0], "end": [0, 1, 0], "ref": [1, 0, 0], "description": "Technic Axle Hole Two-toothed Sliding"},
+    "axlehol4.dat": {"start": [0, 0, 0], "end": [0, 1, 0], "ref": [1, 0, 0], "description": "Technic Axle Hole Open One Side"},
+    "axlehol5.dat": {"start": [0, 0, 0], "end": [0, 1, 0], "ref": [1, 0, 0], "description": "Technic Axle Hole Open Two Opposite Sides"},
+    "axlehol0.dat": {"start": [0, 0, 0], "end": [0, 1, 0], "ref": [1, 0, 0], "description": "Technic Axle Hole Hint"}
+  }
+}

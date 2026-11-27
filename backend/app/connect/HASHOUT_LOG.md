@@ -2,6 +2,16 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## Axles and axle holes: sections joined, crosses compared · 0.6.0 (kinds/axle.py, kinds/axle.json)
+
+`axle.py` registers `axle` and `axle_hole` from one base class over the two tables of `axle.json`; both claim 1 LDU sections scaled along their length and join pieces on one line either way round, an axle into a segment from one end, a hole into its middle with its depth.
+The axle declares both its partners, `axle_hole` and `pin_hole`, so the pin module names nothing of axles and the registry turns the axle's mate round for either hole.
+The mate reuses the clip's slide along a bar (`_shaft.slide_place`, the same arithmetic as `clip.place_on_bar`): grid steps from the axle's middle while proposing, the hole's own projection while counting, so every hole an axle passes through counts.
+For an axle hole the two refs, each projected at right angles to the axle, must be a whole number of quarter turns apart within `cross_degrees`; a missing ref (an override that gives none) is not compared. The freedom is a slide there and a hinge in a round hole, so `hinge_axes` reports an axle turning in a beam and never one locked in a wheel.
+`axleend2.dat` counts as a 2.5 LDU end piece from the axle's nominal end, its own y = 0, though its faces start at 0.5, so `3704.dat` is 40 long, the length its name gives, and `4519.dat` 60.
+An axle under 4 LDU is dropped (`least_axle`): the walk meets short axle stubs inside axle pins' ends that hold nothing.
+Checked with `./formblocks cli run part.connectors`: `3704.dat` one axle of 40 from (20, 0, 0), `3705.dat` 80, `43093.dat` a friction pin and an axle of 20, `3713.dat` one axle hole at the origin along z, 20 deep, `32054.dat` its stop bush's axle hole, `2825.dat` two axle holes 10 deep; and through an engine on port 9220, an Axle 4 through two stacked `32524.dat` and a `3713.dat` onto it, which a 45 degree turn keeps off.
+
 ## Pins and pin holes: pieces by name, faces paired into holes · 0.6.0 (kinds/pin.py, kinds/pin.json, kinds/_shaft.py)
 
 `pin.py` registers `pin` and `pin_friction` from one class, each claiming the files whose `kind` in `pin.json` is its own, and `pin_hole`, which claims the `peghole` face files.
