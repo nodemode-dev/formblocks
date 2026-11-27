@@ -18,7 +18,7 @@ Never report a build as done from memory of the commands you sent. Read the mode
 
 - `count` 0 is the goal.
 - Parts seated on each other never count, and parts that only touch face to face never count.
-- The check is coarse: each part is stood in for by a box round its body, without its studs, shrunk by half an LDU. The empty space over a slope's face, inside an arch or under an overhang counts as solid, so a part tucked there is reported although it fits. Say so to the person rather than moving a part that is right.
+- The check is coarse: each part is stood in for by a box round its body, without its studs, shrunk by half an LDU, and a part whose outline changes with height (a slope, a windscreen, a round part) by a stack of slabs 4 LDU thick, so the open wedge over a slope's face is free. The space inside an arch, under a hinge or inside a hollow still counts as solid, so a part tucked there is reported although it fits. Say so to the person rather than moving a part that is right.
 - A depth near a whole brick (24) or plate (8) usually means a part was placed on top of another at the same height: undo it or move it.
 
 ## Seated, or floating
