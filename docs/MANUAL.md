@@ -251,7 +251,7 @@ A model is built in **steps**, as in a set's instruction booklet. Every submodel
 
 ### Walking through the steps
 
-The step strip under the viewport shows "Step 2 of 3" and a chip for each step; the chip of a step later than the one shown has a dashed outline. Use the first, previous, next and last buttons, click a chip, or press **Home**, **,** (comma), **.** (full stop) and **End** when the cursor is not in a text field.
+The step strip under the viewport shows "Step 2 of 3" and a chip for each step; the chip of a step later than the one shown has a dashed outline. Use the first, previous, next and last buttons, click a chip, or press **Home**, **,** (comma), **.** (full stop) and **End** when the cursor is not in a text field. A mouse with back and forward buttons walks the steps with them: back shows the previous step and forward the next, with the pointer anywhere in the window.
 
 Showing step k draws the parts of steps 1 to k and hides every later part. The parts added in step k are drawn as they are and **the parts of earlier steps are drawn faded**, so the new parts stand out; once you have walked to a step this also holds at the last step, where the whole model is shown with the earlier steps faded. A model you have just opened is drawn plainly, with nothing faded, until you move to another step. The button at the right of the strip (**Dim Earlier Steps**, also in the command palette) turns the fading off, and then every part is drawn plainly. The model tree and the Parts tab still list the parts of later steps, which you can select, but they are not drawn until their step is shown. A model you open starts at its last step, so you see all of it.
 
@@ -432,6 +432,7 @@ Keys that have no key of their own are reached through **Search Commands**: Swit
 | Two finger scroll on a trackpad | Orbit; with Shift, pan |
 | Middle click | Centre the view on the point |
 | Right click while a part is held | Let go of it |
+| Back and forward buttons | Previous step, next step |
 
 ## The agent dock
 
