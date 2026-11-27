@@ -9,9 +9,7 @@ The window moves parts with the pointer: a pull on a part shows a ghost of each 
 
 ## The scene's axes
 
-The ray commands, and only they, work in the window's scene axes, not LDraw's: +Y is up, and Z is turned round. A point (x, y, z) in LDraw is (x, -y, -z) in the scene. So a ray straight down onto the LDraw point (0, -24, 100) starts at scene `[0, 300, -100]` with `direction` `[0, -1, 0]`. Every answer gives the placement's LDraw `position` as well as the scene pose.
-
-`part.fit` also takes `origin` and `direction`, but in LDraw axes like every other command: a ray straight down there is `direction` `[0, 1, 0]`. Do not carry a ray from one kind of command to the other.
+Every pointer ray is in the window's scene axes, not LDraw's: +Y is up, and Z is turned round. A point (x, y, z) in LDraw is (x, -y, -z) in the scene. So a ray straight down onto the LDraw point (0, -24, 100) starts at scene `[0, 300, -100]` with `direction` `[0, -1, 0]`. That holds for the `*_at_ray` commands, `part.pick` and the `origin` and `direction` of `part.fit`; positions and rotations stay in LDraw axes everywhere. Every answer gives the placement's LDraw `position` as well as the scene pose.
 
 ## The commands
 

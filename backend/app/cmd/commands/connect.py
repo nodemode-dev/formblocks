@@ -1,5 +1,8 @@
+import numpy as np
+
 from app.cmd import args, fitting
 from app.cmd.registry import CommandError, Param, command
+from app.mesh import from_scene
 from app.connect import OverlapSettings, check_model, table
 from app.library import NoLibrary
 from app.services import connect_host
@@ -38,14 +41,15 @@ def connectors(doc, part: str) -> dict:
 @command(
     "part.fit",
     "Fit Part",
-    "Answer where a part would go and which connectors it would join, from a position, a placement to seat on, or a pointer ray, with snapping, the grid step and the overlap check as set; changes nothing.",
+    "Answer where a part would go and which connectors it would join, from a position, a placement to seat on, or a pointer ray, with snapping, the grid step and the overlap check as set; changes nothing."
+    " Position and rotation are in LDraw axes (-Y up); a pointer ray is in the window's scene axes (+Y up), as for every command that takes one.",
     params=(
         Param("part", "string", "The part's file name, such as 3001.dat (3001 is read as 3001.dat).", True, args.NAME_MAX),
         args.rotation_param(),
         args.vector_param("position", "The raw position in LDU to seat or move to the grid from.", False),
         fitting.on_param(),
-        args.vector_param("origin", "The pointer ray's start in LDU, with direction.", False),
-        args.vector_param("direction", "The pointer ray's direction, with origin.", False),
+        args.vector_param("origin", "The pointer ray's start in LDU in the window's scene axes (+Y up), with direction.", False),
+        args.vector_param("direction", "The pointer ray's direction in the window's scene axes (+Y up), with origin.", False),
         args.ids_param("Placements being moved, which the part neither seats on nor is blocked by.", False),
         args.submodel_param(),
         fitting.snap_param(),
@@ -60,6 +64,8 @@ def fit(doc, part: str, rotation=None, position=None, on=None, origin=None, dire
     info = fitting.library_info(name)
     if (origin is None) != (direction is None):
         raise CommandError("origin and direction: give both for a pointer ray, or neither.")
+    if origin is not None:
+        origin, direction = (from_scene(np.array([v], dtype=np.float64))[0].tolist() for v in (origin, direction))
     found = fitting.where(doc, key, info, args.rotation(rotation), position=position, on=on, origin=origin, direction=direction, snap=snap, exclude=ids or ())
     return {"part": name} | found.as_dict()
 
