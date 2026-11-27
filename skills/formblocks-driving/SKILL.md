@@ -92,6 +92,8 @@ Standard library only. Run them; there is no need to read them.
 | `scripts/list_tools.py` | Starts `./formblocks mcp` and prints every live tool with a read, write or destructive tag and its arguments; `--filter` narrows it. Exit 2 when the launcher is not found. |
 | `scripts/build_wall.py` | Builds `examples/wall.md` in a running app through `./formblocks mcp --connect`, stopping at the first part that does not seat; `--save` writes a `.fblk`. Each change waits for the person in the window. Exit 0 built, 1 refused or failed, 2 no app. |
 
+`evals/evals.json` holds the pack's evaluations and trigger tests, for whoever changes this pack; it is not needed to drive the app.
+
 ## Arriving in 0.3.0
 
 The catalogue gains the parts list (`parts.list`), saving it as CSV (`parts.list_save`) and `part.place_at_ray` in 0.3.0. Use them only once `formblocks_list_commands` lists them, with the parameters it gives; `sub-skills/checking-a-model/SUB-SKILL.md` says what each is for.
