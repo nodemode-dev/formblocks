@@ -173,7 +173,15 @@ Two halves of the same kind never seat (two three-finger halves would occupy the
 
 Once seated, a hinge half turns about the hinge, not about the middle of its box: select the half and the pivot dial shows one ring about the hinge's own line, and dragging it opens or closes the hinge in angle steps (the status bar says "Turning 1 part 45° about the hinge: let go to put down, Shift for whole degrees, Esc to put back."). A hinge turns all the way round; the overlap check, when on, is what stops a half cutting into another part. Parts joined through a seated hinge are not reported as overlapping each other. The parts FormBlocks finds hinge halves and clips on are those drawn with the library's own hinge and clip pieces, together with a short list of corrections kept in FormBlocks for the 1 x 2 hinge brick, the swivel plates and the 1 x 1 tile with a clip; a hinge or clip drawn some other way is not found and simply does not snap.
 
-What is not here yet: pins and the holes that take them, axles, ball joints, a bar into a hole made for it, limits on how far a hinge opens, click positions on a click hinge, and flexible parts.
+### Pins and axles
+
+Technic beams, pins and axles seat the same way, from the shapes of the parts: nothing to set. A **pin** is a round shaft that turns freely in a **pin hole**, the round hole of a beam, 20 LDU deep. A friction pin is a pin with ribs; FormBlocks seats it as a pin and does not hold its angle. An **axle** is a cross-shaped shaft that goes through a pin hole (it turns there) or a cross-shaped hole such as a bush's (it slides there). A pin does not go into a cross-shaped hole, and neither goes into a stud.
+
+Hold a beam over a pin that stands upright, or a pin over a beam's hole, and the ghost takes the hole's line and the small violet marks show the join. A pin standing in the middle hole of a `32524` (Technic Beam 7) came out with its tip at the beam's lower face and its collar at the upper face, and a second beam held over the pin's free end sat on top of the first with the pin through its own hole. As with a hinge, snapping never turns a part: turn the pin first with **R** or the dial so that it runs along the hole, or it does not seat. An axle is seated the same way and slides along the hole in steps from its middle (a `3705`, Axle 4, 80 LDU long, turned upright and held near the middle hole of a beam came to rest in it, centred on the hole).
+
+A beam seated on a pin turns about the pin: select it and turn it, and the turn is about the pin's line. It turns all the way round, and the overlap check does not count a pin fitted in its holes as an overlap.
+
+What is not here yet: ball joints, a bar into a hole made for it, limits on how far a hinge or a pin turns, a friction pin holding the angle it was turned to, click positions on a click hinge or an axle, gears turning one another, and flexible parts. Parts whose pins or holes are not drawn with the library's own round and cross pieces are not found; place them by position.
 
 ## Moving, turning and deleting
 
@@ -517,8 +525,8 @@ This is 0.5.0, in active development and functional. Here is what is not there, 
 
 - A tool bar and the hide tool: the stamp, brush, sampler, move handles and pivot tool are on keys (C, B, I, M, J) and in Search Commands, not in a row of buttons. Hide is H.
 - A context menu on the right button, a View menu for the camera, and saving a camera position.
-- Any limit on how far a hinge opens.
-- Pins and the holes that take them, axles, ball joints, a bar into a hole made for it, the click positions of a click hinge, and flexible parts such as hoses and strings. Clips, bars and hinges are the joins added in this version (see "Clips, bars and hinges").
+- Any limit on how far a hinge opens or a beam turns on a pin.
+- Ball joints, a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, a pin that holds its angle, and flexible parts such as hoses and strings. Pins and axles are the joins added in this version (see "Pins and axles").
 - Double-clicking a use of a submodel does not enter it (select it and press Enter) and there is no "Open alone" view of a submodel by itself.
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
