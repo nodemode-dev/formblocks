@@ -22,6 +22,10 @@ Selection commands are `view` commands: they change what is shown, never the mod
 | `select.invert` | none | Every visible placement that was not selected, letting go of the rest. |
 | `select.by_colour` | `colour` | Every visible placement in that colour, or in the colours of the selection when left out. |
 | `select.by_part` | `part` | Every visible placement of that part, or of the parts of the selection when left out. A printed part counts as a different part. |
+| `select.by_part_colour` | `ids` | Every visible placement that matches one of the given placements, or of the selection, in both its part and its colour. |
+| `select.attached` | `ids` | The given placements, or the selection, and every visible placement joined to them through seated connectors, however far the chain goes; a use of a submodel joins nothing. |
+
+`select.by_colour`, `select.by_part`, `select.by_part_colour` and `select.attached` also take `add` (true): the matches are added to the selection instead of replacing it. In a model of two stacked red and blue 2 x 4 bricks, a red 2 x 2 plate on its own and a red 2 x 4 brick elsewhere, `select.attached` for the lower brick answered both stacked bricks and nothing else, and `select.by_colour` for red answered the three red parts.
 
 ## Rules
 
@@ -45,6 +49,7 @@ So you can follow what they tell you (`spec/SPEC.md` 6.1):
 - A click selects one part; a click on empty space or the ground clears the selection. Shift+click adds a part; Ctrl+click (Cmd on macOS) adds it or takes it away.
 - A drag that starts on empty space draws a selection box. Left to right selects the parts wholly inside it, right to left every part it touches. Shift with the box adds; Ctrl adds the parts not yet selected or, when all are, takes them away. Esc while drawing drops the box.
 - A drag that starts on a part moves it, or the selection it belongs to (`sub-skills/moving-parts/SUB-SKILL.md`).
+- Q goes through the pick modes a click uses (one part, same colour, same part, same part and colour, attached), and the Select menu has the same four kinds; each reaches the engine as the matching `select.*` command.
 - Ctrl+A selects all, Ctrl+I inverts, Esc clears. Rows of the Model, Steps and Parts tabs select their parts too.
 
 The box needs the view, so it has no command: an agent selects by ids or by kind. Every selection the person makes reaches the engine as `select.*` commands, so `select.get` always answers what the window shows.
