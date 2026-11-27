@@ -128,13 +128,13 @@
   --right-w: 296px;
   --viewport-min-w: 320px;
   --sec-head-h: 28px;
-  --colours-h: 232px;
-  --colours-min: 196px;
+  --colours-h: 256px;
+  --colours-min: 208px;
   --colours-max: 440px;
   --details-h: 204px;
   --details-min: 148px;
   --details-max: 204px;
-  --tabs-min: 300px;
+  --tabs-min: 290px;
   --split-h: 6px;
   --tab-h: 32px;
   --strip-h: 40px;
