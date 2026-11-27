@@ -15,7 +15,7 @@ from .service import ConnectService, part_reference
 from .shape import PartInfo, PartShape, Placed
 from .snap import Candidate, Pair, Seat, SnapSettings, candidates, neighbours
 from .snap import snap as _snap
-from .spatial import SpatialHash
+from .spatial import SpatialHash, placed_box
 from .vec import IDENTITY, Mat3, Pose, Vec3, rotation_about
 
 
@@ -104,6 +104,7 @@ __all__ = [
     "overlaps",
     "part_info",
     "part_reference",
+    "placed_box",
     "placed_connectors",
     "raw_pose",
     "recheck",
