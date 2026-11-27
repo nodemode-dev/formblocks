@@ -24,6 +24,18 @@ Screenshots read: each part drawn sitting on the studs, nothing sunk into the br
 Asked to make the connector cache key change with any kind's version, I found it does: `ConnectService.info` passes `Registry.versions()`, every registered kind's name and version, and `Cached.valid` refuses a record unless that whole map is equal, so a bump, a new kind or a removed one all derive every part again. No code changed; `CONNECTIONS.md` "Caching and inspection" now says it in those words.
 Checked with one cache folder in scratch, 0.5.0's code (all kinds at 1) and this version's (stud, anti_stud, clip and bar at 2) run in turn: 0.5.0 derived 4085c, 2540 and 3001 in 245, 184 and 144 ms and then read them back in 16, 0.4 and 0.3 ms; this version, on the same folder, derived them again (149, 240, 97 ms) with the new anti-studs and bar sides, then read them back in 10, 0.2 and 0.4 ms; 0.5.0 run once more derived them again rather than reading the newer records.
 
+## Pins and axles measured: time, cache, and the earlier examples · 0.6.0 (kinds/pin.py, kinds/axle.py)
+
+Derivation time, 300 parts (every 83rd file of the 2026-10 `parts` folder, no connector cache, one process each), the tree before the pin module (unpacked with `git archive` from the commit that wrote the pins and axles into the specification) and this tree run in turn:
+before 10.58 and 10.41 s of processor time, after 10.07 and 10.02 s; wall time swung from 25 to 53 s with the machine's other work. The sample gains 85 pin holes, 11 axle holes, 2 axles, a pin and a friction pin; every stud, anti-stud, bar, clip and hinge count is the same.
+The claim is a set lookup per reference and `settle` pairs a part's own faces and pieces, so the cost is lost in the noise.
+The cache: a part's record is refused when any kind's version differs (`Registry.versions`), and with this lane's kinds added the map has five more names, so every part cached before is derived again once.
+Checked in a scratch process with one cache folder: 3700 and 3704 derived (29.8 and 9.4 ms), read back (0.0 ms), then with `pin_hole` set to version 2 derived again and read back, and the same for `axle`.
+The earlier examples, run with `./formblocks cli run part.connectors` against the engine with B1's "feat(connect): give a plate with a clip, handle or hinge finger the anti-studs under its body" and "fix(connect): a clip seats on a bar only with its body turned away from the bar's part" in:
+3001, 3023, 3068b, 3039, 4085c, 87994, 2540, 44301a, 44302a, 4275b and 4276b give the tables of Examples 1 to 8 as they now stand.
+The worked snaps (brick on brick, the clip along a Bar 3L at the Stud step, the hinge rows) give the same seats with this lane's kinds as without them, run in one process on each tree.
+The brick on brick seats squarely with its 8 anti-studs on the lower brick's 8 studs (`joined` also lists 8 ground studs, because the lower brick was put at the origin, below the ground, where its studs meet the lattice).
+
 ## A part joined on two lines gives no hinge axis · 0.6.0 (held.py)
 
 Pins made the case common: a beam on two pins in two holes has two hinge pairs, each a turn about its own pin, and `placing.hinge_of` took the first, so the dial turned the beam about one pin and tore it off the other.
