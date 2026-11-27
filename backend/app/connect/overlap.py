@@ -12,7 +12,7 @@ from .geometry import Box
 from .kinds import Registry, load
 from .shape import PartInfo, Placed
 from .spatial import SpatialHash, placed_box
-from .vec import Pose, Vec3, column, cross, dot, length, scale, sub
+from .vec import Pose, Vec3, column, cross, determinant, dot, length, scale, sub
 
 MARGIN = 0.5
 TOLERANCE = 1.0
@@ -148,22 +148,35 @@ def _solid(store: solid.SolidStore | None, info: PartInfo) -> solid.Solid | None
 
 
 _MEMO: OrderedDict[tuple, Overlap | None] = OrderedDict()
+_JOINED: OrderedDict[tuple, bool] = OrderedDict()
 _MEMO_LOCK = threading.Lock()
 MEMO_LIMIT = 50_000
 
 
+def _relative(a_pose: Pose, b_pose: Pose) -> tuple:
+    try:
+        rel = a_pose.inverse().compose(b_pose)
+    except ValueError:
+        return (a_pose, b_pose)
+    return (round(determinant(a_pose.rotation), 6), *(round(v, 6) + 0.0 for v in (*rel.rotation, *rel.translation)))
+
+
+def _remember(memo: OrderedDict, key: tuple, value: object) -> None:
+    with _MEMO_LOCK:
+        memo[key] = value
+        while len(memo) > MEMO_LIMIT:
+            memo.popitem(last=False)
+
+
 def measure(a_info: PartInfo, a_pose: Pose, b_info: PartInfo, b_pose: Pose, settings: OverlapSettings = OverlapSettings(enabled=True)) -> Overlap | None:
     store = solid.current() if settings.shapes else None
-    key = (id(store), a_info.name, a_info.found, a_pose, b_info.name, b_info.found, b_pose, settings.margin, settings.tolerance)
+    key = (id(store), a_info.name, a_info.found, b_info.name, b_info.found, _relative(a_pose, b_pose), settings.margin, settings.tolerance)
     with _MEMO_LOCK:
         if key in _MEMO:
             _MEMO.move_to_end(key)
             return _MEMO[key]
     found = _measure(store, a_info, a_pose, b_info, b_pose, settings)
-    with _MEMO_LOCK:
-        _MEMO[key] = found
-        while len(_MEMO) > MEMO_LIMIT:
-            _MEMO.popitem(last=False)
+    _remember(_MEMO, key, found)
     return found
 
 
@@ -244,6 +257,17 @@ def check(
 
 def joined(a: Placed, b: Placed, registry: Registry | None = None) -> bool:
     registry = registry or load()
+    key = (id(registry), a.info.name, hash(a.info.connectors), b.info.name, hash(b.info.connectors), _relative(a.pose, b.pose))
+    with _MEMO_LOCK:
+        if key in _JOINED:
+            _JOINED.move_to_end(key)
+            return _JOINED[key]
+    found = _joined(a, b, registry)
+    _remember(_JOINED, key, found)
+    return found
+
+
+def _joined(a: Placed, b: Placed, registry: Registry) -> bool:
     limit = MATE_DISTANCE * MATE_DISTANCE
     theirs = [(y, y.position) for y in b.model_connectors]
     for x in a.model_connectors:

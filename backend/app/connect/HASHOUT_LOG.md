@@ -2,6 +2,20 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The check on 2,000 placements, before and after · 0.5.0 (overlap.py)
+
+A model repeats itself: every wheel sits in its tyre the same way, every brick on the one below it the same way. The answers of `measure` and of `joined` are therefore kept by the two part names and the second placement's pose seen from the first (rounded to a millionth, with the first's determinant for a scaled placement), not by the two poses in the model, so 33 copies of a car cost one car, and a ghost moved along a wall meets the same relative poses again. The joined memo also keys on the parts' connector tuples, so an overrides edit that moves a connector is not answered from before.
+
+Measured with `check_model` over every placement, nested pairs included, best of three, in processor time of one engine process (the machine runs a dozen agents on two processors, so wall time swung by a factor of three between runs; the processor times below repeated within 10 percent), on the 2026-10 library with all grids already in the disk cache, and each memo emptied before every "new" run:
+
+| Model | Placements | Pairs found | 0.4.0 slabs | 0.5.0 solids | 0.5.0 asked again |
+| --- | --- | --- | --- | --- | --- |
+| a wall of 2 by 4 bricks, ten courses of 200 in running bond | 2,000 | 0 | 301 ms | 178 ms | 165 ms |
+| 33 sample cars side by side | 2,013 | 627 (0.4.0: overlaps; 0.5.0: 0 overlaps, 627 nested) | 396 ms | 136 ms | 129 ms |
+| the sample car | 61 | 19 | 10 ms | 12 ms | 3 ms |
+
+The pairs are 19 and not 20 per car because lane B2's hinge kinds, registered this turn, join the hinge 3937 to 3938, and joined pairs are never reported. Filling the grids is the cost the table leaves out: the car's 21 distinct parts take about 1.5 s the first time a library is used and are read from `cache/solids` after that, about 2 ms each. Through the command line against an engine, `overlap.check` reports its own time as `ms`: 30 ms for the car once warm.
+
 ## An override matches a line either way round · 0.5.0 (overrides.py, kinds)
 
 A matcher with an axis removed a connector only when the two axes agreed within 5 degrees. For a clip, a bar or a hinge half the axis is a line whose sign the derivation picks from the primitive (the two halves of a dual click finger even give opposite signs), so an author writing `[0, -1, 0]` for a bar the walk wrote as `[0, 1, 0]` would see the entry reported stale for no reason. Kinds now say whether their axis is a line (`Kind.line`), and a matcher accepts the opposite axis for those kinds only; studs and anti-studs match as before. The reader looks the kind up in the registry when it matches, so it still names no kind. Checked: a throwaway overrides file removing 87994's bar with the axis written downward leaves the part with no connectors and no stale matcher.
