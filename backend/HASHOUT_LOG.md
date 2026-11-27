@@ -2,6 +2,11 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The self-check names the pin and axle kinds' data files · 0.6.0 (formblocks_engine.py)
+
+The pin and axle kinds of this version each read a JSON file beside their module, `app/connect/kinds/pin.json` and `axle.json`, and stop the engine with a sentence when it cannot be read, as the stud, clip and hinge kinds do.
+`--selfcheck` now lists them under `data_files` with the other five, so a freeze that drops one names it. `setup/freeze_backend` already carries every `*.json` under `app/`. Checked: `backend/venv/bin/python backend/formblocks_engine.py --selfcheck` answers `data_files` ok and `modules` ok; the frozen engine was not built by this lane.
+
 ## step.reorder and step.move_to_new · 0.6.0 (app/cmd/commands/step_order.py)
 
 `SPEC.md` 11.3 has "Move to new step", which puts the selected parts in a new step right after the step shown; `step.move_parts` could only start a new step at the end. `step.move_to_new` takes the ids (the selection when left out), takes them out of whatever steps held them (an emptied step stays, as 11.5 keeps empty steps), inserts a step holding them after the step shown and shows it. Reordering steps was asked for this turn and is added to 11.3: `step.reorder` moves a step whole to another number and the steps between close up; the step shown stays the same step, so a person walking at step 4 who drags step 8 to the front is now at step 5 and still sees what they saw. Both keep the file's step lines right: every step but the last is closed by `0 STEP`, and the last keeps whatever the file had (the sample car ends with one). Moving a step onto its own number is refused with the reason, so it adds no undo step. Both live in their own module beside `step.py` and use its `_steps` answer. Run against the engine on 9240 with the car: step 8 to 1 with step 3 shown gave steps of 10, 5, 10, 3, 4, 15, 11, 3 placements with step 4 shown; `p1` and `p2` to a new step gave nine steps with the new one shown; the saved file had nine `0 STEP` lines; two undos gave back the car's eight steps exactly.
