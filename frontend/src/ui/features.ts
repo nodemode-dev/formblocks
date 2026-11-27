@@ -7,3 +7,4 @@ import './model-tree';
 import './steps-tab';
 import './details';
 import './file-actions';
+import './library-card';

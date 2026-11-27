@@ -1,0 +1,22 @@
+.ui-card { position: absolute; top: 50%; left: 50%; width: min(var(--card-w), calc(100% - var(--space-8))); max-height: calc(100% - var(--space-8)); overflow-y: auto; transform: translate(-50%, -50%); display: grid; row-gap: var(--space-3); padding: var(--space-5); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-xl); background: var(--surface-2); box-shadow: var(--shadow-md); color: var(--text-primary); user-select: text; -webkit-user-select: text; }
+.ui-card[hidden] { display: none; }
+.ui-card-title { margin: 0; font-size: var(--fs-16); font-weight: var(--fw-bold); }
+.ui-card-lead { margin: 0; color: var(--text-secondary); font-size: var(--fs-13); line-height: var(--lh); }
+.ui-card-part { display: grid; row-gap: var(--space-2); padding-top: var(--space-3); border-top: var(--line-w) solid var(--line-1); }
+.ui-card-head { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-13); font-weight: var(--fw-bold); }
+.ui-card-head .ui-icon { color: var(--accent-color); }
+.ui-card-part .ui-note { margin: 0; }
+.ui-card-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.ui-card-row .ui-input { flex: 1 1 auto; font-family: var(--font-mono); font-size: var(--fs-12); }
+.ui-card-row .ui-btn[hidden] { display: none; }
+.ui-card-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); row-gap: var(--space-1); margin: 0; font-size: var(--fs-12); }
+.ui-card-facts dt { color: var(--text-muted); }
+.ui-card-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--text-secondary); }
+.ui-card-consent { margin: 0; padding: var(--space-3); border-radius: var(--radius); background: var(--bg-input); color: var(--text-primary); font-size: var(--fs-12); line-height: var(--lh); }
+.ui-card-attribution { font-size: var(--fs-11); }
+.ui-link { padding: 0; border: 0; background: transparent; color: var(--accent-ink); font-size: inherit; text-decoration: underline; cursor: pointer; }
+.ui-link[hidden] { display: none; }
+.ui-library-progress { display: grid; flex: 1 1 auto; row-gap: var(--hair-gap); min-width: 0; color: var(--text-secondary); font-size: var(--fs-11); visibility: hidden; }
+.ui-library-progress[data-on="true"] { visibility: visible; }
+.ui-library-error:empty { display: none; }
+.ui-library-error { color: var(--danger-text); }

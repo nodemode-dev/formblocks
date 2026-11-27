@@ -30,6 +30,10 @@ export function askOpen(title: string, filters: FileFilter[], defaultPath?: stri
   return ask('open', { title, filters, multiple: false, directory: false, ...(defaultPath ? { defaultPath } : {}) });
 }
 
+export function askFolder(title: string): Promise<Asked> {
+  return ask('open', { title, multiple: false, directory: true });
+}
+
 export function askSave(title: string, filters: FileFilter[], defaultPath?: string): Promise<Asked> {
   return ask('save', { title, filters, ...(defaultPath ? { defaultPath } : {}) });
 }
