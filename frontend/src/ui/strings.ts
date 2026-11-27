@@ -323,6 +323,7 @@ export const S = {
     moving: 'Moving {count}: let go to put down, R to turn, Ctrl for no snapping, Esc to put back.',
     copying: 'Copying {count}: let go to drop the copies, R to turn, Ctrl for no snapping, Esc to stop.',
     holdingCopies: 'Holding copies of {count}: click or Space to drop, R to turn, Esc to stop.',
+    useStays: 'A use of a submodel has no studs to seat by: move it with the arrow keys or the details panel, or press on one of the other selected parts.',
     one: '1 part',
     many: '{n} parts',
   },
