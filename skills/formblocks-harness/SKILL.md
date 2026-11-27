@@ -21,6 +21,7 @@ The pack never repeats what the code can tell you. Command names come from the c
 | A fresh clone, installing, booting, ports, environment variables, the data folder, the window key | `sub-skills/install-and-boot/SUB-SKILL.md` |
 | Proving a change: doctor, selfcheck, typecheck, health probe, MCP smoke, agents sync check, the contract check | `sub-skills/verify/SUB-SKILL.md` |
 | Before editing anything: the laws, hand-made edits, HASHOUT logs, version sites, commits, licences, clean room | `sub-skills/laws-and-logs/SUB-SKILL.md` |
+| What may be read and copied, spec/ as the authority, a change of behaviour starting in spec/ | `sub-skills/clean-room-and-spec/SUB-SKILL.md` |
 | Adding or changing a command of the catalogue, and the MCP tool and references made from it | `sub-skills/add-command/SUB-SKILL.md` |
 | Adding an engine route under `/api`, its guard and where it is mounted | `sub-skills/add-router/SUB-SKILL.md` |
 | Adding a pane or another part of the window without a flash | `sub-skills/add-pane/SUB-SKILL.md` |
