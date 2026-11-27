@@ -520,7 +520,7 @@ Decided in 0.4.0. The point under the pointer is not always where the part can b
 
 Where it will be wrong:
 
-- The test is the overlap check's, so a hollow it counts as solid (an arch, the inside of a tyre, the cavity under a part) can lift a part that would really fit there onto the next level.
+- The test is the overlap check's. Until 0.5.0 that check counted a hollow as solid (an arch, the inside of a tyre, the cavity under a part) and could lift a part that really fits there onto the next level; since 0.5.0 it measures real solids and counts a part that only sits in another's hollow as nested, not overlapping, so such a part stays where it fits. A hollow narrower than the solids' 1 LDU cells can still read as solid.
 - Only the tops of slabs are levels. A stud's base and its part's top are the same plane on every part read for this rule (7,548 files of the 2026-10 library whose names begin 30 to 47 were checked: no stud stands more than 1 LDU above its part's top slab), so studs add no level of their own.
 - Levels more than 960 LDU above the raw pose, and any after the sixth, are not tried; the part then keeps the place at the pointer.
 
@@ -762,6 +762,7 @@ The coarse check named the overlap check in `spec/NAMES.md`; what the person see
 - The boxes are placed by their placement as oriented boxes. The dragged part's body box is tested first against the body boxes of placements found near it in the spatial hash with the separating axis test for two oriented boxes (the three face axes of each and the nine cross products); when two body boxes overlap, every slab of one is tested against every slab of the other, and the pair overlaps only when two slabs do. The depth reported is the deepest of those slab overlaps.
 - Before and after, on the 2026-10 library: the sample car `models/car.ldr` went from 21 overlapping pairs to 20 (the seat 4079, whose back leans out over the plate 3021 beside it, no longer counts, and the steering wheel in the windscreen 3823 went from 13.7 to 7.5 LDU, what is left being the cavity under the windscreen's base); the house of the driving pack's example stays at 0; a 1 x 1 plate held in the open space over the face of a 3039 is no longer flagged (it was 7 LDU), and one that cuts into the face still is.
 - With the check on, a pose (snapped or on the grid) whose box overlaps another is not taken: the ghost keeps the last pose it had that did not overlap and is marked as blocked while the pointer stays over the overlapping place, so a drop never makes an overlap (`spec/SPEC.md` section 4.2). With it off, nothing is tested.
+- Since 0.5.0 the box and slabs are the quick first test and the outline for nested pairs; overlap is decided by real solids (SPEC.md 8.2), so resting no longer lifts a part out of a hollow.
 
 ### Why it can be wrong
 
