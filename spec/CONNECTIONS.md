@@ -524,7 +524,7 @@ Before a module's primitive list is written, its author reads the official primi
 - A part's connectors are computed in the same walk that flattens its mesh and are stored with it in the cache in the data folder.
 - The cache key is the library release and archive checksum [LDRAW], the part's file name, the hash of the overrides entries that the walk met for this part, and the version of each registered kind module. Any change to one of these recomputes only the parts it touches.
 - Per placement, connectors in model coordinates are computed on demand from the cached list and the placement's transform, and kept in the spatial hash until the placement changes.
-- The catalogue command `part.connectors`, run as `./formblocks cli run part.connectors part=<part>` (there is no `cli connectors` subcommand), answers a part's connectors as the tables in "Worked examples" list them, with each one's `source`, the counts of each kind, the body box and the footprint; the same command is the MCP tool `cmd_part_connectors`, read-only. It is how an override's author checks an entry, and how this document's examples can be checked once the engine exists.
+- The catalogue command `part.connectors`, run as `./formblocks cli run part.connectors part=<part>` (there is no `cli connectors` subcommand), answers a part's connectors as the tables in "Worked examples" list them, with each one's `source`, the counts of each kind, the body box, the body slabs when there are more than one, and the footprint; the same command is the MCP tool `cmd_part_connectors`, read-only. It is how an override's author checks an entry, and how this document's examples can be checked once the engine exists.
 
 ## Sources
 
