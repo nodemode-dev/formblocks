@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The parts list's foot says in full what its cut line holds · 0.4.0 (src/ui/parts-list.ts)
+
+Looked at headless with a model holding a part the library lacks: at the right column's width the foot's left cell read "Whole model · 1 not in t…", cut by its fixed column (which is fixed so the total never moves). The cell's tooltip now holds the whole line, the scope, the submodel counted and the missing count, so the cut text is always one point away.
+
 ## A short windowed list also ends on a whole row; the tree's markup in ordinary lines · 0.4.0 (src/ui/parts-list-scroller.ts, src/ui/model-tree.ts, src/styles/tree.css)
 
 The canvas's slack at its foot was the view's height modulo a row, read from `clientHeight`, which is rounded down; with a view of 145.2 pixels the last scroll stop was 27 and the top row stayed cut by a pixel. The slack is now taken from the view's exact height and rounded up, so the last stop is at or just past the last row start. Walked headless: a 6-row tree in a 145 pixel view stops at 28, the 2,000-row tree's End at row 1,996 whole. The tree's panel and row markup and its row rule, each one long line, are now written in ordinary lines, after the registry's Refusals check refused a long line in the Parts tab; nothing they make changed.

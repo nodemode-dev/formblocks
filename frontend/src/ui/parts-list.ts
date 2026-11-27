@@ -238,9 +238,12 @@ tabHost('parts', (host) => {
     else if (!rows.length) note = T.noMatch;
     setText(empty, note);
     setHidden(empty, !note);
-    setText(where, a ? `${T.scopes[a.scope] ?? ''}` : '');
-    setTitle(where, a ? a.submodel : '');
-    setText(lost, a?.missing ? fill(T.missingCount, { n: a.missing }) : '');
+    const scopeName = a ? T.scopes[a.scope] ?? '' : '';
+    const lostText = a?.missing ? fill(T.missingCount, { n: a.missing }) : '';
+    setText(where, scopeName);
+    setText(lost, lostText);
+    const left = where.parentElement;
+    if (left) setTitle(left, a ? [scopeName, a.submodel, lostText].filter(Boolean).join(' · ') : '');
     const parts = a ? plural(a.count, T.part, T.parts) : '';
     const all = a ? plural(a.pairs, T.row, T.rows) : '';
     setText(total, !a ? '' : words.length ? fill(T.shown, { shown: rows.length, rows: all }) : fill(T.total, { parts, rows: all }));
