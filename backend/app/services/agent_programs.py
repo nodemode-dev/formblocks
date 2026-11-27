@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 from app.core import config, guard
-from app.services import agent_lookup, terminal
+from app.services import agent_lookup, terminal, windows_start
 
 CONTRACT = "2.2.1"
 KINDS = ("claude", "codex", "cursor", "antigravity")
@@ -208,17 +208,16 @@ def codex_args(port: int) -> list[str]:
             "-c", f"developer_instructions={json.dumps(NOTE)}"]
 
 
-INTERPRETER_READS = frozenset("&|<>^%!\r\n\x00")
 TYPE_QUIET, TYPE_LIMIT = 0.8, 30.0
 
 
 def through_interpreter(path: str) -> bool:
-    return agent_lookup.windows() and path.lower().endswith((".cmd", ".bat"))
+    return agent_lookup.windows() and windows_start.needs_interpreter(path)
 
 
-def start_words(path: str, extra: list[str]) -> list[str]:
-    if through_interpreter(path) and any(INTERPRETER_READS & set(w) for w in extra):
-        raise ValueError(f"{Path(path).name} starts through the Windows command interpreter, which would act on a character in its arguments, so it was not started.")
+def start_words(path: str, extra: list[str], env: dict | None = None) -> list[str]:
+    if agent_lookup.windows():
+        return windows_start.argv(path, extra, env)
     return agent_lookup.start_argv([path, *extra])
 
 
@@ -255,13 +254,13 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
             raise LookupError(said(found))
         typed = prompt if kind == "claude" and prompt and through_interpreter(found.path) else None
         extra = claude_args(port, None if typed else prompt, resume) if kind == "claude" else codex_args(port) if kind == "codex" else []
-        argv = start_words(found.path, extra)
         own = tab_folder(kind) if kind in OWN_FOLDER else None
         folder = own or Path(terminal.workdir())
         token = guard.issue_run_token(SCOPE, kind)
         env = agent_lookup.child_env(found.path, base=terminal.base_env(), extra={TOKEN_VAR: token, MCP_URL_VAR: mcp_url(port)}, shell_timeout=SHELL_WAIT)
         filed = kind == "antigravity"
         try:
+            argv = start_words(found.path, extra, env)
             if own:
                 write_guide(kind, own)
             if kind == "cursor":
@@ -275,7 +274,7 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
                 remove_antigravity(own, token)
             raise
         if kind == "claude" and prompt:
-            session.argv = start_words(found.path, claude_args(port, None, resume))
+            session.argv = start_words(found.path, claude_args(port, None, resume), env)
         if typed:
             type_when_ready(session, typed)
         session.on_close.append(lambda: guard.revoke_run_token(token))
