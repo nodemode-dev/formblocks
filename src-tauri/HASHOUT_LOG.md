@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The window may ask for the desktop's open and save dialogs · 0.3.0 (capabilities/default.json, ../NOTICE.md)
+
+The window's `io/dialog.ts` calls `plugin:dialog|open` and `plugin:dialog|save` through `@tauri-apps/api` for New, Open, Save as and the library folder, and the shell already registers the dialog plugin in `main.rs` exactly as FormAnything's template does today (`tauri_plugin_dialog::init()`, used also for the shell's own message box). The capability granted neither command, so in a desktop build both calls would be refused and the window would fall back to a typed path. `dialog:allow-open` and `dialog:allow-save` are now in the default capability, as FormCAD and FormVis grant them; nothing else of the plugin (message, ask, confirm) is opened to the page. Not checked in a desktop build: the desktop toolkit is missing here, so no Tauri build or `cargo check` against the capability schema was run.
+
 ## The app icons, from the owner's art · 0.3.0 (icons/, ../assets/, ../frontend/public/)
 
 The owner drew the FormBlocks icon and sent six 1024 px pictures: the full icon in a dark and a light form, and the mark alone, dark and light, with and without its shadow. They are kept as sent in `assets/app-icon/`, and `assets/formblocks_icon.png` is the dark full icon, the source of every size. From it: `icons/32x32.png`, `128x128.png`, `128x128@2x.png` (256 px), `icon.png` (1024 px), `icon.ico` (16 to 256 px) and `icon.icns` (16 to 1024 px), the window's `favicon.png`, `favicon.ico` and `apple-touch-icon.png`, and the README's `assets/app-icon/formblocks-256.png`. `frontend/public/mark.png` is the dark mark without shadow, cropped to its own bounds, for the splash and the top bar. The sizes were made with Pillow by resampling (Lanczos); nothing was redrawn. `tauri.conf.json` already named these five files, so the doctor's icon warning is gone. Not seen yet: the icon in a built bundle on macOS or Windows.
