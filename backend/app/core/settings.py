@@ -164,10 +164,16 @@ class Store:
     def update(self, changes: dict) -> dict:
         checked = clean(changes)
         with self.lock:
-            if any(self.values.get(name) != value for name, value in checked.items()):
+            changed = sorted(name for name, value in checked.items() if self.values.get(name) != value)
+            if changed:
                 self.values.update(checked)
                 self.write()
-            return self.get()
+            now = self.get()
+        if changed:
+            from app.doc import events
+
+            events.publish({"type": "settings", "changed": changed, "settings": now})
+        return now
 
     def reset(self, names: list[str] | None = None) -> dict:
         chosen = list(CHECKS) if not names else names
