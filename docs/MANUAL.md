@@ -399,3 +399,35 @@ Every call an outside agent makes is written into a read-only **Outside agents**
 ### What was tried
 
 Claude Code was a real program on the machine where this manual was written, not signed in, and Codex was the real package from the npm registry run from a scratch folder, also not signed in, so no model turn was run with either. Cursor and Antigravity were not installed, so a small stand-in program played each, to check what FormBlocks gives them (the arguments, the folder, the configuration entry and the pass). How well the real Cursor and Antigravity programs then behave has not been seen. `docs/AGENT_DOCK.md` has the full table.
+
+## What does not work yet
+
+This is 0.4.0, in active development and functional. Here is what is not there, and what is not proven.
+
+**Not built in the window yet**
+
+- The tools that need a tool bar: the stamp, the pivot, the brush, the colour sampler and the hide tool. You recolour by choosing a colour with parts selected, and hide with H.
+- Move handles (arrows along one axis) on the selection. Use the arrow keys or the Details fields.
+- Turns finer than a quarter turn, and a preference for them.
+- Packing and unpacking submodels by a key (Ctrl+G); use the command palette. Double-clicking a use of a submodel does not enter it (select it and press Enter) and there is no "Open alone" view of a submodel by itself.
+- A panel for the model's name, author, description and licence (the engine answers `model.info` and `model.set_info`, and an agent or the command line can use them), and the model's size in studs and millimetres.
+- Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
+- Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
+- Instruction pages, photoreal rendering, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
+
+**Not proven**
+
+- Only Linux has run FormBlocks from source. macOS and Windows are made to work and have not been run, no `.bat` file has been run, and no desktop (Tauri) build has been made.
+- The window was run headless with software drawing, so how fast it draws on a real graphics card is not measured.
+- Cursor and Antigravity were tested only through stand-in programs, and no agent program has been run signed in, so no real conversation has been seen with any of the four.
+- A very large model has not been tried.
+
+**Rough edges seen while writing this manual**
+
+- After Esc stops a held, moved or copied part, the status bar can keep showing the old "Holding..." or "Moving..." notice until another notice replaces it.
+- After **Shift+,** moves a part to an earlier step, the Details panel and the tree can still show its old step number until the model is reloaded, and a second move then counts from the old number.
+- The library card's size reads "about an unknown size" until you press **Ask the server**.
+- The **Submodels** list under the tree shows only part of its first row when the panel is small.
+- Pressing Enter while a row of the tree has the keyboard does not enter a submodel; click the use in the viewport first.
+
+If you see anything else, it is a bug and not a feature: please say so.
