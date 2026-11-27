@@ -171,7 +171,7 @@ def info(doc) -> dict:
         "name": main["name"],
         "title": views.title_of(main),
         "author": _header_line(main, "Author:"),
-        "licence": _header_line(main, "!LICENSE"),
+        "licence": _header_line(main, "!LICENSE").removeprefix("Licensed under ").strip(),
         "path": doc.file,
         "kind": doc.file_kind,
         "builtWith": project.get("library"),

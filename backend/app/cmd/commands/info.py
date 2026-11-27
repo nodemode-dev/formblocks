@@ -13,6 +13,61 @@ def info(doc) -> dict:
     return model_info.info(doc)
 
 
+LICENCES = ("CC BY 4.0", "CC BY-SA 4.0", "CC BY-NC 4.0", "CC BY-NC-SA 4.0", "CC BY-ND 4.0", "CC BY-NC-ND 4.0", "CC0 1.0")
+TEXT_MAX = 200
+
+
+def _line(header: list, mark: str, text: str | None, after: str) -> None:
+    found = next((i for i, line in enumerate(header) if isinstance(line, str) and line.lower().startswith(mark.lower())), None)
+    if text is None:
+        if found is not None:
+            del header[found]
+        return
+    if found is not None:
+        header[found] = "%s %s" % (mark, text)
+        return
+    anchor = next((i for i, line in enumerate(header) if isinstance(line, str) and line.lower().startswith(after.lower())), None)
+    header.insert(len(header) if anchor is None else anchor + 1, "%s %s" % (mark, text))
+
+
+@command(
+    "model.set_info",
+    "Set Model Information",
+    "Change the main model's title, author or licence, as written in its header: the licence is empty or one of the Creative Commons licences listed in its parameter.",
+    params=(
+        Param("title", "string", "The model's title, the first line of its file.", False, TEXT_MAX),
+        Param("author", "string", "The author's name; empty clears it.", False, TEXT_MAX),
+        Param("licence", "string", "Empty for none, or one of: %s." % ", ".join(LICENCES), False, 40),
+    ),
+)
+def set_info(doc, title=None, author=None, licence=None) -> dict:
+    if title is None and author is None and licence is None:
+        raise CommandError("title, author or licence: give at least one of them.")
+    m = doc.model
+    sub = m.edit_submodel(m.main)
+    header = sub["header"]
+    if title is not None:
+        clean = " ".join(title.split())
+        if not clean:
+            raise CommandError("title is empty; a model keeps a title, its file's first line.")
+        at = next((i for i, line in enumerate(header) if isinstance(line, dict)), None)
+        if at is None:
+            header.insert(0, {"title": clean})
+        else:
+            header[at] = {"title": clean}
+    if author is not None:
+        _line(header, "0 Author:", " ".join(author.split()), "0 Name:")
+    if licence is not None:
+        chosen = " ".join(licence.split())
+        known = {name.lower(): name for name in LICENCES}
+        if chosen and chosen.lower() not in known:
+            raise CommandError("licence is empty or one of %s." % ", ".join(LICENCES))
+        _line(header, "0 !LICENSE", "Licensed under %s" % known[chosen.lower()] if chosen else None, "0 Author:")
+    doc.label = "Change model information"
+    info_now = model_info.info(doc)
+    return {k: info_now[k] for k in ("name", "title", "author", "licence")}
+
+
 def _choice(value: str | None, allowed: tuple[str, ...], field: str, default: str) -> str:
     chosen = (value or default).strip().lower()
     if chosen not in allowed:
