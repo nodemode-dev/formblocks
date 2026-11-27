@@ -300,11 +300,13 @@ export class ModelScene {
 
   hiddenBox(): THREE.Box3 {
     const box = new THREE.Box3();
+    const part = new THREE.Box3();
+    const point = new THREE.Vector3();
     for (const node of this.nodes.values()) {
       if (node.use) continue;
-      const shape = this.shapes.get(node.part);
-      if (shape) box.union(shape.box.clone().applyMatrix4(node.world));
-      else box.expandByPoint(new THREE.Vector3().setFromMatrixPosition(node.world));
+      const shape = this.shapes.get(node.part) ?? (this.shapes.failure(node.part) ? missingShape() : null);
+      if (shape) box.union(part.copy(shape.box).applyMatrix4(node.world));
+      else box.expandByPoint(point.setFromMatrixPosition(node.world));
     }
     return box;
   }
