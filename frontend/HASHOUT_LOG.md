@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A refusal names the command it answered · 0.3.0 (src/ui/run.ts, src/ui/strings.ts)
+
+`SPEC.md` 0.4: a command that fails changes nothing and says why in the status bar, in plain words, with the command id for reference. The engine's sentence is shown as it is, followed by the id in brackets ("path names no file: /tmp/x.fblk (model.open)."), so a person can tell an agent or a report exactly which command said no. A request that never reached the engine (status 0: not reachable, or no answer in time) keeps its own sentence without an id, since no command answered. Checked headless: opening a missing file showed the engine's sentence with `(model.open)`.
+
 ## The file name has a fixed column, so the file tools never move · 0.3.0 (src/styles/topbar.css, src/styles/tokens.css)
 
 Measured with a `PerformanceObserver` on `layout-shift`, the built window under 4x CPU and a 200 KB/s network with 150 ms latency: the load shifted the four file tool icons 11 pixels right when the model's name arrived ("Untitled" became "three.fblk"), and every change that set or cleared the unsaved dot shifted them again, because the name's grid column was as wide as its text. The column is now `--docname-w` (220 pixels) with the name cut by an ellipsis, so neither a new name nor the dot moves anything after it. Measured again the same way: 0 on load, on a hard reload, and on searching, picking, moving the ghost, dropping, selecting, nudging, recolouring, a new step, walking, both tabs, undo, the menu, preferences and the grid switch.

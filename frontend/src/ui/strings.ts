@@ -235,6 +235,7 @@ export const S = {
     holding: 'Holding {part}: click or Space to drop, R to turn, Esc to stop.',
     blocked: 'That place overlaps another part.',
   },
+  refused: '{why} ({command}).',
   menu: 'Menu',
   menuWords: { engine: 'All engine commands', waiting: 'The engine has not sent its commands yet.' },
   close: 'Close',
