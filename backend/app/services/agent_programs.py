@@ -62,6 +62,17 @@ def brief(found: agent_lookup.Found) -> str:
             f"for a copy kept elsewhere, start FormBlocks with {var} set to its path.")
 
 
+def codex_signed_in(path: str) -> bool | None:
+    try:
+        out = agent_lookup.run([path, "login", "status"], child_env(path), CHECK_WAIT)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    text = (out.stdout + "\n" + out.stderr).lower()
+    if out.returncode == 0 and "logged in" in text and "not logged in" not in text:
+        return True
+    return False if "not logged in" in text else None
+
+
 def signed_in(path: str) -> bool | None:
     if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
         return True
@@ -80,7 +91,8 @@ def report(fresh: bool = False) -> dict:
     for kind in KINDS:
         found = located(kind, fresh)
         install = agent_lookup.install(kind)
-        signed = signed_in(found.path) if kind == "claude" and found.state == "runs" and found.path else None
+        ask = {"claude": signed_in, "codex": codex_signed_in}.get(kind)
+        signed = ask(found.path) if ask and found.state == "runs" and found.path else None
         out[kind] = agent_lookup.answer(found, install, "") | {"signedIn": signed, "install": install, "title": found.title}
         if found.state != "runs":
             out[kind]["note"] = brief(found)
