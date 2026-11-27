@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A window that attaches is told where things stand · 0.3.0 (app/routers/live.py)
+
+On attach the live channel sent only the revision, so a window that reconnected after the engine restarted, or a second window, had to read the settings and the fetch job to catch up. It now sends, in this order, the `doc` revision, the current `selection`, the `step` shown with the editing path, the `settings` with an empty `changed` list, and, only while a library fetch runs, a `library` fetch progress message in the shape the fetch itself sends, so the window's progress bar picks up mid-fetch. Nothing is sent about a library that is not fetching, since the window reads the library's status when the channel opens and a message of a new stage would only make it read again. Checked over the websocket against an engine on 8344: the four messages arrived in order with the car's revision, an empty selection, step 8 of 8 and the settings.
+
 ## Selection and step changes are announced as such · 0.3.0 (app/doc/document.py)
 
 A selection made in the tree, by an agent or by the command line moved the revision, and the window then had to read the changes to learn what was selected. After each revision the document now also announces `{"type": "selection", "selection", "count", "revision"}` when the selection differs from the last one it announced, and `{"type": "step", "submodel", "step", "of", "editing", "revision"}` when the step shown, the submodel being edited or its step count differs, so the status bar, the tree's highlight and the step controls follow at once and the `doc` event still tells the window when placements changed. Both are sent after the `doc` event of the same revision. The first revision after a start announces both, since nothing was told yet. Checked over the websocket against an engine on 8344: `select.set p3 p4`, `step.goto 3`, `step.goto 8` and `select.clear` each gave their `doc` event and one selection or step event with the new values.

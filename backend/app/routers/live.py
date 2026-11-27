@@ -39,6 +39,28 @@ class Hub:
 hub = Hub()
 
 
+def greeting() -> list[dict]:
+    from app.core import settings
+    from app.services import library_host
+
+    doc = document()
+    with doc.lock:
+        revision = doc.revision
+        selection = doc.selection()
+        shows = doc.shows()
+        editing = [doc.model.name_of(k) for k in doc.view["editing"]]
+    job = library_host.job()
+    told = [
+        {"type": "doc", "revision": revision},
+        {"type": "selection", "selection": selection, "count": len(selection), "revision": revision},
+        {"type": "step", "editing": editing, "revision": revision, "submodel": shows["submodel"], "step": shows["step"], "of": shows["of"]},
+        {"type": "settings", "changed": [], "settings": settings.store().get()},
+    ]
+    if job["running"]:
+        told.append({"type": "library", "stage": "fetch", "step": job["stage"], "done": job["done"], "total": job["total"]})
+    return told
+
+
 @router.websocket("/live")
 async def live(socket: WebSocket) -> None:
     if len(hub.clients) >= MAX_CLIENTS:
@@ -47,7 +69,8 @@ async def live(socket: WebSocket) -> None:
     await socket.accept()
     hub.clients.add(socket)
     try:
-        await socket.send_json({"type": "doc", "revision": document().revision})
+        for message in greeting():
+            await socket.send_json(message)
         while True:
             await socket.receive_text()
     except WebSocketDisconnect:
