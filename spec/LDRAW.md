@@ -39,6 +39,12 @@ Rules for each:
 - Type 3 and 4. Official parts must not colour a triangle or quadrilateral with 24 [LIB]. A quadrilateral's points are in order around its edge, in one plane, not a bow-tie, and not concave [FF]; official concave quads are split into triangles, and quads are coplanar within 3 degrees [LIB]. The flattener therefore splits a quad `p1 p2 p3 p4` into the triangles `p1 p2 p3` and `p1 p3 p4` [ours].
 - Type 5. Points 1 and 2 are the line; points 3 and 4 are control points that are never drawn. The line is drawn only when the two control points, projected to the screen, fall on the same side of the projected line [FF].
 
+### Numbers FormBlocks writes
+
+- The format sets no number of decimal places for a type 1 line [FF]. A number FormBlocks writes in one is the number it holds, in the shortest form that reads back as the same number, with no trailing zeros and `0` for zero [ours].
+- A turn made in FormBlocks holds its result at a fixed precision, so what is saved and read back is what was held: a turned position is rounded to three places, as FormBlocks' own lines are, and a matrix turned by anything but whole quarter turns about X, Y or Z is made a true rotation again and rounded to six places, since its entries lie between -1 and 1 and three places would bend a long part by a visible amount [ours].
+- A quarter turn about X, Y or Z only moves and negates a matrix's numbers, so it is never rounded: four of them give back the same line, byte for byte, unless the part had to be lifted off the ground on the way (`SPEC.md` 5.2) [ours].
+
 ## Units and axes
 
 - Lengths are in LDraw units. 1 LDU is given as 1/64 inch and as 0.4 mm, and the specification says these real-world figures are approximations [FF].
