@@ -1,31 +1,52 @@
-import { onShellMounted } from '../app';
-import { catalogue, type CatalogueCommand } from '../io/catalogue';
-import { el, patchList, q, setHidden, setText, setTitle } from './dom';
-import { icon } from './icons';
-import { invoke } from './run';
+import { api } from '../io/api';
+import { library } from '../io/library';
+import { commands } from './commands';
+import { currentColour, onCurrentColour } from './current-colour';
+import { whenViewport } from './model-view';
+import type { PaletteModule, PartsPalette } from './mounts';
+import { noticeError } from './notice';
+import { pick } from './placing';
+import { onShellMounted } from './shell';
+import { S } from './strings';
 
-const ROW = `<button class="ui-panel-row" type="button"><span class="ui-panel-icon">${icon('command')}</span><span class="ui-panel-text"><span class="ui-panel-title"></span><span class="ui-panel-name"></span></span></button>`;
+const palettes = import.meta.glob<PaletteModule>('./palette/index.ts');
 
-function fill(node: HTMLElement, c: CatalogueCommand): void {
-  setText(q(node, '.ui-panel-title'), c.params.length ? `${c.title}...` : c.title);
-  setText(q(node, '.ui-panel-name'), c.name);
-  setTitle(node, c.summary);
-}
+let parts: PartsPalette | null = null;
+
+const thumbnail = (part: string, colour: number, px: number): Promise<string> =>
+  new Promise((resolve, reject) => whenViewport((v) => { v.thumbnail(part, colour, px).then(resolve, reject); }));
+
+commands.add({
+  id: 'parts.focus',
+  title: S.cmd.searchParts.title,
+  summary: S.cmd.searchParts.summary,
+  icon: 'search',
+  group: S.group.edit,
+  keys: 'Mod+F',
+  run: () => { parts?.focusSearch(); },
+});
 
 onShellMounted(({ hosts }) => {
-  const panel = hosts.panel;
-  panel.innerHTML = '<div class="ui-panel-head">Commands</div><div class="ui-panel-list"></div><p class="ui-note ui-panel-empty">Waiting for the engine\'s commands.</p>';
-  const list = q(panel, '.ui-panel-list');
-  const empty = q(panel, '.ui-panel-empty');
-  const paint = (all: CatalogueCommand[]): void => {
-    patchList(list, all, { key: (c) => c.name, create: () => el(ROW), update: fill });
-    setHidden(empty, all.length > 0);
-  };
-  list.addEventListener('click', (e) => {
-    const row = (e.target as HTMLElement).closest<HTMLElement>('.ui-panel-row');
-    const cmd = row?.dataset.key ? catalogue.find(row.dataset.key) : undefined;
-    if (cmd) invoke(cmd);
-  });
-  catalogue.onChange(paint);
-  paint(catalogue.all());
+  const load = palettes['./palette/index.ts'];
+  if (!load) return;
+  void load().then((m) => {
+    const p = m.mountPartsPalette(hosts.panel, {
+      get: (path) => api.get(path),
+      put: (path, body) => api.put(path, body),
+      thumbnail,
+      currentColour,
+      onChoose: (part) => pick(part),
+    });
+    parts = p;
+    onCurrentColour((code) => p.setColour(code));
+    let found = library.usable;
+    let ready = !!library.status?.index_ready;
+    library.onChange((s) => {
+      const nowFound = !!s?.found;
+      const nowReady = !!s?.index_ready;
+      if (nowFound !== found || nowReady !== ready) p.refresh();
+      found = nowFound;
+      ready = nowReady;
+    });
+  }, noticeError);
 });

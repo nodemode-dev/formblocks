@@ -14,6 +14,10 @@ export const S = {
     fileTools: 'File',
     editTools: 'Edit and window',
   },
+  group: { file: 'File', edit: 'Edit', view: 'View', select: 'Select', model: 'Model', step: 'Step', window: 'Window', help: 'Help' },
+  cmd: {
+    searchParts: { title: 'Search Parts', summary: 'Put the cursor in the parts palette\'s search box.' },
+  },
   place: {
     holding: 'Holding {part}: click or Space to drop, R to turn, Esc to stop.',
     blocked: 'That place overlaps another part.',
