@@ -4,6 +4,7 @@ const FOV = 40;
 const MIN_DISTANCE = 4;
 const MAX_DISTANCE = 2e5;
 const SLIDE_MS = 200;
+const FIT_MARGIN = 1.12;
 const Y = new THREE.Vector3(0, 1, 0);
 
 interface Pose {
@@ -104,12 +105,20 @@ export class CameraRig {
   }
 
   frame(box: THREE.Box3, turn: THREE.Quaternion | null, animate: boolean): void {
-    const sphere = box.getBoundingSphere(new THREE.Sphere());
-    const r = Math.max(sphere.radius, 10);
-    const vertical = THREE.MathUtils.degToRad(FOV) / 2;
-    const horizontal = Math.atan(Math.tan(vertical) * this.camera.aspect);
-    const distance = THREE.MathUtils.clamp((r * 1.08) / Math.sin(Math.min(vertical, horizontal)), MIN_DISTANCE, MAX_DISTANCE);
-    this.moveTo({ target: sphere.center.clone(), turn: (turn ?? this.goal?.turn ?? this.turn).clone(), distance }, animate);
+    const aim = (turn ?? this.goal?.turn ?? this.turn).clone();
+    const centre = box.getCenter(new THREE.Vector3());
+    const back = aim.clone().invert();
+    const tanV = Math.tan(THREE.MathUtils.degToRad(FOV) / 2);
+    const tanH = tanV * this.camera.aspect;
+    let distance = 0;
+    const corner = new THREE.Vector3();
+    for (let i = 0; i < 8; i++) {
+      corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
+      corner.sub(centre).applyQuaternion(back);
+      distance = Math.max(distance, corner.z + Math.abs(corner.y) / tanV, corner.z + Math.abs(corner.x) / tanH);
+    }
+    distance = THREE.MathUtils.clamp(distance * FIT_MARGIN, MIN_DISTANCE, MAX_DISTANCE);
+    this.moveTo({ target: centre, turn: aim, distance }, animate);
   }
 
   ray(x: number, y: number, out: THREE.Ray): THREE.Ray {

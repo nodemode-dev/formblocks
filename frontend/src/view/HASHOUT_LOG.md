@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Fitting frames the box's corners, not its sphere · 0.3.0 (camera.ts)
+
+The first fit placed the camera so the bounding sphere filled the narrower field of view, which for a long, low model such as the car left it a small shape in the middle of the window, most of all in the front view. The fit now turns the eight corners of the box into the camera's frame for the chosen direction and takes the least distance at which each corner is inside the vertical and the horizontal field, measured from the corner's own depth, then adds 12 percent. The focus stays the box's centre, so an orbit after a fit still turns about the middle of the model. Looked at headless: the car fills about two thirds of the height in the front view and a little more of the corner view than before.
+
 ## A fit during a slide keeps the slide's direction · 0.3.0 (camera.ts)
 
 A preset view slides for a fifth of a second; a fit asked for in that time (a shell that sets a view and then fits, or a person pressing F at once) took the camera's direction at that moment, half way between the old view and the new, and stopped there. The rig now remembers where a slide is going, and a fit without a direction of its own aims along that goal; an orbit, pan or zoom still drops the goal and stops the slide. Checked headless: `setView('front')` followed at once by `fit()` ends in the front view.
