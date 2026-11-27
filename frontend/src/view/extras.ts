@@ -6,6 +6,7 @@ export interface ViewStats extends SceneStats {
   calls: number;
   drawnTriangles: number;
   lines: number;
+  reach: number;
 }
 
 export interface ExtrasHost extends PictureHost {
@@ -21,6 +22,18 @@ export interface ViewExtras {
   fitTo(ids: string[]): boolean;
   stats(): ViewStats;
   ready(): Promise<void>;
+}
+
+const corner = new THREE.Vector3();
+
+function reach(box: THREE.Box3, camera: THREE.Camera): number {
+  if (box.isEmpty()) return 0;
+  let most = 0;
+  for (let i = 0; i < 8; i++) {
+    corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(camera);
+    most = Math.max(most, Math.abs(corner.x), Math.abs(corner.y), corner.z > 1 ? Infinity : 0);
+  }
+  return most;
 }
 
 let current: ViewExtras | null = null;
@@ -55,7 +68,7 @@ export function bindExtras(host: ExtrasHost): ViewExtras {
     },
     stats() {
       const info = host.renderer.info.render;
-      return { ...host.model.stats(), calls: info.calls, drawnTriangles: info.triangles, lines: info.lines };
+      return { ...host.model.stats(), calls: info.calls, drawnTriangles: info.triangles, lines: info.lines, reach: reach(host.model.visibleBox(), host.rig.camera) };
     },
     ready: () => host.model.ready(),
   };

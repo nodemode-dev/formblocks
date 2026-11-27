@@ -1,4 +1,6 @@
+import { viewExtras } from '../view/extras';
 import { commands, keyLabel, type WindowCommand } from './commands';
+import { docStore } from './doc-store';
 import { el, setAttr, setClass, store, stored } from './dom';
 import { icon } from './icons';
 import { onShellMounted } from './shell';
@@ -42,6 +44,7 @@ const cmd = (id: string, words: { title: string; summary: string }, ic: string, 
 
 commands.add(
   cmd('view.fit', T.fit, 'fit', 'F', fitView, has),
+  cmd('view.fitSelection', S.walk.fitSelection, 'fit', 'Shift+F', () => { viewExtras()?.fitTo(docStore.state.selection); }, () => has() && docStore.state.selection.length > 0),
   ...views.map(([name, keys, words]) => cmd(`view.${name}`, words, 'brick', keys, () => setView(name), has)),
   cmd('view.clear', T.clear, 'columns', 'Mod+\\', toggleClear),
 );
