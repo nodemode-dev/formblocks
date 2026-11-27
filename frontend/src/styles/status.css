@@ -1,6 +1,21 @@
-.ui-status { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--space-4); min-width: 0; padding: 0 var(--space-3); border-top: var(--line-w) solid var(--line-0); background: var(--surface-1); color: var(--text-muted); font-size: var(--fs-11); white-space: nowrap; }
+.ui-status { display: grid; grid-template-columns: var(--space-2) minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) calc(var(--cell-w) * 2.4) auto calc(var(--cell-w) * 2) auto; align-items: center; column-gap: var(--space-4); min-width: 0; padding: 0 var(--space-3); border-top: var(--line-w) solid var(--line-0); background: var(--surface-1); color: var(--text-muted); font-size: var(--fs-11); white-space: nowrap; }
 .ui-status > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.ui-status-link { display: inline-flex; align-items: center; gap: var(--space-2); }
+.ui-status-link { display: inline-flex; align-items: center; }
+.ui-status-sel { color: var(--text-secondary); }
+.ui-status-message[data-tone="hint"] { color: var(--text-muted); }
+.ui-status-step { text-align: center; }
+.ui-status-at { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ui-status-switches { display: flex; align-items: center; gap: var(--space-1); }
+.ui-status-switch { display: inline-grid; grid-template-columns: var(--icon-sm) var(--cell-w); align-items: center; column-gap: var(--space-1); height: calc(var(--status-h) - var(--space-1)); padding: 0 var(--space-1); border: var(--line-w) solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); font-size: var(--fs-11); text-align: left; cursor: pointer; }
+.ui-status-switch .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.ui-status-switch:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ui-status-switch.is-on { color: var(--accent-ink); }
+.ui-status-switch-text { overflow: hidden; text-overflow: ellipsis; }
+.ui-status-progress { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--hair-gap); visibility: hidden; }
+.ui-status-progress[data-on="true"] { visibility: visible; }
+.ui-status-progress-text { overflow: hidden; text-overflow: ellipsis; }
+.ui-status-progress-bar { height: var(--progress-h); border-radius: var(--radius-pill); background: var(--line-2); overflow: hidden; }
+.ui-status-progress-fill { display: block; height: 100%; background: var(--accent-color); transform-origin: 0 50%; transform: scaleX(0); }
 .ui-status-dot { width: var(--space-2); height: var(--space-2); flex: none; border-radius: var(--radius-pill); background: var(--text-muted); }
 .ui-status-link[data-state="open"] .ui-status-dot { background: var(--ok); }
 .ui-status-link[data-state="connecting"] .ui-status-dot { background: var(--warn); }

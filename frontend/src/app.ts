@@ -1,5 +1,7 @@
 import { catalogue } from './io/catalogue';
+import { library } from './io/library';
 import { live } from './io/live';
+import { settings } from './io/settings';
 import { comboOf, commands } from './ui/commands';
 import { anyDialogOpen } from './ui/dialogs';
 import { docStore } from './ui/doc-store';
@@ -45,6 +47,8 @@ export function startApp(): void {
   void catalogue.refresh();
   live.onState((s) => { if (s === 'open') void catalogue.refresh(); });
   docStore.start();
+  settings.start();
+  library.start();
   live.connect();
   reveal();
 }
