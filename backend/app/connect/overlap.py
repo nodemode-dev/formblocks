@@ -1,23 +1,31 @@
 from __future__ import annotations
 
 import math
+import threading
+from collections import OrderedDict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from . import solid
 from .connector import MATE_DISTANCE
 from .geometry import Box
 from .kinds import Registry, load
 from .shape import PartInfo, Placed
 from .spatial import SpatialHash, placed_box
-from .vec import Pose, Vec3, column, cross, distance, dot, length, scale, sub
+from .vec import Pose, Vec3, column, cross, dot, length, scale, sub
 
 MARGIN = 0.5
+TOLERANCE = 1.0
+OVERLAP = "overlap"
+NESTED = "nested"
 
 
 @dataclass(frozen=True, slots=True)
 class OverlapSettings:
     enabled: bool = False
     margin: float = MARGIN
+    tolerance: float = TOLERANCE
+    shapes: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,9 +40,14 @@ class Overlap:
     a: str
     b: str
     depth: float
+    kind: str = OVERLAP
+    volume: float | None = None
 
     def as_dict(self) -> dict[str, object]:
-        return {"a": self.a, "b": self.b, "depth": round(self.depth, 3)}
+        out: dict[str, object] = {"a": self.a, "b": self.b, "depth": round(self.depth, 3), "kind": self.kind}
+        if self.volume is not None:
+            out["volume"] = round(self.volume, 1)
+        return out
 
 
 def body_box(info: PartInfo, margin: float = MARGIN) -> Box | None:
@@ -109,7 +122,88 @@ def body_slabs(info: PartInfo, margin: float = MARGIN) -> tuple[Box, ...]:
     return tuple(shrunk) or (whole,)
 
 
+def _shrunk(box: Box | None, margin: float) -> Box | None:
+    if box is None:
+        return None
+    lo, hi = box
+    a = [lo[i] + margin if lo[i] + margin <= hi[i] - margin else (lo[i] + hi[i]) / 2 for i in range(3)]
+    b = [hi[i] - margin if lo[i] + margin <= hi[i] - margin else (lo[i] + hi[i]) / 2 for i in range(3)]
+    return ((a[0], a[1], a[2]), (b[0], b[1], b[2]))
+
+
+def _bounds_meet(a_info: PartInfo, a_pose: Pose, b_info: PartInfo, b_pose: Pose, margin: float) -> bool:
+    a_box = _shrunk(a_info.shape.bounds, margin)
+    b_box = _shrunk(b_info.shape.bounds, margin)
+    return a_box is not None and b_box is not None and depth(oriented(a_box, a_pose), oriented(b_box, b_pose)) is not None
+
+
+def _square(pose: Pose) -> bool:
+    return all(v in (0.0, 1.0, -1.0) for v in pose.rotation)
+
+
+def _solid(store: solid.SolidStore | None, info: PartInfo) -> solid.Solid | None:
+    if store is None or not info.found:
+        return None
+    return store.get(info.name)
+
+
+_MEMO: OrderedDict[tuple, Overlap | None] = OrderedDict()
+_MEMO_LOCK = threading.Lock()
+MEMO_LIMIT = 50_000
+
+
+def measure(a_info: PartInfo, a_pose: Pose, b_info: PartInfo, b_pose: Pose, settings: OverlapSettings = OverlapSettings(enabled=True)) -> Overlap | None:
+    store = solid.current() if settings.shapes else None
+    key = (id(store), a_info.name, a_info.found, a_pose, b_info.name, b_info.found, b_pose, settings.margin, settings.tolerance)
+    with _MEMO_LOCK:
+        if key in _MEMO:
+            _MEMO.move_to_end(key)
+            return _MEMO[key]
+    found = _measure(store, a_info, a_pose, b_info, b_pose, settings)
+    with _MEMO_LOCK:
+        _MEMO[key] = found
+        while len(_MEMO) > MEMO_LIMIT:
+            _MEMO.popitem(last=False)
+    return found
+
+
+def _measure(store: solid.SolidStore | None, a_info: PartInfo, a_pose: Pose, b_info: PartInfo, b_pose: Pose, settings: OverlapSettings) -> Overlap | None:
+    a_solid = _solid(store, a_info)
+    b_solid = _solid(store, b_info) if a_solid is not None else None
+    if a_solid is None or b_solid is None:
+        found = slab_depth(a_info, a_pose, b_info, b_pose, settings.margin)
+        return None if found is None else Overlap("", "", found)
+    if not _bounds_meet(a_info, a_pose, b_info, b_pose, settings.margin):
+        return None
+    if b_solid.grid.size < a_solid.grid.size:
+        met = solid.meet(b_solid, b_pose, a_solid, a_pose)
+    else:
+        met = solid.meet(a_solid, a_pose, b_solid, b_pose)
+    if met.depth > settings.tolerance:
+        return Overlap("", "", met.depth, OVERLAP, met.volume)
+    if not _slabs_meet(a_info, a_pose, b_info, b_pose, settings.margin):
+        return None
+    return Overlap("", "", met.depth, NESTED, met.volume)
+
+
+def _slabs_meet(a_info: PartInfo, a_pose: Pose, b_info: PartInfo, b_pose: Pose, margin: float) -> bool:
+    if not (_square(a_pose) and _square(b_pose)):
+        return slab_depth(a_info, a_pose, b_info, b_pose, margin) is not None
+    mine = [placed_box(a_pose, slab) for slab in body_slabs(a_info, margin)]
+    theirs = [placed_box(b_pose, slab) for slab in body_slabs(b_info, margin)]
+    for p in mine:
+        for q in theirs:
+            if p is not None and q is not None and all(p[0][i] < q[1][i] - 1e-9 and q[0][i] < p[1][i] - 1e-9 for i in range(3)):
+                return True
+    return False
+
+
 def overlaps(a_info: PartInfo, a_pose: Pose, b_info: PartInfo, b_pose: Pose, margin: float = MARGIN) -> float | None:
+    found = measure(a_info, a_pose, b_info, b_pose, OverlapSettings(enabled=True, margin=margin))
+    return found.depth if found is not None and found.kind == OVERLAP else None
+
+
+def slab_depth(a_info: PartInfo, a_pose: Pose, b_info: PartInfo, b_pose: Pose, margin: float = MARGIN) -> float | None:
     a_box = body_box(a_info, margin)
     b_box = body_box(b_info, margin)
     if a_box is None or b_box is None:
@@ -142,17 +236,20 @@ def check(
     for placed in near:
         if placed.key in skip or placed.key == key:
             continue
-        found_depth = overlaps(held, pose, placed.info, placed.pose, settings.margin)
-        if found_depth is not None:
-            found.append(Overlap(key, placed.key, found_depth))
+        met = measure(held, pose, placed.info, placed.pose, settings)
+        if met is not None and met.kind == OVERLAP:
+            found.append(Overlap(key, placed.key, met.depth, OVERLAP, met.volume))
     return found
 
 
 def joined(a: Placed, b: Placed, registry: Registry | None = None) -> bool:
     registry = registry or load()
+    limit = MATE_DISTANCE * MATE_DISTANCE
+    theirs = [(y, y.position) for y in b.model_connectors]
     for x in a.model_connectors:
-        for y in b.model_connectors:
-            if distance(x.position, y.position) > MATE_DISTANCE:
+        px, py, pz = x.position
+        for y, (qx, qy, qz) in theirs:
+            if (px - qx) * (px - qx) + (py - qy) * (py - qy) + (pz - qz) * (pz - qz) > limit:
                 continue
             found = registry.mate(x, y)
             if found is not None and found.residual <= MATE_DISTANCE:
@@ -165,6 +262,7 @@ def check_model(
     settings: OverlapSettings = OverlapSettings(),
     only: Sequence[str] | None = None,
     registry: Registry | None = None,
+    nested: bool = False,
 ) -> list[Overlap]:
     if not settings.enabled:
         return []
@@ -172,11 +270,19 @@ def check_model(
     wanted = set(only) if only is not None else None
     seen: set[tuple[str, str]] = set()
     found: list[Overlap] = []
+    boxes: dict[str, Box | None] = {}
+
+    def box_of(item: Placed) -> Box | None:
+        if item.key not in boxes:
+            boxes[item.key] = placed_box(item.pose, _shrunk(item.shape.bounds, settings.margin))
+        return boxes[item.key]
+
     for placed in hash_.all():
         if wanted is not None and placed.key not in wanted:
             continue
-        box = placed_box(placed.pose, placed.shape.body)
-        if box is None:
+        box = placed_box(placed.pose, placed.shape.bounds)
+        mine = box_of(placed)
+        if box is None or mine is None:
             continue
         for other in hash_.placements_near(box):
             if other.key == placed.key:
@@ -185,9 +291,15 @@ def check_model(
             if pair in seen:
                 continue
             seen.add(pair)
-            value = overlaps(placed.info, placed.pose, other.info, other.pose, settings.margin)
-            if value is None or joined(placed, other, registry):
+            theirs = box_of(other)
+            if theirs is None or any(mine[0][i] >= theirs[1][i] or theirs[0][i] >= mine[1][i] for i in range(3)):
                 continue
-            found.append(Overlap(pair[0], pair[1], value))
+            square = _square(placed.pose) and _square(other.pose)
+            if not (square or _bounds_meet(placed.info, placed.pose, other.info, other.pose, settings.margin)) or joined(placed, other, registry):
+                continue
+            met = measure(placed.info, placed.pose, other.info, other.pose, settings)
+            if met is None or (met.kind == NESTED and not nested):
+                continue
+            found.append(Overlap(pair[0], pair[1], met.depth, met.kind, met.volume))
     found.sort(key=lambda item: (item.a, item.b))
     return found
