@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The parts list's total has the wider half of its foot · 0.6.0 (src/styles/partslist.css)
+
+Measured headless with a model of 2,010 placements in 400 rows, made through the command line (`model.insert` of a written file, `submodel.dissolve`, ten `part.place`): the foot split its free width evenly, so "2010 parts in 400 rows" was cut while "Whole model" left half its cell empty. The total now has three fifths of the two text cells (131 pixels at the right column's width, the whole total) and the scope two fifths (88 pixels, "Whole model" whole; a longer scope name is cut and kept in its tooltip as before). Both cells stay fixed, so a changing count moves nothing. The same model measured the lists themselves, with nothing changed for it: the first tree row 3.2 seconds after navigation (DOMContentLoaded at 2.2), the Parts tab's first row 105 ms after its tab was clicked, and 40 wheel steps of 120 pixels down each list with frames of 16.7 ms at the median and the 95th centile (the longest 16.8 ms in the tree, 33.4 in the parts list), the tree keeping 22 row nodes and the parts list 17, on this machine's software renderer at 1440 by 900 without throttling.
+
 ## B is the brush and V the select tool · 0.6.0 (src/ui/edit-keys.ts)
 
 `SPEC.md` 3.2 and 18.2. B starts the brush: each plain click on a part, taken through the view's click port before it can select, runs `part.recolour` with the current colour on that part alone, one undo step each, and a part already in that colour is left alone so no empty step is made (3.3). It stays on until Esc or V. Dragging across parts to recolour each one crossed as one change is not built: a drag that starts on a part is a move (5.1), and the brush would need a gesture of its own in the view. V returns to the select tool from the brush, the sampler, the stamp or the pivot tool; the pick mode chosen with Q stays, as 6.2 asks. Only one of the brush, the sampler and the stamp is on at a time. Checked headless on 7230 with yellow current: two clicks made a red and a blue brick yellow, Ctrl+Z gave the blue one back, V and a click selected it.
