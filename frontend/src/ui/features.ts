@@ -5,6 +5,7 @@ import './step-strip';
 import './tabs';
 import './model-tree';
 import './steps-tab';
+import './parts-list';
 import './details';
 import './file-actions';
 import './library-card';
