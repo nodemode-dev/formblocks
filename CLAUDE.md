@@ -52,6 +52,7 @@ FormBlocks is a Form family desktop app for building with bricks on the open LDr
 - `apps/formblocks.json` and `apps/products-row.json` are the proposed registry entry and portal row: kind `bricks`, project file `.fblk`, state `prelaunch`.
 - The data folder (`FORMBLOCKS_DATA_DIR`, else the system's application data folder) holds `settings.json`, `session.token`, the fetched library under `library/` with its `manifest.json` and saved index, and the mesh cache. `FORMBLOCKS_LDRAW_DIR` names a library folder when the settings name none; it is how a check runs against a library unpacked by hand, and nothing from such a folder is ever committed.
 - The engine's library routes are `/api/library` (`status`, `fetch`, `cancel`, `use`, `check_update`), `/api/parts` (`categories`, `search`, `{name}`, `{name}/mesh`), `/api/colours` and `/api/settings`; `./formblocks cli parts`, `part-mesh`, `library` and `colours` print the same JSON.
+- The engine has no renderer: a picture is drawn by the window and written by the engine (`/api/picture`), so `picture.save` and `picture.steps` need the window open. The parts list is counted by the engine (`backend/app/doc/partslist.py`, `parts.list`) and the window's Parts tab patches its rows in place by each row's key.
 - `README.md` follows the Form family layout; keep it honest about what the current version does.
 
 ## Commits
