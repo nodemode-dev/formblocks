@@ -46,6 +46,7 @@ let squeezed = new Set<Section>();
 let apply: () => void = () => undefined;
 const listeners = new Set<(l: ColumnLayout) => void>();
 let saving = 0;
+let synced = false;
 
 export const columnLayout = (): ColumnLayout => layout;
 export const isFolded = (s: Section): boolean => layout.closed.includes(s) || squeezed.has(s);
@@ -55,7 +56,7 @@ export function onColumn(fn: (l: ColumnLayout) => void): void { listeners.add(fn
 function keep(next: ColumnLayout, engine = true): void {
   layout = next;
   store(MIRROR, JSON.stringify(next));
-  if (!engine) return;
+  if (!engine || !synced) return;
   window.clearTimeout(saving);
   saving = window.setTimeout(() => { void settings.set({ right_column: layout }); }, SAVE_MS);
 }
@@ -90,7 +91,6 @@ commands.add({
   },
 });
 
-let synced = false;
 settings.onChange((s) => {
   if (synced) return;
   synced = true;

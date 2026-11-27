@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The column writes nothing to the engine before it has heard the engine · 0.5.0 (src/ui/splits.ts)
+
+Checked headless with a fresh browser profile against an engine holding a layout (palette 300, details folded, the Parts tab): the tab bar's first `show` keeps the tab, which scheduled a write of the window's default layout 400 ms later, and the engine's answer, which comes after the window is shown even unthrottled (the fonts are ready first), was kept for the next start and then overwritten by that write, so the person's layout was lost. `keep` now writes only the local mirror until the engine's first settings answer has been read; after it, every change is written as before. Walked again under 4x CPU and a slow network and without throttling: the first load showed the defaults and left the engine's layout alone, the reload opened with the palette at 300, details folded and the Parts tab, with no layout shift.
+
 ## A turn about a hinge waits for the engine before it shows an angle · 0.5.0 (src/ui/placing.ts)
 
 With the overlap check off the dial shows each step at once, because nothing could then block it. A turn about a hinge can be blocked with the check off, by the ground, which stops it rather than lifting it off its hinge (`SPEC.md` 5.2, decided in 0.5.0), so the angle would show and then jump back. A hinge ring now waits for `/api/place/turn`'s answer as the check does. Checked headless on 7230 with a Hinge Plate 1 x 2 with 2 Fingers joined to one with 3: the dial showed one ring in the selection colour about the hinge, a drag folded the plate up 90 degrees about the hinge, and `part.pivot` still found it hinged afterwards.
