@@ -271,9 +271,11 @@ tabHost('parts', (host) => {
   let busy = false;
   let again = false;
   let loaded = '';
+  let edits = 0;
   const want = (): string => {
     const s = docStore.state;
-    return JSON.stringify([s.revision, s.step, s.submodel, scope, asRows, !!library.status?.index_ready]);
+    const step = scope === 'step' || scope === 'this_step' ? s.step : 0;
+    return JSON.stringify([edits, step, s.submodel, scope, asRows, !!library.status?.index_ready]);
   };
 
   const load = async (): Promise<void> => {
@@ -333,7 +335,8 @@ tabHost('parts', (host) => {
   scroller.leadFrom(input);
 
   let selection = '';
-  docStore.onChange(() => {
+  docStore.onChange((change) => {
+    if (change.reset || change.submodels || change.touched.size || change.removed.size) edits++;
     const now = docStore.state.selection.join();
     if (now !== selection) {
       selection = now;
