@@ -2,6 +2,12 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## The grid fallback rounds a side-featured part by its body · 0.6.0 (grid.py)
+
+The cache keeps a part's measures and connectors, not its body footprint, and the shape record belongs to the overlap lane; but the body's cells are already in the connectors as the rule G anti-studs, and for a part whose outline is not whole cells every one of those came from the body.
+So `reference_point` takes the first anti-stud of source `grid`, turns it with the part and steps 10 back in x and z to a cell corner; rounding that corner puts every body cell on the pitch. Only upright parts whose outline is not whole cells take this path, so a regular part is rounded as before.
+Checked with a scratch script, 0.5.0's code against this, a raw pose at (3.3, -7, 5.2) unturned and a quarter turn, Stud and Plate steps: 4085c, 6019, 2540, 44301a, 4275b and 78256 had their studs at z = 4, 6, 5.35, 14 or 14.03 and now at 10 + 20k (Stud) and 10k (Plate); 3001 and 3023 answer exactly as before.
+
 ## Rule G runs again on the body the studs stand on · 0.6.0 (kinds/stud.py, kinds/stud.json)
 
 0.5.0 built this and took it out because it changed worked examples 5 and 6; this version changes them on purpose.
