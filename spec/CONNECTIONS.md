@@ -732,7 +732,9 @@ A connector kind is a module that registers itself with the connection service. 
 | `settle(mesh, own)` | Optional. Corrects the connectors this kind's `from_reference` made, once the walk is over and the bottom plane is known, before any `from_mesh`; it may move or drop them. The last step of rule T (a tube's free end moved down to the bottom plane, or dropped when higher) is this hook for `anti_stud`, because the bottom plane is not known while the walk runs. Without it a kind's connectors stay as the walk made them. |
 | `from_mesh(mesh, connectors)` | Optional. Connectors found from the whole flattened part after the walk. Rule G is this hook for `anti_stud`. |
 | `version`, `body` | The kind's version, part of the cache key (see "Caching and inspection"); and whether the triangles of files it claims count in the overlap check's body box (false for studs, true for tubes). |
-| `mate(a, b)` | Given `a` of this kind and `b` of a kind in `mates_with`, both in model coordinates: `None`, or a mate: the rigid correction (rotation and translation) that brings `a` onto `b`, the residual distance, and the freedom left. |
+| `mate(a, b)` | Given `a` of this kind and `b` of a kind in `mates_with`, both in model coordinates: `None`, or a mate: the rigid correction (rotation and translation) that brings `a` onto `b`, the residual distance, and the freedom left. Added in 0.5.0: a mate may also say where along a sliding partner it sits (`at`, in LDU from the partner's `position`) and half the stretch it takes there (`span`), which is how a bar is shared between clips. |
+| `takes_step` | Added in 0.5.0. When true, `mate(a, b, step)` is also given the grid step's across value, for kinds whose seat moves in grid steps (`clip` and `bar`). The snap passes it when proposing a seat and passes 0, no step, when counting pairs. |
+| `spans` | Added in 0.5.0. When true, a connector of the kind is a segment from `position` along `axis` for `length` (`bar`), so the snap measures reach and mating distance to the segment, keeps it by its whole length, and takes it stretch by stretch. |
 
 ### Freedom
 
