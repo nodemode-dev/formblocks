@@ -697,6 +697,286 @@ The case 0.5.0 got wrong, run with a scratch script on the 2026-10 library on 27
 
 In 0.5.0 the first row seated on the handle at (0, 0, 0) with the overlap check off, the 6019's plate inside the 2540's, and was blocked at 8 LDU with it on.
 
+## Pins and axles
+
+Added in 0.6.0. The round and cross-shaped shafts of the beam-and-pin parts and the bores they go into.
+A pin is a round shaft that goes into a round hole and leaves the parts free to turn about it; an axle is a cross-shaped shaft that slides through holes and turns a part whose hole is cross-shaped with it.
+Two modules register five kinds: the pin module, `backend/app/connect/kinds/pin.py` with `pin.json` (`pin`, `pin_friction`, `pin_hole`), and the axle module, `backend/app/connect/kinds/axle.py` with `axle.json` (`axle`, `axle_hole`).
+Their shared measuring is in `kinds/_shaft.py`. Everything in this section is our own design, from the shapes of the library's files [PRIM-T, PART-3].
+This section replaces the first two items of "Left for later".
+
+### One size of shaft
+
+Every pin, axle and hole primitive counted below is drawn to one size [PRIM-T, PART-3]:
+
+- A pin's shaft is a radius 6 cylinder (`connect.dat` draws it with `4-4cyli.dat` scaled 6 across), with a collar of radius 8 and 2 LDU at its base where it has one.
+- A pin hole is a radius 6 bore with a counterbore of radius 8 and 2 LDU deep at each open face: `peghole.dat` draws the counterbore from its y = 0 to y = 2 and the step down to radius 6 at y = 2.
+- An axle is a cross 12 across whose arms are 4 wide: `axlehol8.dat`, the perimeter, reaches radius 6, and its inner corners lie at (+-2, +-2), so the arms run along x and z of the primitive's own axes.
+- An axle hole is the same cross: `axlehole.dat` reaches radius 6 with its inner corners at (+-2, +-4) and (+-4, +-2), arms along x and z too.
+
+So a cross axle, 12 across its arms, fits a round hole of radius 6 and turns in it, which is why a pin hole takes an axle as well as a pin. Another size would be another set of kinds.
+
+### The five kinds
+
+| Kind | What it is | `position` | `axis` | `ref` | `length` | Mates with |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pin` | a round shaft that turns freely in a hole | the shaft's tip, on its axis | from the tip to the collar; a facing, its sign has meaning | `null` | the shaft's length from tip to collar, 20 for a 1.0 pin | `pin_hole` |
+| `pin_friction` | the same shaft with friction ribs, which holds the angle it is turned to | as `pin` | as `pin` | `null` | as `pin` | `pin_hole` |
+| `pin_hole` | a round bore that takes a pin from either face, or an axle | the bore's middle, on its axis | along the bore; a line, its sign without meaning | `null` | the bore's depth from face to face, 20 for a beam, 10 for a thin one | `pin`, `pin_friction`, `axle` |
+| `axle` | a cross-shaped shaft | one end, on its axis | from that end to the other; a line | one arm of the cross, at right angles to `axis` | the axle's length, 40 for an Axle 2 | `axle_hole`, `pin_hole` |
+| `axle_hole` | a cross-shaped bore | the bore's middle | along the bore; a line | one arm of the cross | the bore's depth | `axle` |
+
+Friction is a class of pin, and so a kind of its own, because the geometry tells: the library draws the friction pins with their own primitives, `confric*.dat`, whose first lines say "Friction" [PRIM-T].
+Both classes pair with every pin hole and leave the same freedom; the class says how the pin holds, which turning limits, when they come, may use.
+
+`pin`, `pin_friction` and `axle` are segments (`spans`), so the snap measures reach to their whole length and a seated hole takes only its stretch of them, as a clip takes its stretch of a bar.
+`pin_hole` and `axle_hole` are points with a depth, as a clip is a point with a width, and are taken whole.
+
+### Deriving pins
+
+The walk claims pin primitives by exact file name and does not descend into them.
+In its own axes every counted pin primitive runs from its base at (0, 0, 0) to its tip at (0, -L, 0): the collar, where there is one, from y = 0 to y = -2, the shaft beyond it [PART-3].
+For a claimed reference with accumulated transform `M'`, the piece runs from `M' (0, -L, 0)` to `M' (0, 0, 0)`. A pin is kept only when unscaled, each column of `R'` of length 1 within 0.01, since a pin is never drawn scaled [PRIM-T].
+
+Pieces on one line make one pin: pieces of one kind whose axes agree within 5 degrees (the same way round), whose ends lie within 0.05 LDU of each other's line, and whose stretches meet within 0.5 LDU are joined.
+The pin's tip is the joined stretch's far end and its length the stretch's span. So `6558.dat`, Technic Pin Long with Friction and Slot, whose long side is a `confric8.dat` and a `confric6.dat` end to end, gets one friction pin 40 long.
+Two pins that share a collar point opposite ways (`3673.dat` draws its two halves as two `connect.dat` back to back) are two pins, since they run opposite ways.
+
+| File | First line | Kind | L |
+| --- | --- | --- | --- |
+| `connect.dat` | Technic Pin 1.0 with Base Collar | `pin` | 20 |
+| `connect2.dat` | Technic Pin 1.0 without Base Collar | `pin` | 20 |
+| `connect3.dat` | Technic Pin 0.5 with Base Collar | `pin` | 10 |
+| `connect4.dat` | Technic Pin 0.5 without Base Collar | `pin` | 10 |
+| `connect5.dat` | Technic Pin 1.0 with Base Collar and Slots | `pin` | 20 |
+| `connect6.dat` | Technic Pin 1.0 with Base Collar and Notches | `pin` | 20 |
+| `connect7.dat` | Technic Pin 1.0 with Base Collar, Rectangular Centre Hole and Thin Base Ribs; the reference: "thin (frictionless) ribs" | `pin` | 20 |
+| `connect8.dat` | Technic Pin 1.0 with Base Collar and Blind Hole | `pin` | 20 |
+| `connect10.dat` | Technic Pin 1.0 without Base Collar and Rectangular Centre Hole | `pin` | 20 |
+| `confric.dat` | Technic Friction Pin 1.0 with Base Collar | `pin_friction` | 20 |
+| `confric2.dat` | Technic Friction Pin 1.0 without Base Collar | `pin_friction` | 20 |
+| `confric3.dat` | Technic Friction Pin 2.0 with Base Collar and Rectangular Centre Hole | `pin_friction` | 40 |
+| `confric4.dat` | Technic Friction Pin 1.0 with Base Collar and Blind Hole | `pin_friction` | 20 |
+| `confric5.dat` | Technic Friction Pin 1.0 Slotted with Split Base Collar | `pin_friction` | 20 |
+| `confric6.dat` | Technic Friction Pin 1.0 Slotted without Base Collar | `pin_friction` | 20 |
+| `confric8.dat` | Technic Friction Pin Middle Slotted with Split Base Collar | `pin_friction` | 20 |
+| `confric9.dat` | Technic Friction Pin Middle Slotted with Unsplit Base Collar | `pin_friction` | 20 |
+| `confric10.dat` | Technic Friction Pin 1.0 with Base Collar and Rectangular Centre Hole | `pin_friction` | 20 |
+| `confric11.dat` | Technic Friction Pin 1.0 with Base Collar and Small Rectangular Centre Hole | `pin_friction` | 20 |
+| `confric12.dat` | Technic Friction Pin 1.0 with Rounded Base | `pin_friction` | 20 |
+
+Each L was measured: the file's geometry runs from y = 0 to y = -L exactly [PART-3].
+
+Not counted: the pieces the counted files are built from (`confricrib1.dat` to `confricrib4.dat`, `connectcollar1.dat` to `connectcollar5.dat`, `connectslit1.dat` to `connectslit4.dat`, `connectring.dat`), which would count a pin twice; and `conscala.dat`, "Scala Pin without Base Collar", a pin of another system of sizes (its radius reaches 8.2), left for later.
+
+### Deriving pin holes
+
+No primitive draws a whole pin hole; every hole the library draws with primitives has one `peghole` file at each open face, either directly or inside `connhole.dat`, `connhol2.dat`, `connhol3.dat`, `beamhole.dat` and `beamhol2.dat` [PRIM-T, PART-3].
+So the walk claims the face files and the module joins them into holes:
+
+1. A claimed face, with `M'`, has its face point `M' (0, 0, 0)` and its inward direction `normalise(R' (0, 1, 0))`, the way the counterbore goes in.
+   A face is kept when the first and third columns of `R'` have length 1 within 0.01; the reference lets the face files be scaled along y [PRIM-T], which only deepens the counterbore.
+2. Two faces are one hole when they face each other: inward directions opposed within 5 degrees, the second face's point within 0.05 LDU of the first's line, and in front of it, at most 40.5 LDU in (two beams' depth).
+   Nearest pairs are taken first, so the two faces of each lug of a fork pair with each other and not across the gap.
+3. A hole from two faces has its `position` midway between them, its `axis` along the first face's inward direction, its `length` the distance between them, and its `source` the face file.
+4. A face left without a partner is a hole 20 deep going in from it, with `source` `one-face:<file>`: the one-sided connector hole `connhol3.dat` has a counterbore at one face only, and the bore it draws runs 18 LDU on from the counterbore's face, ending in a plain edge at its y = 8 [PART-3].
+
+| File | First line | Counted as |
+| --- | --- | --- |
+| `peghole.dat` | Peg Hole End; the reference: "Technic connector hole" | a face |
+| `peghole2.dat` | Peg Hole End Extended; the reference: "180 degrees - long" | a face |
+| `peghole3.dat` | Peg Hole End Extended 1/2; the reference: "90 degrees" | a face |
+| `peghole4.dat` | Peg Hole End Extended Short | a face |
+| `peghole5.dat` | Peg Hole End Extended Medium | a face |
+| `peghole6.dat` | Peg Hole End Extended; the reference: "end extended" | a face |
+
+Each was read: a counterbore of radius 8 from y = 0 to y = 2 and the radius 6 bore's edge at y = 2, the extended ones with a flange beside it [PART-3].
+Not counted: the `npeghol*.dat` files, which the reference calls negatives, the surfaces round a hole that join it to its neighbours, not holes [PRIM-T].
+
+### Deriving axles
+
+Axles are drawn from sections scaled along their length [PRIM-T]. The walk claims three files by name and joins the pieces:
+
+| File | First line | Piece in its own axes |
+| --- | --- | --- |
+| `axle.dat` | Technic Axle; the reference: a 1 LDU section with its ends, scaled in y | y = 0 to 1 |
+| `axlehol8.dat` | Technic Axle Perimeter; the reference: used only for axles, never axle holes | y = 0 to 1 |
+| `axleend2.dat` | Technic Axle End Beveled | y = 0 to 2.5, the nominal end at y = 0 |
+
+1. A claimed reference is a piece from `M' (start)` to `M' (end)`, with `ref = normalise(R' (1, 0, 0))`, an arm of the cross. It is kept when the first and third columns of `R'` have length 1 within 0.01: a cross scaled across no longer fits.
+2. Pieces on one line, either way round, whose stretches meet within 0.5 LDU are one axle; its `position` is the stretch's first end, its `axis` the first piece's direction, its `ref` the first piece's.
+3. An axle shorter than 4 LDU is dropped: a stub that short holds no hole.
+
+So `3704.dat`, Technic Axle 2, with `axleend2.dat` at x = 20 and x = -20 and `axlehol8.dat` scaled 35 between them, is one axle 40 long, and `axleend20.dat`, "Technic Axle End 20 LDU", is reached by the walk and gives its 20 from the perimeter and the end inside it.
+Not counted: `axleend.dat`, a flat end with no length; `axlebeam.dat`, `axlesphe.dat`, `axles.dat`, `axlecap*.dat`, which truncate or cap an axle's tip; `axlehol9.dat`, `axleho10.dat`, `axleho12.dat` and `axlehalfedge.dat`, edges and surfaces drawn with the perimeter.
+
+### Deriving axle holes
+
+Axle holes are closed or open bores 1 LDU long, scaled along y to their depth [PRIM-T]:
+
+| File | First line |
+| --- | --- |
+| `axlehole.dat` | Technic Axle Hole Closed |
+| `axl2hole.dat` | Technic Axle Hole Reduced Closed |
+| `axl3hole.dat` | Technic Axle Hole Semi-Reduced |
+| `axl4hole.dat` | Technic Axle Hole Two-toothed Sliding |
+| `axlehol4.dat` | Technic Axle Hole Open One Side |
+| `axlehol5.dat` | Technic Axle Hole Open Two Opposite Sides |
+| `axlehol0.dat` | Technic Axle Hole Hint; the reference: an invisible stand-in for an `axle.dat` that fills an irregular hole |
+
+A piece runs from `M' (0, 0, 0)` to `M' (0, 1, 0)`, with `ref = normalise(R' (1, 0, 0))`, kept when unscaled across; pieces on one line that meet within 0.5 LDU are one hole, with its `position` at the stretch's middle and its `length` the stretch's span.
+Not counted: the edges, teeth and surfaces these are made of (`axlehol2.dat`, `axlehol3.dat`, `axlehol6.dat`, `axlehol7.dat`, `axlehol9.dat`, `axl2hol*`, `axl3hol*`, `axl4hol*`, `axl5*`), which would count a hole twice.
+
+### The mate of a pin in a hole
+
+1. The kinds are a pin kind and `pin_hole`; the axes are parallel either way within 5 degrees.
+2. With the pin's tip `p`, its axis `u` (toward the collar), its length `L`, and the hole's middle `c` and depth `D`: the place along the pin is measured from the collar, `s = L - (c - p) . u`.
+3. Allowed places: the hole's near face at the collar, `s = D / 2`, then further in by whole steps of 10 LDU (the depth of a thin beam), `s = D / 2 + 10 k`, while the hole stays on the shaft (`s <= L - D / 2`). A pin shorter than the hole has the one place `s = D / 2`: it fills the hole's near half.
+   So a pin seats in a hole when the axes coincide and its collar meets the hole's face, and a long pin takes a second beam behind the first.
+4. The correction moves the pin so that the point `p + (L - s) u` lands on `c`; the residual is its length, and the pair mates within 0.5 LDU.
+5. The freedom left is `hinge(u, -180, 180)`: a part on a pin turns about it.
+
+The grid step does not change the places: a pin goes in until its collar stops it, whatever the step.
+
+### The mate of an axle in a hole
+
+1. The kinds are `axle` and `axle_hole`, or `axle` and `pin_hole`; the axes are parallel either way within 5 degrees.
+2. For an axle hole, the crosses line up: the axle's `ref` and the hole's `ref`, each projected into the plane at right angles to the axle, are a whole number of quarter turns apart within 5 degrees. Otherwise nothing is proposed: snapping never turns a part, so the person turns a wheel or a bush until its cross meets the axle's.
+3. The place along the axle is found as a clip's along a bar ("The mate of a clip on a bar", steps 3 and 4), with the hole's depth for the clip's width: the hole stays on the axle, and within that stretch the places are the axle's middle and whole grid steps from it.
+   At the Fine step an axle slides anywhere. With no step, when pairs are only counted, the place is the hole's own projection, so every hole an axle passes through counts as joined.
+4. The correction puts the hole's middle on the axle's line at that place; the pair mates within 0.5 LDU.
+5. The freedom left: in an axle hole, `slide` along the axle only, since the crosses lock the turn; in a pin hole, `hinge(u, -180, 180)`, the axle turning in the round hole.
+
+### What a shaft can still take
+
+A seated hole takes the stretch of the shaft it covers, from `t - D / 2` to `t + D / 2` along it, and a shaft is never taken whole: an axle passes through as many holes as it reaches, and a long pin takes two beams.
+Another hole may seat where its stretch overlaps no taken stretch by more than 0.5 LDU. A hole is taken whole by the first shaft seated in it.
+
+### Turning a part on a pin or an axle
+
+A pin in a hole, and an axle in a round hole, leave a hinge freedom, so the engine gives that axis through the same interface the hinge kinds use ("Turning a seated half"): one axis per joined pair whose freedom is a turn about a line, its point the hole's middle.
+Decided in 0.6.0: a placement may turn about an axis only when every hinge axis it is joined on lies on that one line (directions parallel within 5 degrees, points within 0.5 LDU of the line).
+A beam on a single pin, or on two pins on one line, or on an axle through two of its holes, turns; a beam joined on two pins in two holes cannot turn about either, and the engine gives no axis for it.
+The same holds for the hinge kinds: a part joined by two hinges on different lines gives no axis.
+Pairs whose freedom is not a turn about a line (studs, an axle in an axle hole) do not take part in this test, as in 0.5.0.
+
+### Fitted, for the overlap check
+
+A pin seated in a hole, an axle through holes and a hole on an axle are joined pairs (`spec/SPEC.md` 8.2): never nested, and an overlap only when their solids cut into each other by more than 1 LDU.
+The pairs are found as for a clip on a bar: the reach is the distance to the shaft's segment (`Registry.spans`), and each pair's mate is asked. The kinds need no other declaration.
+A seated pin's shaft fills its bore at radius 6 and its collar its counterbore at radius 8, so faces only touch; the widest shafts read, `connect2.dat` and `confric2.dat`, reach radius 6.5, half a cell into the bore wall, under the tolerance.
+Checked with `3673.dat` and with `2780.dat`, the friction pin, each seated between two `32524.dat` as in Example 10: `overlap.check` with nested pairs listed reports nothing.
+
+### Sources of this section
+
+- [PRIM-T] Primitives Reference, ldraw.org wiki, read on 27 November 2026 for its Technic sections: the axle, axle hole, bush, connector and connector hole primitives. https://wiki.ldraw.org/wiki/Primitives_Reference
+- [PART-3] Official library files of the 2026-10 release, read on 27 November 2026 from the complete library unpacked on a check machine (never committed): the pin, face, axle and axle hole primitives named in the tables above with the primitives they reference.
+  Also the parts and sub-parts the examples name (`32524.dat`, `3673.dat`, `2780.dat`, `6558.dat`, `3704.dat`, `3705.dat`, `3713.dat`, `3700.dat`, `4274.dat`, `3024.dat`, `3709b.dat`, `connhol3.dat`, `beamhole.dat`, `bush.dat`, `bush0.dat`). Every file carries `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`. The extents were measured by a throwaway script kept outside the repository.
+
+### Overrides for these kinds
+
+An entry in `overrides.json` gives these kinds in the form of "What a connector is". For a hole drawn without primitives, such as the three holes of `3709b.dat`, Technic Plate 2 x 4 with Holes, at x = -20, 0 and 20, a radius 6 cylinder from y = 0 to 4 over a `stud4a.dat` tube from 4 to 8, which the derivation does not find, the first is:
+
+```json
+{ "kind": "pin_hole", "position": [-20, 4, 0], "axis": [0, 1, 0], "length": 8 }
+```
+
+A pin entry gives the tip as `position`, the direction to the collar as `axis` and the shaft as `length`; an axle entry gives one end, the direction to the other, the length and an arm of the cross as `ref`; an axle hole its middle, direction, depth and `ref`.
+A matcher in `remove` finds a pin by its tip, an axle by its first end and a hole by its middle; for `pin_hole`, `axle` and `axle_hole` an axis given either way round matches, for a pin only its own way.
+An entry for a part applies to the finished connectors; an entry for a sub-file applies where the walk meets that file, to its pieces before they are joined.
+
+### Where it will be wrong
+
+- Holes drawn without the face files (some Technic plates, `3709b.dat` among them) and axle holes built from teeth and sides alone are not found; the overrides file adds them.
+- A pin hole with a counterbore at one face only is taken as 20 deep from that face, which is wrong for a hole of another depth.
+- A pin or an axle drawn from plain cylinders, or an axle hole drawn without the closed primitives, is not found.
+- Two half pins pushed into one hole from its two faces: the hole is taken whole by the first, so the second is not offered.
+- Every round hole takes an axle, including the few that real parts make too tight; every hole takes a pin from either face, including blind holes, whose depth the face files do not say.
+- Friction is not a turning limit yet: a friction pin turns as freely as a plain one.
+
+### Example 9: `32524.dat`, Technic Beam 7
+
+From the 2026-10 library [PART-3]: `32524.dat` references `beamhole.dat` at (0, 0, z) for z = -60, -40, -20, 0, 20 and 40, each with matrix `1 0 0 / 0 -1 0 / 0 0 1`, and two `peghole.dat` at (0, -10, 60) with the identity and at (0, 10, 60) with `1 0 0 / 0 -1 0 / 0 0 1`.
+`beamhole.dat` holds its own two `peghole.dat`, at (0, -10, 0) with the identity and at (0, 10, 0) flipped, so under the flip each beam hole gives a face at y = 10 going in along (0, -1, 0) and one at y = -10 going in along (0, 1, 0).
+The two face each other on one line 20 apart, so each makes one hole: `position` (0, 0, z), `length` 20. The end hole at z = 60 is the same, read in the other order.
+
+| kind | position | axis | length | from |
+| --- | --- | --- | --- | --- |
+| pin_hole | (0, 0, -60) | (0, -1, 0) | 20 | `peghole.dat` |
+| pin_hole | (0, 0, -40) | (0, -1, 0) | 20 | `peghole.dat` |
+| pin_hole | (0, 0, -20) | (0, -1, 0) | 20 | `peghole.dat` |
+| pin_hole | (0, 0, 0) | (0, -1, 0) | 20 | `peghole.dat` |
+| pin_hole | (0, 0, 20) | (0, -1, 0) | 20 | `peghole.dat` |
+| pin_hole | (0, 0, 40) | (0, -1, 0) | 20 | `peghole.dat` |
+| pin_hole | (0, 0, 60) | (0, 1, 0) | 20 | `peghole.dat` |
+
+No studs and no anti-studs. Checks: seven holes at the 20 LDU pitch along a beam 140 long, each through its 20 LDU thickness from y = -10 to 10; the axis's sign differs only where the faces were read in the other order, and a hole's axis is a line.
+
+`3673.dat`, Technic Pin, is two `connect.dat` at the origin, with matrices `0 1 0 / 0 0 -1 / -1 0 0` and `0 -1 0 / 0 0 -1 / 1 0 0`. The first takes the primitive's tip (0, -20, 0) to (-20, 0, 0), the second to (20, 0, 0):
+
+| kind | position | axis | length | from |
+| --- | --- | --- | --- | --- |
+| pin | (-20, 0, 0) | (1, 0, 0) | 20 | `connect.dat` |
+| pin | (20, 0, 0) | (-1, 0, 0) | 20 | `connect.dat` |
+
+So the pin is 40 long with its collar, 4 LDU thick, at its middle, and each end is a pin of 20 from its tip to the collar.
+
+### Example 10: two beams joined by a pin
+
+Run with `part.fit` and `part.place` through an engine on the 2026-10 library on 27 November 2026, snapping on at the Stud step and the overlap check off.
+A `32524.dat` is placed at the origin. A `3673.dat` turned so that its first end points down, matrix `0 1 0 / -1 0 0 / 0 0 1` (the first pin's tip goes to (0, 20, 0) from the pin's origin, its axis to (0, -1, 0)), is fitted from (1, -13, 2), near the beam's middle hole.
+The pin's first end and the hole at (0, 0, 0) are parallel; the place along the pin is `s = D / 2 = 10` from the collar, so the correction brings the pin's origin to (0, -10, 0): its tip at (0, 10, 0), the beam's lower face, and its collar at y = -10, the beam's upper face. It seats with one pair, the mark at the tip.
+A second `32524.dat`, unturned, fitted from (2, -24, -41), meets the pin's second end, which runs from its tip at (0, -30, 0) down to the collar at (0, -10, 0): its hole at z = 40 is the nearest, and its place `s = 10` puts that hole's middle at (0, -20, 0), so the beam seats at (0, -20, -40), its lower face on the first beam's upper face.
+`overlap.check` with nested pairs listed finds no overlap and no nested pair: the pin is fitted in both holes. `part.pivot` for the second beam answers the hinge about (0, -20, 0) along y; turned 45 degrees about it with `part.rotate`, the beam is still joined, and still no pair is reported.
+
+### Example 11: an axle through a beam into a bush
+
+`3705.dat`, Technic Axle 4, is `axleend2.dat` at x = 40 and x = -40 and `axlehol8.dat` from x = 37.5 to -37.5 [PART-3]: one axle from (40, 0, 0) along (-1, 0, 0), 80 long, with `ref` (0, 1, 0).
+`3713.dat`, Technic Bush with Two Flanges, holds `bush.dat`, which holds `bush0.dat`, which holds `axlehol5.dat` at (0, 0, -10) scaled 20 along z: one axle hole at (0, 0, 0) along (0, 0, 1), 20 deep, `ref` (0, -1, 0).
+A `32524.dat` at the origin; the axle turned upright with matrix `0 1 0 / -1 0 0 / 0 0 1`, its first end at the axle's origin plus (0, -40, 0), running down along (0, 1, 0). Fitted at the Stud step its places for the middle hole, 20 deep, are 20, 40 and 60 along it:
+
+| Axle's raw position | Seated at | Hole's place along the axle |
+| --- | --- | --- |
+| (1, -33, 2) | (0, -20, 0) | 60 |
+| (1, -21, 2) | (0, -20, 0) | 60 |
+| (1, -7, 2) | (0, 0, 0) | 40 (the middle) |
+| (1, 3, 2) | (0, 0, 0) | 40 |
+
+Placed at (0, -20, 0), it runs from y = -60 to 20. A bush turned so that its hole is upright, matrix `1 0 0 / 0 0 -1 / 0 1 0` (its `ref` goes to (0, 0, -1), a quarter turn from the axle's (1, 0, 0)), seats at (0, -40, 0) from (1, -48, 2) and from (1, -33, 2), its place 20 along the axle, and at (0, -20, 0) from (1, -27, 2), resting on the beam's top face with its place at 40.
+The same bush turned 45 degrees about the vertical is not seated: its cross is off the axle's by 45 degrees. `overlap.check` finds nothing; `part.pivot` for the axle answers the hinge about the beam's hole at the origin along y, the axle turning in the round hole and the bush with it.
+
+### Example 12: a pin with a stud end in a brick with a hole
+
+`3700.dat`, Technic Brick 1 x 2 with Hole, references `peghole.dat` at (0, 10, 10) with `1 0 0 / 0 0 1 / 0 -1 0` and at (0, 10, -10) with `1 0 0 / 0 0 -1 / 0 1 0` [PART-3]: faces going in along (0, 0, -1) and (0, 0, 1), 20 apart, one hole at (0, 10, 0) along z, 20 deep, besides its two studs and two anti-studs.
+`4274.dat`, Technic Pin 1/2, references `connect.dat` with `0 1 0 / 0 0 1 / 1 0 0` and `stud2a.dat` with `0 -1 0 / 0 0 1 / 1 0 0`, both at the origin: one pin from its tip (-20, 0, 0) along (1, 0, 0), 20 long, and one stud at (0, 0, 0) pointing (1, 0, 0), out from the collar.
+
+| part | kind | position | axis | length | from |
+| --- | --- | --- | --- | --- | --- |
+| `3700.dat` | pin_hole | (0, 10, 0) | (0, 0, -1) | 20 | `peghole.dat` |
+| `4274.dat` | pin | (-20, 0, 0) | (1, 0, 0) | 20 | `connect.dat` |
+| `4274.dat` | stud | (0, 0, 0) | (1, 0, 0) | 0 | `stud2a.dat` |
+
+With the brick at the origin, the pin turned with `0 0 -1 / 0 1 0 / 1 0 0` (its axis to (0, 0, 1)) and fitted from (1, 11, 13) seats at (0, 10, 10): its tip at (0, 10, -10), the far face, its collar at z = 10, the near face, and its stud at (0, 10, 10) pointing along +z, out of the brick's side.
+Unturned, it is not seated. A `3024.dat`, Plate 1 x 1, turned with `1 0 0 / 0 0 1 / 0 -1 0` so that its anti-stud faces -z, fitted from (2, 12, 20), seats at (0, 10, 18) on that stud: a plate held on the side of a brick through a half pin. `overlap.check` finds nothing.
+
+### Compatibility of pins and axles
+
+| Kind | Mates with | Axes | Correction | Freedom left | Taken when seated |
+| --- | --- | --- | --- | --- | --- |
+| `pin`, `pin_friction` | `pin_hole` | parallel either way | onto the hole's line, the collar at its face or 10 LDU steps further in | hinge about the pin | by stretches |
+| `pin_hole` | `pin`, `pin_friction`, `axle` | parallel either way | as seen from the shaft | hinge | whole |
+| `axle` | `axle_hole`, `pin_hole` | parallel either way, crosses a whole number of quarter turns apart for `axle_hole` | onto the hole's line, at a grid step from the axle's middle | slide in an axle hole, hinge in a pin hole | by stretches |
+| `axle_hole` | `axle` | as for `axle` | as seen from the axle | slide | whole |
+
+Not paired, on purpose: a pin does not go into an axle hole (a round shaft in a cross bore has nothing to hold), a pin or an axle does not go into an anti-stud or a stud tube, and a bar of 8 LDU does not go into a pin hole of 12.
+
+### Still left for later
+
+- Ball joints and their sockets, whose freedom is a turn about a point, which the `Freedom` record does not describe.
+- Gears meshing: two gears' teeth turning one another, which is a relation between two turns, not a seat.
+- Flexible parts: hoses, strings, chains, and rubber bands round two pulleys.
+- The pins and holes of other systems of sizes (the Scala pin, the larger scale's pins), turning limits, friction as a held angle, and the click steps some axle connectors make.
+
 ## The grid fallback
 
 When the snap finds no seat, when snapping is off, or when the part has no connectors, the raw pose is rounded to a grid. The person picks the step, named as in `spec/NAMES.md`; Stud is the default. The steps and their values are the same as in `spec/SPEC.md` section 7.2.
