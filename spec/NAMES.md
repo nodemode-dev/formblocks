@@ -64,7 +64,8 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **grid step**: the size of a move when not seating: **Stud**, **Plate** or **Fine**.
 - **nudge**: a move of one grid step by a key.
 - **turn, tip, roll**: rotation about the up axis, about the screen's left to right axis, and about the axis into the screen.
-- **fine angle**: the smaller rotation step used with Alt, 45 degrees unless changed.
+- **angle step**: the step a turn on the pivot dial moves in and Alt with R, T or Y turns by: 90, 45, 22.5, 15, 5 or 1 degrees, shown in the status bar beside the grid step; it took the place of the fine angle in 0.5.0.
+- **pivot**: the point and axis a turn goes about: the centre of the selection's box, or the axis of the hinge a part is joined by.
 - **move handles**: the three axis arrows shown on a selection for moving along one axis.
 - **overlap check**: the coarse check, with its switch, that keeps parts from being put inside each other.
 - **select tool**: the default tool for choosing parts.
