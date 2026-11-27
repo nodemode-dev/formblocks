@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The document store reads the whole model once, then only what changed · 0.3.0 (src/ui/doc-store.ts, src/ui/model-view.ts, src/ui/status.ts)
+
+This replaces "The document store mirrors the engine and names what changed" below. The store reads `GET /api/doc` at start and whenever the live channel reopens (a restarted engine counts revisions again); after that each revision the channel reports is fetched as `GET /api/doc/changes?since=n`, where n is the revision shown. The answer lists the placements added and changed, the ids removed and the submodels whose steps or uses moved, so a drop costs one placement on the wire, not the model. When the engine cannot say what changed since n (its feed is shorter than the gap, or a new model was opened) it answers `reset` with the whole document, and the store starts over from it. The store keeps every placement of every submodel by id and every submodel by key, in the file's order, plus the document's state (selection, step shown, submodel being edited, file, unsaved mark, undo and redo labels). Its listeners get one change: either a reset with the snapshot, or the changes answer, with the ids touched and removed, whether any submodel moved, and the state before, so the viewport is handed the engine's own answers and each panel compares only the state it shows. Fetches never overlap, as before. `placementsOf` lists a submodel's placements in step order from its steps' id lists.
+
 ## Every word the window shows lives in one strings module · 0.3.0 (src/ui/strings.ts)
 
 The window's sentences, labels and tooltips are kept in `S`, grouped by the region that shows them, so the words can be read, reviewed and one day translated in one file, and a module never spells a sentence inline. `plural` writes a count with the right noun and `fill` puts named values into a sentence (`{n}`), which is how a sentence with a number in it stays one string rather than pieces glued in code. The dock keeps its own words in its copied module and is not changed.

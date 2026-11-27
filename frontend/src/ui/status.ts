@@ -24,7 +24,7 @@ onShellMounted(({ hosts }) => {
   paintLink(live.state);
   live.onState(paintLink);
 
-  docStore.onChange(({ doc }) => setText(rev, `Revision ${doc.revision}`));
+  docStore.onChange(() => setText(rev, `Revision ${docStore.state.revision}`));
 
   let timer = 0;
   const say = (text: string, tone: Tone): void => {

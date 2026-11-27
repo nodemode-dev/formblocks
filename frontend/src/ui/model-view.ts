@@ -23,20 +23,23 @@ onShellMounted(({ hosts }) => {
   const title = q(main, '.ui-model-title');
   const path = q(main, '.ui-model-path');
 
-  docStore.onChange(({ doc, changed }) => {
-    patchList<Placement>(list, doc.placements, {
+  docStore.onChange(({ touched }) => {
+    const editing = docStore.editing();
+    const placements = docStore.placementsOf(editing);
+    const doc = docStore.state;
+    patchList<Placement>(list, placements, {
       key: (p) => p.id,
       create: () => el(ROW),
       update: (node, p) => {
-        if (!changed.has(p.id)) return;
+        if (!touched.has(p.id)) return;
         setText(q(node, '.ui-part-id'), p.id);
         setText(q(node, '.ui-part-name'), p.part);
         setText(q(node, '.ui-part-colour'), `colour ${p.colour}`);
         setText(q(node, '.ui-part-where'), where(p));
       },
     });
-    const n = doc.placements.length;
-    setText(title, doc.title || 'Model');
+    const n = placements.length;
+    setText(title, editing?.title || 'Model');
     setText(path, `${doc.path ?? 'Not saved yet'}${doc.dirty ? ' · unsaved changes' : ''}`);
     setText(count, n === 1 ? '1 part' : `${n} parts`);
     setHidden(empty, n > 0);
