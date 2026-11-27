@@ -8,6 +8,7 @@ from . import ground
 from .connector import MATE_DISTANCE, Connector
 from .geometry import Box
 from .kinds import Registry, load
+from .overlap import body_box
 from .shape import PartInfo, Placed
 from .spatial import SpatialHash, cell_of, placed_box
 from .vec import Pose, Vec3, add, distance, length, round_vec, sub, tidy
@@ -158,6 +159,25 @@ class _Index:
                 if found is not None and found.residual <= settings.mate_distance:
                     self.taken.add((placed.key, j))
                     self.ground_taken.add(lattice)
+        self.covered: dict[tuple[int, int], bool] = {}
+
+    def ground_free(self, lattice: tuple[int, int]) -> bool:
+        if lattice in self.ground_taken:
+            return False
+        known = self.covered.get(lattice)
+        if known is None:
+            point = ground.above(lattice)
+            known = self.covered[lattice] = any(covers(placed, point) for placed in self.placed)
+        return not known
+
+
+def covers(placed: Placed, point: Vec3) -> bool:
+    box = body_box(placed.info)
+    if box is None:
+        return False
+    local = placed.pose.inverse().point(point)
+    lo, hi = box
+    return all(lo[i] <= local[i] <= hi[i] for i in range(3))
 
 
 def _grow(box: Box, margin: float) -> Box:
@@ -189,7 +209,7 @@ def _proposals(
                 propose(found.correction.translation, (placed.order, placed.key, j, (0, 0)))
         if settings.ground and registry.pair(a.kind, ground.KIND):
             for lattice, b in ground.studs_near(a.position, settings.reach):
-                if lattice in index.ground_taken:
+                if not index.ground_free(lattice):
                     continue
                 found = registry.mate(a, b)
                 if found is not None:
@@ -208,7 +228,7 @@ def _pairs(moved: Sequence[Connector], index: _Index, registry: Registry, settin
                 pairs.append(Pair(i, placed.key, placed.order, j))
         if settings.ground and registry.pair(a.kind, ground.KIND):
             lattice, b = ground.nearest(a.position)
-            if lattice in index.ground_taken:
+            if not index.ground_free(lattice):
                 continue
             found = registry.mate(a, b)
             if found is not None and found.residual <= settings.mate_distance:

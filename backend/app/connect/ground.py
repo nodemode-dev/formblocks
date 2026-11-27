@@ -10,10 +10,16 @@ PITCH = 20.0
 OFFSET = 10.0
 HEIGHT = 0.0
 SOURCE = "ground"
+COVER_HEIGHT = 2.0
 
 
 def lattice_point(i: int, k: int) -> Vec3:
     return (OFFSET + PITCH * i, HEIGHT, OFFSET + PITCH * k)
+
+
+def above(lattice: tuple[int, int]) -> Vec3:
+    x, y, z = lattice_point(*lattice)
+    return (x, y - COVER_HEIGHT, z)
 
 
 def studs_near(point: Vec3, reach: float) -> list[tuple[tuple[int, int], Connector]]:

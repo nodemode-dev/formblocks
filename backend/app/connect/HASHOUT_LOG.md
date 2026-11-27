@@ -2,6 +2,10 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## Ground studs under a placement are covered · 0.3.0 (snap.py, ground.py)
+
+The rule decided in `CONNECTIONS.md` "Inputs": a ground stud is taken when the point 2 LDU above it lies in a neighbour's body box, shrunk as the overlap check shrinks it. The test is made lazily, once per lattice point per snap, and only for the lattice points a held connector reaches, against the neighbours the snap already gathered: a placement whose box holds a point within reach of the held part always meets the held part's box grown by the reach, so no covering placement is missed. `covers` turns the point into the placement's own axes and tests the box there, which is the oriented test for one point. Hidden placements are not neighbours of the snap at all (`SPEC.md` 4.4), so they cover nothing. Checked against an engine on the 2026-10 library: a 3001 fitted at (10, -10, 10) over a 3811 on the ground no longer seats on ground studs at y = -24 (it falls to the grid), one fitted at (33, -20, -47) seats on the baseplate with 8 pairs at y = -28, and a 3001 beside a 3001 on the ground, one on top, one stud over and at (10, 10) still give 4, 8, 6 and 8 pairs as before.
+
 ## The table also gives the counts, the body box and the footprint · 0.2.0 (report.py)
 
 "Caching and inspection" says the connectors command is how an override's author checks an entry and how the worked examples can be checked once the engine exists. The examples state counts ("8 studs and 11 anti-studs"), body boxes and footprints as well as the connector tables, so the printed table now ends with the count of each kind, the body box the overlap check uses, and the footprint in cells with its bottom plane when it is whole cells. Checked on the full library: 3039 prints its seven connectors, "5 anti_stud, 2 stud", the body box x -20 to 20, y 0 to 24, z -30 to 10, and 2 by 2 cells at y = 24; a missing part prints only that it is not in the library.
