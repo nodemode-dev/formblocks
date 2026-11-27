@@ -36,6 +36,6 @@ A command added to `backend/app/cmd/commands/` is followed by `./formblocks agen
 
 ## What FormBlocks writes for itself
 
-- Its own `README.md` sections, `CHANGELOG.md` and the icons in `src-tauri/icons`, which the owner is drawing.
+- Its own `README.md` sections and `CHANGELOG.md`. The icons in `src-tauri/icons` and `assets/app-icon/` are the owner's art and are never redrawn.
 - Its `NOTICE.md` rows for every dependency it adds, the LDraw Parts Library's attribution, and the credit to the family apps it came from, which stays.
 - `notes_for_owner` in `apps/formblocks.json`.
