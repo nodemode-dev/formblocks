@@ -297,4 +297,4 @@ def meet(a: Solid, a_pose: Pose, b: Solid, b_pose: Pose) -> Meeting:
     both[chosen[:, 0], chosen[:, 1], chosen[:, 2]] = True
     thin = np.minimum(np.minimum(_runs(both, 0), _runs(both, 1)), _runs(both, 2))
     scale = float(np.cbrt(abs(np.linalg.det(ra))))
-    return Meeting(float(thin.max()) * a.step * scale, count * (a.step * scale) ** 3)
+    return Meeting(round(float(thin.max()) * a.step * scale, 6), round(count * (a.step * scale) ** 3, 6))
