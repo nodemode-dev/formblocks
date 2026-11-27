@@ -14,3 +14,4 @@ import './view-keys';
 import './about';
 import './prefs';
 import './splits';
+import './picture-agent';
