@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## One bar under the tabs says where the person is and holds the view switches · 0.3.0 (view-bar.ts, view-bar.css)
+
+The bar has five fixed columns: a back button that leaves an opened category, a line that says what is listed ("Brick · 426 parts", "157 parts", "70 categories"), Restore all for the Hidden list (`SPEC.md` 2.4), the switch for printed and stickered parts (`SPEC.md` 2.1, off by default) and the three thumbnail sizes as a radio group. Back and Restore all are always laid out and only shown when they apply, so the line between them never changes width when a category is opened or a part is hidden. The printed switch is sent to the engine as `printed=true` on every search and category request, so counts and results agree.
+
 ## The four lists are tabs in four fixed slots · 0.3.0 (list-tabs.ts, list-tabs.css)
 
 Categories, Favourites, Recent and Hidden (`SPEC.md` 2.1) are four tabs in four equal columns. Hidden appears only when something is hidden, as the specification asks, but its slot is always there and only its visibility changes, so hiding the first part does not move or resize the other three tabs. The tabs follow the usual tab pattern: one tab stop on the chosen tab, Left and Right move between the tabs that are shown and choose as they go.

@@ -1,0 +1,98 @@
+import { setAttr, setClass, setText } from '../dom';
+import { glyph } from './glyphs';
+import { WORDS } from './strings';
+import './view-bar.css';
+
+export type ThumbSize = 'small' | 'medium' | 'large';
+
+export interface ViewBarHooks {
+  back(): void;
+  restoreAll(): void;
+  printed(on: boolean): void;
+  size(size: ThumbSize): void;
+}
+
+const SIZES: ThumbSize[] = ['small', 'medium', 'large'];
+const SIZE_GLYPH: Record<ThumbSize, string> = { small: 'sizeSmall', medium: 'sizeMedium', large: 'sizeLarge' };
+
+export class ViewBar {
+  readonly node: HTMLElement;
+  private readonly backBtn: HTMLButtonElement;
+  private readonly label: HTMLElement;
+  private readonly restoreBtn: HTMLButtonElement;
+  private readonly printedBtn: HTMLButtonElement;
+  private readonly sizeBtns = new Map<ThumbSize, HTMLButtonElement>();
+
+  constructor(hooks: ViewBarHooks) {
+    this.node = document.createElement('div');
+    this.node.className = 'pp-bar';
+    this.backBtn = this.button(glyph('prev'), WORDS.parts.back, 'pp-bar-back');
+    this.backBtn.addEventListener('click', () => hooks.back());
+    this.label = document.createElement('div');
+    this.label.className = 'pp-bar-label';
+    this.restoreBtn = this.button(glyph('eye'), WORDS.parts.restoreAll, 'pp-bar-restore');
+    this.restoreBtn.addEventListener('click', () => hooks.restoreAll());
+    this.printedBtn = this.button(glyph('printed'), WORDS.parts.printed, 'pp-bar-printed');
+    this.printedBtn.addEventListener('click', () => {
+      const on = this.printedBtn.getAttribute('aria-pressed') !== 'true';
+      this.setPrinted(on);
+      hooks.printed(on);
+    });
+    const sizes = document.createElement('div');
+    sizes.className = 'pp-bar-sizes';
+    sizes.setAttribute('role', 'radiogroup');
+    sizes.setAttribute('aria-label', WORDS.parts.size);
+    for (const size of SIZES) {
+      const btn = this.button(glyph(SIZE_GLYPH[size]), WORDS.parts.sizes[size], 'pp-bar-size');
+      btn.setAttribute('role', 'radio');
+      btn.addEventListener('click', () => {
+        this.setSize(size);
+        hooks.size(size);
+      });
+      this.sizeBtns.set(size, btn);
+      sizes.appendChild(btn);
+    }
+    this.node.append(this.backBtn, this.label, this.restoreBtn, this.printedBtn, sizes);
+  }
+
+  setBack(on: boolean): void {
+    setClass(this.backBtn, 'is-absent', !on);
+    this.backBtn.tabIndex = on ? 0 : -1;
+    setAttr(this.backBtn, 'aria-hidden', on ? 'false' : 'true');
+  }
+
+  setLabel(text: string): void {
+    setText(this.label, text);
+    setAttr(this.label, 'title', text);
+  }
+
+  setRestore(on: boolean): void {
+    setClass(this.restoreBtn, 'is-absent', !on);
+    this.restoreBtn.tabIndex = on ? 0 : -1;
+    setAttr(this.restoreBtn, 'aria-hidden', on ? 'false' : 'true');
+  }
+
+  setPrinted(on: boolean): void {
+    setAttr(this.printedBtn, 'aria-pressed', on ? 'true' : 'false');
+    setClass(this.printedBtn, 'is-on', on);
+    const label = on ? WORDS.parts.printed : WORDS.parts.printedOff;
+    setAttr(this.printedBtn, 'title', label);
+  }
+
+  setSize(size: ThumbSize): void {
+    for (const [name, btn] of this.sizeBtns) {
+      setAttr(btn, 'aria-checked', name === size ? 'true' : 'false');
+      setClass(btn, 'is-on', name === size);
+    }
+  }
+
+  private button(svg: string, label: string, cls: string): HTMLButtonElement {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `ui-icon-btn pp-bar-btn ${cls}`;
+    btn.innerHTML = svg;
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+    return btn;
+  }
+}
