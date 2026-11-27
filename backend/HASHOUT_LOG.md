@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A clicked pivot within 8 LDU of a connector is the connector · 0.5.0 (app/cmd/commands/part.py)
+
+`SPEC.md` 5.2 sets the pivot by clicking "a connector or a point on a part". A point read off a triangle under the pointer has arbitrary decimals, so a brick turned about it lands off every grid (checked headless: a 3001 turned a quarter about a clicked point went to x 36.171, z -3.829). `part.pivot` with a ray now takes the nearest connector of the part met, placed by its pose, when it is within 8 LDU of the hit (a little more than a stud's radius, so a click anywhere on a stud's top takes the stud), and the hit itself otherwise. Checked in process on a 3001 at the origin: a ray 3.6 LDU from a stud's centre answered the stud (30, -24, -10); one on the top between studs 10 LDU from the nearest stud kept its point (30, -24, 0); one on the side face kept its point.
+
 ## part.pivot takes a pointer ray to turn about the point clicked · 0.5.0 (app/cmd/commands/part.py)
 
 `SPEC.md` 5.2 lets the pivot tool turn about a point the person clicks on a part. The window cannot turn a pointer's hit into LDraw coordinates itself (the one conversion lives in the engine), so `part.pivot` takes the ray, in the scene's axes like every other ray (0.2, decided in 0.3.0), picks the first part of the submodel being edited it meets on real triangles, hidden parts passed through and the ground not counted, and answers that point (kind `point`, with `on` naming the part) with the three axes, in both axes, and a reach measured from the point to the far corner of the selection's box so the dial still rings the whole selection. A ray that meets no part is refused, and the window then goes back to the centre. Checked in process: a ray straight down at x 30 onto a 3001 at the origin answered the point (30, -24, 0), reach 76.7; one beside it was refused; an origin without a direction was refused.

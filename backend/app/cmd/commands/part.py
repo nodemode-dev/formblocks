@@ -195,6 +195,19 @@ def rotate(doc, axis: str | None = None, quarter_turns: int | None = None, ids: 
     return _moved(doc, chosen) | {"about": pivot, "angle": degrees, "axis": direction, "lifted": found.lifted}
 
 
+CONNECTOR_REACH = 8.0
+
+
+def _on_connector(doc, pid: str | None, point: list) -> list:
+    record = doc.model.placement(pid) if pid else None
+    if record is None or doc.model.find(record["part"]) is not None:
+        return point
+    pose = connect_host.pose_of(record)
+    near = [pose.point(c.position) for c in connect_host.service().info(record["part"]).connectors]
+    best = min(near, key=lambda c: float(np.linalg.norm(np.subtract(c, point))), default=None)
+    return list(best) if best is not None and float(np.linalg.norm(np.subtract(best, point))) <= CONNECTOR_REACH else point
+
+
 def _scene(vector: list) -> list:
     return [round(float(v), 6) + 0.0 for v in to_scene(np.asarray([vector], dtype=np.float64))[0]]
 
@@ -222,7 +235,7 @@ def pivot(doc, ids: list | None = None, origin: list | None = None, direction: l
         found = picking.pick(doc.model, doc.editing, origin, direction, skip=connect_host.hidden(doc.model, doc.editing, fitting.stamp_of(doc)), stamp=fitting.stamp_of(doc), ground=False)
         if found is None:
             raise CommandError("direction: the pointer ray meets no part, so there is no point to turn about.")
-        point = transform.settle_place(found.ldraw().point)
+        point = transform.settle_place(_on_connector(doc, found.key, list(found.ldraw().point)))
         if box is not None:
             lo, hi = box
             reach = round(max(float(np.linalg.norm(np.subtract((x, y, z), point))) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])), 3)
