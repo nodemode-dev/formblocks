@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The ghost is a batch of one in see-through materials · 0.3.0 (ghost.ts)
+
+The part being placed is drawn by the same `Batch` as a placed part, with one slot and the ghost's own materials: its faces half transparent in the colour being placed (`SPEC.md` 4.2), its edge lines tinted wholly to `--view-ghost`, or to `--view-blocked` while the engine says the place is blocked by the overlap check (4.2's "outline turns to the warning colour"). The shell sets it with the place the engine answered for the pointer, in LDraw axes like a placement, so the ghost goes through the same placement mapping. A new position or the blocked flag rewrites the one slot; only a new part or colour makes a new batch. When the pointer leaves the canvas the ghost is hidden and the pick is kept, and it shows again when the pointer comes back (4.2). It is not pickable and never enters the model's batches, so placing cannot disturb a placed part's slot.
+
 ## Light from the sky and over the person's shoulder · 0.3.0 (lights.ts)
 
 Part colours are the colour table's, so the light must not tint them: every light is white at three's default and only its strength is set, which also keeps colour literals out of the code. A hemisphere light gives every face a base, a key light follows the camera from above and a little to the left, so the faces the person looks at are lit whichever way they orbit, and it never drops below the horizon, so tops of bricks stay the brightest faces; a weak fixed fill from below and behind keeps undersides from going flat black. No shadows: they would cost a pass per frame on a model of thousands of parts and the edge lines already separate the parts. The viewport and the thumbnails use the same rig, so a part looks the same in the palette and in the model.

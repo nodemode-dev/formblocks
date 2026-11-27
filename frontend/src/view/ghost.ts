@@ -1,0 +1,96 @@
+import * as THREE from 'three';
+import { sceneMatrix } from './axes';
+import { Batch, type Tint } from './batch';
+import type { ColourTable } from './colours';
+import type { GhostSpec } from './doc-types';
+import type { Materials } from './materials';
+import type { ShapeStore } from './shapes';
+import type { SceneInk } from './tokens';
+
+const NONE: Tint = [0, 0, 0, 0];
+
+export class Ghost {
+  readonly group = new THREE.Group();
+  private batch: Batch | null = null;
+  private spec: GhostSpec | null = null;
+  private inside = true;
+  private readonly matrix = new THREE.Matrix4();
+
+  constructor(
+    private readonly shapes: ShapeStore,
+    private readonly table: ColourTable,
+    private readonly materials: Materials,
+    private ink: SceneInk,
+    private readonly changed: () => void,
+    private readonly tableReady: Promise<void>,
+  ) {
+    this.group.name = 'ghost';
+    this.group.renderOrder = 10;
+  }
+
+  get active(): boolean {
+    return this.spec !== null;
+  }
+
+  set(spec: GhostSpec | null): void {
+    const before = this.spec;
+    this.spec = spec;
+    if (!spec) {
+      this.drop();
+      this.changed();
+      return;
+    }
+    if (!before || !this.batch || before.part.toLowerCase() !== spec.part.toLowerCase() || before.colour !== spec.colour) {
+      this.drop();
+      this.make(spec);
+    }
+    this.place();
+  }
+
+  setInside(inside: boolean): void {
+    if (inside === this.inside) return;
+    this.inside = inside;
+    this.group.visible = inside;
+    this.changed();
+  }
+
+  setInk(ink: SceneInk): void {
+    this.ink = ink;
+    this.place();
+  }
+
+  dispose(): void {
+    this.drop();
+  }
+
+  private make(spec: GhostSpec): void {
+    const batch = new Batch(spec.part, spec.colour, this.group, this.materials, this.materials.ghostFaces, this.materials.ghostLines);
+    this.batch = batch;
+    batch.add('ghost', this.matrix, NONE, this.line());
+    void Promise.all([this.shapes.load(spec.part), this.tableReady]).then(([shape]) => {
+      if (!shape || this.batch !== batch) return;
+      batch.attach(shape, this.table);
+      this.changed();
+    });
+  }
+
+  private line(): Tint {
+    const c = this.spec?.blocked ? this.ink.blocked : this.ink.ghost;
+    return [c.r, c.g, c.b, 1];
+  }
+
+  private place(): void {
+    const spec = this.spec;
+    if (!spec || !this.batch) return;
+    sceneMatrix(spec.position, spec.rotation, undefined, this.matrix);
+    this.batch.setMatrix(0, this.matrix);
+    this.batch.setTint(0, NONE, this.line());
+    this.group.visible = this.inside;
+    this.changed();
+  }
+
+  private drop(): void {
+    this.batch?.dispose();
+    this.batch = null;
+  }
+}
