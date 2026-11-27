@@ -54,6 +54,8 @@ const WHEEL = 0.0015;
 
 export class Gestures {
   private press: Press | null = null;
+  private lastX = 0;
+  private lastY = 0;
   private readonly off: Array<() => void> = [];
 
   constructor(private readonly el: HTMLElement, private readonly h: GestureHandlers) {
@@ -109,10 +111,25 @@ export class Gestures {
       this.h.turn?.('move', p.ring, p.lastX, p.lastY, p.free);
       return;
     }
+    if (e.type === 'keydown' && (e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key) && this.undoCancels(p)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
     if (e.type !== 'keydown' || e.key !== 'Escape' || !p || !(p.session || (p.kind === 'box' && p.moved) || (p.kind === 'ring' && p.moved))) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     this.drop();
+  }
+
+  private undoCancels(p: Press | null): boolean {
+    if (p && (p.session || (p.kind === 'box' && p.moved) || (p.kind === 'ring' && p.moved))) {
+      this.drop();
+      return true;
+    }
+    if (!this.placing()) return false;
+    this.h.place(this.lastX, this.lastY, 'cancel');
+    return true;
   }
 
   private steer(p: Press, free: boolean): void {
@@ -175,6 +192,8 @@ export class Gestures {
 
   private move(e: PointerEvent): void {
     const { x, y } = this.at(e);
+    this.lastX = x;
+    this.lastY = y;
     const p = this.press;
     if (!p || p.id !== e.pointerId) {
       if (this.placing()) this.h.place(x, y, 'move');

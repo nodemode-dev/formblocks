@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Ctrl+Z during a drag or a held part cancels it and undoes nothing · 0.6.0 (gestures.ts)
+
+`SPEC.md` 16.3. The audit of 0.6.0 found Ctrl+Z pressed in the middle of a drag undoing the change made before it (a model of four bricks lost its last one) while the drag went on and dropped. The gestures already catch Escape on the window in the capture phase; Ctrl or Cmd with Z or Y is now caught the same way whenever a part drag, a box, a ring turn, a held ghost or held copies are in progress: the gesture is cancelled exactly as Escape cancels it, and the key goes no further, so the window's undo never sees it. With nothing in progress the key passes untouched. Checked headless on 7230: a dragged brick came back to (100, -24, 0) with all four bricks still there; a held 3003 was let go by the first Ctrl+Z and the second undid the last change.
+
 ## A plain click can be taken by the pivot tool before it selects · 0.5.0 (gestures.ts, turn-wire.ts, turn-hub.ts)
 
 With the pivot tool on, `SPEC.md` 5.2 sets the pivot where the person clicks. A plain left click (no Shift, no Ctrl, not placing) is first offered to the hub as a pointer ray through the gestures' `turn` handler with the phase `point`; the window's placing module takes it only while the pivot tool is on and something is selected, and then the click selects nothing. The view hands over the ray in the scene's axes and nothing else, since the engine picks the part and the point. Shift and Ctrl clicks still add and toggle as before, so the selection can be changed without leaving the tool.
