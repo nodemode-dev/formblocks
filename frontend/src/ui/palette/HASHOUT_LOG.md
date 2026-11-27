@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## A tile's text starts where it always started · 0.3.0 (tile.css)
+
+Recorded under 4x CPU and a slow network, scrolling the grid gave twelve small layout shifts whose sources were the part number, the placeholder number and the description. A reused tile node keeps its place in the canvas but gets a new part, and each of those lines was centred by its own width, so "3001" and "48201" began at different points and the browser counted the new start as the line moving. The lines now fill the tile's width and centre their text inside it, so their box never moves when their text changes; only the picture square is centred, and its width is fixed. The same run then recorded no shift while scrolling, in a category or in Favourites.
+
 ## The colour palette: current colour, recent, favourites, then every colour by finish · 0.3.0 (colour-palette.ts, colour-palette.css, index.ts, strings.ts)
 
 `mountColourPalette(host, deps)` builds the panel of `SPEC.md` 3.1 at once: the current colour as a large swatch with its name and LDraw number, a line that names whatever swatch is pointed at or focused (name, number, value, finish), the name search and the hue families, a row of recent colours, a row of favourite colours, and the full list in seven sections in the specification's order, each section and its swatch grid made at mount and filled by `patchList` keyed by colour number. The rows keep their height whether or not they hold swatches; an empty row shows a short note in the same place, so the list below never moves when the first colour is chosen.

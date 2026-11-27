@@ -26,7 +26,7 @@
   grid-template-rows: var(--pp-thumb) var(--pp-line) calc(var(--pp-line) * 2);
   row-gap: 0;
   align-content: start;
-  justify-items: center;
+  justify-items: stretch;
   padding: var(--pp-pad);
   border: var(--line-w) solid transparent;
   border-radius: var(--radius);
@@ -34,6 +34,7 @@
   color: var(--text-primary);
   font-size: var(--fs-11);
   line-height: var(--lh);
+  text-align: center;
   overflow: hidden;
   cursor: pointer;
   user-select: none;
@@ -49,7 +50,9 @@
 .pp-thumb {
   position: relative;
   display: grid;
-  place-items: center;
+  align-items: center;
+  justify-items: stretch;
+  justify-self: center;
   width: var(--pp-thumb);
   height: var(--pp-thumb);
   margin-bottom: var(--space-1);
@@ -59,7 +62,7 @@
 }
 
 .pp-thumb-num {
-  max-width: 100%;
+  min-width: 0;
   padding: 0 var(--space-1);
   color: var(--text-muted);
   font-family: var(--font-mono);
