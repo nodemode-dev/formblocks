@@ -11,7 +11,7 @@
 
 ## One catalogue, three ways in
 
-Every action on the model is a command in the engine's one catalogue, with an id written `area.verb` (`part.place`, `step.rename`). The window's buttons, the command line and the MCP tools all run the same command with the same parameters, so a parameter name learned in one place holds in the others. `formblocks_list_commands` (or `./formblocks cli commands`) answers the live catalogue; `references/command-catalogue.md` is a copy written by `./formblocks agents sync` and the live list wins when they differ.
+Every action on the model is a command in the engine's one catalogue, with an id written `area.verb` (`part.place`, `step.rename`). The window's buttons, the command line and the MCP tools all run the same command with the same parameters, so a parameter name learned in one place holds in the others. `formblocks_list_commands` (or `./formblocks cli commands`) answers the live catalogue, and wins over any copy of it written into this pack.
 
 Each command has a kind, which decides what it may do:
 

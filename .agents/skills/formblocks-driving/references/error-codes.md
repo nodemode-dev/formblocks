@@ -63,7 +63,7 @@ A command's sentence starts with the parameter it is about (`part:`, `on:`, `ids
 | "... is hidden; show it before selecting it." | Show it, or leave it out. |
 | "... is not in ..., the submodel being edited." | Selection commands act inside the submodel being edited: `submodel.enter` or `submodel.leave` first. |
 | "colour must be a colour code from 0" | Use a code from `colours.list`. |
-| "rotation is flat (its determinant is zero)" | The nine numbers do not make a turn. Copy one from `references/coordinates-and-units.md`. |
+| "rotation is flat (its determinant is zero)" | The nine numbers do not make a turn. Leave `rotation` out for no turn, or use `[0,0,1, 0,1,0, -1,0,0]` for a quarter turn about Y and `[0,0,-1, 0,1,0, 1,0,0]` for the other. |
 | "axis must be x, y or z" | `part.rotate` takes the letter of an LDraw axis. |
 | "step must be from 1 to ..." | Read `step.list`. For `part.place`, one past the last step starts a new step. |
 | "step: ... has one step, which cannot be deleted." | A submodel keeps at least one step. |
