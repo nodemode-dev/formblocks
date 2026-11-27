@@ -58,7 +58,7 @@ def _spec(doc, width, height, scale, background, ground, view, fade) -> dict:
 
 def _step(doc, step) -> int | str:
     if step is None or str(step).strip().lower() in ("", "shown"):
-        return doc.step
+        return "shown"
     text = str(step).strip().lower()
     if text == "all":
         return "all"
