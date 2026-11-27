@@ -1,0 +1,21 @@
+.ui-dialog-picture { width: min(var(--card-w), calc(100vw - var(--space-8))); }
+.ui-dialog-picture .ui-dialog-body { gap: var(--space-2); }
+.ui-pic-row { display: grid; grid-template-columns: calc(var(--cell-w) * 1.2) minmax(0, 1fr); align-items: center; column-gap: var(--space-3); min-height: var(--ctl-md); color: var(--text-primary); font-size: var(--fs-12); }
+.ui-pic-label { color: var(--text-secondary); }
+.ui-pic-choices { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.ui-pic-choice { position: relative; display: inline-flex; }
+.ui-pic-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ui-pic-choice span { display: inline-flex; align-items: center; height: var(--ctl-sm); padding: 0 var(--space-2); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-sm); background: var(--surface-1); color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ui-pic-choice input:checked + span { border-color: var(--accent-color); background: var(--accent-soft); color: var(--text-primary); }
+.ui-pic-choice input:focus-visible + span { outline: var(--line-w) solid var(--accent-color); outline-offset: var(--hair-gap); }
+.ui-pic-size { display: flex; align-items: center; gap: var(--space-2); }
+.ui-pic-num { width: calc(var(--num-w) * 1.4); height: var(--ctl-sm); font-variant-numeric: tabular-nums; }
+.ui-pic-num:disabled { opacity: 0.6; }
+.ui-pic-by { color: var(--text-muted); }
+.ui-pic-switch { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.ui-pic-file { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1); }
+.ui-pic-file .ui-icon-btn[hidden] { display: none; }
+.ui-pic-note { min-height: calc(var(--fs-11) * var(--lh)); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-dialog-picture .ui-btn[hidden] { display: none; }
+.ui-pic-frame { position: absolute; left: 50%; top: 0; z-index: var(--z-raised); width: var(--pic-frame-w, 100%); height: var(--pic-frame-h, 100%); transform: translateX(-50%); outline: var(--line-w) dashed var(--view-frame); box-shadow: 0 0 0 100vmax var(--view-frame-shade); pointer-events: none; }
+.ui-pic-frame[hidden] { display: none; }

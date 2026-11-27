@@ -130,7 +130,8 @@ def mesh_tag(name: str, quality: str) -> str:
 
 def mesh_bytes(module, name: str, quality: str) -> bytes:
     held = library_host.require()
-    if held.index().get(name) is None:
+    file = name if name.lower().endswith((".dat", ".ldr", ".mpd")) else name + ".dat"
+    if held.index().get(name) is None and held.resolve(file, from_library=True) is None:
         raise LookupError(name)
     return module.part_mesh(held, name, quality).to_bytes()
 

@@ -38,17 +38,24 @@ let picking = false;
 
 export function setPicking(on: boolean): void { picking = on; }
 
-function pick(ids: string[], additive: boolean): void {
+let lastPick: string | null = null;
+
+function pick(ids: string[], mode: 'set' | 'add' | 'toggle'): void {
   if (picking) return;
+  lastPick = mode === 'set' && ids.length === 1 ? ids[0] ?? null : null;
   if (!ids.length) {
-    if (!additive && docStore.state.selection.length) void runCommand('select.clear');
+    if (mode === 'set' && docStore.state.selection.length) void runCommand('select.clear');
     return;
   }
-  if (!additive) { void runCommand('select.set', { ids }); return; }
+  if (mode === 'set') {
+    const now = docStore.state.selection;
+    if (now.length !== ids.length || ids.some((id) => !docStore.isSelected(id))) void runCommand('select.set', { ids });
+    return;
+  }
   const off = ids.filter((id) => docStore.isSelected(id));
   const on = ids.filter((id) => !docStore.isSelected(id));
   if (on.length) void runCommand('select.add', { ids: on });
-  else if (off.length) void runCommand('select.remove', { ids: off });
+  else if (off.length && mode === 'toggle') void runCommand('select.remove', { ids: off });
 }
 
 const stepShown = (): number | null => {
@@ -81,6 +88,10 @@ onShellMounted(({ hosts }) => {
     return;
   }
   const v = view;
+  host.addEventListener('dblclick', (e) => {
+    const p = lastPick && !picking && e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.metaKey ? docStore.placements.get(lastPick) : undefined;
+    if (p?.use) void runCommand('submodel.enter', { id: p.id });
+  });
   if (docStore.ready) feed(v);
   for (const fn of ready) fn(v);
   ready.clear();

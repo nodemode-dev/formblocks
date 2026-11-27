@@ -2,7 +2,7 @@ import { GRID_LDU, settings } from '../io/settings';
 import { commands, type WindowCommand } from './commands';
 import { docStore } from './doc-store';
 import { notice } from './notice';
-import { cancelPick, drop, holding, turnHeld, type Axis } from './placing';
+import { cancelDrag, cancelPick, drop, holdCopies, holding, turnDrag, turnHeld, type Axis } from './placing';
 import { runCommand } from './run';
 import { S } from './strings';
 
@@ -18,6 +18,7 @@ function nudge(dx: number, dy: number, dz: number, fine: boolean): void {
 }
 
 function turn(axis: Axis, turns: number): void {
+  if (turnDrag(axis, turns)) return;
   if (holding()) { turnHeld(axis, turns); return; }
   if (!some()) return;
   void runCommand('part.rotate', { ids: selected(), axis, quarter_turns: turns });
@@ -25,11 +26,12 @@ function turn(axis: Axis, turns: number): void {
 
 function duplicate(): void {
   const ids = selected();
-  if (!ids.length) return;
+  if (!ids.length || holdCopies()) return;
   void runCommand('part.duplicate', { ids, delta: [GRID_LDU[settings.value.grid_step].across, 0, 0] });
 }
 
 function escape(): void {
+  if (cancelDrag()) return;
   if (holding()) { cancelPick(); return; }
   if (some()) { void runCommand('select.clear'); return; }
   if (docStore.state.editing.length > 1) void runCommand('submodel.leave');

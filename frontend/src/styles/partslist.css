@@ -1,0 +1,49 @@
+.ui-plist { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto; height: 100%; min-height: 0; }
+.ui-plist-tools, .ui-plist-scope { display: grid; align-items: center; column-gap: var(--space-1); padding: 0 var(--space-2); }
+.ui-plist-tools { grid-template-columns: minmax(0, 1fr) var(--ctl-md) var(--ctl-md); padding-top: var(--space-2); }
+.ui-plist-scope { grid-template-columns: minmax(0, 1fr) var(--ctl-md); padding-top: var(--space-1); }
+.ui-plist-tools .ui-input, .ui-plist-scope .ui-input { width: 100%; height: var(--ctl-md); font-size: var(--fs-12); }
+.ui-plist-scope select.ui-input { padding-right: var(--space-1); }
+.ui-plist .ui-icon-btn .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
+
+.ui-plist-sort { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: var(--space-1); align-items: center; height: var(--ctl-sm); margin-top: var(--space-1); padding: 0 var(--space-2); border-bottom: var(--line-w) solid var(--line-1); }
+.ui-plist-sort-btn { display: inline-flex; align-items: center; justify-self: start; gap: var(--hair-gap); height: var(--ctl-sm); padding: 0 var(--space-1); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); font: inherit; font-size: var(--fs-11); font-weight: var(--fw-bold); white-space: nowrap; cursor: pointer; }
+.ui-plist-sort-btn:hover { color: var(--text-primary); }
+.ui-plist-sort-btn.is-on { color: var(--text-primary); }
+.ui-plist-sort-btn[data-col="count"] { justify-self: end; }
+.ui-plist-dir { display: inline-grid; place-items: center; width: var(--icon-sm); height: var(--icon-sm); visibility: hidden; }
+.ui-plist-dir .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.ui-plist-sort-btn.is-on .ui-plist-dir { visibility: visible; }
+.ui-plist-sort-btn.is-up .ui-plist-dir { transform: rotate(180deg); }
+
+.ui-plist-list { grid-area: 4 / 1 / 5 / 2; min-height: 0; padding: 0 var(--space-1); }
+.ui-plist-empty { grid-area: 4 / 1 / 5 / 2; align-self: start; margin: 0; padding: var(--space-3); pointer-events: none; }
+.ui-plist-empty[hidden] { display: none; }
+
+.ui-plist-row { display: grid; grid-template-columns: var(--plist-thumb) minmax(0, 1fr) var(--plist-count-w); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-2); height: var(--plist-row-h); padding: 0 var(--space-2) 0 var(--space-1); border-radius: var(--radius-sm); color: var(--text-primary); font-size: var(--fs-12); cursor: default; }
+.ui-plist-row:hover { background: var(--bg-hover); }
+.ui-plist-row.is-far:hover { background: transparent; }
+.ui-plist-row.is-far .ui-plist-count { color: var(--text-secondary); }
+.ui-plist-row.is-selected { background: var(--row-selected); }
+.ui-plist-pic { display: grid; grid-area: 1 / 1 / 3 / 2; place-items: center; align-self: center; width: var(--plist-thumb); height: var(--plist-thumb); color: var(--text-muted); }
+.ui-plist-img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; }
+.ui-plist-img[hidden] { display: none; }
+.ui-plist-mark { grid-area: 1 / 1; display: inline-grid; place-items: center; }
+.ui-plist-mark:empty { display: none; }
+.ui-plist-mark .ui-icon { width: var(--icon-lg); height: var(--icon-lg); }
+.ui-plist-desc { grid-area: 1 / 2 / 2 / 3; align-self: end; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-plist-sub { display: grid; grid-area: 2 / 2 / 3 / 3; grid-template-columns: var(--num-w) var(--swatch) minmax(0, 1fr); align-items: center; align-self: start; column-gap: var(--space-1); min-width: 0; overflow: hidden; color: var(--text-muted); font-size: var(--fs-11); white-space: nowrap; }
+.ui-plist-num { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono); }
+.ui-plist-swatch { width: var(--swatch); height: var(--swatch); border: var(--line-w) solid var(--swatch-line); border-radius: var(--radius-xs); background: var(--line-2); }
+.ui-plist-colour { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ui-plist-count { grid-area: 1 / 3 / 3 / 4; align-self: center; overflow: hidden; font-variant-numeric: tabular-nums; font-weight: var(--fw-medium); text-align: right; white-space: nowrap; }
+.ui-plist-row.is-missing .ui-plist-desc, .ui-plist-row.is-missing .ui-plist-mark { color: var(--warn); }
+.ui-plist-row.is-use .ui-plist-mark { color: var(--accent-ink); }
+
+.ui-plist-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-2); align-items: center; height: var(--ctl-sm); padding: 0 var(--space-3); border-top: var(--line-w) solid var(--line-1); color: var(--text-secondary); font-size: var(--fs-11); }
+.ui-plist-left { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-plist-lost { color: var(--warn); }
+.ui-plist-lost:not(:empty)::before { content: " · "; color: var(--text-muted); }
+.ui-plist-total { min-width: 0; overflow: hidden; font-variant-numeric: tabular-nums; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+
+.ui-plist-clip { position: fixed; top: 0; left: 0; width: var(--line-w); height: var(--line-w); opacity: 0; pointer-events: none; }

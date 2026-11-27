@@ -1,3 +1,4 @@
+import { openOutsideAgents } from '../dock-outside';
 import { api, type GridStep } from '../io/api';
 import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
@@ -123,7 +124,11 @@ class Preferences extends Dialog {
 
   private keys(): void {
     const list = el('<div class="ui-pref-keys"></div>');
-    this.rows('keys').append(el(`<p class="ui-note ui-pref-lead">${T.keysLead}</p>`), list);
+    const dock = el('<div class="ui-pref-key"><span class="ui-pref-key-name"></span><kbd class="ui-pref-key-combo"></kbd></div>');
+    dock.dataset.words = `${T.dockKey} ${keyLabel('Mod+J')}`.toLowerCase();
+    setText(q(dock, '.ui-pref-key-name'), T.dockKey);
+    setText(q(dock, '.ui-pref-key-combo'), keyLabel('Mod+J'));
+    this.rows('keys').append(el(`<p class="ui-note ui-pref-lead">${T.keysLead}</p>`), dock, list);
     const paint = (): void => {
       const all = commands.all().filter((c) => c.keys);
       patchList(list, all, {
@@ -147,6 +152,8 @@ class Preferences extends Dialog {
     const folder = el<HTMLInputElement>(`<input class="ui-input ui-pref-path" type="text" spellcheck="false" autocomplete="off" placeholder="${S.library.findPlaceholder}" aria-label="${T.folder.label}">`);
     const use = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.library.use}</button>`);
     const check = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.check.button}</button>`);
+    const agents = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.agents.button}</button>`);
+    agents.addEventListener('click', () => { this.close(); openOutsideAgents(); });
     const useBox = el('<div class="ui-card-row"></div>');
     useBox.append(folder, use);
     use.addEventListener('click', () => {
@@ -166,6 +173,7 @@ class Preferences extends Dialog {
       row('attribution licence authors', T.attribution, '', attribution),
       row('library folder another', T.folder.label, T.folder.note, useBox),
       row('update check network', T.check.label, T.check.note, check),
+      row('agents outside ask allowed blocked', T.agents.label, T.agents.note, agents),
     );
     const paint = (): void => {
       const s = library.status;

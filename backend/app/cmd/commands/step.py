@@ -38,12 +38,25 @@ def break_after(doc, id: str | None = None) -> dict:
 @command(
     "step.goto",
     "Show Step",
-    "Show a step of the submodel being edited: every placement of steps 1 to it is drawn, and new parts go into it.",
-    params=(Param("index", "integer", "The step number, from 1.", True),),
+    "Show a step of the submodel being edited, by number or as first, previous, next or last: every placement of steps 1 to it is drawn, later ones are hidden, and new parts go into it.",
+    params=(
+        Param("index", "integer", "The step number, from 1; give this or to.", False),
+        Param("to", "string", "first, previous, next or last, instead of a number; previous stops at the first step and next at the last.", False, 10),
+    ),
     kind="view",
 )
-def goto(doc, index: int) -> dict:
+def goto(doc, index: int | None = None, to: str | None = None) -> dict:
     key = doc.editing
+    if (index is None) == (to is None):
+        raise CommandError("step.goto takes a step number in index or one of first, previous, next, last in to, not both or neither.")
+    if to is not None:
+        count = doc.model.step_count(key)
+        shown = doc.shown(key)
+        moves = {"first": 1, "previous": max(1, shown - 1), "next": min(count, shown + 1), "last": count}
+        chosen = to.strip().lower()
+        if chosen not in moves:
+            raise CommandError("to is first, previous, next or last, not %s." % to)
+        index = moves[chosen]
     doc.view["shown"][key] = args.step_number(doc, key, index, field="index")
     return _steps(doc, key)
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 LIBRARY_URL = "https://library.ldraw.org/library/updates/complete.zip"
 LIBRARY_HOST = "library.ldraw.org"
+LAST_SIZE = 146_853_687
 LICENCE = "CC BY 2.0 and CC BY 4.0"
 LICENCE_URLS = (
     "https://creativecommons.org/licenses/by/2.0/",
@@ -28,7 +29,7 @@ _CONSENT = (
 
 def format_size(size: int | None) -> str:
     if size is None or size <= 0:
-        return "an unknown size"
+        return format_size(LAST_SIZE) + " at the last check"
     if size >= 1_000_000_000:
         return f"{size / 1_000_000_000:.1f} GB"
     if size >= 1_000_000:

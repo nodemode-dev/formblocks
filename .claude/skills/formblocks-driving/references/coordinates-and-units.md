@@ -30,7 +30,7 @@ Two plates are 16, three plates are a brick. A 2 x 4 brick is 80 by 40 across an
 - -Y is up. A part higher in the model has a more negative Y. The ground is the plane Y = 0 and everything standing on it has Y below 0.
 - The front of the model faces -Z: the front view looks from the -Z side towards +Z.
 - The axes are right-handed.
-- The window draws with +Y up, but that conversion happens inside the engine only. Never flip a sign yourself: every number you send or read is on the LDraw axes.
+- The window draws with +Y up and Z turned round: an LDraw point (x, y, z) is (x, -y, -z) in the window's scene. Every command takes and answers LDraw axes except the pointer commands (`part.pick`, `part.place_at_ray`, `part.move_at_ray`, `part.duplicate_at_ray`), whose rays and rotations are in the scene's axes; their answers also give each placement's LDraw position. `part.fit`'s `origin` and `direction` are a pointer ray too and in the scene's axes, while its `position` and `rotation` stay in LDraw axes. Flip signs only for rays and for those four commands' rotations (`sub-skills/moving-parts/SUB-SKILL.md`).
 
 ## Where a part's origin is
 

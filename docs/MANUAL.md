@@ -1,0 +1,427 @@
+# FormBlocks manual
+
+This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.4.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
+
+Contents: [Starting](#starting-and-the-parts-library) · [The window](#the-window) · [Finding parts and colours](#finding-parts-and-colours) · [Placing, snapping and the grid](#placing-snapping-and-the-grid) · [Moving, turning and deleting](#moving-turning-and-deleting) · [Selecting](#selecting) · [Submodels](#submodels) · [Steps](#steps) · [The Parts tab](#the-parts-tab-and-its-csv) · [Save Picture](#save-picture) · [Files](#files) · [Preferences and themes](#preferences-and-themes) · [Keys and mouse](#keys-and-mouse) · [The agent dock](#the-agent-dock) · [What does not work yet](#what-does-not-work-yet)
+
+## Starting and the parts library
+
+FormBlocks is a brick building app that runs on your own computer. You start it with `./formblocks` from its folder (or from the desktop app) and it opens a window at `http://localhost:5330`. It has no account and no telemetry, and it reaches the internet only when you ask it to fetch the parts library.
+
+The bricks themselves are not part of FormBlocks. They are the **LDraw Parts Library**, an open collection of brick shapes made by many people and kept at `library.ldraw.org`. A model you save is an ordinary LDraw file that refers to parts by number, so other LDraw programs open it too.
+
+### The first start
+
+On the first start FormBlocks has no library, so the viewport shows a card called **The parts library** and the palette on the left says "No parts library yet". The card offers two ways forward and does nothing until you choose.
+
+1. **Use a library folder on this computer.** If you already have an LDraw library, type the folder's full path (it must hold `parts`, `p` and `LDConfig.ldr`) and press **Use this folder**. FormBlocks reads it where it is and never writes into it.
+2. **Fetch the library.** The card shows exactly what will happen before it happens:
+   - **From**: `https://library.ldraw.org/library/updates/complete.zip`, the only address it will contact.
+   - **Size**: unknown until you press **Ask the server**, which asks `library.ldraw.org` how big the archive is and downloads nothing. The archive is about 147 MB.
+   - **Licence**: CC BY 2.0 and CC BY 4.0. The parts are the work of the library's many authors; each part's own file names its author and licence, and the card ends with the credit line, which is also in Preferences under Library and agents.
+   - A paragraph in plain words saying that FormBlocks will download the library and keep it on this computer, and that it fetches nothing else.
+
+   The download starts only when you press **Fetch the library**. That press is your consent. The status bar then reports the stages (starting, downloading, unpacking, reading the release, indexing parts). An agent program cannot press it for you: the engine refuses a fetch that an agent asks for, even one that quotes the address and the licence.
+
+A fetched library is kept in the `library` folder inside FormBlocks' data folder, which is `~/Library/Application Support/FormBlocks` on macOS, `%APPDATA%\FormBlocks` on Windows and `~/.local/share/FormBlocks` on Linux (or the folder named by `XDG_DATA_HOME`). Nothing is checked for updates by itself; **Check for an update** in Preferences asks the server whether a newer archive exists and downloads nothing.
+
+When a library is in place the card goes away, the palette lists the library's categories (83 in release 2026-10), and a card called **Start building** offers **New model** and **Open...**.
+
+### Using FormBlocks without the window
+
+The same engine answers a command line and an MCP server, so a script or an agent program can do what the window does. `./formblocks help` lists the commands; `./formblocks cli help` lists the command line's own. Only you can give the consent to fetch the library.
+
+## The window
+
+The window has five regions, and each one is where it is whatever you are doing, so nothing jumps when something new arrives.
+
+**Top bar.** At the left is the menu button, which opens every window command in groups (File, Edit, View, Select, Model, Step, Window, Help) with its key beside it, and then the model's name. A coloured dot after the name means there are changes not saved yet. In the middle are the file buttons: **New Model**, **Open...**, **Save**, **Save As...** and **Save Picture**. At the right are **Clear View** (hides or brings back both side columns so the model fills the window), **Undo** and **Redo** (their tooltips name what they would undo), **Search Commands**, the theme switch, and the **Agent Dock** button.
+
+**Parts palette (left column).** A search box, three lists (**Categories**, **Favourites**, **Recent**), a count line with three thumbnail sizes, and a switch that shows or hides printed and stickered parts. At the foot, pointing at a thumbnail shows that part's number, description, category, keywords, author and licence.
+
+**Viewport (the middle).** The 3D view of the model on a ground grid, with the red X axis and the blue Z axis drawn through the origin. A path at its top left (for example "Main model › Base") appears while you edit a submodel, and a **Show all** button at its top right appears while anything is hidden. Under it is the **step strip**: first, previous, next and last buttons, "Step 2 of 3", one chip for each step, a button that dims earlier steps, and the **New Step** button.
+
+**Right column.** From the top: the **current colour** (a large swatch with its name and LDraw number), a colour search, hue families, and the colours themselves. Under that, three tabs: **Model** (the model tree and the list of submodels), **Steps** and **Parts**. At the bottom, **Details**, which describes the selected part. The dividers between these panels can be dragged, or moved with the Up and Down keys when focused; a double-click restores them.
+
+**Status bar.** From the left: a dot that is green while the window is connected to the engine and red when it is not; a summary of the selection ("2 parts selected in 2 colours"); notices such as "Holding 3001: click or Space to drop, R to turn, Esc to stop"; the step and submodel shown ("Step 2 of 3 · Main model"); the pointer's place in LDU while a part is held or dragged; and three switches you can click, **Snap**, the **grid step** (Stud, Plate or Fine) and **Overlap**. The version is at the far right.
+
+Everything you see is the engine's model. The window draws it and sends your clicks and keys to the engine, which does the work. That is why the model is still there after you reload the page, and why an agent program's changes appear at once.
+
+### Start card, menus and the command palette
+
+With an empty model the viewport shows **Start building**, which says what to do first and offers **New Model** and **Open...** (and your recent files, once you have some). The menu button lists the window commands; **Search Commands** (Ctrl+K) opens a box where typing finds any command by name, including the engine's own, such as **Pack** and **Unpack** for submodels, and runs it. A command that needs values asks for them in a small form.
+
+## Finding parts and colours
+
+### Parts
+
+Click in the search box at the top of the palette (or press `/` or Ctrl+F when the cursor is not in a text field) and type. The list narrows as you type and the order of the words does not matter: `brick 2 x 4` finds 157 parts in the 2026-10 library with the plain **Brick 2 x 4**, number 3001, first. A part number alone, such as `3022`, finds that part. Press Down in the box to move into the results, Enter to pick the highlighted part, and Esc to clear the box.
+
+With the box empty, the palette shows one of three lists, chosen with the tabs under the box:
+
+- **Categories**: the library's own categories (Brick, Plate, Slope, Technic and so on) with a count each. Choosing one opens a grid of its parts, and the arrow at the left of the count line goes back. A star at the right of a category's row keeps it near the top.
+- **Favourites**: parts you starred. Pointing at a thumbnail shows a star at its corner; press it, or press S while the thumbnail is highlighted, to add or remove the part.
+- **Recent**: the parts you placed last, newest first.
+
+A part you do not want to see again can be hidden from the palette with the crossed eye at the other corner of its thumbnail; a **Hidden** tab then appears, from which you can bring parts back. Printed and stickered parts are left out of the lists by default so the plain shapes are easy to find; the switch beside the size buttons shows them. Favourites, recent parts and hidden parts belong to you, not to the model, and are the same for every model.
+
+The three size buttons change how large the thumbnails are. Thumbnails are drawn by FormBlocks from the part's own file, so the first time a list is shown they appear a moment after the names.
+
+Clicking a thumbnail (or pressing Enter on it) **picks** the part: the palette marks it and a half transparent ghost of it follows the pointer over the viewport. The next sections say what to do with the ghost.
+
+### Colours
+
+The right column's top panel holds the colours. The big swatch at the top is the **current colour**: the colour the next part you place gets. Under it:
+
+- a search box in which word order does not matter (`light blue`), and a row of hue families (reds, blues, greys and so on, and **All**) that narrows the list;
+- **Recent**, the colours you used last;
+- every colour of the library, grouped by finish: **Solid**, **Transparent**, **Chrome**, **Pearl**, **Metallic**, **Rubber**, and **Glitter, speckle and fabric**. Transparent colours are drawn over a light check so they look transparent.
+
+Pointing at a swatch writes its name, LDraw number, value and finish into the big swatch's second line. Clicking a swatch makes it the current colour, **and also recolours the parts that are selected**, as one change you can undo. The colours are the ones in the library's colour file; FormBlocks adds none of its own.
+
+## Placing, snapping and the grid
+
+### Units
+
+FormBlocks measures in LDU, the LDraw unit. One stud is 20 LDU across (8 mm), a plate is 8 LDU high and a brick is 24 LDU, three plates, high. The ground is the plane Y = 0 and **up is minus Y**, so a brick standing on the ground has its origin at Y = -24. You rarely need the numbers: the **Details** panel also says a part's height in plates and bricks ("3 plates up (1 brick)").
+
+### Placing a part
+
+1. Pick a part in the palette. The status bar says "Holding 3001: click or Space to drop, R to turn, Esc to stop." and a ghost of the part, in the current colour and half transparent, follows the pointer.
+2. Move over the viewport. The status bar shows the ghost's place in LDU.
+3. Click, or press Space, to drop it. The part is placed in the step that is shown, becomes the selection, and appears in the model tree.
+4. By default **another copy waits** under the pointer after a drop, so you can lay a row of bricks with a click each. Press Esc to stop, or right click. The behaviour is the first switch in Preferences, **Another copy waits after a drop**.
+
+While the ghost is held you can still orbit, pan and zoom the camera, turn the ghost with R, T and Y (see the next section), change the current colour in the right column, and pick a different part, which replaces the one held. Moving the pointer out of the viewport hides the ghost without losing the pick.
+
+### Where the ghost goes
+
+With **Snap** on, which is the usual state, the ghost seats itself:
+
+- **On studs.** Over another part, the ghost jumps onto the nearest free studs that fit its underside, and small violet marks show the connections it will make. It stays in that seat while the pointer wanders a little, rather than flickering between two equal seats.
+- **On the ground.** Over empty ground it stands with its lowest point on the ground. A brick with a hollow underside lines up with the ground's stud lattice, so bricks set down side by side match stud for stud.
+- **Over a gap.** A part never stands inside another part. When the place under the pointer would cut into another part, the ghost rests instead on the highest surface under the whole of its footprint where it fits. A 1 x 8 brick held over the space between two 2 x 4 bricks lies across both tops, seated on the studs of each (tried with the 1 x 8, number 3008, and two 2 x 4 bricks four studs apart).
+- **Snap off.** Nothing seats. The ghost follows surfaces and the ground in grid steps only, and may be left floating.
+
+Snapping never turns a part: it seats only in the turn you gave it. To seat crosswise, press R and the snap runs again.
+
+### The three grid steps
+
+When a part does not seat, it moves in grid steps, and the same steps size the arrow key nudges. The status bar names the step in use; press **G** (or click the step in the status bar) to go through them.
+
+| Step | Across (X and Z) | Up and down (Y) |
+| --- | --- | --- |
+| **Stud** | 20 LDU, one stud | 8 LDU, one plate |
+| **Plate** | 10 LDU, half a stud | 8 LDU, one plate |
+| **Fine** | 1 LDU | 1 LDU |
+
+Stud is the step at the first start; the last one you chose is kept. Up and down is one plate even at the Stud step, because a brick is three plates high and any mix of bricks and plates then lands on the grid.
+
+### Snap, grid and the overlap check
+
+The three switches in the status bar are also keys: **S** turns snapping on and off, **G** goes to the next grid step, **O** turns the **overlap check** on and off. The overlap check is off at the first start. With it on, a place where the held part (or a dragged part) would go inside another part is not taken: the ghost stays at the last free place, its outline turns to the warning colour, and a click there says "That place overlaps another part." The check is coarse, a guide and not a proof that a model can be built. Holding Ctrl while you drag a part turns snapping off for that drag only.
+
+## Moving, turning and deleting
+
+Everything in this section acts on the **selection**, or on the held part when you are holding one. The next section says how to select.
+
+### Dragging a placed part
+
+Press on a part and pull. After about six pixels of travel the part comes loose, so an ordinary click never nudges it. If the part is selected, the whole selection moves together; if it is not, it becomes the selection and moves alone. Hold Shift at the press to add it to the selection first.
+
+While you drag, the parts stay drawn where they are, faded, and a ghost of each shows where it would land, seated, resting or on the ground by the same rules as a part you are placing. The status bar reads "Moving 2 parts: let go to put down, R to turn, Ctrl for no snapping, Esc to put back." Let go to put the parts down in one step you can undo. Press Esc to put them back. Ctrl held while dragging turns snapping off for that drag; R, T and Y turn what you are dragging about the point where you hold it.
+
+Hold **Alt** at the press to drag copies instead: the status bar says "Copying 1 part", the originals stay, and letting go drops the copies, which become the selection. A use of a submodel has no studs to seat by, so pulling on one does not move it; the window says so and suggests the arrow keys or the Details panel.
+
+### Nudging and typing places
+
+- **Left** and **Right** move the selection one grid step to the left and right of the screen; **Up** and **Down** move it away from you and towards you.
+- **Shift+Up** and **Shift+Down** move it up and down, 8 LDU (one plate) at a time at the Stud and Plate steps.
+- Hold **Alt** with any of these to move by exactly 1 LDU whatever the grid step.
+- In **Details**, the X, Y and Z fields hold the place of the selected part, or the centre of several. Type a number and press Enter to move there exactly; Esc puts the old number back. A nudge or a typed place ignores the studs: the part goes exactly where you sent it.
+
+### Turning
+
+**R** turns a quarter turn about the vertical axis (clockwise seen from above), **Shift+R** the other way. **T** tips a quarter turn about the left to right axis, **Shift+T** back. **Y** rolls a quarter turn about the front to back axis, **Shift+Y** back. They work on a held part, on a dragged selection and on a selection that is standing still. Turns are whole quarter turns only; there are no finer angles yet. Details shows a single part's turn as three angles, and "Several turns" when more than one part is selected.
+
+### Copying, deleting and undoing
+
+- **Ctrl+D** holds copies of the selection under the pointer: a click or Space drops them (and they become the selection), Esc stops. Another set waits under the pointer after each drop until you press Esc.
+- **Delete** or **Backspace** removes the selection.
+- **Ctrl+Z** undoes the last change, **Ctrl+Shift+Z** or **Ctrl+Y** redoes it. While a part is held, Ctrl+Z lets go of it instead. The Undo button's tooltip names the change it would undo ("Undo Place 3001.dat").
+
+### Hiding
+
+**H** hides the selected parts, **Shift+H** shows every hidden part again, and **Alt+H** hides everything except the selection so you can work on one area. Hiding changes only what is drawn: hidden parts stay in the model and in the parts list, and cannot be picked in the view. While anything is hidden a **Show all (n)** button sits at the viewport's top right. Each row of the model tree has an eye that hides or shows that part.
+
+## Selecting
+
+The selection is what the keys act on. The status bar counts it ("3 parts selected in 2 colours") and **Details** describes it.
+
+- **Click** a part in the viewport to select it alone; click empty space or the ground to clear the selection.
+- **Shift+click** adds a part. **Ctrl+click** adds it if it is not selected and removes it if it is.
+- **Drag from empty space** to draw a box. Dragged **left to right** it selects the parts that are wholly inside it; dragged **right to left** it selects every part it touches. Hold Shift or Ctrl to add to the selection instead of replacing it.
+- **Ctrl+A** selects every visible part of the submodel being edited, **Ctrl+I** inverts the selection, and **Esc** steps back: it lets go of a held part first, then clears the selection, then leaves a submodel.
+- A click on a row of the **Model** tab or of the **Parts** tab selects the part or parts it stands for, and selecting in the viewport scrolls the lists to the row. A click on a row of the **Steps** tab shows that step.
+- **Shift+F** moves the camera so the selection fills the view; **F** does the same for every visible part.
+
+The selection belongs to the engine like the rest of the model, so it is still there if you reload the page.
+
+## Submodels
+
+A submodel is a group of parts that you build once and use as many times as you like, such as a wall or a wheel. Every use shows the same contents, so a change inside it shows in all its uses. In an LDraw file a submodel is one more `0 FILE` section.
+
+### Making one
+
+Select the parts, open the command palette with **Ctrl+K**, choose **Pack** and type a name in the form (the name is required and `.ldr` is added for you; the ids box can stay empty, and then the selection is used). The selected parts are replaced, in the same place, by one **use** of the new submodel, which becomes the selection. The tree shows it with the word `submodel`, and the **Submodels** list under the tree names each submodel with the number of uses. **Unpack** (also in the palette) puts a selected use's parts back into the model at the same places, and **Make Independent** copies a submodel for one use so it can be changed alone.
+
+### Editing a submodel in place
+
+Select a use by clicking it in the viewport and press **Enter** (or choose **Edit Submodel** in the command palette). The rest of the model stays drawn but faded and cannot be picked, a path at the viewport's top left reads "Main model › Base", the tree and the Steps tab show only that submodel, and the step strip shows the submodel's own steps. Click "Main model" in the path to go back, or press **Esc** with nothing selected.
+
+New parts, steps, hiding and the Parts tab's "This submodel" scope all act on the submodel being edited. A use of a submodel has no studs of its own to seat by, so it moves with the arrow keys or the Details fields, or by pressing on one of the other selected parts.
+
+## Steps
+
+A model is built in **steps**, as in a set's instruction booklet. Every submodel has its own steps, numbered from 1. A new model has one empty step.
+
+### Walking through the steps
+
+The step strip under the viewport shows "Step 2 of 3" and a chip for each step; the chip of a step later than the one shown has a dashed outline. Use the first, previous, next and last buttons, click a chip, or press **Home**, **,** (comma), **.** (full stop) and **End** when the cursor is not in a text field.
+
+Showing step k draws the parts of steps 1 to k and hides every later part. The parts added in step k are drawn as they are and **the parts of earlier steps are drawn faded**, so the new parts stand out; once you have walked to a step this also holds at the last step, where the whole model is shown with the earlier steps faded. A model you have just opened is drawn plainly, with nothing faded, until you move to another step. The button at the right of the strip (**Dim Earlier Steps**, also in the command palette) turns the fading off, and then every part is drawn plainly. The model tree and the Parts tab still list the parts of later steps, which you can select, but they are not drawn until their step is shown. A model you open starts at its last step, so you see all of it.
+
+### Building in steps
+
+- New parts go into the step that is shown.
+- **Ctrl+Enter** (or the **New Step** button) adds an empty step after the one shown and shows it.
+- **Shift+,** and **Shift+.** move the selected parts one step back or on. Past the last step, moving on starts a new step.
+- The **Steps** tab lists the steps of the submodel being edited, each with the number of parts. Click a row to show that step, double-click to name it (Enter keeps the name, Esc drops it), open the row with the arrow at its left to see its parts, use the eye on a row to hide or show every part of that step, and use the row's delete button to delete the step; its parts move into the next one. The filter box narrows the rows to parts whose name, number or colour matches. The arrow keys move through the list.
+- Step names are saved in the file, as a line of FormBlocks' own that other LDraw programs ignore.
+
+## The Parts tab and its CSV
+
+The **Parts** tab in the right column is the shopping list: every part and colour the model needs, with how many of each.
+
+Each row shows a small picture of the part in its colour, the description and number, the colour (swatch, name and LDraw number) and the count. The foot says what is counted and the total, for example "Whole model · 5 parts in 4 rows". At the top are a filter box (name, number or colour), two buttons, a menu that chooses **which parts to count**, and a button that chooses how submodels count.
+
+- **Whole model** counts everything. **This submodel** counts only the submodel being edited. **Up to this step** counts the step shown and the steps before it. **This step only** counts the step shown alone.
+- A submodel's parts count once for each use, so the list is what you would need to build the whole model. The button at the right of the menu switches to **Count each submodel as one row**, where a submodel is a row of its own.
+- Click a column heading (**Number**, **Description**, **Colour**, **Count**) to sort by it, and again to turn the order round.
+- Clicking a row selects the placements it counts, when they are in the submodel being edited; otherwise the tab says to enter the submodel or choose **This submodel**. A row whose parts are all hidden says to show them first.
+- Parts the library does not have are listed first and marked **Not in this library**, with the number the file gives them; the foot counts them. A part whose number moved in the library is counted under the number it moved to.
+- Hidden parts are counted like any other.
+
+### Copy and save
+
+The first button, **Copy as text**, puts the list on the clipboard as tab separated text with a header row, ready to paste into a spreadsheet. The second, **Save as CSV**, asks for the full path of the file (a path ending in `.tsv` writes tab separated text instead), writes it, and says "Saved the parts list as parts.csv." in the status bar. The same two actions are in the command palette.
+
+The CSV has a header row and then one row for each part and colour, with five columns and nothing else:
+
+```
+Part,Description,Colour,Colour name,Count
+3001,Brick 2 x 4,1,Blue,1
+3001,Brick 2 x 4,2,Green,1
+3001,Brick 2 x 4,4,Red,2
+3022,Plate 2 x 2,14,Yellow,1
+```
+
+The **Part** and **Colour** columns are LDraw part and colour numbers, the numbers every LDraw program uses; there are no shop numbers yet. The file is UTF-8 with a byte order mark so spreadsheet programs read the characters correctly, and its lines end in CR LF. A cell that starts with `=`, `+`, `-` or `@` is written after an apostrophe so a spreadsheet reads it as text and never as a formula. The save uses whatever the tab is set to count, so choose **Whole model** first if you want the whole list.
+
+## Save Picture
+
+**Save Picture** writes a PNG picture of the viewport. Open it from the camera button in the top bar, from the **File** group of the menu, or with **Ctrl+Shift+P**. The panel asks:
+
+- **Size**: **View** (the viewport's own size in pixels, shown in the two boxes), **2x** or **4x** that size, or **Typed**, where you give the width and height. Each side may be 16 to 8192 pixels; anything else is refused before anything is drawn.
+- **Background**: **Scene** (the window's own background), **White** or **Transparent**.
+- **Ground**: whether the ground grid and axes are drawn.
+- **Steps**: the step shown ("Step 2 of 3") or **Whole model**.
+- **File**: the full path of the PNG file to write, ending in `.png`.
+
+**Save** draws the picture and writes it; the status bar says "Saved whole.png". **Copy** puts the picture on the clipboard instead, where the window is allowed to do that. The picture is what the viewport shows, from the same camera, with the same colours and edge lines, but without selection outlines, ghosts or buttons. A step picture draws the parts of earlier steps faded, as the viewport does while you walk through the steps. Saving a picture changes nothing in the model and is not an undo step.
+
+**Each Step** writes one picture for every step of the submodel being edited, into the folder of the file you named, numbered after it: with `/home/you/car.png` you get `car-01.png`, `car-02.png`, `car-03.png` for a model of three steps. Picture *n* shows the steps up to *n*, which is what an instruction booklet needs.
+
+The window draws the picture off screen in tiles, so a large size works, but it takes the time a large picture takes; the panel says "Drawing 872 by 794 pixels." and, for each step, "Drawing step 2 of 3." while it works.
+
+A picture is always drawn by the open window. A command line or an agent program that asks for a picture (`./formblocks cli run picture.save path=/home/you/car.png`) is refused when no window is open ("No FormBlocks window is open, and the engine cannot draw by itself"), and when a window is open it draws the picture for them.
+
+## Files
+
+### The three kinds of model file
+
+- **`.ldr`** is an LDraw model: plain text, one line for each part (its colour number, its place and turn, and its part file), with `0 STEP` between steps. Every LDraw program opens it.
+- **`.mpd`** is the same format holding several models in one file, one `0 FILE` section for the main model and one for each submodel.
+- **`.fblk`** is FormBlocks' project file. It is the same LDraw text, so other programs can still read the model, plus a few lines beginning `0 !FORMBLOCKS` that other programs skip: the library update the model was built with, the snap and grid step, and the step shown. Keep your work in `.fblk`; export `.ldr` or `.mpd` when you want to give the model to another program. Exported files do not carry FormBlocks' own lines.
+
+A model never contains a library part's own lines: it refers to `3001.dat` by name, and the file that holds the shape is in the parts library. Opening a file whose parts are not in your library still works; those parts are marked **Not in this library** in the lists.
+
+### New, open, save
+
+- **New Model** (Ctrl+N) starts a model called Untitled with one empty step.
+- **Open...** (Ctrl+O) opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file. A small box asks for its full path and lists your **recent files** under it; the start card lists them too. A `.dat` file, which is a single part, opens as a new model holding one of that part.
+- **Save** (Ctrl+S) writes to the file the model came from when it is a `.fblk`. A model that was never saved, or that came from an LDraw file, asks where first.
+- **Save As...** (Ctrl+Shift+S) asks for a path. Its box says: a path ending in `.fblk` is the project file; `.ldr` or `.mpd` exports LDraw without FormBlocks' own state. After saving, the status bar says "Saved house.ldr."
+- A dot after the model's name in the top bar means unsaved changes. Starting a new model or opening another one with unsaved changes asks **Save**, **Discard** or **Cancel**.
+
+The engine keeps the open model, so reloading the window shows the same model and the same selection. That is not a save: nothing is written to your file until you save.
+
+## Preferences and themes
+
+**Preferences** (Ctrl+, or the menu) is a box with a search field and four pages. Changes take effect at once, and **Reset this page** puts the page back to its first-start values.
+
+- **General**: **Another copy waits after a drop** (on at first start), **Snap**, **Grid step** (Stud, Plate or Fine) and **Overlap check**. Snap, grid step and overlap are the same switches as in the status bar, and the engine keeps them from one start to the next.
+- **Appearance**: **Theme**, **Dark** or **Light**.
+- **Keys**: a list of every command and the key it answers to. It is for reading; the table in this manual is the same list. The keys work when the cursor is not in a text field.
+- **Library and agents**: **Library in use** (the update and the folder it is read from), **Whose work the parts are** (the library's credit and licence text), **Use another folder** (a folder holding `parts`, `p` and `LDConfig.ldr`), and **Check for an update**, which asks `library.ldraw.org` whether the archive has changed and downloads nothing. The choices about outside agent programs are not on this page; they are in the agent dock's menu (see below).
+
+### Themes
+
+FormBlocks starts dark. The sun or moon button in the top bar, the command **Switch Theme** and the Appearance page all switch between the **dark** and the **light** theme, and the choice is kept for the next start. The window reads the theme from one set of colour tokens, so everything changes together, the viewport's ground and background included. **Clear View** (Ctrl+\) hides or brings back both side columns when you want the model to fill the window.
+
+The settings you choose are kept in `settings.json` in the data folder, together with your favourites, recent parts and the library folder.
+
+## Keys and mouse
+
+### Every key
+
+On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**. All of these work when the cursor is not in a text field; only the keys with Ctrl also work inside one. The same list, as the window itself reports it, is on the **Keys** page of Preferences. Each key below, and each mouse action after it, was tried in the running window.
+
+| Key | What it does |
+| --- | --- |
+| Ctrl+N | New model |
+| Ctrl+O | Open a model |
+| Ctrl+S | Save |
+| Ctrl+Shift+S | Save As |
+| Ctrl+Shift+P | Save Picture |
+| Ctrl+Z | Undo (while a part is held, let go of it) |
+| Ctrl+Shift+Z, Ctrl+Y | Redo |
+| Ctrl+K | Search commands |
+| Ctrl+, | Preferences |
+| Ctrl+J | Show or hide the agent dock |
+| Ctrl+F, `/` | Put the cursor in the parts search box |
+| Ctrl+A | Select all visible parts of the submodel being edited |
+| Ctrl+I | Invert the selection |
+| Esc | Step back: drop the held part, then clear the selection, then leave the submodel |
+| Delete, Backspace | Delete the selection |
+| Ctrl+D | Hold copies of the selection under the pointer |
+| Space | Drop the held part or copies |
+| R, Shift+R | Turn a quarter turn about the vertical axis, and back |
+| T, Shift+T | Tip a quarter turn about the left to right axis, and back |
+| Y, Shift+Y | Roll a quarter turn about the front to back axis, and back |
+| Left, Right | Nudge one grid step left or right |
+| Up, Down | Nudge one grid step away from you or towards you |
+| Shift+Up, Shift+Down | Nudge up or down (8 LDU at the Stud and Plate steps) |
+| Alt+Left, Alt+Right, Alt+Up, Alt+Down | The same nudges by exactly 1 LDU |
+| Alt+Shift+Up, Alt+Shift+Down | Nudge up or down by exactly 1 LDU |
+| H | Hide the selection |
+| Shift+H | Show every hidden part |
+| Alt+H | Hide everything except the selection |
+| Enter | Edit the selected use of a submodel |
+| S | Snap on or off |
+| G | Next grid step (Stud, Plate, Fine) |
+| O | Overlap check on or off |
+| F | Fit the camera to every visible part |
+| Shift+F | Fit the camera to the selection |
+| Alt+1, Alt+2, Alt+3, Alt+4 | Front, back, left and right views |
+| Alt+5, Alt+6 | Top and bottom views |
+| Alt+0 | Corner view, the starting view |
+| Ctrl+\ | Clear View: hide or bring back both side columns |
+| Home, End | First step, last step |
+| `,` (comma), `.` (full stop) | Previous step, next step |
+| Ctrl+Enter | New step after the one shown |
+| Shift+`,`, Shift+`.` | Move the selected parts one step back, one step on |
+
+Keys that have no key of their own are reached through **Search Commands**: Switch Theme, Dim Earlier Steps, Show Parts Tab, Copy Parts List, Save Parts List as CSV, About FormBlocks, and every engine command.
+
+### The mouse
+
+| Action | What it does |
+| --- | --- |
+| Click | Select a part; click empty space to clear. While a part is held, drop it |
+| Shift+click | Add a part to the selection |
+| Ctrl+click | Add a part, or remove it if it is selected |
+| Drag from empty space | Draw a selection box (left to right: wholly inside; right to left: touching) |
+| Press on a part and pull | Move it, or the selection it is in |
+| Alt+press on a part and pull | Drag copies |
+| Ctrl while dragging a part | No snapping for that drag |
+| Right button drag, or Alt+left drag | Orbit the camera |
+| Shift+right drag, Alt+Shift+left drag, or middle drag | Pan the camera |
+| Wheel | Zoom towards the pointer (Ctrl makes it faster) |
+| Two finger scroll on a trackpad | Orbit; with Shift, pan |
+| Middle click | Centre the view on the point |
+| Right click while a part is held | Let go of it |
+
+## The agent dock
+
+You can build everything in this manual by hand. You can also ask an **agent** to build for you. This part is for someone who has never used one.
+
+### What an agent program is
+
+An agent program is a separate program from another company that you talk to in words. You type "place a red 2 x 4 brick on the ground" and it works out the steps and does them. It does not draw on the screen; it sends commands to FormBlocks' engine, exactly the commands this window sends when you click, and the window shows each change as it happens. Everything it does can be undone with **Ctrl+Z** like your own work. FormBlocks works with four such programs:
+
+| Program | Made by | Started with |
+| --- | --- | --- |
+| **Claude Code** | Anthropic | `claude` |
+| **Codex** | OpenAI | `codex` |
+| **Cursor** | Cursor (Anysphere) | `cursor-agent` |
+| **Antigravity** | Google | `agy` |
+
+FormBlocks does not contain them and never installs one for you. They are the makers' programs, and each may ask you to sign in to an account with its maker before it will work; FormBlocks has no account of its own and never sees your sign-in. If a program is missing, the dock shows the one line that installs it and a **Copy** button, and runs nothing.
+
+### The dock
+
+Press the **Agent Dock** button at the right of the top bar, or **Ctrl+J**. A panel opens at the bottom of the window (the button at its right edge moves it to the right side and back; drag its edge to resize it; **Hide** closes it). The first time, a five step guide offers to show you round; **Show me around** in the dock's menu brings it back.
+
+- **Chat** is a conversation with Claude Code in a single line: type under "Ask Claude Code about your model" and press Enter. A menu picks **Ask**, **Auto-accept edits** or **Plan** (Plan makes it propose before it acts), **Stop** stops it, **New Chat** starts over, and **Continue in Claude Code** carries the conversation into a terminal tab.
+- **Terminal tabs** run a real terminal inside the dock. **New Terminal** (the plus) opens a plain shell. The robot button opens **Claude Code** in its own tab, and the **More agents** menu (three dots) opens **Codex**, **Cursor** and **Antigravity** the same way. The tab starts the program in the right folder with FormBlocks connected, so you can type to it as you would in any terminal. **Restart this tab** starts the program again.
+- When Claude Code is installed but you have not signed in, the Chat line says so ("not signed in: run claude in a terminal and sign in with /login"). Open the Claude Code tab, type `/login` and follow the steps once.
+
+Each tab gets its own pass to FormBlocks, made when the tab opens and thrown away when it closes. The pass lets the program use the engine's commands and nothing else: it cannot reach your files through the window's own routes, and it cannot press the button that fetches the parts library.
+
+### Agent programs you start yourself
+
+You can also start a program in your own terminal, outside the window, and have it use the running FormBlocks:
+
+```
+./formblocks claude        # or codex, cursor, antigravity
+./formblocks claude --print-config    # show how it would be started, and start nothing
+```
+
+Each starts that program in the current folder with FormBlocks attached. Claude Code and Codex are given the connection on their command line and no file is changed. Cursor and Antigravity read a configuration file, so FormBlocks adds a `formblocks` entry to `.cursor/mcp.json` or `.agents/mcp_config.json` in the folder you are in, leaving every other entry as it was. `./formblocks agents status` says, for each program, whether it was found, its version, and where FormBlocks is registered with it; `./formblocks agents install` registers FormBlocks with all four for your user (`--dry-run` shows what it would do).
+
+An outside agent can read your model without asking. **When it asks to change the model, the window stops and asks you**, in a box in the middle of the window: "Allow an agent calling itself (name) to make changes in FormBlocks?" with **Deny**, **Allow once** and **Always allow any agent named (name)**. Nothing changes until you answer. The name is what the program calls itself, so treat **Always allow** with the care you would give any standing permission.
+
+The dock's **More agents** menu has an **Outside agents** entry that opens a box with the standing choice: **Ask me each time** (the usual), **Allow every outside agent**, or **Block every agent**, which also refuses the dock's own tabs and Chat. Under it is the list of agents always allowed by name, which you can change.
+
+Every call an outside agent makes is written into a read-only **Outside agents** tab in the dock, which appears at the first call: the time, the agent's name, the command and its outcome ("done"). Nothing typed there is sent anywhere.
+
+### What was tried
+
+Claude Code was a real program on the machine where this manual was written, not signed in, and Codex was the real package from the npm registry run from a scratch folder, also not signed in, so no model turn was run with either. Cursor and Antigravity were not installed, so a small stand-in program played each, to check what FormBlocks gives them (the arguments, the folder, the configuration entry and the pass). How well the real Cursor and Antigravity programs then behave has not been seen. `docs/AGENT_DOCK.md` has the full table.
+
+## What does not work yet
+
+This is 0.4.0, in active development and functional. Here is what is not there, and what is not proven.
+
+**Not built in the window yet**
+
+- The tools that need a tool bar: the stamp, the pivot, the brush, the colour sampler and the hide tool. You recolour by choosing a colour with parts selected, and hide with H.
+- Move handles (arrows along one axis) on the selection. Use the arrow keys or the Details fields.
+- Turns finer than a quarter turn, and a preference for them.
+- Packing and unpacking submodels by a key (Ctrl+G); use the command palette. Double-clicking a use of a submodel does not enter it (select it and press Enter) and there is no "Open alone" view of a submodel by itself.
+- A panel for the model's name, author, description and licence (the engine answers `model.info` and `model.set_info`, and an agent or the command line can use them), and the model's size in studs and millimetres.
+- Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
+- Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
+- Instruction pages, photoreal rendering, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
+
+**Not proven**
+
+- Only Linux has run FormBlocks from source. macOS and Windows are made to work and have not been run, no `.bat` file has been run, and no desktop (Tauri) build has been made.
+- The window was run headless with software drawing, so how fast it draws on a real graphics card is not measured.
+- Cursor and Antigravity were tested only through stand-in programs, and no agent program has been run signed in, so no real conversation has been seen with any of the four.
+- A very large model has not been tried.
+
+**Rough edges**
+
+The rough edges seen while this manual was written were fixed before this version. If you see anything else, it is a bug and not a feature: please say so.

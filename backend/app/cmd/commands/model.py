@@ -1,5 +1,5 @@
 from app.cmd import args
-from app.cmd.registry import CommandError, Param, command
+from app.cmd.registry import CommandError, Param, command, precheck
 from app.doc import convert, files, recent, views
 from app.doc.model import META, PLACE, SUB, key_of, new_placement
 from app.core import settings
@@ -104,6 +104,11 @@ def save_as(doc, path: str) -> dict:
     if kind == "fblk":
         doc.mark_saved(str(target), "fblk")
     return _summary(doc) | {"written": str(target), "writtenKind": kind, "bytes": size}
+
+
+@precheck("model.save_as")
+def save_as_first(doc, path: str) -> None:
+    files.kind_of(files.resolve(path), allowed=("fblk", "ldr", "mpd"))
 
 
 @command(

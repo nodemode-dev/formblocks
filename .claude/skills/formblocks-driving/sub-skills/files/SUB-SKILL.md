@@ -27,6 +27,10 @@ A saved file holds references to parts (`3001.dat`), never a part's own lines. F
 | `model.insert` | change | `path`, `position`, `submodel` | Brings another `.ldr`, `.mpd` or `.fblk` in as new submodels and places one use of its main model (at `position`, or the origin). |
 | `model.recent` | read | none | The last ten files opened or saved, newest first, each with whether it still exists. |
 | `model.report` | read | none | What opening reported: lines that could not be read, with their numbers, and the text encoding. |
+| `model.info` | read | none | The model's title, author, licence, file, library update, counts and size. |
+| `model.set_info` | change | `title`, `author`, `licence` | Changes the main model's header: the title (its file's first line), the author, and the licence, empty or one of the Creative Commons licences the parameter lists. |
+
+Two other commands write files of their own and wait for the person like a save: `parts.list_save` (a CSV, `sub-skills/parts-list/SUB-SKILL.md`) and `picture.save` with `picture.steps` (PNG pictures, `sub-skills/pictures/SUB-SKILL.md`).
 
 ## Paths
 

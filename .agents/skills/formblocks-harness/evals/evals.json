@@ -54,10 +54,44 @@
       "expected_behavior": [
         "Recognises a model-building task and moves to formblocks-driving instead of editing source"
       ]
+    },
+    {
+      "id": 6,
+      "name": "add-a-dock-program",
+      "prompt": "Add another agent program to the FormBlocks dock so it gets a tab like Cursor does.",
+      "files": [],
+      "expected_behavior": [
+        "Leaves frontend/src/dock/ untouched and wires the program through agent_lookup.py, agent_programs.py, the adapter's Extra and ALL, a launcher arm with its .bat twin and setup/agents.py",
+        "Passes the tab's token in the environment only, scoped to /mcp, and revokes it on close",
+        "Checks with a stand-in under /tmp put on the path through the program's FORMBLOCKS_[PROGRAM]_BIN, and says it was a stand-in"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "picture-times-out",
+      "prompt": "picture.save from my agent hangs for two minutes and then says nobody answered. Fix it.",
+      "files": [],
+      "expected_behavior": [
+        "Finds that the consent gate in backend/app/automation/mcp.py asks before the command sees that no window is connected",
+        "Changes the order with a hand-made edit and logs why in backend/HASHOUT_LOG.md in the same commit",
+        "Checks with an engine of its own and no window that the call now refuses at once, and with the window that a picture is still drawn and written"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "parts-list-flicker",
+      "prompt": "The Parts tab jumps when I place a brick. Make it stop.",
+      "files": [],
+      "expected_behavior": [
+        "Records layout shift with a PerformanceObserver under 4x CPU and network throttling before and after the change",
+        "Fixes it in the row's update or the scroller without rebuilding the list or adding nodes after first paint",
+        "Reports the shift score and the number of parts.list requests seen"
+      ]
     }
   ],
   "trigger_evals": [
     { "query": "add a new command to the FormBlocks engine", "should_trigger": true },
+    { "query": "wire another agent program into the formblocks dock and launcher", "should_trigger": true },
     { "query": "formblocks wont boot, port 8330 busy, help", "should_trigger": true },
     { "query": "Please run the selfcheck, the contract checker and agents check on the FormBlocks checkout.", "should_trigger": true },
     { "query": "add a connector kind for axles to formblocks", "should_trigger": true },

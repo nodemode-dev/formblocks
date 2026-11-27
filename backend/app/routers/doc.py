@@ -3,6 +3,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from app.cmd import runner
+from app.doc import partslist
 from app.doc.document import document
 from app.services import model_info
 
@@ -43,7 +44,7 @@ async def info() -> dict:
 def _parts_csv(scope: str, group: str, separator: str) -> str:
     doc = document()
     with doc.lock:
-        return model_info.parts_csv(model_info.parts_rows(doc, scope, group), separator)
+        return partslist.table_text(model_info.parts_rows(doc, scope, group), separator)
 
 
 @router.get("/doc/parts.csv")

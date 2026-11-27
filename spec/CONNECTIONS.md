@@ -299,8 +299,25 @@ The engine runs the snap; the window sends the pointer and shows the result. The
 ### The raw pose
 
 1. Find the first face the ray meets among the other placements, or else the ground plane y = 0 of the submodel.
-2. Pick the dragged part's anchor: when the face looks up (its normal within 45 degrees of (0, -1, 0)), the anchor is the dragged part's anti-stud nearest the point where the person took hold of it (for a part taken from the palette, the anti-stud nearest the centre of its footprint); when the face looks down, its stud nearest that point; otherwise, or when the part has no such connector, the centre of its bottom face.
+2. Pick the dragged part's anchor: when the face looks up (its normal within 45 degrees of (0, -1, 0)), the anchor is the dragged part's anti-stud nearest the point where the person took hold of it (for a part taken from the palette, the anti-stud nearest the centre of its footprint). Decided in 0.4.0: the window gives that point as the ray of the press (`press` on `POST /api/place/drag`); the engine meets it with the grabbed placement's own triangles and answers `held`, the index of the part's connector nearest the point met, which the window then sends as `held` for the rest of the drag and to the command that puts the selection down, so every pose of one drag is worked from the same point; when the face looks down, its stud nearest that point; otherwise, or when the part has no such connector, the centre of its bottom face.
 3. The raw pose is the current rotation with a translation that puts the anchor on the hit point.
+
+### Resting on what is under the whole footprint
+
+Decided in 0.4.0. The point under the pointer is not always where the part can be: over the open inside of a house, the ray passes over the walls and meets the floor, but a plate held there spans the walls and can only rest on their tops. So the part is seated where its whole footprint can rest, not only the point the ray met:
+
+1. The seat (or the grid place) is first worked out from the raw pose, as above.
+2. It is taken when the part placed there is clear: its body slabs (see "The overlap check") overlap no other placement's, leaving out the placements it seats on and the placements being moved. This test runs whether or not the overlap switch is on; it decides where the part rests, not whether it may be placed.
+3. Otherwise the support levels are gathered: the tops of the body slabs of every other placement that lie above the raw pose's bottom plane and under the part's footprint (the x and z extent of its bounding box at the raw pose, shrunk by 0.5 LDU so a neighbour that only touches its side is not under it), at most 960 LDU above it. Levels within 0.5 LDU of each other are one. From the lowest up, at most six, the raw pose is made again with the anchor at the pointer's x and z on that level, as if the ray had met a face looking up there, and the seat or grid place is worked out from it; the first that is clear is taken.
+4. When no level gives a clear place, the place of step 1 stands: the ground, or the face the ray met, stays the fallback.
+
+Where it will be wrong:
+
+- The test is the overlap check's, so a hollow it counts as solid (an arch, the inside of a tyre, the cavity under a part) can lift a part that would really fit there onto the next level.
+- Only the tops of slabs are levels. A stud's base and its part's top are the same plane on every part read for this rule (7,548 files of the 2026-10 library whose names begin 30 to 47 were checked: no stud stands more than 1 LDU above its part's top slab), so studs add no level of their own.
+- Levels more than 960 LDU above the raw pose, and any after the sixth, are not tried; the part then keeps the place at the pointer.
+
+The search runs only when the face met looks up or sideways; under a face that looks down the part hangs from studs and nothing rests on anything. So a 4 by 6 plate pointed at the floor inside the four walls of the driving pack's house rests on the wall tops, seated on their studs, while a 2 by 4 brick pointed at the same spot fits between the walls and stands on the floor; a brick pointed at the floor so close to a wall that it would cut into it stands on the wall instead.
 
 ### Candidate pairs
 
@@ -463,13 +480,15 @@ The coarse check named the overlap check in `spec/NAMES.md`; what the person see
 ### What it compares
 
 - Each part gets a body box: the bounding box, in part coordinates, of its triangles that do not come from a stud primitive (the walk knows which do). Studs are left out because a seated stud stands inside the cavity of the part above, and counting it would make every seated pair collide. For the examples: 3001, x -40 to 40, y 0 to 24, z -20 to 20; 3023b, x -20 to 20, y 0 to 8, z -10 to 10; 3068b, x -20 to 20, y 0 to 8, z -20 to 20; 3039, x -20 to 20, y 0 to 24, z -30 to 10 [PART].
-- Each box is shrunk by 0.5 LDU on every side, so parts that touch face to face, as a seated brick on a brick or two bricks side by side, do not collide.
-- The box is placed by its placement as an oriented box, and the dragged part's box is tested against the boxes of placements found near it in the spatial hash with the separating axis test for two oriented boxes (the three face axes of each and the nine cross products).
+- Each part also gets body slabs, decided in 0.4.0: the same triangles cut into horizontal slabs 4 LDU thick, counted up from the bottom plane, each slab the x and z extent of the triangles clipped to it, and neighbouring slabs with the same extent joined into one. A brick, a plate or a tile has one slab, its body box; a slope's slabs step down under its sloped face, so the wedge of open air above the face is no longer solid. 3039 has five: x -20 to 20 in each, z from -30 at y 16 to 24 up to -14 at y 0 to 4, each to z = 10.
+- Each box and slab is shrunk by 0.5 LDU on every side (a slab's top and bottom only where they are the body box's), so parts that touch face to face, as a seated brick on a brick or two bricks side by side, do not collide.
+- The boxes are placed by their placement as oriented boxes. The dragged part's body box is tested first against the body boxes of placements found near it in the spatial hash with the separating axis test for two oriented boxes (the three face axes of each and the nine cross products); when two body boxes overlap, every slab of one is tested against every slab of the other, and the pair overlaps only when two slabs do. The depth reported is the deepest of those slab overlaps.
+- Before and after, on the 2026-10 library: the sample car `models/car.ldr` went from 21 overlapping pairs to 20 (the seat 4079, whose back leans out over the plate 3021 beside it, no longer counts, and the steering wheel in the windscreen 3823 went from 13.7 to 7.5 LDU, what is left being the cavity under the windscreen's base); the house of the driving pack's example stays at 0; a 1 x 1 plate held in the open space over the face of a 3039 is no longer flagged (it was 7 LDU), and one that cuts into the face still is.
 - With the check on, a pose (snapped or on the grid) whose box overlaps another is not taken: the ghost keeps the last pose it had that did not overlap and is marked as blocked while the pointer stays over the overlapping place, so a drop never makes an overlap (`spec/SPEC.md` section 4.2). With it off, nothing is tested.
 
 ### Why it can be wrong
 
-- A box is solid where the part is not. The empty space above a slope's face (3039's box fills the wedge between y = 0 and the slope over z from -30 to -10), inside an arch, under a bracket's arm or inside a hollow part all count as solid, so a part fitted there legitimately is flagged.
+- A slab is solid across its whole extent. The space above a slope's face is followed only to within one slab, 4 LDU; the inside of an arch, a tyre's hole, the cavity under a part, the space under a bracket's arm or inside a hollow part all still count as solid, because a slab's extent spans the walls on both sides, so a part fitted there legitimately is flagged. The 20 pairs left on the sample car are all of this kind: rims inside tyres, wheel pins inside rims, mudguards over tyres, hinge lugs inside their partners, the seat's back against the roof holder's frame, and the steering wheel under the windscreen.
 - Parts placed inside another's cavity on purpose, such as a small part tucked inside a hollow brick, are flagged.
 - A part turned at an angle that is not a multiple of 90 degrees has a box much larger than its shape; the oriented test helps but a long diagonal part still over-reports.
 - Studs are not in the boxes, so a stud pushed into a solid face is not found here; the blocked-stud test of the snapping rule finds the common case on the bottom plane only.
@@ -522,7 +541,7 @@ Before a module's primitive list is written, its author reads the official primi
 - A part's connectors are computed in the same walk that flattens its mesh and are stored with it in the cache in the data folder.
 - The cache key is the library release and archive checksum [LDRAW], the part's file name, the hash of the overrides entries that the walk met for this part, and the version of each registered kind module. Any change to one of these recomputes only the parts it touches.
 - Per placement, connectors in model coordinates are computed on demand from the cached list and the placement's transform, and kept in the spatial hash until the placement changes.
-- The catalogue command `part.connectors`, run as `./formblocks cli run part.connectors part=<part>` (there is no `cli connectors` subcommand), answers a part's connectors as the tables in "Worked examples" list them, with each one's `source`, the counts of each kind, the body box and the footprint; the same command is the MCP tool `cmd_part_connectors`, read-only. It is how an override's author checks an entry, and how this document's examples can be checked once the engine exists.
+- The catalogue command `part.connectors`, run as `./formblocks cli run part.connectors part=<part>` (there is no `cli connectors` subcommand), answers a part's connectors as the tables in "Worked examples" list them, with each one's `source`, the counts of each kind, the body box, the body slabs when there are more than one, and the footprint; the same command is the MCP tool `cmd_part_connectors`, read-only. It is how an override's author checks an entry, and how this document's examples can be checked once the engine exists.
 
 ## Sources
 

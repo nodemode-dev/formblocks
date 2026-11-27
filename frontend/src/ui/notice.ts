@@ -2,7 +2,7 @@ import { ApiError } from '../io/api';
 import { S } from './strings';
 
 export type Tone = 'info' | 'ok' | 'error';
-export interface Notice { text: string; tone: Tone }
+export interface Notice { text: string; tone: Tone; over?: boolean }
 
 const listeners = new Set<(n: Notice) => void>();
 
@@ -13,6 +13,10 @@ export function onNotice(fn: (n: Notice) => void): () => void {
 
 export function notice(text: string, tone: Tone = 'info'): void {
   for (const fn of listeners) fn({ text, tone });
+}
+
+export function noticeOver(text: string): void {
+  for (const fn of listeners) fn({ text, tone: 'info', over: true });
 }
 
 export function noticeError(err: unknown): void {

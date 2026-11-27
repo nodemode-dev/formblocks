@@ -36,3 +36,15 @@ Selection commands are `view` commands: they change what is shown, never the mod
 - Prefer explicit `ids` on every change. The person can change the selection in the window at any moment, so a change that relies on it can land on parts you did not mean.
 - Use the selection to show the person something: `select.set` with the ids of the parts you are about to change, then say so, and the window outlines them.
 - Use the kind commands to gather ids: `select.by_part` with `3001`, then `select.get`, answers every 2 x 4 brick in the submodel being edited, ready for `part.recolour` or `part.move`.
+- Use a parts list row: its `ids` are the placements that hold that part and colour, ready for `select.set` when the answer's `selectable` is true (`sub-skills/parts-list/SUB-SKILL.md`).
+
+## What the person does in the window
+
+So you can follow what they tell you (`spec/SPEC.md` 6.1):
+
+- A click selects one part; a click on empty space or the ground clears the selection. Shift+click adds a part; Ctrl+click (Cmd on macOS) adds it or takes it away.
+- A drag that starts on empty space draws a selection box. Left to right selects the parts wholly inside it, right to left every part it touches. Shift with the box adds; Ctrl adds the parts not yet selected or, when all are, takes them away. Esc while drawing drops the box.
+- A drag that starts on a part moves it, or the selection it belongs to (`sub-skills/moving-parts/SUB-SKILL.md`).
+- Ctrl+A selects all, Ctrl+I inverts, Esc clears. Rows of the Model, Steps and Parts tabs select their parts too.
+
+The box needs the view, so it has no command: an agent selects by ids or by kind. Every selection the person makes reaches the engine as `select.*` commands, so `select.get` always answers what the window shows.

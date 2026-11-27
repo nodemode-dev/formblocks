@@ -12,6 +12,28 @@ Box = tuple[Vec3, Vec3]
 FOOTPRINT_DEPTH = 8.0
 CELL = 10.0
 EPS = 1e-9
+SLAB = 4.0
+SLAB_EPS = 1e-6
+SLAB_SAME = 0.01
+
+
+def _clip_y(t: Tri, low: float, high: float) -> list[Vec3]:
+    points: list[Vec3] = [(t[0], t[1], t[2]), (t[3], t[4], t[5]), (t[6], t[7], t[8])]
+    for limit, below in ((low, False), (high, True)):
+        kept: list[Vec3] = []
+        for i, p in enumerate(points):
+            q = points[(i + 1) % len(points)]
+            p_in = p[1] <= limit if below else p[1] >= limit
+            q_in = q[1] <= limit if below else q[1] >= limit
+            if p_in:
+                kept.append(p)
+            if p_in != q_in:
+                f = (limit - p[1]) / (q[1] - p[1])
+                kept.append((p[0] + f * (q[0] - p[0]), limit, p[2] + f * (q[2] - p[2])))
+        points = kept
+        if not points:
+            break
+    return points
 
 
 def _cell(value: float) -> int:
@@ -151,6 +173,36 @@ class Mesh:
 
     def body_bounds(self) -> Box | None:
         return self._box(t for t, solid in zip(self.triangles, self.body) if solid)
+
+    def body_slabs(self, step: float = SLAB) -> tuple[Box, ...]:
+        solid = [t for t, keep in zip(self.triangles, self.body) if keep]
+        box = self._box(solid)
+        if box is None:
+            return ()
+        top, bottom = box[0][1], box[1][1]
+        edges = [bottom]
+        while edges[-1] - step > top + SLAB_EPS:
+            edges.append(edges[-1] - step)
+        edges.append(top)
+        slabs: list[Box] = []
+        for low, high in zip(edges[1:], edges):
+            xs: list[float] = []
+            zs: list[float] = []
+            for t in solid:
+                if max(t[1], t[4], t[7]) < low or min(t[1], t[4], t[7]) > high:
+                    continue
+                for p in _clip_y(t, low, high):
+                    xs.append(p[0])
+                    zs.append(p[2])
+            if not xs:
+                continue
+            slab = ((min(xs), low, min(zs)), (max(xs), high, max(zs)))
+            last = slabs[-1] if slabs else None
+            if last is not None and all(abs(last[0][i] - slab[0][i]) <= SLAB_SAME and abs(last[1][i] - slab[1][i]) <= SLAB_SAME for i in (0, 2)):
+                slabs[-1] = ((last[0][0], low, last[0][2]), last[1])
+            else:
+                slabs.append(slab)
+        return tuple(slabs)
 
     def bottom(self) -> float | None:
         box = self.bounds()

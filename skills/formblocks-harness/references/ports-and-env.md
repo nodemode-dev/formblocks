@@ -26,6 +26,7 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `FORMBLOCKS_BACKEND_PORT` | `frontend/vite.config.ts` | Development only: the engine port the window proxies to. |
 | `FORMBLOCKS_DATA_DIR` | engine | The data folder. Default: the platform's app data folder under `FormBlocks`. |
 | `FORMBLOCKS_LDRAW_DIR` | engine (`library/locate.py`) | A parts library folder to use when the settings name none; how a check runs against a library unpacked by hand. Nothing from it is ever committed. |
+| `FORMBLOCKS_RELOAD` | `setup/boot_backend`, `backend/boot_backend` and their `.bat` twins | `1` runs uvicorn with reload on `backend/app`, as `--reload` does; off when unset, so an edit never restarts a running engine. |
 | `FORMBLOCKS_HOST` | `formblocks_engine.py`, `boot_backend.bat` | The address the engine binds; 127.0.0.1 unless changed, with a warning when it is not loopback. |
 | `FORMBLOCKS_URL`, `FORMBLOCKS_TOKEN` | `./formblocks mcp` bridge, `cli` | The running engine's address and window key, instead of reading `engine.port` and `session.token` from the data folder. |
 | `FORMBLOCKS_CALLER_DIR` | `setup/cli` | The folder `cli` was run from, so a relative `path` is read from there. Set by the launcher. |
@@ -34,7 +35,7 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `FORMBLOCKS_PORTABLE` | engine | `1` keeps the data beside the app, in `FormBlocksData`. |
 | `FORMBLOCKS_DIST` | engine, `setup/serve` | A built window folder to serve instead of `frontend/dist`. |
 | `FORMBLOCKS_DESKTOP` | engine | `1` when the desktop shell started the engine. |
-| `FORMBLOCKS_CORS_ORIGINS` | engine guard | Extra window origins accepted, for development only. |
+| `FORMBLOCKS_CORS_ORIGINS` | engine guard | Extra window origins accepted, for development only. A window on a port other than 5330 needs its origin here (`http://localhost:[window]`), or the engine refuses it with 403. |
 | `FORMBLOCKS_API_DOCS` | engine | `1` turns on the generated API pages. |
 | `FORMBLOCKS_LOG_LEVEL`, `FORMBLOCKS_LOG_BYTES` | engine | The log's level and size before it rotates. |
 | `FORMBLOCKS_WINDOW_KEY_STDOUT` | engine guard | Set by the desktop shell: the window key is handed over on standard output instead of in the page. |
@@ -53,6 +54,7 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `meshes/`, `cache/connectors/` | Part meshes and derived connectors, keyed by the library update, so a part is flattened and derived once. |
 | `session.token` | The window key of this start, mode 0600; sent as the header `x-formblocks-token`. |
 | `engine.lock` | The pid of the engine that holds the folder, so a second engine on the same folder refuses to start. |
-| `engine.port` | The running engine's pid and port; the stdio MCP server and `cli` read it to bridge to that engine. |
+| `engine.port` | The running engine's pid and port; the stdio MCP server and `cli` read it to bridge to that engine. Written only by `formblocks_engine.py`, not by `setup/boot_backend`'s uvicorn. |
+| `agent-tabs/cursor/`, `agent-tabs/antigravity/` | The working folders of Cursor's and Antigravity's dock tabs (mode 0700), with their MCP file, `AGENTS.md`, Cursor's rule and a copy of the driving pack, written at each open. |
 | `agents.json`, `agents.key` | The person's standing choice for outside agents (ask, allowed, blocked, and the programs always allowed), sealed with the key so a hand edit is noticed and falls back to asking. |
 | `Logs/formblocks-engine.log` | The engine's log, rotated by size. |

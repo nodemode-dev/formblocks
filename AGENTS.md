@@ -14,7 +14,20 @@ Read `CLAUDE.md` first; its laws apply to every agent, whichever program it runs
 
 ## Using the running app
 
-`./formblocks mcp` is the MCP server on stdio; `.mcp.json`, `.cursor/mcp.json` and `.codex/config.toml` already name it. The `formblocks-driving` skill pack says how to use its tools. `./formblocks cli parts search`, `parts show`, `part-mesh`, `library status` and `colours` print JSON an agent can read. Fetching the parts library needs the person's own consent: an agent never runs `library fetch --i-consent`, and the engine refuses a fetch an agent asks for; ask the person to use the library card or the command themselves.
+`./formblocks mcp` is the MCP server on stdio; `.mcp.json`, `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` already name it for Claude Code, Codex, Cursor and Antigravity. `./formblocks claude`, `codex`, `cursor` or `antigravity` starts that program in the current folder with the server attached, and `./formblocks agents status` says, per program, whether it is found and where FormBlocks' server and skills are installed for it.
+
+Where the skill packs are:
+
+| Program | In this checkout | For the person everywhere (`./formblocks agents install`) |
+| --- | --- | --- |
+| Claude Code | `.claude/skills`, with `CLAUDE.md` | `~/.claude/skills` |
+| Codex | `.agents/skills`, with this file | `~/.agents/skills` |
+| Cursor | `.agents/skills`, with this file and `.cursor/rules/formblocks.mdc` | `~/.agents/skills` |
+| Antigravity | `.agents/skills`, with this file | `~/.gemini/config/skills` |
+
+The `formblocks-driving` pack says how to use the tools: placing and seating parts, moving them along a pointer ray, steps and walking them, the parts list and its CSV, and pictures an agent saves and reads back to check its own build (they need the window open, since the window draws them). The `formblocks-harness` pack is for changing this code. `./formblocks cli` runs any command from the shell and prints JSON. The two mirrors and `agents/manifest.json` are written by `./formblocks agents sync` from `skills/`; never edit them by hand.
+
+In a tab of the window's agent dock a program is the person's own and its changes run at once; outside the window its changes wait for the person's answer in the window, and its calls show in the dock's Outside agents tab. An agent never answers that question and never changes the person's standing choice. Fetching the parts library needs the person's own consent too: an agent never runs `library fetch --i-consent`, and the engine refuses a fetch an agent asks for; ask the person to use the library card or the command themselves.
 
 ## Commits
 

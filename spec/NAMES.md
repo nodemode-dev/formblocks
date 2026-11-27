@@ -73,6 +73,12 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **invert**: selecting what was not selected and letting go of what was.
 - **stamp tool**: the tool that picks up a copy of parts as a ghost, to be dropped again and again.
 - **duplicate**: a copy of the selection as a ghost, from a key.
+- **drag**: moving placed parts with the pointer; the part pressed on is grabbed and the selection moves with it, shown as ghosts until the button is let go.
+- **pull**: the six pixels a press on a part must travel before it becomes a drag; less is a click.
+- **copy drag**: a drag with Alt held at the press, which drops copies and leaves the originals.
+- **held copies**: the ghosts of copies of the selection that Duplicate holds under the pointer until they are dropped or Esc.
+- **rest**: what a ghost or a dragged part does when the place under the pointer would cut into another part: it stands on the lowest top under its whole footprint where it fits.
+- **body slabs**: the stack of boxes, 4 LDU thick, that stands in for a part's body in the overlap check, following its outline up its height.
 - **pivot tool**: the tool that turns parts about a chosen point with a dial or a typed angle.
 - **pivot dial**: the ring the pivot tool shows for turning with the pointer.
 - **brush**: the tool that recolours each part it touches with the current colour.

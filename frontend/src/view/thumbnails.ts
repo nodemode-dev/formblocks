@@ -7,6 +7,8 @@ import { aimOf } from './named-views';
 import type { PartShape } from './part-shape';
 
 const NONE = [0, 0, 0, 0] as const;
+const EDGE_TO_BODY = 0.7;
+const OVERSAMPLE = 2;
 
 class Snapshot {
   readonly canvas = document.createElement('canvas');
@@ -29,12 +31,15 @@ class Snapshot {
   }
 
   private async render(shape: PartShape, colour: number, table: ColourTable, materials: Materials, px: number): Promise<string> {
-    const size = Math.max(8, Math.round(px * Math.min(window.devicePixelRatio || 1, 2)));
+    const size = Math.max(8, Math.round(px * Math.min(window.devicePixelRatio || 1, 2) * OVERSAMPLE));
     this.renderer.setSize(size, size, false);
     const holder = new THREE.Group();
     this.scene.add(holder);
     const batch = new Batch(shape.mesh.name, colour, holder, materials, materials.faces, materials.lines);
-    batch.add('thumb', new THREE.Matrix4(), NONE, NONE);
+    const body = table.solid(colour);
+    const edge = table.edgeOf(colour);
+    const lighter = edge.r + edge.g + edge.b > body.r + body.g + body.b;
+    batch.add('thumb', new THREE.Matrix4(), NONE, lighter ? [body.r, body.g, body.b, EDGE_TO_BODY] : NONE);
     batch.attach(shape, table);
     const sphere = shape.box.getBoundingSphere(new THREE.Sphere());
     const aim = aimOf('iso');

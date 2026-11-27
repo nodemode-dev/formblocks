@@ -3,8 +3,9 @@ import { askPart, colourOf, onColours, partInfo } from '../io/lookup';
 import { docStore } from './doc-store';
 import { el, patchList, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from './dom';
 import { icon } from './icons';
+import { RowScroller } from './parts-list-scroller';
 import { runCommand } from './run';
-import { tabHost } from './tabs';
+import { onTabShown, tabHost } from './tabs';
 import { S, fill, plural } from './strings';
 
 const T = S.tree;
@@ -12,7 +13,13 @@ const MAX_DEPTH = 8;
 
 interface Row { key: string; p: Placement; depth: number; inner: boolean; top: string }
 
-const ROW = `<div class="ui-tree-row" role="treeitem"><button class="ui-tree-twist" type="button" tabindex="-1"></button><span class="ui-tree-swatch"></span><span class="ui-tree-name"></span><span class="ui-tree-num"></span><span class="ui-tree-step"></span><button class="ui-tree-eye" type="button" tabindex="-1"></button></div>`;
+const ROW = [
+  '<div class="ui-tree-row" role="treeitem">',
+  '<button class="ui-tree-twist" type="button" tabindex="-1"></button>',
+  '<span class="ui-tree-swatch"></span><span class="ui-tree-name"></span><span class="ui-tree-num"></span><span class="ui-tree-step"></span>',
+  '<button class="ui-tree-eye" type="button" tabindex="-1"></button>',
+  '</div>',
+].join('');
 const SUB = `<button class="ui-tree-sub" type="button"><span class="ui-tree-sub-name"></span><span class="ui-tree-sub-uses"></span></button>`;
 
 const expanded = new Set<string>();
@@ -59,7 +66,9 @@ function rows(): Row[] {
 
 let schedule: () => void = () => undefined;
 
-function select(id: string, e: MouseEvent): void {
+type Keys = Pick<MouseEvent, 'shiftKey' | 'metaKey' | 'ctrlKey'>;
+
+function select(id: string, e: Keys): void {
   const toggle = e.metaKey || e.ctrlKey;
   if (e.shiftKey) { if (!docStore.isSelected(id)) void runCommand('select.add', { ids: [id] }); return; }
   if (toggle) { void runCommand(docStore.isSelected(id) ? 'select.remove' : 'select.add', { ids: [id] }); return; }
@@ -67,7 +76,21 @@ function select(id: string, e: MouseEvent): void {
 }
 
 tabHost('model', (host) => {
-  host.innerHTML = `<div class="ui-tree"><div class="ui-tree-filter"><input class="ui-input" type="search" placeholder="${T.filter}" aria-label="${T.filter}" spellcheck="false" autocomplete="off"></div><div class="ui-tree-head"><span class="ui-tree-title"></span><span class="ui-tree-count"></span></div><div class="ui-tree-list" role="tree" aria-label="${T.label}" aria-multiselectable="true"></div><p class="ui-note ui-tree-empty"></p><div class="ui-tree-subs"><div class="ui-tree-subs-head">${T.submodels}</div><div class="ui-tree-subs-list"></div><p class="ui-note ui-tree-subs-empty">${T.noSubmodels}</p></div></div>`;
+  host.innerHTML = [
+    '<div class="ui-tree">',
+    '<div class="ui-tree-filter">',
+    `<input class="ui-input" type="search" placeholder="${T.filter}" aria-label="${T.filter}" spellcheck="false" autocomplete="off">`,
+    '</div>',
+    '<div class="ui-tree-head"><span class="ui-tree-title"></span><span class="ui-tree-count"></span></div>',
+    `<div class="ui-tree-list ui-vlist" role="tree" tabindex="0" aria-label="${T.label}" aria-multiselectable="true"></div>`,
+    '<p class="ui-note ui-tree-empty"></p>',
+    '<div class="ui-tree-subs">',
+    `<div class="ui-tree-subs-head">${T.submodels}</div>`,
+    '<div class="ui-tree-subs-list"></div>',
+    `<p class="ui-note ui-tree-subs-empty">${T.noSubmodels}</p>`,
+    '</div>',
+    '</div>',
+  ].join('');
   const input = q<HTMLInputElement>(host, 'input');
   const list = q(host, '.ui-tree-list');
   const empty = q(host, '.ui-tree-empty');
@@ -77,10 +100,20 @@ tabHost('model', (host) => {
   const subsEmpty = q(host, '.ui-tree-subs-empty');
   let lastSelection = '';
 
+  const toggle = (r: Row, open?: boolean): void => {
+    if (!subOf(r.p)) return;
+    const now = expanded.has(r.key);
+    if (open === now) return;
+    if (now) expanded.delete(r.key);
+    else expanded.add(r.key);
+    paint();
+  };
+
   const paintRow = (node: HTMLElement, r: Row): void => {
     const p = r.p;
     const { name, missing } = nameOf(p);
     const sub = subOf(p);
+    setAttr(node, 'aria-level', String(r.depth + 1));
     node.style.setProperty('--depth', String(r.depth));
     setClass(node, 'is-inner', r.inner);
     setClass(node, 'is-hidden', p.hidden);
@@ -110,10 +143,23 @@ tabHost('model', (host) => {
     setTitle(node, `${p.id} · ${name}`);
   };
 
+  const scroller = new RowScroller<Row>(list, {
+    rowVar: '--tree-row-h',
+    idPrefix: 'ui-tree-row',
+    key: (r) => r.key,
+    create: () => el(ROW),
+    update: paintRow,
+    activate: (r, _i, e) => {
+      if (e.key === 'Enter' && !r.inner && r.p.use && !e.shiftKey && !e.ctrlKey && !e.metaKey) void runCommand('submodel.enter', { id: r.p.id });
+      else select(r.top, e);
+    },
+    side: (r, _i, dir) => toggle(r, dir === 'in'),
+  });
+
   const paint = (): void => {
     const editing = docStore.editing();
     const all = rows();
-    patchList<Row>(list, all, { key: (r) => r.key, create: () => el(ROW), update: paintRow });
+    scroller.setItems(all);
     setText(title, editing?.main ? S.status.main : (editing?.title || editing?.name || ''));
     setText(count, plural(docStore.placementsOf(editing).length, S.status.part, S.status.parts));
     setText(empty, filterText ? T.noMatch : T.empty);
@@ -134,11 +180,8 @@ tabHost('model', (host) => {
     const sel = docStore.state.selection.join();
     if (sel !== lastSelection) {
       lastSelection = sel;
-      const first = list.querySelector<HTMLElement>('.ui-tree-row.is-selected');
-      if (first) {
-        const top = first.offsetTop - list.offsetTop;
-        if (top < list.scrollTop || top + first.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top - list.clientHeight / 2;
-      }
+      const first = all.findIndex((r) => !r.inner && docStore.isSelected(r.p.id));
+      if (first >= 0) scroller.reveal(first);
     }
   };
 
@@ -156,9 +199,8 @@ tabHost('model', (host) => {
     const top = key.split('/')[0] ?? key;
     const id = key.split('/').pop() ?? key;
     if ((e.target as HTMLElement).closest('.ui-tree-twist')) {
-      if (expanded.has(key)) expanded.delete(key);
-      else expanded.add(key);
-      paint();
+      const r = scroller.itemAt(Number(node.dataset.index));
+      if (r) toggle(r);
       return;
     }
     if ((e.target as HTMLElement).closest('.ui-tree-eye')) {
@@ -179,8 +221,10 @@ tabHost('model', (host) => {
     if (s) void runCommand('submodel.enter', { name: s.name });
   });
   input.addEventListener('input', () => { filterText = input.value.trim(); paint(); });
+  scroller.leadFrom(input);
 
   docStore.onChange(paint);
   onColours(schedule);
+  onTabShown((tab) => { if (tab === 'model') { lastSelection = ''; paint(); } });
   paint();
 });

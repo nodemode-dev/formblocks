@@ -4,11 +4,13 @@ import { Batch, type Tint } from './batch';
 import type { ColourTable } from './colours';
 import type { ViewChanges, ViewDoc, ViewPlacement, ViewState, ViewSubmodel } from './doc-types';
 import type { Materials } from './materials';
+import { missingShape } from './missing';
 import type { ShapeStore } from './shapes';
 import type { SceneInk } from './tokens';
 
 const MAIN_COLOUR = 16;
 const FADE = 0.55;
+const LEFT_BEHIND = 0.7;
 const SELECT_FACE = 0.38;
 const HOVER_LINE = 0.85;
 
@@ -44,6 +46,21 @@ interface Sub {
   ids: string[];
 }
 
+export interface SceneLook {
+  step: number | null;
+  lastStep: number | null;
+  fade: boolean;
+  plain: boolean;
+  fadeInk: THREE.Color | null;
+}
+
+export interface SceneStats {
+  instances: number;
+  triangles: number;
+  batches: number;
+  missing: Array<{ part: string; reason: string }>;
+}
+
 const NONE: Tint = [0, 0, 0, 0];
 const lower = (s: string): string => s.toLowerCase();
 
@@ -62,6 +79,12 @@ export class ModelScene {
   private step: number | null = null;
   private selection = new Set<string>();
   private hover: string | null = null;
+  private dragged = new Set<string>();
+  private fade = true;
+  private lastStep: number | null = null;
+  private plain = false;
+  private fadeInk: THREE.Color | null = null;
+  private lines = true;
   private readonly scratch = new THREE.Matrix4();
 
   constructor(
@@ -112,6 +135,13 @@ export class ModelScene {
       }
       if (!sub.steps) continue;
       entry.ids = sub.steps.flatMap((step) => step.placements);
+      for (const [at, step] of sub.steps.entries()) for (const id of step.placements) {
+        const p = this.placements.get(id);
+        if (!p || p.step === at + 1) continue;
+        const moved = { ...p, step: at + 1 };
+        this.placements.set(id, moved);
+        if (!structural) for (const key of [...(this.byId.get(id) ?? [])]) this.patch(key, moved);
+      }
       for (const id of entry.ids) {
         const p = this.placements.get(id);
         if (!p || lower(p.submodel ?? '') === lower(sub.name)) continue;
@@ -164,6 +194,63 @@ export class ModelScene {
     this.refreshAll();
   }
 
+  setFade(on: boolean): void {
+    if (on === this.fade) return;
+    this.fade = on;
+    this.refreshAll();
+  }
+
+  setLastStep(step: number | null): void {
+    if (step === this.lastStep) return;
+    this.lastStep = step;
+    this.refreshAll();
+  }
+
+  look(): SceneLook {
+    return { step: this.step, lastStep: this.lastStep, fade: this.fade, plain: this.plain, fadeInk: this.fadeInk };
+  }
+
+  setLook(look: SceneLook): void {
+    this.step = look.step;
+    this.lastStep = look.lastStep;
+    this.fade = look.fade;
+    this.plain = look.plain;
+    this.fadeInk = look.fadeInk;
+    this.refreshAll();
+  }
+
+  get linesShown(): boolean {
+    return this.lines;
+  }
+
+  showLines(on: boolean): void {
+    if (on === this.lines) return;
+    this.lines = on;
+    for (const batch of this.batches.values()) batch.showLines(on);
+  }
+
+  ready(): Promise<void> {
+    const parts = [...this.batches.values()].map((batch) => this.shapes.load(batch.part));
+    return Promise.all([...parts, this.tableReady]).then(() => undefined);
+  }
+
+  stats(): SceneStats {
+    let instances = 0;
+    let triangles = 0;
+    let drawn = 0;
+    const missing = new Map<string, string>();
+    for (const batch of this.batches.values()) {
+      instances += batch.count;
+      const why = this.shapes.failure(batch.part);
+      if (why) missing.set(batch.part, why);
+      else if (batch.shape) {
+        triangles += batch.shape.triangles * batch.count;
+        if (batch.count) drawn++;
+      }
+    }
+    return { instances, triangles, batches: drawn, missing: [...missing].map(([part, reason]) => ({ part, reason })) };
+  }
+
   setSelection(ids: string[]): void {
     const next = new Set(ids);
     const touched = new Set<string>();
@@ -172,6 +259,15 @@ export class ModelScene {
     this.selection = next;
     for (const id of touched) this.refreshPick(id);
     if (touched.size) this.changed();
+  }
+
+  setDragged(ids: string[]): void {
+    if (!ids.length && !this.dragged.size) return;
+    const before = this.dragged;
+    this.dragged = new Set(ids);
+    for (const id of before) if (!this.dragged.has(id)) this.refreshPick(id);
+    for (const id of this.dragged) if (!before.has(id)) this.refreshPick(id);
+    this.changed();
   }
 
   setHover(id: string | null): void {
@@ -222,11 +318,13 @@ export class ModelScene {
 
   hiddenBox(): THREE.Box3 {
     const box = new THREE.Box3();
+    const part = new THREE.Box3();
+    const point = new THREE.Vector3();
     for (const node of this.nodes.values()) {
       if (node.use) continue;
-      const shape = this.shapes.get(node.part);
-      if (shape) box.union(shape.box.clone().applyMatrix4(node.world));
-      else box.expandByPoint(new THREE.Vector3().setFromMatrixPosition(node.world));
+      const shape = this.shapes.get(node.part) ?? (this.shapes.failure(node.part) ? missingShape() : null);
+      if (shape) box.union(part.copy(shape.box).applyMatrix4(node.world));
+      else box.expandByPoint(point.setFromMatrixPosition(node.world));
     }
     return box;
   }
@@ -400,8 +498,11 @@ export class ModelScene {
   }
 
   private tints(node: Node): [Tint, Tint] {
-    const bg = this.ink.background;
-    const faded = (this.edited !== this.top && node.pick === null) || (this.step !== null && node.step !== null && node.step < this.step);
+    const bg = this.fadeInk ?? this.ink.background;
+    const current = this.step ?? this.lastStep;
+    const faded = (this.edited !== this.top && node.pick === null) || (this.fade && current !== null && node.step !== null && node.step < current);
+    if (node.pick && this.dragged.has(node.pick)) return [[bg.r, bg.g, bg.b, LEFT_BEHIND], [bg.r, bg.g, bg.b, LEFT_BEHIND]];
+    if (this.plain) return [faded ? [bg.r, bg.g, bg.b, FADE] : NONE, faded ? [bg.r, bg.g, bg.b, FADE] : NONE];
     if (node.pick && this.selection.has(node.pick)) {
       const s = this.ink.select;
       return [[s.r, s.g, s.b, SELECT_FACE], [s.r, s.g, s.b, 1]];
@@ -475,11 +576,12 @@ export class ModelScene {
     let batch = this.batches.get(key);
     if (batch) return batch;
     batch = new Batch(part, colour, this.root, this.materials, this.materials.faces, this.materials.lines);
+    batch.showLines(this.lines);
     this.batches.set(key, batch);
     const made = batch;
     void Promise.all([this.shapes.load(part), this.tableReady]).then(([shape]) => {
-      if (!shape || this.batches.get(key) !== made) return;
-      made.attach(shape, this.table);
+      if (this.batches.get(key) !== made) return;
+      made.attach(shape ?? missingShape(), this.table);
       this.changed();
     });
     return batch;

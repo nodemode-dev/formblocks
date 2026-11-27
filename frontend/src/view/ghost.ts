@@ -119,4 +119,47 @@ export class Ghost {
     this.batch = null;
     this.marks.geometry.setDrawRange(0, 0);
   }
+
+  static many(
+    shapes: ShapeStore,
+    table: ColourTable,
+    materials: Materials,
+    ink: () => SceneInk,
+    changed: () => void,
+    tableReady: Promise<void>,
+  ): GhostSet {
+    return new GhostSet(() => new Ghost(shapes, table, materials, ink(), changed, tableReady), ink, changed);
+  }
+}
+
+export class GhostSet {
+  readonly group = new THREE.Group();
+  private readonly ghosts = new Map<string, Ghost>();
+
+  constructor(private readonly make: () => Ghost, private readonly ink: () => SceneInk, private readonly changed: () => void) {
+    this.group.name = 'drag-ghosts';
+  }
+
+  set(specs: ReadonlyArray<GhostSpec & { id: string }> | null): void {
+    const keep = new Set<string>();
+    const ink = this.ink();
+    for (const spec of specs ?? []) {
+      keep.add(spec.id);
+      let ghost = this.ghosts.get(spec.id);
+      if (!ghost) {
+        ghost = this.make();
+        this.ghosts.set(spec.id, ghost);
+        this.group.add(ghost.group);
+      }
+      ghost.setInk(ink);
+      ghost.set(spec);
+    }
+    for (const [id, ghost] of this.ghosts) {
+      if (keep.has(id)) continue;
+      this.group.remove(ghost.group);
+      ghost.dispose();
+      this.ghosts.delete(id);
+    }
+    this.changed();
+  }
 }

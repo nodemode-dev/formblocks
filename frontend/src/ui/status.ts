@@ -49,6 +49,10 @@ function selectionText(): string {
 function hoverText(id: string): string {
   const p = docStore.placements.get(id);
   if (!p) return id;
+  if (p.use) {
+    const sub = docStore.byName(p.part);
+    return `${id} · ${sub?.title || sub?.name || p.part}`;
+  }
   const info = partInfo(p.part);
   if (info === undefined) void askPart(p.part).then(() => undefined);
   const name = info?.description || p.part.replace(/\.dat$/i, '');
@@ -130,7 +134,13 @@ onShellMounted(({ hosts }) => {
     setText(message, hoverId ? hoverText(hoverId) : '');
   };
   onViewportHover((id) => { hoverId = id; paintHover(); });
-  onNotice(({ text, tone }) => say(text, tone));
+  onNotice(({ text, tone, over }) => {
+    if (!over) { say(text, tone); return; }
+    if (!noticeShown || message.textContent !== text) return;
+    window.clearTimeout(timer);
+    noticeShown = false;
+    paintHover();
+  });
   docStore.onFailure(() => say(T.readFailed, 'error'));
   live.onState((s) => { if (s === 'open' && message.dataset.tone === 'error') { noticeShown = false; paintHover(); } });
 

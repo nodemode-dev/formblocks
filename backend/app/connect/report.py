@@ -50,6 +50,10 @@ def table(info: PartInfo) -> str:
             f"Body box: x {_number(lo[0])} to {_number(hi[0])}, y {_number(lo[1])} to {_number(hi[1])}, "
             f"z {_number(lo[2])} to {_number(hi[2])}."
         )
+    if len(info.shape.slabs) > 1:
+        lines.append(f"Body slabs ({len(info.shape.slabs)}), bottom first:")
+        for slo, shi in info.shape.slabs:
+            lines.append(f"- y {_number(slo[1])} to {_number(shi[1])}: x {_number(slo[0])} to {_number(shi[0])}, z {_number(slo[2])} to {_number(shi[2])}")
     if info.shape.cells is not None:
         lines.append(f"Footprint: {info.shape.cells[0]} by {info.shape.cells[1]} cells, bottom plane y = {_number(info.shape.bottom or 0.0)}.")
     if info.missing:

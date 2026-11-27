@@ -18,7 +18,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Lengths are kept in LDU, the LDraw unit of about 0.4 mm. [S1]
 - One stud pitch is 20 LDU, a brick is 24 LDU high and a plate 8 LDU high. [S1]
 - Positions use the LDraw axes: right-handed, with -Y pointing up. Every number the person types, sees in a panel, or passes on the command line or to an MCP tool means the same thing as the same number in an LDraw file. [S1; our own design]
-- One exception, decided in 0.3.0: a pointer ray belongs to the viewport, so the commands and routes that take one (`part.place_at_ray`, `part.move_at_ray`, `part.duplicate_at_ray`, `part.pick`, and the window's `POST /api/place/preview`, `/api/place/drag` and `/api/place/pick`) take its origin, its direction and a held rotation in the window's scene axes, +Y up, which are LDraw's turned half way round the X axis (`LDRAW.md`, "The one conversion to a +Y-up scene"). Their answers give the resulting pose in LDraw's axes beside the scene's, and every placement they make is stored and reported in LDraw's axes. An agent that works in LDraw positions uses `part.place` and `part.fit`, which take LDraw's axes. [our own design]
+- One exception, decided in 0.3.0: a pointer ray belongs to the viewport, so the commands and routes that take one (`part.place_at_ray`, `part.move_at_ray`, `part.duplicate_at_ray`, `part.pick`, and the window's `POST /api/place/preview`, `/api/place/drag` and `/api/place/pick`) take its origin, its direction and a held rotation in the window's scene axes, +Y up, which are LDraw's turned half way round the X axis (`LDRAW.md`, "The one conversion to a +Y-up scene"). Their answers give the resulting pose in LDraw's axes beside the scene's, and every placement they make is stored and reported in LDraw's axes. An agent that works in LDraw positions uses `part.place` and `part.fit`, which take LDraw's axes for positions and rotations; decided in 0.4.0, `part.fit`'s optional pointer ray (`origin`, `direction`) is in the scene's axes like every other ray, so a ray means one thing wherever it is given. [our own design]
 - Panels that show a height also show it in plates and bricks, because "-48" is harder to read than "6 plates up". [our own design]
 - Rotations are kept as the 3 by 3 matrix an LDraw file carries; panels show them as three angles in degrees about X, Y and Z. [S1; our own design]
 
@@ -215,6 +215,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
   - over a part with snapping on, it seats on the nearest free compatible connectors within reach, as `CONNECTIONS.md` defines; small marks show the connectors it would join; [S22; our own design]
   - over a part with nothing to seat on, or with snapping off, it rests on the surface under the pointer, moved to the grid step; [S22, S14; our own design]
   - over empty ground, it stands on the ground with its lowest point on the ground plane: with snapping on and anti-studs underneath, seated on the ground's stud lattice (section 7.3); otherwise moved to the grid step. [S22; our own design]
+  - decided in 0.4.0: wherever the pointer is, a part never stands inside another part because the point under the pointer was lower than what lies under the rest of it. When the place found at the pointer would cut into another part, the ghost rests instead on the lowest top under its whole footprint where it fits, so a plate held over the open inside of four walls lies across their tops, seated on their studs; with nothing to rest on it keeps the place at the pointer. The rule is `CONNECTIONS.md`, "Resting on what is under the whole footprint". [our own design]
 - With the overlap check on, a place where the ghost would overlap another part is not taken: the ghost stays at the last free place it had and its outline turns to the warning colour while the pointer is over the blocked place. [S22; our own design]
 - When the pointer leaves the viewport the ghost is hidden and the pick is kept; it shows again when the pointer comes back. [our own design]
 
@@ -255,6 +256,12 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The parts being moved never seat on each other; they keep their places relative to one another. [our own design]
 - A move seats the lowest point of what is being moved: the moved part whose lowest point is lowest (the part pressed on, when it is level with that one) is the part that seats under the pointer by the ghost's rules, and the others follow it, so a stack dragged by its top brick stands on whatever is under the pointer. [our own design]
 - Nothing moved with the mouse may end below the ground: when any part of what is being moved, or of copies held under the pointer, would reach below the ground plane, the whole of it is lifted straight up until its lowest point is on the ground. Nudges and typed values stay exact (5.3). [our own design]
+- Decided in 0.4.0, where this section was silent: [our own design]
+  - The pull counts from the press on any part, seated or not, so a press that moves less than six pixels is a click (6.1) whatever is under it.
+  - Shift held at the press adds a part that is not selected to the selection before the drag, and the whole selection moves; without Shift a part that is not selected becomes the selection alone. A press with Ctrl that does not move toggles the part (6.1); one that moves drags with snapping off (7.3) and selects as a plain press does.
+  - Alt held at the press on a part copies instead of moving: copies of what would have moved follow the pointer, the originals stay, and letting go drops the copies, which become the selection, as one undoable change ("Duplicate"). Alt with a left drag from empty space still orbits and Shift with Alt still pans (15.1); only a press on a part is a copy.
+  - While a selection is dragged, the parts stay drawn where they are and a ghost of each shows where it would go, by the ghost's rules of 4.2: seated with its marks, resting on what is under its whole footprint (`CONNECTIONS.md`, "Resting on what is under the whole footprint"), or on the ground; blocked, the ghosts stay at the last free place in the warning colour and letting go there changes nothing.
+  - The engine works out every place: the window sends the pointer's ray on each move and on the drop, and the drop runs the same rule once more, so the parts land where the ghosts were. Each drag is one undo step ("Move"); Esc, or losing the pointer, puts nothing down and adds no step, and the selection the press made stays.
 
 ### 5.2 Rotating
 
@@ -281,6 +288,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - Ctrl+D (Cmd+D on macOS) duplicates the selection as a ghost under the pointer, which is dropped like any ghost; after a drop another copy waits until Esc. [S27; our own design]
 - Decided in 0.3.0, until the window drags a selection (5.1): Ctrl+D copies the selection one grid step across along X (20, 10 or 1 LDU, by the grid step of 7.2), with the originals' colours and rotations, as one undoable change, and the copies become the selection, so the arrow keys or the details panel then put them where they belong. The engine already answers the ghost form for agents (`part.duplicate_at_ray`); the window moves to it with the drag. [our own design]
+- Decided in 0.4.0, now that the window drags: Ctrl+D holds copies of the selection under the pointer, one ghost per part, placed by the same rules as a dragged selection (5.1); a click or Space drops them as one undoable change through `part.duplicate_at_ray`, another set of copies of the same parts then waits under the pointer, and Esc or a right click stops. The copies appear at the pointer's first move. Uses of submodels cannot be held this way (they have no connectors to seat by), so a selection of uses alone keeps the one grid step copy of 0.3.0. [our own design]
 - The stamp tool (key C) does the same from a click: clicking a part, or dragging a box, picks up a copy as a ghost; with a selection already made, choosing the tool picks up a copy of it at once. [S27]
 - Copy, cut and paste use the usual keys. Paste brings the copied parts in as a ghost under the pointer rather than on top of the originals. [S28; our own design]
 - The clipboard holds the copied parts as LDraw lines, so parts can be pasted between FormBlocks windows and into any text editor, and LDraw lines copied from elsewhere can be pasted in. [S1; our own design]
@@ -317,7 +325,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - A click on a part selects that part alone; a click on empty space or the ground clears the selection. [S31]
 - Shift+click adds a part to the selection; Ctrl+click (Cmd+click on macOS) adds it if it is not selected and removes it if it is. [S31; our own design]
-- Dragging from empty space draws a box. Dragged left to right, it selects the parts wholly inside; dragged right to left, it selects every part it touches. With Shift held, the box adds to the selection. [S31; our own design]
+- Dragging from empty space draws a box. Dragged left to right, it selects the parts wholly inside; dragged right to left, it selects every part it touches. With Shift held, the box adds to the selection; with Ctrl held, decided in 0.4.0, it adds the parts it finds that are not selected, or, when all are, takes them away, as a Ctrl click does. Esc while the box is drawn drops it and selects nothing. [S31; our own design]
 - Ctrl+A (Cmd+A) selects every visible part of the submodel being edited; Esc clears the selection. [S28; our own design]
 - Ctrl+I (Cmd+I) inverts: every visible part that was not selected becomes selected and the rest are let go. [S31; our own design]
 
@@ -428,14 +436,14 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The check is off at the first start; the last state chosen is remembered. [our own design]
 - With the check on, placing, dragging and duplicating never put a part where it would overlap; the part stays at the last free place (sections 4 and 5). [S22, S35]
 - With the check off, parts may share space freely. [S35]
-- The check is coarse in 0.x: each part is stood in for by a box fitted to its body without its studs, shrunk a little on every face, so parts that only touch, and studs sitting in the parts above them, never count. The box, the amount it is shrunk and the test are defined in `CONNECTIONS.md`, "The overlap check". [our own design]
+- The check is coarse in 0.x: each part is stood in for by a box fitted to its body without its studs and, since 0.4.0, by a stack of slabs 4 LDU thick that follow the body's outline up its height, so a slope is solid under its face and not above it; all are shrunk a little on every face, so parts that only touch, and studs sitting in the parts above them, never count. The box, the slabs, the amount they are shrunk and the test are defined in `CONNECTIONS.md`, "The overlap check". [our own design]
 - Two parts joined through seated connectors are never reported as overlapping each other. [our own design]
 - The check looks only at the parts being placed or moved against their neighbours, so its cost does not grow with the size of the model. [S35; our own design]
 - Turning the check on looks once over the whole model and marks any overlaps already there; it does not move anything. [our own design]
 
 ### 8.3 Edge cases
 
-- A sloped or round part's box is larger than the part, so the coarse check can refuse a place that would really fit; turning the check off places it anyway (the drag override of section 7.3 turns off snapping, not this check). [S35; our own design]
+- A part's slabs are still larger than the part where it is hollow or round (an arch, a tyre's hole, the cavity under a part), so the coarse check can refuse a place that would really fit; turning the check off places it anyway (the drag override of section 7.3 turns off snapping, not this check). [S35; our own design]
 - Hidden parts take part in the check, because hiding is only a view. [our own design]
 - If the check cannot keep up while a large selection is dragged, the drag carries on and the check runs when the selection is put down, marking any overlap. [S35; our own design]
 
@@ -635,10 +643,11 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 13.1 Model information
 
-- "Model information" in the Model menu opens a panel over the viewport with two tabs: About and Parts list. [S38; our own design]
-- About shows the model's name, author and description, which the person can edit; the file it was opened from; and the library update it was built with. [S12; our own design]
-- About also shows counts: parts in all, different parts, different part and colour pairs, submodels, steps. [S21, S38]
-- About shows the model's size across, deep and high in studs, studs and bricks, and in millimetres. [S1, S21]
+- The parts list is a tab, Parts, in the right column beside Model and Steps; it is not a panel over the viewport. [S38; our own design]
+- In 0.4.0 the window has no model information panel: the facts below are read with `model.info` and changed with `model.set_info`, and the About FormBlocks dialog is about the app, not the model. [our own design]
+- Model information shows the model's name, author and description, which the person can edit; the file it was opened from; and the library update it was built with. [S12; our own design]
+- It also gives counts: parts in all, different parts, different part and colour pairs, submodels, steps. [S21, S38]
+- It gives the model's size across, deep and high in studs, studs and bricks, and in millimetres. [S1, S21]
 - The model's licence line can be left empty or set to a Creative Commons licence; it is written into the file's header. [S10, S12; our own design]
 
 ### 13.2 The parts list
@@ -666,12 +675,13 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 | Id | Window | Kind |
 | --- | --- | --- |
-| `model.info` | About tab | reads only [S21, S38] |
-| `model.set_info` (name, author, description, licence) | About tab | changes the model [S12; our own design] |
-| `parts.list` (scope: model, submodel or up to step; group by) | Parts list tab | reads only [S38, S39] |
+| `model.info` | none yet | reads only [S21, S38] |
+| `model.set_info` (name, author, description, licence) | none yet | changes the model [S12; our own design] |
+| `parts.list` (scope: `model`, `submodel`, `step` for up to the step shown, or `this_step` for the step shown alone; group by; `submodels`: `expand` or `row`; `text`) | Parts tab | reads only [S38, S39] |
 | `parts.list_save` (path, comma or tab) | "Save parts list" | writes a file [S21, S40] |
 
 - `./formblocks cli parts list model.ldr --csv out.csv` reads a model file and writes its parts list without opening a window. [S21; our own design]
+- `submodels` is `expand` (the default: a submodel's parts counted once for each use) or `row` (each use of a submodel is one row of its own). `text` true makes the answer also hold the list as tab separated text with a header row. `parts.list_save` takes the same `scope`, `group` and `submodels`. [our own design]
 
 ## 14. Files
 
@@ -742,7 +752,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 15.1 Orbit, pan, zoom
 
-- Dragging with the right button orbits the camera around its focus point; Alt+left drag (Option on macOS) does the same for a one-button mouse or a trackpad. [S14, S42]
+- Dragging with the right button orbits the camera around its focus point; Alt+left drag (Option on macOS) from empty space does the same for a one-button mouse or a trackpad (Alt+left drag on a part copies it, 5.1). [S14, S42]
 - Dragging with the middle button pans; Shift+right drag and Shift+Alt+left drag also pan. [S14, S42]
 - The wheel zooms towards the point under the pointer; Ctrl+= and Ctrl+minus (Cmd on macOS) zoom in and out at the centre. [S28, S42; our own design]
 - On a trackpad, a two-finger drag orbits, a two-finger drag with Shift pans, and a pinch zooms. [our own design]
@@ -927,8 +937,9 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Shift+left click, Ctrl+left click | add to the selection; toggle in the selection | [S31; our own design] |
 | Left drag from empty space | box selection, direction decides wholly inside or touching | [S31; our own design] |
 | Left drag on a part | move the selection | [S24] |
+| Alt+left drag on a part | copy the selection, decided in 0.4.0 (5.1) | [our own design] |
 | Double click on a use of a submodel; on empty space | enter it; leave to the level above | [S32] |
-| Right drag; Alt+left drag | orbit | [S14, S42] |
+| Right drag; Alt+left drag from empty space | orbit | [S14, S42] |
 | Middle drag; Shift+right drag; Shift+Alt+left drag | pan | [S14, S42] |
 | Wheel | zoom towards the pointer | [S42; our own design] |
 | Middle click | set the focus point under the pointer | [S42; our own design] |
@@ -966,10 +977,12 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 | Id | Window | Kind |
 | --- | --- | --- |
-| `picture.save` (path, width, height, background, ground, step, view or camera) | Save picture, Save | writes a file [S37, S39] |
-| `picture.copy` (same, without path) | Save picture, Copy | clipboard [our own design] |
+| `picture.save` (path, width, height, scale, background, ground, step, view, fade) | Save picture, Save | writes a file [S37, S39] |
+| `picture.steps` (folder, name, and the same size and look) | Save picture, Each Step | writes a file for each step [our own design] |
+| none: the window alone | Save picture, Copy | clipboard [our own design] |
 
-- `./formblocks cli picture save model.ldr out.png --size 1600x1200 --view corner --step 5 --background transparent` draws a picture of a model file without the person opening it; when no window is running, FormBlocks draws it in a hidden window and closes it. [S37; our own design]
+- A picture is drawn by the open window: the engine has no renderer of its own. `./formblocks cli run picture.save path=out.png width=1600 height=1200 view=corner step=5 background=transparent` asks the running window to draw the open model and writes the PNG. With no window open it is refused with a message saying so, and nothing is written; the command line does not open a hidden window. [our own design]
+- Built in 0.4.0: `picture.save` takes `path`, `step` (`shown`, `all` or a number), `width` and `height` (both or neither), `scale` (1, 2 or 4 times the view), `background`, `ground`, `view` (`current` or a named view fitted to the model) and `fade`; `picture.steps` writes one picture per step as `name-01.png`, `name-02.png` and so on into an existing folder. Copy to the clipboard is a button of the window only, not a command. [our own design]
 - An agent can call `picture.save` to look at its own work, which is how an agent checks a build visually. [our own design]
 
 ## 20. Later, described but not in this plan
@@ -1028,9 +1041,10 @@ The ids the engine's catalogue holds in 0.2.0 are the authority. The command tab
 | `parts` | `search`, `show`, `list` (read), `list_save` (file) | `parts.search`, `parts.info`, `parts.list`, `parts.list_save` | 2, 13 [our own design] |
 | `colours` | `list`, `used` (read), `current` (view) | `colours.list`, `colours.used`, `colours.current`; the kind "settings" of 3.4 is registered as view, as for the switches | 3 [our own design] |
 | `library` | `status` (read) | `library.status` | 17 [our own design] |
+| `picture` | `save`, `steps` (file), built in 0.4.0 | `picture.save`, `picture.steps` | 19 [our own design] |
 
 Undo, redo and the history are not catalogue commands: they are the MCP tools `formblocks_undo` and `formblocks_redo`, the command line's `undo` and `redo`, and the engine's history route (`edit.undo`, `edit.redo`, `edit.history` of 16.4). Fetching the library, using another library folder and checking for an update are the engine's library routes and the command line's `library fetch`, `library use` and `library check-update`, never catalogue commands, so no agent tool can start a fetch (17.5). [our own design]
 
-Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`; `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `hide.list`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `camera.get`, `camera.set`, `camera.orbit`, `camera.pan`, `camera.zoom`, `camera.fit`, `camera.view`, `camera.projection`; `prefs.get`, `prefs.set`, `prefs.reset`; `keys.list`, `keys.set`; `picture.save`, `picture.copy`. [our own design]
+Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`; `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `hide.list`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `camera.get`, `camera.set`, `camera.orbit`, `camera.pan`, `camera.zoom`, `camera.fit`, `camera.view`, `camera.projection`; `prefs.get`, `prefs.set`, `prefs.reset`; `keys.list`, `keys.set`; `picture.copy`, which stays a button of the window (19). [our own design]
 
 - A command added later is added to this section in the same change, with its kind. An id, once released, is not renamed: agents and saved scripts call it. [our own design]

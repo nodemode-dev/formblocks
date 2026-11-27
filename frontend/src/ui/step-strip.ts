@@ -1,7 +1,8 @@
 import type { StepInfo } from '../io/api';
 import { commands, keyLabel, type WindowCommand } from './commands';
 import { docStore } from './doc-store';
-import { el, patchList, q, setAttr, setClass, setDisabled, setText, setTitle } from './dom';
+import { viewExtras, whenExtras } from '../view/extras';
+import { el, patchList, q, setAttr, setClass, setDisabled, setText, setTitle, store, stored } from './dom';
 import { icon } from './icons';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
@@ -29,7 +30,30 @@ function moveSelection(by: number): void {
   void runCommand('step.move_parts', { ids, step: Math.min(to, docStore.state.steps + 1) });
 }
 
+const FADE_KEY = 'formblocks.fadeSteps';
+let fading = stored(FADE_KEY) !== 'off';
+const fadeWatchers = new Set<() => void>();
+
+function lookNow(): void {
+  const x = viewExtras();
+  if (!x) return;
+  const s = docStore.state;
+  x.setFade(fading);
+  x.setLastStep(s.steps > 1 && s.step === s.steps ? s.step : null);
+}
+
+function toggleFade(): void {
+  fading = !fading;
+  store(FADE_KEY, fading ? 'on' : 'off');
+  lookNow();
+  for (const fn of fadeWatchers) fn();
+}
+
+docStore.onChange(() => lookNow());
+whenExtras(lookNow);
+
 commands.add(
+  { id: 'step.fade', title: S.walk.fade.title, summary: S.walk.fade.summary, icon: 'fade', group: S.group.step, run: toggleFade },
   cmd('step.first', T.first, 'first', 'Home', () => goto(1), notFirst),
   cmd('step.prev', T.prev, 'prev', ',', () => goto(docStore.state.step - 1), notFirst),
   cmd('step.next', T.next, 'next', '.', () => goto(docStore.state.step + 1), notLast),
@@ -61,7 +85,15 @@ onShellMounted(({ hosts }) => {
   const last = button('step.last');
   nav.append(first, prev, next, last);
   const brk = button('step.break');
-  q(strip, '.ui-strip-tools').append(brk);
+  const fade = button('step.fade');
+  fade.title = S.walk.fade.title;
+  const paintFade = (): void => {
+    setClass(fade, 'is-on', fading);
+    setAttr(fade, 'aria-pressed', String(fading));
+  };
+  fadeWatchers.add(paintFade);
+  paintFade();
+  q(strip, '.ui-strip-tools').append(fade, brk);
   setAttr(chips, 'aria-label', S.region.strip);
 
   chips.addEventListener('click', (e) => {

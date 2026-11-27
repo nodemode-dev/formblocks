@@ -47,12 +47,13 @@ Where two walls meet, let one wall run through the corner cell in one course and
 - A half turn about Y, `rotation` `[-1,0,0, 0,1,0, 0,0,-1]`, makes it face the back.
 - Lay a flat layer of plates on the walls first, so every slope has studs under its whole footprint.
 - A gable roof: a row of slopes facing front along the front edge and a row facing back along the back edge. Each further row steps in by one stud and up by one brick, standing on the studs of the row below and on filler bricks behind it. Close the ridge with plates or tiles over the last studs.
-- The overlap check's box fills the space above a slope's face, so with the check on a part right over a sloped face can be refused although it would fit. Keep parts clear of sloped faces, or tell the person why the check refuses.
+- The overlap check follows a slope's face in slabs 4 LDU thick, so a part held clear above the face is not refused, but one cutting into the face is. The slabs step by half a plate, so a part within a few LDU of the face can still be reported; tell the person why when it is.
 
 ## After each course
 
 - Every part in it answered `seated: true`.
 - `overlap.check` answers `count: 0` (it is cheap; run it per course on a large build).
 - `step.list` shows the course in its own step.
+- With the window open, a `picture.save` from the corner, read back, shows the course on its line and level (`sub-skills/pictures/SUB-SKILL.md`). Do this at least after the walls and after the roof.
 
 The worked examples carry all of this out: `examples/wall.md`, `examples/house.md`, `examples/table.md`.

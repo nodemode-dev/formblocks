@@ -12,8 +12,6 @@ interface Candidate {
   entry: number;
   batch: Batch;
   slot: number;
-  inverse: THREE.Matrix4;
-  world: THREE.Matrix4;
 }
 
 const a = new THREE.Vector3();
@@ -22,30 +20,44 @@ const c = new THREE.Vector3();
 const hitLocal = new THREE.Vector3();
 const hitWorld = new THREE.Vector3();
 const local = new THREE.Ray();
+const world = new THREE.Matrix4();
+const inverse = new THREE.Matrix4();
+const spare: Candidate[] = [];
+const candidates: Candidate[] = [];
+const GROUND = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const nearer =(x: Candidate, y: Candidate): number => x.entry - y.entry;
+
+function aim(ray: THREE.Ray, batch: Batch, slot: number): void {
+  batch.matrixAt(slot, world);
+  inverse.copy(world).invert();
+  local.copy(ray).applyMatrix4(inverse);
+}
 
 export function pickRay(ray: THREE.Ray, batches: Iterable<Batch>, pickOf: (key: string) => string | null): Hit | null {
-  const candidates: Candidate[] = [];
+  candidates.length = 0;
   for (const batch of batches) {
     const shape = batch.shape;
     if (!shape) continue;
     for (let slot = 0; slot < batch.count; slot++) {
       const key = batch.owners[slot] ?? '';
       if (!pickOf(key)) continue;
-      const world = batch.matrixAt(slot, new THREE.Matrix4());
-      const inverse = world.clone().invert();
-      local.copy(ray).applyMatrix4(inverse);
+      aim(ray, batch, slot);
       if (!local.intersectBox(shape.box, hitLocal)) continue;
       const entry = hitWorld.copy(hitLocal).applyMatrix4(world).distanceTo(ray.origin);
-      candidates.push({ entry, batch, slot, inverse, world });
+      const held = spare[candidates.length] ?? (spare[candidates.length] = { entry, batch, slot });
+      held.entry = entry;
+      held.batch = batch;
+      held.slot = slot;
+      candidates.push(held);
     }
   }
-  candidates.sort((x, y) => x.entry - y.entry);
+  candidates.sort(nearer);
   let best: Hit | null = null;
   for (const cand of candidates) {
     if (best && cand.entry > best.distance) break;
     const shape = cand.batch.shape;
     if (!shape) continue;
-    local.copy(ray).applyMatrix4(cand.inverse);
+    aim(ray, cand.batch, cand.slot);
     const p = shape.positions;
     for (let t = 0; t < shape.triangles; t++) {
       const o = t * 9;
@@ -53,7 +65,7 @@ export function pickRay(ray: THREE.Ray, batches: Iterable<Batch>, pickOf: (key: 
       b.set(p[o + 3] ?? 0, p[o + 4] ?? 0, p[o + 5] ?? 0);
       c.set(p[o + 6] ?? 0, p[o + 7] ?? 0, p[o + 8] ?? 0);
       if (!local.intersectTriangle(a, b, c, false, hitLocal)) continue;
-      hitWorld.copy(hitLocal).applyMatrix4(cand.world);
+      hitWorld.copy(hitLocal).applyMatrix4(world);
       const distance = hitWorld.distanceTo(ray.origin);
       if (best && distance >= best.distance) continue;
       const key = cand.batch.owners[cand.slot] ?? '';
@@ -64,8 +76,7 @@ export function pickRay(ray: THREE.Ray, batches: Iterable<Batch>, pickOf: (key: 
 }
 
 export function groundHit(ray: THREE.Ray): THREE.Vector3 | null {
-  const out = new THREE.Vector3();
-  return ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), out);
+  return ray.intersectPlane(GROUND, new THREE.Vector3());
 }
 
 export interface ScreenRect {

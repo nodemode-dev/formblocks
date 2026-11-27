@@ -48,19 +48,20 @@ attribute vec3 ctlA;
 attribute vec3 ctlB;
 varying vec4 vFbTint;
 varying float vKeep;
-vec2 onScreen(vec3 p) {
-  vec4 c = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0);
+vec2 onScreen(mat4 m, vec3 p) {
+  vec4 c = m * vec4(p, 1.0);
   return c.xy / c.w;
 }
 void main() {
   #include <color_vertex>
   vFbTint = ${LINE_TINT};
-  vec2 a = onScreen(segA);
-  vec2 d = onScreen(segB) - a;
-  vec2 c0 = onScreen(ctlA) - a;
-  vec2 c1 = onScreen(ctlB) - a;
+  mat4 m = projectionMatrix * (modelViewMatrix * instanceMatrix);
+  vec2 a = onScreen(m, segA);
+  vec2 d = onScreen(m, segB) - a;
+  vec2 c0 = onScreen(m, ctlA) - a;
+  vec2 c1 = onScreen(m, ctlB) - a;
   vKeep = (d.x * c0.y - d.y * c0.x) * (d.x * c1.y - d.y * c1.x) >= 0.0 ? 1.0 : 0.0;
-  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+  gl_Position = vKeep > 0.5 ? m * vec4(position, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
 }
 `;
 

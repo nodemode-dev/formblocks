@@ -1,0 +1,191 @@
+from contextlib import contextmanager
+from pathlib import Path
+
+from app.cmd.registry import CommandError, Param, command, precheck
+from app.doc import files
+from app.services.picture import NO_WINDOW, SIDE_MAX, SIDE_MIN, PictureProblem, broker, png_path, write_png
+
+BACKGROUNDS = ("scene", "white", "transparent")
+VIEWS = ("current", "front", "back", "left", "right", "top", "bottom", "corner")
+SCALES = (1, 2, 4)
+STEPS_MAX = 999
+
+SIZE = (
+    Param("width", "integer", "The picture's width in pixels, %d to %d; the view's own width times scale when left out." % (SIDE_MIN, SIDE_MAX), False),
+    Param("height", "integer", "The picture's height in pixels, %d to %d; the view's own height times scale when left out." % (SIDE_MIN, SIDE_MAX), False),
+    Param("scale", "integer", "1, 2 or 4: the view's own size times this, when width and height are left out; 1 when left out.", False),
+)
+LOOK = (
+    Param("background", "string", "scene for the view's own background, white, or transparent; scene when left out.", False, 12),
+    Param("ground", "boolean", "Draw the ground grid and the axes; true when left out.", False),
+    Param("view", "string", "current for the camera as the person left it, or front, back, left, right, top, bottom or corner, fitted to the model; current when left out.", False, 12),
+    Param("fade", "boolean", "Draw the parts of earlier steps faded so the step's own parts stand out; the window's own choice when left out.", False),
+)
+
+
+def _choice(value, allowed, field: str, default):
+    chosen = default if value is None else str(value).strip().lower()
+    if chosen not in allowed:
+        raise CommandError("%s is one of %s." % (field, ", ".join(str(a) for a in allowed)))
+    return chosen
+
+
+def _side(value, field: str):
+    if value is None:
+        return None
+    if not SIDE_MIN <= value <= SIDE_MAX:
+        raise CommandError("%s is %d to %d pixels, not %d." % (field, SIDE_MIN, SIDE_MAX, value))
+    return value
+
+
+def _spec(doc, width, height, scale, background, ground, view, fade) -> dict:
+    w, h = _side(width, "width"), _side(height, "height")
+    if (w is None) != (h is None):
+        raise CommandError("width and height: give both, or neither for the view's own size.")
+    if scale is not None and scale not in SCALES:
+        raise CommandError("scale is 1, 2 or 4, not %d." % scale)
+    return {
+        "width": w,
+        "height": h,
+        "scale": scale or 1,
+        "background": _choice(background, BACKGROUNDS, "background", "scene"),
+        "ground": True if ground is None else ground,
+        "view": _choice(view, VIEWS, "view", "current"),
+        "fade": fade,
+        "submodel": doc.model.name_of(doc.editing),
+    }
+
+
+def _step(doc, step) -> int | str:
+    if step is None or str(step).strip().lower() in ("", "shown"):
+        return "shown"
+    text = str(step).strip().lower()
+    if text == "all":
+        return "all"
+    if not text.isdigit():
+        raise CommandError("step is shown, all, or a step number from 1.")
+    count = doc.model.step_count(doc.editing)
+    number = int(text)
+    if not 1 <= number <= count:
+        raise CommandError("step is from 1 to %d, the steps of %s, not %d." % (count, doc.model.name_of(doc.editing), number))
+    return number
+
+
+@contextmanager
+def _unlocked(doc):
+    held = 0
+    while doc.lock._is_owned():
+        doc.lock.release()
+        held += 1
+    try:
+        yield
+    finally:
+        for _ in range(held):
+            doc.lock.acquire()
+
+
+def _draw(doc, spec: dict, step) -> bytes:
+    asked = dict(spec, step=step, revision=doc.revision)
+    try:
+        with _unlocked(doc):
+            return broker.ask(asked)
+    except PictureProblem as err:
+        raise CommandError(str(err)) from None
+
+
+def _write(given: str, data: bytes, field: str) -> dict:
+    try:
+        return write_png(given, data, field)
+    except (PictureProblem, files.FileProblem) as err:
+        raise CommandError(str(err)) from None
+
+
+def _target(given: str, field: str):
+    try:
+        return png_path(given, field)
+    except (PictureProblem, files.FileProblem) as err:
+        raise CommandError(str(err)) from None
+
+
+@command(
+    "picture.save",
+    "Save Picture",
+    "Draw the view as a PNG file in the open window, off screen at the size asked, and write it: the step shown, a step by number or the whole model, on the scene's background, white or transparent, with or without the ground grid and axes. Needs the FormBlocks window open.",
+    params=(
+        Param("path", "string", "The full path of the PNG file to write, ending in .png.", True, 4096),
+        Param("step", "string", "shown for the step shown, all for the whole model, or a step number; shown when left out.", False, 8),
+        *SIZE,
+        *LOOK,
+    ),
+    kind="file",
+)
+def save(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None) -> dict:
+    target = _target(path, "path")
+    spec = _spec(doc, width, height, scale, background, ground, view, fade)
+    chosen = _step(doc, step)
+    data = _draw(doc, spec, chosen)
+    return _write(str(target), data, "path") | {"step": chosen, "view": spec["view"], "background": spec["background"]}
+
+
+@command(
+    "picture.steps",
+    "Save Step Pictures",
+    "Draw one PNG for every step of the submodel being edited, each showing the steps up to it, and write them into a folder as name-01.png, name-02.png and so on. Needs the FormBlocks window open.",
+    params=(
+        Param("folder", "string", "The full path of an existing folder to write the pictures into.", True, 4096),
+        Param("name", "string", "The start of each file's name; step when left out.", False, 80),
+        *SIZE,
+        *LOOK,
+    ),
+    kind="file",
+)
+def steps(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None) -> dict:
+    try:
+        where = files.resolve(folder, "folder")
+    except files.FileProblem as err:
+        raise CommandError(str(err)) from None
+    if not where.is_dir():
+        raise CommandError("folder is not an existing folder: %s." % where)
+    stem = " ".join((name or "step").split()).strip(". ") or "step"
+    if any(c in stem for c in '/\\:*?"<>|'):
+        raise CommandError("name cannot hold / \\ : * ? \" < > or |.")
+    spec = _spec(doc, width, height, scale, background, ground, view, fade)
+    count = doc.model.step_count(doc.editing)
+    if count > STEPS_MAX:
+        raise CommandError("This submodel has %d steps; at most %d pictures are written at once." % (count, STEPS_MAX))
+    digits = max(2, len(str(count)))
+    written = []
+    for number in range(1, count + 1):
+        target = Path(where) / ("%s-%0*d.png" % (stem, digits, number))
+        data = _draw(doc, spec, number)
+        written.append(_write(str(target), data, "folder")["written"])
+    return {"folder": str(where), "written": written, "count": len(written), "submodel": spec["submodel"]}
+
+
+def _window() -> None:
+    if not broker.window_open():
+        raise CommandError(NO_WINDOW)
+
+
+@precheck("picture.save")
+def save_first(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None) -> None:
+    _target(path, "path")
+    _spec(doc, width, height, scale, background, ground, view, fade)
+    _step(doc, step)
+    _window()
+
+
+@precheck("picture.steps")
+def steps_first(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None) -> None:
+    try:
+        where = files.resolve(folder, "folder")
+    except files.FileProblem as err:
+        raise CommandError(str(err)) from None
+    if not where.is_dir():
+        raise CommandError("folder is not an existing folder: %s." % where)
+    if any(c in (name or "") for c in '/\\:*?"<>|'):
+        raise CommandError("name cannot hold / \\ : * ? \" < > or |.")
+    _spec(doc, width, height, scale, background, ground, view, fade)
+    if doc.model.step_count(doc.editing) > STEPS_MAX:
+        raise CommandError("This submodel has more than %d steps; at most %d pictures are written at once." % (STEPS_MAX, STEPS_MAX))
+    _window()

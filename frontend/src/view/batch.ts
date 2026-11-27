@@ -10,6 +10,7 @@ export type Tint = readonly [number, number, number, number];
 export class Batch {
   shape: PartShape | null = null;
   count = 0;
+  private linesOn = true;
   owners: string[] = [];
   private capacity = FIRST;
   private matrices = new Float32Array(FIRST * 16);
@@ -71,6 +72,12 @@ export class Batch {
     }
   }
 
+  showLines(on: boolean): void {
+    if (on === this.linesOn) return;
+    this.linesOn = on;
+    this.sync();
+  }
+
   matrixAt(slot: number, out: THREE.Matrix4): THREE.Matrix4 {
     return out.fromArray(this.matrices, slot * 16);
   }
@@ -112,7 +119,7 @@ export class Batch {
     }
     for (const lines of this.lines) {
       (lines.geometry as THREE.InstancedBufferGeometry).instanceCount = this.count;
-      lines.visible = this.count > 0;
+      lines.visible = this.count > 0 && this.linesOn;
     }
   }
 

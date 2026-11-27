@@ -1,0 +1,49 @@
+import { ApiError, keyHeaders } from '../io/api';
+import { viewExtras } from '../view/extras';
+import { SIDE_MAX, SIDE_MIN, type PictureSpec } from '../view/picture';
+
+export { SIDE_MAX, SIDE_MIN };
+export type { PictureSpec };
+
+export interface Written { written: string; width: number; height: number; bytes: number }
+
+export function viewSize(scale: number): { width: number; height: number } {
+  const size = viewExtras()?.size() ?? { width: 1280, height: 720 };
+  const fit = (n: number): number => Math.max(SIDE_MIN, Math.min(SIDE_MAX, Math.round(n * scale)));
+  return { width: fit(size.width), height: fit(size.height) };
+}
+
+export function drawn(spec: PictureSpec): Promise<Blob> {
+  const extras = viewExtras();
+  if (!extras) return Promise.reject(new Error('The 3D view is not open in this window.'));
+  return extras.picture(spec);
+}
+
+async function send(path: string, body: Blob | null): Promise<Response> {
+  try {
+    return await fetch(path, { method: 'POST', headers: keyHeaders(), body });
+  } catch {
+    throw new ApiError(0, 'The engine is not reachable');
+  }
+}
+
+async function reason(res: Response): Promise<string> {
+  try {
+    const data = await res.json() as { detail?: unknown };
+    if (typeof data.detail === 'string') return data.detail;
+  } catch {
+    return res.statusText || `The engine answered ${res.status}`;
+  }
+  return res.statusText || `The engine answered ${res.status}`;
+}
+
+export async function writePicture(blob: Blob, path: string): Promise<Written> {
+  const res = await send(`/api/picture/file?path=${encodeURIComponent(path)}`, blob);
+  if (!res.ok) throw new ApiError(res.status, await reason(res));
+  return await res.json() as Written;
+}
+
+export async function answerPicture(id: string, blob: Blob | null, error: string | null): Promise<void> {
+  const query = error ? `?error=${encodeURIComponent(error.slice(0, 400))}` : '';
+  await send(`/api/picture/answer/${encodeURIComponent(id)}${query}`, blob);
+}

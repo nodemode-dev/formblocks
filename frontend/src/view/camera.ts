@@ -6,6 +6,7 @@ const MAX_DISTANCE = 2e5;
 const SLIDE_MS = 200;
 const FIT_MARGIN = 1.12;
 const Y = new THREE.Vector3(0, 1, 0);
+const X = new THREE.Vector3(1, 0, 0);
 
 interface Pose {
   target: THREE.Vector3;
@@ -26,7 +27,9 @@ export class CameraRig {
   private slide = 0;
   private goal: Pose | null = null;
   private readonly v = new THREE.Vector3();
+  private readonly w = new THREE.Vector3();
   private readonly q = new THREE.Quaternion();
+  private readonly pitched = new THREE.Quaternion();
 
   constructor() {
     this.apply();
@@ -64,8 +67,8 @@ export class CameraRig {
     const speed = (2 * Math.PI) / Math.max(this.height, 400);
     this.q.setFromAxisAngle(Y, -dx * speed);
     this.turn.premultiply(this.q);
-    const pitched = this.turn.clone().multiply(this.q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -dy * speed));
-    if (new THREE.Vector3(0, 1, 0).applyQuaternion(pitched).y >= -1e-6) this.turn.copy(pitched);
+    const pitched = this.pitched.copy(this.turn).multiply(this.q.setFromAxisAngle(X, -dy * speed));
+    if (this.v.copy(Y).applyQuaternion(pitched).y >= -1e-6) this.turn.copy(pitched);
     this.turn.normalize();
     this.apply();
   }
@@ -73,7 +76,8 @@ export class CameraRig {
   pan(dx: number, dy: number): void {
     this.stop();
     const scale = this.unitsPerPixel();
-    this.target.addScaledVector(this.right, -dx * scale).addScaledVector(this.up, dy * scale);
+    this.target.addScaledVector(this.v.set(1, 0, 0).applyQuaternion(this.turn), -dx * scale);
+    this.target.addScaledVector(this.v.set(0, 1, 0).applyQuaternion(this.turn), dy * scale);
     this.apply();
   }
 
@@ -82,8 +86,9 @@ export class CameraRig {
     const next = THREE.MathUtils.clamp(this.distance * factor, MIN_DISTANCE, MAX_DISTANCE);
     const k = next / this.distance;
     if (towards) {
-      const along = this.v.copy(towards).sub(this.target).dot(this.forward);
-      const point = this.v.copy(towards).addScaledVector(this.forward, -along);
+      const forward = this.w.set(0, 0, -1).applyQuaternion(this.turn);
+      const along = this.v.copy(towards).sub(this.target).dot(forward);
+      const point = this.v.copy(towards).addScaledVector(forward, -along);
       this.target.lerp(point, 1 - k);
     }
     this.distance = next;
@@ -122,9 +127,8 @@ export class CameraRig {
   }
 
   ray(x: number, y: number, out: THREE.Ray): THREE.Ray {
-    const ndc = new THREE.Vector2((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1);
     out.origin.setFromMatrixPosition(this.camera.matrixWorld);
-    out.direction.set(ndc.x, ndc.y, 0.5).unproject(this.camera).sub(out.origin).normalize();
+    out.direction.set((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1, 0.5).unproject(this.camera).sub(out.origin).normalize();
     return out;
   }
 

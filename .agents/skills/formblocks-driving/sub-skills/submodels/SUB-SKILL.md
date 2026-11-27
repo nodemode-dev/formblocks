@@ -42,3 +42,5 @@ A model is a tree: the main model at the top, holding placements of parts and us
 - Packing needs placements of one submodel; ids from two are refused.
 - A submodel whose last use was deleted stays in the model, unused, until deleted.
 - The main model cannot be deleted.
+- A use has no studs of its own to seat by: the pointer commands refuse to carry it (`part.move_at_ray` answers "move it with part.move"), and in the window a pull on a use does not move it. Move uses with `part.move` or `part.set_transform`.
+- The parts list counts a submodel's parts once per use; `submodels: row` lists each use as one row of its own instead (`sub-skills/parts-list/SUB-SKILL.md`).

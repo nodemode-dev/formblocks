@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import './viewport.css';
 import { CameraRig } from './camera';
 import { ColourTable } from './colours';
+import { bindExtras } from './extras';
 import type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
 import { Gestures, type Mods } from './gestures';
 import { Ghost } from './ghost';
@@ -9,6 +10,7 @@ import { Ground } from './ground';
 import { makeLights } from './lights';
 import { Materials } from './materials';
 import { ModelScene } from './model-scene';
+import { Pace } from './pace';
 import { aimOf } from './named-views';
 import { groundHit, pickBox, pickRay, type Hit, type ScreenRect } from './pick';
 import { ShapeStore } from './shapes';
@@ -18,10 +20,12 @@ import { readInk } from './tokens';
 export type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
 export { missingTokens } from './tokens';
 
+const pickMode = (mods: Mods): 'set' | 'add' | 'toggle' => (mods.toggle ? 'toggle' : mods.shift ? 'add' : 'set');
+
 export interface ViewportDeps {
   fetchMesh(part: string): Promise<ArrayBuffer>;
   colours(): Promise<ViewColour[]>;
-  onPick(ids: string[], additive: boolean): void;
+  onPick(ids: string[], mode: 'set' | 'add' | 'toggle'): void;
   onHover(id: string | null): void;
   onPointer(ray: PointerRay, phase: PointerPhase): void;
 }
@@ -79,9 +83,11 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const ghost = new Ghost(shapes, table, materials, ink, invalidate, tableReady);
   const thumbs = new Thumbnails((part) => shapes.load(part), table, materials, tableReady);
   scene.add(lights.group, ground.mesh, model.root, ghost.group);
+  const pace = new Pace(model, rig.camera, invalidate);
 
   function draw(): void {
     frame = 0;
+    pace.before(performance.now());
     if (renderer.getPixelRatio() !== Math.min(window.devicePixelRatio || 1, 2)) resize();
     if (boundsDirty) {
       boundsDirty = false;
@@ -144,8 +150,19 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     boxEl.style.height = `${rect.y1 - rect.y0}px`;
   };
   let boxStartX = 0;
+  const drags = Ghost.many(shapes, table, materials, () => ink, invalidate, tableReady);
+  scene.add(drags.group);
 
   const gestures = new Gestures(canvas, {
+    partAt: (x, y) => (ghost.active ? null : hitAt(x, y)?.id ?? null),
+    rayAt: (x, y) => {
+      rig.ray(x, y, ray);
+      return { origin: [ray.origin.x, ray.origin.y, ray.origin.z], dir: [ray.direction.x, ray.direction.y, ray.direction.z] };
+    },
+    showDrag: (ghosts, moving) => {
+      drags.set(ghosts);
+      model.setDragged(ghosts && moving ? ghosts.map((g) => g.id) : []);
+    },
     orbit: (dx, dy) => rig.orbit(dx, dy),
     pan: (dx, dy) => rig.pan(dx, dy),
     zoomAt: (factor, x, y) => {
@@ -160,15 +177,15 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     },
     click: (x, y, mods: Mods) => {
       const hit = hitAt(x, y);
-      if (hit) deps.onPick([hit.id], mods.shift || mods.toggle);
-      else if (!mods.shift && !mods.toggle) deps.onPick([], false);
+      if (hit) deps.onPick([hit.id], pickMode(mods));
+      else if (!mods.shift && !mods.toggle) deps.onPick([], 'set');
     },
     boxing: (rect) => {
       if (rect && boxEl.hidden) boxStartX = rect.x0;
       showBox(rect, !!rect && rect.x0 < boxStartX);
     },
     box: (rect, whollyInside, mods) => {
-      deps.onPick(pickBox(rect, whollyInside, model.drawn(), (key) => model.pickOf(key), rig.camera, width, height), mods.shift);
+      deps.onPick(pickBox(rect, whollyInside, model.drawn(), (key) => model.pickOf(key), rig.camera, width, height), pickMode(mods));
     },
     hover: (x, y) => {
       hoverAt = { x, y };
@@ -216,6 +233,16 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       if (!interacted) rig.look(aimOf('iso').from, aimOf('iso').up, frameBox(), false);
     });
   };
+
+  bindExtras({
+    renderer, scene, rig, model, ground, lights,
+    hide: [ghost.group],
+    ink: () => ink,
+    fullBox: () => model.hiddenBox(),
+    redraw: touched,
+    size: () => ({ width, height }),
+    frame: (box) => rig.frame(box, null, true),
+  });
 
   let shownPath: string | null | undefined;
   const setDoc = (doc: ViewDoc): void => {
@@ -267,6 +294,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       if (frame) cancelAnimationFrame(frame);
       if (hoverFrame) cancelAnimationFrame(hoverFrame);
       rig.stop();
+      pace.dispose();
       observer.disconnect();
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('webglcontextrestored', restored);
