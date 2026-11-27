@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The four kinds of selection take add · 0.6.0 (app/cmd/commands/select.py, app/cmd/commands/select_kind.py)
+
+`SPEC.md` 6.2: in any pick mode Shift+click adds what the mode would select to the selection already made, so kinds can be combined. `select.by_colour`, `select.by_part`, `select.by_part_colour` and `select.attached` each take `add`; with it true the parts found are appended to the selection, each once and after the ones already there, through one helper (`select.choose`). One command per click keeps it a single change of the selection, which a window adding the found ids itself would have made two. Checked on 9230 through the window: same colour with Shift added the green parts to a yellow one.
+
 ## select.by_part_colour and select.attached · 0.6.0 (app/cmd/commands/select_kind.py)
 
 `SPEC.md` 6.2 and 6.5 name four kinds; `select.by_colour` and `select.by_part` were built, these are the other two. Both start from given placements or the selection, as the Select menu's "same as selected" entries and a click in a pick mode need. Same part and colour matches the pair, by the same part key `select.by_part` uses, so a printed part is a different part. Attached walks outward from the start through every neighbour whose connectors are seated with the current part's (`connect.joined`, the test the overlap check uses for a fitted pair: studs, clips on bars, hinges), however far the chain goes; hidden parts are passed over and so break a chain, since a hidden part offers no connectors (9.3), and a use of a submodel joins nothing because it has no connectors of its own. Checked on 9230: a stack of two 3001 and a 3003, with a loose 3001 beside it, gave the stack from either end, the loose brick alone, and only the bottom brick once the middle one was hidden.

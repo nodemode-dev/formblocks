@@ -1,5 +1,5 @@
 from app.cmd import args, fitting
-from app.cmd.commands.select import _answer, _pickable, _visible
+from app.cmd.commands.select import ADD, _answer, _pickable, _visible, choose
 from app.cmd.registry import CommandError, Param, command
 from app.connect import Placed, Pose, joined, neighbours
 from app.doc.model import key_of
@@ -20,12 +20,12 @@ def _from(doc, ids: list | None, what: str) -> list[str]:
     "select.by_part_colour",
     "Select Same Part and Colour",
     "Select every visible placement that matches one of the given placements, or of the selection, in both its part and its colour; a printed part is a different part.",
-    params=(FROM,),
+    params=(FROM, ADD),
     kind="view",
 )
-def select_by_part_colour(doc, ids: list | None = None) -> dict:
+def select_by_part_colour(doc, ids: list | None = None, add: bool | None = None) -> dict:
     wanted = {(key_of(doc.model.placement(pid)["part"]), doc.model.placement(pid)["colour"]) for pid in _from(doc, ids, "match")}
-    doc.view["selection"] = [pid for pid in _visible(doc) if (key_of(doc.model.placement(pid)["part"]), doc.model.placement(pid)["colour"]) in wanted]
+    choose(doc, [pid for pid in _visible(doc) if (key_of(doc.model.placement(pid)["part"]), doc.model.placement(pid)["colour"]) in wanted], add)
     return _answer(doc)
 
 
@@ -40,10 +40,10 @@ def _placed(doc, pid: str) -> Placed | None:
     "select.attached",
     "Select Attached",
     "Select the given placements, or the selection, and every visible placement joined to them through seated connectors, however far the chain goes; a use of a submodel joins nothing.",
-    params=(FROM,),
+    params=(FROM, ADD),
     kind="view",
 )
-def select_attached(doc, ids: list | None = None) -> dict:
+def select_attached(doc, ids: list | None = None, add: bool | None = None) -> dict:
     start = _from(doc, ids, "start from")
     key = doc.editing
     stamp = fitting.stamp_of(doc)
@@ -65,5 +65,5 @@ def select_attached(doc, ids: list | None = None) -> dict:
                 seen.add(other.key)
                 found.append(other.key)
                 frontier.append(other.key)
-    doc.view["selection"] = found
+    choose(doc, found, add)
     return _answer(doc)
