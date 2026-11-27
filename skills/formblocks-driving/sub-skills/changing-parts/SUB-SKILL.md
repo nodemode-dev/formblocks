@@ -1,6 +1,6 @@
 ---
 name: changing-parts
-description: Changes parts already placed in a FormBlocks model: moving by an offset, setting an exact position or rotation, turning by quarter turns, duplicating, recolouring, hiding, showing and deleting, each as one undo step. Use when asked to move, shift, turn, rotate, copy, repeat, recolour, hide, show or remove placements, or to undo such a change.
+description: Changes parts already placed in a FormBlocks model by moving by an offset, setting an exact position or rotation, turning by quarter turns, duplicating, recolouring, hiding, showing and deleting, each as one undo step. Use when asked to move, shift, turn, rotate, copy, repeat, recolour, hide, show or remove placements, or to undo such a change.
 ---
 
 # Changing parts

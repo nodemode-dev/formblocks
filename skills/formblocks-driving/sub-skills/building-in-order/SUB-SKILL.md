@@ -1,6 +1,6 @@
 ---
 name: building-in-order
-description: Plans and builds brick structures in FormBlocks bottom up and strong: walls in overlapping courses, interlocked corners, openings with a lintel, plates and tiles, and roofs of slopes. Use when asked to build a wall, a house, a tower, furniture or any structure of more than a few parts, or when a build comes out loose, floating or overlapping.
+description: Plans and builds brick structures in FormBlocks bottom up and strong, with walls in overlapping courses, interlocked corners, openings with a lintel, plates and tiles, and roofs of slopes. Use when asked to build a wall, a house, a tower, furniture or any structure of more than a few parts, or when a build comes out loose, floating or overlapping.
 ---
 
 # Building in order
