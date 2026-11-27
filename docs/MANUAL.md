@@ -338,7 +338,7 @@ A model never contains a library part's own lines: it refers to `3001.dat` by na
 - **New Model** (Ctrl+N) starts a model called Untitled with one empty step.
 - **Open...** (Ctrl+O) opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file. A small box asks for its full path and lists your **recent files** under it; the start card lists them too. A `.dat` file, which is a single part, opens as a new model holding one of that part.
 - **Save** (Ctrl+S) writes to the file the model came from when it is a `.fblk`. A model that was never saved, or that came from an LDraw file, asks where first.
-- **Save As...** (Ctrl+Shift+S) asks for a path. Its box says: a path ending in `.fblk` is the project file; `.ldr` or `.mpd` exports LDraw without FormBlocks' own state. After saving, the status bar says "Saved house.ldr."
+- **Save As...** (Ctrl+Shift+S) asks for a path. The box starts with the path of the file the model came from, already selected, so typing replaces it. Its text says: a path ending in `.fblk` is the project file; `.ldr` or `.mpd` exports LDraw without FormBlocks' own state. After saving, the status bar says "Saved house.ldr."
 - A dot after the model's name in the top bar means unsaved changes. Starting a new model or opening another one with unsaved changes asks **Save**, **Discard** or **Cancel**.
 
 The engine keeps the open model, so reloading the window shows the same model and the same selection. That is not a save: nothing is written to your file until you save.
