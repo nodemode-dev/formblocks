@@ -273,7 +273,17 @@ def pivot_box(doc, ids: list) -> tuple[list, list] | None:
 
 
 def hinge_of(doc, ids: list) -> tuple[list, list] | None:
-    return None
+    try:
+        from app.connect import hinge_axes
+    except ImportError:
+        return None
+    if len(ids) != 1 or doc.model.find(doc.model.placement(ids[0])["part"]) is not None:
+        return None
+    key = doc.model.where(ids[0])[0]
+    found = hinge_axes(connect_host.hash_of(doc.model, key, fitting.stamp_of(doc)), ids[0])
+    if not found:
+        return None
+    return [float(v) for v in found[0].point_ldraw], [float(v) for v in found[0].direction_ldraw]
 
 
 @dataclass(frozen=True)
