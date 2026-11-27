@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The page names its icons from the owner's art · 0.3.0 (index.html)
+
+The head links `favicon.png` (256 pixels) and `favicon.ico` as the tab icon and `apple-touch-icon.png` as the touch icon, all from `public/`, where the owner's art was put. The PNG comes first because a browser that reads both takes the sharper one. `mark.png` is preloaded because the top bar shows it in the first frame; with the preload the picture is in the cache before the module script writes the bar, so the mark is never painted a frame late. The mark's box has a fixed size in the stylesheet either way, so a late picture could not move anything.
+
 ## The last spacing literals come from tokens · 0.2.0 (src/styles/tokens.css, controls.css, palette.css, panel.css, scrollbars.css)
 
 A review for literals outside the tokens file found the template's 2 px list gaps in the palette and the side panel, the scrollbar thumb's 2 px border and the focus ring's 2 px width and 1 px offset. They now read `--hair-gap`, `--focus-w` and `--focus-offset`, added to `tokens.css` with the same values, so nothing on screen moves. Left as they are, on purpose: the 720 px breakpoint in `shell.css` (a media query cannot read a custom property), the zero sizes of the dock's gaps, the fallbacks inside `dock-tokens.css`, the two background colours in `index.html`'s inline style, which must paint before any stylesheet loads to keep the first frame from flashing, and the dock module's own files, which are copied unchanged under their manifest. Checked: `npm run build`.
