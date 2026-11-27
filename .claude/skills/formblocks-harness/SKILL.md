@@ -1,10 +1,10 @@
 ---
 name: formblocks-harness
-description: "Use when asked to install, boot, verify, debug, extend or release the FormBlocks repository itself: its engine code (the LDraw reader, parts library, part meshes, connection model, the model and its command catalogue), its window, its setup scripts or its skill packs. Works on the checkout as a developer agent: the ./formblocks launcher, ports 5330, 5331 and 8330, doctor, selfcheck, the contract checker, agents check, looking at the window headless, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens, no emoji, HASHOUT logs, one commit identity), the clean room with spec/ as the authority, the packages and their dependency order, and adding a command, a connector kind, a router or a pane. Also the parts library and its scratch copy for checks, freezing the engine and the release. Not for building models in a running FormBlocks through its MCP tools or command line; that is formblocks-driving."
+description: "Use when asked to install, boot, verify, debug, extend or release the FormBlocks repository itself: its engine code (the LDraw reader, parts library, part meshes, connection model, the model and its command catalogue), its window, its setup scripts, its agent dock wiring or its skill packs. Works on the checkout as a developer agent: the ./formblocks launcher, doctor, selfcheck, the contract checker, agents check, looking at the window headless under throttling with layout shift recorded, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens, no emoji, HASHOUT logs, one commit identity), the clean room with spec/ as the authority, the packages, and adding a command, a connector kind, a router, a pane, or an agent program to the dock. Also the picture round trip, the parts list's rows, the parts library's scratch copy, freezing the engine and the release. Not for building models in a running FormBlocks through its MCP tools or command line; that is formblocks-driving."
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.3.0"
+  pack-version: "0.4.0"
   audience: developer agent
 ---
 
@@ -59,7 +59,8 @@ These come from `CLAUDE.md` and the owner checks them on every change. `sub-skil
 - No new dependency without a `NOTICE.md` row first. GPL and AGPL never enter a distributed build.
 - Commits carry the one identity `CLAUDE.md` names and no `Co-Authored-By` or other attribution line.
 - Write no tests unless the owner asks; verification is the checks in `sub-skills/verify/SUB-SKILL.md`.
-- Several agents may run the app from one tree: boot on ports and a data folder of your own (`FORMBLOCKS_PORT`, `FORMBLOCKS_DATA_DIR`), and stop only the processes you started, by their process id.
+- Several agents may run the app from one tree: boot on ports and a data folder of your own (`FORMBLOCKS_PORT`, `FORMBLOCKS_DATA_DIR`, and `FORMBLOCKS_CORS_ORIGINS` for your window's origin), start the engine through `backend/formblocks_engine.py` so another lane's edit does not restart it, and stop only the processes you started, by their process id.
+- `frontend/src/dock/` is the family's shared module: never edit it (`sub-skills/add-dock-program/SUB-SKILL.md`). Never answer the window's question for an agent, and never fetch the parts library.
 
 ## Scripts in this pack
 
