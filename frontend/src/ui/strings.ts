@@ -210,6 +210,7 @@ export const S = {
     blocked: 'That place overlaps another part.',
   },
   menu: 'Menu',
+  menuWords: { engine: 'All engine commands', waiting: 'The engine has not sent its commands yet.' },
   close: 'Close',
   cancel: 'Cancel',
   waiting: 'Waiting for the engine.',

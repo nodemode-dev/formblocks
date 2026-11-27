@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The menu lists the window's commands by area, then every engine command · 0.3.0 (src/ui/menu.ts, src/ui/strings.ts)
+
+This extends "The menu is made from the same two lists as the palette" below. `SPEC.md` 1.1 names the menu's areas (file, edit, view, select, model, step, help), and 18.1 asks that every menu item show its key. The window's commands now carry one of those groups, so the menu is a section per area in that order, each with its items and keys, hidden while empty, then "All engine commands" with the catalogue as before. A command whose group is not one of the areas (a command another module adds without one) is listed under Window. Each section is patched by command id, so opening the menu after the catalogue or the window's commands change touches only what changed. On macOS the system menu bar of 1.1 needs the desktop shell and is not built here. Checked headless: the open menu showed File, Edit, View, Select, Model, Step and Window with their keys.
+
 ## The view keys fit, turn to the preset views, and clear the side columns · 0.3.0 (src/ui/view-keys.ts, src/ui/strings.ts, src/ui/features.ts)
 
 `SPEC.md` 15.2: F fits every visible part, Alt+1 to Alt+6 show the front, back, left, right, top and bottom, Alt+0 the corner view; 1.2 and 18.2: Ctrl+backslash hides or brings back the side columns for a clear view. The camera keys are window commands that call the viewport's `fit` and `setView` (the camera is the window's, not a model change, 15.3), off while no viewport is mounted. The clear view sets `data-clear` on the root, which the shell's grid reads, so the columns close by changing two track sizes and nothing is rebuilt; the choice is kept in local storage and set again at start (1.2), and below 1024 pixels, where the columns start closed (1.4), the same key opens them. Shift+F (fit the selection) and P (the projection) wait for the viewport to offer them. Checked headless: Alt+5 showed the brick from above and Ctrl+backslash widened the viewport from 872 to 1440 pixels and back.
