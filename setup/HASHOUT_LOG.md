@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The manifest lists every tab the dock offers · 0.4.0 (agents.py, ../agents/manifest.json)
+
+The manifest's `dock.tabs` named the terminal and the four programs but not Chat, which the dock has offered since 0.2.0, nor the read-only Outside agents tab added in this version. Both are listed now (`chat`, `outside-agents`), in the kit's free-form names. The manifest was written from the generator alone (`generated()` in this file, the code `agents sync` runs), because a full sync also rewrites the command reference under `skills/`, which another lane owns in this build; the manifest's tool lists therefore also took in the two picture commands another lane added, which is what the catalogue now holds. `skills/formblocks-driving/references/command-catalogue.md` still needs the same sync.
+
 ## The arms look for the skill where each program does · 0.4.0 (agent_launch.py)
 
 An arm says how to install the driving pack when the program would not find it. It now asks `agents.user_skills` for the user's folder, the same answer `agents install` and `agents status` use, so Antigravity is looked for in `~/.gemini/config/skills` and told that `agents install antigravity` copies it, which is now true. Checked: the Antigravity arm's `--print-config` gave the hint with the real home and none with a scratch home where `agents install antigravity` had run.

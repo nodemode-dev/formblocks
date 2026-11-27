@@ -33,7 +33,7 @@ REFERENCE = os.path.join(ROOT, *REFERENCE_REL.split("/"))
 DOCK_DIR = os.path.join(ROOT, "frontend", "src", "dock")
 DOCK_DIR_REL = "frontend/src/dock"
 DOCK_MANIFEST = os.path.join(DOCK_DIR, "MANIFEST.json")
-DOCK = {"positions": ["bottom", "right"], "tabs": ["terminal", "claude-code", "codex", "cursor", "antigravity"]}
+DOCK = {"positions": ["bottom", "right"], "tabs": ["terminal", "chat", "claude-code", "codex", "cursor", "antigravity", "outside-agents"]}
 EXTENSIONS = None
 LAUNCH = os.path.join(ROOT, LAUNCHER + (".bat" if os.name == "nt" else ""))
 ARGS = ["mcp"]
