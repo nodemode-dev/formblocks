@@ -42,9 +42,11 @@ FormBlocks is an open brick building app. Its parts are the LDraw Parts Library,
 </table>
 
 > [!IMPORTANT]
-> **Status:** in active development, functional. In the window you can choose or fetch the parts library, find parts in the palette, place them with the pointer in the 3D view where they seat on studs (including across a gap, resting on the tops of what is under them), drag placed parts and copies of them, select with the pointer or a box, turn and colour parts, nudge, hide, pack parts into submodels, add and walk building steps with the earlier steps dimmed, read the model tree and the details of a part, count what a model needs in the Parts tab and save it as CSV, save a picture of the view (and one picture per step), and save and open `.fblk`, `.ldr` and `.mpd` files.
+> **Status:** in active development, functional. In the window you can choose or fetch the parts library, find parts in the palette, place them with the pointer in the 3D view where they seat on studs (including across a gap, resting on the tops of what is under them) and, with the clip and hinge parts, on bars and on each other's hinge halves, drag placed parts and copies of them, select with the pointer or a box, turn parts by the pointer on a pivot dial in angle steps from 90 degrees down to 1 (a hinge half turns about its hinge), colour parts, nudge, hide, pack parts into submodels, add and walk building steps with the earlier steps dimmed, read the model tree and the details of a part.
 >
-> The agent dock runs Claude Code, Codex, Cursor and Antigravity beside the model. Not yet in the window: the stamp, pivot, brush and sampler tools, move handles, turns finer than a quarter turn and a panel for the model's own information. [docs/MANUAL.md](docs/MANUAL.md) walks through all of it and ends with what does not work yet.
+> You can also count what a model needs in the Parts tab and save it as CSV, read and edit the model's name, description, author and licence beside its counts and size in the Info tab, fold and resize the right column's three sections, tell real overlaps from parts that nest by design, save a picture of the view (and one picture per step), and save and open `.fblk`, `.ldr` and `.mpd` files.
+>
+> The agent dock runs Claude Code, Codex, Cursor and Antigravity beside the model. Not yet in the window: the stamp, brush and sampler tools, move handles, a typed angle on the pivot dial, pins, axles and ball joints, and a limit on how far a hinge opens. [docs/MANUAL.md](docs/MANUAL.md) walks through all of it and ends with what does not work yet.
 
 ## Quick start
 
