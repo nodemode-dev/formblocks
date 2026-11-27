@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The status bar lets go of "Holding" and "Moving" when they end · 0.4.0 (src/ui/notice.ts, src/ui/status.ts, src/ui/placing.ts)
+
+The words shown while a part is held, a selection is dragged or copies are held stayed in the status bar for their whole time after Esc, so the bar said "Holding 3001" with nothing held. `noticeOver(text)` takes a notice back: the status bar clears it, and shows the hover line again, only when that exact text is still showing, so an error or a later notice is never wiped. The placing module says which text it showed and takes it back when the hold or drag ends. Checked headless: holding 3001 then Esc left the bar empty; dragging a brick then Esc put back the hover line for the brick under the pointer.
+
 ## The details panel names the turn several parts share · 0.4.0 (src/ui/details.ts)
 
 With more than one part selected the Turn row always read "Several turns", even when every part stood the same way, which is the usual case for a box of bricks. It now compares the parts' rotations (to four decimals, so a turn read back through floats still matches) and shows the shared angles when there is one turn, and "Several turns" only when they differ. Checked headless: two unturned bricks read X 0°, Y 0°, Z 0°; after one was turned a quarter about Y through `part.rotate`, the pair read "Several turns".

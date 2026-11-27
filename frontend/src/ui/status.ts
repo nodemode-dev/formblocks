@@ -130,7 +130,13 @@ onShellMounted(({ hosts }) => {
     setText(message, hoverId ? hoverText(hoverId) : '');
   };
   onViewportHover((id) => { hoverId = id; paintHover(); });
-  onNotice(({ text, tone }) => say(text, tone));
+  onNotice(({ text, tone, over }) => {
+    if (!over) { say(text, tone); return; }
+    if (!noticeShown || message.textContent !== text) return;
+    window.clearTimeout(timer);
+    noticeShown = false;
+    paintHover();
+  });
   docStore.onFailure(() => say(T.readFailed, 'error'));
   live.onState((s) => { if (s === 'open' && message.dataset.tone === 'error') { noticeShown = false; paintHover(); } });
 

@@ -5,7 +5,7 @@ import { docStore } from './doc-store';
 import { store, stored } from './dom';
 import { onViewportPointer, setPicking, showGhost } from './model-view';
 import type { PointerPhase } from './mounts';
-import { notice, noticeError } from './notice';
+import { notice, noticeError, noticeOver } from './notice';
 import { runCommand } from './run';
 import { S, fill } from './strings';
 
@@ -28,6 +28,8 @@ let dropping = false;
 let lastAt: number[] | null = null;
 const pickListeners = new Set<(part: string | null) => void>();
 const where = new Set<(at: number[] | null) => void>();
+let told = '';
+const tell = (text: string): void => { told = text; notice(text); };
 
 const KEEP = 'formblocks.keepHolding';
 
@@ -105,7 +107,7 @@ export function pick(part: string, colour = currentColour()): void {
   lastAt = null;
   blocked = false;
   setPicking(true);
-  notice(fill(S.place.holding, { part: part.replace(/\.dat$/i, '') }));
+  tell(fill(S.place.holding, { part: part.replace(/\.dat$/i, '') }));
   for (const fn of pickListeners) fn(part);
   draw();
 }
@@ -119,6 +121,7 @@ export function cancelPick(): void {
   showGhost(null);
   for (const fn of where) fn(null);
   for (const fn of pickListeners) fn(null);
+  noticeOver(told);
 }
 
 export function turnHeld(axis: Axis, turns: number): void {
@@ -250,6 +253,7 @@ function endDrag(d: Dragging): void {
   d.token = ++serial;
   d.show(null);
   for (const fn of where) fn(null);
+  noticeOver(told);
   if (d.hold) {
     setHoldingCopies(false);
     setPicking(false);
@@ -324,7 +328,7 @@ export function holdCopies(): boolean {
   drag = { grab, ids, copy: true, hold: true, rotation: sceneRotation(grabbed.matrix), turned: false, token: ++serial, ray: null, press: null, held: null, free: false, blocked: false, show: showDragGhosts, shown: null, busy: null, queued: false };
   setHoldingCopies(true);
   setPicking(true);
-  notice(fill(S.place.holdingCopies, { count: countOf(ids.length) }));
+  tell(fill(S.place.holdingCopies, { count: countOf(ids.length) }));
   return true;
 }
 
@@ -348,7 +352,7 @@ setDragPort({
     }
     const d: Dragging = { grab: how.grab, ids, copy: how.copy, rotation: sceneRotation(grabbed.matrix), turned: false, token: ++serial, ray: null, press: how.press, held: null, free: false, blocked: false, show, shown: null, busy: null, queued: false };
     drag = d;
-    notice(fill(how.copy ? S.place.copying : S.place.moving, { count: countOf(ids.length) }));
+    tell(fill(how.copy ? S.place.copying : S.place.moving, { count: countOf(ids.length) }));
     return {
       move(ray, free) {
         if (drag !== d) return;
