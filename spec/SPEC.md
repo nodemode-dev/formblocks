@@ -44,7 +44,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - There is no toolbar row, decided in 0.3.0: the top bar holds the menu, the file tools and the edit and window tools, and the tools to come (select, stamp, pivot, hide, brush, sampler) take their place in it; the snap switch, the grid step and the overlap check switch are buttons in the status bar; the step controls are the step strip under the viewport, with a chip per step and the New Step button. This keeps the viewport as tall as it can be. [S13, S15; our own design]
 - The viewport fills the centre: the 3D view of the model on a ground grid. [S13, S14]
 - The parts palette runs down the left side. [S13, S14; our own design]
-- The right side is one column of three panels from top to bottom: the colour palette, a panel with two tabs (model tree and steps), and the details panel for the current selection. [S13, S14, S15; our own design]
+- The right side is one column of three panels from top to bottom: the colour palette, a panel with tabs (the model tree, the steps, and since 0.4.0 and 0.5.0 the parts list and the model information), and the details panel for the current selection. [S13, S14, S15; our own design]
 - The status bar runs along the bottom: on the left what is selected and a hint for whatever is under the pointer, in the middle the current step and submodel, on the right the pointer's position on the grid in LDU, the snap and overlap states, and progress of long work. [S13, S14, S15]
 - Below the status bar the family dock can be opened for terminals and agents; it is closed by default. [our own design]
 
