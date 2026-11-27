@@ -878,7 +878,7 @@ Checked with `3673.dat` and with `2780.dat`, the friction pin, each seated betwe
 
 ### Sources of this section
 
-- [PRIM-T] Primitives Reference, ldraw.org wiki, read on 27 November 2026 for its Technic sections: the axle, axle hole, bush, connector and connector hole primitives. https://wiki.ldraw.org/wiki/Primitives_Reference
+- [PRIM-T] Primitives Reference, ldraw.org wiki, read on 27 November 2026 for its sections on shafts and holes: the axle, axle hole, bush, connector and connector hole primitives. https://wiki.ldraw.org/wiki/Primitives_Reference
 - [PART-3] Official library files of the 2026-10 release, read on 27 November 2026 from the complete library unpacked on a check machine (never committed): the pin, face, axle and axle hole primitives named in the tables above with the primitives they reference.
   Also the parts and sub-parts the examples name (`32524.dat`, `3673.dat`, `2780.dat`, `6558.dat`, `3704.dat`, `3705.dat`, `3713.dat`, `3700.dat`, `4274.dat`, `3024.dat`, `3709b.dat`, `connhol3.dat`, `beamhole.dat`, `bush.dat`, `bush0.dat`). Every file carries `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`. The extents were measured by a throwaway script kept outside the repository.
 
@@ -899,7 +899,7 @@ An entry for a part applies to the finished connectors; an entry for a sub-file 
 
 ### Where it will be wrong
 
-- Holes drawn without the face files (some Technic plates, `3709b.dat` among them) and axle holes built from teeth and sides alone are not found; the overrides file adds them.
+- Holes drawn without the face files (some plates with holes, `3709b.dat` among them) and axle holes built from teeth and sides alone are not found; the overrides file adds them.
 - A pin hole with a counterbore at one face only is as deep as its wall is drawn; a bore drawn with gaps in its wall, or without a radius 6 wall at all, ends early or is taken as 20 deep.
 - A pin or an axle drawn from plain cylinders, or an axle hole drawn without the closed primitives, is not found.
 - Two half pins pushed into one hole from its two faces: the hole is taken whole by the first, so the second is not offered.
