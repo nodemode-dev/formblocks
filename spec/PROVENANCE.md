@@ -116,6 +116,8 @@ Each entry gives the source id used in `SPEC.md`, the title, the address, the ki
 | [PART] | [S61] | below |
 | [PRIM-M] | [S62] | below |
 | [PART-2] | [S63] | below |
+| [PRIM-T] | [S64] | below |
+| [PART-3] | [S65] | below |
 
 48. **[S48]** Official Library Header Specification, revision of 21 February 2025. https://www.ldraw.org/article/398.html · LDraw.org standards document. Read 26 November 2026. Established: the order of a library file's header lines; the description prefixes for sub-parts, obsolete and moved files, aliases, third-party and physical colour parts; the `!LDRAW_ORG` types and qualifiers and the `YYYY-RR` release name; the four `!LICENSE` forms; that a moved file holds a header and one reference to its new number.
 49. **[S49]** LDraw.org Official Parts Library Specifications, revision 2.4 (3 February 2023). https://www.ldraw.org/article/512.html · LDraw.org standards document. Read 26 November 2026. Established: lower-case official names of at most 25 characters; the origin of a part with studs centred on its top studs with studs pointing up; colour 24 only on lines; every official part certified for back-face culling.
