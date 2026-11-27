@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## The fetch names the engine's version from one place · 0.3.0 (download.py)
+
+The download's user agent was the literal `FormBlocks/0.2.0`, a version site that the release's hand bump of `CLAUDE.md`'s list did not name, so it would have gone on saying 0.2.0. It is now made from `app.__version__`, which the release bumps, so the library's server is told the version that is running. Checked in process: `FormBlocks/0.2.0` before the release commit, from the one site.
+
 ## An empty search inside a list answers the list · 0.3.0 (search.py)
 
 `SPEC.md` 2.3 has the search cover every list, and with nothing typed a list is simply its parts. The search answered an empty query with no hits outside a category, so the parts palette had to fill Favourites, Recent and Hidden one `GET /api/parts/{name}` at a time. With no words and no number, a `within` list now answers its own parts in the list's order (newest first for Recent, as the settings keep them), each name once, moved numbers followed as in any hit, hidden parts still left out of the other lists; a name the library does not have is left out, as a search leaves it out. Printed parts are not filtered here: the person put them in the list. With words typed nothing changes. Checked in process on the 2026-10 library: `['3001', '3023', '3626bp01', '99999', '3001.dat']` answered 3001, 3023 (moved to 3023b) and 3626bp01 in that order; an empty query in Brick still gave 426 parts and an empty query over everything none.

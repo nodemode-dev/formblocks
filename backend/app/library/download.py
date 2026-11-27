@@ -10,7 +10,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-USER_AGENT = "FormBlocks/0.2.0"
+from app import __version__
+
+USER_AGENT = f"FormBlocks/{__version__}"
 CHUNK = 1024 * 1024
 MAX_ARCHIVE = 1024 * 1024 * 1024
 TIMEOUT = 60
