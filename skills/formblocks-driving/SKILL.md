@@ -40,6 +40,8 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 4. Check every result: a refusal comes back as an error with one sentence. Read it before the next step; a declined change is not retried.
 5. Verify by reading again, and with `cmd_overlap_check`; take back a mistake with `formblocks_undo`.
 
+The command line runs the same commands: `./formblocks cli run part.place part=3001 colour=4 'position=[0,-24,0]'`. Every MCP call above has a `cli` form; `references/tool-naming.md` gives both.
+
 ## The tools
 
 | Tool | What it does |
@@ -56,10 +58,40 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 - A change or file command from outside the window waits until the person allows it there. Reading and view commands never wait.
 - Ids are the engine's (`p1`, `p2`): read them from the answer that made them or from `cmd_model_tree`, never count positions.
 - Positions are LDU with -Y up: a brick standing on the ground is at Y = -24.
+- `"seated": false` in a `part.place` answer means the part joined nothing: with the overlap check off it may float or sit inside another part.
+- New parts go into the step shown: give `step` on every `part.place` when building in steps.
 - Fetching the parts library is the person's alone; no tool starts it. With no library, say so and stop.
 - `model.open` and `model.new` refuse while there are unsaved changes; `discard: true` throws them away. Ask first.
 - Undo is shared: it takes back the person's last change as readily as yours.
 
-## Scripts and reference
+## Worked examples
 
-`scripts/list_tools.py` starts the server and prints each tool with a read or write tag and its arguments (exit 2 when the launcher is not found). `references/command-catalogue.md` is written from the catalogue by `./formblocks agents sync`; never edit it by hand.
+Command sequences checked line by line against a running engine. Each gives the plan, the commands, the MCP form and what every answer should say.
+
+| Example | What it shows |
+| --- | --- |
+| `examples/wall.md` | A wall of twenty 2 x 4 bricks in running bond, one course per step. |
+| `examples/house.md` | A small house: interlocked corners, a door under a lintel, a ceiling of plates, a gable roof of slopes. |
+| `examples/table.md` | Legs stacked with `on`, a plate spanning them, tiles on top. |
+
+## References
+
+| File | Load when |
+| --- | --- |
+| `references/coordinates-and-units.md` | Working out a position, a height or a rotation: LDU, the axes with -Y up, origins, the ground lattice, quarter-turn matrices. |
+| `references/tool-naming.md` | Turning a command id into a tool name or a `cli` line, or a name is refused as unknown. |
+| `references/error-codes.md` | Any call fails: exit codes, JSON-RPC codes, the person's refusals, each command refusal and what to do. |
+| `references/command-catalogue.md` | Every command's parameters at once. Written by `./formblocks agents sync`; never edit it by hand. The live `formblocks_list_commands` wins. |
+
+## Scripts
+
+Standard library only. Run them; there is no need to read them.
+
+| Script | What it does |
+| --- | --- |
+| `scripts/list_tools.py` | Starts `./formblocks mcp` and prints every live tool with a read, write or destructive tag and its arguments; `--filter` narrows it. Exit 2 when the launcher is not found. |
+| `scripts/build_wall.py` | Builds `examples/wall.md` in a running app through `./formblocks mcp --connect`, stopping at the first part that does not seat; `--save` writes a `.fblk`. Each change waits for the person in the window. Exit 0 built, 1 refused or failed, 2 no app. |
+
+## Arriving in 0.3.0
+
+The catalogue gains `model.parts_list`, `model.export_parts_csv` and `part.place_at_ray` in 0.3.0. Use them only once `formblocks_list_commands` lists them, with the parameters it gives; `sub-skills/checking-a-model/SUB-SKILL.md` says what each is for.
