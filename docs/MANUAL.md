@@ -129,6 +129,28 @@ The check compares the parts' real shapes, studs included. Two parts overlap whe
 
 **Show Overlaps** (Model menu, or Search Commands) looks over the whole model, selects the parts of every overlapping pair and says the result in the status bar, for example "1 overlap, 24 LDU deep · 0 nested". It works whether or not the overlap check is on. The **Nested** switch at the right of the status bar, and **Report nested pairs** on the General page of Preferences, choose whether nested pairs are listed too; it is off at the first start, and only changes what is reported. The sample car in the library's `models` folder has 0 overlaps and 19 nested pairs (rims in tyres, pins and hinge halves); before this version its check reported 20 pairs.
 
+### Clips, bars and hinges
+
+Besides studs, FormBlocks seats three more kinds of join, found from the shapes of the parts themselves: clips on bars, and hinge halves on each other. They are not drawn as marks of their own; the small violet marks show where parts join, as for studs. Nothing here needs a setting.
+
+**A clip on a bar.** A clip is a pair of jaws that closes round a rod 8 LDU across, and a bar is any free rod of that size with room round it for the jaws: the handle of a plate with a handle, the arm of a Bar 3L (`87994`), the rods many accessories carry. Hold a part with a clip (a Plate 1 x 1 with Clip, `4085c`) with its clip at the side of a bar and it seats with the clip's centre on the bar's line. The clip then slides: along the bar it takes the places that are whole grid steps from the bar's middle. On the Bar 3L, whose free length is 60 LDU, a clip held near the bar's middle seats there or 20 LDU either side of it at the Stud step, in steps of 10 at the Plate step, and anywhere along the free part at the Fine step (a clip held 63 LDU up the bar came to rest at 70 at Stud, 60 at Plate and 63 at Fine). One bar holds several clips side by side, but two clips cannot share the same stretch: a second clip held where the first sits is not seated. A clip turns on its bar: select it and the pivot dial shows one ring about the bar.
+
+**Hinge halves.** A hinge is two halves on one pivot line, the fingers of one between the fingers of the other. FormBlocks knows five families, and a half seats only on the other half of its own family:
+
+| Family | The two halves | Example parts |
+| --- | --- | --- |
+| Click hinge | single finger, dual finger | the click-lock hinge plates, `44301a` and `44302a` |
+| Plate hinge | two fingers, three fingers | `4276b` and `4275b` |
+| Arm hinge | two fingers, three fingers | the hinge arms with discs of radius 10 |
+| Brick hinge | base, top | the 1 x 2 hinge brick, `3937` and `3938` |
+| Swivel plate | base, top | the 1 x 4 swivel hinge plates, `2429` and `2430` |
+
+Two halves of the same kind never seat (two three-finger halves would occupy the same places). Snapping never turns a part, so turn the half first until its pivot line runs the same way as its partner's, then bring it up: it moves so the two pivot lines meet, the middles of the fingers together, and small marks show where they join. A half whose pivot line runs the other way, or that would fold flat onto its partner, does not seat. A `44301a` held near a `44302a`, turned a half turn about the up axis, came to rest against it with one pair of joins and the two parts side by side, 60 LDU apart.
+
+Once seated, a hinge half turns about the hinge, not about the middle of its box: select the half and the pivot dial shows one ring about the hinge's own line, and dragging it opens or closes the hinge in angle steps (the status bar says "Turning 1 part 45° about the hinge: let go to put down, Shift for whole degrees, Esc to put back."). A hinge turns all the way round; the overlap check, when on, is what stops a half cutting into another part. Parts joined through a seated hinge are not reported as overlapping each other. The parts FormBlocks finds hinge halves and clips on are those drawn with the library's own hinge and clip pieces, together with a short list of corrections kept in FormBlocks for the 1 x 2 hinge brick, the swivel plates and the 1 x 1 tile with a clip; a hinge or clip drawn some other way is not found and simply does not snap.
+
+What is not here yet: pins and the holes that take them, axles, ball joints, a bar into a hole made for it, limits on how far a hinge opens, click positions on a click hinge, and flexible parts.
+
 ## Moving, turning and deleting
 
 Everything in this section acts on the **selection**, or on the held part when you are holding one. The next section says how to select.
@@ -443,7 +465,8 @@ This is 0.4.0, in active development and functional. Here is what is not there, 
 
 - The tools that need a tool bar: the stamp, the brush, the colour sampler and the hide tool (the pivot tool is on the J key). You recolour by choosing a colour with parts selected, and hide with H.
 - Move handles (arrows along one axis) on the selection. Use the arrow keys or the Details fields.
-- Typing an angle on the pivot dial.
+- Typing an angle on the pivot dial, and any limit on how far a hinge opens.
+- Pins and the holes that take them, axles, ball joints, a bar into a hole made for it, the click positions of a click hinge, and flexible parts such as hoses and strings. Clips, bars and hinges are the joins added in this version (see "Clips, bars and hinges").
 - Packing and unpacking submodels by a key (Ctrl+G); use the command palette. Double-clicking a use of a submodel does not enter it (select it and press Enter) and there is no "Open alone" view of a submodel by itself.
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
