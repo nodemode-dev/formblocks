@@ -147,6 +147,8 @@ export const S = {
     overlap: { label: 'Overlap check', note: 'Keep parts from being put inside each other. The check is coarse: a guide, not a proof.' },
     theme: { label: 'Theme', note: 'The window\'s colours.', dark: 'Dark', light: 'Light' },
     keysLead: 'The keys every command answers to. They work when the cursor is not in a text field.',
+    dockKey: 'Show or Hide the Agent Dock',
+    agents: { label: 'Outside agents', note: 'Whether agents started outside this window ask before each change, may change the model without asking, or are blocked, and the agents allowed by name.', button: 'Open' },
     inUse: { label: 'Library in use', value: 'Update {update}, read from {folder}' },
     attribution: 'Whose work the parts are',
     folder: { label: 'Use another folder', note: 'A folder that holds parts, p and LDConfig.ldr.' },
