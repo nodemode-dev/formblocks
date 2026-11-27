@@ -79,7 +79,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | --- | --- | --- |
 | `view.panel` (name, open or closed) | View menu, rail buttons | settings [our own design] |
 | `view.clear` (all side panels hidden or back) | View menu, key | settings [our own design] |
-| `view.layout_reset` | View menu | settings [our own design] |
+| `view.layout_reset` | View menu, command palette: Reset Right Column, a window command since 0.5.0 that opens the right column's sections at their default heights; not yet an engine command | settings [our own design] |
 | `app.state` (what is open, library status, version) | none; status bar uses it | reads only [our own design] |
 
 - From the command line the panel commands change the layout the window will use at its next start or, when a window is running, the live layout. [our own design]
