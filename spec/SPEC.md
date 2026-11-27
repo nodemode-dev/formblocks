@@ -452,7 +452,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 8.3 Edge cases
 
-- A part's slabs are still larger than the part where it is hollow or round (an arch, a tyre's hole, the cavity under a part), so the coarse check can refuse a place that would really fit; turning the check off places it anyway (the drag override of section 7.3 turns off snapping, not this check). [S35; our own design]
+- A solid is only as good as the part's triangles: a part whose surface is not closed, or one drawn with its inside parts overlapping (some electric and figure assemblies), can show an overlap that is there by design, and an overlap 1 LDU deep or less is never shown. Where a part is missing from the library, the outline of `CONNECTIONS.md` answers alone and every hit counts as an overlap. Turning the check off places a part anyway (the drag override of section 7.3 turns off snapping, not this check). [S35; our own design]
 - Hidden parts take part in the check, because hiding is only a view. [our own design]
 - If the check cannot keep up while a large selection is dragged, the drag carries on and the check runs when the selection is put down, marking any overlap. [S35; our own design]
 
