@@ -1,5 +1,6 @@
 import type { Placement, StepInfo } from '../io/api';
 import { askPart, colourOf, partInfo } from '../io/lookup';
+import { commands } from './commands';
 import { docStore } from './doc-store';
 import { el, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from './dom';
 import { icon } from './icons';
@@ -13,16 +14,27 @@ const T = S.stepsTab;
 type Row = { kind: 'step'; key: string; step: StepInfo } | { kind: 'part'; key: string; p: Placement };
 
 const STEP = [
-  '<div class="ui-steps-row" role="treeitem">',
+  '<div class="ui-steps-row" role="treeitem" draggable="true">',
   '<button class="ui-tree-twist" type="button" tabindex="-1"></button>',
   '<span class="ui-steps-num"></span><span class="ui-steps-name"></span><span class="ui-steps-count"></span>',
   '<button class="ui-tree-eye" type="button" tabindex="-1"></button>',
   `<button class="ui-tree-eye ui-steps-del" type="button" tabindex="-1">${icon('delete')}</button>`,
   '</div>',
 ].join('');
-const PART = `<div class="ui-steps-part" role="treeitem"><span class="ui-tree-swatch"></span><span class="ui-tree-name"></span><span class="ui-tree-num"></span></div>`;
+const PART = `<div class="ui-steps-part" role="treeitem" draggable="true"><span class="ui-tree-swatch"></span><span class="ui-tree-name"></span><span class="ui-tree-num"></span></div>`;
 
 const open = new Set<number>();
+
+commands.add({
+  id: 'step.toNew',
+  title: T.toNew.title,
+  summary: T.toNew.summary,
+  icon: 'stepBreak',
+  group: S.group.step,
+  keys: 'Mod+Shift+Enter',
+  run: () => { void runCommand('step.move_to_new', { ids: docStore.state.selection }); },
+  enabled: () => docStore.state.selection.length > 0,
+});
 
 function partName(p: Placement): string {
   if (p.use) return docStore.byName(p.part)?.title || p.part;
@@ -83,6 +95,7 @@ tabHost('steps', (host) => {
       setClass(node, 'is-selected', docStore.isSelected(p.id));
       setClass(node, 'is-hidden', p.hidden);
       setAttr(node, 'aria-level', '2');
+      setTitle(node, T.partHint);
       return;
     }
     const st = r.step;
@@ -123,13 +136,22 @@ tabHost('steps', (host) => {
     side: (r, _i, dir) => fold(r, dir === 'in'),
   });
 
-  const paint = (): void => scroller.setItems(rows());
+  let follow = '';
+  const paint = (): void => {
+    scroller.setItems(rows());
+    if (!follow) return;
+    const at = scroller.indexOfKey(follow);
+    if (at < 0) return;
+    follow = '';
+    scroller.setCurrent(at, true);
+  };
 
   list.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
     const node = target.closest<HTMLElement>('.ui-steps-row, .ui-steps-part');
     const key = node?.dataset.key;
     if (!node || !key) return;
+    scroller.setCurrent(Number(node.dataset.index), false);
     if (node.classList.contains('ui-steps-part')) {
       const id = key.split('/')[1] ?? '';
       void runCommand(e.shiftKey ? 'select.add' : 'select.set', { ids: [id] });
@@ -173,6 +195,76 @@ tabHost('steps', (host) => {
     });
     field.addEventListener('blur', () => finish(true));
   });
+  const DRAG = 'application/x-formblocks-steps';
+  let dragging: Row | null = null;
+  let over: HTMLElement | null = null;
+  const rowOf = (target: EventTarget | null): { node: HTMLElement; r: Row } | null => {
+    const node = (target as HTMLElement | null)?.closest<HTMLElement>('.ui-steps-row, .ui-steps-part');
+    const r = node ? scroller.itemAt(Number(node.dataset.index)) : undefined;
+    return node && r ? { node, r } : null;
+  };
+  const stepOfRow = (r: Row): number => (r.kind === 'step' ? r.step.number : r.p.step ?? 1);
+  const partIds = (p: Placement): string[] => (docStore.isSelected(p.id) ? docStore.state.selection.slice() : [p.id]);
+  const mark = (node: HTMLElement | null): void => {
+    if (over === node) return;
+    if (over) setClass(over, 'is-drop', false);
+    over = node;
+    if (over) setClass(over, 'is-drop', true);
+  };
+  const reorder = (n: number, to: number): void => {
+    const count = docStore.editing()?.steps.length ?? 0;
+    if (to < 1 || to > count || to === n) return;
+    follow = `s${to}`;
+    void runCommand('step.reorder', { step: n, to });
+  };
+  const moveParts = (p: Placement, to: number): void => {
+    const count = docStore.editing()?.steps.length ?? 0;
+    if (to < 1 || to > count + 1) return;
+    open.add(to);
+    follow = `s${to}/${p.id}`;
+    void runCommand('step.move_parts', { ids: partIds(p), step: to });
+  };
+
+  list.addEventListener('dragstart', (e) => {
+    const hit = rowOf(e.target);
+    if (!hit || !e.dataTransfer) return;
+    dragging = hit.r;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData(DRAG, hit.r.key);
+  });
+  list.addEventListener('dragover', (e) => {
+    if (!dragging || !e.dataTransfer?.types.includes(DRAG)) return;
+    const hit = rowOf(e.target);
+    const target = hit && (hit.r.kind === 'step' || dragging.kind === 'part') ? hit : null;
+    mark(target && target.r.key !== dragging.key ? target.node : null);
+    if (!target) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  });
+  list.addEventListener('dragleave', (e) => { if (!list.contains(e.relatedTarget as Node | null)) mark(null); });
+  list.addEventListener('drop', (e) => {
+    const from = dragging;
+    const hit = rowOf(e.target);
+    mark(null);
+    dragging = null;
+    if (!from || !hit || hit.r.key === from.key) return;
+    e.preventDefault();
+    if (from.kind === 'part') moveParts(from.p, stepOfRow(hit.r));
+    else if (hit.r.kind === 'step') reorder(from.step.number, hit.r.step.number);
+  });
+  list.addEventListener('dragend', () => { mark(null); dragging = null; });
+
+  list.addEventListener('keydown', (e) => {
+    if (e.target !== list || !e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    const r = scroller.itemAt(scroller.currentIndex);
+    if (!r) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const by = e.key === 'ArrowUp' ? -1 : 1;
+    if (r.kind === 'step') reorder(r.step.number, r.step.number + by);
+    else moveParts(r.p, stepOfRow(r) + by);
+  });
+
   input.addEventListener('input', () => { words = input.value.toLowerCase().split(/\s+/).filter(Boolean); paint(); });
   scroller.leadFrom(input);
   docStore.onChange(paint);

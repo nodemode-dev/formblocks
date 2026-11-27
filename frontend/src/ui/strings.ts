@@ -307,7 +307,9 @@ export const S = {
     showStep: 'Show every part of this step',
     del: 'Delete this step; its parts move into the next step',
     rename: 'Step name',
-    rowHint: 'Click to show this step, double-click to name it',
+    rowHint: 'Click to show this step, double-click to name it, drag it or Alt+Up and Alt+Down to move it',
+    partHint: 'Drag onto another step, or Alt+Up and Alt+Down, to move it there',
+    toNew: { title: 'Move to New Step', summary: 'Put the selected parts in a new step right after the one shown, and show it.' },
   },
   steps: {
     first: { title: 'First Step', summary: 'Show the first step.' },

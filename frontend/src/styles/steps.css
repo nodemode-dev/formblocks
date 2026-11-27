@@ -1,5 +1,5 @@
 .ui-steps { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; }
-.ui-steps-list { min-height: 0; overflow-y: auto; padding: 0 var(--space-1) var(--space-2); }
+.ui-steps-list { align-self: start; height: round(down, 100%, var(--tree-row-h)); min-height: 0; overflow-y: auto; padding: 0 var(--space-1); }
 .ui-steps-row {
   display: grid; grid-template-columns: var(--icon) calc(var(--space-6)) minmax(0, 1fr) auto var(--ctl-sm) var(--ctl-sm); align-items: center;
   column-gap: var(--space-2); height: var(--tree-row-h); padding: 0 var(--space-1); border-radius: var(--radius-sm); color: var(--text-primary);
@@ -22,3 +22,4 @@
 .ui-steps-part:hover { background: var(--bg-hover); }
 .ui-steps-part.is-selected { background: var(--row-selected); color: var(--text-primary); }
 .ui-steps-part.is-hidden { color: var(--text-muted); }
+.ui-steps-row.is-drop, .ui-steps-part.is-drop { box-shadow: inset 0 0 0 var(--focus-w) var(--accent-line); }
