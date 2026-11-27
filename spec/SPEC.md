@@ -643,10 +643,11 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 13.1 Model information
 
-- "Model information" in the Model menu opens a panel over the viewport with two tabs: About and Parts list. [S38; our own design]
-- About shows the model's name, author and description, which the person can edit; the file it was opened from; and the library update it was built with. [S12; our own design]
-- About also shows counts: parts in all, different parts, different part and colour pairs, submodels, steps. [S21, S38]
-- About shows the model's size across, deep and high in studs, studs and bricks, and in millimetres. [S1, S21]
+- The parts list is a tab, Parts, in the right column beside Model and Steps; it is not a panel over the viewport. [S38; our own design]
+- In 0.4.0 the window has no model information panel: the facts below are read with `model.info` and changed with `model.set_info`, and the About FormBlocks dialog is about the app, not the model. [our own design]
+- Model information shows the model's name, author and description, which the person can edit; the file it was opened from; and the library update it was built with. [S12; our own design]
+- It also gives counts: parts in all, different parts, different part and colour pairs, submodels, steps. [S21, S38]
+- It gives the model's size across, deep and high in studs, studs and bricks, and in millimetres. [S1, S21]
 - The model's licence line can be left empty or set to a Creative Commons licence; it is written into the file's header. [S10, S12; our own design]
 
 ### 13.2 The parts list
