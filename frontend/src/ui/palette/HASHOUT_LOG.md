@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## Recent colours start from the engine's list · 0.3.0 (colour-palette.ts)
+
+The engine now keeps `recent_colours` and `colours.current` pushes to it, so the Recent row is read from `GET /api/settings` when the colour table loads, with the current colour at its front as before, and then follows `setCurrent` locally, which mirrors the engine's own push. Recent therefore survives a restart instead of living for one session. Checked headless: after choosing Blue and Yellow and reloading, Recent showed Yellow, Blue.
+
 ## A new colour filter shows its answer from the top · 0.3.0 (colour-palette.ts)
 
 Looked at in the real window under 4x CPU: after choosing Blue lower in the list and typing "pearl", the list kept its old scroll position against a much shorter answer, so Recent's heading was cut off and the Pearl section sat half out of view. A change of the hue family or the typed words now scrolls the list back to its top, where Recent and then the first matching section are.

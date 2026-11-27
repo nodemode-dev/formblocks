@@ -198,7 +198,12 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   async function load(): Promise<void> {
     try {
       const colours = readColours(await deps.get('/api/colours'));
+      const kept = await deps.get('/api/settings').then((a) => a?.settings?.recent_colours, () => null);
       if (gone) return;
+      if (Array.isArray(kept)) {
+        const codes = kept.filter((n: unknown): n is number => typeof n === 'number');
+        recent = current >= 0 ? pushRecent(codes, current) : codes;
+      }
       table = colours;
       byCode.clear();
       for (const c of colours) byCode.set(c.code, c);
