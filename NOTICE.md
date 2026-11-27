@@ -61,4 +61,4 @@ FormBlocks shows this attribution in the About box and beside the download conse
 
 ## Trademarks
 
-The names of other companies and their products belong to their owners. LEGO is a trademark of the LEGO Group; BrickLink and Studio are trademarks of their owner; LDraw is a trademark owned and licensed by the Estate of James Jessiman. FormBlocks is an independent project and is not affiliated with, sponsored by or endorsed by any of them. These names appear only in this repository's documents, to say what FormBlocks works with or stands in for, never in its code, commands or window.
+LEGO, BrickLink and BrickLink Studio are either registered trademarks or trademarks of the LEGO Group in the United States and/or other countries. LDraw is a trademark owned and licensed by the Estate of James Jessiman. FormBlocks is not affiliated with or endorsed by the LEGO Group or by LDraw.org; the names describe file formats and compatibility only. They appear only in this repository's documents, never in its code, commands or window.
