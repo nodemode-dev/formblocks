@@ -302,6 +302,17 @@ The engine runs the snap; the window sends the pointer and shows the result. The
 2. Pick the dragged part's anchor: when the face looks up (its normal within 45 degrees of (0, -1, 0)), the anchor is the dragged part's anti-stud nearest the point where the person took hold of it (for a part taken from the palette, the anti-stud nearest the centre of its footprint); when the face looks down, its stud nearest that point; otherwise, or when the part has no such connector, the centre of its bottom face.
 3. The raw pose is the current rotation with a translation that puts the anchor on the hit point.
 
+### Resting on what is under the whole footprint
+
+Decided in 0.4.0. The point under the pointer is not always where the part can be: over the open inside of a house, the ray passes over the walls and meets the floor, but a plate held there spans the walls and can only rest on their tops. So the part is seated where its whole footprint can rest, not only the point the ray met:
+
+1. The seat (or the grid place) is first worked out from the raw pose, as above.
+2. It is taken when the part placed there is clear: its body slabs (see "The overlap check") overlap no other placement's, leaving out the placements it seats on and the placements being moved. This test runs whether or not the overlap switch is on; it decides where the part rests, not whether it may be placed.
+3. Otherwise the support levels are gathered: the tops of the body slabs of every other placement that lie above the raw pose's bottom plane and under the part's footprint (the x and z extent of its bounding box at the raw pose, shrunk by 0.5 LDU so a neighbour that only touches its side is not under it), at most 960 LDU above it. Levels within 0.5 LDU of each other are one. From the lowest up, at most six, the raw pose is made again with the anchor at the pointer's x and z on that level, as if the ray had met a face looking up there, and the seat or grid place is worked out from it; the first that is clear is taken.
+4. When no level gives a clear place, the place of step 1 stands: the ground, or the face the ray met, stays the fallback.
+
+The search runs only when the face met looks up or sideways; under a face that looks down the part hangs from studs and nothing rests on anything. So a 4 by 6 plate pointed at the floor inside the four walls of the driving pack's house rests on the wall tops, seated on their studs, while a 2 by 4 brick pointed at the same spot fits between the walls and stands on the floor; a brick pointed at the floor so close to a wall that it would cut into it stands on the wall instead.
+
 ### Candidate pairs
 
 - A pair is one connector `a` of the dragged part, placed by the raw pose, and one connector `b` of another placement, whose kinds are a registered pair (`stud` with `anti_stud`, either way round), whose axes are opposed within 5 degrees, and whose positions are within the reach: `|b - a| <= 15` LDU.

@@ -10,10 +10,12 @@ from .overlap import Overlap, OverlapSettings, check
 from .shape import PartInfo, Placed
 from .snap import Seat, SnapSettings, neighbours, snap
 from .spatial import SpatialHash
+from .support import levels
 from .vec import UP, Mat3, Pose, Vec3, apply, distance, dot, sub
 
 
 SEAT_ON_TRIES = 16
+RESTING = OverlapSettings(enabled=True)
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +48,7 @@ class FitOptions:
     step: GridStep | str = DEFAULT
     overlap: OverlapSettings = field(default_factory=OverlapSettings)
     settings: SnapSettings = field(default_factory=SnapSettings)
+    rest: bool = True
 
 
 def settle(
@@ -92,8 +95,9 @@ def fit(
 ) -> Fit:
     if hit is None:
         return Fit(current if current is not None else last_free, None, None)
+    skip = list(exclude)
     held = raw_pose(info, rotation, hit, grip, registry)
-    return settle(
+    found = settle(
         info,
         held.pose,
         hash_,
@@ -101,10 +105,37 @@ def fit(
         under=hit.key,
         current=current,
         last_free=last_free,
-        exclude=exclude,
+        exclude=skip,
         held=held,
         registry=registry,
     )
+    if not options.rest or dot(hit.normal, UP) <= -FACE_COS or _clear(info, found, hash_, skip):
+        return found
+    for level in levels(info, held.pose, hash_, skip):
+        lifted = raw_pose(info, rotation, Hit((hit.point[0], level.y, hit.point[2]), UP, level.key, hit.distance), grip, registry)
+        tried = settle(
+            info,
+            lifted.pose,
+            hash_,
+            options=options,
+            under=level.key,
+            current=current,
+            last_free=last_free,
+            exclude=skip,
+            held=lifted,
+            registry=registry,
+        )
+        if _clear(info, tried, hash_, skip):
+            return tried
+    return found
+
+
+def _clear(info: PartInfo, found: Fit, hash_: SpatialHash, exclude: list[str]) -> bool:
+    if found.blocked or found.pose is None:
+        return False
+    joined = [] if found.seat is None else [pair.key for pair in found.seat.pairs if pair.key is not None]
+    around = neighbours(hash_, info, found.pose, reach=0.0, exclude=exclude)
+    return not check(info, found.pose, around, RESTING, joined)
 
 
 def seat_on(
