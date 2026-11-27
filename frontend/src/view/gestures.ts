@@ -39,6 +39,7 @@ interface Press {
   mods: Mods;
   grab: string | null;
   copy: boolean;
+  free: boolean;
   session: DragSession | null;
 }
 
@@ -61,8 +62,16 @@ export class Gestures {
     this.on('contextmenu', (e) => e.preventDefault());
     this.on('auxclick', (e) => { if ((e as MouseEvent).button === 1) e.preventDefault(); });
     const key = (e: KeyboardEvent): void => this.key(e);
+    const blur = (): void => this.cancel();
     window.addEventListener('keydown', key, true);
-    this.off.push(() => window.removeEventListener('keydown', key, true));
+    window.addEventListener('keyup', key, true);
+    window.addEventListener('blur', blur);
+    this.off.push(() => {
+      window.removeEventListener('keydown', key, true);
+      window.removeEventListener('keyup', key, true);
+      window.removeEventListener('blur', blur);
+    });
+    this.on('lostpointercapture', () => { if (this.press?.session) this.cancel(); });
     const show = h.showDrag;
     if (show) {
       setDragDisplay((ghosts) => show(ghosts));
@@ -82,10 +91,20 @@ export class Gestures {
 
   private key(e: KeyboardEvent): void {
     const p = this.press;
-    if (e.key !== 'Escape' || !p || !(p.session || (p.kind === 'box' && p.moved))) return;
+    if (p?.session && (e.key === 'Control' || e.key === 'Meta')) {
+      this.steer(p, e.type === 'keydown');
+      return;
+    }
+    if (e.type !== 'keydown' || e.key !== 'Escape' || !p || !(p.session || (p.kind === 'box' && p.moved))) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     this.drop();
+  }
+
+  private steer(p: Press, free: boolean): void {
+    p.free = free;
+    const ray = this.h.rayAt?.(p.lastX, p.lastY);
+    if (p.session && ray) p.session.move(ray, free);
   }
 
   private drop(): void {
@@ -132,7 +151,7 @@ export class Gestures {
     else if (e.button === 0 && e.altKey) kind = e.shiftKey ? 'pan' : 'orbit';
     else if (e.button === 0) kind = this.placing() ? 'click' : 'box';
     else return;
-    this.press = { id: e.pointerId, button: e.button, x, y, lastX: x, lastY: y, kind, moved: false, mods, grab, copy: e.altKey, session: null };
+    this.press = { id: e.pointerId, button: e.button, x, y, lastX: x, lastY: y, kind, moved: false, mods, grab, copy: e.altKey, free: mods.toggle, session: null };
     this.el.setPointerCapture(e.pointerId);
     if (e.button === 1) e.preventDefault();
   }
@@ -158,8 +177,9 @@ export class Gestures {
     else if (p.kind === 'click' && this.placing()) this.h.place(x, y, 'move');
     else if (p.kind === 'part') {
       if (first) this.begin(p);
+      p.free = e.ctrlKey || e.metaKey;
       const ray = this.ray(e);
-      if (p.session && ray) p.session.move(ray, e.ctrlKey || e.metaKey);
+      if (p.session && ray) p.session.move(ray, p.free);
     }
   }
 
@@ -206,9 +226,11 @@ export class Gestures {
     if (pad) {
       if (e.shiftKey) this.h.pan(-dx, -dy);
       else this.h.orbit(-dx, -dy);
-      return;
+    } else {
+      this.h.zoomAt(Math.exp(dy * (e.ctrlKey ? WHEEL * 6 : WHEEL)), x, y);
     }
-    this.h.zoomAt(Math.exp(dy * (e.ctrlKey ? WHEEL * 6 : WHEEL)), x, y);
+    const p = this.press;
+    if (p?.session) this.steer(p, p.free);
   }
 
   private rect(p: Press, x: number, y: number): ScreenRect {

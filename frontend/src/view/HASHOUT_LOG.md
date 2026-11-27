@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A drag answers Ctrl and the wheel without a pointer move, and ends when the pointer is lost · 0.4.0 (gestures.ts)
+
+The drag asked the engine only on pointer moves, so pressing or letting go of Ctrl with the pointer still left the ghosts seated (or not) as before until the next move, and a wheel zoom in the middle of a drag left them where the old camera's ray had put them. A Ctrl or Cmd key going down or up during a drag, and a wheel step, now send the ray at the pointer's last place again, with snapping off while the key is down (`SPEC.md` 7.3). A drag also ends, putting nothing down, when the canvas loses the pointer capture for any reason but the release (another window taking it) or the window loses focus, since the button's release would then never arrive. Walked headless: with the pointer still, Ctrl down sent `snap: false` and the answer came back not seated, Ctrl up sent it without and it seated again; a wheel step sent a new request; the drop then put the brick where the last answer said, layout shift 0.
+
 ## On a slow machine the camera moves without edge lines, and they come back when it stops · 0.4.0 (pace.ts, batch.ts, model-scene.ts, picture.ts, index.ts)
 
 With optional lines cheap, the edges were the next cost after the faces: about 290 ms of a 750 ms frame on the 2,196-placement check model in software rendering, for lines that a moving eye barely reads. `Pace` looks at each frame before it is drawn: when the camera has moved since the last frame and the last moving frame was more than 60 ms earlier, the machine cannot keep up, so the batches hide their edge and optional lines; 180 ms after the camera stops it shows them again and asks for one frame. On a machine that keeps up nothing changes, since its frames come every 16 ms. A picture always draws the lines whatever the pace was. Measured with the right button orbiting the check model: the median slow frame fell from 750 ms to 483 ms and the busy time of the orbit from 42 s to 22 s, and once still the view had its 98 draw calls and 802,224 line segments back.
