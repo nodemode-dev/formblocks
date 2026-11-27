@@ -31,6 +31,7 @@ ROUTERS = [
     ("app.routers.parts", "/api/parts"),
     ("app.routers.colours", "/api/colours"),
     ("app.routers.place", "/api/place"),
+    ("app.routers.picture", "/api/picture"),
     ("app.routers.mcp", ""),
 ]
 
