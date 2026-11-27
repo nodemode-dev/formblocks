@@ -43,7 +43,7 @@ Check the counts against the plan: the number of placements, the number in each 
 ## Counting parts
 
 - `parts.list` counts what the model needs, one row per part and colour, a submodel's parts once per use, missing parts first; `parts.list_save` writes it as CSV. `sub-skills/parts-list/SUB-SKILL.md` gives the scopes and the answer.
-- `model.info` (read) answers the model's name, author, file and library update, `counts` (`parts`, `differentParts`, `pairs`, `missing`, `submodels`, `steps`, `placements`), its `size` in LDU, studs, bricks and millimetres, and the parts list with it.
+- `model.info` (read) answers the model's name, author, file and library update, `counts` (`parts`, `differentParts`, `pairs`, `colours`, `overlaps`, `missing`, `submodels`, `steps`, `placements`), `missingParts` by number, its `size` in LDU, studs, bricks and millimetres, and the parts list with it unless `table` is false (`sub-skills/model-information/SUB-SKILL.md`).
 - `colours.used` (read) lists each colour of the model with its number, name and how many parts are in it, most used first; `known` false marks a colour the library does not define.
 
 Check the counts against the plan: parts in each colour, kinds of part, the number of steps.
