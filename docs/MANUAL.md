@@ -120,3 +120,36 @@ Stud is the step at the first start; the last one you chose is kept. Up and down
 ### Snap, grid and the overlap check
 
 The three switches in the status bar are also keys: **S** turns snapping on and off, **G** goes to the next grid step, **O** turns the **overlap check** on and off. The overlap check is off at the first start. With it on, a place where the held part (or a dragged part) would go inside another part is not taken: the ghost stays at the last free place, its outline turns to the warning colour, and a click there says "That place overlaps another part." The check is coarse, a guide and not a proof that a model can be built. Holding Ctrl while you drag a part turns snapping off for that drag only.
+
+## Moving, turning and deleting
+
+Everything in this section acts on the **selection**, or on the held part when you are holding one. The next section says how to select.
+
+### Dragging a placed part
+
+Press on a part and pull. After about six pixels of travel the part comes loose, so an ordinary click never nudges it. If the part is selected, the whole selection moves together; if it is not, it becomes the selection and moves alone. Hold Shift at the press to add it to the selection first.
+
+While you drag, the parts stay drawn where they are, faded, and a ghost of each shows where it would land, seated, resting or on the ground by the same rules as a part you are placing. The status bar reads "Moving 2 parts: let go to put down, R to turn, Ctrl for no snapping, Esc to put back." Let go to put the parts down in one step you can undo. Press Esc to put them back. Ctrl held while dragging turns snapping off for that drag; R, T and Y turn what you are dragging about the point where you hold it.
+
+Hold **Alt** at the press to drag copies instead: the status bar says "Copying 1 part", the originals stay, and letting go drops the copies, which become the selection. A use of a submodel has no studs to seat by, so pulling on one does not move it; the window says so and suggests the arrow keys or the Details panel.
+
+### Nudging and typing places
+
+- **Left** and **Right** move the selection one grid step to the left and right of the screen; **Up** and **Down** move it away from you and towards you.
+- **Shift+Up** and **Shift+Down** move it up and down, 8 LDU (one plate) at a time at the Stud and Plate steps.
+- Hold **Alt** with any of these to move by exactly 1 LDU whatever the grid step.
+- In **Details**, the X, Y and Z fields hold the place of the selected part, or the centre of several. Type a number and press Enter to move there exactly; Esc puts the old number back. A nudge or a typed place ignores the studs: the part goes exactly where you sent it.
+
+### Turning
+
+**R** turns a quarter turn about the vertical axis (clockwise seen from above), **Shift+R** the other way. **T** tips a quarter turn about the left to right axis, **Shift+T** back. **Y** rolls a quarter turn about the front to back axis, **Shift+Y** back. They work on a held part, on a dragged selection and on a selection that is standing still. Turns are whole quarter turns only; there are no finer angles yet. Details shows a single part's turn as three angles, and "Several turns" when more than one part is selected.
+
+### Copying, deleting and undoing
+
+- **Ctrl+D** holds copies of the selection under the pointer: a click or Space drops them (and they become the selection), Esc stops. Another set waits under the pointer after each drop until you press Esc.
+- **Delete** or **Backspace** removes the selection.
+- **Ctrl+Z** undoes the last change, **Ctrl+Shift+Z** or **Ctrl+Y** redoes it. While a part is held, Ctrl+Z lets go of it instead. The Undo button's tooltip names the change it would undo ("Undo Place 3001.dat").
+
+### Hiding
+
+**H** hides the selected parts, **Shift+H** shows every hidden part again, and **Alt+H** hides everything except the selection so you can work on one area. Hiding changes only what is drawn: hidden parts stay in the model and in the parts list, and cannot be picked in the view. While anything is hidden a **Show all (n)** button sits at the viewport's top right. Each row of the model tree has an eye that hides or shows that part.
