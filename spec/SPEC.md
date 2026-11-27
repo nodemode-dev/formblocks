@@ -164,6 +164,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - At the top, the current colour as a large swatch with its name and LDraw number. [S23; our own design]
 - A row of favourite colours. [S23]
 - A row of the colours used in the open model, most used first. [S23]
+- Corrected in 0.6.0: the recent colours, the colours used in the model and the favourite colours share one row, whose heading chooses which of the three it shows; three rows with headings did not leave the full list any room in a short right column (1.2). A colour is starred with S on its swatch or a right click on it. [our own design]
 - A full list of colours, grouped by finish: solid, transparent, chrome, pearl, metallic, rubber, and the material finishes (glitter, speckle, fabric). [S3, S23]
 - Two narrowing controls over the full list: a row of hue families (reds, blues, greys and so on, plus "all"), and a name search in which word order does not matter. [S23]
 - Pointing at a swatch shows its name, number, value and finish. [S3; our own design]
