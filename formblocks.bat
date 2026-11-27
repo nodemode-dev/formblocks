@@ -2,6 +2,8 @@
 setlocal
 if not defined FORMBLOCKS_CALLER_DIR set "FORMBLOCKS_CALLER_DIR=%CD%"
 cd /d "%~dp0"
+for %%p in (claude codex cursor antigravity) do if /i "%~1"=="%%p" goto :agent
+if /i "%~1"=="cli" goto :cli
 set "CMD=%~1"
 set "ARG=%~2"
 if "%CMD%"=="" set "CMD=boot"
@@ -20,12 +22,7 @@ if /i "%CMD%"=="desktop" (
 )
 if /i "%CMD%"=="doctor" ( call setup\doctor.bat & goto :done )
 if /i "%CMD%"=="mcp" ( call setup\mcp.bat %2 %3 %4 %5 %6 %7 %8 %9 & goto :done )
-if /i "%CMD%"=="cli" ( call setup\cli.bat %2 %3 %4 %5 %6 %7 %8 %9 & goto :done )
 if /i "%CMD%"=="agents" ( call setup\agents.bat %2 %3 %4 %5 %6 %7 %8 %9 & goto :done )
-if /i "%CMD%"=="claude" ( call setup\claude.bat %2 %3 %4 %5 %6 %7 %8 %9 & goto :done )
-if /i "%CMD%"=="codex" ( call setup\codex.bat %2 %3 %4 %5 %6 %7 %8 %9 & goto :done )
-if /i "%CMD%"=="cursor" ( call setup\cursor.bat %2 %3 %4 %5 %6 %7 %8 %9 & goto :done )
-if /i "%CMD%"=="antigravity" ( call setup\antigravity.bat %2 %3 %4 %5 %6 %7 %8 %9 & goto :done )
 if /i "%CMD%"=="clean" ( call setup\clean.bat %ARG% & goto :done )
 if /i "%CMD%"=="version" ( call :version & goto :done )
 if /i "%CMD%"=="--version" ( call :version & goto :done )
@@ -34,6 +31,17 @@ echo [formblocks] unknown command: %CMD%
 call :usage
 exit /b 2
 :done
+exit /b %ERRORLEVEL%
+:agent
+if not exist backend\venv\Scripts\activate.bat ( echo [formblocks] error: engine venv missing, run formblocks.bat install 1>&2 & exit /b 1 )
+call backend\venv\Scripts\activate.bat
+python setup\agent_launch.py %*
+exit /b %ERRORLEVEL%
+:cli
+cd /d backend
+if not exist venv\Scripts\activate.bat ( echo [formblocks] engine venv missing, run formblocks.bat install 1>&2 & exit /b 1 )
+call venv\Scripts\activate.bat
+python formblocks_engine.py %*
 exit /b %ERRORLEVEL%
 :version
 for /f "tokens=2 delims='" %%v in ('findstr /b /c:"export const VERSION" frontend\src\version.ts') do echo FormBlocks %%v

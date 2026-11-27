@@ -17,6 +17,7 @@ KINDS = ("claude", "codex", "cursor", "antigravity")
 OVERRIDES = {"claude": "FORMBLOCKS_CLAUDE_BIN", "codex": "FORMBLOCKS_CODEX_BIN", "cursor": "FORMBLOCKS_CURSOR_BIN", "antigravity": "FORMBLOCKS_ANTIGRAVITY_BIN"}
 FILES = {"cursor": (".cursor", "mcp.json"), "antigravity": (".agents", "mcp_config.json")}
 SKILL = agents.USE_SKILLS[0]
+INTERPRETER_READS = frozenset("&|<>^%!\r\n\x00")
 
 
 def say(text: str) -> None:
@@ -51,6 +52,12 @@ def codex_args() -> list[str]:
     key = f"mcp_servers.{agents.SERVER}"
     return ["-c", f"{key}.command={json.dumps(agents.LAUNCH)}", "-c", f"{key}.args={json.dumps(list(agents.ARGS))}",
             "-c", f"{key}.startup_timeout_sec=90", "-c", f"{key}.tool_timeout_sec=600", "-c", f"developer_instructions={json.dumps(note())}"]
+
+
+def interpreter_word(finder, path: str, words: list[str]) -> str | None:
+    if not finder.windows() or not path.lower().endswith((".cmd", ".bat")):
+        return None
+    return next((w for w in words if INTERPRETER_READS & set(w)), None)
 
 
 def server_file(kind: str, folder: Path) -> Path:
@@ -108,7 +115,12 @@ def main(argv: list[str]) -> int:
     if found.state != "runs" or not found.path:
         say(finder.sentence(found, finder.install(kind)))
         return 1
-    told = ensure_file(kind, folder, False) if kind in FILES else None
+    bad = interpreter_word(finder, found.path, [*extra, *rest])
+    if bad is not None:
+        say(f"{Path(found.path).name} starts through the Windows command interpreter, which would act on a character in {json.dumps(bad)[:200]}, so nothing was started. "
+            "Start it without that argument and type the text once the program is running.")
+        return 1
+    told =ensure_file(kind, folder, False) if kind in FILES else None
     if told:
         say(told)
     hint = skill_hint(kind, folder)
