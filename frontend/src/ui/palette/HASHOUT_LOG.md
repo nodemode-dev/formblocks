@@ -2,6 +2,12 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## Favourites, recent, hidden parts and the category order are the engine's settings · 0.3.0 (prefs.ts)
+
+`SPEC.md` 2.4 says these lists belong to the person and are the same for every model, and the engine keeps them in `settings.json` under `favourite_parts`, `recent_parts`, `hidden_parts`, `category_order` and `starred_categories`. `PaletteSettings` reads them with `GET /api/settings` and writes a change with `PUT /api/settings`, sending only the lists that changed and always the whole list, which is what the engine's checks expect. A star shows at once: the local copy changes and the listeners hear it before the request goes, and writes never overlap, so two quick stars become two ordered writes and the second carries both. The engine's answer is taken as the truth only when nothing newer is waiting; a refused write says why in the status bar and reads the settings again, so the star goes back to what the engine holds. New favourites and hidden parts go to the front of their list and the recent list keeps thirty, newest first (`SPEC.md` 2.4). Names are compared without case, as the engine compares them.
+
+The engine does not add to `recent_parts` itself, and the palette learns of a pick, not a placement, so a part counts as recent when it is picked in the palette. `SPEC.md` 2.4 says "the last thirty parts placed"; the engine's `part.place` command should push the name instead, and then the palette's own push can go.
+
 ## Typing waits a beat, and only the newest answer is drawn · 0.3.0 (latest.ts)
 
 `SPEC.md` 2.3 asks that the list filter on every keystroke. Sending a request per key would queue a dozen searches behind each other on a slow engine and draw each in turn, so the box waits a short pause (the palette uses 120 ms, under the point where a person notices) and sends only what is typed then. Requests that are already out cannot be called back through the `get` the shell provides, which takes no signal, so each one carries a ticket from `Latest`: an answer whose ticket is no longer the newest is thrown away unread. That is what "the previous request dropped" means here, and it also keeps an older, slower answer from painting over a newer one. Enter flushes the pause so a person who types and presses Enter picks from the answer to what they typed.
