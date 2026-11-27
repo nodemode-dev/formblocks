@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A key is named by what it types, with three exceptions, and a command may have a second key · 0.3.0 (src/ui/commands.ts, src/ui/strings.ts)
+
+`SPEC.md` 18.1 matches letters by the character they type, so the key map works on other layouts, and digits by the digit row. `comboOf` keeps that and adds what the map of 18.2 needs: the space bar is `Space` (its character is a blank, which no label can show); with Alt a letter or a digit is named from its key's position, because Option on macOS turns H into another character and Alt+1 would otherwise never match; and Shift with comma or full stop stays `Shift+,` and `Shift+.`, which a US layout would type as angle brackets. A command can list further keys in `also`, for the pairs the specification gives one action (Delete and Backspace, Ctrl+Shift+Z and Ctrl+Y). Key labels come from the strings module, with Cmd and Option on macOS.
+
 ## The left column is the parts palette, and a choice there picks the part · 0.3.0 (src/ui/side-panel.ts, src/ui/strings.ts, index.html, src/styles/panel.css)
 
 This replaces "The left panel shows the catalogue as a list a person can click" below: `SPEC.md` 1.1 gives the left side to the parts palette, and the catalogue is already in the menu and the command palette, so the commands list and its stylesheet are gone. `side-panel.ts` keeps its name, because `main.ts` imports it and belongs to the lead, and now mounts the palettes lane's parts palette into the left column. It is handed the plain `get` and `put` calls, the current colour, a thumbnail call and a choice callback. Thumbnails are drawn by the viewport (`thumbnail` on its handle), so a thumbnail asked before the view has loaded waits for it rather than failing. A choice picks the part for placing (`SPEC.md` 2.6, 4.1). The palette is told when the current colour changes and asked to refresh when the library is found or its index becomes ready, since its lists come from the index. `Mod+F` puts the cursor in its search box (2.3), registered as a window command so it shows its key in the menu and the command palette.

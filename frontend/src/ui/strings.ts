@@ -14,6 +14,9 @@ export const S = {
     fileTools: 'File',
     editTools: 'Edit and window',
   },
+  keys: { ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', ',': 'Comma', '.': 'Full stop', '\\': 'Backslash', Escape: 'Esc', Delete: 'Delete', Backspace: 'Backspace', Enter: 'Enter', Home: 'Home', End: 'End', Space: 'Space' } as Record<string, string>,
+  keyMod: { mac: 'Cmd', other: 'Ctrl' },
+  keyAlt: { mac: 'Option', other: 'Alt' },
   group: { file: 'File', edit: 'Edit', view: 'View', select: 'Select', model: 'Model', step: 'Step', window: 'Window', help: 'Help' },
   cmd: {
     searchParts: { title: 'Search Parts', summary: 'Put the cursor in the parts palette\'s search box.' },
