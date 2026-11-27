@@ -1,4 +1,4 @@
-.ui-tree { display: grid; grid-template-rows: auto auto minmax(0, 3fr) minmax(calc(var(--tree-row-h) * 3), 1fr); height: 100%; min-height: 0; }
+.ui-tree { display: grid; grid-template-rows: auto auto minmax(0, 4fr) minmax(calc(var(--tree-row-h) * 3), 1fr); height: 100%; min-height: 0; }
 .ui-tree-filter { padding: var(--space-2) var(--space-2) var(--space-1); }
 .ui-tree-filter .ui-input { width: 100%; height: var(--ctl-sm); font-size: var(--fs-12); }
 .ui-tree-head { display: grid; grid-template-columns: minmax(0, 1fr) var(--num-w); column-gap: var(--space-2); padding: var(--space-1) var(--space-3); color: var(--text-secondary); font-size: var(--fs-11); font-weight: var(--fw-bold); }
