@@ -487,8 +487,12 @@ Checks: the grip stands 20 in front of the stud, its centre 4 below the plate's 
 | bar | (6, 2, -20) | (-1, 0, 0) | 12 |
 | bar | (20, 2, -20) | (-1, 0, 0) | 8 |
 | stud | (-10, 0, 0) and (10, 0, 0) | (0, -1, 0) | 0 |
+| anti_stud | (-10, 8, 0) and (10, 8, 0) | (0, 1, 0) | 0 |
 
-Checks: the handle stands 10 out from the plate's front face at z = -10 and 2 LDU below its top; a clip 8 wide fits the middle stretch with 4 LDU to spare, and each end exactly.
+The anti-studs were recomputed in 0.6.0; before, the plate had none. Rule G on the outline gives nothing, since the handle and its legs lie in the lowest 8 LDU and the outline runs from z = -26 to 10, 36 deep. On the body: the studs, from `stug-2x1.dat`, are at x = -10 and 10, so the body footprint is x -20 to 20, z -10 to 10, two cells; the vertices strictly inside it (the underside bar `stud3.dat`, the cavity `box5.dat` with `16 0 0 / 0 -4 0 / 0 0 6` at (0, 8, 0), the rim, the studs) reach down to y = 8, the bottom plane; the walls reach x = -20 and 20 and z = -10 and 10.
+From here it is Example 2 again: the faces in y = 8 are the rim and the underside bar's end disc, each candidate is 10 from the bar's axis and 6 from the rim, the probes clear to y = 4.1 and the rays meet a wall or the bar.
+
+Checks: the handle stands 10 out from the plate's front face at z = -10 and 2 LDU below its top; a clip 8 wide fits the middle stretch with 4 LDU to spare, and each end exactly. The two anti-studs lie under the two studs, as on a Plate 1 x 2.
 
 ### Example 7: `44301a.dat` and `44302a.dat`, the locking 1 x 2 hinge plates with one and two fingers
 
