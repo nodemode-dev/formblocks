@@ -15,7 +15,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-1);
+  padding: var(--space-1) var(--space-3) 0;
 }
 
 .cp-current-chip {
@@ -93,10 +93,27 @@
 
 .cp-stage {
   border-top: var(--line-w) solid var(--line-1);
-  margin-top: var(--space-1);
 }
 
-.cp-scroll { padding: var(--space-2) var(--space-3) var(--space-3); }
+.cp-scroll {
+  align-self: start;
+  height: round(down, 100%, var(--swatch-step));
+  padding: 0 var(--space-3);
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+}
+
+.cp-mark {
+  position: absolute;
+  left: 0;
+  width: var(--line-w);
+  height: var(--swatch-step);
+  visibility: hidden;
+  pointer-events: none;
+  scroll-snap-align: start;
+}
+
+.cp-mark[hidden] { display: none; }
 
 .cp-canvas {
   position: relative;
@@ -111,8 +128,12 @@
   position: absolute;
   top: 0;
   left: 0;
-  height: calc(var(--fs-11) * var(--lh));
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  height: var(--swatch-step);
   margin: 0;
+  padding-bottom: var(--space-1);
   color: var(--text-muted);
   font-size: var(--fs-11);
   font-weight: var(--fw-medium);
@@ -132,8 +153,8 @@
   left: 0;
   width: var(--ctl-sm);
   height: 0;
-  margin: 0 var(--space-1) var(--space-3) 0;
-  padding: 0 0 var(--space-2);
+  margin: 0 var(--space-1) var(--space-1) 0;
+  padding: 0;
   visibility: hidden;
   pointer-events: none;
 }

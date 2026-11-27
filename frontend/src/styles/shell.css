@@ -80,6 +80,7 @@ button { font: inherit; }
 .ui-sec:not([data-fold="open"]) .ui-sec-chev { transform: rotate(-90deg); }
 .ui-sec-sum { display: flex; justify-content: flex-start; align-items: center; gap: var(--space-1); min-width: 0; overflow: hidden; color: var(--text-muted); font-weight: var(--fw-regular); white-space: nowrap; }
 .ui-sec-sum-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ui-sec-sum-id { flex: none; margin-left: auto; font-family: var(--font-mono); }
 .ui-sec-sum .ui-tree-swatch { flex: none; }
 .ui-sec-body { min-width: 0; min-height: 0; overflow: hidden; }
 .ui-sec:not([data-fold="open"]) > .ui-sec-body:not(.ui-tabs) { visibility: hidden; }

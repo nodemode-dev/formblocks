@@ -39,7 +39,6 @@ function centreOf(list: Placement[]): number[] {
 }
 
 const VIEW = `<div class="ui-details-box">
-<div class="ui-details-head"><span class="ui-details-id"></span></div>
 <p class="ui-note ui-details-empty"></p>
 <div class="ui-details-body">
 <div class="ui-details-row"><span class="ui-details-label">${T.colour}</span><span class="ui-details-colour"><span class="ui-tree-swatch"></span><span class="ui-details-colour-name"></span></span></div>
@@ -53,9 +52,9 @@ const VIEW = `<div class="ui-details-box">
 onShellMounted(({ hosts }) => {
   const box = hosts.details;
   box.innerHTML = VIEW;
-  hosts.summaries.details.innerHTML = '<span class="ui-sec-sum-text"></span>';
+  hosts.summaries.details.innerHTML = '<span class="ui-sec-sum-text"></span><span class="ui-sec-sum-id"></span>';
   const title = q(hosts.summaries.details, '.ui-sec-sum-text');
-  const idText = q(box, '.ui-details-id');
+  const idText = q(hosts.summaries.details, '.ui-sec-sum-id');
   const empty = q(box, '.ui-details-empty');
   const body = q(box, '.ui-details-body');
   const swatch = q(box, '.ui-details-colour .ui-tree-swatch');

@@ -147,6 +147,8 @@ onShellMounted(({ hosts }) => {
       size[s] = head[s];
       squeeze.add(s);
     }
+    const step: Record<Section, number> = { colours: length(right, '--swatch-step'), tabs: 0, details: length(right, '--details-row-h') };
+    for (const s of order) if (!squeeze.has(s) && step[s] > 0) size[s] = least[s] + Math.floor((size[s] - least[s]) / step[s]) * step[s];
     return { size, least, grow, squeeze };
   };
 
@@ -223,7 +225,8 @@ onShellMounted(({ hosts }) => {
     e.node.addEventListener('pointercancel', end);
     e.node.addEventListener('dblclick', () => reset(e));
     e.node.addEventListener('keydown', (event) => {
-      const by = event.key === 'ArrowDown' ? STEP : event.key === 'ArrowUp' ? -STEP : 0;
+      const unit = length(right, e.name === 'colours' ? '--swatch-step' : '--details-row-h') || STEP;
+      const by = event.key === 'ArrowDown' ? unit : event.key === 'ArrowUp' ? -unit : 0;
       if (!by) return;
       event.preventDefault();
       event.stopPropagation();
