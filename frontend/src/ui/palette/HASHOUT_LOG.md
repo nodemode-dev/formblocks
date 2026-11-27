@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## A tile is as narrow as its picture · 0.3.0 (tile.css)
+
+Looked at in the 264 pixel panel, the medium size gave two columns of wide tiles with a lot of empty card around each picture, because the least tile width added `--space-2` to the picture and its padding. The least width is now the picture plus its padding, which gives four columns at the small size, three at the medium and two at the large in the default panel; the grid still shares the spare width out, so the columns fill the panel.
+
 ## The parts palette is put together once and patched from then on · 0.3.0 (parts-palette.ts, parts-palette.css, index.ts, thumbs.ts)
 
 `mountPartsPalette(host, deps)` builds the whole palette into its host in one go before the engine has answered: the search box, the four tabs, the bar, the results' box (category list, grid and state box in one cell) and the details line, all at their final size. Everything after that is a patch: the state box says "Loading parts" in the box the results will fill, the categories arrive as rows, a search swaps the grid's source. What is listed follows three values: the tab, the opened category and the typed text. Categories with nothing typed and no category open shows the category list; anything else shows the grid, searching everything, one category, or one of the person's lists.
