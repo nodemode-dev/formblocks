@@ -51,9 +51,9 @@ function panel(): string {
     FIELDS.map(field).join(''),
     `<label class="ui-info-field"><span class="ui-info-label">${I.licence}</span><select class="ui-input" data-field="licence"><option value="">${I.noLicence}</option></select></label>`,
     '</section>',
-    `<section class="ui-info-group"><h3 class="ui-info-h">${I.file}</h3><dl class="ui-info-facts">${FACTS.map(([k, l]) => fact(k, l)).join('')}</dl></section>`,
     `<section class="ui-info-group"><h3 class="ui-info-h">${I.counts}</h3><dl class="ui-info-facts ui-info-nums">${COUNTS.map(([k, l]) => fact(k, l)).join('')}</dl></section>`,
     `<section class="ui-info-group"><h3 class="ui-info-h">${I.size}</h3><dl class="ui-info-facts">${SIZES.map(([k, l]) => fact(k, l)).join('')}</dl></section>`,
+    `<section class="ui-info-group"><h3 class="ui-info-h">${I.file}</h3><dl class="ui-info-facts">${FACTS.map(([k, l]) => fact(k, l)).join('')}</dl></section>`,
     `<section class="ui-info-group"><h3 class="ui-info-h">${I.missing}</h3><p class="ui-note ui-info-none"></p><ul class="ui-info-missing"></ul></section>`,
     '</div>',
   ].join('');
