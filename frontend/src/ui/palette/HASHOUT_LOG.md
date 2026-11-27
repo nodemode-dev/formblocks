@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## Restore all takes no room outside the Hidden list · 0.3.0 (view-bar.css)
+
+Looked at in the default panel, the listing line was cut to "83 categor..." because Restore all kept an empty slot in every list. Its column is now sized by the button, and the button is taken out of the layout when it does not apply, so the line gets its width back. This moves nothing: the back button and the line start where they did, and the printed switch and the sizes are held to the right edge by the line's flexible column, so only the line's own end changes, which is not a shift of anything.
+
 ## The four tab names fit the default panel whole · 0.3.0 (list-tabs.css)
 
 Looked at in the 264 pixel panel, four equal columns at the 12 pixel size cut "Categories" and "Favourites" to "Categ..." and "Favour...". The columns are now sized by their names at the 11 pixel size, which fits all four in full, the Hidden slot included. The widths still do not depend on which tab is chosen or whether Hidden is shown, so no tab moves.

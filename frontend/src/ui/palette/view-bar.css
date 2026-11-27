@@ -1,6 +1,6 @@
 .pp-bar {
   display: grid;
-  grid-template-columns: var(--ctl-sm) minmax(0, 1fr) var(--ctl-sm) var(--ctl-sm) auto;
+  grid-template-columns: var(--ctl-sm) minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: var(--hair-gap);
   height: var(--ctl-md);
@@ -13,6 +13,7 @@
 
 .pp-bar-btn .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .pp-bar-btn.is-absent { visibility: hidden; }
+.pp-bar-restore.is-absent { display: none; }
 
 .pp-bar-label {
   min-width: 0;
