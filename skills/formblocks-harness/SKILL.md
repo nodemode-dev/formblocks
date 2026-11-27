@@ -25,6 +25,7 @@ The pack never repeats what the code can tell you. Command names come from the c
 | The engine's packages (ldraw, library, mesh, connect, doc, cmd and above), their dependency order, where new code goes | `sub-skills/packages/SUB-SKILL.md` |
 | Adding or changing a command of the catalogue, and the MCP tool and references made from it | `sub-skills/add-command/SUB-SKILL.md` |
 | Adding a connector kind (pins, axles, clips, hinges) as a registered module, or fixing a kind's data | `sub-skills/add-connector-kind/SUB-SKILL.md` |
+| The parts library: where the engine finds it, the consent-gated fetch, the scratch copy for checks, its caches | `sub-skills/parts-library-and-scratch/SUB-SKILL.md` |
 | Adding an engine route under `/api`, its guard and where it is mounted | `sub-skills/add-router/SUB-SKILL.md` |
 | Adding a pane or another part of the window without a flash | `sub-skills/add-pane/SUB-SKILL.md` |
 
