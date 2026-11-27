@@ -272,7 +272,7 @@ The tree shows it with the word `submodel`, and the **Submodels** list under the
 
 ### Editing a submodel in place
 
-Select a use by clicking it in the viewport and press **Enter** (or choose **Edit Submodel** in the command palette). The rest of the model stays drawn but faded and cannot be picked, a path at the viewport's top left reads "Main model › Base", the tree and the Steps tab show only that submodel, and the step strip shows the submodel's own steps. Click "Main model" in the path to go back, or press **Esc** with nothing selected.
+Double-click a use in the viewport, or select it and press **Enter** (or choose **Edit Submodel** in the command palette). The rest of the model stays drawn but faded and cannot be picked, a path at the viewport's top left reads "Main model › Base", the tree and the Steps tab show only that submodel, and the step strip shows the submodel's own steps. Click "Main model" in the path to go back, or press **Esc** with nothing selected.
 
 New parts, steps, hiding and the Parts tab's "This submodel" scope all act on the submodel being edited. A use of a submodel has no studs of its own to seat by, so it moves with the arrow keys or the Details fields, or by pressing on one of the other selected parts.
 
