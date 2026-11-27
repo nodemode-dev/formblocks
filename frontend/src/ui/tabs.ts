@@ -2,13 +2,16 @@ import { q, setAttr, setHidden, store, stored } from './dom';
 import { onShellMounted } from './shell';
 import { S } from './strings';
 
-export type TabName = 'model' | 'steps';
+export type TabName = 'model' | 'steps' | 'parts';
 
 const KEY = 'formblocks.rightTab';
+const NAMES: TabName[] = ['model', 'steps', 'parts'];
+const isTab = (v: string | null | undefined): v is TabName => NAMES.includes(v as TabName);
 const hosts = new Map<TabName, HTMLElement>();
 const waiting = new Map<TabName, Array<(host: HTMLElement) => void>>();
 const shown = new Set<(tab: TabName) => void>();
-let current: TabName = stored(KEY) === 'steps' ? 'steps' : 'model';
+const kept = stored(KEY);
+let current: TabName = isTab(kept) ? kept : 'model';
 
 export const currentTab = (): TabName => current;
 
@@ -28,13 +31,15 @@ export function showTab(name: TabName): void { show(name); }
 
 onShellMounted(({ hosts: shell }) => {
   const box = shell.tabs;
-  box.innerHTML = `<div class="ui-tabbar" role="tablist" aria-label="${S.region.tabs}"><button class="ui-tab" type="button" role="tab" data-tab="model" id="ui-tab-model" aria-controls="ui-tabpanel-model">${S.tabs.model}</button><button class="ui-tab" type="button" role="tab" data-tab="steps" id="ui-tab-steps" aria-controls="ui-tabpanel-steps">${S.tabs.steps}</button></div><div class="ui-tabpanel" role="tabpanel" data-tab="model" id="ui-tabpanel-model" aria-labelledby="ui-tab-model"></div><div class="ui-tabpanel" role="tabpanel" data-tab="steps" id="ui-tabpanel-steps" aria-labelledby="ui-tab-steps"></div>`;
-  const panes: Record<TabName, HTMLElement> = { model: q(box, '.ui-tabpanel[data-tab="model"]'), steps: q(box, '.ui-tabpanel[data-tab="steps"]') };
-  const tabs: Record<TabName, HTMLElement> = { model: q(box, '.ui-tab[data-tab="model"]'), steps: q(box, '.ui-tab[data-tab="steps"]') };
+  const bar = NAMES.map((n) => `<button class="ui-tab" type="button" role="tab" data-tab="${n}" id="ui-tab-${n}" aria-controls="ui-tabpanel-${n}">${S.tabs[n]}</button>`).join('');
+  const panels = NAMES.map((n) => `<div class="ui-tabpanel" role="tabpanel" data-tab="${n}" id="ui-tabpanel-${n}" aria-labelledby="ui-tab-${n}"></div>`).join('');
+  box.innerHTML = `<div class="ui-tabbar" role="tablist" aria-label="${S.region.tabs}">${bar}</div>${panels}`;
+  const panes = Object.fromEntries(NAMES.map((n) => [n, q(box, `.ui-tabpanel[data-tab="${n}"]`)])) as Record<TabName, HTMLElement>;
+  const tabs = Object.fromEntries(NAMES.map((n) => [n, q(box, `.ui-tab[data-tab="${n}"]`)])) as Record<TabName, HTMLElement>;
   show = (name: TabName): void => {
     current = name;
     store(KEY, name);
-    for (const n of ['model', 'steps'] as TabName[]) {
+    for (const n of NAMES) {
       setHidden(panes[n], n !== name);
       setAttr(tabs[n], 'aria-selected', String(n === name));
       setAttr(tabs[n], 'tabindex', n === name ? '0' : '-1');
@@ -42,18 +47,20 @@ onShellMounted(({ hosts: shell }) => {
     for (const fn of shown) fn(name);
   };
   q(box, '.ui-tabbar').addEventListener('click', (e) => {
-    const t = (e.target as HTMLElement).closest<HTMLElement>('.ui-tab');
-    if (t?.dataset.tab === 'model' || t?.dataset.tab === 'steps') show(t.dataset.tab);
+    const t = (e.target as HTMLElement).closest<HTMLElement>('.ui-tab')?.dataset.tab;
+    if (isTab(t)) show(t);
   });
   q(box, '.ui-tabbar').addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    const edge = { Home: NAMES[0], End: NAMES[NAMES.length - 1] }[e.key];
+    if (step === undefined && edge === undefined) return;
     e.preventDefault();
-    const next: TabName = current === 'model' ? 'steps' : 'model';
+    const next: TabName = edge ?? (NAMES[(NAMES.indexOf(current) + (step ?? 0) + NAMES.length) % NAMES.length] as TabName);
     show(next);
     tabs[next].focus();
   });
   show(current);
-  for (const n of ['model', 'steps'] as TabName[]) {
+  for (const n of NAMES) {
     hosts.set(n, panes[n]);
     for (const fn of waiting.get(n) ?? []) fn(panes[n]);
     waiting.delete(n);
