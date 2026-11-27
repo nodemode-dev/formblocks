@@ -455,7 +455,7 @@ Every call an outside agent makes is written into a read-only **Outside agents**
 
 ### What was tried
 
-Claude Code was a real program on the machine where this manual was written, not signed in, and Codex was the real package from the npm registry run from a scratch folder, also not signed in, so no model turn was run with either. Cursor and Antigravity were not installed, so a small stand-in program played each, to check what FormBlocks gives them (the arguments, the folder, the configuration entry and the pass). How well the real Cursor and Antigravity programs then behave has not been seen. `docs/AGENT_DOCK.md` has the full table.
+All four programs were real programs when this manual was checked, and none was signed in, so no turn with a model was run with any of them: Claude Code 2.1.332 was on the computer, Codex 0.172.0 came from the npm registry into a scratch folder, and Cursor's agent (2026.11.22) and Antigravity (1.5.18) came from their own installers into a scratch home folder. For each, FormBlocks found it and said its version, started it from a dock tab and from the launcher in the right folder, gave it a token that was in its environment and on no command line, and that token opened the engine's `/mcp` and was refused everywhere else and after its tab closed. How well each program then works with FormBlocks once you sign in has not been seen. `docs/AGENT_DOCK.md` has the full table.
 
 ## What does not work yet
 
@@ -476,7 +476,7 @@ This is 0.4.0, in active development and functional. Here is what is not there, 
 
 - Only Linux has run FormBlocks from source. macOS and Windows are made to work and have not been run, no `.bat` file has been run, and no desktop (Tauri) build has been made.
 - The window was run headless with software drawing, so how fast it draws on a real graphics card is not measured.
-- Cursor and Antigravity were tested only through stand-in programs, and no agent program has been run signed in, so no real conversation has been seen with any of the four.
+- No agent program has been run signed in, so no real conversation has been seen with any of the four. The launcher and the dock's terminal on Windows, and a first message typed into a tab there, were made to work and checked only by taking the Windows paths on Linux; no `.bat` file has run.
 - A very large model has not been tried.
 
 **Rough edges**
