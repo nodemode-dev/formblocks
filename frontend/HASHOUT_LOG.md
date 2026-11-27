@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Preferences pages are one tab stop, named for screen readers · 0.6.0 (src/ui/prefs.ts)
+
+The page list is a tab list, but each page was its own tab stop and no page was tied to its tab, so a screen reader announced an unnamed tab panel. The page shown holds the only stop (`roving.ts`), Up and Down (or Left and Right, Home and End) show the next page and move focus with it, the list says it is vertical, and each tab and page name each other (`aria-controls`, `aria-labelledby`). Walked headless: Tab from the search reached General, Down twice showed Appearance (its panel labelled by its tab), Tab went on to the Theme choice, Esc closed the dialog; layout shift 0.
+
 ## A step row is named with F2 and deleted with Delete · 0.6.0 (src/ui/steps-tab.ts)
 
 `SPEC.md` 11.3 has a step's name typed on its row and a step deleted from its row, but both needed the pointer: a double-click for the name field and the row's small delete button, which is out of the tab order like every button inside a windowed row. With the Steps list focused, F2 on a step row opens the same name field, Enter keeps and Esc drops what was typed, and either puts focus back on the list so the arrows go on; Delete or Backspace on a step row runs `step.delete` for that step and is kept from the window's own Delete, which would have deleted the selected parts. On a part row Delete is left to the window, which deletes the selection the row click made. Walked headless on the car: F2 on step 3, "Chassis" and Enter named it with focus back on the list; Delete then removed it and its three parts joined step 4 (seven steps left); layout shift 0.

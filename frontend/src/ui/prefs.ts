@@ -7,6 +7,7 @@ import { Dialog } from './dialogs';
 import { el, patchList, q, setHidden, setText } from './dom';
 import { notice, noticeError } from './notice';
 import { keepHolding, setKeepHolding } from './placing';
+import { roving, settleRoving } from './roving';
 import { runCommand } from './run';
 import { fadeOn, onFade, setFade } from './step-strip';
 import { S, fill } from './strings';
@@ -59,15 +60,17 @@ class Preferences extends Dialog {
     layout.prepend(this.nav);
     const holder = q(layout, '.ui-pref-pages');
     for (const p of PAGES) {
-      const tab = el<HTMLButtonElement>(`<button class="ui-pref-tab" type="button" role="tab">${T.pages[p]}</button>`);
+      const tab = el<HTMLButtonElement>(`<button class="ui-pref-tab" type="button" role="tab" id="ui-pref-tab-${p}" aria-controls="ui-pref-page-${p}">${T.pages[p]}</button>`);
       tab.addEventListener('click', () => this.show(p));
       this.nav.append(tab);
       this.tabs.set(p, tab);
-      const page = el(`<section class="ui-pref-page" role="tabpanel"><div class="ui-pref-rows"></div><div class="ui-pref-foot"></div></section>`);
+      const page = el(`<section class="ui-pref-page" role="tabpanel" id="ui-pref-page-${p}" aria-labelledby="ui-pref-tab-${p}"><div class="ui-pref-rows"></div><div class="ui-pref-foot"></div></section>`);
       holder.append(page);
       this.pages.set(p, page);
     }
     this.body.append(this.search, layout);
+    this.nav.setAttribute('aria-orientation', 'vertical');
+    roving(this.nav, () => [...this.tabs.values()], (tab) => tab.click());
     this.search.addEventListener('input', () => this.filter());
     this.general();
     this.building();
@@ -233,6 +236,7 @@ class Preferences extends Dialog {
   show(p: Page): void {
     this.page = p;
     for (const [name, tab] of this.tabs) tab.setAttribute('aria-selected', String(name === p));
+    settleRoving([...this.tabs.values()], this.tabs.get(p));
     this.filter();
   }
 
