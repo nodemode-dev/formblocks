@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The ground is one quad with its lines drawn in the shader · 0.3.0 (ground.ts)
+
+`SPEC.md` 7.1 asks for a plane at height zero with thin lines every stud and stronger ones every ten studs, fading with distance. Line geometry at stud pitch would need thousands of segments and would shimmer far off; one quad whose fragment shader finds the nearest stud and ten-stud line from the world position draws lines one pixel wide at any distance, and lets the thin lines fade out where they would come closer than a few pixels apart, before they turn to noise. The quad follows the focus point in steps of ten studs and grows with the distance, so the lines never swim, and it fades out around the focus. Lines fall on multiples of 20 LDU, so a part seated on the ground's stud lattice has its sides on lines. The quad is drawn in the transparent pass without writing depth, so parts hide it and it never hides a part; from below the ground it is drawn at a third of its strength, as 15.4 asks. Both line colours are tokens (`--view-grid`, `--view-grid-strong`).
+
 ## The seven views in the scene's axes · 0.3.0 (named-views.ts)
 
 `SPEC.md` 15.3 says the front view looks from the negative Z side toward positive Z with -Y up, in LDraw's axes. The half turn to the scene sends LDraw's -Z to the scene's +Z and -Y to +Y, so in the scene the front camera stands on +Z looking toward -Z with +Y up, and +X is to the right in both, which is the check that the turn did not mirror anything. Back stands on -Z, left on -X, right on +X. Top looks down from +Y with the model's back (scene -Z) at the top of the screen, so the front faces the person as in the front view; bottom looks up from -Y with the same up, so it reads as the top view turned over. The corner view (`iso`, 15.2's "corner view, looking down at the front left corner") stands at front, left and above, at a little under 35 degrees of elevation. Each view also fits the visible model.
