@@ -50,7 +50,7 @@ def claude_args() -> list[str]:
 def codex_args() -> list[str]:
     key = f"mcp_servers.{agents.SERVER}"
     return ["-c", f"{key}.command={json.dumps(agents.LAUNCH)}", "-c", f"{key}.args={json.dumps(list(agents.ARGS))}",
-            "-c", f"{key}.startup_timeout_sec=90", "-c", f"{key}.tool_timeout_sec=600"]
+            "-c", f"{key}.startup_timeout_sec=90", "-c", f"{key}.tool_timeout_sec=600", "-c", f"developer_instructions={json.dumps(note())}"]
 
 
 def server_file(kind: str, folder: Path) -> Path:

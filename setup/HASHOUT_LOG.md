@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The Codex arm tells Codex what the server is · 0.4.0 (agent_launch.py)
+
+The Claude Code arm appends a note naming the `formblocks` server, the person's answer in the window and the driving skill's path; the Codex arm passed only the server. It now passes the same note as `-c developer_instructions="..."`, which Codex reads from its configuration, so no file of the person's is touched. Checked with the real Codex 0.172.0 in a scratch `CODEX_HOME`: `./formblocks codex debug prompt-input`, run from a scratch folder, carried the note in the model's input.
+
 ## The manifest lists every tab the dock offers · 0.4.0 (agents.py, ../agents/manifest.json)
 
 The manifest's `dock.tabs` named the terminal and the four programs but not Chat, which the dock has offered since 0.2.0, nor the read-only Outside agents tab added in this version. Both are listed now (`chat`, `outside-agents`), in the kit's free-form names. The manifest was written from the generator alone (`generated()` in this file, the code `agents sync` runs), because a full sync also rewrites the command reference under `skills/`, which another lane owns in this build; the manifest's tool lists therefore also took in the two picture commands another lane added, which is what the catalogue now holds. `skills/formblocks-driving/references/command-catalogue.md` still needs the same sync.
