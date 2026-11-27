@@ -2,7 +2,7 @@ import { GRID_LDU, settings } from '../io/settings';
 import { commands, type WindowCommand } from './commands';
 import { docStore } from './doc-store';
 import { notice } from './notice';
-import { cancelPick, drop, holding, pick, turnHeld, type Axis } from './placing';
+import { cancelPick, drop, holding, turnHeld, type Axis } from './placing';
 import { runCommand } from './run';
 import { S } from './strings';
 
@@ -26,8 +26,6 @@ function turn(axis: Axis, turns: number): void {
 function duplicate(): void {
   const ids = selected();
   if (!ids.length) return;
-  const only = ids.length === 1 ? docStore.placements.get(ids[0] ?? '') : undefined;
-  if (only) { pick(only.part, only.rotation, only.colour); return; }
   void runCommand('part.duplicate', { ids, delta: [GRID_LDU[settings.value.grid_step].across, 0, 0] });
 }
 

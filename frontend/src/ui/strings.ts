@@ -26,7 +26,7 @@ export const S = {
     invert: { title: 'Invert Selection', summary: 'Select every visible part that is not selected and let go of the rest.' },
     escape: { title: 'Step Back', summary: 'Drop the held part, then clear the selection, then leave the submodel being edited.' },
     del: { title: 'Delete', summary: 'Remove the selected parts from the model.' },
-    duplicate: { title: 'Duplicate', summary: 'Copy the selection: one part is picked up as a ghost to drop; several are copied one grid step to the right.' },
+    duplicate: { title: 'Duplicate', summary: 'Copy the selection one grid step to the right; the copies become the selection.' },
     drop: { title: 'Drop', summary: 'Put the held part down where its ghost is.' },
     turn: { title: 'Turn', summary: 'Turn the selection or the held part a quarter turn clockwise, seen from above.' },
     turnBack: { title: 'Turn Back', summary: 'Turn the selection or the held part a quarter turn anticlockwise, seen from above.' },

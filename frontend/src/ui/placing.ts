@@ -1,5 +1,4 @@
-import { api, type PlacePreview, type Ray } from '../io/api';
-import { settings } from '../io/settings';
+import { api, type Pose, type Ray } from '../io/api';
 import { currentColour, onCurrentColour } from './current-colour';
 import { onViewportPointer, setPicking, showGhost } from './model-view';
 import { notice, noticeError } from './notice';
@@ -9,18 +8,20 @@ import { S, fill } from './strings';
 export type Axis = 'x' | 'y' | 'z';
 
 interface Held { part: string; colour: number; rotation: number[]; token: number }
+interface Free { ray: Ray; pose: Pose; snapped: boolean }
 
 const IDENTITY = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+const SCENE_SENSE: Record<Axis, number> = { x: 1, y: -1, z: -1 };
 
 let held: Held | null = null;
 let serial = 0;
 let lastRay: Ray | null = null;
-let free: PlacePreview | null = null;
+let free: Free | null = null;
 let blocked = false;
 let busy = false;
 let queued: Ray | null = null;
 let dropping = false;
-let inside = false;
+let lastAt: number[] | null = null;
 const pickListeners = new Set<(part: string | null) => void>();
 const where = new Set<(at: number[] | null) => void>();
 
@@ -51,8 +52,13 @@ function times(a: number[], b: number[]): number[] {
 }
 
 function draw(): void {
-  if (!held || !free || !inside) { showGhost(null); return; }
-  showGhost({ part: held.part, colour: held.colour, position: free.position, rotation: free.rotation, blocked, snapped: free.snapped, ...(free.marks ? { marks: free.marks } : {}) });
+  if (!held) { showGhost(null); return; }
+  if (!free) {
+    showGhost({ part: held.part, colour: held.colour, position: lastAt ?? [0, 0, 0], rotation: IDENTITY, blocked: false, snapped: false });
+    return;
+  }
+  lastAt = free.pose.position;
+  showGhost({ part: held.part, colour: held.colour, position: free.pose.position, rotation: free.pose.rotation, blocked, snapped: free.snapped });
 }
 
 async function ask(ray: Ray): Promise<void> {
@@ -61,10 +67,10 @@ async function ask(ray: Ray): Promise<void> {
   busy = true;
   try {
     const answer = await api.preview({ part: h.part, colour: h.colour, ray, rotation: h.rotation });
-    if (held?.token !== h.token) return;
+    if (held?.token !== h.token || !answer.ldraw) return;
     blocked = answer.blocked;
-    if (!answer.blocked || !free) free = answer;
-    for (const fn of where) fn(answer.position);
+    if (!answer.blocked || !free) free = { ray, pose: answer.ldraw, snapped: answer.snapped };
+    for (const fn of where) fn(answer.ldraw.position);
     draw();
   } catch (err) {
     if (held?.token === h.token) { noticeError(err); cancelPick(); }
@@ -82,14 +88,14 @@ function aim(ray: Ray): void {
   else void ask(ray);
 }
 
-export function pick(part: string, rotation: number[] = IDENTITY, colour = currentColour()): void {
-  held = { part, colour, rotation: rotation.slice(), token: ++serial };
+export function pick(part: string, colour = currentColour()): void {
+  held = { part, colour, rotation: IDENTITY.slice(), token: ++serial };
   free = null;
   blocked = false;
   setPicking(true);
   notice(fill(S.place.holding, { part: part.replace(/\.dat$/i, '') }));
   for (const fn of pickListeners) fn(part);
-  if (lastRay && inside) aim(lastRay);
+  draw();
 }
 
 export function cancelPick(): void {
@@ -105,10 +111,10 @@ export function cancelPick(): void {
 
 export function turnHeld(axis: Axis, turns: number): void {
   if (!held) return;
-  held.rotation = times(quarter(axis, turns), held.rotation);
+  held.rotation = times(quarter(axis, turns * SCENE_SENSE[axis]), held.rotation);
   held.token = ++serial;
   free = null;
-  if (lastRay && inside) aim(lastRay);
+  if (lastRay) aim(lastRay);
 }
 
 export async function drop(): Promise<void> {
@@ -119,7 +125,7 @@ export async function drop(): Promise<void> {
   }
   dropping = true;
   const at = free;
-  const ok = await runCommand('part.place', { part: h.part, colour: h.colour, position: at.position, rotation: at.rotation, snap: settings.value.snap });
+  const ok = await runCommand('part.place_at_ray', { part: h.part, colour: h.colour, origin: at.ray.origin, direction: at.ray.dir, rotation: h.rotation });
   dropping = false;
   if (ok && held?.token === h.token) {
     held.token = ++serial;
@@ -128,14 +134,8 @@ export async function drop(): Promise<void> {
 }
 
 onViewportPointer((ray, phase) => {
-  if (!held) { lastRay = ray; return false; }
-  if (phase === 'cancel') {
-    inside = false;
-    showGhost(null);
-    for (const fn of where) fn(null);
-    return true;
-  }
-  inside = true;
+  if (!held) return false;
+  if (phase === 'cancel') { cancelPick(); return true; }
   if (phase === 'commit') void drop();
   else aim(ray);
   return true;

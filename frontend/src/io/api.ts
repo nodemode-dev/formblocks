@@ -17,7 +17,8 @@ export interface LibraryStatus { found: boolean; folder: string | null; update: 
 
 export interface Ray { origin: number[]; dir: number[] }
 export interface PlaceQuery { part: string; colour: number; ray: Ray; rotation?: number[] }
-export interface PlacePreview { position: number[]; rotation: number[]; snapped: boolean; blocked: boolean; marks?: number[][] }
+export interface Pose { position: number[]; rotation: number[] }
+export interface PlacePreview { position: number[] | null; rotation: number[] | null; snapped: boolean; blocked: boolean; ldraw: Pose | null; marks: number[][]; joined: number; on: string | null }
 
 export interface Colour { code: number; name: string; label: string; value: string; edge: string; alpha: number; finish: string; group: string; hue: string; swatch: boolean; favourite: boolean }
 export interface ColourTable { update: string; count: number; colours: Colour[] }
@@ -121,25 +122,7 @@ export async function bytes(path: string): Promise<ArrayBuffer> {
   return await res.arrayBuffer();
 }
 
-let previewRoute = true;
-
-async function preview(q: PlaceQuery): Promise<PlacePreview> {
-  if (previewRoute) {
-    try {
-      return await call<PlacePreview>('POST', '/api/place/preview', q);
-    } catch (err) {
-      if (!(err instanceof ApiError) || (err.status !== 404 && err.status !== 405)) throw err;
-      previewRoute = false;
-    }
-  }
-  const [ox = 0, oy = 0, oz = 0] = q.ray.origin;
-  const [dx = 0, dy = 0, dz = 0] = q.ray.dir;
-  const params: Record<string, unknown> = { part: q.part, origin: [ox, -oy, -oz], direction: [dx, -dy, -dz] };
-  if (q.rotation) params.rotation = q.rotation;
-  const answer = await call<RunAnswer>('POST', '/api/commands/run', { name: 'part.fit', params });
-  const r = answer.result as { position: number[]; rotation: number[]; seated: boolean; blocked: boolean; marks?: number[][] };
-  return { position: r.position, rotation: r.rotation, snapped: r.seated, blocked: r.blocked, ...(r.marks ? { marks: r.marks } : {}) };
-}
+const preview = (q: PlaceQuery): Promise<PlacePreview> => call<PlacePreview>('POST', '/api/place/preview', q);
 
 const part = (name: string): string => encodeURIComponent(name.replace(/\.dat$/i, ''));
 
