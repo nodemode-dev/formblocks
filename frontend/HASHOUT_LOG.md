@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A selection made elsewhere scrolls the parts list to its row · 0.4.0 (src/ui/parts-list.ts)
+
+The tree scrolls a selected row into view (`SPEC.md` 12.3); the parts list now does the same for the first row whose placements hold a selected part, by the least scroll, so picking a brick in the viewport shows its part and colour and count without searching. A click in the list selects a row that is already in view, so it does not move. Checked headless on the 2,000-row model: selecting p1500 from the engine scrolled the list to its row, 1,699 in number order, with no layout shift.
+
 ## Parts list rows that cannot be selected say so before the click · 0.4.0 (src/ui/parts-list.ts, src/styles/partslist.css)
 
 With a submodel entered and the scope on Whole model, every row counts parts outside the submodel being edited, which the engine will not select (`select.set` takes ids of that submodel only). The click already said why in the status line; now such a row does not light up under the pointer, its count is quieter, and its tooltip ends with the same sentence, so the person learns it before clicking. Checked headless with the MPD's wheel entered: six rows marked on Whole model, the click said why, and on This submodel a click selected the wheel's brick.

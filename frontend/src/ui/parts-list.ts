@@ -335,7 +335,14 @@ tabHost('parts', (host) => {
   let selection = '';
   docStore.onChange(() => {
     const now = docStore.state.selection.join();
-    if (now !== selection) { selection = now; scroller.refresh(); }
+    if (now !== selection) {
+      selection = now;
+      scroller.refresh();
+      for (let i = 0; now && i < scroller.length; i++) {
+        const r = scroller.itemAt(i);
+        if (r && r.ids.some((id) => docStore.isSelected(id))) { scroller.reveal(i); break; }
+      }
+    }
     refresh();
   });
   library.onChange(() => refresh());
