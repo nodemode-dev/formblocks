@@ -678,6 +678,40 @@ The coarse check named the overlap check in `spec/NAMES.md`; what the person see
 - Studs are not in the boxes, so a stud pushed into a solid face is not found here; the blocked-stud test of the snapping rule finds the common case on the bottom plane only.
 - It never reports parts that would not physically fit for reasons below 0.5 LDU.
 
+## Compatibility between kinds
+
+Decided in 0.5.0. Which kinds pair is declared by each module (`mates_with`) and made symmetric by the registry; nothing else pairs. The ground is a `stud` lattice, so only kinds that pair with `stud` ever seat on it.
+
+| Kind | Mates with | Axes | Correction | Freedom left | Taken when seated |
+| --- | --- | --- | --- | --- | --- |
+| `stud` | `anti_stud` | opposed | point to point | spin, 90 degrees | whole |
+| `anti_stud` | `stud` | opposed | point to point | spin, 90 degrees | whole |
+| `clip` | `bar` | parallel either way | onto the bar's line, at a grid step along it | hinge about the bar | whole |
+| `bar` | `clip` | parallel either way | as for `clip`, seen from the bar | hinge about the bar | by stretches |
+| `hinge_click_1` | `hinge_click_2` | parallel either way | point to point | hinge | whole |
+| `hinge_plate_2` | `hinge_plate_3` | parallel either way | point to point | hinge | whole |
+| `hinge_arm_2` | `hinge_arm_3` | parallel either way | point to point | hinge | whole |
+
+Not paired, on purpose:
+
+- A clip does not take a stud: a stud is 12 LDU across and a clip holds 8.
+- A bar does not go into an anti-stud. A bar of 8 LDU does fit some round receptacles, the inside of an open stud (`stud2.dat`, inner radius 4) and holes made for bars; that is a later pair, `bar` with a bar hole, once those holes are found from geometry.
+- Halves of different hinge families never pair, even where a half of one would come near a half of another; their sizes differ (see "Three families").
+- A clip does not grip a hinge finger, a plate's edge or a rod of another size; the library's `clip4.dat`, made for a sign and a click hinge, is left out for that reason (see "Deriving clips").
+
+A part may carry connectors of several kinds, and one drop may join pairs of several kinds at once: a plate with a clip seated both on a stud below and on a bar beside it counts every pair in `n(d)`.
+
+## Left for later
+
+What 0.5.0 does not model, each a later module registered with the service, written into this document first:
+
+- Pins and pin holes: the friction and plain pin primitives (`confric*.dat` and kin) and the round holes of beams (`beamhole.dat`, `peghole*.dat`). A pin in a hole leaves a spin of any angle and, for a long pin, a slide.
+- Axles and axle holes: the cross-shaped `axle*.dat` and `axlehol*.dat` families. An axle leaves a slide and no spin; its `ref` gives the cross's turn.
+- Ball joints: the ball and socket primitives such as `joint8ball.dat`. Their freedom is a turn about a point, which the `Freedom` record does not yet describe.
+- A bar into a hole made for it or into an open stud (see "Compatibility between kinds").
+- Hinge turning limits, the click positions of click hinges (the 22.5 degree steps of the dual finger read in "Deriving hinge halves"), and hinges of the larger scale.
+- Flexible parts: hoses, strings and chains.
+
 ## Adding a kind
 
 A connector kind is a module that registers itself with the connection service. The service never names a kind; adding a pin, an axle, a clip or a hinge adds a module and, where needed, override entries, and changes nothing else.
