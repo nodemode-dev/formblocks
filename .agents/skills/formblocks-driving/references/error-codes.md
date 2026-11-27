@@ -53,7 +53,7 @@ A command's sentence starts with the parameter it is about (`part:`, `on:`, `ids
 | "part: ... is not in the LDraw parts library in use" | Search with `parts.search` and place the number it answers. A number with letters (`3068b`) is a different part from the bare number. |
 | "No LDraw parts library is installed" | Nothing can be placed. Tell the person; only they can find or fetch the library (`sub-skills/parts-library/SUB-SKILL.md`). |
 | "position: give a position, a placement to seat on (on), or a pointer ray" | `part.place` needs `position` or `on`. |
-| "position: the part would overlap ... with the overlap check on" | The person's overlap check is on and the place is taken. Pick another place; the overlap check's box is coarse round slopes, so tell the person if a slope is refused where it should fit. |
+| "position: the part would overlap ... with the overlap check on" | The person's overlap check is on and the place is taken. Pick another place; the check is coarse inside arches and hollows, so tell the person if a part is refused where it should fit. |
 | "... must stay within 1000000 LDU of the origin" | A position or offset is out of range: check signs and units. |
 | "on: ... has no free connector that ... can seat on" | Every stud of that placement is taken. Seat on another placement, or give a position. |
 | "on: ... is hidden" | Hidden parts offer no connectors. Show it with `part.show` first, or use a position. |
@@ -72,6 +72,14 @@ A command's sentence starts with the parameter it is about (`part:`, `on:`, `ids
 | "name: the model already has a block named ..." | Pick another submodel name. |
 | "part: ... holds ..., so a use of it there would hold itself." | A submodel cannot contain itself. Place it in another submodel. |
 | "with_uses: ... has ... uses" | `submodel.delete` keeps a used submodel unless `with_uses` is true. Ask before deleting uses. |
+| "index must be from 1 to ..." or "step.goto takes a step number in index or one of first, previous, next, last in to, not both or neither." | Give exactly one of `index` and `to` (`sub-skills/step-walking/SUB-SKILL.md`). |
+| "scope is one of model, submodel, step, this_step." | `parts.list` and `parts.list_save` take those four words only. |
+| "path must end in .csv, .tsv or .txt, not ..." | `parts.list_save` writes those three kinds of file. |
+| "No FormBlocks window is open, and the engine cannot draw by itself" | `picture.save` and `picture.steps` need the window. Ask the person to open FormBlocks (`sub-skills/pictures/SUB-SKILL.md`). |
+| "path must end in .png, not ..." or "width and height: give both, or neither" | Fix the picture's path or size. |
+| "folder is not an existing folder: ..." | `picture.steps` writes into a folder that exists; ask the person for one. |
+| "grab: ... is a use of a submodel, which has no connectors to seat by" | Move uses with `part.move` or `part.set_transform` (`sub-skills/moving-parts/SUB-SKILL.md`). |
+| "direction: the pointer ray meets no part and never reaches the ground" | The ray points away from the model, usually a ray in LDraw axes sent to a command that takes the scene's. |
 | "There is no command ..." | The id is wrong; read the catalogue. |
 | "... needs ... (...)" or "... takes no parameter ..." | A required parameter is missing, or a name is wrong; read the command's entry. |
 
