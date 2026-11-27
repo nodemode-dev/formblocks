@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## One batch per part and colour, patched slot by slot · 0.3.0 (batch.ts)
+
+A batch is one `InstancedMesh` for the faces and one `LineSegments` over an instanced geometry for the edges, both reading the same instance matrix attribute, plus two tint attributes. Its arrays live on the CPU side and are created before the part's mesh arrives, so placements can be added to a batch whose shape is still loading and appear together when it lands. Adding a placement writes one slot at the end; removing one moves the last slot into the hole, so the drawn range stays dense and the draw count is the live count; moving one rewrites its 16 floats. Each write marks only its own range of the attribute (`addUpdateRange`), so placing one part uploads 96 bytes, not the batch. When a batch is full its arrays double and its two objects take the new attributes; this is the only time a batch is touched as a whole, and it happens about log2 of its size times. Frustum culling is off for batches because three's instanced bounding sphere is cached and goes stale as slots move; the near and far planes follow the model instead.
+
 ## One part's shape, coloured per batch over shared arrays · 0.3.0 (part-shape.ts)
 
 A part's positions, normals and edge ends are three buffer attributes made once from the decoded views and shared by every colour the part is used in, so three uploads them to the GPU once per part. A batch for one colour adds only what depends on the colour: an RGBA colour per vertex and an index that orders the triangles into the four material groups (solid, solid two-sided, transparent, transparent two-sided). Whether a triangle is transparent depends on the colour it resolves to, so a clear brick with a printed solid pattern draws its print in the opaque pass. The index uses 16 bits when the part has fewer than 65,536 corners. Bounds come from the mesh header, which is what picking and fitting test first.
