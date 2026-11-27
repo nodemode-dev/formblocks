@@ -30,3 +30,23 @@ When a library is in place the card goes away, the palette lists the library's c
 ### Using FormBlocks without the window
 
 The same engine answers a command line and an MCP server, so a script or an agent program can do what the window does. `./formblocks help` lists the commands; `./formblocks cli help` lists the command line's own. Only you can give the consent to fetch the library.
+
+## The window
+
+The window has five regions, and each one is where it is whatever you are doing, so nothing jumps when something new arrives.
+
+**Top bar.** At the left is the menu button, which opens every window command in groups (File, Edit, View, Select, Model, Step, Window, Help) with its key beside it, and then the model's name. A coloured dot after the name means there are changes not saved yet. In the middle are the file buttons: **New Model**, **Open...**, **Save**, **Save As...** and **Save Picture**. At the right are **Clear View** (hides or brings back both side columns so the model fills the window), **Undo** and **Redo** (their tooltips name what they would undo), **Search Commands**, the theme switch, and the **Agent Dock** button.
+
+**Parts palette (left column).** A search box, three lists (**Categories**, **Favourites**, **Recent**), a count line with three thumbnail sizes, and a switch that shows or hides printed and stickered parts. At the foot, pointing at a thumbnail shows that part's number, description, category, keywords, author and licence.
+
+**Viewport (the middle).** The 3D view of the model on a ground grid, with the red X axis and the blue Z axis drawn through the origin. A path at its top left (for example "Main model › Base") appears while you edit a submodel, and a **Show all** button at its top right appears while anything is hidden. Under it is the **step strip**: first, previous, next and last buttons, "Step 2 of 3", one chip for each step, a button that dims earlier steps, and the **New Step** button.
+
+**Right column.** From the top: the **current colour** (a large swatch with its name and LDraw number), a colour search, hue families, and the colours themselves. Under that, three tabs: **Model** (the model tree and the list of submodels), **Steps** and **Parts**. At the bottom, **Details**, which describes the selected part. The dividers between these panels can be dragged, or moved with the Up and Down keys when focused; a double-click restores them.
+
+**Status bar.** From the left: a dot that is green while the window is connected to the engine and red when it is not; a summary of the selection ("2 parts selected in 2 colours"); notices such as "Holding 3001: click or Space to drop, R to turn, Esc to stop"; the step and submodel shown ("Step 2 of 3 · Main model"); the pointer's place in LDU while a part is held or dragged; and three switches you can click, **Snap**, the **grid step** (Stud, Plate or Fine) and **Overlap**. The version is at the far right.
+
+Everything you see is the engine's model. The window draws it and sends your clicks and keys to the engine, which does the work. That is why the model is still there after you reload the page, and why an agent program's changes appear at once.
+
+### Start card, menus and the command palette
+
+With an empty model the viewport shows **Start building**, which says what to do first and offers **New Model** and **Open...** (and your recent files, once you have some). The menu button lists the window commands; **Search Commands** (Ctrl+K) opens a box where typing finds any command by name, including the engine's own, such as **Pack** and **Unpack** for submodels, and runs it. A command that needs values asks for them in a small form.
