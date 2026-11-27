@@ -24,6 +24,8 @@ usage: ./formblocks [command] [options]
   agents sync|check|install [--dry-run]
                         mirror skills into .claude/skills and .agents/skills and write agents/manifest.json;
                         check the kit; register FormBlocks with Claude Code, Codex, Cursor and Antigravity
+  claude|codex|cursor|antigravity [--print-config] [args]
+                        start that agent program in this folder with FormBlocks' MCP server attached
   clean [--all]         remove build output (--all also the engine venv and node_modules)
   version               the version and build (also --version)
   help                  this text
