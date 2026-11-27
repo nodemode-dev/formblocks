@@ -1,4 +1,4 @@
-import { patchList, setAttr, setClass, setHidden, setText } from '../dom';
+import { patchList, setAttr, setClass, setHidden, setText, store, stored } from '../dom';
 import { columns, layoutSections, readMetrics, type Section } from './colour-layout';
 import { finishOf, GROUPS, grouped, HUES, hueSample, matches, pushRecent, type Filter } from './colour-model';
 import { debounce } from './latest';
@@ -13,13 +13,18 @@ const RETRY_MS = 3000;
 const NO_LIBRARY_POLL_MS = 5000;
 const TYPE_PAUSE_MS = 80;
 
-const LISTS = ['recent', 'favourites'] as const;
+const QUICK = ['recent', 'used', 'favourites'] as const;
+type Quick = typeof QUICK[number];
+const QUICK_KEY = 'formblocks.colourRow';
 
 export function createColourPalette(host: HTMLElement, deps: ColourDeps): ColourPalette {
   let table: Colour[] = [];
   const byCode = new Map<number, Colour>();
   let current = -1;
   let recent: number[] = [];
+  let used: number[] = [];
+  let favourites: number[] | null = null;
+  let quick: Quick = QUICK.find((q) => q === stored(QUICK_KEY)) ?? 'recent';
   let filter: Filter = { hue: '', text: '' };
   let loaded: 'loading' | 'ready' | 'nolibrary' | 'failed' = 'loading';
   let timer = 0;
@@ -50,18 +55,39 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   canvas.className = 'cp-canvas';
   scroller.appendChild(canvas);
   const sections = new Map<string, { root: HTMLElement; head: HTMLElement; grid: HTMLElement }>();
-  for (const g of [...LISTS, ...GROUPS]) {
+  const quickTabs = new Map<Quick, HTMLButtonElement>();
+  const quickNote = document.createElement('span');
+  quickNote.className = 'cp-quick-note';
+  for (const g of ['quick', ...GROUPS]) {
     const section = document.createElement('section');
     section.className = 'cp-group';
     section.hidden = true;
-    const head = document.createElement('h3');
+    const head = document.createElement(g === 'quick' ? 'div' : 'h3');
     head.className = 'cp-group-head';
-    head.textContent = g === 'recent' ? WORDS.colours.recent : g === 'favourites' ? WORDS.colours.favourites : WORDS.colours.groups[g] ?? g;
     const grid = document.createElement('div');
     grid.className = 'cp-grid';
     grid.setAttribute('role', 'group');
-    grid.setAttribute('aria-label', head.textContent);
+    if (g === 'quick') {
+      head.classList.add('cp-quick-head');
+      head.setAttribute('role', 'radiogroup');
+      head.setAttribute('aria-label', WORDS.colours.quick);
+      for (const q of QUICK) {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'cp-quick-tab';
+        tab.dataset.quick = q;
+        tab.setAttribute('role', 'radio');
+        tab.textContent = WORDS.colours.quickNames[q];
+        tab.title = WORDS.colours.quickHints[q];
+        head.appendChild(tab);
+        quickTabs.set(q, tab);
+      }
+    } else {
+      head.textContent = WORDS.colours.groups[g] ?? g;
+      grid.setAttribute('aria-label', head.textContent);
+    }
     section.append(head, grid);
+    if (g === 'quick') section.append(quickNote);
     canvas.appendChild(section);
     sections.set(g, { root: section, head, grid });
   }
@@ -79,9 +105,11 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
     const shownSections: Section[] = [];
     for (const [g, s] of sections) {
       const children = Array.from(s.grid.children) as HTMLElement[];
-      if (g === 'recent') {
+      if (g === 'quick') {
         children.forEach((n, i) => setHidden(n, i >= cols));
-        shownSections.push({ head: s.head, items: s.root.hidden ? [] : children.slice(0, cols), rows: s.root.hidden ? 0 : 1 });
+        setHidden(quickNote, children.length > 0);
+        const items = children.length ? children.slice(0, cols) : [quickNote];
+        shownSections.push({ head: s.head, items: s.root.hidden ? [] : items, rows: s.root.hidden ? 0 : 1 });
         continue;
       }
       shownSections.push({ head: s.head, items: s.root.hidden ? [] : children.filter((n) => !n.hidden) });
@@ -112,11 +140,22 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
     return byCode.get(code) ?? { code, name: '', label: WORDS.colours.unknown(code), value: '', edge: '', alpha: 255, finish: '', group: 'solid', hue: '', favourite: false };
   }
 
+  function isStarred(code: number): boolean {
+    return favourites ? favourites.includes(code) : !!byCode.get(code)?.favourite;
+  }
+
+  function markStar(node: HTMLElement): void {
+    const on = isStarred(Number(node.dataset.code));
+    setClass(node, 'is-starred', on);
+    const tip = node.title.replace(WORDS.colours.starredTip, '');
+    if (node.title !== tip + (on ? WORDS.colours.starredTip : '')) node.title = tip + (on ? WORDS.colours.starredTip : '');
+  }
+
   function patchSwatches(box: HTMLElement, colours: Colour[]): void {
     patchList(box, colours, {
       key: (c) => String(c.code),
       create: () => createSwatch(),
-      update: (node, c) => fillSwatch(node, c, c.code === current),
+      update: (node, c) => { fillSwatch(node, c, c.code === current); markStar(node); },
     });
   }
 
@@ -131,11 +170,25 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   }
 
   function paintStrips(): void {
-    const recentGrid = sections.get('recent')?.grid;
-    if (recentGrid) patchSwatches(recentGrid, recent.map(stand));
-    const favouriteGrid = sections.get('favourites')?.grid;
-    if (favouriteGrid) patchSwatches(favouriteGrid, table.filter((c) => c.favourite));
+    const grid = sections.get('quick')?.grid;
+    const stars = favourites ?? table.filter((c) => c.favourite).map((c) => c.code);
+    const codes = quick === 'used' ? used : quick === 'favourites' ? stars : recent;
+    if (grid) patchSwatches(grid, codes.map(stand));
+    for (const [q, tab] of quickTabs) {
+      setAttr(tab, 'aria-checked', q === quick ? 'true' : 'false');
+      setClass(tab, 'is-on', q === quick);
+      tab.tabIndex = q === quick ? 0 : -1;
+    }
+    setText(quickNote, WORDS.colours.quickEmpty[quick]);
+    for (const node of Array.from(scroller.querySelectorAll<HTMLElement>('.cp-swatch'))) markStar(node);
     applyFilter();
+  }
+
+  function setQuick(next: Quick): void {
+    if (next === quick) return;
+    quick = next;
+    store(QUICK_KEY, next);
+    paintStrips();
   }
 
   function paintGroups(): void {
@@ -149,7 +202,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   function applyFilter(): void {
     let shown = 0;
     for (const [g, section] of sections) {
-      const own = (LISTS as readonly string[]).includes(g);
+      const own = g === 'quick';
       let inSection = 0;
       for (const node of Array.from(section.grid.children) as HTMLElement[]) {
         const colour = byCode.get(Number(node.dataset.code));
@@ -157,7 +210,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
         setHidden(node, !on);
         if (on) inSection += 1;
       }
-      setHidden(section.root, loaded !== 'ready' || (inSection === 0 && g !== 'recent'));
+      setHidden(section.root, loaded !== 'ready' || (inSection === 0 && !own));
       if (!own) shown += inSection;
     }
     for (const [hue, btn] of hueButtons) {
@@ -232,10 +285,35 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   });
 
   root.addEventListener('click', (event) => {
+    const tab = (event.target as HTMLElement).closest<HTMLElement>('.cp-quick-tab');
+    if (tab) { setQuick(QUICK.find((q) => q === tab.dataset.quick) ?? quick); return; }
     const sw = (event.target as HTMLElement).closest<HTMLElement>('button.cp-swatch');
     if (!sw || !root.contains(sw)) return;
     const code = Number(sw.dataset.code);
     if (Number.isFinite(code)) deps.onChoose(code);
+  });
+
+  const starAt = (target: EventTarget | null): boolean => {
+    const sw = (target as HTMLElement | null)?.closest<HTMLElement>('button.cp-swatch');
+    const code = Number(sw?.dataset.code);
+    if (!sw || !Number.isFinite(code)) return false;
+    deps.onStar(code);
+    return true;
+  };
+  root.addEventListener('contextmenu', (event) => { if (starAt(event.target)) event.preventDefault(); });
+  root.addEventListener('keydown', (event) => {
+    const tab = (event.target as HTMLElement).closest<HTMLElement>('.cp-quick-tab');
+    if (tab && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault();
+      const at = QUICK.indexOf(quick) + (event.key === 'ArrowRight' ? 1 : -1);
+      setQuick(QUICK[(at + QUICK.length) % QUICK.length] ?? quick);
+      quickTabs.get(quick)?.focus();
+      return;
+    }
+    if (event.key.toLowerCase() === 's' && !event.ctrlKey && !event.metaKey && !event.altKey && starAt(event.target)) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
   });
 
   const over = (event: Event): void => {
@@ -273,6 +351,16 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
       }
       settleKeys();
       showInfo(null);
+    },
+    setUsed(codes: number[]): void {
+      if (codes.join() === used.join()) return;
+      used = codes.slice();
+      if (quick === 'used') paintStrips();
+    },
+    setFavourites(codes: number[]): void {
+      if (favourites && codes.join() === favourites.join()) return;
+      favourites = codes.slice();
+      paintStrips();
     },
     dispose(): void {
       gone = true;
