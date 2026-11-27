@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The library's state and its fetch progress come from one store · 0.3.0 (src/io/library.ts)
+
+The library card, the status bar's progress and the parts palette's empty state all need the same facts, so one store reads `GET /api/library/status` at start, on reconnection and whenever a fetch or an index build ends, and keeps the progress the engine sends on the live channel in between. The engine sends `{"type":"library","stage":"fetch","step":...}` while it fetches (the steps are start, download, unpack, release and done), `stage: "index"` while it builds the parts index, and one closing event (`fetched`, `ready`, `index_failed` or `located`); any closing event ends the progress and reads the status again, which is how the card learns that the library is there. Asking the server for the archive's size is a separate call (`ask_server=true`), made only when the person opens the card's fetch side, because it is a network request and `SPEC.md` 17.3 allows none the person did not ask for.
+
 ## The person's settings are the engine's, mirrored in one store · 0.3.0 (src/io/settings.ts)
 
 Snapping, the grid step and the overlap check are settings, not model changes (`SPEC.md` 0.3), and the engine keeps them in `settings.json`, so the window reads them from `GET /api/settings` and writes a change as a partial `PUT`, taking the answer as the new value. The engine says `{"type":"settings"}` on the live channel after any write, so a change made from the command line or by an agent shows in the status bar too; the store reads again then and on every reconnection, and tells its listeners only when something really changed. The grid steps and their sizes across and up (Stud 20 and 8, Plate 10 and 8, Fine 1 and 1, `SPEC.md` 7.2) are written here once, because the nudge keys need them in LDU. Until the first answer the store holds the first-start values of `SPEC.md` 17.2 (snap on, Stud, overlap off), which are what a new engine answers, so the switches do not change when the answer comes.
