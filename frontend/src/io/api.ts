@@ -132,7 +132,9 @@ async function preview(q: PlaceQuery): Promise<PlacePreview> {
       previewRoute = false;
     }
   }
-  const params: Record<string, unknown> = { part: q.part, origin: q.ray.origin, direction: q.ray.dir };
+  const [ox = 0, oy = 0, oz = 0] = q.ray.origin;
+  const [dx = 0, dy = 0, dz = 0] = q.ray.dir;
+  const params: Record<string, unknown> = { part: q.part, origin: [ox, -oy, -oz], direction: [dx, -dy, -dz] };
   if (q.rotation) params.rotation = q.rotation;
   const answer = await call<RunAnswer>('POST', '/api/commands/run', { name: 'part.fit', params });
   const r = answer.result as { position: number[]; rotation: number[]; seated: boolean; blocked: boolean; marks?: number[][] };
