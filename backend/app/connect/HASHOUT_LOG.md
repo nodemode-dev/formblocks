@@ -2,6 +2,16 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## Side-featured plates seated from above, by the engine and by the pointer · 0.6.0 (kinds/stud.py)
+
+Engine, with a scratch script on the 2026-10 library, a 3001 at (0, -24, 0) and each part fitted from a raw pose 8 LDU above the brick's top, its side feature over the brick's edge, overlap check off and then on:
+6019 and 4085c turned a half turn seat at (30, -32, 10) with one pair; 2540 at (20, -32, -10), 44301a at (20, -32, -10), 44302a turned at (-20, -32, -10), 4275b and 78256 at (20, -32, 10), 4276b turned at (-20, -32, 10), each with two pairs and no overlap with the check on.
+On each, a 3024 or a 3023 put on with `seat_on` seats on the part's own studs, 8 LDU higher, with one or two pairs. 0.5.0's code, same poses: none of them seats; each falls to the grid.
+A 2540 held with its handle over the brick's other row of studs is refused: the handle's underside, 2 LDU above the plate's bottom, is within a stud's height, and the blocked-stud test, which uses the whole outline, catches it.
+Window, headless Chrome on ports 9210 and 7210, then the built window copied to scratch and served by `vite preview` on 7211 (the dev server reloads whenever another lane saves a window file, and twice the renderer crashed for memory while a dozen agents ran), real pointer events: a 3001 on the ground, each part found by search, picked from its tile, moved over a stud in steps and clicked.
+6019 and 4085c landed at (-30, -32, -10), 2540 at (0, -32, -10), 44301a, 44302a and 78256 at (20, -32, -10), each seated on the brick's studs with its clip, handle or finger over the brick's edge; the hover screenshots show the join marks. A 3023 pointed at the seated 2540's stud landed on it at (0, -40, -10).
+Screenshots read: each part drawn sitting on the studs, nothing sunk into the brick. Layout shift: no entry at all in any run, and none with a 4x slower processor and a slow network on a fresh load and the 6019's placement. No window file changed.
+
 ## Ten well-known parts read by eye against their files · 0.6.0 (kinds)
 
 `./formblocks cli run part.connectors part=<part>` on the 2026-10 library, each answer read against the part's file and its sub-files:
