@@ -15,6 +15,8 @@ Each submodel has its own building steps, numbered from 1. Every placement is in
 | `step.goto` | view | `index` or `to` | Shows step `index` of the submodel being edited, or the `first`, `previous`, `next` or `last` step. New parts go into the step shown. Walking a model step by step is `sub-skills/step-walking/SUB-SKILL.md`. |
 | `step.break_after` | change | `id` | Starts a new step after placement `id`, moving the placements after it in its step into the new step. With no `id`, adds an empty step after the step shown and shows it. |
 | `step.move_parts` | change | `ids`, `step` | Moves placements into another step of their submodel; one past the last starts a new step at the end. |
+| `step.move_to_new` | change | `ids` | Puts the placements into a new step right after the step shown, and shows it. With the step shown being 2 of 3, the placement went into a new step 3 and the old step 3 became 4. |
+| `step.reorder` | change | `step`, `to`, `submodel` | Moves a whole step, with its parts, to another place in the order; the steps between close up and are renumbered. With three steps of one brick each, `step=3 to=1` answered the old third step first. A `to` outside the steps ("to must be from 1 to 3 in untitled.ldr.") or equal to `step` ("step 1 is already number 1; nothing moved.") is refused. |
 | `step.rename` | change | `step`, `name`, `submodel` | Names a step; an empty name clears it. |
 | `step.delete` | change | `step`, `submodel` | Deletes a step; its placements move to the start of the next step, or to the end of the step before when it was the last. A submodel keeps at least one step. |
 

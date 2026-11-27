@@ -45,6 +45,7 @@ Read the table again when in doubt; a library update can add colours, and the pe
 - Recolouring a use of a submodel in colour 16 passes the new colour to the parts inside that are in 16; parts with their own colour keep it.
 - `select.by_colour` selects every visible placement in a colour, then `part.recolour` without `ids` acts on that selection.
 - `colours.used` (read) lists the colours the model uses, most used first, each with `code`, `name`, `value`, `count` and `known` (false for a code the library does not define): the quickest way to check a build's colours.
+- `colours.favourite` (view) with `colour` stars a colour in the person's palette (Starred); `on` true or false sets it, and left out it turns the star the other way. It answered `{colour: 4, on: true, favourite_colours: [4]}` and, run again, `on` false and an empty list. `colours.list` rows carry `favourite`, true for a starred colour. It is the person's setting and changes no part.
 - `colours.current` (view) chooses the colour the person's next part from the palette gets. It is the person's setting and recolours nothing; an agent passes `colour` on each `part.place` instead and leaves it alone.
 
 ## Choosing colours for a build
