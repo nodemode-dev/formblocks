@@ -100,9 +100,24 @@ export class ModelScene {
     }
     let structural = false;
     for (const sub of changes.submodels ?? []) {
-      const known = [...this.subs.values()].find((s) => s.key === sub.key);
-      if (known && lower(known.name) !== lower(sub.name)) structural = true;
-      else if (!known) this.subs.set(lower(sub.name), { key: sub.key, name: sub.name, ids: [] });
+      let entry = [...this.subs.values()].find((s) => s.key === sub.key);
+      if (entry && lower(entry.name) !== lower(sub.name)) {
+        this.subs.delete(lower(entry.name));
+        entry.name = sub.name;
+        this.subs.set(lower(sub.name), entry);
+        structural = true;
+      } else if (!entry) {
+        entry = { key: sub.key, name: sub.name, ids: [] };
+        this.subs.set(lower(sub.name), entry);
+      }
+      if (!sub.steps) continue;
+      entry.ids = sub.steps.flatMap((step) => step.placements);
+      for (const id of entry.ids) {
+        const p = this.placements.get(id);
+        if (!p || lower(p.submodel ?? '') === lower(sub.name)) continue;
+        this.placements.set(id, { ...p, submodel: sub.name });
+        structural = true;
+      }
     }
     for (const name of changes.removedSubmodels ?? []) {
       if (this.subs.delete(lower(name))) structural = true;
@@ -133,7 +148,8 @@ export class ModelScene {
     }
     for (const p of changes.added ?? []) {
       this.placements.set(p.id, p);
-      if (p.submodel) this.listOf(p.submodel)?.ids.push(p.id);
+      const list = p.submodel ? this.listOf(p.submodel)?.ids : undefined;
+      if (list && !list.includes(p.id)) list.push(p.id);
       if (!structural) this.expandNew(p);
     }
     const before = `${this.top}|${this.edited}`;
@@ -240,7 +256,8 @@ export class ModelScene {
       const at = list?.indexOf(id) ?? -1;
       if (list && at >= 0) list.splice(at, 1);
     }
-    if (to) this.listOf(to)?.ids.push(id);
+    const list = to ? this.listOf(to)?.ids : undefined;
+    if (list && !list.includes(id)) list.push(id);
   }
 
   private rebuild(): void {

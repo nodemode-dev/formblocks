@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A submodel's placement list comes from its steps in each change · 0.3.0 (model-scene.ts, doc-types.ts)
+
+Renaming a submodel made its parts vanish from every use. The engine answers a rename with the submodel under its new key and name, the old name in `removedSubmodels` and the uses as changed placements, but not the submodel's own placements, whose `submodel` field the window still held under the old name; the rebuild then found the new submodel empty. Each changed submodel in a change carries its steps with their placement ids, so the scene now takes the submodel's list from those steps and corrects the recorded submodel of any placement listed there, rebuilding when one moved, which also covers packing parts into a new submodel. Adding to a list is idempotent, since the steps may already hold an added id. Checked headless: a submodel of two bricks with two uses, renamed, then entered and given a round brick, shows both bricks and the new part in both uses; placing, moving, hiding, showing and deleting one part on the car still writes one 96-byte slot or none.
+
 ## The hovered part is found again after a zoom · 0.3.0 (index.ts)
 
 Hover was asked for only when the pointer moved, so zooming with the wheel under a still pointer kept the old part's faint outline and the old status hint while a different part, or the ground, came under the pointer. A zoom now asks for the part under the pointer again in the next frame (one ray, under a millisecond on 2,000 placements). While a part is held for placing the ghost's own path answers instead. Checked headless: zooming out over the edge of the car's roof gave hover events for the ground, the windscreen, a roof plate and the ground again.

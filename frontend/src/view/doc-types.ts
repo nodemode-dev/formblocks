@@ -16,6 +16,7 @@ export interface ViewSubmodel {
   name: string;
   main?: boolean;
   placements?: ViewPlacement[];
+  steps?: Array<{ placements: string[] }>;
 }
 
 export interface ViewState {
