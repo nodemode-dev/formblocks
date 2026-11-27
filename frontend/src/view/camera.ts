@@ -23,6 +23,7 @@ export class CameraRig {
   private centre = new THREE.Vector3();
   private radius = 320;
   private slide = 0;
+  private goal: Pose | null = null;
   private readonly v = new THREE.Vector3();
   private readonly q = new THREE.Quaternion();
 
@@ -108,7 +109,7 @@ export class CameraRig {
     const vertical = THREE.MathUtils.degToRad(FOV) / 2;
     const horizontal = Math.atan(Math.tan(vertical) * this.camera.aspect);
     const distance = THREE.MathUtils.clamp((r * 1.08) / Math.sin(Math.min(vertical, horizontal)), MIN_DISTANCE, MAX_DISTANCE);
-    this.moveTo({ target: sphere.center.clone(), turn: (turn ?? this.turn).clone(), distance }, animate);
+    this.moveTo({ target: sphere.center.clone(), turn: (turn ?? this.goal?.turn ?? this.turn).clone(), distance }, animate);
   }
 
   ray(x: number, y: number, out: THREE.Ray): THREE.Ray {
@@ -134,6 +135,7 @@ export class CameraRig {
   stop(): void {
     if (this.slide) cancelAnimationFrame(this.slide);
     this.slide = 0;
+    this.goal = null;
   }
 
   private moveTo(to: Pose, animate: boolean): void {
@@ -147,6 +149,7 @@ export class CameraRig {
       return;
     }
     const from: Pose = { target: this.target.clone(), turn: this.turn.clone(), distance: this.distance };
+    this.goal = to;
     const start = performance.now();
     const step = (now: number): void => {
       const t = Math.min(1, (now - start) / SLIDE_MS);
@@ -156,6 +159,7 @@ export class CameraRig {
       this.distance = Math.exp(THREE.MathUtils.lerp(Math.log(from.distance), Math.log(to.distance), e));
       this.apply();
       this.slide = t < 1 ? requestAnimationFrame(step) : 0;
+      if (!this.slide) this.goal = null;
     };
     this.slide = requestAnimationFrame(step);
   }

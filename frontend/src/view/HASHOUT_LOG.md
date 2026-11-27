@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A fit during a slide keeps the slide's direction · 0.3.0 (camera.ts)
+
+A preset view slides for a fifth of a second; a fit asked for in that time (a shell that sets a view and then fits, or a person pressing F at once) took the camera's direction at that moment, half way between the old view and the new, and stopped there. The rig now remembers where a slide is going, and a fit without a direction of its own aims along that goal; an orbit, pan or zoom still drops the goal and stops the slide. Checked headless: `setView('front')` followed at once by `fit()` ends in the front view.
+
 ## Each batch draws its optional lines beside its edges · 0.3.0 (batch.ts)
 
 A batch now holds a list of line objects: the edges and, when the part has any, the optional lines, both over the batch's one instance matrix attribute and its line tint, so adding or moving a placement still writes one slot and the optional lines follow without a write of their own. A ghost's batch uses the ghost's optional material. Looked at headless: the roof studs of the car and the round 2 by 2 brick and round 1 by 1 brick in their thumbnails now show their outlines at the sides, which they lacked with edges alone; the 2,000-placement model adds one draw call per batch that has optional lines.
