@@ -75,6 +75,40 @@ export class PartShape {
     return geometry;
   }
 
+  optionalLines(colour: number, table: ColourTable): THREE.InstancedBufferGeometry | null {
+    const { optionalEdges: ends, optionalControls: controls, optionalColours } = this.mesh;
+    const count = optionalColours.length;
+    if (!count) return null;
+    const segA = new Float32Array(count * 6);
+    const segB = new Float32Array(count * 6);
+    const ctlA = new Float32Array(count * 6);
+    const ctlB = new Float32Array(count * 6);
+    const rgba = new Float32Array(count * 8);
+    for (let s = 0; s < count; s++) {
+      for (let v = 0; v < 2; v++) {
+        const o = s * 6 + v * 3;
+        for (let k = 0; k < 3; k++) {
+          segA[o + k] = ends[s * 6 + k] ?? 0;
+          segB[o + k] = ends[s * 6 + 3 + k] ?? 0;
+          ctlA[o + k] = controls[s * 6 + k] ?? 0;
+          ctlB[o + k] = controls[s * 6 + 3 + k] ?? 0;
+        }
+      }
+      const c = table.lineOf(optionalColours[s] ?? 24, colour);
+      rgba.set([c.r, c.g, c.b, 1, c.r, c.g, c.b, 1], s * 8);
+    }
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(ends, 3));
+    geometry.setAttribute('segA', new THREE.BufferAttribute(segA, 3));
+    geometry.setAttribute('segB', new THREE.BufferAttribute(segB, 3));
+    geometry.setAttribute('ctlA', new THREE.BufferAttribute(ctlA, 3));
+    geometry.setAttribute('ctlB', new THREE.BufferAttribute(ctlB, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+    geometry.boundingBox = this.box.clone();
+    geometry.boundingSphere = this.box.getBoundingSphere(new THREE.Sphere());
+    return geometry;
+  }
+
   get hasLines(): boolean {
     return this.mesh.edgeColours.length > 0;
   }

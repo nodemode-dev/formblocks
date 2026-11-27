@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## An optional line carries its segment and its two controls on each end · 0.3.0 (part-shape.ts)
+
+An LDraw optional line is drawn only when its two control points fall on the same side of it as seen on screen, which is how a stud or a wheel gets its outline at any angle without a line down every facet. The test needs the whole segment and both controls in the vertex shader, so each of the segment's two vertices carries the segment's two ends and the two controls as attributes, beside its own position and its colour (code 24 resolves to the placement's edge colour, as for edges). The geometry is built per colour like the edge lines and shares the batch's instance matrices.
+
 ## Opening another file fits the camera to it · 0.3.0 (index.ts, doc-types.ts)
 
 The first version fitted only the first document with parts, so opening a second file over a model left the camera where the old model was, possibly looking at empty ground. The engine answers an open with a reset carrying the whole document and its `path`; when that path differs from the one shown, the viewport now fits the corner view to the new model once its meshes have arrived, as `SPEC.md` 15.3 says for an LDraw file. An edit, an undo or a step change keeps the same path and leaves the camera alone. Checked headless: a lone brick far from the origin, then `model.open` of the car, read through `changes` as a reset, showed the car framed.
