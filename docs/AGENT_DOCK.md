@@ -1,0 +1,61 @@
+# The agent dock in FormBlocks
+
+FormBlocks carries the Form family's agent dock, the shared module in `frontend/src/dock/` (version 2.2.1, the same bytes in every app, checked against its `MANIFEST.json` by `./formblocks agents check`). The dock is a panel at the bottom or the right of the window with terminal tabs, Chat, and a tab for each of four agent programs: Claude Code (`claude`), Codex (`codex`), Cursor (`cursor-agent`) and Antigravity (`agy`). The module never talks to the engine itself; `frontend/src/dock-adapter.ts` turns its calls into the engine's routes, and the engine meets the module's `CONTRACT.md`. This page says what each program gets, clause by clause, and what was run in this build to show it. It was written for 0.4.0.
+
+## Each program
+
+| | Claude Code | Codex | Cursor | Antigravity |
+| --- | --- | --- | --- | --- |
+| Program | `claude` | `codex` | `cursor-agent` (also `agent` when its real path holds "cursor") | `agy` |
+| How it is found | The family finder `backend/app/services/agent_lookup.py`: `FORMBLOCKS_CLAUDE_BIN`, the engine's PATH, the known install folders, then the person's shell PATH | The same, with `FORMBLOCKS_CODEX_BIN` | The same, with `FORMBLOCKS_CURSOR_BIN` | The same, with `FORMBLOCKS_ANTIGRAVITY_BIN` |
+| Install line shown when missing | `curl -fsSL https://claude.ai/install.sh \| bash` (Windows: `irm https://claude.ai/install.ps1 \| iex`) | `npm install -g @openai/codex` | `curl https://cursor.com/install -fsS \| bash` | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` (Windows: `irm https://antigravity.google/cli/install.ps1 \| iex`) |
+| Signed in | `claude auth status` (true, false or null) | `codex login status` (true, false or null) | null: no status command checked | null: Antigravity has none |
+| Dock tab: working folder | The terminal folder (the repository from source, the home folder in the desktop build) | The terminal folder | `agent-tabs/cursor` in the data folder, mode 0700 | `agent-tabs/antigravity` in the data folder, mode 0700 |
+| Dock tab: how it learns the MCP address and its token | `FORMBLOCKS_MCP_URL` and `FORMBLOCKS_TAB_TOKEN` in its environment; `--mcp-config` names the server `formblocks_tab` with the header `X-FormBlocks-Token: ${FORMBLOCKS_TAB_TOKEN}`, so the token is read from the environment | The same two variables; `-c mcp_servers.formblocks_tab.url=...` and `env_http_headers` naming the variable | The same two variables; the folder's `.cursor/mcp.json` (0600) names them as `${env:...}` and holds no token | The same two variables, and the folder's `.agents/mcp_config.json` (0600) holds `formblocks_tab` with `serverUrl` and the token, every other entry kept, the entry taken out when the tab closes |
+| Dock tab: instructions and skills | `--append-system-prompt` with the tab's note; `CLAUDE.md` and `.claude/skills` when the folder is the repository | `AGENTS.md` and `.agents/skills` when the folder is the repository | The folder's `AGENTS.md`, `.cursor/rules/formblocks.mdc` and `.agents/skills/formblocks-driving`, written at each open from the repository's `skills/` | The folder's `AGENTS.md` and `.agents/skills/formblocks-driving`, written the same way |
+| Outside the window | `./formblocks claude`: `--mcp-config` naming `./formblocks mcp`, `--allowedTools mcp__formblocks`, `--append-system-prompt` naming the driving skill's path | `./formblocks codex`: `-c mcp_servers.formblocks.command`, `args`, `startup_timeout_sec`, `tool_timeout_sec`; no file is changed | `./formblocks cursor`: adds `formblocks` to `.cursor/mcp.json` of the current folder when missing, every other entry kept | `./formblocks antigravity`: adds `formblocks` to `.agents/mcp_config.json` of the current folder when missing, every other entry kept |
+| Repository files | `.mcp.json`, `CLAUDE.md`, `.claude/skills` | `.codex/config.toml`, `AGENTS.md`, `.agents/skills` | `.cursor/mcp.json`, `.cursor/rules/formblocks.mdc`, `AGENTS.md` | `.agents/mcp_config.json`, `AGENTS.md`, `.agents/skills` |
+| For this user everywhere (`./formblocks agents install`) | `claude mcp add --scope user formblocks`, skill in `~/.claude/skills` | `[mcp_servers.formblocks]` in `~/.codex/config.toml`, skill in `~/.agents/skills` | `~/.cursor/mcp.json`, skill in `~/.agents/skills` | `~/.gemini/config/mcp_config.json`, skill in `~/.gemini/config/skills` |
+| Proven here | Real program, version 2.1.332, not signed in | Real program from the npm registry, version 0.172.0, in a scratch `CODEX_HOME`, not signed in | A stand-in script named `cursor-agent` | A stand-in script named `agy` |
+
+`./formblocks agents status` prints the same per program for the computer it runs on: found or not, the path and version, where a `formblocks` server is registered (the repository's file and the user's own), where the driving skill is, which instruction files the repository gives it, and how it is started in the dock and outside it (`--json` for one object).
+
+A tab's token is made when the tab opens, is good only for `/mcp`, and is revoked when the tab closes. It is never an argument of the program and never accepted on the person's routes under `/api`. A plain shell tab gets no token and no MCP address, and the engine removes its own secrets (the window key, an inherited tab token and address, the keys of `backend/.env`) from every child's environment.
+
+## The sixteen clauses
+
+| Clause | How FormBlocks meets it | Where |
+| --- | --- | --- |
+| 1. The caller | The holder of the window key; a tab's token is refused (403) on every dock route | `backend/app/core/guard.py` |
+| 2. Stream authentication | The window key as `?token=` on the websocket; no tickets | `frontend/src/io/api.ts`, `guard.py` |
+| 3. The record | `{id, title, alive, kind, tip}`; kinds `shell`, `claude`, `codex`, `cursor`, `antigravity` and `agent` | `backend/app/services/terminal.py` |
+| 4. Open | `POST /api/terminal` and `/api/terminal/agent`; sizes clamped; a prompt is typed into a running Claude Code tab; `resume` always makes a new tab | `backend/app/routers/terminal.py`, `agent_programs.py` |
+| 5. Restart | Same id, program started again, screen cleared; a Claude Code tab's first prompt is not sent again | `terminal.py`, `agent_programs.py` |
+| 6. Close | Kills the program, safe to repeat | `terminal.py` |
+| 7 to 9. The channel | Scrollback replayed on every attach, `exit` frame at once for an ended program, input and resize frames, a slow reader loses output | `routers/terminal.py` |
+| 10. Status | `GET /api/agents/status`: the four programs in one call, cached for a minute, `note` a short sentence for a missing or broken program | `agent_programs.py` |
+| 11. Launching | See the table above | `agent_programs.py`, `terminal.py` |
+| 12. Chat | Claude Code in stream mode at `/api/agent/claude`; no `meter` and no `lead` | `backend/app/services/chat.py` |
+| 13. Refusals | 401 and 403 refused, 424 not installed, 409 busy, 503 no PTY library | `routers/terminal.py`, `frontend/src/dock-adapter.ts` |
+| 14. Availability | The adapter reads `GET /api/terminal/contract` at mount: only Chat without a PTY library | `dock-adapter.ts` |
+| 15. Outside agents | The question in the window (deny, once, always), withdrawn on the live channel, listed again after a reload; the standing choice sealed in the data folder and set in the Outside agents dialog from the dock's menu | `backend/app/services/consent.py`, `frontend/src/io/outside-agents.ts`, `frontend/src/dock-outside.ts` |
+| 16. Versions | `2.2.1` in `/api/terminal`, `/api/terminal/contract` and `/api/agents/status`; an older engine offers fewer tabs | `agent_programs.py`, `dock-adapter.ts` |
+| 2.1.0 | The app's words, `openSettings`, the ask line on Claude Code | `dock-adapter.ts` |
+| 2.2.0 | Antigravity listed in `tabs()` and reported in status; part names used by the checks below | `dock-adapter.ts`, `agent_programs.py` |
+| 2.2.1 | The module's guide names the other three programs; nothing for the adapter to change | |
+
+## Outside agents
+
+An agent outside the window (any of the four started in a terminal, through `./formblocks <program>` or its own configuration) reaches the engine through the stdio bridge, `./formblocks mcp`, which posts to `/mcp` with the person's window key read from the data folder. A call that changes the model waits for the person's answer in the window, unless the standing choice is allowed or blocked. Each call and its outcome is written into a read-only Outside agents tab in the dock, made at the first call. The Outside agents entry of the dock's More agents menu opens a dialog with the standing choice and the agents allowed by name.
+
+## What was run for 0.4.0
+
+All against an engine on 127.0.0.1:8341 with its own data folder and the window on 5341, headless Chrome through Playwright:
+
+- The dock at the bottom and at the right: every More agents row ends inside the menu and the menu inside the dock.
+- Not installed (an engine with a short PATH and no login shell profile): the Claude Code button showed the install line with Copy, and the clipboard then held it; the menu rows for Codex, Cursor and Antigravity showed their sentence and install line, and the line copied by selection.
+- Installed (the real Claude Code, the real Codex, stand-ins for Cursor and Antigravity): all four head buttons showed; each tab, opened by its head button or its menu row, ran its program with the token in its environment and not in its arguments, the window key absent; `formblocks_status` with that token answered 200, `/api/terminal` with it 403, and after the tab closed the token got 401 and the program was gone. A shell tab's environment had neither variable.
+- An outside agent through `./formblocks cursor` (stand-in) and the server it registered: the question appeared in the window, an answer with a tab's token was refused 403, Allow once in the window let the change through, and the Outside agents tab showed the call and `done`.
+- Layout shift under 4x CPU and a 200 KB/s, 150 ms network, hard reload with the dock open at each side: 0 on load, on opening and closing the More agents menu, on the Outside agents dialog, on a new shell tab and on opening and closing a program tab. Moving the dock, closing it and opening it each record one shift entry, every one marked as following the person's input (so 0 in the score), because the window's panels are rearranged to make room.
+
+Not run here: the `.bat` twins (no Windows), a signed-in session of any program, the real Cursor agent and Antigravity (their installers' hosts are not reachable), and the desktop build.
