@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Parts tab's markup is written in ordinary lines · 0.4.0 (src/ui/parts-list.ts)
+
+The registry's Refusals check refused FormBlocks on a 1,083 character line: the Parts tab's whole panel written as one template string. The panel, the row and the sort button are now arrays of short strings joined once, with a helper for the two action buttons, so no line of the file passes 240 characters; the markup made is the same. Looked at again headless with the car: the same panel, rows and foot.
+
 ## The windowed lists snap to fixed slots, not to their rows · 0.4.0 (src/ui/parts-list-scroller.ts, src/styles/tree.css)
 
 The first version snapped on the row nodes themselves. A browser that re-lays a snapped list keeps the element it last snapped to in place, and the scroller reuses a row's node for the same key wherever that key moves, so sorting the parts list or adding a part scrolled the list by a row to follow the node that used to be at the top. Snapping now happens on marks: one invisible, unclickable element per index in the drawn window, placed at that index and reused by index, never by key, so the mark at the top stays where it is whatever the rows do, and the rows carry no snap of their own. Walked again headless: the parts list stayed at 0 through four sorts, a filter, three scopes and a placement, and the tree's keys and wheel still stop with a whole row on top.

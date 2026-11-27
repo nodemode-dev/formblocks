@@ -119,14 +119,55 @@ commands.add(
   { id: 'partslist.save', title: T.cmdSave.title, summary: T.cmdSave.summary, icon: 'save', group: G, run: () => { void saveList(params()); } },
 );
 
-const ROW = `<div class="ui-plist-row" role="option"><span class="ui-plist-pic"><img class="ui-plist-img" alt="" decoding="async" draggable="false" hidden><span class="ui-plist-mark"></span></span><span class="ui-plist-desc"></span><span class="ui-plist-count"></span><span class="ui-plist-sub"><span class="ui-plist-num"></span><span class="ui-plist-swatch"></span><span class="ui-plist-colour"></span></span></div>`;
+const ROW = [
+  '<div class="ui-plist-row" role="option">',
+  '<span class="ui-plist-pic">',
+  '<img class="ui-plist-img" alt="" decoding="async" draggable="false" hidden>',
+  '<span class="ui-plist-mark"></span>',
+  '</span>',
+  '<span class="ui-plist-desc"></span>',
+  '<span class="ui-plist-count"></span>',
+  '<span class="ui-plist-sub">',
+  '<span class="ui-plist-num"></span><span class="ui-plist-swatch"></span><span class="ui-plist-colour"></span>',
+  '</span>',
+  '</div>',
+].join('');
 
-const sortButton = (c: Column): string =>
-  `<button class="ui-plist-sort-btn" type="button" data-col="${c}">${T.columns[c]}<span class="ui-plist-dir">${icon('chevronDown')}</span></button>`;
+const sortButton = (c: Column): string => [
+  `<button class="ui-plist-sort-btn" type="button" data-col="${c}">${T.columns[c]}`,
+  `<span class="ui-plist-dir">${icon('chevronDown')}</span>`,
+  '</button>',
+].join('');
+
+const actButton = (act: string, label: string, ic: string): string =>
+  `<button class="ui-icon-btn" type="button" data-act="${act}" title="${label}" aria-label="${label}">${icon(ic)}</button>`;
+
+function panel(): string {
+  const options = SCOPES.map((s) => `<option value="${s}">${T.scopes[s]}</option>`).join('');
+  return [
+    '<div class="ui-plist">',
+    '<div class="ui-plist-tools">',
+    `<input class="ui-input" type="search" placeholder="${T.filter}" aria-label="${T.filter}" spellcheck="false" autocomplete="off">`,
+    actButton('copy', T.copy, 'duplicate'),
+    actButton('save', T.save, 'save'),
+    '</div>',
+    '<div class="ui-plist-scope">',
+    `<select class="ui-input" aria-label="${T.scope}">${options}</select>`,
+    `<button class="ui-icon-btn" type="button" data-act="rows" aria-pressed="false">${icon('submodel')}</button>`,
+    '</div>',
+    `<div class="ui-plist-sort" role="group" aria-label="${T.label}">${COLUMNS.map(sortButton).join('')}</div>`,
+    `<div class="ui-plist-list ui-vlist" role="listbox" tabindex="0" aria-label="${T.label}"></div>`,
+    '<p class="ui-note ui-plist-empty"></p>',
+    '<div class="ui-plist-foot">',
+    '<span class="ui-plist-left"><span class="ui-plist-where"></span><span class="ui-plist-lost"></span></span>',
+    '<span class="ui-plist-total"></span>',
+    '</div>',
+    '</div>',
+  ].join('');
+}
 
 tabHost('parts', (host) => {
-  const options = SCOPES.map((s) => `<option value="${s}">${T.scopes[s]}</option>`).join('');
-  host.innerHTML = `<div class="ui-plist"><div class="ui-plist-tools"><input class="ui-input" type="search" placeholder="${T.filter}" aria-label="${T.filter}" spellcheck="false" autocomplete="off"><button class="ui-icon-btn" type="button" data-act="copy" title="${T.copy}" aria-label="${T.copy}">${icon('duplicate')}</button><button class="ui-icon-btn" type="button" data-act="save" title="${T.save}" aria-label="${T.save}">${icon('save')}</button></div><div class="ui-plist-scope"><select class="ui-input" aria-label="${T.scope}">${options}</select><button class="ui-icon-btn" type="button" data-act="rows" aria-pressed="false">${icon('submodel')}</button></div><div class="ui-plist-sort" role="group" aria-label="${T.label}">${COLUMNS.map(sortButton).join('')}</div><div class="ui-plist-list ui-vlist" role="listbox" tabindex="0" aria-label="${T.label}"></div><p class="ui-note ui-plist-empty"></p><div class="ui-plist-foot"><span class="ui-plist-left"><span class="ui-plist-where"></span><span class="ui-plist-lost"></span></span><span class="ui-plist-total"></span></div></div>`;
+  host.innerHTML = panel();
   const input = q<HTMLInputElement>(host, 'input');
   const select = q<HTMLSelectElement>(host, 'select');
   const rowsBtn = q<HTMLButtonElement>(host, '[data-act="rows"]');
