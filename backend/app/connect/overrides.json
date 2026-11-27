@@ -44,6 +44,21 @@
       ]
     },
     {
+      "file": "3709b.dat",
+      "description": "Technic Plate  2 x  4 with Holes",
+      "checked_against": "2026-10",
+      "author": "nodemode-ai",
+      "date": "2026-11-27",
+      "license": "Apache-2.0",
+      "reason": "The three holes are drawn without the pin hole face files, so no pin hole is derived. Measured: at x = -20, 0 and 20 a radius 6 cylinder runs from y 0 to 4 and continues as the inside of a stud4a.dat tube from y 4 to 8, a bore of radius 6 through the plate's 8 LDU, middle at y 4, with no counterbore. A pin's collar (connect.dat, radius 8, the 2 LDU next to its origin) goes into a beam's counterbore, so to rest it on this plate's faces the hole is given 2 LDU beyond each face, 12 deep; checked with part.fit and the overlap check on, a 3673.dat from above and from below. The tubes' receptacles at y 8 stay.",
+      "mode": "patch",
+      "add": [
+        { "kind": "pin_hole", "position": [-20, 4, 0], "axis": [0, 1, 0], "length": 12 },
+        { "kind": "pin_hole", "position": [0, 4, 0], "axis": [0, 1, 0], "length": 12 },
+        { "kind": "pin_hole", "position": [20, 4, 0], "axis": [0, 1, 0], "length": 12 }
+      ]
+    },
+    {
       "file": "3937.dat",
       "description": "Hinge  1 x  2 Base",
       "checked_against": "2026-10",

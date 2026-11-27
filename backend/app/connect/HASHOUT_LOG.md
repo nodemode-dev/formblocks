@@ -21,6 +21,13 @@ Pins and holes became connector kinds this turn (lane B2's `pin.py`, `axle.py`),
 
 Time: no line of the check changed. Processor time of `check_model` over every placement, nested pairs included, each memo emptied, best of three, the 0.5.0 release's tree and this branch run in turn while the machine's load average was 12 to 13: the 2,000 brick wall 178 and 158 ms against 162 and 189 ms, the 33 cars 162 and 152 ms against 148 and 151 ms. Both are above the 0.5.0 figures (178 and 136 ms) by the same amount on the old code as on the new, which is this machine's load, not the check.
 
+## The three pin holes of 3709b, 12 deep for a plate without counterbores · 0.6.0 (overrides.json)
+
+Lane B2's pin holes are found from the face files, and `3709b.dat`, Technic Plate 2 x 4 with Holes, draws its holes without them: a radius 6 cylinder from y 0 to 4 continued by a `stud4a.dat` tube to y 8, at x = -20, 0 and 20. The entry adds three `pin_hole` connectors at (x, 4, 0) along y.
+First written 8 deep, the plate's thickness, as `CONNECTIONS.md` "Overrides for these kinds" shows it: a 3673 then seated with its collar origin on the top face, and the overlap check on refused it at 2 LDU, because `connect.dat` draws its collar, radius 8, over the 2 LDU next to its origin, which a beam's counterbore takes and this plate has none for.
+At 12 deep, the face 2 LDU beyond each side, the collar rests on the face: a 3673 pointing down seats at y = -2 over the holes at x = -20 and 0, one pointing up from below at y = 10 under x = 20, one pair each, no overlap with the check on. `part.connectors` for 3709b then lists the three holes with source `override` beside its 8 studs and 11 receptacles, which are unchanged; 3001 is unchanged.
+The example in "Overrides for these kinds" still reads 8; that section is lane B2's, so the lead is told rather than the text changed here.
+
 ## Side-featured plates seated from above, by the engine and by the pointer · 0.6.0 (kinds/stud.py)
 
 Engine, with a scratch script on the 2026-10 library, a 3001 at (0, -24, 0) and each part fitted from a raw pose 8 LDU above the brick's top, its side feature over the brick's edge, overlap check off and then on:
