@@ -136,7 +136,9 @@
   --tree-indent: 16px;
   --swatch: 12px;
   --swatch-lg: 28px;
-  --thumb-sm: 24px;
+  --thumb-sm: 48px;
+  --thumb: 64px;
+  --thumb-lg: 96px;
   --num-w: 64px;
   --card-w: 520px;
   --prefs-w: 600px;
