@@ -113,14 +113,27 @@ Nothing, unless you ask. It has no account and no telemetry, and the engine list
 
 ## Development
 
+`./formblocks help` prints this table's commands; the launcher's `.bat` twin, `formblocks.bat`, takes the same arms.
+
 | Command | What it does |
 | --- | --- |
-| `./formblocks build` | production build of the window into `frontend/dist` |
-| `./formblocks serve` | the built window served by the engine on 127.0.0.1:8330 |
-| `./formblocks freeze` | the engine frozen into `src-tauri/engine` |
-| `./formblocks desktop build --config <file>` | the desktop bundle, as formcompiler builds it |
-| `./formblocks clean [--all]` | remove build output (and the installs) |
-| `./formblocks version` | the version and commit |
+| `./formblocks` (none), `boot`, `dev` | boot the engine (8330) and the window (5330) together |
+| `install [--lite]` | install the engine venv and the window's packages (--lite is accepted and installs the same) |
+| `install-desktop` | install PyInstaller and check the Rust and Tauri toolchain |
+| `backend` | boot the engine only |
+| `frontend` | boot the window only |
+| `build` | production build of the frontend into frontend/dist |
+| `serve` | serve the built window from the engine on 127.0.0.1:8330 |
+| `freeze` | freeze the engine (PyInstaller onedir) into src-tauri/engine |
+| `desktop dev\|build` | run or bundle the desktop app; build passes --config <file> on to the bundler |
+| `doctor` | check the toolchain, installs and ports |
+| `mcp` | the engine's MCP server over stdio |
+| `cli [command] [args]` | run a catalogue command from the command line |
+| `agents sync\|check\|status\|install [--dry-run]` | mirror skills into .claude/skills and .agents/skills and write agents/manifest.json; check the kit; say per program what FormBlocks has given it (status [--json]); register FormBlocks with Claude Code, Codex, Cursor and Antigravity |
+| `claude\|codex\|cursor\|antigravity [--print-config] [args]` | start that agent program in this folder with FormBlocks' MCP server attached |
+| `clean [--all]` | remove build output (--all also the engine venv and node_modules) |
+| `version` | the version and build (also --version) |
+| `help` | this text |
 
 Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and agents alike. [`spec/`](spec) is the authority on what FormBlocks does: write from it, and from the public LDraw documentation, never from another program. [CONTRIBUTING.md](CONTRIBUTING.md) says what CI runs, [docs/](docs) how FormBlocks came from the family's template and how it is released.
 
