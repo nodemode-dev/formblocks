@@ -51,7 +51,12 @@ class Matcher:
             return False
         if distance(connector.position, self.position) >= MATE_DISTANCE:
             return False
-        return self.axis is None or aligned(connector.axis, self.axis)
+        if self.axis is None or aligned(connector.axis, self.axis):
+            return True
+        from .kinds import load
+
+        kind = load().get(connector.kind)
+        return kind is not None and kind.line and aligned(connector.axis, (-self.axis[0], -self.axis[1], -self.axis[2]))
 
     def as_dict(self) -> dict[str, object]:
         found: dict[str, object] = {"kind": self.kind, "position": list(self.position)}

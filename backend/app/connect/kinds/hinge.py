@@ -56,6 +56,7 @@ def opening(a: Connector, b: Connector) -> float | None:
 class HingeHalf(Kind):
     body = True
     version = VERSION
+    line = True
 
     def __init__(self, name: str, partner: str, data: dict[str, Any] = DATA) -> None:
         self.name = name

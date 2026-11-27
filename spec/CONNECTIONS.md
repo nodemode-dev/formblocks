@@ -644,7 +644,7 @@ Every entry carries its own header, so it can be reviewed, credited and moved on
 ### What an entry does
 
 - `patch`: start from the derived connectors of `file`, then apply `remove`, then `add`.
-  - `remove` is a list of matchers. A matcher has `kind` and `position` and may have `axis`; it removes every derived connector of that kind within 0.5 LDU of the position (and, if an axis is given, with an axis within 5 degrees of it). A matcher that removes nothing is reported as stale.
+  - `remove` is a list of matchers. A matcher has `kind` and `position` and may have `axis`; it removes every derived connector of that kind within 0.5 LDU of the position (and, if an axis is given, with an axis within 5 degrees of it, or of its opposite for a kind whose axis is a line: a clip, a bar or a hinge half). A bar is matched by its `position`, the first end of its free length. A matcher that removes nothing is reported as stale.
   - `add` is a list of connectors in the form of "What a connector is"; `source` is set to `override`.
 - `replace`: ignore the derivation for `file` and use `connectors`, a full list in the same form. An empty list means the file has no connectors.
 - Where it applies: during the walk, when the walk reaches `file`, the entry's result, in `file`'s own coordinates, takes the place of what the derivation would have collected inside `file`, and is carried up through the transforms above it. So an entry for a sub-part fixes every part that uses it, and an entry for a part fixes it wherever it is placed. Rule G runs on the whole part after the walk and is then subject to the part's own entry only.

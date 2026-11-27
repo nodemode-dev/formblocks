@@ -55,6 +55,7 @@ class Kind:
     body: bool = True
     takes_step: bool = False
     spans: bool = False
+    line: bool = False
 
     def claims(self, file_name: str) -> bool:
         return False

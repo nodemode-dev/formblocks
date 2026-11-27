@@ -60,6 +60,7 @@ class ClipKind(Kind):
     version = VERSION
     body = True
     takes_step = True
+    line = True
 
     def __init__(self, data: dict[str, Any] = DATA) -> None:
         self.clips = {file.lower(): clip for file, clip in data["clips"].items()}
@@ -87,6 +88,7 @@ class BarKind(Kind):
     body = True
     takes_step = True
     spans = True
+    line = True
 
     def __init__(self, data: dict[str, Any] = DATA) -> None:
         bar = data["bar"]
