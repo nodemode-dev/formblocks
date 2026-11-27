@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The drag route's copy switch no longer shadows the model's own method · 0.3.0 (app/routers/place.py)
+
+The engine's self-check printed pydantic's warning that the field `copy` of `DragBody` shadows `BaseModel.copy`. The field is now `copies`, read from the same JSON key `copy` through its alias, so the route's request is unchanged and the warning is gone. Checked against an engine on 8346: with `copy: true` the held copy of a brick on the ground seated on the brick itself (8 pairs, y = -48), with `copy: false` the brick moved and stayed on the ground; `--selfcheck` printed no warning.
+
 ## colours.list names its hue families as the answer writes them · 0.3.0 (app/cmd/commands/library.py, ../spec/SPEC.md)
 
 The command's `hue` parameter said "a hue family, such as red or blue", but each colour's `hue` field, and the only values the filter matches, are the nine plural families of `library/colours.py` (`reds` to `greys`), so an agent that followed the wording got no colours and no reason. The parameter now names the nine families and `all`, and any other value is refused with the list, as `group` already was; `SPEC.md` 3.4's row names the parameters as built (`group` for the finish group, `hue` in the plural form of 3.1's row of hue families). Checked against an engine on 8346: `hue=red` refused naming the families, `hue=reds` answered 29 colours.
