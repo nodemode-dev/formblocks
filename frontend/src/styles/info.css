@@ -17,7 +17,8 @@
 .ui-info-label, .ui-info-facts dt { overflow: hidden; color: var(--text-muted); font-size: var(--fs-11); text-overflow: ellipsis; white-space: nowrap; }
 .ui-info-field .ui-input { width: 100%; height: var(--ctl-sm); padding: 0 var(--space-1); font-size: var(--fs-12); }
 .ui-info-field select.ui-input { padding-right: 0; }
-.ui-info-facts { display: grid; grid-template-columns: var(--info-label-w) minmax(0, 1fr); align-items: baseline; column-gap: var(--space-2); row-gap: var(--hair-gap); margin: 0; }
+.ui-info-facts dt { line-height: calc(var(--fs-12) * var(--lh)); }
+.ui-info-facts { display: grid; grid-template-columns: var(--info-label-w) minmax(0, 1fr); align-items: start; column-gap: var(--space-2); row-gap: var(--hair-gap); margin: 0; }
 .ui-info-facts dd {
   min-width: 0;
   min-height: calc(var(--fs-12) * var(--lh));
