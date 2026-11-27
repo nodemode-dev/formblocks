@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A part moved to another step shows its new step everywhere · 0.4.0 (src/ui/doc-store.ts, src/view/model-scene.ts)
+
+`step.move_parts` (Shift+, and Shift+.) changes a submodel's steps, not its placements, so the engine's changes answer carries the submodel with its new step lists and no placement. The store and the view kept each placement's old `step`: the Details panel and the tree still named the old step, the view drew the part by its old step, and a second Shift+. counted from the old step and jumped one too far (3 to 2, then to 4). Both now read the step lists of every submodel in a changes answer and give a placement whose step differs its new number, marking it touched in the store and patching its nodes in the view. The engine is unchanged; sending every placement of a submodel whose steps changed would cost a 2,000-part model's worth of JSON for each new step. Checked headless with a brick in step 3 of 3: Shift+, showed step 2 in the Details panel and the engine, Shift+. step 3 in both, and no fourth step was made.
+
 ## The status bar lets go of "Holding" and "Moving" when they end · 0.4.0 (src/ui/notice.ts, src/ui/status.ts, src/ui/placing.ts)
 
 The words shown while a part is held, a selection is dragged or copies are held stayed in the status bar for their whole time after Esc, so the bar said "Holding 3001" with nothing held. `noticeOver(text)` takes a notice back: the status bar clears it, and shows the hover line again, only when that exact text is still showing, so an error or a later notice is never wiped. The placing module says which text it showed and takes it back when the hold or drag ends. Checked headless: holding 3001 then Esc left the bar empty; dragging a brick then Esc put back the hover line for the brick under the pointer.

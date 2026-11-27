@@ -135,6 +135,13 @@ export class ModelScene {
       }
       if (!sub.steps) continue;
       entry.ids = sub.steps.flatMap((step) => step.placements);
+      for (const [at, step] of sub.steps.entries()) for (const id of step.placements) {
+        const p = this.placements.get(id);
+        if (!p || p.step === at + 1) continue;
+        const moved = { ...p, step: at + 1 };
+        this.placements.set(id, moved);
+        if (!structural) for (const key of [...(this.byId.get(id) ?? [])]) this.patch(key, moved);
+      }
       for (const id of entry.ids) {
         const p = this.placements.get(id);
         if (!p || lower(p.submodel ?? '') === lower(sub.name)) continue;

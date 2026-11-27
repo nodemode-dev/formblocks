@@ -145,7 +145,13 @@ export class DocStore {
     const removed = new Set<string>();
     for (const p of [...ch.added, ...ch.changed]) { this.placements.set(p.id, p); touched.add(p.id); }
     for (const id of ch.removed) { this.placements.delete(id); removed.add(id); }
-    for (const s of ch.submodels) this.submodels.set(s.key, infoOf(s));
+    for (const s of ch.submodels) {
+      this.submodels.set(s.key, infoOf(s));
+      for (const step of s.steps) for (const id of step.placements) {
+        const p = this.placements.get(id);
+        if (p && p.step !== step.number) { this.placements.set(id, { ...p, step: step.number }); touched.add(id); }
+      }
+    }
     for (const name of ch.removedSubmodels) {
       const s = this.byName(name);
       if (s) this.submodels.delete(s.key);
