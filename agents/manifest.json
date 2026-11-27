@@ -190,6 +190,7 @@
         "laws-and-logs",
         "packages",
         "parts-library-and-scratch",
+        "picture-round-trip",
         "verify"
       ]
     }
