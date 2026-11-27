@@ -59,7 +59,7 @@ The half turned 90 degrees, from `[60, -100, 0]` to `[28, -128, 0]`. `part.rotat
 
 ## What overlap.check says
 
-Two halves joined by a seated hinge answered `count` 0. A clip seated on a bar answered `count` 0 and one nested pair, listed only with `nested: true`: never an overlap, never blocking.
+Two halves joined by a seated hinge answered `count` 0. A clip seated on a bar, anywhere along it, answered `count` 0 and `nested_count` 0: a pair joined by a seated connector is fitted, never an overlap and never nested.
 
 ## Not found, not built
 
