@@ -41,6 +41,10 @@ With snapping off (`snap: false`), the part goes exactly to the position, seated
 
 Snapping never turns a part. To seat crosswise, give the turned `rotation`.
 
+Snapping, the grid step and the overlap check are the person's settings: `snap.set` (`on`), `grid.step` (`stud`, `plate` or `fine`) and `overlap.set` (`on`) change them for every later placement, in the window too. Pass `snap` on one call instead, and change a setting only when the person asks.
+
+A fourth way to say where is a pointer ray, as the window drops the ghost: `part.place_at_ray`, in the scene's axes. It also rests a part on what lies under its whole footprint, so a plate dropped over an open gap lies across the parts either side. `sub-skills/moving-parts/SUB-SKILL.md` covers it.
+
 ## Reading the answer
 
 The result of a `part.place`, trimmed:
