@@ -41,7 +41,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 1.1 What the person sees
 
 - A menu bar across the top holds file, edit, view, select, model, step and help actions; on macOS it is the system menu bar. [S13, S14]
-- A toolbar under the menu bar holds the tools (select, stamp, pivot, hide, brush, sampler), the snap switch, the grid step, the overlap check switch, and the step controls. [S13, S15; our own design]
+- There is no toolbar row, decided in 0.3.0: the top bar holds the menu, the file tools and the edit and window tools, and the tools to come (select, stamp, pivot, hide, brush, sampler) take their place in it; the snap switch, the grid step and the overlap check switch are buttons in the status bar; the step controls are the step strip under the viewport, with a chip per step and the New Step button. This keeps the viewport as tall as it can be. [S13, S15; our own design]
 - The viewport fills the centre: the 3D view of the model on a ground grid. [S13, S14]
 - The parts palette runs down the left side. [S13, S14; our own design]
 - The right side is one column of three panels from top to bottom: the colour palette, a panel with two tabs (model tree and steps), and the details panel for the current selection. [S13, S14, S15; our own design]
@@ -51,7 +51,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 1.2 Rules
 
 - Panels are resized by dragging the separators between them; the viewport takes whatever room is left. [S15]
-- Each side column can be collapsed to a narrow rail and opened again; one key hides both side columns and the toolbar at once for a clear view. [S15; our own design]
+- Each side column can be collapsed to a narrow rail and opened again; one key hides both side columns at once for a clear view. [S15; our own design]
 - The layout (column widths, collapsed panels, which tab is open) is saved when the window closes and restored at the next start. [our own design]
 - The interface is dark by default, and its colours come from a theme that can be changed in preferences. [our own design]
 - One model is open per window in 0.x. Opening another model when the current one has unsaved changes asks to save, discard or cancel. [our own design]
@@ -321,14 +321,14 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 6.2 Selection by kind
 
-- The select tool has five pick modes, chosen from a small menu beside its toolbar button or cycled with Q: one part, same colour, same part, same part and colour, attached. [S31; our own design]
+- The select tool has five pick modes, chosen from a small menu beside its button in the top bar or cycled with Q: one part, same colour, same part, same part and colour, attached. [S31; our own design]
 - Same colour selects every visible part in the colour of the clicked part. [S31]
 - Same part selects every visible part with the same part file as the clicked part; a printed version of a part is a different part. [S31]
 - Same part and colour selects the parts that match in both. [S31]
 - Attached selects the clicked part and every part joined to it through seated connectors, as `CONNECTIONS.md` defines them, however far the chain goes. [S31; our own design]
 - In any mode, Shift+click adds what the mode would select to the selection already made, so kinds can be combined. [S31]
 - The Select menu offers the same kinds for the selection already made ("same colour as selected" and so on), which is how they are reached without the pointer. [our own design]
-- After one use of a kind mode the tool stays in that mode until it is changed; the toolbar button shows which mode is on. [our own design]
+- After one use of a kind mode the tool stays in that mode until it is changed; its button shows which mode is on. [our own design]
 
 ### 6.3 What the person sees
 
@@ -361,9 +361,9 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 7.1 What the person sees
 
-- A snap switch on the toolbar, lit when snapping is on; S toggles it. [S29; our own design]
-- A grid step control beside it with three steps; G cycles them. [S34; our own design]
-- The status bar repeats both states and shows the pointer's position on the grid. [S14, S15]
+- A snap switch in the status bar (1.1), lit when snapping is on; S toggles it. [S29; our own design]
+- A grid step control beside it with three steps, naming the step; G cycles them. [S34; our own design]
+- The status bar also shows the pointer's position on the grid. [S14, S15]
 - The ground: a plane at height zero with thin lines every stud and stronger lines every ten studs, fading with distance; it can be hidden from the View menu. [S28; our own design]
 
 ### 7.2 The grid steps
@@ -417,7 +417,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 8.1 What the person sees
 
-- An overlap switch on the toolbar, lit when the check is on; O toggles it; the status bar repeats its state. [S28, S35; our own design]
+- An overlap switch in the status bar (1.1), lit when the check is on; O toggles it. [S28, S35; our own design]
 - With the check on, parts that overlap another part are drawn as wireframe in the warning colour, so the clash can be seen through. [S35]
 - The tooltip on the switch says plainly that the check is coarse and is a guide, not a proof that a model can be built. [S35]
 
@@ -545,7 +545,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The Steps tab in the right column lists the steps of the submodel being edited, numbered from 1, each with an optional name. [S33]
 - A step row opens to show the parts added in it, each with a small thumbnail, description and colour; a use of a submodel shows its name. [S21, S33]
 - A search box over the list narrows the rows to parts whose description, number or colour matches. [S33]
-- The toolbar holds the step controls: first, previous, next and last, and "Step 4 of 12". [S14, S15]
+- The step strip under the viewport (1.1) holds the step controls: first, previous, next and last, "Step 4 of 12", a chip for each step and the New Step button. [S14, S15; our own design]
 
 ### 11.2 Walking
 
@@ -874,7 +874,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Single-letter keys act only when the keyboard is not in a text field; in a text field they type. [our own design]
 - Letters are matched by the character the key types, so the map works on other keyboard layouts; digits use the digit row. [our own design]
 - Esc steps back one level at a time: it cancels a drag or a held ghost, then clears the selection, then leaves the submodel being edited, then returns to the select tool. [S22, S27, S32; our own design]
-- Every menu item and toolbar button shows its key in its tooltip or beside its label. [S15]
+- Every menu item and every button of the top bar, the status bar and the step strip shows its key in its tooltip or beside its label. [S15]
 - Every key can be changed on the Keys page of preferences (section 17). [S21, S24, S42]
 - Mouse buttons 4 and 5 show the previous and next step. [S21]
 
@@ -891,7 +891,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Delete (Backspace on macOS) | delete the selection | [S28] |
 | Ctrl+comma | preferences | [our own design] |
 | Ctrl+F | search parts | [S19] |
-| Ctrl+backslash | hide or bring back the side panels and toolbar | [S28; our own design] |
+| Ctrl+backslash | hide or bring back the side panels | [S28; our own design] |
 | V | select tool | [S28] |
 | Q | cycle the select tool's pick modes | [S31; our own design] |
 | C | stamp tool | [S27] |
