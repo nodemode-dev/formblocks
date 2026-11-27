@@ -11,7 +11,7 @@ def resource_dir() -> str:
 
 def selfcheck() -> int:
     info = {"python": sys.version.split()[0]}
-    for name in ("fastapi", "uvicorn", "pydantic", "winpty" if os.name == "nt" else "ptyprocess"):
+    for name in ("fastapi", "uvicorn", "pydantic", "numpy", "winpty" if os.name == "nt" else "ptyprocess"):
         try:
             module = __import__(name)
             info[name] = getattr(module, "__version__", "ok")

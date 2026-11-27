@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The self-check says whether numpy came along · 0.5.0 (formblocks_engine.py)
+
+The part flattener under `app/mesh/` is the only user of `numpy`, and nothing the self-check imports (the routers, the catalogue, the MCP tool list) reaches it, so a frozen engine that lost `numpy` or its `numpy.libs` passed `--selfcheck` and failed only when the window asked for its first part. `numpy` is now one of the modules the self-check imports and reports, and a missing one fails the check, and so the freeze's last step. Checked: the venv's self-check and the frozen engine's both print `"numpy": "2.5.4"`; the frozen engine's `cli part-mesh 3001` against the scratch library flattened the brick to 700 triangles. The parts library is not inside the frozen folder: no `.dat`, `.ldr`, `.mpd` or colour file is under `src-tauri/engine`.
+
 ## Every pointer ray is in the scene's axes, part.fit's too · 0.4.0 (app/cmd/commands/connect.py)
 
 `SPEC.md` decided in 0.3.0 that a pointer ray belongs to the viewport, and `part.pick` and the three `*_at_ray` commands take theirs in the window's scene axes (+Y up), while `part.fit`'s `origin` and `direction` were read in LDraw axes, so one ray meant two places depending on the command and the driving pack had to warn against carrying a ray across. `part.fit` now reads its ray in the scene's axes and turns it into LDraw's with `mesh.from_scene`, the one conversion, before fitting; its `position` and `rotation` stay in LDraw axes, as for `part.place`, and each summary says which axes it takes. This changes what an old caller's ray means: a ray straight down was `direction` `[0, 1, 0]` and is now `[0, -1, 0]`; nothing in the window or the packs sent `part.fit` a ray, and the driving pack's two pages say the new rule. Checked in process with a 3001 at the origin: a scene ray from (0, 200, 0) straight down fitted a second 3001 on top, seated at LDraw (0, -24, 0).
