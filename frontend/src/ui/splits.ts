@@ -1,4 +1,5 @@
 import { settings } from '../io/settings';
+import { commands } from './commands';
 import { setAttr, setHidden, setTitle, store, stored } from './dom';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
@@ -75,6 +76,19 @@ export function toggleSection(s: Section): void {
   keep({ ...layout, closed: SECTIONS.filter((c) => c === s || layout.closed.includes(c)) });
   apply();
 }
+
+commands.add({
+  id: 'view.layout_reset',
+  title: S.column.reset.title,
+  summary: S.column.reset.summary,
+  icon: 'columns',
+  group: S.group.view,
+  run: () => {
+    opened.splice(0);
+    keep({ ...FIRST, closed: [], tab: layout.tab });
+    apply();
+  },
+});
 
 let synced = false;
 settings.onChange((s) => {

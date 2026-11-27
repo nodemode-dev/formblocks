@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Reset Right Column, and the headers' summaries · 0.5.0 (src/ui/splits.ts, src/ui/colours-host.ts, src/ui/details.ts)
+
+`SPEC.md` 1.5 lists `view.layout_reset`; the engine has no layout command yet, so the window registers the id as a window command in the View group: it forgets which sections the person opened last, opens every section and puts both heights back to the tokens' defaults, keeping the tab shown, and the change is kept like any other. The headers carry what a folded section would otherwise hide: the palette's names the current colour with its swatch (`colours-host.ts`, which already followed the current colour), the details panel's names the selection, which moved there from the panel's own title row, so the open panel is one row shorter and the folded one still says what is selected; with nothing selected it is empty rather than repeating "Details". Both are left aligned in the header so a longer name grows to the right and moves nothing. Walked headless at 1440 by 900: with the palette and details folded, Reset Right Column from the command palette opened both at 256 and 204.
+
 ## Alt with R, T and Y turn a held part and a drag by the angle step too · 0.5.0 (src/ui/placing.ts, src/ui/edit-keys.ts)
 
 This replaces the last sentence but two of "The pivot dial turns the selection, asking the engine once per step": held parts and drags first kept turning a quarter with Alt, on the thought that a ghost seats only at quarter turns. But `SPEC.md` 5.2 (decided in 0.5.0) makes Alt with the keys turn by the angle step wherever they act, and the engine places a part turned by any angle on the grid or the surface under it (a single anti-stud may even seat). The held turn helper now takes a fraction of a quarter turn: whole quarter turns still come from the exact table, anything else from the cosine and sine, rounded to six places as before. Checked headless on 7230 with the angle step at 45: Ctrl+D held a copy of a 3001, Alt+R turned the copy's ghost 45 degrees, and the click dropped it with the matrix 0.707107, 0, 0.707107 / 0, 1, 0 / -0.707107, 0, 0.707107.
