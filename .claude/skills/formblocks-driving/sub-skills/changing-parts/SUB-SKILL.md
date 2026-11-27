@@ -27,7 +27,7 @@ Each command takes `ids`, a list of placement ids such as `["p3", "p4"]`. Left o
 
 ## Moving keeps nothing seated by itself
 
-`part.move` and `part.set_transform` ignore studs. To keep a moved part seated, move it by whole studs across (multiples of 20) and whole plates up or down (multiples of 8), and check with `overlap.check` afterwards. To move a part onto another part's studs, it is often simpler to delete it and `part.place` it again with `on` or a position, and read `seated` in the answer.
+`part.move` and `part.set_transform` ignore studs. To keep a moved part seated, move it by whole studs across (multiples of 20) and whole plates up or down (multiples of 8), and check with `overlap.check` afterwards. To move a part onto another part's studs, it is often simpler to delete it and `part.place` it again with `on` or a position, and read `seated` in the answer. `part.move_at_ray` moves placements and seats them as the window's drag does, along a pointer ray in the scene's axes (`sub-skills/moving-parts/SUB-SKILL.md`); it cannot move a use of a submodel, which only `part.move` and `part.set_transform` move.
 
 ## Turning in place
 
