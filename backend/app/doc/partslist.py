@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import csv
 import io
-from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
@@ -51,18 +50,6 @@ def walk(model: Model, key: str, through: int | None = None, colour: int = MAIN_
                 yield from walk(model, inner, None, shade, here, turn, path + (key,))
             else:
                 yield Placed(p["part"], shade, tuple(here), tuple(turn))
-
-
-def scope_key(doc, scope: str) -> tuple[str, int | None]:
-    if scope == "submodel":
-        return doc.editing, None
-    if scope == "step":
-        return doc.editing, doc.step
-    return doc.model.main, None
-
-
-def counts(model: Model, key: str, through: int | None = None) -> Counter:
-    return Counter((p.part.lower(), p.colour) for p in walk(model, key, through))
 
 
 def span(doc, scope: str) -> tuple[str, int, int | None]:
