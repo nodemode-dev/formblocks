@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The mesh route draws what the library's models folder holds · 0.4.0 (app/routers/parts.py)
+
+`GET /api/parts/{name}/mesh` answered 404 for any name the parts index did not list, but the index lists `parts/` only, while the resolver also finds files in the library's `models/` (`car.dat`, `pyramid.dat`), and a model that refers to one of them was drawn with a missing box. The route now asks the resolver, library only, when the index has no entry, and gives 404 only when neither finds it; the mesh builder already resolved through the same resolver. Checked on 8347 with the 2026-10 library: `car.dat`, `car.ldr` and `pyramid.dat` answered 200 with their meshes, `3001` still 200, a made-up name and `../parts/3001.dat` 404.
+
 ## One CSV: model.info, the command line and the parts.csv route write what parts.list_save writes · 0.4.0 (app/services/model_info.py, app/automation/cli.py, app/routers/doc.py)
 
 `model.info`'s `csv` field, `./formblocks cli parts list --csv` and `GET /api/doc/parts.csv` still counted with the older `partslist.counts` and wrote their own CSV: no apostrophe before a cell starting with `=`, `+`, `-` or `@`, no byte order mark in a saved file, a moved part counted under its old number. `model_info.rows_for` and `parts_rows` now read `partslist.span`, `tally` and `rows`, and every writer goes through `partslist.table_text`; `model_info`'s own header, separators and writer are gone. The `csv` field of the JSON answer is the same text without the byte order mark, which belongs to a file and not to a string. Checked with the 2026-10 library on the car: the command line's file and `parts.list_save`'s file are byte for byte the same (32 rows, 61 parts), and `model.info`'s field equals the saved file after its first three bytes.
