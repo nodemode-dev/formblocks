@@ -147,6 +147,11 @@ def _solid(store: solid.SolidStore | None, info: PartInfo) -> solid.Solid | None
     return store.get(info.name)
 
 
+def _solids_known(settings: OverlapSettings, a: PartInfo, b: PartInfo) -> bool:
+    store = solid.current() if settings.shapes else None
+    return _solid(store, a) is not None and _solid(store, b) is not None
+
+
 _MEMO: OrderedDict[tuple, Overlap | None] = OrderedDict()
 _JOINED: OrderedDict[tuple, bool] = OrderedDict()
 _MEMO_LOCK = threading.Lock()
@@ -247,7 +252,7 @@ def check(
     skip = set(joined)
     found = []
     for placed in near:
-        if placed.key in skip or placed.key == key:
+        if placed.key == key or (placed.key in skip and not _solids_known(settings, held, placed.info)):
             continue
         met = measure(held, pose, placed.info, placed.pose, settings)
         if met is not None and met.kind == OVERLAP:
@@ -328,10 +333,12 @@ def check_model(
             if theirs is None or any(mine[0][i] >= theirs[1][i] or theirs[0][i] >= mine[1][i] for i in range(3)):
                 continue
             square = _square(placed.pose) and _square(other.pose)
-            if not (square or _bounds_meet(placed.info, placed.pose, other.info, other.pose, settings.margin)) or joined(placed, other, registry):
+            if not (square or _bounds_meet(placed.info, placed.pose, other.info, other.pose, settings.margin)):
                 continue
             met = measure(placed.info, placed.pose, other.info, other.pose, settings)
             if met is None or (met.kind == NESTED and not nested):
+                continue
+            if joined(placed, other, registry) and (met.kind == NESTED or not _solids_known(settings, placed.info, other.info)):
                 continue
             found.append(Overlap(pair[0], pair[1], met.depth, met.kind, met.volume))
     found.sort(key=lambda item: (item.a, item.b))
