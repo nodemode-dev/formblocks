@@ -334,9 +334,9 @@ function steerHold(d: Dragging, ray: Ray, phase: PointerPhase): void {
   }
 }
 
-export function holdCopies(): boolean {
+export function holdCopies(from?: string[]): boolean {
   if (pasting) endPaste(pasting);
-  const ids = docStore.state.selection.filter((id) => docStore.placements.get(id)?.use === false);
+  const ids = (from ?? docStore.state.selection).filter((id) => docStore.placements.get(id)?.use === false);
   const grab = ids[0];
   const grabbed = grab ? docStore.placements.get(grab) : undefined;
   if (held || drag || !grab || !grabbed) return false;

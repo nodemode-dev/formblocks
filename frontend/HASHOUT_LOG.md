@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## C is the stamp tool · 0.6.0 (src/ui/edit-keys.ts, src/ui/placing.ts)
+
+`SPEC.md` 5.4 and 18.2: the stamp tool picks up a copy as a ghost from a click, and with a selection already made picks up a copy of it at once. With a selection, C holds copies of it exactly as Ctrl+D does. With none, it waits and the next plain click on a part is taken through the view's click port: the part becomes the selection and copies of it are held. `holdCopies` now takes the ids to copy, because the selection the click asks for has not come back from the engine when the copies are picked up. Each click then drops another set until Esc, as for held copies; Esc while it waits ends it. Stamping from a dragged box is not built. Checked headless on 7230: C, a click on the blue brick, and a click on the ground added a third brick; C with a brick selected held its copy at once.
+
 ## I is the colour sampler · 0.6.0 (src/ui/edit-keys.ts)
 
 `SPEC.md` 3.2 and 18.2: the sampler makes the colour of the clicked part the current colour and then returns to the previous tool. I starts it and says so in the status bar; the next plain click on a part is taken through the view's click port before it can select (as the pick modes are), runs `colours.current` with that part's colour, and ends the tool, so the click after it selects again. Esc ends it without a colour, as the first step back of 18.1. Shift or Ctrl clicks still change the selection while it waits. The tool has no button yet, since the top bar has no tools row. Checked headless on 7230: I, then a click on a blue brick made blue current (code 1 in the engine's settings) and selected nothing; the next click selected the brick.

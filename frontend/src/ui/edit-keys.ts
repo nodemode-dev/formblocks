@@ -147,7 +147,23 @@ function sample(id: string): void {
   if (p) void runCommand('colours.current', { colour: p.colour });
 }
 
+let stamping = false;
+
+function stamp(): void {
+  if (some()) { stamping = false; holdCopies(); return; }
+  stamping = true;
+  notice(E.stamping);
+}
+
+function stampFrom(id: string): void {
+  stamping = false;
+  noticeOver(E.stamping);
+  void runCommand('select.set', { ids: [id] });
+  holdCopies([id]);
+}
+
 setClickPort((id, add) => {
+  if (stamping && !add) { stampFrom(id); return true; }
   if (sampling && !add) { sample(id); return true; }
   if (pickMode === 'one') return false;
   byKind(pickMode, [id], add);
@@ -157,6 +173,7 @@ setClickPort((id, add) => {
 function escape(): void {
   if (cancelTurn() || cancelDrag()) return;
   if (sampling) { sampling = false; noticeOver(E.sampling); return; }
+  if (stamping) { stamping = false; noticeOver(E.stamping); return; }
   if (holding()) { cancelPick(); return; }
   if (some()) { void runCommand('select.clear'); return; }
   if (docStore.state.editing.length > 1) { void runCommand('submodel.leave'); return; }
@@ -203,6 +220,7 @@ commands.add(
   c('select.attached', E.attached, sel, 'brick', undefined, () => byKind('attached', selected(), false), undefined, some),
   c('select.pickMode', E.pickMode, sel, 'brick', 'Q', nextPickMode),
   c('colours.sampler', E.sampler, ed, 'brick', 'I', startSampler),
+  c('edit.stamp', E.stamp, ed, 'duplicate', 'C', stamp),
   c('edit.escape', E.escape, sel, 'close', 'Escape', escape),
   c('edit.delete', E.del, ed, 'delete', 'Delete', () => { if (some()) void runCommand('part.delete', { ids: selected() }); }, ['Backspace'], some),
   c('edit.duplicate', E.duplicate, ed, 'duplicate', 'Mod+D', duplicate, undefined, some),
