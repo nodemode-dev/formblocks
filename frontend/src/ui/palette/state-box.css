@@ -23,13 +23,14 @@
 .pal-state[hidden] { display: none; }
 
 .pal-state-title {
+  align-self: stretch;
   color: var(--text-secondary);
   font-size: var(--fs-13);
   font-weight: var(--fw-medium);
 }
 
 .pal-state-note {
-  max-width: calc(var(--panel-w) - var(--space-8));
+  width: min(100%, calc(var(--panel-w) - var(--space-8)));
   color: var(--text-muted);
   font-size: var(--fs-12);
   line-height: var(--lh);

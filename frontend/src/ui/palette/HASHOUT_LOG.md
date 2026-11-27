@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The state's title keeps its box when its words change · 0.3.0 (state-box.css)
+
+Measured under 4x CPU and a 200 KB/s network with 150 ms latency: when a library arrived, the state box's title went from "No parts library yet" to "Loading parts" and the browser recorded a layout shift of 0.000039 on `pal-state-title`, because the title was as wide as its words and centred, so new words moved its box (from 120 to 154 pixels wide, 17 pixels left). The title now fills the state box's width and centres its text inside, and the note has a fixed width (the panel's, less its margins), so neither box moves when its text changes; the same fix as the tile's text lines. Measured again the same way: 0 while the library arrived and the palettes filled.
+
 ## The four glyphs live in the window's icon set · 0.3.0 (glyphs.ts, ../icons.ts)
 
 This replaces "Four glyphs of the palette's own beside the window's icon set". The star, the grip, the three size squares and the printed-parts picture are now entries of `ICONS` in `ui/icons.ts`, drawn exactly as before, so every icon of the window is in the one module `CLAUDE.md` names. `glyph` stays as the name the palette's modules call, now simply `icon`, so no caller changed. The star keeps its `pal-star-fill` class, which the tile and category stylesheets fill. Checked: `npm run typecheck`; looked at headless, the grip, star, printed switch and size squares draw as before.
