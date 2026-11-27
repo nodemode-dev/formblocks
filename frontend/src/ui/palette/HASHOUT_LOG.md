@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The details line forgets a part that is no longer listed · 0.3.0 (parts-palette.ts)
+
+Looked at headless: after picking 60476 in Brick and switching to Favourites, the details line still described 60476, which Favourites did not list. A new search, a new list or a new category now puts the details line back to its key hint; staying in the same view (a star, a hidden part, a refresh) leaves it as it is.
+
 ## A palette without a library looks again on its own · 0.3.0 (parts-palette.ts)
 
 The parts palette asked for the library's status once and then waited for the shell's `refresh()`, while the colour palette, which has no `refresh()`, already asked every five seconds. If the shell missed the moment the library arrived, the left side would say "No parts library yet" beside a full colour palette. The parts palette now asks every six seconds while no library is found, which costs one small request and stops as soon as one is. Checked headless: with the engine started on an empty folder both palettes showed their no-library state in their own boxes; with the engine restarted on the library, both filled within forty seconds without a reload (83 categories, 320 swatches).

@@ -201,6 +201,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
       grid.setCount(0);
     }
     if (scroll !== 'stay') {
+      info.clear();
       grid.render();
       const top = scroll === 'top' ? 0 : scrolls.get(viewKey()) ?? 0;
       if (showingCategories()) cats.node.scrollTop = top;
