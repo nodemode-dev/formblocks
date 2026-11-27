@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import './viewport.css';
 import { CameraRig } from './camera';
-import { clickPart } from './click-hub';
+import { clickPart, dropPort, type DropPort } from './click-hub';
 import { ColourTable } from './colours';
 import { bindExtras } from './extras';
 import type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
@@ -212,6 +212,27 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     },
   });
 
+  const carrying = (e: DragEvent): DropPort | null => {
+    const port = dropPort();
+    return port && !ghost.active && e.dataTransfer?.types.includes(port.type) ? port : null;
+  };
+  const dragOver = (e: DragEvent): void => {
+    if (!carrying(e) || !e.dataTransfer) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  };
+  const dropped = (e: DragEvent): void => {
+    const port = carrying(e);
+    const part = port ? e.dataTransfer?.getData(port.type) : '';
+    if (!port || !part) return;
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    rig.ray(e.clientX - r.left, e.clientY - r.top, ray);
+    port.place(part, { origin: [ray.origin.x, ray.origin.y, ray.origin.z], dir: [ray.direction.x, ray.direction.y, ray.direction.z] });
+  };
+  canvas.addEventListener('dragover', dragOver);
+  canvas.addEventListener('drop', dropped);
+
   const themeWatch = new MutationObserver(() => {
     ink = readInk(host);
     scene.background = ink.background.clone();
@@ -312,6 +333,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       observer.disconnect();
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('webglcontextrestored', restored);
+      canvas.removeEventListener('dragover', dragOver);
+      canvas.removeEventListener('drop', dropped);
       themeWatch.disconnect();
       gestures.dispose();
       dial.dispose();

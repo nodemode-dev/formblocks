@@ -1,6 +1,8 @@
 import { api, call, type Pose, type Ray } from '../io/api';
 import { settings } from '../io/settings';
+import { setDropPort } from '../view/click-hub';
 import { setDragPort, setHoldingCopies, showDragGhosts, type DragGhost } from '../view/drag-hub';
+import { PART_DRAG_TYPE } from './palette/tile';
 import { previewTurn, setDialState, setPointPick, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
 import { currentColour, onCurrentColour } from './current-colour';
 import { docStore } from './doc-store';
@@ -457,6 +459,14 @@ onViewportPointer((ray, phase) => {
   else if (phase === 'commit') void dropPaste(p, ray);
   else aimPaste(p, ray);
   return true;
+});
+
+setDropPort({
+  type: PART_DRAG_TYPE,
+  place(part, ray) {
+    if (held || drag || pasting) return;
+    void runCommand('part.place_at_ray', { part, colour: currentColour(), origin: ray.origin, direction: ray.dir });
+  },
 });
 
 setDragPort({

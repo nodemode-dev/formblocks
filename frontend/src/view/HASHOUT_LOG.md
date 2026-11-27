@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A part dragged from the palette is placed where it is let go · 0.6.0 (index.ts, click-hub.ts, ../ui/placing.ts)
+
+`SPEC.md` 4.1 and 2.6. The palette has set its part on the drag since 0.3.0, but nothing in the view took the drop, so a part dragged in was lost. The canvas now answers `dragover` for the one data type the window's port names (the palette's `PART_DRAG_TYPE`, passed in by `placing.ts` so the view imports nothing of the palette), and on `drop` turns the drop point into a pointer ray and hands the part and the ray to the port, which runs `part.place_at_ray` in the current colour: the same seat, rest or ground as a click drop, one undo step, the new part selected. While a part is held or a selection dragged the drop is refused, so two placements never race. The camera stays still during the drag because a native drag sends the canvas no pointer events. No ghost follows the pointer during the drag: a browser keeps a drag's data unreadable until the drop, so the view cannot know which part to draw; that is left for a later version. Checked headless on 7230: a 3003 dragged from the palette onto a red 3001 seated on its studs at -48 and was selected; a second dropped on the ground stood there.
+
 ## Ctrl+Z during a drag or a held part cancels it and undoes nothing · 0.6.0 (gestures.ts)
 
 `SPEC.md` 16.3. The audit of 0.6.0 found Ctrl+Z pressed in the middle of a drag undoing the change made before it (a model of four bricks lost its last one) while the drag went on and dropped. The gestures already catch Escape on the window in the capture phase; Ctrl or Cmd with Z or Y is now caught the same way whenever a part drag, a box, a ring turn, a held ghost or held copies are in progress: the gesture is cancelled exactly as Escape cancels it, and the key goes no further, so the window's undo never sees it. With nothing in progress the key passes untouched. Checked headless on 7230: a dragged brick came back to (100, -24, 0) with all four bricks still there; a held 3003 was let go by the first Ctrl+Z and the second undid the last change.

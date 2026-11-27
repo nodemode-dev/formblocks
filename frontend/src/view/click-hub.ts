@@ -1,3 +1,5 @@
+import type { PointerRay } from './doc-types';
+
 export type ClickPort = (id: string, add: boolean) => boolean;
 
 let port: ClickPort | null = null;
@@ -8,4 +10,19 @@ export function setClickPort(next: ClickPort | null): void {
 
 export function clickPart(id: string, add: boolean): boolean {
   return port?.(id, add) ?? false;
+}
+
+export interface DropPort {
+  type: string;
+  place(part: string, ray: PointerRay): void;
+}
+
+let drops: DropPort | null = null;
+
+export function setDropPort(next: DropPort | null): void {
+  drops = next;
+}
+
+export function dropPort(): DropPort | null {
+  return drops;
 }
