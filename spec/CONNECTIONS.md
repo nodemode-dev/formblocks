@@ -454,12 +454,22 @@ Clip (1). `clip2.dat`'s grip, from the table in "Deriving clips", has its centre
 
 Stud (1) at (0, 0, 0), axis (0, -1, 0): the turned `stud.dat` is still unscaled and round.
 
+Anti-stud (1), recomputed in 0.6.0. Rule G on the outline gives nothing: the clip's neck (`box3u2p.dat` at (0, 4, -10) and the two `rect3.dat`) lies in the lowest 8 LDU and widens the footprint to z = -24, 34 LDU deep, which is not whole cells. Rule G on the body ("Rule G on the body the studs belong to"):
+
+1. The one upward stud is at (0, 0, 0), so the body footprint is x -10 to 10, z -10 to 10, one cell with its centre on the stud. It lies inside the outline x -10 to 10, z -24 to 10.
+2. Vertices strictly inside it: the cavity, `box5.dat` with `6 0 0 / 0 -4 0 / 0 0 6` at (0, 8, 0), so |x| and |z| up to 6 and y from 4 to 8; the rim quads at y = 8; the stud, y 0 to -4. The greatest y is 8: the body's bottom plane is y = 8.
+3. Vertices from y = 0 to 8 within the footprint grown by 0.5 span x -10 to 10 and z -10 to 10 (the rim's outer corners and the top's quads): the walls reach the edges.
+4. The candidate (0, 8, 0): the faces in y = 8 are the rim, from 6 to 10 out on each side, its front side split at x = -4.75 and 4.75 where the clip's neck meets it; none covers it. The probes at (0, 0), (+-3, 0) and (0, +-3) are clear from y = 7.95 to 4.1, under the cavity's ceiling at y = 4. The four rays from (0, 6, 0) meet the cavity's walls 6 away.
+
 | kind | position | axis | ref | length | from |
 | --- | --- | --- | --- | --- | --- |
+| anti_stud | (0, 8, 0) | (0, 1, 0) | | 0 | G, on the body |
 | clip | (0, 4, -20) | (0, 1, 0) | (0, 0, -1) | 8 | `clip2.dat` |
 | stud | (0, 0, 0) | (0, -1, 0) | | 0 | `stud.dat` |
 
-Checks: the grip stands 20 in front of the stud, its centre 4 below the plate's top, the middle of the plate's 8 LDU thickness, so a vertical bar held in it passes the plate's front face at 10 from its edge; the opening faces away from the plate. Rule G gives no anti-stud: the clip's neck lies in the lowest 8 LDU and widens the footprint to z = -24, which is not whole cells ("Where it will be wrong" under "Deriving anti-studs").
+Before 0.6.0 the table had only the clip and the stud, and the plate had no anti-stud, so it could not seat on studs from above.
+
+Checks: the grip stands 20 in front of the stud, its centre 4 below the plate's top, the middle of the plate's 8 LDU thickness, so a vertical bar held in it passes the plate's front face at 10 from its edge; the opening faces away from the plate. The anti-stud lies exactly under the stud, one plate height below it, as on a Plate 1 x 1, so two of these plates stack.
 
 ### Example 6: `87994.dat`, Bar 3L, and `2540.dat`, Plate 1 x 2 with Handle
 
