@@ -39,6 +39,30 @@ class PreviewBody(BaseModel):
     snap: bool | None = None
 
 
+class DragBody(BaseModel):
+    grab: str = Field(min_length=1, max_length=40)
+    ray: Ray
+    rotation: Matrix | None = None
+    held: int | None = Field(None, ge=0)
+    ids: list[str] = Field(default_factory=list, max_length=args.ID_MAX)
+    snap: bool | None = None
+
+
+def drag(body: DragBody) -> dict:
+    doc = document()
+    with doc.lock:
+        found = placing.drag(doc, doc.editing, body.grab, body.ray.origin, body.ray.dir, body.rotation, body.held, body.ids or None, body.snap, stamp=fitting.stamp_of(doc))
+        return placing.drag_answer(found) | {"revision": doc.revision}
+
+
+@router.post("/drag")
+async def read_drag(body: DragBody) -> dict:
+    try:
+        return await run_in_threadpool(drag, body)
+    except CommandError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
 class PickBody(BaseModel):
     ray: Ray
     ground: bool = True

@@ -7,7 +7,7 @@ import numpy as np
 
 from app.cmd import args, fitting
 from app.cmd.registry import CommandError, Param
-from app.connect import Fit
+from app.connect import Fit, Overlap, Placed, Pose, box_overlap, joined, neighbours
 from app.mesh import placement_from_scene, placement_to_scene, to_scene
 from app.services import connect_host, picking
 
@@ -69,12 +69,12 @@ def grip(info, held: int | None):
     return info.connectors[held].position
 
 
-def attempt(doc, key: str, part: str, origin: list, direction: list, rotation: list | None = None, held: int | None = None, ids=(), snap=None, stamp=None) -> Attempt:
+def attempt(doc, key: str, part: str, origin: list, direction: list, rotation: list | None = None, held: int | None = None, ids=(), snap=None, stamp=None, turn: list | None = None) -> Attempt:
     name = args.part_name(doc, part)
     if doc.model.find(name) is not None:
         raise CommandError("part: %s is a submodel; placing at the pointer seats library parts." % name)
     info = fitting.library_info(name)
-    turn = ldraw_rotation(rotation)
+    turn = ldraw_rotation(rotation) if turn is None else list(turn)
     if not any(abs(float(v)) > 1e-12 for v in direction):
         raise CommandError("direction: the pointer ray needs a direction that is not zero.")
     skip = list(ids) + connect_host.hidden(doc.model, key, stamp)
@@ -83,6 +83,92 @@ def attempt(doc, key: str, part: str, origin: list, direction: list, rotation: l
         return Attempt(name, turn, None, None, None)
     tried, final = fitting.attempt(doc, key, info, turn, hit=picked.ldraw(), grip=grip(info, held), snap=snap, exclude=ids, stamp=stamp)
     return Attempt(name, turn, picked, tried, final)
+
+
+@dataclass(frozen=True)
+class Drag:
+    grab: str
+    ids: list
+    found: Attempt
+    moves: dict
+    clashes: tuple = ()
+
+    @property
+    def blocked(self) -> bool:
+        return self.found.blocked or bool(self.clashes)
+
+
+def dragged(doc, key: str, grab: str, ids) -> list:
+    record = args.placement(doc, grab, "grab")
+    where = doc.model.where(grab)
+    if where is None or where[0] != key:
+        raise CommandError("grab: %s is not in the submodel being edited, and only its placements can be dragged." % grab)
+    if doc.model.find(record["part"]) is not None:
+        raise CommandError("grab: %s is a use of a submodel, which has no connectors to seat by; move it with part.move." % grab)
+    chosen = args.ids(doc, ids, "ids") if ids else (doc.selection() if grab in doc.selection() else [grab])
+    if grab not in chosen:
+        chosen = [grab, *chosen]
+    for pid in chosen:
+        found = doc.model.where(pid)
+        if found is None or found[0] != key:
+            raise CommandError("ids: %s is not in the submodel being edited, so it cannot move with the drag." % pid)
+    return chosen
+
+
+def drag(doc, key: str, grab: str, origin: list, direction: list, rotation: list | None = None, held: int | None = None, ids=None, snap=None, stamp=None) -> Drag:
+    chosen = dragged(doc, key, grab, ids)
+    record = doc.model.placement(grab)
+    turn = record["rotation"] if rotation is None else None
+    found = attempt(doc, key, record["part"], origin, direction, rotation, held, chosen, snap, stamp, turn)
+    pose = None if found.tried is None else found.tried.pose
+    if pose is None:
+        return Drag(grab, chosen, found, {})
+    rigid = pose.compose(Pose.from_ldraw(record["position"], record["rotation"]).inverse())
+    moves = {}
+    for pid in chosen:
+        p = doc.model.placement(pid)
+        if pid == grab:
+            moved = pose
+        else:
+            moved = rigid.compose(Pose.from_ldraw(p["position"], p["rotation"]))
+        moves[pid] = Pose(tuple(round(v, 9) + 0.0 for v in moved.rotation), tuple(round(v, 3) + 0.0 for v in moved.translation))
+    clashes = () if found.blocked else _clashes(doc, key, moves, grab, stamp)
+    return Drag(grab, chosen, found, moves, clashes)
+
+
+def _clashes(doc, key: str, moves: dict, grab: str, stamp) -> tuple:
+    if len(moves) < 2 or not connect_host.options().overlap.enabled:
+        return ()
+    hash_ = connect_host.hash_of(doc.model, key, stamp)
+    held = connect_host.service()
+    found = []
+    for pid, pose in moves.items():
+        if pid == grab:
+            continue
+        placed = Placed.of(pid, 0, pose, held.info(doc.model.placement(pid)["part"]))
+        for other in neighbours(hash_, placed.info, pose, reach=0.0, exclude=list(moves)):
+            if joined(placed, other):
+                continue
+            depth = box_overlap(placed.info, pose, other.info, other.pose)
+            if depth is not None:
+                found.append(Overlap(pid, other.key, depth))
+    return tuple(found)
+
+
+def drag_answer(found: Drag) -> dict:
+    out = answer(found.found) | {"grab": found.grab, "ids": found.ids, "blocked": found.blocked}
+    out["overlaps"] = out["overlaps"] + [item.as_dict() for item in found.clashes]
+    moves = []
+    for pid, pose in found.moves.items():
+        transform = placement_to_scene(tuple(pose.translation), tuple(pose.rotation))
+        moves.append({
+            "id": pid,
+            "position": [round(float(v), 4) + 0.0 for v in transform[:3, 3]],
+            "rotation": [round(float(v), 9) + 0.0 for v in transform[:3, :3].reshape(9)],
+            "ldraw": {"position": list(pose.translation), "rotation": list(pose.rotation)},
+        })
+    out["moves"] = moves
+    return out
 
 
 def _scene_point(point) -> list:

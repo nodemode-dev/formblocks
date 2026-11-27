@@ -33,6 +33,34 @@ def place_at_ray(doc, part: str, colour: int, origin: list, direction: list, rot
 
 
 @command(
+    "part.move_at_ray",
+    "Move Selection at Pointer",
+    "Put down a dragged selection where a pointer ray in the window's scene axes takes the grabbed placement, seated, on the grid or refused exactly as the drag preview answers; the others keep their places relative to it. One undo step.",
+    params=(
+        Param("grab", "string", "The placement the person pressed on, such as p12.", True, 40),
+        *placing.ray_params(),
+        placing.scene_rotation_param(),
+        placing.held_param(),
+        args.ids_param("The placements that move with it; the selection when the grabbed placement is in it, else that placement alone."),
+        fitting.snap_param(),
+    ),
+)
+def move_at_ray(doc, grab: str, origin: list, direction: list, rotation=None, held=None, ids=None, snap=None) -> dict:
+    found = placing.drag(doc, doc.editing, grab, origin, direction, rotation, held, ids, snap)
+    if not found.moves:
+        raise CommandError("direction: the pointer ray meets no part and never reaches the ground, so there is nowhere to put the selection.")
+    if found.blocked:
+        pairs = list(found.found.final.overlaps if found.found.final is not None else ()) + list(found.clashes)
+        raise CommandError("ids: the selection would overlap %s with the overlap check on, so it was not moved." % ", ".join("%s by %s LDU" % (o.b, round(o.depth, 1)) for o in pairs))
+    for pid, pose in found.moves.items():
+        p = doc.model.edit_placement(pid)
+        p["position"] = args.position([float(v) for v in pose.translation])
+        p["rotation"] = [float(v) for v in pose.rotation]
+    doc.label = "Move %s" % args.count(len(found.moves))
+    return {"placements": [views.placement_json(doc.model, pid) for pid in found.moves], "preview": placing.drag_answer(found)}
+
+
+@command(
     "part.pick",
     "Pick at Pointer",
     "Name the placement of the submodel being edited that a pointer ray in the window's scene axes meets first on its real triangles, with the point and the face's normal, or the ground; hidden parts are passed through.",
