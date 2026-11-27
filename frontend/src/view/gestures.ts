@@ -24,10 +24,10 @@ export interface GestureHandlers {
   rayAt?(x: number, y: number): PointerRay;
   showDrag?(ghosts: DragGhost[] | null, moving: boolean): void;
   ringAt?(x: number, y: number): number | null;
-  turn?(phase: TurnPhase, ring: number, x: number, y: number, free: boolean): void;
+  turn?(phase: TurnPhase, ring: number, x: number, y: number, free: boolean): boolean;
 }
 
-export type TurnPhase = 'begin' | 'move' | 'drop' | 'cancel';
+export type TurnPhase = 'begin' | 'move' | 'drop' | 'cancel' | 'point';
 
 type Drag = 'orbit' | 'pan' | 'box' | 'click' | 'part' | 'ring' | 'spent';
 
@@ -228,7 +228,7 @@ export class Gestures {
     if (p.moved && p.kind !== 'click') return;
     if (p.button === 0 && !p.copy) {
       if (this.placing()) this.h.place(x, y, 'commit');
-      else this.h.click(x, y, p.mods);
+      else if (p.mods.shift || p.mods.toggle || !this.h.turn?.('point', -1, x, y, false)) this.h.click(x, y, p.mods);
     } else if (p.button === 1) {
       this.h.focusAt(x, y);
     } else if (p.button === 2 && this.placing()) {

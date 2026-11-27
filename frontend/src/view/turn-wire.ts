@@ -4,7 +4,7 @@ import type { TurnPhase } from './gestures';
 import type { ModelScene } from './model-scene';
 import { readInk, type SceneInk } from './tokens';
 import { TurnDial } from './turn-dial';
-import { setDialView, turnPort, type TurnPreview, type TurnSession } from './turn-hub';
+import { pickPoint, setDialView, turnPort, type TurnPreview, type TurnSession } from './turn-hub';
 
 export interface DialHost {
   host: HTMLElement;
@@ -20,7 +20,7 @@ export interface DialHost {
 export interface DialHandle {
   group: THREE.Group;
   ringAt(x: number, y: number): number | null;
-  turn(phase: TurnPhase, ring: number, x: number, y: number, free: boolean): void;
+  turn(phase: TurnPhase, ring: number, x: number, y: number, free: boolean): boolean;
   dispose(): void;
 }
 
@@ -77,22 +77,27 @@ export function attachDial(h: DialHost): DialHandle {
   const themeWatch = new MutationObserver(() => dial.setInk(readInk(h.host)));
   themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-  const turn = (phase: TurnPhase, ring: number, x: number, y: number, free: boolean): void => {
+  const turn = (phase: TurnPhase, ring: number, x: number, y: number, free: boolean): boolean => {
+    if (phase === 'point') {
+      h.rig.ray(x, y, ray);
+      return pickPoint({ origin: [ray.origin.x, ray.origin.y, ray.origin.z], dir: [ray.direction.x, ray.direction.y, ray.direction.z] });
+    }
     if (phase === 'begin') {
-      if (!dial.shown) return;
+      if (!dial.shown) return false;
       const { width, height } = h.size();
       dial.begin(ring, x, y, h.rig.ray(x, y, ray), h.rig.camera, width, height);
       session = turnPort()?.begin(ring) ?? null;
-      return;
+      return session !== null;
     }
     const s = session;
-    if (!s) return;
+    if (!s) return false;
     if (phase === 'move') s.move(dial.angle(x, y, h.rig.ray(x, y, ray)), free);
     else {
       session = null;
       if (phase === 'drop') s.drop();
       else s.cancel();
     }
+    return true;
   };
 
   return {
