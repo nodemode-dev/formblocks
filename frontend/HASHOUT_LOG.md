@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The details panel names the turn several parts share · 0.4.0 (src/ui/details.ts)
+
+With more than one part selected the Turn row always read "Several turns", even when every part stood the same way, which is the usual case for a box of bricks. It now compares the parts' rotations (to four decimals, so a turn read back through floats still matches) and shows the shared angles when there is one turn, and "Several turns" only when they differ. Checked headless: two unturned bricks read X 0°, Y 0°, Z 0°; after one was turned a quarter about Y through `part.rotate`, the pair read "Several turns".
+
 ## An outside agent's question says what it would do · 0.4.0 (src/io/outside-agents.ts)
 
 The engine's consent question now carries `what` (the command's title, and the path for a command that writes a file); the dock shows it after "It asked to". A question without it, from an older engine, still reads "use" and the tool's name. The engine's log has the reason and the check.

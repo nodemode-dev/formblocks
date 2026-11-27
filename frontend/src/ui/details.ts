@@ -100,7 +100,10 @@ onShellMounted(({ hosts }) => {
       if (input.value !== v) input.value = v;
     });
     setText(height, heightText(shownAt[1] ?? 0));
-    setText(rot, one ? fill(T.angles, { x: anglesOf(one.rotation)[0] ?? 0, y: anglesOf(one.rotation)[1] ?? 0, z: anglesOf(one.rotation)[2] ?? 0 }) : T.several);
+    const turns = new Set(list.map((p) => p.rotation.map((v) => Math.round(v * 1e4) / 1e4).join(' ')));
+    const turned = turns.size === 1 ? list[0] : undefined;
+    const angles = turned ? anglesOf(turned.rotation) : [];
+    setText(rot, turned ? fill(T.angles, { x: angles[0] ?? 0, y: angles[1] ?? 0, z: angles[2] ?? 0 }) : T.several);
     const steps = new Set(list.map((p) => p.step ?? 1));
     setText(step, steps.size === 1 ? String(list[0]?.step ?? 1) : Array.from(steps).sort((a, b) => a - b).join(', '));
   };
