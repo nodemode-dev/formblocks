@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The window draws pictures and the engine writes them · 0.4.0 (app/routers/picture.py)
+
+The engine has no renderer and must not grow one: the window already holds the scene, its meshes and its colours. So a picture is always drawn by a window and always written by the engine. `POST /api/picture/file?path=` takes the PNG bytes the window drew for the person's own Save picture and writes them where the person chose, through `files.resolve` and `files.write` like every other file (a full path, an existing folder, written beside and renamed into place). `Broker` is the other way round, for a command: it publishes `{type: picture, id, spec}` on the live channel and waits up to 90 seconds for some window to post the bytes to `POST /api/picture/answer/{id}`, or a sentence saying why it could not. With no window connected it refuses at once in a plain sentence, since nothing could draw. The bytes are checked to be a PNG whose sides are 16 to 8192 pixels (`SPEC.md` 19.3) before anything is written, and a body over 256 MB is refused. Checked with curl on 8344: a 20 by 20 PNG written, a 4 by 4 one, a `.jpg` path and a relative path refused, a call without the window key refused, an answer to an unknown id refused.
+
 ## A missing agent program's menu note is one sentence · 0.4.0 (app/services/agent_programs.py)
 
 The dock shows `note` in the program's row of the More agents menu (module 2.2.0). It was the finder's full record, which names the engine's whole PATH and every folder it looked in: several hundred characters with no space to break at, in a 340 pixel menu. The note is now `brief()`: for a missing program that it was not found, the three kinds of place looked in, and the override variable that names a copy kept elsewhere; for one that does not start, its short path and the error line. The full record stays in `said` and `looked` in the same answer, for `./formblocks agents status` and for anyone reading the route.
