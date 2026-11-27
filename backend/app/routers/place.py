@@ -8,9 +8,10 @@ from pydantic import AfterValidator, BaseModel, Field
 from app.cmd import args, fitting, placing
 from app.cmd.registry import CommandError
 from app.doc.document import document
-from app.services import connect_host, picking
+from app.services import connect_host, picking, warmer
 
 router = APIRouter(tags=["place"])
+warmer.start()
 
 
 def _finite(values: list[float]) -> list[float]:

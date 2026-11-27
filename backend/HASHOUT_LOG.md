@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The pointer's index is warmed after every change · 0.3.0 (app/services/warmer.py, app/routers/place.py)
+
+The first preview after opening a 2,000-placement model took 350 ms: the spatial hash, the scene boxes and every part's triangles were built on that request, under the document's lock. `warmer` listens to the document's own events and, after each `doc` event, brings the hash, the boxes and the hidden list of the submodel being edited up to date under the new stamp on one background thread, then loads the triangles of the parts it uses outside the lock, stopping early when another change arrives. A burst of changes wakes it once. It starts with the place router, so the engine warms the model it reopens at start and the command line, which never loads that router, pays nothing. Checked against an engine on 8344 with the 2,000-placement model: the first preview after the open, four seconds later, took 10 ms instead of 346 ms, and the first after a drop 7 ms.
+
 ## The hidden placements are kept per stamp too · 0.3.0 (app/services/connect_host.py, app/cmd/fitting.py, app/cmd/placing.py, app/routers/place.py, app/cmd/commands/pointer.py)
 
 A profile of 300 previews on a 2,000-placement model put the two lists of hidden placements (one for the pick, one for the fit), each a walk over every placement, at a third of the time. `connect_host.hidden` now takes the same stamp as the hash and keeps its answer per submodel until the stamp moves, and every reader of the pointer asks it rather than walking the model itself. Checked in process: 3.9 ms a preview before, 3.0 ms after, the rest being the snap itself.
