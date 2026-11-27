@@ -7,12 +7,12 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from . import solid
-from .connector import MATE_DISTANCE
+from .connector import MATE_DISTANCE, Connector
 from .geometry import Box
 from .kinds import Registry, load
 from .shape import PartInfo, Placed
 from .spatial import SpatialHash, placed_box
-from .vec import Pose, Vec3, column, cross, determinant, dot, length, scale, sub
+from .vec import Pose, Vec3, add, column, cross, determinant, dot, length, scale, sub
 
 MARGIN = 0.5
 TOLERANCE = 1.0
@@ -267,13 +267,22 @@ def joined(a: Placed, b: Placed, registry: Registry | None = None) -> bool:
     return found
 
 
+def _to_line(point: Vec3, c: Connector) -> float:
+    t = max(0.0, min(c.length, dot(sub(point, c.position), c.axis)))
+    return length(sub(point, add(c.position, scale(c.axis, t))))
+
+
 def _joined(a: Placed, b: Placed, registry: Registry) -> bool:
     limit = MATE_DISTANCE * MATE_DISTANCE
-    theirs = [(y, y.position) for y in b.model_connectors]
+    theirs = [(y, y.position, y.length > 0 and registry.spans(y.kind)) for y in b.model_connectors]
     for x in a.model_connectors:
         px, py, pz = x.position
-        for y, (qx, qy, qz) in theirs:
-            if (px - qx) * (px - qx) + (py - qy) * (py - qy) + (pz - qz) * (pz - qz) > limit:
+        long = x.length > 0 and registry.spans(x.kind)
+        for y, (qx, qy, qz), along in theirs:
+            if along or long:
+                if (_to_line(x.position, y) if along else _to_line(y.position, x)) > MATE_DISTANCE:
+                    continue
+            elif (px - qx) * (px - qx) + (py - qy) * (py - qy) + (pz - qz) * (pz - qz) > limit:
                 continue
             found = registry.mate(x, y)
             if found is not None and found.residual <= MATE_DISTANCE:

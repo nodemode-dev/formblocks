@@ -449,10 +449,10 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - With the check off, parts may share space freely. [S35]
 - Since 0.5.0 the check compares the parts' real shapes: each part's solid, studs included, is the inside of its triangles filled into cells of 1 LDU, and two parts overlap when their solids share a region thicker than 1 LDU across its thinnest direction.
   Parts that only touch, a stud in the hollow of the part above, and intersections 1 LDU thick or less, which is how near LDraw's own parts come to their neighbours, never count. The box and the slabs of `CONNECTIONS.md`, "The overlap check", stay as the quick first test and as the outline below. [our own design]
-- Two parts whose outlines (the box and slabs of `CONNECTIONS.md`) meet but whose solids do not overlap are a nested pair: one sits in the other's hollow by design, as a rim in its tyre, a pin in its hole or two hinge halves.
+- Two parts whose outlines (the box and slabs of `CONNECTIONS.md`) meet but whose solids do not overlap, and which no seated connector joins, are a nested pair: one sits in the other's hollow by design with nothing the connection model knows holding it there, as a rim in its tyre or a pin in a hole (pins and holes are not connector kinds yet).
   A nested pair is never an overlap: it never blocks placing, dragging, duplicating or turning, and it is reported apart, as its own kind, so nothing is hidden.
   One setting, "Report nested pairs" (`overlap_nested`), chooses between reporting only real overlaps and reporting nested pairs too; off, reporting only real overlaps, is the proposed default awaiting the owner's decision. [our own design]
-- Two parts joined through seated connectors are never reported as overlapping each other, nor as nested. [our own design]
+- Two parts joined through seated connectors are a fitted pair, and a fitted pair is never reported as overlapping each other, nor as nested, whatever their solids or outlines do: a stud in its anti-stud, a hinge half on its partner, and a clip on a bar anywhere along the bar's length (`CONNECTIONS.md`, a bar being a line and not a point) all count, decided in 0.5.0. [our own design]
 - The check looks only at the parts being placed or moved against their neighbours, so its cost does not grow with the size of the model. [S35; our own design]
 - Turning the check on looks once over the whole model and marks any overlaps already there; it does not move anything. [our own design]
 

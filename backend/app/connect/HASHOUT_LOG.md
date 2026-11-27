@@ -2,6 +2,11 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## A clip on a bar is a fitted pair, not a nested one · 0.5.0 (overlap.py)
+
+`joined` looked for two connectors within 0.5 LDU of each other before asking the kinds whether they mate. A bar is a line: its connector's position is one end, so a clip seated in the middle of a bar was never within reach of it, the pair was not joined, and the check listed it as nested. SPEC.md 8.2 says parts joined through seated connectors are never reported, nested or not. The reach is now the distance to the bar's segment whenever either connector is of a kind that spans (`Registry.spans`), the same distance the snapping index uses; point connectors keep the squared distance test. Checked on an engine on 9270 with the 2026-10 library: a Bar 3L at (0, -100, 0) with a Plate 1 x 1 with Clip seated on it at y -70 went from 1 nested pair to 0; the sample car stays at 0 overlaps and 19 nested pairs, the pyramid at 0 and 0.
+SPEC.md 8.2 now calls such a pair fitted and says nested means a pair whose outlines meet, whose solids do not, and which no seated connector joins. Question for the owner, unchanged in substance: should a part that sits in another's hollow with no connector holding it there (a rim in its tyre, a pin in a hole) be reported as an overlap, or only counted apart unless asked, as the proposed default does?
+
 ## What the check finds in the library's models, and the rule chosen from it · 0.5.0 (overlap.py, solid.py)
 
 The owner has not decided what counts as an overlap.
