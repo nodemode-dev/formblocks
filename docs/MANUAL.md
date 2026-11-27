@@ -43,7 +43,7 @@ The window has five regions, and each one is where it is whatever you are doing,
 
 **Right column.** From the top: the **current colour** (a large swatch with its name and LDraw number), a colour search, hue families, and the colours themselves. Under that, three tabs: **Model** (the model tree and the list of submodels), **Steps** and **Parts**. At the bottom, **Details**, which describes the selected part. The dividers between these panels can be dragged, or moved with the Up and Down keys when focused; a double-click restores them.
 
-**Status bar.** From the left: a dot that is green while the window is connected to the engine and red when it is not; a summary of the selection ("2 parts selected in 2 colours"); notices such as "Holding 3001: click or Space to drop, R to turn, Esc to stop"; the step and submodel shown ("Step 2 of 3 · Main model"); the pointer's place in LDU while a part is held or dragged; and three switches you can click, **Snap**, the **grid step** (Stud, Plate or Fine) and **Overlap**. The version is at the far right.
+**Status bar.** From the left: a dot that is green while the window is connected to the engine and red when it is not; a summary of the selection ("2 parts selected in 2 colours"); notices such as "Holding 3001: click or Space to drop, R to turn, Esc to stop"; the step and submodel shown ("Step 2 of 3 · Main model"); the pointer's place in LDU while a part is held or dragged; and five switches you can click, **Snap**, the **grid step** (Stud, Plate or Fine), the **angle step** (90°, 45°, 22.5°, 15°, 5° or 1°), **Overlap** and **Nested**. The version is at the far right.
 
 Everything you see is the engine's model. The window draws it and sends your clicks and keys to the engine, which does the work. That is why the model is still there after you reload the page, and why an agent program's changes appear at once.
 
@@ -146,7 +146,17 @@ Hold **Alt** at the press to drag copies instead: the status bar says "Copying 1
 
 ### Turning
 
-**R** turns a quarter turn about the vertical axis (clockwise seen from above), **Shift+R** the other way. **T** tips a quarter turn about the left to right axis, **Shift+T** back. **Y** rolls a quarter turn about the front to back axis, **Shift+Y** back. They work on a held part, on a dragged selection and on a selection that is standing still. Turns are whole quarter turns only; there are no finer angles yet. Details shows a single part's turn as three angles, and "Several turns" when more than one part is selected.
+**R** turns a quarter turn about the vertical axis (clockwise seen from above), **Shift+R** the other way. **T** tips a quarter turn about the left to right axis, **Shift+T** back. **Y** rolls a quarter turn about the front to back axis, **Shift+Y** back. They work on a held part, on a dragged selection and on a selection that is standing still. Details shows a single part's turn as three angles, and "Several turns" when more than one part is selected.
+
+Those keys turn by the **angle step**, which starts at 90°, a quarter turn, because a quarter turn leaves a part where its studs can seat again. The step is one of 90°, 45°, 22.5°, 15°, 5° and 1°. Press **A**, or click the angle in the status bar, to go to the next one; it is your setting like the grid step and is kept from one start to the next. Hold **Alt** with R, T or Y (Alt+Shift reverses) to turn by the angle step instead of a quarter turn, on a part you hold, a selection you are dragging or a selection standing still. Each key press on a standing selection is one step you can undo.
+
+### Turning with the pointer
+
+Whenever parts are selected and nothing is held or dragged, a **pivot dial** shows in the viewport: one green ring lying flat about the vertical axis through the middle of the selection, a little wider than the selection. Press on the ring and drag along it to turn the selection about that axis in angle steps; hold **Shift** to turn in whole degrees. The parts turn in place as you drag, and the status bar says "Turning 1 part 45° about Y: let go to put down, Shift for whole degrees, Esc to put back." Letting go is one undo step, "Rotate"; Esc, or losing the pointer, puts the parts back and leaves no step.
+
+**J**, the pivot tool, shows three rings, about LDraw's X, Y and Z, each in its own colour, so a part can be tipped or rolled; J again, or Esc with no drag, goes back to the one ring. With the pivot tool on, a click on a part sets the pivot there: on the nearest connector, a stud for example, when there is one within 8 LDU of the click, else on the point itself. The rings move to that point and stay there for that selection; they go back to the middle of the parts when you select something else. A selection that is one part joined by a hinge turns about the hinge's own axis, see the next part. Typing an angle on the dial is not built.
+
+Two rules hold for every turn, by key, by pointer or from an agent. A turn never leaves a part below the ground: if it would, the whole turned selection is lifted straight up until it rests on the ground (a brick tipped a quarter turn on its side is raised by the difference). And with the overlap check on, a turn that would push a turning part into a part that does not turn is refused, and while you drag a ring the parts stay at the last free angle, drawn in the warning colour, until the pointer comes back to a free one. Snapping never turns a part and a turn never seats one: a turned part stays where the turn puts it.
 
 ### Copying, deleting and undoing
 
@@ -313,6 +323,9 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**. All of these work w
 | R, Shift+R | Turn a quarter turn about the vertical axis, and back |
 | T, Shift+T | Tip a quarter turn about the left to right axis, and back |
 | Y, Shift+Y | Roll a quarter turn about the front to back axis, and back |
+| Alt+R, Alt+T, Alt+Y (with Shift to reverse) | The same turns by the angle step instead of a quarter turn |
+| A | Next angle step: 90°, 45°, 22.5°, 15°, 5°, 1° |
+| J | Pivot tool: three rings, and a click sets the pivot; J again goes back to one ring |
 | Left, Right | Nudge one grid step left or right |
 | Up, Down | Nudge one grid step away from you or towards you |
 | Shift+Up, Shift+Down | Nudge up or down (8 LDU at the Stud and Plate steps) |
@@ -348,6 +361,7 @@ Keys that have no key of their own are reached through **Search Commands**: Swit
 | Drag from empty space | Draw a selection box (left to right: wholly inside; right to left: touching) |
 | Press on a part and pull | Move it, or the selection it is in |
 | Alt+press on a part and pull | Drag copies |
+| Press on a ring of the pivot dial and drag along it | Turn the selection about that ring's axis in angle steps; Shift for whole degrees; Esc puts it back |
 | Ctrl while dragging a part | No snapping for that drag |
 | Right button drag, or Alt+left drag | Orbit the camera |
 | Shift+right drag, Alt+Shift+left drag, or middle drag | Pan the camera |
@@ -410,9 +424,9 @@ This is 0.4.0, in active development and functional. Here is what is not there, 
 
 **Not built in the window yet**
 
-- The tools that need a tool bar: the stamp, the pivot, the brush, the colour sampler and the hide tool. You recolour by choosing a colour with parts selected, and hide with H.
+- The tools that need a tool bar: the stamp, the brush, the colour sampler and the hide tool (the pivot tool is on the J key). You recolour by choosing a colour with parts selected, and hide with H.
 - Move handles (arrows along one axis) on the selection. Use the arrow keys or the Details fields.
-- Turns finer than a quarter turn, and a preference for them.
+- Typing an angle on the pivot dial.
 - Packing and unpacking submodels by a key (Ctrl+G); use the command palette. Double-clicking a use of a submodel does not enter it (select it and press Enter) and there is no "Open alone" view of a submodel by itself.
 - A panel for the model's name, author, description and licence (the engine answers `model.info` and `model.set_info`, and an agent or the command line can use them), and the model's size in studs and millimetres.
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
