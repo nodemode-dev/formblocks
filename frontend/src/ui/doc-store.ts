@@ -78,6 +78,13 @@ export class DocStore {
 
   isSelected(id: string): boolean { return this.st.selection.includes(id); }
 
+  snapshot(): ModelDoc | null {
+    const main = this.main();
+    if (!main) return null;
+    const full = (s: SubmodelInfo) => ({ ...s, placements: this.placementsOf(s) });
+    return { ...this.st, model: { main: full(main), submodels: this.allSubmodels().filter((s) => s.key !== this.mainKey).map(full) } };
+  }
+
   async load(full = false): Promise<void> {
     if (this.loading) { this.again = true; return; }
     this.loading = true;
