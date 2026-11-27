@@ -14,6 +14,9 @@ def service() -> ConnectService:
     with _LOCK:
         if _HELD["library"] is not library:
             _HELD.update(library=library, service=ConnectService(library, config.data_dir()), hashes={})
+            from app.connect import solid
+
+            solid.use(solid.for_library(library, config.data_dir()))
         return _HELD["service"]
 
 
