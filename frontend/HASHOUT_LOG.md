@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The status bar switches ask the engine to flip, not to set · 0.6.0 (src/ui/status.ts, src/ui/overlaps.ts)
+
+Snap, the grid step, the overlap check and nested pairs worked out the next value in the window from the settings it last heard, so two presses before the first answer arrived sent the same value twice and the second press was lost. They now run the engine's `snap.toggle`, `grid.next`, `overlap.toggle` and `overlap.nested_toggle` (added by the editing lane this turn), which decide from the engine's own setting; the window shows what the settings answer says. The angle step already ran `angle.next`. Checked headless under 4x CPU with two clicks 20 ms apart on each switch: Snap, Overlap and Nested came back to where they started and the grid step moved two steps (Fine, Stud, Plate), each press one request.
+
 ## The Preferences pages are one tab stop, named for screen readers · 0.6.0 (src/ui/prefs.ts)
 
 The page list is a tab list, but each page was its own tab stop and no page was tied to its tab, so a screen reader announced an unnamed tab panel. The page shown holds the only stop (`roving.ts`), Up and Down (or Left and Right, Home and End) show the next page and move focus with it, the list says it is vertical, and each tab and page name each other (`aria-controls`, `aria-labelledby`). Walked headless: Tab from the search reached General, Down twice showed Appearance (its panel labelled by its tab), Tab went on to the Theme choice, Esc closed the dialog; layout shift 0.
