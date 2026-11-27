@@ -279,6 +279,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 5.4 Duplicating
 
 - Ctrl+D (Cmd+D on macOS) duplicates the selection as a ghost under the pointer, which is dropped like any ghost; after a drop another copy waits until Esc. [S27; our own design]
+- Decided in 0.3.0, until the window drags a selection (5.1): Ctrl+D copies the selection one grid step across along X (20, 10 or 1 LDU, by the grid step of 7.2), with the originals' colours and rotations, as one undoable change, and the copies become the selection, so the arrow keys or the details panel then put them where they belong. The engine already answers the ghost form for agents (`part.duplicate_at_ray`); the window moves to it with the drag. [our own design]
 - The stamp tool (key C) does the same from a click: clicking a part, or dragging a box, picks up a copy as a ghost; with a selection already made, choosing the tool picks up a copy of it at once. [S27]
 - Copy, cut and paste use the usual keys. Paste brings the copied parts in as a ghost under the pointer rather than on top of the originals. [S28; our own design]
 - The clipboard holds the copied parts as LDraw lines, so parts can be pasted between FormBlocks windows and into any text editor, and LDraw lines copied from elsewhere can be pasted in. [S1; our own design]
