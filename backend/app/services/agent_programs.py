@@ -50,6 +50,14 @@ def said(found: agent_lookup.Found) -> str:
     return agent_lookup.sentence(found, agent_lookup.install(found.program), "")
 
 
+def brief(found: agent_lookup.Found) -> str:
+    if found.state == "broken":
+        return f"{found.title} is at {agent_lookup.short(found.path or '')} but does not start: {found.error}."
+    var = OVERRIDES.get(found.program, ("",))[0]
+    return (f"{found.title} was not found on this computer. FormBlocks looked on its own PATH, in the usual install folders and on your shell's PATH; "
+            f"for a copy kept elsewhere, start FormBlocks with {var} set to its path.")
+
+
 def signed_in(path: str) -> bool | None:
     if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
         return True
@@ -71,7 +79,7 @@ def report(fresh: bool = False) -> dict:
         signed = signed_in(found.path) if kind == "claude" and found.state == "runs" and found.path else None
         out[kind] = agent_lookup.answer(found, install, "") | {"signedIn": signed, "install": install, "title": found.title}
         if found.state != "runs":
-            out[kind]["note"] = out[kind]["said"]
+            out[kind]["note"] = brief(found)
     _cache.update(at=time.time(), value=out)
     return out
 
