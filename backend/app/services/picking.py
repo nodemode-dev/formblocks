@@ -90,6 +90,12 @@ def boxes(model, key: str, stamp) -> Boxes:
     return made
 
 
+def pick_ldraw(model, key: str, origin, direction, skip=(), stamp=None) -> Hit | None:
+    turned = to_scene(np.asarray([origin, direction], dtype=np.float64))
+    found = pick(model, key, turned[0], turned[1], skip=skip, stamp=stamp)
+    return None if found is None else found.ldraw()
+
+
 def pick(model, key: str, origin, direction, skip=(), stamp=None, ground: bool = True) -> Picked | None:
     o = np.asarray(origin, dtype=np.float64)
     d = np.asarray(direction, dtype=np.float64)

@@ -3,9 +3,9 @@ from __future__ import annotations
 from dataclasses import replace
 
 from app.cmd.registry import CommandError, Param
-from app.connect import Fit, OverlapSettings, PartInfo, Pose, fit, first_hit, neighbours, overlap_check, seat_on, settle
+from app.connect import Fit, OverlapSettings, PartInfo, Pose, fit, neighbours, overlap_check, seat_on, settle
 from app.library import NoLibrary
-from app.services import connect_host
+from app.services import connect_host, picking
 
 NO_LIBRARY = "No LDraw parts library is installed: run library use FOLDER, or fetch the library with your consent."
 
@@ -69,8 +69,8 @@ def attempt(doc, key: str, info: PartInfo, rotation: list, *, position=None, on=
         if found is None:
             raise CommandError("on: %s has no free connector that %s can seat on." % (on, info.name))
     elif origin is not None and direction is not None:
-        seen = [p for p in hash_.all() if p.key not in skip]
-        found = fit(info, turn, first_hit(tuple(origin), tuple(direction), seen), hash_, options=quiet, exclude=skip)
+        met = picking.pick_ldraw(doc.model, key, origin, direction, skip=skip, stamp=stamp)
+        found = fit(info, turn, met, hash_, options=quiet, exclude=skip)
     elif position is not None:
         pose = Pose(turn, tuple(float(v) for v in position))
         found = settle(info, pose, hash_, options=quiet, exclude=skip) if opts.snap else Fit(pose, None, None)

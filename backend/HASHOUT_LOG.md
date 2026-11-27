@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## part.fit's ray meets real triangles too · 0.3.0 (app/cmd/fitting.py, app/services/picking.py)
+
+`part.fit` with `origin` and `direction` still met placement boxes through the connection lane's `first_hit`, so an agent asking where a ray puts a part could get another answer than the window's preview for the same ray. It now asks `picking.pick_ldraw`, which turns the LDraw ray into scene axes with the mesh package's conversion, picks on triangles and gives the hit back as a connection `Hit` in LDraw axes; the hidden and moving placements are passed through as before. Checked against an engine on 8344 with a 3001 at (0, -24, 0): rays straight down at (5, 3) and (25, 3) seat on it with 8 and 6 pairs, one at (300, 3) seats on the ground lattice, and one pointing up answers no position.
+
 ## A window that attaches is told where things stand · 0.3.0 (app/routers/live.py)
 
 On attach the live channel sent only the revision, so a window that reconnected after the engine restarted, or a second window, had to read the settings and the fetch job to catch up. It now sends, in this order, the `doc` revision, the current `selection`, the `step` shown with the editing path, the `settings` with an empty `changed` list, and, only while a library fetch runs, a `library` fetch progress message in the shape the fetch itself sends, so the window's progress bar picks up mid-fetch. Nothing is sent about a library that is not fetching, since the window reads the library's status when the channel opens and a message of a new stage would only make it read again. Checked over the websocket against an engine on 8344: the four messages arrived in order with the car's revision, an empty selection, step 8 of 8 and the settings.
