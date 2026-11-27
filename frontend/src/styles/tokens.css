@@ -122,11 +122,37 @@
   --palette-w: 560px;
   --menu-w: 280px;
 
+  --mark: 24px;
+  --parts-w: 272px;
+  --right-w: 296px;
+  --viewport-min-w: 320px;
+  --colours-h: 200px;
+  --details-h: 228px;
+  --tab-h: 32px;
+  --strip-h: 40px;
+  --step-chip-w: 32px;
+  --tree-row-h: 28px;
+  --tree-indent: 16px;
+  --swatch: 12px;
+  --swatch-lg: 28px;
+  --thumb-sm: 24px;
+  --num-w: 64px;
+  --card-w: 520px;
+  --prefs-w: 600px;
+  --progress-h: 3px;
+  --cell-w: 72px;
+  --hud-pad: 10px;
+  --hud-bg: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  --swatch-line: color-mix(in srgb, var(--text-primary) 22%, transparent);
+  --row-selected: var(--accent-color-dim);
+  --row-dim: 0.45;
+
   --transition-fast: 0.15s ease;
 
   --z-under: -1;
   --z-base: 0;
   --z-raised: 8;
+  --z-hud: 20;
   --z-chrome: 100;
   --z-menu: 200;
   --z-modal: 1000;
