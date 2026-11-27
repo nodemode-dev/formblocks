@@ -48,7 +48,7 @@ The person sees every change in the window as it lands. Ask them to look when a 
 
 ## Arriving in 0.3.0
 
-These commands are being added to the catalogue in 0.3.0. Check `formblocks_list_commands` before using them: until the catalogue lists them, they do not exist. The plan called the first two `model.parts_list` and `model.export_parts_csv`; they take the ids `spec/SPEC.md` reserved for them, so look for these:
+These commands are being added to the catalogue in 0.3.0. Check `formblocks_list_commands` before using them: until the catalogue lists them, they do not exist. The parts list commands take the ids `spec/SPEC.md` reserved for them:
 
 - `parts.list` (read): the parts a model needs, one row per part and colour with description, colour name and count, a submodel's parts counted once per use, parts missing from the library first. `scope` is `model`, `submodel` or `step` (up to the step shown); `group` sorts by `part` or `colour`.
 - `parts.list_save` (file): the same rows written to a full path ending in `.csv`, `.tsv` or `.txt`. Like any file command from outside it waits for the person, and a path outside the model's folder asks every time.
