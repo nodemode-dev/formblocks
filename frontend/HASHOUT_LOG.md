@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The splash shows the owner's mark · 0.3.0 (public/splash.html)
+
+This replaces the placeholder of "The splash is FormCAD's" below: the inline square with the letter F is gone and the card shows `mark.png`, the mark without its tile, at 96 pixels. The picture is a plain `img` with its width and height written in the tag, so the card lays out the same before and after the picture decodes. The picture has transparent margins around the bricks, so it is pulled up and down by 12 pixels to keep the gap to the words what it was. Looked at headless at 360 by 280: the bricks sit centred over "Starting FormBlocks" and the bar.
+
 ## The page names its icons from the owner's art · 0.3.0 (index.html)
 
 The head links `favicon.png` (256 pixels) and `favicon.ico` as the tab icon and `apple-touch-icon.png` as the touch icon, all from `public/`, where the owner's art was put. The PNG comes first because a browser that reads both takes the sharper one. `mark.png` is preloaded because the top bar shows it in the first frame; with the preload the picture is in the cache before the module script writes the bar, so the mark is never painted a frame late. The mark's box has a fixed size in the stylesheet either way, so a late picture could not move anything.
