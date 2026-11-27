@@ -30,15 +30,13 @@ async def tree() -> dict:
     return await run_in_threadpool(_tree)
 
 
-def _info() -> dict:
-    doc = document()
-    with doc.lock:
-        return model_info.info(doc)
+def _info(table: bool) -> dict:
+    return runner.run("model.info", {"table": table})["result"]
 
 
 @router.get("/doc/info")
-async def info() -> dict:
-    return await run_in_threadpool(_info)
+async def info(table: bool = Query(True)) -> dict:
+    return await run_in_threadpool(_info, table)
 
 
 def _parts_csv(scope: str, group: str, separator: str) -> str:

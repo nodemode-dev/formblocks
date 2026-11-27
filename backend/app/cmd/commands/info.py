@@ -1,16 +1,43 @@
+from app.cmd import registry
 from app.cmd.registry import CommandError, Param, command, precheck
 from app.doc import files, partslist
 from app.services import model_info
 
 
+def _missing(rows: list[dict]) -> list[dict]:
+    found: dict[str, dict] = {}
+    for r in rows:
+        if r["missing"]:
+            entry = found.setdefault(r["number"].lower(), {"part": r["number"], "file": r["part"], "count": 0})
+            entry["count"] += r["count"]
+    return sorted(found.values(), key=lambda e: e["part"].lower())
+
+
+def _overlaps(doc) -> int | None:
+    try:
+        return registry.resolve("overlap.check").run(doc)["count"]
+    except CommandError:
+        return None
+
+
 @command(
     "model.info",
     "Model Information",
-    "Read the model's name, author, file and library update, its counts (parts through every use, different parts, part and colour pairs, submodels, steps), its size in LDU, studs, bricks and millimetres, and its parts list.",
+    "Read the model's name, description (its title line), author, file, format and the library update it was saved with and the one in use;"
+    " its counts (placements, parts through every use, different parts, colours, part and colour pairs, submodels, steps, missing parts, and overlapping pairs as overlap.check counts them);"
+    " the parts the library lacks by number; its size in LDU, studs, bricks and millimetres; and its parts list unless table is false.",
+    params=(Param("table", "boolean", "Leave the parts list and its CSV text out of the answer when false; true when left out.", False),),
     kind="read",
 )
-def info(doc) -> dict:
-    return model_info.info(doc)
+def info(doc, table=True) -> dict:
+    answer = model_info.info(doc)
+    rows = answer["partsList"]
+    answer["counts"]["colours"] = len({r["colour"] for r in rows})
+    answer["counts"]["overlaps"] = _overlaps(doc)
+    answer["missingParts"] = _missing(rows)
+    if not table:
+        del answer["partsList"], answer["csv"]
+    return answer
 
 
 LICENCES = ("CC BY 4.0", "CC BY-SA 4.0", "CC BY-NC 4.0", "CC BY-NC-SA 4.0", "CC BY-ND 4.0", "CC BY-NC-ND 4.0", "CC0 1.0")
