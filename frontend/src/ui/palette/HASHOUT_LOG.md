@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## Pointing at a part fills a fixed details line, not a floating card · 0.3.0 (part-info.ts, part-info.css)
+
+`SPEC.md` 2.1 says pointing at a thumbnail shows its number, description, category, keywords and the author and licence lines of its own file. A card that pops over the grid would cover the tiles next to the pointer and would have to be placed and sized each time; instead the palette ends in three fixed lines that are always there: number and description, category and keywords, author and licence. Pointing at a tile or moving the keyboard's current tile writes them; each line is cut with an ellipsis and carries its whole text as a tooltip. While nothing is pointed at, the lines say how to use the grid's keys. The details come from `PartDetails`, so a second look costs nothing, and a ticket keeps a slow answer for an earlier tile from overwriting the one now pointed at. The box is a polite live region, so keyboard users hear what the current tile is.
+
 ## Categories are a list in the person's order, starred first, moved by drag or by key · 0.3.0 (category-list.ts, category-list.css)
 
 The engine's `GET /api/parts/categories` already applies `category_order` and `starred_categories` from the settings and puts starred categories first (`SPEC.md` 2.2), so the list shows the answer as it comes and patches its rows by category name. A row is the grip, the name, the count of parts and a star. Dragging a row onto another puts it in that row's place; Alt with the up or down arrow moves the current row one place, so the order can be changed without a mouse. Either way the palette writes the whole order as `category_order` and the list redraws from the engine's next answer. The list is one tab stop with a current row, like the grid: Up and Down move, Enter opens, S stars, and Up from the first row returns to the search box. Like the grid, it lives in the results' box, so opening a category swaps one for the other in place. About seventy categories need no windowing. The drop line is the row's own top border coloured in, so showing it does not move the rows.
