@@ -1,0 +1,13 @@
+---
+description: FormBlocks' rules for any agent working in this repository or driving the running app
+alwaysApply: true
+---
+
+# FormBlocks
+
+Read `AGENTS.md` and `CLAUDE.md` at the root before the first change; their laws hold for every agent, whichever program it runs in.
+
+- Changing the code: the `formblocks-harness` skill in `.agents/skills/formblocks-harness/SKILL.md` says how the repository is built, booted and checked.
+- Using the running app: the `formblocks` MCP server in `.cursor/mcp.json` starts `./formblocks mcp`, which reaches the open window. The `formblocks-driving` skill in `.agents/skills/formblocks-driving/SKILL.md` says how to use its tools. The person answers in the window before any change is made.
+- Fetching the LDraw parts library needs the person's own consent in the window; never ask the engine to fetch it.
+- `./formblocks agents check` must pass after any change to the skills, the MCP configuration files or the command catalogue.
