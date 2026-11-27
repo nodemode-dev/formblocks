@@ -42,10 +42,15 @@ function socketChannel(socket: WebSocket): DockChannel {
   let data = (_chunk: string | Uint8Array): void => undefined;
   let exit = (): void => undefined;
   let closed = (): void => undefined;
+  let status = (_text: string): void => undefined;
   socket.binaryType = 'arraybuffer';
   socket.addEventListener('message', (msg) => {
     if (typeof msg.data === 'string') { data(msg.data); return; }
-    try { if ((JSON.parse(new TextDecoder().decode(msg.data as ArrayBuffer)) as { type?: string }).type === 'exit') exit(); } catch { return; }
+    try {
+      const frame = JSON.parse(new TextDecoder().decode(msg.data as ArrayBuffer)) as { type?: string; text?: unknown };
+      if (frame.type === 'exit') exit();
+      else if (frame.type === 'status') status(typeof frame.text === 'string' ? frame.text : '');
+    } catch { return; }
   });
   socket.addEventListener('close', () => closed());
   const send = (text: string): void => {
@@ -58,6 +63,7 @@ function socketChannel(socket: WebSocket): DockChannel {
     onData: (handler) => { data = handler; },
     onExit: (handler) => { exit = handler; },
     onClose: (handler) => { closed = handler; },
+    onStatus: (handler) => { status = handler; },
     close: () => socket.close(),
   };
 }

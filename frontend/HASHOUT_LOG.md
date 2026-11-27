@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The terminal channel passes the engine's status line to the dock · 0.4.0 (src/dock-adapter.ts)
+
+The engine now sends a tab's status as a binary `{"type": "status", "text"}` frame beside the `exit` frame. The adapter's channel reads it and gives the text to the module's `onStatus` handler (module 2.2.0), which shows it in the head, clipped, for the tab in front; an empty text clears it. The head's spacer already holds the place, so nothing moves when it appears. Checked headless on the engine at 8341: "1 call running" while an outside agent's change waited for the answer, then empty.
+
 ## A selection made elsewhere scrolls the parts list to its row · 0.4.0 (src/ui/parts-list.ts)
 
 The tree scrolls a selected row into view (`SPEC.md` 12.3); the parts list now does the same for the first row whose placements hold a selected part, by the least scroll, so picking a brick in the viewport shows its part and colour and count without searching. A click in the list selects a row that is already in view, so it does not move. Checked headless on the 2,000-row model: selecting p1500 from the engine scrolled the list to its row, 1,699 in number order, with no layout shift.
