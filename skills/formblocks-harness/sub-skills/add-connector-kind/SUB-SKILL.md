@@ -42,6 +42,10 @@ A subclass of `Kind` from `backend/app/connect/kinds/__init__.py`:
 
 `kinds/clip.py` (clip and bar) and `kinds/hinge.py` (the five hinge families, three read from primitives and two from overrides only) are the worked examples; each has its numbers in `clip.json` or `hinge.json`. `mates_with` is declared once per kind and the registry makes it symmetric, so a half pairs only with the other half of its own family.
 
+`kinds/pin.py` (`pin`, `pin_friction`, `pin_hole`) and `kinds/axle.py` (`axle`, `axle_hole`), with `_shaft.py` for what they share, are the worked examples of a kind built in two passes. No primitive draws a whole hole, so `claims` and `from_reference` make one piece per open face (a face point and the inward direction), and `settle` joins the pieces once the walk is over: two faces that look at each other on one line, nearest first and at most `max_depth` apart, become one hole; a face left alone has its bore probed for its depth. A hole is a point with a depth: its `position` is the middle of the bore, its `axis` runs along it, its `length` is the depth from face to face, and the mate puts a pin's collar at the hole's near face, half the depth from `position` (`spec/CONNECTIONS.md`, "The mate of a pin in a hole"). A pin or an axle is a segment (`spans`), so a long one can take two holes.
+
+`version` is read from the top of the kind's JSON file (`"version"` in `pin.json`, `axle.json`, `clip.json`), not written in the module: raise it there in the same commit whenever the kind's rule or its data changes, and every cached part is derived again.
+
 Connectors already carry `ref` (for kinds whose turn about the axis matters) and `length` (for kinds that slide), so the connector shape does not change.
 
 ## Overrides
