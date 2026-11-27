@@ -17,7 +17,7 @@ Read and view commands never ask. A `change` or `file` command, and undo and red
 | Allow once | This call runs. The next change asks again. |
 | Always allow | This call runs, and later changes from a program of the same name run without asking. |
 
-So the first change asks, and once the person has chosen Always allow, it does not ask again, with one exception: `model.save_as` or `parts.list_save` to a path outside the folder of the model's own file asks every time, whatever the person chose before. A model with no file yet has no folder, so its first save as always asks.
+So the first change asks, and once the person has chosen Always allow, it does not ask again, with one exception: `model.save_as`, `parts.list_save`, `picture.save` or `picture.steps` writing outside the folder of the model's own file asks every time, and the question then names the command and the path, whatever the person chose before. A model with no file yet has no folder, so its first save as always asks.
 
 The question is the person's alone. Never answer it, never change the standing choice, and never reach for the engine's own routes or the window to do either: an approval you give yourself is not the person's (`sub-skills/agent-dock/SUB-SKILL.md`).
 
