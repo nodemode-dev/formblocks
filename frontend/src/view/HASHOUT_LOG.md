@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The model is drawn again when the GPU context comes back · 0.3.0 (index.ts)
+
+A system under memory pressure, a driver reset or a software renderer can take the WebGL context away. three keeps the scene on the CPU side and rebuilds its GPU objects when the context is restored, but the viewport draws only on demand, so after a restore the canvas stayed empty until the person happened to move the camera. The canvas's `webglcontextrestored` event now asks for a frame. Checked headless with the lose-context extension: after a loss and a restore with no input in between, the car is drawn again in full.
+
 ## The drawing buffer follows a change of pixel density · 0.3.0 (index.ts)
 
 The pixel ratio was set once, so a window dragged from a laptop's screen to an ordinary one (or back) kept a buffer of the wrong density, blurred or four times too large, because the host's CSS size, which the resize observer watches, does not change. `resize` now sets the ratio when it differs, a window `resize` event calls it, and each frame checks the ratio first, so the next frame after a density change is drawn at the new one whichever event the system sends. Checked headless: after emulating a ratio of 2, `resize()` gives a 2000 by 1400 buffer for the 1000 by 700 host. The emulated change did not deliver a `resize` event or a frame on its own in headless Chrome, so the event path itself was not seen to run here.

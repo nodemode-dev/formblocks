@@ -109,6 +109,11 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   window.addEventListener('resize', resize);
+  const restored = (): void => {
+    boundsDirty = true;
+    invalidate();
+  };
+  canvas.addEventListener('webglcontextrestored', restored);
 
   const ray = new THREE.Ray();
   const hitAt = (x: number, y: number): Hit | null => pickRay(rig.ray(x, y, ray), model.drawn(), (key) => model.pickOf(key));
@@ -257,6 +262,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       rig.stop();
       observer.disconnect();
       window.removeEventListener('resize', resize);
+      canvas.removeEventListener('webglcontextrestored', restored);
       themeWatch.disconnect();
       gestures.dispose();
       model.dispose();
