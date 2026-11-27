@@ -294,6 +294,7 @@ export const S = {
     background: 'Background',
     backgrounds: { scene: 'Scene', white: 'White', transparent: 'Transparent' },
     ground: 'Ground grid and axes',
+    groundLabel: 'Ground',
     step: 'Steps',
     steps: { shown: 'Step {step} of {steps}', all: 'Whole model' },
     file: 'File',
