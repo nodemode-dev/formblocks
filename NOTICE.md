@@ -46,11 +46,11 @@ FormBlocks was made from FormAnything's app template, which is FormCAD's skeleto
 
 | Work | Licence | Where |
 | --- | --- | --- |
-| tauri 2, tauri-plugin-shell, tauri-plugin-dialog, tauri-plugin-single-instance, regex, serde, serde_json | MIT OR Apache-2.0 | `src-tauri/Cargo.toml`, exact versions in `src-tauri/Cargo.lock` |
+| tauri 2.12.5, tauri-plugin-shell 2.6.0, tauri-plugin-single-instance 2.5.5, regex 1.13.1, serde 1.0.229, serde_json 1.0.154 | MIT OR Apache-2.0 | `src-tauri/Cargo.toml`, the versions as `src-tauri/Cargo.lock` holds them |
 | tauri-plugin-dialog 2.8.4 | MIT OR Apache-2.0; the desktop's file dialogs for open, save and choosing a library folder, allowed to the window by `dialog:allow-open` and `dialog:allow-save` and called through `@tauri-apps/api` without its own JavaScript package | `src-tauri/Cargo.toml`, `src-tauri/capabilities/default.json`, `frontend/src/io/dialog.ts` |
 | tauri-build 2.7.4 | MIT OR Apache-2.0; the shell's build script, not shipped | `src-tauri/Cargo.toml` (build dependency), exact version in `src-tauri/Cargo.lock` |
 | windows-sys 0.61.2 (Windows) | MIT OR Apache-2.0 | `src-tauri/Cargo.toml` |
-| objc2, objc2-app-kit (macOS) | MIT OR Apache-2.0 OR Zlib | `src-tauri/Cargo.toml` |
+| objc2 0.6.5, objc2-app-kit 0.3.2 (macOS) | MIT (objc2), Zlib OR Apache-2.0 OR MIT (objc2-app-kit) | `src-tauri/Cargo.toml`, the versions as `src-tauri/Cargo.lock` holds them |
 
 ### The app's own art
 
