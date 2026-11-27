@@ -313,7 +313,7 @@ The same values come from `model.info` and are changed with `model.set_info` and
 - **Background**: **Scene** (the window's own background), **White** or **Transparent**.
 - **Ground**: whether the ground grid and axes are drawn.
 - **Steps**: the step shown ("Step 2 of 3") or **Whole model**.
-- **File**: the full path of the PNG file to write, ending in `.png`.
+- **File**: the full path of the PNG file to write, ending in `.png`. For a model that has been saved the box starts with the model's own file name and `.png` in the same folder (`littlecar.fblk` offers `littlecar.png`); for a model that was never saved, type a path.
 
 **Save** draws the picture and writes it; the status bar says "Saved whole.png". **Copy** puts the picture on the clipboard instead, where the window is allowed to do that. The picture is what the viewport shows, from the same camera, with the same colours and edge lines, but without selection outlines, ghosts or buttons. A step picture draws the parts of earlier steps faded, as the viewport does while you walk through the steps. Saving a picture changes nothing in the model and is not an undo step.
 
