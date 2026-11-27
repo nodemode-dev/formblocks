@@ -153,3 +153,30 @@ Hold **Alt** at the press to drag copies instead: the status bar says "Copying 1
 ### Hiding
 
 **H** hides the selected parts, **Shift+H** shows every hidden part again, and **Alt+H** hides everything except the selection so you can work on one area. Hiding changes only what is drawn: hidden parts stay in the model and in the parts list, and cannot be picked in the view. While anything is hidden a **Show all (n)** button sits at the viewport's top right. Each row of the model tree has an eye that hides or shows that part.
+
+## Selecting
+
+The selection is what the keys act on. The status bar counts it ("3 parts selected in 2 colours") and **Details** describes it.
+
+- **Click** a part in the viewport to select it alone; click empty space or the ground to clear the selection.
+- **Shift+click** adds a part. **Ctrl+click** adds it if it is not selected and removes it if it is.
+- **Drag from empty space** to draw a box. Dragged **left to right** it selects the parts that are wholly inside it; dragged **right to left** it selects every part it touches. Hold Shift or Ctrl to add to the selection instead of replacing it.
+- **Ctrl+A** selects every visible part of the submodel being edited, **Ctrl+I** inverts the selection, and **Esc** steps back: it lets go of a held part first, then clears the selection, then leaves a submodel.
+- A click on a row of the **Model** tab or of the **Parts** tab selects the part or parts it stands for, and selecting in the viewport scrolls the lists to the row. A click on a row of the **Steps** tab shows that step.
+- **Shift+F** moves the camera so the selection fills the view; **F** does the same for every visible part.
+
+The selection belongs to the engine like the rest of the model, so it is still there if you reload the page.
+
+## Submodels
+
+A submodel is a group of parts that you build once and use as many times as you like, such as a wall or a wheel. Every use shows the same contents, so a change inside it shows in all its uses. In an LDraw file a submodel is one more `0 FILE` section.
+
+### Making one
+
+Select the parts, open the command palette with **Ctrl+K**, choose **Pack** and type a name in the form (the name is required and `.ldr` is added for you; the ids box can stay empty, and then the selection is used). The selected parts are replaced, in the same place, by one **use** of the new submodel, which becomes the selection. The tree shows it with the word `submodel`, and the **Submodels** list under the tree names each submodel with the number of uses. **Unpack** (also in the palette) puts a selected use's parts back into the model at the same places, and **Make Independent** copies a submodel for one use so it can be changed alone.
+
+### Editing a submodel in place
+
+Select a use by clicking it in the viewport and press **Enter** (or choose **Edit Submodel** in the command palette). The rest of the model stays drawn but faded and cannot be picked, a path at the viewport's top left reads "Main model › Base", the tree and the Steps tab show only that submodel, and the step strip shows the submodel's own steps. Click "Main model" in the path to go back, or press **Esc** with nothing selected.
+
+New parts, steps, hiding and the Parts tab's "This submodel" scope all act on the submodel being edited. A use of a submodel has no studs of its own to seat by, so it moves with the arrow keys or the Details fields, or by pressing on one of the other selected parts.
