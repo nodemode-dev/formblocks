@@ -675,12 +675,13 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 | Id | Window | Kind |
 | --- | --- | --- |
-| `model.info` | About tab | reads only [S21, S38] |
-| `model.set_info` (name, author, description, licence) | About tab | changes the model [S12; our own design] |
-| `parts.list` (scope: model, submodel or up to step; group by) | Parts list tab | reads only [S38, S39] |
+| `model.info` | none yet | reads only [S21, S38] |
+| `model.set_info` (name, author, description, licence) | none yet | changes the model [S12; our own design] |
+| `parts.list` (scope: `model`, `submodel`, `step` for up to the step shown, or `this_step` for the step shown alone; group by; `submodels`: `expand` or `row`; `text`) | Parts tab | reads only [S38, S39] |
 | `parts.list_save` (path, comma or tab) | "Save parts list" | writes a file [S21, S40] |
 
 - `./formblocks cli parts list model.ldr --csv out.csv` reads a model file and writes its parts list without opening a window. [S21; our own design]
+- `submodels` is `expand` (the default: a submodel's parts counted once for each use) or `row` (each use of a submodel is one row of its own). `text` true makes the answer also hold the list as tab separated text with a header row. `parts.list_save` takes the same `scope`, `group` and `submodels`. [our own design]
 
 ## 14. Files
 
