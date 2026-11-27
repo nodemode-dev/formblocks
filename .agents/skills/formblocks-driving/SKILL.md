@@ -28,6 +28,7 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 | New, open, save, save as, LDraw export, inserting a model, what `.fblk`, `.ldr`, `.mpd` and `.dat` keep | `sub-skills/files/SUB-SKILL.md` |
 | Checking a build: the overlap check, floating parts, reading the model back, counting parts | `sub-skills/checking-a-model/SUB-SKILL.md` |
 | The parts list: counts per part and colour, scopes, missing and moved parts, selecting a row's parts, saving it as CSV | `sub-skills/parts-list/SUB-SKILL.md` |
+| A picture of the model or of every step, and looking at your own build by saving a PNG and reading it back | `sub-skills/pictures/SUB-SKILL.md` |
 | Library status, no library installed, a folder the person already has, the fetch that only the person can consent to | `sub-skills/parts-library/SUB-SKILL.md` |
 | The window asking the person, Allow once and Always allow, saves outside the model's folder, declines, shared undo | `sub-skills/working-with-the-person/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
