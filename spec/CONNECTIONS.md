@@ -683,6 +683,20 @@ Hinge halves, the first part placed at (0, -100, 0), clear of the ground. Run ag
 | `4275b.dat` | `4276b.dat` | (58, -103, 4), half turn about y | seated at (60, -100, 0) |
 | `4275b.dat` | `4275b.dat` | (58, -103, 4), half turn about y | not seated: two three-finger halves do not pair; the grid places it at (60, -104, 10), rounding its body's cells. 0.5.0: the same, at (54, -104, 10), rounding its bounding box |
 
+### Worked snap: a clip plate on a plate's handle
+
+The case 0.5.0 got wrong, run with a scratch script on the 2026-10 library on 27 November 2026, a Plate 1 x 2 with Handle (`2540.dat`, Example 6) at the origin and a Plate 1 x 1 with Clip Horizontal (`6019.dat`) fitted near it, snapping on at the Stud step. `6019.dat`'s clip, from `clip3.dat` at (0, 0, -20), has its centre at (0, 2, -20), axis (1, 0, 0) and ref (0, 0, -1), so unturned its body lies toward +z, where the handle's plate is.
+
+| Turn of the 6019 | Raw position | Overlap check off | Overlap check on |
+| --- | --- | --- | --- |
+| none | (1, 0, -1) | its stud in the 2540's anti-stud at (10, 8, 0), one pair, at (10, 8, 0): the clip pair is not offered (body 0 degrees from the bar's side) | refused, 5 LDU: that seat puts its clip against the handle |
+| half turn about y | (1, 0, -39) | seated on the middle of the handle at (0, 0, -40), one pair (body 180 degrees from the side) | the same, no overlap |
+| half turn about y | (-15, 0, -39) and (15, 0, -39) | seated on the end stretches at (-16, 0, -40) and (16, 0, -40) | the same |
+| quarter turn about x, body up | (1, -18, -22) | seated at (0, -18, -22), the 6019 standing over the handle (90 degrees) | the same, no overlap |
+| quarter turn about x, body down | (1, 22, -18) | seated at (0, 22, -18), hanging under it | the same, no overlap |
+
+In 0.5.0 the first row seated on the handle at (0, 0, 0) with the overlap check off, the 6019's plate inside the 2540's, and was blocked at 8 LDU with it on.
+
 ## The grid fallback
 
 When the snap finds no seat, when snapping is off, or when the part has no connectors, the raw pose is rounded to a grid. The person picks the step, named as in `spec/NAMES.md`; Stud is the default. The steps and their values are the same as in `spec/SPEC.md` section 7.2.
