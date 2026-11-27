@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The colour table is grouped, filtered and remembered by plain functions · 0.3.0 (colour-model.ts)
+
+The engine gives each colour a `group` (solid, transparent, chrome, pearl, metallic, rubber, material) and a `hue` family, read from the library's colour definitions (`SPEC.md` 3.1, 3.2). The palette keeps the groups in the specification's order and puts an unknown group under solid rather than dropping a colour. The name search splits on spaces and underscores and asks that every typed word start a word of the colour's name, label or finish, in any order, so "blue dark" finds Dark Blue (`SPEC.md` 3.1); a lone number finds the colour with that LDraw number. Each hue family's button is drawn in the library's own first solid colour of that family, so the palette adds no colours of its own (`SPEC.md` 3.2). Recent colours keep twelve, newest first, without repeats.
+
 ## The placeholder number goes once the picture is in · 0.3.0 (tile.css)
 
 Looked at with a stand-in picture that, like a real thumbnail, is transparent around the part, the part number of the placeholder showed through the picture's empty corners. The number is now hidden as soon as the picture in the same square is shown, by a rule on the square that asks whether it holds a loaded picture, so `Thumbs` needs no second class to keep in step. The square keeps its size, so nothing moves.
