@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## Three hundred swatches are one tab stop · 0.3.0 (swatch-keys.ts)
+
+The library defines over three hundred colours; tabbing through them would make the colour palette a wall between the person and the rest of the window. `SwatchKeys` keeps one swatch of a box in the tab order (the current colour's when there is one, else the one last used, else the first shown) and moves with the arrows: Left and Right through the swatches in reading order, across group boundaries, Up and Down to the nearest swatch in the next row above or below by position on screen, so the keys follow the grid as it wraps at any panel width, and Home and End to the ends. Enter and Space choose, as for any button. Swatches hidden by a filter are skipped.
+
 ## A swatch shows its colour, its see-through and its finish · 0.3.0 (swatch.ts, swatch.css)
 
 A swatch is a button holding one chip whose colour is set as a custom property, `--cp-c`, from the library's value and alpha; that is the only place a colour that is not a token reaches the page, and it is data, not design. A colour with an alpha under 255 is drawn over a checker made of two token greys so it reads as see-through (`SPEC.md` 3.1). Chrome, metallic and pearl get a diagonal sheen, and the material finishes (glitter, speckle, fabric) a fine dot, both made from `--text-on-accent` mixed with transparent, so the finish groups can be told apart at a glance without new colours; rubber stays flat. The current colour is ringed by a gap in the panel's colour and a line in the text colour, drawn as a shadow so the ring takes no room and marking a swatch moves nothing. Each swatch is named for screen readers by name and number, and its tooltip carries name, number, value and finish (`SPEC.md` 3.1).
