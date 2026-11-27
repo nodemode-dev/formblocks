@@ -252,6 +252,7 @@ A bar's triangles count in the body box; a clip's too.
 - Every free radius 4 rod is a bar, including rods not made to be gripped, such as a lever's shaft. That errs on the side of snapping, as studs do.
 - Jaws thinner than 7.75 fit a little nearer an end than the free length says; the free length is the stretch where every clip read fits.
 - A bar crossing another part's geometry within the same part (a ring round a pole) splits into two bars, which is right, but a ring thinner than the 1 LDU sampling step may be missed.
+- A bar's side is one direction. A bar with its part on two opposite sides gets the sum of the two, which is `null` or a weak direction between them, so a clip may then be offered a side where its body meets the part; material more than 12 LDU from the bar's axis is not seen at all. The clip's body is read as lying straight behind its opening; a clip whose neck leaves at an angle, or whose part is far wider than the clip, can still meet the bar's part in a seat this rule allows. The overlap check, when on, is the remedy for both.
 
 ## Hinges
 
