@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import './viewport.css';
 import { CameraRig } from './camera';
-import { clickPart, dropPort, type DropPort } from './click-hub';
+import { clickPart, doubleClickEmpty, dropPort, type DropPort } from './click-hub';
+import { holdingCopies } from './drag-hub';
 import { ColourTable } from './colours';
 import { bindExtras } from './extras';
 import type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
@@ -232,6 +233,12 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   };
   canvas.addEventListener('dragover', dragOver);
   canvas.addEventListener('drop', dropped);
+  const doubled = (e: MouseEvent): void => {
+    if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || ghost.active || holdingCopies()) return;
+    const r = canvas.getBoundingClientRect();
+    if (!hitAt(e.clientX - r.left, e.clientY - r.top)) doubleClickEmpty();
+  };
+  canvas.addEventListener('dblclick', doubled);
 
   const themeWatch = new MutationObserver(() => {
     ink = readInk(host);
@@ -335,6 +342,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       canvas.removeEventListener('webglcontextrestored', restored);
       canvas.removeEventListener('dragover', dragOver);
       canvas.removeEventListener('drop', dropped);
+      canvas.removeEventListener('dblclick', doubled);
       themeWatch.disconnect();
       gestures.dispose();
       dial.dispose();

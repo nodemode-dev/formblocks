@@ -1,6 +1,7 @@
 import { api } from '../io/api';
 import { GRID_LDU, settings } from '../io/settings';
-import { setClickPort } from '../view/click-hub';
+import { setClickPort, setEmptyDoubleClick } from '../view/click-hub';
+import { viewExtras } from '../view/extras';
 import { commands, type WindowCommand } from './commands';
 import { anyDialogOpen } from './dialogs';
 import { docStore } from './doc-store';
@@ -146,6 +147,15 @@ function escape(): void {
   togglePivotTool(false);
 }
 
+const ZOOM_IN = 0.8;
+const inside = (): boolean => docStore.state.editing.length > 1;
+
+function leave(): void {
+  if (inside() && !holding()) void runCommand('submodel.leave');
+}
+
+setEmptyDoubleClick(leave);
+
 function enter(): void {
   const ids = selected();
   const one = ids.length === 1 ? docStore.placements.get(ids[0] ?? '') : undefined;
@@ -206,4 +216,7 @@ commands.add(
   c('edit.showAll', E.showAll, ed, 'eye', 'Shift+H', () => { void runCommand('part.show'); }),
   c('edit.hideOthers', E.hideOthers, ed, 'eyeOff', 'Alt+H', () => { if (some()) void runCommand('part.hide_others', { ids: selected() }); }),
   c('submodel.enterSelected', E.enter, S.group.model, 'submodel', 'Enter', enter),
+  c('submodel.leaveLevel', E.leave, S.group.model, 'submodel', undefined, leave, undefined, inside),
+  c('view.zoomIn', E.zoomIn, S.group.view, 'fit', 'Mod+=', () => viewExtras()?.zoom(ZOOM_IN), ['Mod+Shift++', 'Mod++']),
+  c('view.zoomOut', E.zoomOut, S.group.view, 'fit', 'Mod+-', () => viewExtras()?.zoom(1 / ZOOM_IN), ['Mod+Shift+_']),
 );

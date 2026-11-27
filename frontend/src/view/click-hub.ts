@@ -12,6 +12,16 @@ export function clickPart(id: string, add: boolean): boolean {
   return port?.(id, add) ?? false;
 }
 
+let emptyDouble: (() => void) | null = null;
+
+export function setEmptyDoubleClick(next: (() => void) | null): void {
+  emptyDouble = next;
+}
+
+export function doubleClickEmpty(): void {
+  emptyDouble?.();
+}
+
 export interface DropPort {
   type: string;
   place(part: string, ray: PointerRay): void;
