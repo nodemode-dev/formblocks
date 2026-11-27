@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The About box shows the library's attribution word for word · 0.3.0 (src/ui/about.ts, src/styles/dialogs.css, src/ui/strings.ts, src/ui/features.ts)
+
+FormBlocks' rule 3 shows the attribution of `spec/LDRAW.md`, "The attribution FormBlocks shows", word for word in the About box, beside the consent and in `NOTICE.md`. The box takes the sentence from the engine's library card (`card.attribution` of `GET /api/library/status`), the same string the library card shows, so the two can never drift and the window holds no copy of it. Under the mark and the version from `version.ts` it names the library update in use and its folder, or says there is none yet, and the app's licence. It is Help's one command, built once on first use and reopened with the same nodes; it reads the library's status again each time it opens. Checked headless from the menu: the box showed update 2026-10 from `/tmp/fb-lib/ldraw` and the attribution.
+
 ## The menu lists the window's commands by area, then every engine command · 0.3.0 (src/ui/menu.ts, src/ui/strings.ts)
 
 This extends "The menu is made from the same two lists as the palette" below. `SPEC.md` 1.1 names the menu's areas (file, edit, view, select, model, step, help), and 18.1 asks that every menu item show its key. The window's commands now carry one of those groups, so the menu is a section per area in that order, each with its items and keys, hidden while empty, then "All engine commands" with the catalogue as before. A command whose group is not one of the areas (a command another module adds without one) is listed under Window. Each section is patched by command id, so opening the menu after the catalogue or the window's commands change touches only what changed. On macOS the system menu bar of 1.1 needs the desktop shell and is not built here. Checked headless: the open menu showed File, Edit, View, Select, Model, Step and Window with their keys.

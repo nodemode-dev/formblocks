@@ -10,3 +10,4 @@ import './file-actions';
 import './library-card';
 import './hud';
 import './view-keys';
+import './about';

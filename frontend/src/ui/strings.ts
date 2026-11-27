@@ -90,6 +90,15 @@ export const S = {
     unused: 'unused',
     enterSub: 'Edit {name} in place',
   },
+  about: {
+    cmd: { title: 'About FormBlocks', summary: 'Show the version, the parts library in use and whose work it is.' },
+    title: 'About FormBlocks',
+    version: 'Version {version}',
+    lead: 'An open brick building app on the LDraw parts library, from the Form family by nodemode-ai.',
+    library: 'Parts library update {update}, read from {folder}.',
+    noLibrary: 'No parts library yet. The library card in the viewport finds or fetches one.',
+    licence: 'FormBlocks is licensed under Apache-2.0.',
+  },
   view: {
     fit: { title: 'Fit', summary: 'Move the camera so every visible part fills the view.' },
     front: { title: 'Front View', summary: 'Look at the model from the front.' },
