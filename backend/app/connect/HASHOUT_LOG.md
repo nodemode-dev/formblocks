@@ -43,6 +43,15 @@ Screenshots read: each part drawn sitting on the studs, nothing sunk into the br
 Asked to make the connector cache key change with any kind's version, I found it does: `ConnectService.info` passes `Registry.versions()`, every registered kind's name and version, and `Cached.valid` refuses a record unless that whole map is equal, so a bump, a new kind or a removed one all derive every part again. No code changed; `CONNECTIONS.md` "Caching and inspection" now says it in those words.
 Checked with one cache folder in scratch, 0.5.0's code (all kinds at 1) and this version's (stud, anti_stud, clip and bar at 2) run in turn: 0.5.0 derived 4085c, 2540 and 3001 in 245, 184 and 144 ms and then read them back in 16, 0.4 and 0.3 ms; this version, on the same folder, derived them again (149, 240, 97 ms) with the new anti-studs and bar sides, then read them back in 10, 0.2 and 0.4 ms; 0.5.0 run once more derived them again rather than reading the newer records.
 
+## Pins and axles in the window, and override entries for them · 0.6.0 (kinds/pin.py, kinds/axle.py)
+
+Run in headless Chrome against Vite on port 7220 and an engine on 9220, with real pointer events, screenshots read:
+a `3673.dat` standing upright beside a `32524.dat` dragged onto the beam's top seats in a hole with its collar on the top face (position (0, -20, -20)); the dial then shows one ring, "the hinge".
+A second `32524.dat` dragged onto the pin's top seats on it at (0, -30, 0), one hole on the pin. Selected, its dial shows the hinge ring about (0, -30, -20); dragging round the ring to -180 degrees puts it at (0, -30, -40), turned a half turn, still joined, no overlap.
+In the top view an upright `3705.dat` dragged onto the upper beam's hole at z = 0 goes through both beams: held by its one connector, its first end is the anchor and the axle hangs down through the holes, the snap joins both, and the ground guard lifts it by 29.5 so its lowest face, 0.5 short of its nominal end, rests on the ground.
+The upper beam, now on the pin and the axle, two lines, shows the centre's X, Y and Z rings and no hinge ring. A hard load under 4 times processor throttling and a 400 ms, 500 kbit network took 246 s to ready and recorded no layout shift, nor did selecting a part after it; this lane changed no window code.
+Override entries: a scratch overrides file giving `3709b.dat` its three pin holes as `pin_hole` entries (position, axis and depth) adds them with `source` `override`, and a matcher removing the end hole of `32524.dat` written with the axis the other way removes it, a hole's axis being a line.
+
 ## The connectors table shows ref and length when a part has them · 0.6.0 (report.py)
 
 `part.connectors` answers each connector's `ref` and `length` in its JSON, but the table it prints, the one an override's author reads, had only kind, position, axis and source, so a pin's length, a hole's depth and an axle's cross were not in it.
