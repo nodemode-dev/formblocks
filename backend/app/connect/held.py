@@ -127,7 +127,16 @@ def anchor(
     looks_up = dot(normal, UP) >= FACE_COS
     looks_down = dot(normal, UP) <= -FACE_COS
     centre = _bottom_centre(info, rotation)
+    resting = face_kinds(registry)
+    if grip is not None:
+        gripped = min(info.connectors, key=lambda c: (distance(c.position, grip), c.sort_key()), default=None)
+        if gripped is not None and gripped.kind not in resting and distance(gripped.position, grip) <= MATE_DISTANCE:
+            return gripped, gripped.position
     if not (looks_up or looks_down):
+        others = [c for c in info.connectors if c.kind not in resting]
+        if grip is None and others:
+            best = min(others, key=lambda c: (distance(c.position, centre), c.sort_key()))
+            return best, best.position
         return None, centre
     offered = {ground.KIND}
     if looks_down:
@@ -179,8 +188,12 @@ def turn_step(
     return QUARTER
 
 
+def face_kinds(registry: Registry) -> frozenset[str]:
+    return frozenset({ground.KIND, *registry.partners(ground.KIND)})
+
+
 def turn_axis(pose: Pose, held: Held) -> Vec3:
-    if held.anchor is None:
+    if held.anchor is None or held.anchor.kind not in face_kinds(load()):
         return (0.0, 1.0, 0.0)
     axis = pose.direction(held.anchor.axis)
     if abs(axis[1]) > 1e-9 and axis[1] < 0:
