@@ -49,11 +49,14 @@ These come from `CLAUDE.md` and the owner checks them on every change. `sub-skil
 - SEDO: edit tracked files only with hand-made single-region edits made with the editing tool. Never `sed -i`, `awk`, `patch`, `git apply`, codemods or edit scripts on tracked files. New files are written whole.
 - Zero DOM flash: every container exists in its final layout before the first paint; script patches nodes in place.
 - Colours, spacing and every `z-index` come from the tokens in `frontend/src/styles/tokens.css`; icons are inline `currentColor` SVG from `frontend/src/ui/icons.ts`.
-- No emoji anywhere and no em dash (U+2014) in markdown. Near-zero comments; reasons go into the `HASHOUT_LOG.md` beside the code.
+- No emoji anywhere and no em dash (U+2014) or en dash (U+2013) anywhere. Near-zero comments; reasons go into the `HASHOUT_LOG.md` beside the code.
 - The engine owns all state; the window renders and dispatches. Every write route needs the window key.
+- Clean room: write from `spec/` and the public LDraw documentation only, and change `spec/` before changing behaviour (`sub-skills/clean-room-and-spec/SUB-SKILL.md`).
+- The parts library is never committed, bundled or fetched without the person's consent (`sub-skills/parts-library-and-scratch/SUB-SKILL.md`).
 - No new dependency without a `NOTICE.md` row first. GPL and AGPL never enter a distributed build.
 - Commits carry the one identity `CLAUDE.md` names and no `Co-Authored-By` or other attribution line.
 - Write no tests unless the owner asks; verification is the checks in `sub-skills/verify/SUB-SKILL.md`.
+- Several agents may run the app from one tree: boot on ports and a data folder of your own (`FORMBLOCKS_PORT`, `FORMBLOCKS_DATA_DIR`), and stop only the processes you started, by their process id.
 
 ## Scripts in this pack
 
