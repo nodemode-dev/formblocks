@@ -3,5 +3,19 @@
   "version": 1,
   "license": "Apache-2.0",
   "copyright": "FormBlocks contributors",
-  "entries": []
+  "entries": [
+    {
+      "file": "15712.dat",
+      "description": "Tile  1 x  1 with Clip (Thick C-Clip)",
+      "checked_against": "2026-10",
+      "author": "nodemode-ai",
+      "date": "2026-11-27",
+      "license": "Apache-2.0",
+      "reason": "The jaws are drawn from cylinders, not a clip primitive, so no clip is derived. Measured: a 5-8 cylinder of radius 4 runs along z from (0, -6, -4) to (0, -6, 4), its open arc facing -y, 8 LDU wide like every clip primitive.",
+      "mode": "patch",
+      "add": [
+        { "kind": "clip", "position": [0, -6, 0], "axis": [0, 0, 1], "ref": [0, -1, 0], "length": 8 }
+      ]
+    }
+  ]
 }
