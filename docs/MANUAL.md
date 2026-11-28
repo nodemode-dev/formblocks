@@ -92,7 +92,7 @@ Click in the search box at the top of the palette (or press `/` or Ctrl+F when t
 
 With the box empty, the palette shows one of three lists, chosen with the tabs under the box:
 
-- **Categories**: the library's own categories (Brick, Plate, Slope, Technic and so on) with a count each. Choosing one opens a grid of its parts, and the arrow at the left of the count line goes back. A star at the right of a category's row keeps it near the top.
+- **Categories**: the library's own categories (Brick, Plate, Slope, Tile and so on) with a count each. Choosing one opens a grid of its parts, and the arrow at the left of the count line goes back. A star at the right of a category's row keeps it near the top.
 - **Favourites**: parts you starred. Pointing at a thumbnail shows a star at its corner; press it, or press S while the thumbnail is highlighted, to add or remove the part.
 - **Recent**: the parts you placed last, newest first.
 
