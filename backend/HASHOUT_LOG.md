@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## boot_backend listens on 127.0.0.1 whatever FORMBLOCKS_HOST says · 0.7.0 (boot_backend, boot_backend.bat)
+
+The engine's entry now refuses an address beyond this computer, but `backend/boot_backend` and its twin, which start uvicorn straight from source, still handed `FORMBLOCKS_HOST` to it, so the one path a person running from source might take could still listen on every address. Both now pass `127.0.0.1`, as `setup/boot_backend`, `setup/serve` and their twins already did, and the twin no longer sets the variable. Run on Linux with `FORMBLOCKS_HOST=0.0.0.0` and a scratch port: the engine listened on 127.0.0.1 only. The `.bat` twin was read, not run (no Windows here).
+
 ## A very large model is opened on request instead of refused · 0.7.0 (app/doc/files.py, app/cmd/commands/model.py)
 
 The first pass refused any file of more than 25,000 part lines, and 0.6.0 had opened every file up to 64 MB, so a real large model that opened before would have been refused. `SPEC.md` 14.6 now says such a file is opened after the person chooses: `model.open` without `large` true answers with the count and what opening may cost and opens nothing, and with `large` true it reads the file as 0.6.0 did. The count is still taken over the raw bytes before parsing, in about a second for 50 MB. `model.insert` and every other reader pass no limit, as before. `cmd/commands/model.py` is no lane's this turn; the one parameter is added there because the choice has to reach the command. Checked in the window (below in the window's log) with a 30,000-placement file: the question, Cancel leaving the car open, and Open anyway opening it in 70 seconds under 4x CPU.
