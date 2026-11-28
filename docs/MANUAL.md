@@ -407,7 +407,7 @@ A line FormBlocks cannot read is kept as it is and listed in the open report; th
 A submodel that uses itself opens, with the use that closes the loop kept, saved unchanged and drawn as a marked box, and the report names it.
 A save that cannot write (a locked or read-only place) changes nothing and offers **Save As**.
 Every model FormBlocks saves starts with a title line, so other programs show a description; an empty model gets its name without the extension.
-The 25,001-line question and the answer with `large` true (25,001 placements opened in half a second), the missing path and the empty file were run on a running engine; the window's Open anyway button and the other cases are as the specification says and were not tried here.
+The 25,001-line question and the answer with `large` true (25,001 placements opened in half a second), the missing path and the empty file were run on a running engine. In a headless window under 4x CPU the question appeared, Discard came first for the unsaved car, and after **Open anyway** the engine had the file open in about 11 seconds; the other cases are as the specification says and were not tried here.
 
 ## Preferences and themes
 
@@ -587,7 +587,7 @@ This is 0.6.0, in active development and functional. Here is what is not there, 
 - Only Linux has run FormBlocks from source. macOS and Windows are made to work and have not been run, and no `.bat` file has been run. One desktop (Tauri) build has been made, on Linux only, unsigned (a deb, an rpm and an AppImage); each started its engine and drew the window under a virtual display, and a start that fails showed its reason in a dialog. No macOS or Windows desktop build, signing or updater has been run.
 - The window was run headless with software drawing, so how fast it draws on a real graphics card is not measured.
 - No agent program has been run signed in, so no real conversation has been seen with any of the four. The launcher and the dock's terminal on Windows, and a first message typed into a tab there, were made to work and checked only by taking the Windows paths on Linux; no `.bat` file has run.
-- A very large model has not been drawn: a file of 25,001 part lines was opened by the engine in under a second, but the window was not shown it, and the question it asks first (Open anyway or Cancel) was not pressed.
+- A very large model has not been timed in the window: a file of 25,001 part lines was opened by the engine in under a second, and in a headless window **Open anyway** was pressed and the engine had it open in about 11 seconds, but how long the window takes to draw it was not measured.
 - The Mac key rules (Cmd for Ctrl, the other modifier running nothing) and the Windows ones were not run on those systems.
 
 **Rough edges**
