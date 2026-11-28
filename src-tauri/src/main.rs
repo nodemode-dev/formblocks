@@ -154,6 +154,27 @@ fn single_instance() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     plugin.build()
 }
 
+fn port_file(handle: &tauri::AppHandle) -> Option<std::path::PathBuf> {
+    handle.path().app_local_data_dir().ok().map(|dir| dir.join("engine-port.txt"))
+}
+
+fn kept_port(handle: &tauri::AppHandle) -> u16 {
+    let kept = port_file(handle).and_then(|path| std::fs::read_to_string(path).ok()).and_then(|text| text.trim().parse::<u16>().ok());
+    match kept {
+        Some(port) if port >= 1024 && std::net::TcpListener::bind(("127.0.0.1", port)).is_ok() => port,
+        _ => 0,
+    }
+}
+
+fn keep_port(handle: &tauri::AppHandle, port: u16) {
+    if let Some(path) = port_file(handle) {
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::write(path, port.to_string());
+    }
+}
+
 fn open_main(handle: &tauri::AppHandle, port: u16, key: Option<String>) {
     let url = format!("http://127.0.0.1:{port}");
     let place = window_state::load(handle);
@@ -245,7 +266,7 @@ fn main() {
                 }
             };
             let mut engine = engine
-                .env("FORMBLOCKS_PORT", "0")
+                .env("FORMBLOCKS_PORT", kept_port(&handle).to_string())
                 .env("FORMBLOCKS_DESKTOP", "1")
                 .env("FORMBLOCKS_WINDOW_KEY_STDOUT", "1")
                 .env("FORMBLOCKS_SHELL_PID", std::process::id().to_string());
@@ -309,7 +330,10 @@ fn main() {
                     return;
                 }
                 match (port, reason) {
-                    (Some(port), _) => open_main(&handle, port, key),
+                    (Some(port), _) => {
+                        keep_port(&handle, port);
+                        open_main(&handle, port, key)
+                    }
                     (None, Some(reason)) => fail(&handle, &reason),
                     (None, None) => fail(&handle, &match code {
                         Some(code) => format!("The FormBlocks engine stopped before it was ready (exit code {code}). Relaunch the app; if it happens again, reinstall it."),
