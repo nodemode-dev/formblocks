@@ -127,9 +127,13 @@ def views_from_state(records) -> list[dict]:
     out = []
     for record in records:
         cam = from_record(record)
-        if cam is not None:
+        try:
+            name = clean_name(record.name)
+        except CameraProblem:
+            continue
+        if cam is not None and len(out) < VIEWS_MAX and find(out, name) < 0:
             cam.pop("aspect", None)
-            out.append({"name": record.name} | cam)
+            out.append({"name": name} | cam)
     return out
 
 
@@ -241,7 +245,7 @@ def announce(cam: dict, client: str | None = None, slide: bool = True) -> None:
 
 
 def clean_name(text: str, field: str = "name") -> str:
-    name = " ".join(str(text).split())
+    name = " ".join("".join(ch for ch in str(text) if ch.isprintable() or ch.isspace()).split())
     if not 1 <= len(name) <= NAME_MAX:
         raise CameraProblem("%s is 1 to %d characters." % (field, NAME_MAX))
     return name

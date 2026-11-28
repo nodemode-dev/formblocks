@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Saved views read from a file keep the limits a saved view has · 0.7.0 (app/doc/camera.py)
+
+`views.save` held a name to 80 characters and a model to 100 views, but the reader took every `VIEW` line a project file had: a file made by hand gave 302 views, one with a name of 3000 characters and one with a bell character and markup in it. The reader now cleans each name as `views.save` does and offers a view only while there are fewer than 100 and its cleaned name is 1 to 80 characters and not taken. A line it does not offer is not written back, since the views written are the ones the model holds; `LDRAW.md` says so. Both now leave out characters that print nothing, so a control character never reaches a file line or the window. Markup in a name stays text: the window writes names with `textContent`. Checked with that file through the command line: 100 views listed, the long and empty names left out, Save As wrote 100 `VIEW` lines plus the one line that could not be read, kept as it was; `views.save` of a name with a bell character saved it without the bell.
+
 ## boot_backend listens on 127.0.0.1 whatever FORMBLOCKS_HOST says · 0.7.0 (boot_backend, boot_backend.bat)
 
 The engine's entry now refuses an address beyond this computer, but `backend/boot_backend` and its twin, which start uvicorn straight from source, still handed `FORMBLOCKS_HOST` to it, so the one path a person running from source might take could still listen on every address. Both now pass `127.0.0.1`, as `setup/boot_backend`, `setup/serve` and their twins already did, and the twin no longer sets the variable. Run on Linux with `FORMBLOCKS_HOST=0.0.0.0` and a scratch port: the engine listened on 127.0.0.1 only. The `.bat` twin was read, not run (no Windows here).
