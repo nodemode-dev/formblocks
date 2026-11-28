@@ -170,6 +170,17 @@ One desktop build has been made, on Linux x64 only (a deb of 50 MB, an rpm of 13
 
 The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. All four agent programs were run for real, none signed in: Claude Code 2.1.332, Codex 0.172.0, Cursor's agent and Antigravity 1.5.18, each found, started from a dock tab and from the launcher, and given a token that opened the engine's `/mcp` and nothing else, and stopped working when the tab closed. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
 
+<br>
+
+---
+
+## Maintainers
+
+| Maintainer | Role |
+|---|---|
+| [@nodemode-ai](https://github.com/nodemode-ai) | Owner |
+| [@gbarnai](https://github.com/gbarnai) | Co-owner |
+
 ## Licensing
 
 FormBlocks is licensed under the Apache License 2.0 ([LICENSE](LICENSE), SPDX `Apache-2.0`). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [NOTICE.md](NOTICE.md). The LDraw Parts Library is not part of FormBlocks: it is the work of its many authors under CC BY 2.0 and CC BY 4.0, fetched by you, and credited in [NOTICE.md](NOTICE.md) and in the app.
