@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import './viewport.css';
 import { CameraRig } from './camera';
-import { clickPart, doubleClickEmpty, dropPort, type DropPort } from './click-hub';
+import { cameraMoved, clickPart, doubleClickEmpty, dropPort, hidePort, openMenuAt, type DropPort } from './click-hub';
 import { holdingCopies } from './drag-hub';
 import { ColourTable } from './colours';
 import { bindExtras } from './extras';
@@ -105,7 +105,15 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     renderer.render(scene, rig.camera);
   }
 
-  rig.onChange = invalidate;
+  let pose = '';
+  rig.onChange = () => {
+    invalidate();
+    const c = rig.camera;
+    const now = [c.type, ...c.position.toArray(), ...c.quaternion.toArray(), c.zoom].join(',');
+    if (now === pose) return;
+    pose = now;
+    cameraMoved();
+  };
   let width = 1;
   let height = 1;
   const resize = (): void => {
@@ -201,10 +209,19 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     },
     boxing: (rect) => {
       if (rect && boxEl.hidden) boxStartX = rect.x0;
-      showBox(rect, !!rect && rect.x0 < boxStartX);
+      showBox(rect, !!rect && (rect.x0 < boxStartX || hidePort() !== null));
     },
     box: (rect, whollyInside, mods) => {
-      deps.onPick(pickBox(rect, whollyInside, model.drawn(), (key) => model.pickOf(key), rig.camera, width, height), pickMode(mods));
+      const hider = mods.shift || mods.toggle ? null : hidePort();
+      const ids = pickBox(rect, whollyInside && !hider, model.drawn(), (key) => model.pickOf(key), rig.camera, width, height);
+      if (hider) {
+        if (ids.length) hider.hide(ids);
+        return;
+      }
+      deps.onPick(ids, pickMode(mods));
+    },
+    menu: (x, y, clientX, clientY) => {
+      openMenuAt({ id: ghost.active ? null : hitAt(x, y)?.id ?? null, clientX, clientY, from: canvas });
     },
     hover: (x, y) => {
       hoverAt = { x, y };
