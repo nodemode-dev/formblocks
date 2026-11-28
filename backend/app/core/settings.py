@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -147,6 +148,51 @@ def _column(name: str, value) -> dict:
 
 DEFAULTS["right_column"] = {"colours": None, "details": None, "closed": [], "tab": None}
 CHECKS["right_column"] = _column
+
+KEY_COMMANDS = 400
+KEYS_EACH = 4
+COMMAND_ID = re.compile(r"^[a-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$")
+NAMED_KEYS = {"Space", "Enter", "Escape", "Tab", "Backspace", "Delete", "Insert", "Home", "End", "PageUp", "PageDown", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ContextMenu", *(f"F{n}" for n in range(1, 13))}
+SYSTEM_KEYS = {"Mod+Q", "Mod+W", "Mod+H", "Mod+Alt+H", "Mod+M", "Mod+Tab", "Mod+`", "Mod+Space", "Mod+Shift+3", "Mod+Shift+4", "Mod+Shift+5"}
+
+
+def _chord(name: str, value) -> str:
+    if not isinstance(value, str):
+        raise SettingsError(f"Each key in {name} is written like Mod+Shift+S.")
+    head, plus, last = value.rpartition("+") if not value.endswith("++") else (value[:-2], "+", "+")
+    mods = head.split("+") if plus and head else []
+    key_ok = last in NAMED_KEYS or (len(last) == 1 and last.isprintable() and not last.isspace() and last == last.upper())
+    if not key_ok or mods != [m for m in ("Mod", "Alt", "Shift") if m in mods]:
+        raise SettingsError(f"{value!r} in {name} is not a key: write Mod, Alt and Shift in that order, then one key such as S, the comma itself, F2 or ArrowUp.")
+    if value in SYSTEM_KEYS:
+        raise SettingsError(f"{value} belongs to the system on a Mac and cannot be a command's key.")
+    return value
+
+
+def _keys(name: str, value) -> dict:
+    if not isinstance(value, dict) or len(value) > KEY_COMMANDS:
+        raise SettingsError(f"{name} maps at most {KEY_COMMANDS} command ids to their keys.")
+    kept: dict = {}
+    for command, chords in value.items():
+        if not isinstance(command, str) or len(command) > 80 or not COMMAND_ID.match(command):
+            raise SettingsError(f"{command!r} in {name} is not a command id such as file.save.")
+        if not isinstance(chords, list) or len(chords) > KEYS_EACH:
+            raise SettingsError(f"{name}.{command} is a list of at most {KEYS_EACH} keys; an empty list means no key.")
+        own = [_chord(f"{name}.{command}", c) for c in chords]
+        if len(set(own)) != len(own):
+            raise SettingsError(f"{name}.{command} names the same key twice.")
+        kept[command] = own
+    taken: dict = {}
+    for command, chords in kept.items():
+        for c in chords:
+            if c in taken:
+                raise SettingsError(f"{c} is given to both {taken[c]} and {command}; a key runs one command.")
+            taken[c] = command
+    return kept
+
+
+DEFAULTS["keys"] = {}
+CHECKS["keys"] = _keys
 
 
 def clean(changes: dict) -> dict:
