@@ -27,9 +27,9 @@ const BAR = `<span class="ui-status-link" data-state="idle"><span class="ui-stat
 <span class="ui-status-version"></span>`;
 
 commands.add(
-  { id: 'snap.toggle', title: T.snap.title, summary: T.snap.summary, icon: 'snap', group: S.group.view, keys: 'S', run: () => { void runCommand('snap.set', { on: !settings.value.snap }).then(() => settings.refresh()); } },
-  { id: 'grid.next', title: T.grid.title, summary: T.grid.summary, icon: 'grid', group: S.group.view, keys: 'G', run: () => { void runCommand('grid.step', { step: settings.nextGrid() }).then(() => settings.refresh()); } },
-  { id: 'overlap.toggle', title: T.overlap.title, summary: T.overlap.summary, icon: 'overlap', group: S.group.view, keys: 'O', run: () => { void runCommand('overlap.set', { on: !settings.value.overlap }).then(() => settings.refresh()); } },
+  { id: 'snap.toggle', title: T.snap.title, summary: T.snap.summary, icon: 'snap', group: S.group.view, keys: 'S', run: () => { void runCommand('snap.toggle').then(() => settings.refresh()); } },
+  { id: 'grid.next', title: T.grid.title, summary: T.grid.summary, icon: 'grid', group: S.group.view, keys: 'G', run: () => { void runCommand('grid.next').then(() => settings.refresh()); } },
+  { id: 'overlap.toggle', title: T.overlap.title, summary: T.overlap.summary, icon: 'overlap', group: S.group.view, keys: 'O', run: () => { void runCommand('overlap.toggle').then(() => settings.refresh()); } },
 );
 
 function switchButton(id: string, cls: string): HTMLButtonElement {
@@ -129,12 +129,14 @@ onShellMounted(({ hosts }) => {
     noticeShown = true;
     setAttr(message, 'data-tone', tone);
     setText(message, text);
+    setTitle(message, text);
     if (tone !== 'error') timer = window.setTimeout(() => { noticeShown = false; paintHover(); }, CLEAR_AFTER_MS);
   };
   const paintHover = (): void => {
     if (noticeShown) return;
     setAttr(message, 'data-tone', 'hint');
     setText(message, hoverId ? hoverText(hoverId) : '');
+    setTitle(message, hoverId ? hoverText(hoverId) : '');
   };
   onViewportHover((id) => { hoverId = id; paintHover(); });
   onNotice(({ text, tone, over }) => {

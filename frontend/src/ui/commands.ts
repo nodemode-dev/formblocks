@@ -9,6 +9,7 @@ export interface WindowCommand {
   group: string;
   keys?: string;
   also?: string[];
+  native?: boolean;
   enabled?(): boolean;
   run(): void;
 }
@@ -55,7 +56,7 @@ export class Commands {
 
   enabled(c: WindowCommand): boolean { return c.enabled ? c.enabled() : true; }
 
-  forCombo(combo: string): WindowCommand | undefined { return this.list.find((c) => c.keys === combo || c.also?.includes(combo)); }
+  forCombo(combo: string): WindowCommand | undefined { return this.list.find((c) => !c.native && (c.keys === combo || c.also?.includes(combo))); }
 
   run(id: string): boolean {
     const c = this.get(id);

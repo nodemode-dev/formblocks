@@ -1,11 +1,17 @@
+import { api } from '../io/api';
 import { GRID_LDU, settings } from '../io/settings';
+import { setClickPort, setEmptyDoubleClick, setPaintPort } from '../view/click-hub';
+import { viewExtras } from '../view/extras';
+import { handlesOn, setHandles } from '../view/move-hub';
 import { commands, type WindowCommand } from './commands';
+import { anyDialogOpen } from './dialogs';
+import { currentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { viewport } from './model-view';
-import { notice } from './notice';
-import { angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holding, nextAngleStep, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
+import { notice, noticeError, noticeOver } from './notice';
+import { angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holdPaste, holding, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
 import { runCommand } from './run';
-import { S } from './strings';
+import { S, fill } from './strings';
 
 const selected = (): string[] => docStore.state.selection;
 const some = (): boolean => selected().length > 0;
@@ -58,7 +64,7 @@ function tipOrRoll(which: 'right' | 'forward', sign: number, byStep: boolean): v
 }
 
 function nextAngle(): void {
-  void runCommand('angle.step', { step: nextAngleStep() }).then(() => settings.refresh());
+  void runCommand('angle.next').then(() => settings.refresh());
 }
 
 function duplicate(): void {
@@ -67,12 +73,164 @@ function duplicate(): void {
   void runCommand('part.duplicate', { ids, delta: [GRID_LDU[settings.value.grid_step].across, 0, 0] });
 }
 
+let copiedHere = '';
+
+const typingIn = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+
+async function copyOut(cut: boolean): Promise<void> {
+  const ids = selected();
+  if (!ids.length) return;
+  try {
+    const answer = await api.run(cut ? 'clipboard.cut' : 'clipboard.copy', { ids });
+    const got = answer.result as { text: string; count: number };
+    copiedHere = got.text;
+    const count = fill(got.count === 1 ? S.place.one : S.place.many, { n: got.count });
+    try {
+      await navigator.clipboard.writeText(got.text);
+      notice(fill(E.copied, { count }));
+    } catch {
+      notice(fill(E.copiedHere, { count }));
+    }
+  } catch (err) {
+    noticeError(err);
+  }
+}
+
+const partLines = (text: string): number => text.split(/\r?\n/).filter((l) => /^\s*1\s/.test(l)).length;
+
+function pasteText(text: string): void {
+  const n = partLines(text);
+  if (!n) { notice(E.nothingToPaste); return; }
+  holdPaste(text, n);
+}
+
+async function pasteFromMenu(): Promise<void> {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); } catch { text = ''; }
+  pasteText(partLines(text) ? text : copiedHere);
+}
+
+document.addEventListener('paste', (e) => {
+  if (typingIn(e.target) || typingIn(document.activeElement) || anyDialogOpen()) return;
+  const text = e.clipboardData?.getData('text/plain') ?? '';
+  e.preventDefault();
+  pasteText(partLines(text) ? text : copiedHere);
+});
+
+const PICK_MODES = ['one', 'colour', 'part', 'both', 'attached'] as const;
+type PickMode = (typeof PICK_MODES)[number];
+let pickMode: PickMode = 'one';
+
+function byKind(mode: PickMode, ids: string[], add: boolean): void {
+  const extra = add ? { add: true } : {};
+  const one = docStore.placements.get(ids[0] ?? '');
+  if (mode === 'colour') void runCommand('select.by_colour', one && ids.length === 1 ? { colour: one.colour, ...extra } : extra);
+  else if (mode === 'part') void runCommand('select.by_part', one && ids.length === 1 ? { part: one.part, ...extra } : extra);
+  else if (mode === 'both') void runCommand('select.by_part_colour', { ids, ...extra });
+  else if (mode === 'attached') void runCommand('select.attached', { ids, ...extra });
+}
+
+function nextPickMode(): void {
+  pickMode = PICK_MODES[(PICK_MODES.indexOf(pickMode) + 1) % PICK_MODES.length] ?? 'one';
+  notice(fill(E.pickModeNow, { mode: E.pickModes[pickMode] ?? pickMode }));
+}
+
+let sampling = false;
+
+function startSampler(): void {
+  stamping = brushing = false;
+  sampling = true;
+  notice(E.sampling);
+}
+
+function sample(id: string): void {
+  sampling = false;
+  noticeOver(E.sampling);
+  const p = docStore.placements.get(id);
+  if (p) void runCommand('colours.current', { colour: p.colour });
+}
+
+let stamping = false;
+
+function stamp(): void {
+  sampling = brushing = false;
+  if (some()) { stamping = false; holdCopies(); return; }
+  stamping = true;
+  notice(E.stamping);
+}
+
+function stampFrom(id: string): void {
+  stamping = false;
+  noticeOver(E.stamping);
+  void runCommand('select.set', { ids: [id] });
+  holdCopies([id]);
+}
+
+let brushing = false;
+
+function startBrush(): void {
+  stamping = false;
+  sampling = false;
+  brushing = true;
+  notice(E.brushing);
+}
+
+function brushOn(id: string): void {
+  const p = docStore.placements.get(id);
+  const colour = currentColour();
+  if (p && p.colour !== colour) void runCommand('part.recolour', { ids: [id], colour });
+}
+
+setPaintPort({
+  active: () => brushing,
+  done(ids) {
+    const colour = currentColour();
+    const change = ids.filter((id) => docStore.placements.get(id)?.colour !== colour);
+    if (change.length) void runCommand('part.recolour', { ids: change, colour });
+  },
+});
+
+function selectTool(): void {
+  const was = sampling ? E.sampling : stamping ? E.stamping : brushing ? E.brushing : '';
+  sampling = stamping = brushing = false;
+  togglePivotTool(false);
+  if (was) noticeOver(was);
+}
+
+setClickPort((id, add) => {
+  if (brushing && !add) { brushOn(id); return true; }
+  if (stamping && !add) { stampFrom(id); return true; }
+  if (sampling && !add) { sample(id); return true; }
+  if (pickMode === 'one') return false;
+  byKind(pickMode, [id], add);
+  return true;
+});
+
 function escape(): void {
   if (cancelTurn() || cancelDrag()) return;
+  if (sampling) { sampling = false; noticeOver(E.sampling); return; }
+  if (stamping) { stamping = false; noticeOver(E.stamping); return; }
+  if (brushing) { brushing = false; noticeOver(E.brushing); return; }
   if (holding()) { cancelPick(); return; }
   if (some()) { void runCommand('select.clear'); return; }
   if (docStore.state.editing.length > 1) { void runCommand('submodel.leave'); return; }
   togglePivotTool(false);
+}
+
+const ZOOM_IN = 0.8;
+const inside = (): boolean => docStore.state.editing.length > 1;
+
+function leave(): void {
+  if (inside() && !holding()) void runCommand('submodel.leave');
+}
+
+setEmptyDoubleClick(leave);
+
+function toggleProjection(): void {
+  const x = viewExtras();
+  if (!x) return;
+  x.setOrthographic(!x.orthographic());
+  notice(E.projections[x.orthographic() ? 'orthographic' : 'perspective'] ?? '');
 }
 
 function enter(): void {
@@ -93,9 +251,22 @@ const ed = S.group.edit;
 commands.add(
   c('select.all', E.all, sel, 'brick', 'Mod+A', () => { void runCommand('select.all'); }),
   c('select.invert', E.invert, sel, 'brick', 'Mod+I', () => { void runCommand('select.invert'); }),
+  c('select.sameColour', E.sameColour, sel, 'brick', undefined, () => byKind('colour', selected(), false), undefined, some),
+  c('select.samePart', E.samePart, sel, 'brick', undefined, () => byKind('part', selected(), false), undefined, some),
+  c('select.samePartColour', E.samePartColour, sel, 'brick', undefined, () => byKind('both', selected(), false), undefined, some),
+  c('select.attached', E.attached, sel, 'brick', undefined, () => byKind('attached', selected(), false), undefined, some),
+  c('select.pickMode', E.pickMode, sel, 'brick', 'Q', nextPickMode),
+  c('colours.sampler', E.sampler, ed, 'brick', 'I', startSampler),
+  c('edit.stamp', E.stamp, ed, 'duplicate', 'C', stamp),
+  c('colours.brush', E.brush, ed, 'brick', 'B', startBrush),
+  c('edit.handles', E.handles, ed, 'next', 'M', () => setHandles(!handlesOn())),
+  c('edit.selectTool', E.selectTool, sel, 'brick', 'V', selectTool),
   c('edit.escape', E.escape, sel, 'close', 'Escape', escape),
   c('edit.delete', E.del, ed, 'delete', 'Delete', () => { if (some()) void runCommand('part.delete', { ids: selected() }); }, ['Backspace'], some),
   c('edit.duplicate', E.duplicate, ed, 'duplicate', 'Mod+D', duplicate, undefined, some),
+  c('edit.copy', E.copy, ed, 'duplicate', 'Mod+C', () => { void copyOut(false); }, undefined, some),
+  c('edit.cut', E.cut, ed, 'delete', 'Mod+X', () => { void copyOut(true); }, undefined, some),
+  { ...c('edit.paste', E.paste, ed, 'duplicate', 'Mod+V', () => { void pasteFromMenu(); }), native: true },
   c('place.drop', E.drop, ed, 'brick', 'Space', () => { void drop(); }, undefined, holding),
   c('edit.turn', E.turn, ed, 'rotate', 'R', () => turn('y', 1)),
   c('edit.turnBack', E.turnBack, ed, 'rotate', 'Shift+R', () => turn('y', -1)),
@@ -127,4 +298,8 @@ commands.add(
   c('edit.showAll', E.showAll, ed, 'eye', 'Shift+H', () => { void runCommand('part.show'); }),
   c('edit.hideOthers', E.hideOthers, ed, 'eyeOff', 'Alt+H', () => { if (some()) void runCommand('part.hide_others', { ids: selected() }); }),
   c('submodel.enterSelected', E.enter, S.group.model, 'submodel', 'Enter', enter),
+  c('submodel.leaveLevel', E.leave, S.group.model, 'submodel', undefined, leave, undefined, inside),
+  c('view.zoomIn', E.zoomIn, S.group.view, 'fit', 'Mod+=', () => viewExtras()?.zoom(ZOOM_IN), ['Mod+Shift++', 'Mod++']),
+  c('view.projection', E.projection, S.group.view, 'fit', 'P', toggleProjection),
+  c('view.zoomOut', E.zoomOut, S.group.view, 'fit', 'Mod+-', () => viewExtras()?.zoom(1 / ZOOM_IN), ['Mod+Shift+_']),
 );

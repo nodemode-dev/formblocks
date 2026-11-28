@@ -100,6 +100,39 @@ jobs:
           sys.exit(1 if bad else 0)
           PY
 
+  desktop:
+    needs: [frontend, backend]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install as formcompiler does
+        run: |
+          ./formblocks install --lite
+          ./formblocks install-desktop
+      - name: Freeze the engine and run its self-check
+        run: ./formblocks freeze
+      - name: Type check the shell with the frozen engine in place
+        working-directory: src-tauri
+        run: cargo check --locked
+
   agents:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

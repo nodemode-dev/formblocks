@@ -7,14 +7,17 @@ import { Dialog } from './dialogs';
 import { el, patchList, q, setHidden, setText } from './dom';
 import { notice, noticeError } from './notice';
 import { keepHolding, setKeepHolding } from './placing';
+import { roving, settleRoving } from './roving';
 import { runCommand } from './run';
+import { fadeOn, onFade, setFade } from './step-strip';
 import { S, fill } from './strings';
 import { currentTheme, onTheme, setTheme, type Theme } from './themes';
 
 const T = S.prefs;
 
-type Page = 'general' | 'appearance' | 'keys' | 'library';
-const PAGES: Page[] = ['general', 'appearance', 'keys', 'library'];
+type Page = 'general' | 'building' | 'appearance' | 'keys' | 'library';
+const PAGES: Page[] = ['general', 'building', 'appearance', 'keys', 'library'];
+const ANGLES = ['90', '45', '22.5', '15', '5', '1'] as const;
 
 function row(words: string, label: string, note: string, control: HTMLElement): HTMLElement {
   const r = el(`<div class="ui-pref-row"><div class="ui-pref-text"><div class="ui-pref-label"></div><div class="ui-note ui-pref-note"></div></div><div class="ui-pref-control"></div></div>`);
@@ -57,17 +60,20 @@ class Preferences extends Dialog {
     layout.prepend(this.nav);
     const holder = q(layout, '.ui-pref-pages');
     for (const p of PAGES) {
-      const tab = el<HTMLButtonElement>(`<button class="ui-pref-tab" type="button" role="tab">${T.pages[p]}</button>`);
+      const tab = el<HTMLButtonElement>(`<button class="ui-pref-tab" type="button" role="tab" id="ui-pref-tab-${p}" aria-controls="ui-pref-page-${p}">${T.pages[p]}</button>`);
       tab.addEventListener('click', () => this.show(p));
       this.nav.append(tab);
       this.tabs.set(p, tab);
-      const page = el(`<section class="ui-pref-page" role="tabpanel"><div class="ui-pref-rows"></div><div class="ui-pref-foot"></div></section>`);
+      const page = el(`<section class="ui-pref-page" role="tabpanel" id="ui-pref-page-${p}" aria-labelledby="ui-pref-tab-${p}"><div class="ui-pref-rows"></div><div class="ui-pref-foot"></div></section>`);
       holder.append(page);
       this.pages.set(p, page);
     }
     this.body.append(this.search, layout);
+    this.nav.setAttribute('aria-orientation', 'vertical');
+    roving(this.nav, () => [...this.tabs.values()], (tab) => tab.click());
     this.search.addEventListener('input', () => this.filter());
     this.general();
+    this.building();
     this.appearance();
     this.keys();
     this.library();
@@ -112,6 +118,30 @@ class Preferences extends Dialog {
     this.reset('general', () => {
       setKeepHolding(true);
       void Promise.all([runCommand('snap.set', { on: true }), runCommand('grid.step', { step: 'stud' }), runCommand('overlap.set', { on: false }), runCommand('overlap.nested', { on: false })]).then(() => settings.refresh());
+      paint();
+    });
+  }
+
+  private building(): void {
+    const angle = choice<string>(T.angle.label, ANGLES.map((a) => [a, fill(T.angle.value, { n: a })]));
+    angle.addEventListener('change', () => { void runCommand('angle.step', { step: Number(angle.value) }).then(() => settings.refresh()); });
+    const fade = toggle(T.fade.label);
+    fade.addEventListener('change', () => setFade(fade.checked));
+    this.rows('building').append(
+      row('angle step turn rotate degrees', T.angle.label, T.angle.note, angle),
+      row('fade dim earlier steps walk', T.fade.label, T.fade.note, fade),
+    );
+    const paint = (): void => {
+      const v = String(settings.value['angle_step'] ?? 90);
+      angle.value = ANGLES.find((a) => Number(a) === Number(v)) ?? '90';
+      fade.checked = fadeOn();
+    };
+    settings.onChange(paint);
+    onFade(paint);
+    paint();
+    this.reset('building', () => {
+      setFade(true);
+      void runCommand('angle.step', { step: 90 }).then(() => settings.refresh());
       paint();
     });
   }
@@ -206,6 +236,7 @@ class Preferences extends Dialog {
   show(p: Page): void {
     this.page = p;
     for (const [name, tab] of this.tabs) tab.setAttribute('aria-selected', String(name === p));
+    settleRoving([...this.tabs.values()], this.tabs.get(p));
     this.filter();
   }
 

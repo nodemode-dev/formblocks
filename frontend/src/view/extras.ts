@@ -20,6 +20,9 @@ export interface ViewExtras {
   setFade(on: boolean): void;
   setLastStep(step: number | null): void;
   fitTo(ids: string[]): boolean;
+  zoom(factor: number): void;
+  orthographic(): boolean;
+  setOrthographic(on: boolean): void;
   stats(): ViewStats;
   ready(): Promise<void>;
 }
@@ -65,6 +68,13 @@ export function bindExtras(host: ExtrasHost): ViewExtras {
       if (box.isEmpty()) return false;
       host.frame(box);
       return true;
+    },
+    zoom(factor) {
+      host.rig.zoom(factor, null);
+    },
+    orthographic: () => host.rig.orthographic,
+    setOrthographic(on) {
+      host.rig.setOrthographic(on);
     },
     stats() {
       const info = host.renderer.info.render;

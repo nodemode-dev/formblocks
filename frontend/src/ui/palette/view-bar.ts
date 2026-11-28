@@ -1,4 +1,5 @@
 import { setAttr, setClass, setText } from '../dom';
+import { roving, settleRoving } from '../roving';
 import { glyph } from './glyphs';
 import { WORDS } from './strings';
 import './view-bar.css';
@@ -52,6 +53,7 @@ export class ViewBar {
       this.sizeBtns.set(size, btn);
       sizes.appendChild(btn);
     }
+    roving(sizes, () => [...this.sizeBtns.values()], (btn) => btn.click(), false);
     this.node.append(this.backBtn, this.label, this.restoreBtn, this.printedBtn, sizes);
   }
 
@@ -84,6 +86,7 @@ export class ViewBar {
       setAttr(btn, 'aria-checked', name === size ? 'true' : 'false');
       setClass(btn, 'is-on', name === size);
     }
+    settleRoving([...this.sizeBtns.values()], this.sizeBtns.get(size));
   }
 
   private button(svg: string, label: string, cls: string): HTMLButtonElement {

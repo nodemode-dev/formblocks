@@ -48,6 +48,8 @@ export class RowScroller<T> {
   get current(): number { return this.cur; }
   itemAt(index: number): T | undefined { return this.items[index]; }
 
+  get currentIndex(): number { return this.cur; }
+
   setItems(items: T[]): void {
     const before = this.cur >= 0 ? this.items[this.cur] : undefined;
     const kept = before === undefined ? '' : this.o.key(before);
@@ -212,7 +214,7 @@ export class RowScroller<T> {
         return;
       case 'Enter':
       case ' ':
-        if (!this.o.activate || this.cur < 0) return;
+        if (!this.o.activate || this.cur < 0 || (e.key === 'Enter' && (e.ctrlKey || e.metaKey || e.altKey))) return;
         e.preventDefault();
         this.o.activate(this.items[this.cur] as T, this.cur, e);
         return;

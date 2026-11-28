@@ -11,3 +11,6 @@
 .ui-menu-icon { display: inline-flex; color: var(--text-muted); }
 .ui-menu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-menu-meta { color: var(--text-muted); font-size: var(--fs-11); }
+.ui-row-menu { position: fixed; top: 0; left: 0; width: auto; min-width: calc(var(--menu-w) * 0.8); max-width: var(--menu-w); }
+.ui-name-field { display: grid; gap: var(--space-2); }
+.ui-name-field .ui-input { width: 100%; height: var(--ctl); }

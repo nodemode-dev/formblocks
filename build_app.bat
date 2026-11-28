@@ -1,21 +1,27 @@
 @echo off
-setlocal enabledelayedexpansion
+setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0"
 set "CFG="
 set "OPEN=0"
 set "CLEAN=0"
+set "CARGO_TARGET_DIR="
+if defined FORMBLOCKS_CARGO_TARGET_DIR set "CARGO_TARGET_DIR=%FORMBLOCKS_CARGO_TARGET_DIR%"
+set "TARGET=src-tauri\target"
+if defined CARGO_TARGET_DIR set "TARGET=%CARGO_TARGET_DIR%"
 :parse
 if "%~1"=="" goto parsed
 if /i "%~1"=="--no-install" ( shift & goto parse )
 if /i "%~1"=="--install" ( shift & goto parse )
 if /i "%~1"=="--open" ( set "OPEN=1" & shift & goto parse )
 if /i "%~1"=="--clean" ( set "CLEAN=1" & shift & goto parse )
-if /i "%~1"=="--config" (
-  if "%~2"=="" goto usage
-  set CFG=!CFG! --config "%~2"
-  shift & shift & goto parse
-)
+if /i "%~1"=="--config" goto config
 goto usage
+:config
+if "%~2"=="" goto usage
+set CFG=%CFG% --config "%~2"
+shift
+shift
+goto parse
 :usage
 echo build_app.bat [--no-install] [--install] [--open] [--clean] [--config FILE]
 echo   builds the FormBlocks desktop app from this folder, start to finish
@@ -47,7 +53,7 @@ call setup\install_desktop.bat || exit /b 1
 if "%CLEAN%"=="1" (
   echo [formblocks] == cleaning earlier builds
   pushd src-tauri
-  cargo clean
+  if defined CARGO_TARGET_DIR ( cargo clean --release -p formblocks ) else ( cargo clean )
   popd
   if exist backend\build\pyinstaller rmdir /s /q backend\build\pyinstaller
   if exist backend\dist-engine rmdir /s /q backend\dist-engine
@@ -60,11 +66,11 @@ echo [formblocks] == freezing the engine
 call setup\freeze_backend.bat || exit /b 1
 
 echo [formblocks] == building the desktop app
-call frontend\node_modules\.bin\tauri.cmd build !CFG!
+call frontend\node_modules\.bin\tauri.cmd build %CFG%
 if errorlevel 1 (
   echo [formblocks] error: tauri build failed
   exit /b 1
 )
-echo [formblocks] bundles are in src-tauri\target\release\bundle
-if "%OPEN%"=="1" if exist src-tauri\target\release\formblocks.exe start "" src-tauri\target\release\formblocks.exe
+echo [formblocks] bundles are in "%TARGET%\release\bundle"
+if "%OPEN%"=="1" if exist "%TARGET%\release\formblocks.exe" start "" "%TARGET%\release\formblocks.exe"
 exit /b 0

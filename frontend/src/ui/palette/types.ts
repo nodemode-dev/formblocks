@@ -10,9 +10,10 @@ export interface PartsPalette { refresh(): void; focusSearch(): void; dispose():
 export interface ColourDeps {
   get(path: string): Promise<any>;
   onChoose(code: number): void;
+  onStar(code: number): void;
 }
 
-export interface ColourPalette { setCurrent(code: number): void; dispose(): void }
+export interface ColourPalette { setCurrent(code: number): void; setUsed(codes: number[]): void; setFavourites(codes: number[]): void; dispose(): void }
 
 export interface Hit { name: string; description: string; category: string; keywords: string[]; movedTo: string; missing: boolean }
 

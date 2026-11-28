@@ -13,6 +13,8 @@ cd formblocks
 ./formblocks               # the engine and the window together
 ```
 
+The launcher opens no browser: it prints its two addresses, you open `http://localhost:5330` yourself, and it runs until you close its terminal. `./formblocks serve` has the engine serve the built window on `http://127.0.0.1:8330` instead; it gives its key to the first page that loads, so use one tab there (a second shows "The engine did not answer").
+
 On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. Neither has been run yet; only Linux has run FormBlocks from source.
 
 | Service | Address | Notes |
@@ -55,6 +57,6 @@ CI also boots the engine and probes `/api/health`, runs `bash -n` over the shell
 
 ## The desktop app and releases
 
-`./formblocks install-desktop` checks the toolchain, `./formblocks desktop dev` runs the shell and `./build_app` builds and installs it. The bundle takes its icons from `src-tauri/icons`, made from the owner's art in `assets/`. One desktop build has been run, on Linux x64 (a deb and an AppImage, unsigned, made as formcompiler makes them). Its frozen engine started, the window drew under a virtual display with software WebGL and opened the sample car, and closing it ended every process. The macOS and Windows builds, signing, the updater and the rpm have not been run.
+`./formblocks install-desktop` checks the toolchain, `./formblocks desktop dev` runs the shell and `./build_app` builds and installs it. The bundle takes its icons from `src-tauri/icons`, made from the owner's art in `assets/`. One desktop build has been run, on Linux x64 (a deb, an rpm and an AppImage, unsigned, made as formcompiler makes them). Each frozen engine started, the window drew under a virtual display with software WebGL and opened the sample car, and closing it ended every process. The macOS and Windows builds, signing and the updater have not been run. A start that fails shows the engine's reason in a dialog and ends the app; the same reasons print as one `formblocks-start-error:` line from the engine.
 
 Nothing in this repository pushes, signs or publishes a release. The family's compiler, formcompiler, builds each release from `apps/formblocks.json` after `ci.yml` has passed on a `compile_vX.Y.Z` branch, and an owner publishes it. `docs/RELEASE.md` lists the version sites a release bumps by hand and says what formcompiler runs.

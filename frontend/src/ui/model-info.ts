@@ -50,6 +50,7 @@ function panel(): string {
     `<section class="ui-info-group"><h3 class="ui-info-h">${I.model}</h3>`,
     FIELDS.map(field).join(''),
     `<label class="ui-info-field"><span class="ui-info-label">${I.licence}</span><select class="ui-input" data-field="licence"><option value="">${I.noLicence}</option></select></label>`,
+    '<p class="ui-note ui-info-differs" aria-live="polite"></p>',
     '</section>',
     `<section class="ui-info-group"><h3 class="ui-info-h">${I.counts}</h3><dl class="ui-info-facts ui-info-nums">${COUNTS.map(([k, l]) => fact(k, l)).join('')}</dl></section>`,
     `<section class="ui-info-group"><h3 class="ui-info-h">${I.size}</h3><dl class="ui-info-facts">${SIZES.map(([k, l]) => fact(k, l)).join('')}</dl></section>`,
@@ -77,7 +78,16 @@ tabHost('info', (host) => {
   const values = new Map(Array.from(host.querySelectorAll<HTMLElement>('dd[data-v]')).map((d) => [d.dataset.v ?? '', d]));
   const none = q(host, '.ui-info-none');
   const missing = q(host, '.ui-info-missing');
+  const differs = q(host, '.ui-info-differs');
   let info: Info | null = null;
+
+  const paintDiffers = (): void => {
+    const file = info?.path?.split(/[\\/]/).pop() ?? '';
+    const stem = (n: string): string => n.replace(/\.[^.]*$/, '').toLowerCase();
+    const on = !!info && !!file && stem(file) !== stem(info.name);
+    setText(differs, on && info ? fill(I.differs, { file, name: info.name }) : '');
+    setTitle(differs, on && info ? fill(I.differsHint, { file, name: info.name }) : '');
+  };
 
   const put = (key: string, text: string): void => {
     const node = values.get(key);
@@ -108,6 +118,7 @@ tabHost('info', (host) => {
   const paint = (): void => {
     for (const [k] of FIELDS) paintField(k);
     paintLicences(info?.licences ?? []);
+    paintDiffers();
     const a = info;
     put('path', a ? a.path ?? I.notSaved : '');
     put('format', a ? (a.kind ? I.kinds[a.kind] ?? a.kind : I.notSaved) : '');

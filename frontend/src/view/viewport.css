@@ -21,6 +21,10 @@
   cursor: grabbing;
 }
 
+.fb-view-canvas.is-on-handle {
+  cursor: move;
+}
+
 .fb-view-box {
   position: absolute;
   left: 0;
@@ -35,4 +39,32 @@
 
 .fb-view-box[data-touch] {
   border-style: dashed;
+}
+
+.ui-hud-angle {
+  position: absolute;
+  left: 50%;
+  bottom: var(--hud-pad);
+  width: calc(var(--cell-w) * 1.5);
+  height: var(--ctl-md);
+  transform: translateX(-50%);
+  padding: 0 var(--space-2);
+  border: var(--line-w) solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--hud-bg);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  cursor: text;
+}
+
+.ui-hud-angle[data-shown='false'] {
+  visibility: hidden;
+}
+
+.ui-hud-angle:focus-visible {
+  outline: var(--focus-w) solid var(--accent-color);
+  outline-offset: var(--focus-offset);
 }

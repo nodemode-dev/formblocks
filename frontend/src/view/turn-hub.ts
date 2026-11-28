@@ -62,9 +62,16 @@ export function setDialView(next: DialView | null): void {
   next?.state(state);
 }
 
+const watchers = new Set<(spec: DialSpec | null) => void>();
+
+export function onDial(fn: (spec: DialSpec | null) => void): void {
+  watchers.add(fn);
+}
+
 export function showDial(next: DialSpec | null): void {
   spec = next;
   view?.show(next);
+  for (const fn of watchers) fn(next);
 }
 
 export function dialShown(): DialSpec | null {

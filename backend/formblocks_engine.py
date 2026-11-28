@@ -35,10 +35,10 @@ def selfcheck() -> int:
         info["commands"] = len(registry.catalogue())
         info["tools"] = len(mcp.tool_list())
         from app.connect import overrides
-        from app.connect.kinds import clip, hinge, stud
+        from app.connect.kinds import axle, clip, hinge, pin, stud
         from app.library import categories
 
-        gone = [str(p) for p in (stud.DATA_FILE, clip.DATA_FILE, hinge.DATA_FILE, overrides.DEFAULT_PATH, categories.DATA_FILE) if not p.is_file()]
+        gone = [str(p) for p in (stud.DATA_FILE, clip.DATA_FILE, hinge.DATA_FILE, pin.DATA_FILE, axle.DATA_FILE, overrides.DEFAULT_PATH, categories.DATA_FILE) if not p.is_file()]
         info["data_files"] = "missing: " + ", ".join(gone) if gone else "ok"
         import pkgutil
 
@@ -96,6 +96,27 @@ def watch_parent() -> None:
     threading.Thread(target=run, name="formblocks-parent-watch", daemon=True).start()
 
 
+START_ERROR = "formblocks-start-error: "
+
+
+def start_error(text: str, code: int) -> int:
+    print(START_ERROR + " ".join(text.split()), file=sys.stderr, flush=True)
+    return code
+
+
+def port_free(host: str, port: int) -> bool:
+    import socket
+
+    try:
+        with socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET, socket.SOCK_STREAM) as probe:
+            if os.name == "posix":
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            probe.bind((host, port))
+    except OSError:
+        return False
+    return True
+
+
 def run_cli(argv: list[str]) -> int:
     from app.automation import cli
 
@@ -134,26 +155,41 @@ def main() -> int:
     runtime.apply_switches(sys.argv[1:])
     from app.core import config
 
-    data = config.data_dir()
+    unwritable = "FormBlocks cannot write its data folder {} ({}). Make that folder writable, or start FormBlocks with --user-data-dir naming a folder you can write."
     try:
+        data = config.data_dir()
+    except OSError as err:
+        return start_error(unwritable.format(err.filename or os.environ.get("FORMBLOCKS_DATA_DIR") or "", err.strerror or err), 4)
+    try:
+        probe = data / f".write-check-{os.getpid()}"
+        probe.write_text("", encoding="utf-8")
+        probe.unlink()
         runtime.claim(data)
     except runtime.AlreadyRunning as err:
-        print(err, file=sys.stderr)
-        return 2
+        return start_error(f"{err} Close that copy first, or start this one with --user-data-dir naming another folder.", 2)
+    except OSError as err:
+        return start_error(unwritable.format(data, err.strerror or err), 4)
     watch_parent()
     bundled = os.path.join(resource_dir(), "frontend_dist")
     if os.path.isdir(bundled):
         os.environ.setdefault("FORMBLOCKS_DIST", bundled)
     os.environ.setdefault("FORMBLOCKS_DESKTOP", "1")
-    import uvicorn
+    port = int(os.environ.get("FORMBLOCKS_PORT", "0") or 0)
+    host = os.environ.get("FORMBLOCKS_HOST", "127.0.0.1")
+    if port and not port_free(host, port):
+        runtime.release(data)
+        return start_error(f"Port {port} on {host} is taken by another program, perhaps another FormBlocks. Close it, or set FORMBLOCKS_PORT to a free port (0 lets the engine choose one).", 3)
+    try:
+        import uvicorn
 
-    from app.core import guard
-    from app.main import app as fastapi_app
+        from app.core import guard
+        from app.main import app as fastapi_app
+    except Exception as err:
+        runtime.release(data)
+        return start_error(f"The FormBlocks engine could not load ({err.__class__.__name__}: {err}). Reinstall FormBlocks.", 5)
 
     if guard.stdout_mode():
         print(guard.KEY_LINE + guard.TOKEN, flush=True)
-    port = int(os.environ.get("FORMBLOCKS_PORT", "0") or 0)
-    host = os.environ.get("FORMBLOCKS_HOST", "127.0.0.1")
     if host.strip().lower() not in guard.LOOPBACK:
         print("[formblocks] warning: FORMBLOCKS_HOST=%s makes the engine listen beyond this computer; it answers only requests whose Host is 127.0.0.1 or localhost" % host, file=sys.stderr, flush=True)
     server = uvicorn.Server(uvicorn.Config(fastapi_app, host=host, port=port, log_level="info"))

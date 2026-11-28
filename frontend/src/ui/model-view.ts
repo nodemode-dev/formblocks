@@ -84,6 +84,8 @@ onShellMounted(({ hosts }) => {
       onPointer: (ray, phase) => { for (const fn of pointer) if (fn(ray, phase)) return; },
     });
   } catch (err) {
+    const none = host.parentElement?.querySelector<HTMLElement>('.ui-no-webgl');
+    if (none) none.hidden = false;
     noticeError(err);
     return;
   }

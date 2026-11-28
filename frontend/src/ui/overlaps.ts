@@ -70,7 +70,7 @@ settings.onChange(() => {
 whenViewport(() => { void mark(); });
 
 commands.add(
-  { id: 'overlap.nested.toggle', title: T.nested.title, summary: T.nested.summary, icon: 'nested', group: S.group.view, run: () => { void runCommand('overlap.nested', { on: !nestedOn() }).then(() => settings.refresh()); } },
+  { id: 'overlap.nested.toggle', title: T.nested.title, summary: T.nested.summary, icon: 'nested', group: S.group.view, run: () => { void runCommand('overlap.nested_toggle').then(() => settings.refresh()); } },
   { id: 'overlap.review', title: T.check.title, summary: T.check.summary, icon: 'overlap', group: S.group.model, run: () => { void review(); } },
 );
 

@@ -3,6 +3,7 @@ set -e
 source "$(dirname "$0")/lib.sh"
 [ -f "$FORMBLOCKS_ROOT/frontend/dist/index.html" ] || "$FORMBLOCKS_ROOT/setup/build_frontend"
 app_venv
+if app_port_busy "$FORMBLOCKS_PORT"; then app_die "port $FORMBLOCKS_PORT on 127.0.0.1 is taken, perhaps by another FormBlocks; stop it, or set FORMBLOCKS_PORT to a free port"; fi
 cd "$FORMBLOCKS_ROOT/backend"
 export FORMBLOCKS_DIST="$FORMBLOCKS_ROOT/frontend/dist"
 app_say "serving http://127.0.0.1:$FORMBLOCKS_PORT"

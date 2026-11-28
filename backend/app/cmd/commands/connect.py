@@ -17,7 +17,7 @@ from app.services import connect_host
     "List a library part's connectors as the connection model derives them: kind, position, axis, ref, length, index and where each came from, with the counts, the body box and the footprint; kind keeps only connectors of one kind.",
     params=(
         Param("part", "string", "The part's file name, such as 3001.dat (3001 is read as 3001.dat).", True, args.NAME_MAX),
-        Param("kind", "string", "Only connectors of this kind, such as stud, anti_stud, clip, bar or hinge_click_1; every kind when left out. Counts always cover every kind.", False, args.NAME_MAX),
+        Param("kind", "string", "Only connectors of this kind, such as stud, anti_stud, clip, bar, hinge_click_1, pin, pin_friction, pin_hole, axle or axle_hole; every kind when left out. Counts always cover every kind.", False, args.NAME_MAX),
     ),
     kind="read",
 )

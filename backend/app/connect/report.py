@@ -33,9 +33,17 @@ def table(info: PartInfo) -> str:
     title = f"{info.name}: {info.description}".rstrip(": ")
     if not info.found:
         return f"{title}\n\nNot in the library."
-    lines = [title, "", "| kind | position | axis | from |", "| --- | --- | --- | --- |"]
+    wide = any(c.ref is not None or c.length > 0 for c in info.connectors)
+    if wide:
+        lines = [title, "", "| kind | position | axis | ref | length | from |", "| --- | --- | --- | --- | --- | --- |"]
+    else:
+        lines = [title, "", "| kind | position | axis | from |", "| --- | --- | --- | --- |"]
     for c in info.connectors:
-        lines.append(f"| {c.kind} | {_vector(c.position)} | {_vector(c.axis)} | {_source(c)} |")
+        if wide:
+            ref = "" if c.ref is None else _vector(c.ref)
+            lines.append(f"| {c.kind} | {_vector(c.position)} | {_vector(c.axis)} | {ref} | {_number(c.length)} | {_source(c)} |")
+        else:
+            lines.append(f"| {c.kind} | {_vector(c.position)} | {_vector(c.axis)} | {_source(c)} |")
     if not info.connectors:
         lines.append("| none | | | |")
     counts: dict[str, int] = {}

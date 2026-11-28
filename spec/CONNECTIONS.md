@@ -2,11 +2,11 @@
 
 FormBlocks' own model of where parts connect and how a dragged part seats on another. The LDraw library describes shapes only and records nothing about connections, so every rule here is our own design, derived from the geometry of official library files and from the LDraw specifications summarised in `spec/LDRAW.md`. No other program's connection data, format or documentation was read or used. Statements taken from LDraw documents or measured in a library file carry a source key in square brackets, listed under "Sources" at the foot; everything without a key is our own design.
 
-Version 0.1.0. Written for Phase 5 of the development plan. The code lives in `backend/app/connect/`. Clips, bars and hinges were added in 0.5.0 (see "Clips and bars", "Hinges" and "Snapping clips and hinges").
+Version 0.1.0. Written for Phase 5 of the development plan. The code lives in `backend/app/connect/`. Clips, bars and hinges were added in 0.5.0 (see "Clips and bars", "Hinges" and "Snapping clips and hinges"), pins and axles in 0.6.0 (see "Pins and axles").
 
 ## Scope of this pass
 
-- Two connector kinds in 0.1.0: `stud` and `anti_stud`. 0.5.0 adds two modules: the clip module (`clip` and `bar`) and the hinge module (three pairs of hinge halves). Pins, axles, ball joints and flexible parts are later kinds, added as modules without changing the service (see "Adding a kind" and "Left for later").
+- Two connector kinds in 0.1.0: `stud` and `anti_stud`. 0.5.0 adds two modules: the clip module (`clip` and `bar`) and the hinge module (three pairs of hinge halves). 0.6.0 adds the pin module (`pin`, `pin_friction` and `pin_hole`) and the axle module (`axle` and `axle_hole`). Ball joints and flexible parts are later kinds, added as modules without changing the service (see "Adding a kind" and "Left for later").
 - Snapping while a part is dragged, a grid when nothing snaps, an overrides file for parts the derivation gets wrong, and the overlap check (the coarse check `spec/NAMES.md` names), which can be switched off.
 - All coordinates are LDraw coordinates in LDU, with -Y up [LDRAW]. The conversion to the window's scene happens only in the engine's mesh output [LDRAW]; nothing in this document is in scene coordinates.
 
@@ -148,9 +148,24 @@ Bricks and plates are open boxes: walls round the footprint, a ceiling 4 LDU abo
 7. Enclosed: four horizontal rays from `(cx, yb - 2, cz)` in +x, -x, +z and -z each hit a triangle of the part. A point in open air outside the part, such as the missing corner of an L-shaped plate, fails because a ray going outward meets nothing.
 8. Every candidate that passes 5, 6 and 7 is an anti-stud with `position = c` and `axis = (0, 1, 0)`.
 
+### Rule G on the body the studs belong to
+
+Decided in 0.6.0. A plate that carries a clip, a handle or a hinge finger on its side has that feature in its lowest 8 LDU, so step 2 measures an outline wider than the plate, the outline is not whole cells, and rule G gave nothing: such a plate had no anti-stud and could not seat on studs from above. The receptacles belong to the body the studs stand on, not to the whole outline, so when rule G on the outline gives no anti-stud, it runs once more on the body:
+
+1. The body's studs: the part's `stud` connectors whose axis is within 5 degrees of `(0, -1, 0)`, from the walk, after settling.
+2. The body footprint: from the least stud x less 10 to the greatest plus 10, and the same in z. Every one of those studs must lie on a cell centre of it (its offset from the first cell centre within 0.5 LDU of a multiple of 20), and the footprint must lie inside the outline of step 2 grown by 0.5 LDU and differ from it by more than 0.5 LDU on at least one edge (a body as wide as the outline is the outline, already tried); otherwise the body rule gives nothing.
+3. The body's bottom plane: the greatest y of the vertices strictly inside the body footprint (more than 0.5 LDU in from each edge). A side feature that reaches lower than the body, as the clip of `6019.dat` does by 2 LDU, does not move it.
+4. The body's walls: among the vertices from that plane up 8 LDU and within the body footprint grown by 0.5, the least and greatest x and z must lie within 0.5 LDU of the footprint's edges, so the studs' rectangle is the part's own underside and not a smaller patch of it.
+5. Steps 4 to 8 then run on the body footprint and its bottom plane exactly as on an outline. The anti-studs found carry `source` `grid`, as any rule G anti-stud does.
+
+Why the studs: they are the one feature of a plate the derivation already knows to sit on the 20 LDU grid, and the side features never carry them. A part with no upward stud (a tile with a clip) gets nothing from this rule.
+
+What it changes: only parts whose outline rule G found no anti-stud, and of those only parts with upward studs, can gain anti-studs. A part whose outline gives even one rule G anti-stud is never looked at again, so every brick, plate, tile and slope of the worked examples keeps its connectors to the last digit, and so does the brick-on-brick table. The survey of the 2026-10 library in `backend/app/connect/HASHOUT_LOG.md` lists every part that gained or lost.
+
 ### Where it will be wrong
 
-- Footprints that are not whole cells (round and curved parts with no square outline, wedges, parts with side lugs in the lowest 8 LDU): rule G gives nothing, and only rule T speaks. The overrides file fills in.
+- Footprints that are not whole cells (round and curved parts with no square outline, wedges, parts with side lugs in the lowest 8 LDU): rule G on the outline gives nothing. Since 0.6.0 rule G on the body speaks for such a part when it has upward studs whose rectangle is its underside; a part without upward studs (a tile with a clip), or whose studs do not lie on one grid of cells, still gets only rule T. The overrides file fills in.
+- A side feature that reaches lower than the body keeps the outline's bottom plane for everything but rule G: the clip of `6019.dat` hangs 2 LDU below its plate, so the blocked-stud test looks at y = 10 and never finds a stud under that plate blocked, and on the ground the plate seats on the lattice with its clip 2 LDU into the ground. With the overlap check on, the solids refuse a seat where the clip cuts into another part.
 - Undersides with several levels (a brick with a step cut into its underside, an inverted slope whose bottom is narrower than its top, a bracket): rule G judges only the lowest plane and may miss receptacles in a higher recess.
 - Solid-looking bottoms that still take studs through holes smaller than the 3 LDU probe pattern: missed.
 - A cavity shallower than 3.9 LDU above a cell (some parts with a thick bottom and short holes): missed.
@@ -178,7 +193,7 @@ The library's reference describes its clip primitives as made "to hold an 8LDu d
 
 - `position`: one end of the bar's free length, on its axis.
 - `axis`: along the bar, from that end to the other. Again the direction is a line, not a facing.
-- `ref`: `null`; a bar is round.
+- `ref`: decided in 0.6.0, the side of the bar its own part is on: a unit vector at right angles to `axis`, from the bar's axis toward the part's material that lies round the free length beyond the jaws (see "Deriving bars", step 5). `null` when nothing of the part lies round it there, as on a Bar 3L, or when what lies there is spread evenly round it. A bar is still round: the ref says where a clip's body may not go, not how the bar is turned.
 - `length`: the free length, the stretch of the bar where jaws fit round it, in LDU.
 - Mates with: `clip`.
 
@@ -227,6 +242,7 @@ No primitive marks a bar. Bars are drawn with the library's ordinary cylinders [
 2. Joining. Candidates on one line (axes parallel within 5 degrees, each one's ends within 0.05 LDU of the other's line) whose stretches overlap or meet within 0.5 LDU are one stretch.
 3. Free samples. Each stretch is sampled every 1 LDU, starting 0.5 in from its first end. A sample is free when eight probes from it, at right angles to the axis and 45 degrees apart, each running from radius 4.25 to radius 7.75, cross no triangle of the part. 7.75 is just over the outer radius of the thickest jaws read, 7.537 in `clip12.dat` and `clip13.dat` [PART-2]: a free sample is a place where those jaws could close. A hole of radius 4 has material round it, the solid bar under a 1 x N plate stands 2 LDU from the cavity's walls, and a bar's ends run into what holds them; none of these samples is free.
 4. Bars. Each run of consecutive free samples whose span is at least 6 LDU is one bar: `position` at the run's first end (its first sample less 0.5), `axis` along the stretch, `length` the run's span (its number of samples, in LDU). 6 is the jaws' width less 1 LDU at each side, so a handle whose free part is a clip's width, measured to the sampling step, still counts.
+5. The side, added in 0.6.0. From every sample of the run, the same eight directions are probed again, each from radius 7.75 to radius 12, beyond the thickest jaws. A direction whose probe crosses a triangle of the part at any sample is taken. The bar's `ref` is the sum of the taken directions, normalised; it is `null` when no direction is taken or the sum is shorter than 0.000001. 12 is past the back of the clips read: the neck of `clip3.dat` in `6019.dat` and of `clip2.dat` in `4085c.dat` meets its plate 10 LDU behind the grip's centre, so a clip's body begins within that reach, and a part's material that near the bar is where such a body would be.
 
 A bar's triangles count in the body box; a clip's too.
 
@@ -236,6 +252,7 @@ A bar's triangles count in the body box; a clip's too.
 - Every free radius 4 rod is a bar, including rods not made to be gripped, such as a lever's shaft. That errs on the side of snapping, as studs do.
 - Jaws thinner than 7.75 fit a little nearer an end than the free length says; the free length is the stretch where every clip read fits.
 - A bar crossing another part's geometry within the same part (a ring round a pole) splits into two bars, which is right, but a ring thinner than the 1 LDU sampling step may be missed.
+- A bar's side is one direction. A bar with its part on two opposite sides gets the sum of the two, which is `null` or a weak direction between them, so a clip may then be offered a side where its body meets the part; material more than 12 LDU from the bar's axis is not seen at all. The clip's body is read as lying straight behind its opening; a clip whose neck leaves at an angle, or whose part is far wider than the clip, can still meet the bar's part in a seat this rule allows. The overlap check, when on, is the remedy for both.
 
 ## Hinges
 
@@ -440,12 +457,22 @@ Clip (1). `clip2.dat`'s grip, from the table in "Deriving clips", has its centre
 
 Stud (1) at (0, 0, 0), axis (0, -1, 0): the turned `stud.dat` is still unscaled and round.
 
+Anti-stud (1), recomputed in 0.6.0. Rule G on the outline gives nothing: the clip's neck (`box3u2p.dat` at (0, 4, -10) and the two `rect3.dat`) lies in the lowest 8 LDU and widens the footprint to z = -24, 34 LDU deep, which is not whole cells. Rule G on the body ("Rule G on the body the studs belong to"):
+
+1. The one upward stud is at (0, 0, 0), so the body footprint is x -10 to 10, z -10 to 10, one cell with its centre on the stud. It lies inside the outline x -10 to 10, z -24 to 10.
+2. Vertices strictly inside it: the cavity, `box5.dat` with `6 0 0 / 0 -4 0 / 0 0 6` at (0, 8, 0), so |x| and |z| up to 6 and y from 4 to 8; the rim quads at y = 8; the stud, y 0 to -4. The greatest y is 8: the body's bottom plane is y = 8.
+3. Vertices from y = 0 to 8 within the footprint grown by 0.5 span x -10 to 10 and z -10 to 10 (the rim's outer corners and the top's quads): the walls reach the edges.
+4. The candidate (0, 8, 0): the faces in y = 8 are the rim, from 6 to 10 out on each side, its front side split at x = -4.75 and 4.75 where the clip's neck meets it; none covers it. The probes at (0, 0), (+-3, 0) and (0, +-3) are clear from y = 7.95 to 4.1, under the cavity's ceiling at y = 4. The four rays from (0, 6, 0) meet the cavity's walls 6 away.
+
 | kind | position | axis | ref | length | from |
 | --- | --- | --- | --- | --- | --- |
+| anti_stud | (0, 8, 0) | (0, 1, 0) | | 0 | G, on the body |
 | clip | (0, 4, -20) | (0, 1, 0) | (0, 0, -1) | 8 | `clip2.dat` |
 | stud | (0, 0, 0) | (0, -1, 0) | | 0 | `stud.dat` |
 
-Checks: the grip stands 20 in front of the stud, its centre 4 below the plate's top, the middle of the plate's 8 LDU thickness, so a vertical bar held in it passes the plate's front face at 10 from its edge; the opening faces away from the plate. Rule G gives no anti-stud: the clip's neck lies in the lowest 8 LDU and widens the footprint to z = -24, which is not whole cells ("Where it will be wrong" under "Deriving anti-studs").
+Before 0.6.0 the table had only the clip and the stud, and the plate had no anti-stud, so it could not seat on studs from above.
+
+Checks: the grip stands 20 in front of the stud, its centre 4 below the plate's top, the middle of the plate's 8 LDU thickness, so a vertical bar held in it passes the plate's front face at 10 from its edge; the opening faces away from the plate. The anti-stud lies exactly under the stud, one plate height below it, as on a Plate 1 x 1, so two of these plates stack.
 
 ### Example 6: `87994.dat`, Bar 3L, and `2540.dat`, Plate 1 x 2 with Handle
 
@@ -457,14 +484,20 @@ Checks: the grip stands 20 in front of the stud, its centre 4 below the plate's 
 
 `2540.dat` draws its handle as three cylinders on the line y = 2, z = -20: a `4-4cylo.dat` from x = 6 to -6 (matrix `0 -12 0 / 4 0 0 / 0 0 4`), and a `4-4cylc.dat` from x = -20 to -12 and another from x = 20 to 12 [PART-2]. Two legs, `phandle2.dat` at x = -9 and 9, carry the bar down to the plate and draw its surface where they join it. Step 2 joins nothing: the pieces are 6 LDU apart, more than 0.5. Step 3 finds every sample of each piece free, since the legs lie between the pieces. So the handle gives three bars, its middle between the legs and an end beyond each leg. The plate's own underside bar, `stud3.dat` at (0, 4, 0), is a radius 4 cylinder too and is a candidate, but every one of its samples has a probe that meets the cavity's walls 6 from its axis, so it gives none.
 
-| kind | position | axis | length |
-| --- | --- | --- | --- |
-| bar | (-12, 2, -20) | (-1, 0, 0) | 8 |
-| bar | (6, 2, -20) | (-1, 0, 0) | 12 |
-| bar | (20, 2, -20) | (-1, 0, 0) | 8 |
-| stud | (-10, 0, 0) and (10, 0, 0) | (0, -1, 0) | 0 |
+The side (step 5, since 0.6.0): the plate's front face, z = -10, from y = 0 to 8 and x = -20 to 20, lies 10 LDU from the handle's axis in +z, inside the probe from 7.75 to 12, at every sample of every piece; the probes at 45 degrees either side of +z reach z = -10 only at y = -8 and 12, past the plate's top and bottom, and the legs stand between the pieces, not round them. So only the direction (0, 0, 1) is taken, and each bar's ref is (0, 0, 1). The Bar 3L above has nothing round it: its ref is `null`.
 
-Checks: the handle stands 10 out from the plate's front face at z = -10 and 2 LDU below its top; a clip 8 wide fits the middle stretch with 4 LDU to spare, and each end exactly.
+| kind | position | axis | ref | length |
+| --- | --- | --- | --- | --- |
+| bar | (-12, 2, -20) | (-1, 0, 0) | (0, 0, 1) | 8 |
+| bar | (6, 2, -20) | (-1, 0, 0) | (0, 0, 1) | 12 |
+| bar | (20, 2, -20) | (-1, 0, 0) | (0, 0, 1) | 8 |
+| stud | (-10, 0, 0) and (10, 0, 0) | (0, -1, 0) | | 0 |
+| anti_stud | (-10, 8, 0) and (10, 8, 0) | (0, 1, 0) | | 0 |
+
+The anti-studs were recomputed in 0.6.0; before, the plate had none. Rule G on the outline gives nothing, since the handle and its legs lie in the lowest 8 LDU and the outline runs from z = -26 to 10, 36 deep. On the body: the studs, from `stug-2x1.dat`, are at x = -10 and 10, so the body footprint is x -20 to 20, z -10 to 10, two cells; the vertices strictly inside it (the underside bar `stud3.dat`, the cavity `box5.dat` with `16 0 0 / 0 -4 0 / 0 0 6` at (0, 8, 0), the rim, the studs) reach down to y = 8, the bottom plane; the walls reach x = -20 and 20 and z = -10 and 10.
+From here it is Example 2 again: the faces in y = 8 are the rim and the underside bar's end disc, each candidate is 10 from the bar's axis and 6 from the rim, the probes clear to y = 4.1 and the rays meet a wall or the bar.
+
+Checks: the handle stands 10 out from the plate's front face at z = -10 and 2 LDU below its top; a clip 8 wide fits the middle stretch with 4 LDU to spare, and each end exactly. The two anti-studs lie under the two studs, as on a Plate 1 x 2.
 
 ### Example 7: `44301a.dat` and `44302a.dat`, the locking 1 x 2 hinge plates with one and two fingers
 
@@ -478,7 +511,7 @@ From the 2026-10 library [PART-2]:
 | `44301a.dat` | hinge_click_1 | (30, 2, 0) | (0, 0, 1) | (-1, 0, 0) | `clh6.dat` |
 | `44302a.dat` | hinge_click_2 | (30, 2, 0) | (0, 0, 1) | (-1, 0, 0) | `clh4.dat` |
 
-Both also have two studs, at (-10, 0, 0) and (10, 0, 0). The two parts are drawn so their pivots are the same point: a `44301a.dat` turned a half turn about y (matrix `-1 0 0 / 0 1 0 / 0 0 -1`) and moved by (60, 0, 0) has its half at (-30 + 60, 2, 0) = (30, 2, 0), axis (0, 0, -1), ref (1, 0, 0). The axes are opposed, which for a line is parallel; the refs are 180 degrees apart; so the pair seats with the two plates lying flat end to end, 20 LDU apart.
+Both also have two studs, at (-10, 0, 0) and (10, 0, 0), and since 0.6.0 two anti-studs, at (-10, 8, 0) and (10, 8, 0), from rule G on the body: the finger reaches x = 35.35 on `44301a.dat` and 36 on `44302a.dat` in the lowest 8 LDU, so the outline is not whole cells, and the body round the studs is the 1 x 2 plate, x -20 to 20, z -10 to 10, bottom plane y = 8. The two parts are drawn so their pivots are the same point: a `44301a.dat` turned a half turn about y (matrix `-1 0 0 / 0 1 0 / 0 0 -1`) and moved by (60, 0, 0) has its half at (-30 + 60, 2, 0) = (30, 2, 0), axis (0, 0, -1), ref (1, 0, 0). The axes are opposed, which for a line is parallel; the refs are 180 degrees apart; so the pair seats with the two plates lying flat end to end, 20 LDU apart.
 
 ### Example 8: `4275b.dat` and `4276b.dat`, the 1 x 2 hinge plates with three and two fingers
 
@@ -488,6 +521,8 @@ Each references its finger primitive at (20, 4, 0) with matrix `0 1 0 / 1 0 0 / 
 | --- | --- | --- | --- | --- | --- |
 | `4275b.dat` | hinge_plate_3 | (30, 4, 0) | (0, 0, 1) | (-1, 0, 0) | `h2.dat` |
 | `4276b.dat` | hinge_plate_2 | (30, 4, 0) | (0, 0, 1) | (-1, 0, 0) | `h1.dat` |
+
+Each also has two studs, `stud2.dat` at (-10, 0, 0) and (10, 0, 0), and since 0.6.0 two anti-studs at (-10, 8, 0) and (10, 8, 0), found by rule G on the body as in Example 7: the fingers reach x = 34 in the lowest 8 LDU.
 
 The knuckles' axis is 10 beyond the plate's end and level with the middle of its 8 LDU thickness, as the reference's "depth of 8LDu" says; two plates, one turned a half turn and moved 60 along x, meet on it as in Example 7.
 
@@ -500,7 +535,9 @@ The engine runs the snap; the window sends the pointer and shows the result. The
 - The dragged part, its current rotation, and its connectors in part coordinates.
 - Every other placement in the current submodel, with its connectors in model coordinates, kept in a spatial hash of 20 LDU cells and updated when a placement changes.
 - The ground, which acts as an endless plate (`spec/SPEC.md` section 7.3): a `stud` at every point `(10 + 20i, 0, 10 + 20k)` of the submodel, axis `(0, -1, 0)`, for whole numbers `i` and `k`. Ground studs are made on demand near the raw pose, never stored, never counted as blocked, and rank after every placement in the last tie-break. This is the same lattice the grid fallback puts regular parts' studs on at the Stud step.
-- Ground studs under a placement are covered, decided in 0.3.0: a ground stud is taken when the point 2 LDU above it, `(x, -2, z)`, half a stud's height, lies inside the body box of a placement of the submodel, shrunk by 0.5 LDU on every side as "The overlap check" shrinks it and placed as an oriented box. A part standing on the ground fills the lattice under its footprint, so the stud there has nowhere to be, whether or not the part has anti-studs to take it: a baseplate, a tile, a slope's sloped front or a part with a solid bottom. Covered studs are taken like mated ones (see "Candidate pairs"), so they are neither proposed nor counted, and a part held over a baseplate seats on the baseplate's own studs or on nothing. A placement raised off the ground, whose box stops more than 2 LDU above it, covers nothing, so the lattice under a bridge or an overhang stays free. This replaces the open question recorded in 0.2.0, where a 3001 fitted at (10, -10, 10) over a 3811 lying on the ground seated on three ground studs at y = -24, inside the baseplate.
+- Ground studs under a placement are covered, decided in 0.3.0: a ground stud is taken when the point 2 LDU above it, `(x, -2, z)`, half a stud's height, lies inside the body box of a placement of the submodel, shrunk by 0.5 LDU on every side as "The overlap check" shrinks it and placed as an oriented box.
+  A part standing on the ground fills the lattice under its footprint, so the stud there has nowhere to be, whether or not the part has anti-studs to take it: a baseplate, a tile, a slope's sloped front or a part with a solid bottom.
+  Covered studs are taken like mated ones (see "Candidate pairs"), so they are neither proposed nor counted, and a part held over a baseplate seats on the baseplate's own studs or on nothing. A placement raised off the ground, whose box stops more than 2 LDU above it, covers nothing, so the lattice under a bridge or an overhang stays free. This replaces the open question recorded in 0.2.0, where a 3001 fitted at (10, -10, 10) over a 3811 lying on the ground seated on three ground studs at y = -24, inside the baseplate.
 - The pointer ray, already in LDraw coordinates.
 
 ### The raw pose
@@ -585,6 +622,10 @@ Added in 0.5.0. The rule above applies unchanged to clips, bars and hinge halves
 
 The standing rule holds for every kind. A mate whose axes are not already lined up proposes nothing; the person turns the part first, a quarter turn or the fine angle at a time (`spec/SPEC.md` 5.2), and the snap then seats it by moving it only.
 
+How the rule reads for a clip on a bar, decided in 0.6.0. A clip on a bar is free to turn about the bar, so for a clip held the wrong way round (its body toward the bar's part, "The mate of a clip on a bar", step 2) a free seat often exists a half or a quarter turn away about the bar.
+Choosing that seat would be choosing among seats only if it moved the part; it does not, it turns it: the rotation the part lands in would differ from the one the person gave, and `SPEC.md` 7.3 says a part seats only in the rotation the person gave it. So the snap does not choose it.
+It offers only the seats that fit as held: the wrong-way clip pair is not proposed and not counted, and the part seats on whatever else fits as held (studs, another bar) or falls to the grid. To seat the clip the person turns the part. Held by its clip and not seated, a quarter turn is about the vertical through the clip ("Turning a seated half"), so on a horizontal handle two quarter turns bring the clip's body round to the open side and the snap then seats it; on a vertical bar every quarter turn is a turn about the bar, and the person turns until it fits. Nothing in this changes for any other kind.
+
 ### The mate of two hinge halves
 
 1. The kinds are the two halves of one family (`hinge_click_1` with `hinge_click_2`, `hinge_plate_2` with `hinge_plate_3`, `hinge_arm_2` with `hinge_arm_3`).
@@ -596,10 +637,12 @@ The standing rule holds for every kind. A mate whose axes are not already lined 
 ### The mate of a clip on a bar
 
 1. The kinds are `clip` and `bar`; the axes are parallel or opposed within 5 degrees.
-2. With the bar's end `p`, its unit axis `u`, its free length `L` and the clip's centre `c` and width `w`, the clip's place along the bar is `t = (c - p) . u`, then moved to the nearest allowed place.
-3. Allowed places: the clip's jaws stay on the free length, so `t` lies from `w / 2` to `L - w / 2`; within that stretch the places are `L / 2 + k s` for whole numbers `k`, where `s` is the grid step's across value (20 at Stud, 10 at Plate, 1 at Fine; see "The grid fallback"). The middle of the bar is always a place. When no other place falls in the stretch, or the free length is shorter than the clip, the middle is the only one. So a clip slides along a bar in grid steps measured from the bar's middle, and at the Fine step anywhere along it.
-4. The correction is the translation from `c` to `p + t u`, which puts the clip's centre on the bar's axis. The residual is its length; the pair mates within 0.5 LDU.
-5. The freedom left is `hinge(u, -180, 180)`: a clip turns on its bar. It also slides, but sliding is what the snap does, a step at a time, while the part is dragged.
+2. The clip's body is clear of the bar's part, decided in 0.6.0. A clip's jaws close round the bar, and its body, the neck and the part it belongs to, lies behind them: on the side opposite its opening, `-ref`, from the jaws' back outward (from 7.75 LDU off the bar's axis, the reach of the thickest jaws, to 12 and beyond). The bar's own part lies on the side the bar's `ref` gives.
+   So with `b`, the clip's `-ref` with its part along `u` taken out and normalised, and `r`, the bar's `ref`: the pair mates only when `r` is `null`, or `b` has no length (a clip whose opening runs along the bar), or `b . r <= cos 85 degrees`. That is: the clip's body points at least a right angle away from the bar's part, less the 5 degree tolerance of every mate. A clip seated that way round on a handle holds its own plate out in the open, beside or away from the handle's plate; turned the other way, its plate would lie inside the handle's plate, and no seat is offered.
+3. With the bar's end `p`, its unit axis `u`, its free length `L` and the clip's centre `c` and width `w`, the clip's place along the bar is `t = (c - p) . u`, then moved to the nearest allowed place.
+4. Allowed places: the clip's jaws stay on the free length, so `t` lies from `w / 2` to `L - w / 2`; within that stretch the places are `L / 2 + k s` for whole numbers `k`, where `s` is the grid step's across value (20 at Stud, 10 at Plate, 1 at Fine; see "The grid fallback"). The middle of the bar is always a place. When no other place falls in the stretch, or the free length is shorter than the clip, the middle is the only one. So a clip slides along a bar in grid steps measured from the bar's middle, and at the Fine step anywhere along it.
+5. The correction is the translation from `c` to `p + t u`, which puts the clip's centre on the bar's axis. The residual is its length; the pair mates within 0.5 LDU.
+6. The freedom left is `hinge(u, -180, 180)`: a clip turns on its bar, and step 2 is asked again at every angle, so a turn of a seated clip that brings its body round into the bar's part leaves the pair no longer joined. It also slides, but sliding is what the snap does, a step at a time, while the part is dragged.
 
 ### Reach to a line
 
@@ -635,17 +678,333 @@ A Bar 3L (`87994.dat`, Example 6) stands at (0, -80, 0), so its free length runs
 | -27 | -30 | -30 | -27 |
 | -21 | -30 | -30 | -24 |
 
-Every seat puts the clip's centre on the bar's axis, x = 0 and z = 0, joined to the bar. With one clip placed at -50 at the Stud step, a second clip held at the same height is refused (the stretch from -54 to -46 is taken), and one held at -37 seats at -30. Pointed at the bar's side with the pointer, the plate is anchored by its clip and seats the same way: rays at scene heights 50, 33 and 62 seat it at -50, -30 and -70.
+Every seat puts the clip's centre on the bar's axis, x = 0 and z = 0, joined to the bar. With one clip placed at -50 at the Stud step, a second clip held at the same height, or at -37, seats with two pairs with its clip at -42: hung under the first plate, its stud in the first plate's anti-stud (Example 5), and its clip on the bar from -46 to -38, just under the first clip's stretch from -54 to -46, which it meets without overlapping. With the overlap check on it seats the same way. Before 0.6.0, when the plate had no anti-stud, the one held at -50 was refused, the stretch being taken, and the one held at -37 seated at -30 with one pair. Pointed at the bar's side with the pointer, the plate is anchored by its clip and seats the same way: rays at scene heights 50, 33 and 62 seat it at -50, -30 and -70.
 
-Hinge halves, the first part placed at (0, -100, 0), clear of the ground:
+Hinge halves, the first part placed at (0, -100, 0), clear of the ground. Run again with a scratch script on 27 November 2026 for 0.6.0, after the hinge plates gained anti-studs (Examples 7 and 8); two rows changed, and the 0.5.0 result is given beside each:
 
 | Placed | Fitted | Raw position and turn | Result |
 | --- | --- | --- | --- |
 | `44302a.dat` | `44301a.dat` | (63, -102, 2), half turn about y | seated at (60, -100, 0), one pair, mark at (30, -98, 0) |
-| `44302a.dat` | `44301a.dat` | (2, -101, 1), unturned | not seated: the refs are 0 degrees apart |
+| `44302a.dat` | `44301a.dat` | (2, -101, 1), unturned | seated at (0, -108, 0), stacked squarely on the placed plate, its two anti-studs on that plate's two studs; the hinge halves still do not pair, the refs being 0 degrees apart, and the fingers lie 8 LDU apart, so the overlap check finds nothing. 0.5.0: not seated |
 | `44302a.dat` | `44301a.dat` | (38, -74, 1), quarter turn about z | seated at (28, -68, 0), folded at a right angle |
 | `4275b.dat` | `4276b.dat` | (58, -103, 4), half turn about y | seated at (60, -100, 0) |
-| `4275b.dat` | `4275b.dat` | (58, -103, 4), half turn about y | not seated: two three-finger halves do not pair |
+| `4275b.dat` | `4275b.dat` | (58, -103, 4), half turn about y | not seated: two three-finger halves do not pair; the grid places it at (60, -104, 10), rounding its body's cells. 0.5.0: the same, at (54, -104, 10), rounding its bounding box |
+
+### Worked snap: a clip plate on a plate's handle
+
+The case 0.5.0 got wrong, run with a scratch script on the 2026-10 library on 27 November 2026, a Plate 1 x 2 with Handle (`2540.dat`, Example 6) at the origin and a Plate 1 x 1 with Clip Horizontal (`6019.dat`) fitted near it, snapping on at the Stud step. `6019.dat`'s clip, from `clip3.dat` at (0, 0, -20), has its centre at (0, 2, -20), axis (1, 0, 0) and ref (0, 0, -1), so unturned its body lies toward +z, where the handle's plate is.
+
+| Turn of the 6019 | Raw position | Overlap check off | Overlap check on |
+| --- | --- | --- | --- |
+| none | (1, 0, -1) | its stud in the 2540's anti-stud at (10, 8, 0), one pair, at (10, 8, 0): the clip pair is not offered (body 0 degrees from the bar's side) | refused, 5 LDU: that seat puts its clip against the handle |
+| half turn about y | (1, 0, -39) | seated on the middle of the handle at (0, 0, -40), one pair (body 180 degrees from the side) | the same, no overlap |
+| half turn about y | (-15, 0, -39) and (15, 0, -39) | seated on the end stretches at (-16, 0, -40) and (16, 0, -40) | the same |
+| quarter turn about x, body up | (1, -18, -22) | seated at (0, -18, -22), the 6019 standing over the handle (90 degrees) | the same, no overlap |
+| quarter turn about x, body down | (1, 22, -18) | seated at (0, 22, -18), hanging under it | the same, no overlap |
+
+In 0.5.0 the first row seated on the handle at (0, 0, 0) with the overlap check off, the 6019's plate inside the 2540's, and was blocked at 8 LDU with it on.
+
+## Pins and axles
+
+Added in 0.6.0. The round and cross-shaped shafts of the beam-and-pin parts and the bores they go into.
+A pin is a round shaft that goes into a round hole and leaves the parts free to turn about it; an axle is a cross-shaped shaft that slides through holes and turns a part whose hole is cross-shaped with it.
+Two modules register five kinds: the pin module, `backend/app/connect/kinds/pin.py` with `pin.json` (`pin`, `pin_friction`, `pin_hole`), and the axle module, `backend/app/connect/kinds/axle.py` with `axle.json` (`axle`, `axle_hole`).
+Their shared measuring is in `kinds/_shaft.py`. Everything in this section is our own design, from the shapes of the library's files [PRIM-T, PART-3].
+This section replaces the first two items of "Left for later".
+
+### One size of shaft
+
+Every pin, axle and hole primitive counted below is drawn to one size [PRIM-T, PART-3]:
+
+- A pin's shaft is a radius 6 cylinder (`connect.dat` draws it with `4-4cyli.dat` scaled 6 across), with a collar of radius 8 and 2 LDU at its base where it has one.
+- A pin hole is a radius 6 bore with a counterbore of radius 8 and 2 LDU deep at each open face: `peghole.dat` draws the counterbore from its y = 0 to y = 2 and the step down to radius 6 at y = 2.
+- An axle is a cross 12 across whose arms are 4 wide: `axlehol8.dat`, the perimeter, reaches radius 6, and its inner corners lie at (+-2, +-2), so the arms run along x and z of the primitive's own axes.
+- An axle hole is the same cross: `axlehole.dat` reaches radius 6 with its inner corners at (+-2, +-4) and (+-4, +-2), arms along x and z too.
+
+So a cross axle, 12 across its arms, fits a round hole of radius 6 and turns in it, which is why a pin hole takes an axle as well as a pin. Another size would be another set of kinds.
+
+### The five kinds
+
+| Kind | What it is | `position` | `axis` | `ref` | `length` | Mates with |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pin` | a round shaft that turns freely in a hole | the shaft's tip, on its axis | from the tip to the collar; a facing, its sign has meaning | `null` | the shaft's length from tip to collar, 20 for a 1.0 pin | `pin_hole` |
+| `pin_friction` | the same shaft with friction ribs, which holds the angle it is turned to | as `pin` | as `pin` | `null` | as `pin` | `pin_hole` |
+| `pin_hole` | a round bore that takes a pin from either face, or an axle | the bore's middle, on its axis | along the bore; a line, its sign without meaning | `null` | the bore's depth from face to face, 20 for a beam, 10 for a thin one | `pin`, `pin_friction`, `axle` |
+| `axle` | a cross-shaped shaft | one end, on its axis | from that end to the other; a line | one arm of the cross, at right angles to `axis` | the axle's length, 40 for an Axle 2 | `axle_hole`, `pin_hole` |
+| `axle_hole` | a cross-shaped bore | the bore's middle | along the bore; a line | one arm of the cross | the bore's depth | `axle` |
+
+Friction is a class of pin, and so a kind of its own, because the geometry tells: the library draws the friction pins with their own primitives, `confric*.dat`, whose first lines say "Friction" [PRIM-T].
+Both classes pair with every pin hole and leave the same freedom; the class says how the pin holds, which turning limits, when they come, may use.
+
+`pin`, `pin_friction` and `axle` are segments (`spans`), so the snap measures reach to their whole length and a seated hole takes only its stretch of them, as a clip takes its stretch of a bar.
+`pin_hole` and `axle_hole` are points with a depth, as a clip is a point with a width, and are taken whole.
+
+### Deriving pins
+
+The walk claims pin primitives by exact file name and does not descend into them.
+In its own axes every counted pin primitive runs from its base at (0, 0, 0) to its tip at (0, -L, 0): the collar, where there is one, from y = 0 to y = -2, the shaft beyond it [PART-3].
+For a claimed reference with accumulated transform `M'`, the piece runs from `M' (0, -L, 0)` to `M' (0, 0, 0)`. A pin is kept only when unscaled, each column of `R'` of length 1 within 0.01, since a pin is never drawn scaled [PRIM-T].
+
+Pieces on one line make one pin: pieces of one kind whose axes agree within 5 degrees (the same way round), whose ends lie within 0.05 LDU of each other's line, and whose stretches meet within 0.5 LDU are joined.
+The pin's tip is the joined stretch's far end and its length the stretch's span. So `6558.dat`, Technic Pin Long with Friction and Slot, whose long side is a `confric8.dat` and a `confric6.dat` end to end, gets one friction pin 40 long.
+Two pins that share a collar point opposite ways (`3673.dat` draws its two halves as two `connect.dat` back to back) are two pins, since they run opposite ways.
+
+| File | First line | Kind | L |
+| --- | --- | --- | --- |
+| `connect.dat` | Technic Pin 1.0 with Base Collar | `pin` | 20 |
+| `connect2.dat` | Technic Pin 1.0 without Base Collar | `pin` | 20 |
+| `connect3.dat` | Technic Pin 0.5 with Base Collar | `pin` | 10 |
+| `connect4.dat` | Technic Pin 0.5 without Base Collar | `pin` | 10 |
+| `connect5.dat` | Technic Pin 1.0 with Base Collar and Slots | `pin` | 20 |
+| `connect6.dat` | Technic Pin 1.0 with Base Collar and Notches | `pin` | 20 |
+| `connect7.dat` | Technic Pin 1.0 with Base Collar, Rectangular Centre Hole and Thin Base Ribs; the reference: "thin (frictionless) ribs" | `pin` | 20 |
+| `connect8.dat` | Technic Pin 1.0 with Base Collar and Blind Hole | `pin` | 20 |
+| `connect10.dat` | Technic Pin 1.0 without Base Collar and Rectangular Centre Hole | `pin` | 20 |
+| `confric.dat` | Technic Friction Pin 1.0 with Base Collar | `pin_friction` | 20 |
+| `confric2.dat` | Technic Friction Pin 1.0 without Base Collar | `pin_friction` | 20 |
+| `confric3.dat` | Technic Friction Pin 2.0 with Base Collar and Rectangular Centre Hole | `pin_friction` | 40 |
+| `confric4.dat` | Technic Friction Pin 1.0 with Base Collar and Blind Hole | `pin_friction` | 20 |
+| `confric5.dat` | Technic Friction Pin 1.0 Slotted with Split Base Collar | `pin_friction` | 20 |
+| `confric6.dat` | Technic Friction Pin 1.0 Slotted without Base Collar | `pin_friction` | 20 |
+| `confric8.dat` | Technic Friction Pin Middle Slotted with Split Base Collar | `pin_friction` | 20 |
+| `confric9.dat` | Technic Friction Pin Middle Slotted with Unsplit Base Collar | `pin_friction` | 20 |
+| `confric10.dat` | Technic Friction Pin 1.0 with Base Collar and Rectangular Centre Hole | `pin_friction` | 20 |
+| `confric11.dat` | Technic Friction Pin 1.0 with Base Collar and Small Rectangular Centre Hole | `pin_friction` | 20 |
+| `confric12.dat` | Technic Friction Pin 1.0 with Rounded Base | `pin_friction` | 20 |
+
+Each L was measured: the file's geometry runs from y = 0 to y = -L exactly [PART-3].
+
+Not counted: the pieces the counted files are built from (`confricrib1.dat` to `confricrib4.dat`, `connectcollar1.dat` to `connectcollar5.dat`, `connectslit1.dat` to `connectslit4.dat`, `connectring.dat`), which would count a pin twice; and `conscala.dat`, "Scala Pin without Base Collar", a pin of another system of sizes (its radius reaches 8.2), left for later.
+
+### Deriving pin holes
+
+No primitive draws a whole pin hole; every hole the library draws with primitives has one `peghole` file at each open face, either directly or inside `connhole.dat`, `connhol2.dat`, `connhol3.dat`, `beamhole.dat` and `beamhol2.dat` [PRIM-T, PART-3].
+So the walk claims the face files and the module joins them into holes:
+
+1. A claimed face, with `M'`, has its face point `M' (0, 0, 0)` and its inward direction `normalise(R' (0, 1, 0))`, the way the counterbore goes in.
+   A face is kept when the first and third columns of `R'` have length 1 within 0.01; the reference lets the face files be scaled along y [PRIM-T], which only deepens the counterbore.
+2. Two faces are one hole when they face each other: inward directions opposed within 5 degrees, the second face's point within 0.05 LDU of the first's line, and in front of it, at most 40.5 LDU in (two beams' depth).
+   Nearest pairs are taken first, so the two faces of each lug of a fork pair with each other and not across the gap.
+3. A hole from two faces has its `position` midway between them, its `axis` along the first face's inward direction, its `length` the distance between them, and its `source` the face file.
+4. A face left without a partner is a hole whose depth is measured, with `source` `one-face:<file>`: the one-sided connector hole `connhol3.dat` has a counterbore at one face only, and the bore it draws runs 18 LDU on from the counterbore's face, ending in a plain edge at its y = 8 [PART-3].
+   From 2.5 LDU in (past the counterbore's floor at 2), every 1 LDU along the inward direction, eight probes at right angles to it, 45 degrees apart, each from radius 5.5 to 6.5, look for the bore's wall, which a 16-sided radius 6 cylinder puts between radius 5.88 and 6.
+   The bore goes on while at least five of the eight meet a triangle of the part; the depth is the last such step plus half a step. When the first step already finds no wall, the hole is taken as 20 deep, a beam's depth.
+
+| File | First line | Counted as |
+| --- | --- | --- |
+| `peghole.dat` | Peg Hole End; the reference: "Technic connector hole" | a face |
+| `peghole2.dat` | Peg Hole End Extended; the reference: "180 degrees - long" | a face |
+| `peghole3.dat` | Peg Hole End Extended 1/2; the reference: "90 degrees" | a face |
+| `peghole4.dat` | Peg Hole End Extended Short | a face |
+| `peghole5.dat` | Peg Hole End Extended Medium | a face |
+| `peghole6.dat` | Peg Hole End Extended; the reference: "end extended" | a face |
+
+Each was read: a counterbore of radius 8 from y = 0 to y = 2 and the radius 6 bore's edge at y = 2, the extended ones with a flange beside it [PART-3].
+Not counted: the `npeghol*.dat` files, which the reference calls negatives, the surfaces round a hole that join it to its neighbours, not holes [PRIM-T].
+
+### Deriving axles
+
+Axles are drawn from sections scaled along their length [PRIM-T]. The walk claims three files by name and joins the pieces:
+
+| File | First line | Piece in its own axes |
+| --- | --- | --- |
+| `axle.dat` | Technic Axle; the reference: a 1 LDU section with its ends, scaled in y | y = 0 to 1 |
+| `axlehol8.dat` | Technic Axle Perimeter; the reference: used only for axles, never axle holes | y = 0 to 1 |
+| `axleend2.dat` | Technic Axle End Beveled | y = 0 to 2.5, the nominal end at y = 0 |
+
+1. A claimed reference is a piece from `M' (start)` to `M' (end)`, with `ref = normalise(R' (1, 0, 0))`, an arm of the cross. It is kept when the first and third columns of `R'` have length 1 within 0.01: a cross scaled across no longer fits.
+2. Pieces on one line, either way round, whose stretches meet within 0.5 LDU are one axle; its `position` is the stretch's first end, its `axis` the first piece's direction, its `ref` the first piece's.
+3. An axle shorter than 4 LDU is dropped: a stub that short holds no hole.
+
+So `3704.dat`, Technic Axle 2, with `axleend2.dat` at x = 20 and x = -20 and `axlehol8.dat` scaled 35 between them, is one axle 40 long, and `axleend20.dat`, "Technic Axle End 20 LDU", is reached by the walk and gives its 20 from the perimeter and the end inside it.
+Not counted: `axleend.dat`, a flat end with no length; `axlebeam.dat`, `axlesphe.dat`, `axles.dat`, `axlecap*.dat`, which truncate or cap an axle's tip; `axlehol9.dat`, `axleho10.dat`, `axleho12.dat` and `axlehalfedge.dat`, edges and surfaces drawn with the perimeter.
+
+### Deriving axle holes
+
+Axle holes are closed or open bores 1 LDU long, scaled along y to their depth [PRIM-T]:
+
+| File | First line |
+| --- | --- |
+| `axlehole.dat` | Technic Axle Hole Closed |
+| `axl2hole.dat` | Technic Axle Hole Reduced Closed |
+| `axl3hole.dat` | Technic Axle Hole Semi-Reduced |
+| `axl4hole.dat` | Technic Axle Hole Two-toothed Sliding |
+| `axlehol4.dat` | Technic Axle Hole Open One Side |
+| `axlehol5.dat` | Technic Axle Hole Open Two Opposite Sides |
+| `axlehol0.dat` | Technic Axle Hole Hint; the reference: an invisible stand-in for an `axle.dat` that fills an irregular hole |
+
+A piece runs from `M' (0, 0, 0)` to `M' (0, 1, 0)`, with `ref = normalise(R' (1, 0, 0))`, kept when unscaled across; pieces on one line that meet within 0.5 LDU are one hole, with its `position` at the stretch's middle and its `length` the stretch's span.
+Not counted: the edges, teeth and surfaces these are made of (`axlehol2.dat`, `axlehol3.dat`, `axlehol6.dat`, `axlehol7.dat`, `axlehol9.dat`, `axl2hol*`, `axl3hol*`, `axl4hol*`, `axl5*`), which would count a hole twice.
+
+### The mate of a pin in a hole
+
+1. The kinds are a pin kind and `pin_hole`; the axes are parallel either way within 5 degrees.
+2. With the pin's tip `p`, its axis `u` (toward the collar), its length `L`, and the hole's middle `c` and depth `D`: the place along the pin is measured from the collar, `s = L - (c - p) . u`.
+3. Allowed places: the hole's near face at the collar, `s = D / 2`, then further in by whole steps of 10 LDU (the depth of a thin beam), `s = D / 2 + 10 k`, while the hole stays on the shaft (`s <= L - D / 2`). A pin shorter than the hole has the one place `s = D / 2`: it fills the hole's near half.
+   So a pin seats in a hole when the axes coincide and its collar meets the hole's face, and a long pin takes a second beam behind the first.
+4. The correction moves the pin so that the point `p + (L - s) u` lands on `c`; the residual is its length, and the pair mates within 0.5 LDU.
+5. The freedom left is `hinge(u, -180, 180)`: a part on a pin turns about it.
+
+The grid step does not change the places: a pin goes in until its collar stops it, whatever the step.
+
+### The mate of an axle in a hole
+
+1. The kinds are `axle` and `axle_hole`, or `axle` and `pin_hole`; the axes are parallel either way within 5 degrees.
+2. For an axle hole, the crosses line up: the axle's `ref` and the hole's `ref`, each projected into the plane at right angles to the axle, are a whole number of quarter turns apart within 5 degrees. Otherwise nothing is proposed: snapping never turns a part, so the person turns a wheel or a bush until its cross meets the axle's.
+3. The place along the axle is found as a clip's along a bar ("The mate of a clip on a bar", steps 3 and 4), with the hole's depth for the clip's width: the hole stays on the axle, and within that stretch the places are the axle's middle and whole grid steps from it.
+   At the Fine step an axle slides anywhere. With no step, when pairs are only counted, the place is the hole's own projection, so every hole an axle passes through counts as joined.
+4. The correction puts the hole's middle on the axle's line at that place; the pair mates within 0.5 LDU.
+5. The freedom left: in an axle hole, `slide` along the axle only, since the crosses lock the turn; in a pin hole, `hinge(u, -180, 180)`, the axle turning in the round hole.
+
+### What a shaft can still take
+
+A seated hole takes the stretch of the shaft it covers, from `t - D / 2` to `t + D / 2` along it, and a shaft is never taken whole: an axle passes through as many holes as it reaches, and a long pin takes two beams.
+Another hole may seat where its stretch overlaps no taken stretch by more than 0.5 LDU. A hole is taken whole by the first shaft seated in it.
+
+### Turning a part on a pin or an axle
+
+A pin in a hole, and an axle in a round hole, leave a hinge freedom, so the engine gives that axis through the same interface the hinge kinds use ("Turning a seated half"): one axis per joined pair whose freedom is a turn about a line, its point the hole's middle.
+Decided in 0.6.0: a placement may turn about an axis only when every hinge axis it is joined on lies on that one line (directions parallel within 5 degrees, points within 0.5 LDU of the line).
+A beam on a single pin, or on two pins on one line, or on an axle through two of its holes, turns; a beam joined on two pins in two holes cannot turn about either, and the engine gives no axis for it.
+The same holds for the hinge kinds: a part joined by two hinges on different lines gives no axis.
+Pairs whose freedom is not a turn about a line (studs, an axle in an axle hole) do not take part in this test, as in 0.5.0.
+
+### Fitted, for the overlap check
+
+A pin seated in a hole, an axle through holes and a hole on an axle are joined pairs (`spec/SPEC.md` 8.2): never nested, and an overlap only when their solids cut into each other by more than 1 LDU.
+The pairs are found as for a clip on a bar: the reach is the distance to the shaft's segment (`Registry.spans`), and each pair's mate is asked. The kinds need no other declaration.
+A seated pin's shaft fills its bore at radius 6 and its collar its counterbore at radius 8, so faces only touch; the widest shafts read, `connect2.dat` and `confric2.dat`, reach radius 6.5, half a cell into the bore wall, under the tolerance.
+Checked with `3673.dat` and with `2780.dat`, the friction pin, each seated between two `32524.dat` as in Example 10: `overlap.check` with nested pairs listed reports nothing.
+
+### Sources of this section
+
+- [PRIM-T] Primitives Reference, ldraw.org wiki, read on 27 November 2026 for its sections on shafts and holes: the axle, axle hole, bush, connector and connector hole primitives. https://wiki.ldraw.org/wiki/Primitives_Reference
+- [PART-3] Official library files of the 2026-10 release, read on 27 November 2026 from the complete library unpacked on a check machine (never committed): the pin, face, axle and axle hole primitives named in the tables above with the primitives they reference.
+  Also the parts and sub-parts the examples name (`32524.dat`, `3673.dat`, `2780.dat`, `6558.dat`, `3704.dat`, `3705.dat`, `3713.dat`, `3700.dat`, `4274.dat`, `3024.dat`, `3709b.dat`, `connhol3.dat`, `beamhole.dat`, `bush.dat`, `bush0.dat`). Every file carries `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`. The extents were measured by a throwaway script kept outside the repository.
+
+### Overrides for these kinds
+
+An entry in `overrides.json` gives these kinds in the form of "What a connector is". For a hole drawn without primitives, such as the three holes of `3709b.dat`, Technic Plate 2 x 4 with Holes, at x = -20, 0 and 20, a radius 6 cylinder from y = 0 to 4 over a `stud4a.dat` tube from 4 to 8, which the derivation does not find, the first is:
+
+```json
+{ "kind": "pin_hole", "position": [-20, 4, 0], "axis": [0, 1, 0], "length": 12 }
+```
+
+A hole's depth is measured between the planes where a seated pin's collar starts, its faces: in a beam those are the outer faces, the collar's 2 LDU sunk in the counterbore. `3709b.dat` has no counterbore (its top face closes the bore with `4-4ndis.dat` at radius 6, its tube ends flush at y = 8), so a collar rests on the plate and starts 2 LDU outside it.
+The entry's faces are therefore 2 LDU beyond the plate's on each side, y = -2 and y = 10, a depth of 12; with 8, a seated pin's collar would stand 2 LDU deep in the plate and the overlap check would refuse it.
+
+A pin entry gives the tip as `position`, the direction to the collar as `axis` and the shaft as `length`; an axle entry gives one end, the direction to the other, the length and an arm of the cross as `ref`; an axle hole its middle, direction, depth and `ref`.
+A matcher in `remove` finds a pin by its tip, an axle by its first end and a hole by its middle; for `pin_hole`, `axle` and `axle_hole` an axis given either way round matches, for a pin only its own way.
+An entry for a part applies to the finished connectors; an entry for a sub-file applies where the walk meets that file, to its pieces before they are joined.
+
+### Where it will be wrong
+
+- Holes drawn without the face files (some plates with holes, `3709b.dat` among them) and axle holes built from teeth and sides alone are not found; the overrides file adds them.
+- A pin hole with a counterbore at one face only is as deep as its wall is drawn; a bore drawn with gaps in its wall, or without a radius 6 wall at all, ends early or is taken as 20 deep.
+- A pin or an axle drawn from plain cylinders, or an axle hole drawn without the closed primitives, is not found.
+- Two half pins pushed into one hole from its two faces: the hole is taken whole by the first, so the second is not offered.
+- Every round hole takes an axle, including the few that real parts make too tight; every hole takes a pin from either face, including blind holes, whose depth the face files do not say.
+- Friction is not a turning limit yet: a friction pin turns as freely as a plain one.
+
+### What the library gains
+
+Counted on 27 November 2026 with `part.connectors` through an engine on the 2026-10 library, for every file of `parts` whose tree reaches a claimed file (2,475 of 24,985; no other file can gain these kinds). 2,458 of them gain at least one:
+
+| Kind | Parts | Connectors | Lengths seen most |
+| --- | --- | --- | --- |
+| `pin` | 167 | 294 | 20 (258), 10 (31) |
+| `pin_friction` | 59 | 82 | 20 (76), 40 (6) |
+| `pin_hole` | 1,557 | 9,539 | 20 (8,879), 10 (328), 40 (164), 19 (85), 18 (30) |
+| `axle` | 321 | 400 | 20 (115), 9 (21), 18 (19), 14 (15), 40 (12) |
+| `axle_hole` | 938 | 1,550 | 20 (761), 10 (218), 8 (161), 18 (107), 40 (53) |
+
+4,085 of the pin holes are holes of one face: most are in the housings of motors and hubs and in panels, whose holes have a counterbore on the outside only.
+Measured again with the bore probed, on every seventh of the 2,475 files:
+of 659 one-face holes, 609 are 18 deep (the `connhol3.dat` bore), 27 are 8 deep and 2 are 7 (thin housing walls and the short holes of connector blocks), and 21 are 20 deep, measured so or taken so where no wall was found (`2479.dat`, a propeller, and `57915.dat`, a hovercraft hull, among them). The table above was counted before the probe and its numbers of holes do not change.
+A sample: `15092.dat` Plate 2 x 2 with 2 Pins (two pins), `6558.dat` (friction pins of 20 and 40), `3703.dat` Technic Brick 1 x 16 with Holes (fifteen holes), `6536.dat` Technic Cross Block 1 x 2 (one axle hole and one pin hole at right angles), `4519.dat` Technic Axle 3 (one axle of 60), `3749.dat` Technic Axle Pin (an axle and a pin).
+
+### Example 9: `32524.dat`, Technic Beam 7
+
+From the 2026-10 library [PART-3]: `32524.dat` references `beamhole.dat` at (0, 0, z) for z = -60, -40, -20, 0, 20 and 40, each with matrix `1 0 0 / 0 -1 0 / 0 0 1`, and two `peghole.dat` at (0, -10, 60) with the identity and at (0, 10, 60) with `1 0 0 / 0 -1 0 / 0 0 1`.
+`beamhole.dat` holds its own two `peghole.dat`, at (0, -10, 0) with the identity and at (0, 10, 0) flipped, so under the flip each beam hole gives a face at y = 10 going in along (0, -1, 0) and one at y = -10 going in along (0, 1, 0).
+The two face each other on one line 20 apart, so each makes one hole: `position` (0, 0, z), `length` 20. The end hole at z = 60 is the same, read in the other order.
+
+| kind | position | axis | length | from |
+| --- | --- | --- | --- | --- |
+| pin_hole | (0, 0, -60) | (0, -1, 0) | 20 | `peghole.dat` |
+| pin_hole | (0, 0, -40) | (0, -1, 0) | 20 | `peghole.dat` |
+| pin_hole | (0, 0, -20) | (0, -1, 0) | 20 | `peghole.dat` |
+| pin_hole | (0, 0, 0) | (0, -1, 0) | 20 | `peghole.dat` |
+| pin_hole | (0, 0, 20) | (0, -1, 0) | 20 | `peghole.dat` |
+| pin_hole | (0, 0, 40) | (0, -1, 0) | 20 | `peghole.dat` |
+| pin_hole | (0, 0, 60) | (0, 1, 0) | 20 | `peghole.dat` |
+
+No studs and no anti-studs. Checks: seven holes at the 20 LDU pitch along a beam 140 long, each through its 20 LDU thickness from y = -10 to 10; the axis's sign differs only where the faces were read in the other order, and a hole's axis is a line.
+
+`3673.dat`, Technic Pin, is two `connect.dat` at the origin, with matrices `0 1 0 / 0 0 -1 / -1 0 0` and `0 -1 0 / 0 0 -1 / 1 0 0`. The first takes the primitive's tip (0, -20, 0) to (-20, 0, 0), the second to (20, 0, 0):
+
+| kind | position | axis | length | from |
+| --- | --- | --- | --- | --- |
+| pin | (-20, 0, 0) | (1, 0, 0) | 20 | `connect.dat` |
+| pin | (20, 0, 0) | (-1, 0, 0) | 20 | `connect.dat` |
+
+So the pin is 40 long with its collar, 4 LDU thick, at its middle, and each end is a pin of 20 from its tip to the collar.
+
+### Example 10: two beams joined by a pin
+
+Run with `part.fit` and `part.place` through an engine on the 2026-10 library on 27 November 2026, snapping on at the Stud step and the overlap check off.
+A `32524.dat` is placed at the origin. A `3673.dat` turned so that its first end points down, matrix `0 1 0 / -1 0 0 / 0 0 1` (the first pin's tip goes to (0, 20, 0) from the pin's origin, its axis to (0, -1, 0)), is fitted from (1, -13, 2), near the beam's middle hole.
+The pin's first end and the hole at (0, 0, 0) are parallel; the place along the pin is `s = D / 2 = 10` from the collar, so the correction brings the pin's origin to (0, -10, 0): its tip at (0, 10, 0), the beam's lower face, and its collar at y = -10, the beam's upper face. It seats with one pair, the mark at the tip.
+A second `32524.dat`, unturned, fitted from (2, -24, -41), meets the pin's second end, which runs from its tip at (0, -30, 0) down to the collar at (0, -10, 0): its hole at z = 40 is the nearest, and its place `s = 10` puts that hole's middle at (0, -20, 0), so the beam seats at (0, -20, -40), its lower face on the first beam's upper face.
+`overlap.check` with nested pairs listed finds no overlap and no nested pair: the pin is fitted in both holes. `part.pivot` for the second beam answers the hinge about (0, -20, 0) along y; turned 45 degrees about it with `part.rotate`, the beam is still joined, and still no pair is reported.
+
+### Example 11: an axle through a beam into a bush
+
+`3705.dat`, Technic Axle 4, is `axleend2.dat` at x = 40 and x = -40 and `axlehol8.dat` from x = 37.5 to -37.5 [PART-3]: one axle from (40, 0, 0) along (-1, 0, 0), 80 long, with `ref` (0, 1, 0).
+`3713.dat`, Technic Bush with Two Flanges, holds `bush.dat`, which holds `bush0.dat`, which holds `axlehol5.dat` at (0, 0, -10) scaled 20 along z: one axle hole at (0, 0, 0) along (0, 0, 1), 20 deep, `ref` (0, -1, 0).
+A `32524.dat` at the origin; the axle turned upright with matrix `0 1 0 / -1 0 0 / 0 0 1`, its first end at the axle's origin plus (0, -40, 0), running down along (0, 1, 0). Fitted at the Stud step its places for the middle hole, 20 deep, are 20, 40 and 60 along it:
+
+| Axle's raw position | Seated at | Hole's place along the axle |
+| --- | --- | --- |
+| (1, -33, 2) | (0, -20, 0) | 60 |
+| (1, -21, 2) | (0, -20, 0) | 60 |
+| (1, -7, 2) | (0, 0, 0) | 40 (the middle) |
+| (1, 3, 2) | (0, 0, 0) | 40 |
+
+Placed at (0, -20, 0), it runs from y = -60 to 20. A bush turned so that its hole is upright, matrix `1 0 0 / 0 0 -1 / 0 1 0` (its `ref` goes to (0, 0, -1), a quarter turn from the axle's (1, 0, 0)), seats at (0, -40, 0) from (1, -48, 2) and from (1, -33, 2), its place 20 along the axle, and at (0, -20, 0) from (1, -27, 2), resting on the beam's top face with its place at 40.
+The same bush turned 45 degrees about the vertical is not seated: its cross is off the axle's by 45 degrees. `overlap.check` finds nothing; `part.pivot` for the axle answers the hinge about the beam's hole at the origin along y, the axle turning in the round hole and the bush with it.
+
+### Example 12: a pin with a stud end in a brick with a hole
+
+`3700.dat`, Technic Brick 1 x 2 with Hole, references `peghole.dat` at (0, 10, 10) with `1 0 0 / 0 0 1 / 0 -1 0` and at (0, 10, -10) with `1 0 0 / 0 0 -1 / 0 1 0` [PART-3]: faces going in along (0, 0, -1) and (0, 0, 1), 20 apart, one hole at (0, 10, 0) along z, 20 deep, besides its two studs and two anti-studs.
+`4274.dat`, Technic Pin 1/2, references `connect.dat` with `0 1 0 / 0 0 1 / 1 0 0` and `stud2a.dat` with `0 -1 0 / 0 0 1 / 1 0 0`, both at the origin: one pin from its tip (-20, 0, 0) along (1, 0, 0), 20 long, and one stud at (0, 0, 0) pointing (1, 0, 0), out from the collar.
+
+| part | kind | position | axis | length | from |
+| --- | --- | --- | --- | --- | --- |
+| `3700.dat` | pin_hole | (0, 10, 0) | (0, 0, -1) | 20 | `peghole.dat` |
+| `4274.dat` | pin | (-20, 0, 0) | (1, 0, 0) | 20 | `connect.dat` |
+| `4274.dat` | stud | (0, 0, 0) | (1, 0, 0) | 0 | `stud2a.dat` |
+
+With the brick at the origin, the pin turned with `0 0 -1 / 0 1 0 / 1 0 0` (its axis to (0, 0, 1)) and fitted from (1, 11, 13) seats at (0, 10, 10): its tip at (0, 10, -10), the far face, its collar at z = 10, the near face, and its stud at (0, 10, 10) pointing along +z, out of the brick's side.
+Unturned, it is not seated. A `3024.dat`, Plate 1 x 1, turned with `1 0 0 / 0 0 1 / 0 -1 0` so that its anti-stud faces -z, fitted from (2, 12, 20), seats at (0, 10, 18) on that stud: a plate held on the side of a brick through a half pin. `overlap.check` finds nothing.
+
+### Compatibility of pins and axles
+
+| Kind | Mates with | Axes | Correction | Freedom left | Taken when seated |
+| --- | --- | --- | --- | --- | --- |
+| `pin`, `pin_friction` | `pin_hole` | parallel either way | onto the hole's line, the collar at its face or 10 LDU steps further in | hinge about the pin | by stretches |
+| `pin_hole` | `pin`, `pin_friction`, `axle` | parallel either way | as seen from the shaft | hinge | whole |
+| `axle` | `axle_hole`, `pin_hole` | parallel either way, crosses a whole number of quarter turns apart for `axle_hole` | onto the hole's line, at a grid step from the axle's middle | slide in an axle hole, hinge in a pin hole | by stretches |
+| `axle_hole` | `axle` | as for `axle` | as seen from the axle | slide | whole |
+
+Not paired, on purpose: a pin does not go into an axle hole (a round shaft in a cross bore has nothing to hold), a pin or an axle does not go into an anti-stud or a stud tube, and a bar of 8 LDU does not go into a pin hole of 12.
+
+### Still left for later
+
+- Ball joints and their sockets, whose freedom is a turn about a point, which the `Freedom` record does not describe.
+- Gears meshing: two gears' teeth turning one another, which is a relation between two turns, not a seat.
+- Flexible parts: hoses, strings, chains, and rubber bands round two pulleys.
+- The pins and holes of other systems of sizes (the Scala pin, the larger scale's pins), turning limits, friction as a held angle, and the click steps some axle connectors make.
 
 ## The grid fallback
 
@@ -669,7 +1028,8 @@ What is rounded:
 
 - Across: the least x and least z of the part's footprint (as in rule G, step 2, after the part's rotation) are rounded to the step. For regular parts this puts the studs on the lines 10 + 20k at the Stud step, the same lattice the studs of other regular parts lie on, whatever the part's size. Rounding the origin instead would put a 1 x 1 part's stud, at its origin, on 20k, and a 2 x 4 brick's studs on 10 + 20k: they would not line up.
 - Up: the bottom plane `yb` (after rotation) is rounded to the step, so parts rest on the ground at y = 0 and on each other's top faces.
-- A part without a footprint of whole cells is rounded by its bounding box's least corner instead across; up, an upright part still rounds its own bottom plane, so it rests on the ground at y = 0 like any other.
+- An upright part without a footprint of whole cells but with anti-studs from rule G on its body (see "Rule G on the body the studs belong to") is rounded across by its body: the corner of the cell of its first such anti-stud (in the sorted list), turned with the part, less 10 in x and z, is rounded to the step. Every cell of the body is on the pitch, so at the Stud step its studs land on the lines 10 + 20k as a regular part's do, and the side feature hangs off the lattice. Decided in 0.6.0; before, such a part was rounded by its bounding box and its studs fell up to 6 LDU off the lattice.
+- A part without a footprint of whole cells and without a body grid is rounded by its bounding box's least corner instead across; up, an upright part still rounds its own bottom plane, so it rests on the ground at y = 0 like any other.
 - "After the part's rotation" is exact for an upright part, one turned only about the vertical, as the person turns parts a quarter turn at a time: the footprint's four corners are turned and their least x and z rounded. A tipped or rolled part (turned about x or z) has a different face lowest, which the measures kept for a part do not describe; it is rounded by its turned bounding box instead: the box's least x and least z across, its greatest y (its lowest point) up, the same fallback as a footprint that is not whole cells.
 - The translation is computed as the rounded target less the turned reference point, so a part lands on exact numbers. A part with no measures (one not in the library) has its origin rounded.
 - The grid's origin is the submodel's origin.
@@ -787,6 +1147,12 @@ Decided in 0.5.0. Which kinds pair is declared by each module (`mates_with`) and
 | `hinge_arm_2` | `hinge_arm_3` | parallel either way | point to point | hinge | whole |
 | `hinge_brick_top` | `hinge_brick_base` | parallel either way | point to point | hinge | whole |
 | `hinge_swivel_top` | `hinge_swivel_base` | parallel either way | point to point | hinge | whole |
+| `pin`, `pin_friction` | `pin_hole` | parallel either way | onto the hole's line, the collar at its face or 10 LDU steps further in | hinge about the pin | by stretches |
+| `pin_hole` | `pin`, `pin_friction`, `axle` | parallel either way | as seen from the shaft | hinge | whole |
+| `axle` | `axle_hole`, `pin_hole` | parallel either way; crosses a whole number of quarter turns apart for `axle_hole` | onto the hole's line, at a grid step from the axle's middle | slide in an axle hole, hinge in a pin hole | by stretches |
+| `axle_hole` | `axle` | as for `axle` | as seen from the axle | slide | whole |
+
+The last four rows were added in 0.6.0 with the pin and axle modules; "Pins and axles", "Compatibility of pins and axles", gives their reasons and what they leave unpaired. No pair crosses between the stud, clip, hinge and shaft families: a pin does not go into an anti-stud or a stud tube, a bar of 8 LDU does not go into a pin hole of 12, and a clip does not grip a pin or an axle.
 
 Not paired, on purpose:
 
@@ -799,14 +1165,14 @@ A part may carry connectors of several kinds, and one drop may join pairs of sev
 
 ## Left for later
 
-What 0.5.0 does not model, each a later module registered with the service, written into this document first:
+What 0.6.0 does not model, each a later module registered with the service, written into this document first. Pins, pin holes, axles and axle holes, the first two items of this list until 0.5.0, are modelled since 0.6.0 ("Pins and axles"); its "Still left for later" lists what those kinds leave out.
 
-- Pins and pin holes: the friction and plain pin primitives (`confric*.dat` and kin) and the round holes of beams (`beamhole.dat`, `peghole*.dat`). A pin in a hole leaves a spin of any angle and, for a long pin, a slide.
-- Axles and axle holes: the cross-shaped `axle*.dat` and `axlehol*.dat` families. An axle leaves a slide and no spin; its `ref` gives the cross's turn.
 - Ball joints: the ball and socket primitives such as `joint8ball.dat`. Their freedom is a turn about a point, which the `Freedom` record does not yet describe.
 - A bar into a hole made for it or into an open stud (see "Compatibility between kinds").
 - Hinge turning limits, the click positions of click hinges (the 22.5 degree steps of the dual finger read in "Deriving hinge halves"), and hinges of the larger scale.
 - Flexible parts: hoses, strings and chains.
+- Gears meshing, pins and holes of other systems of sizes, friction as a held angle and the click steps of axle connectors (see "Pins and axles", "Still left for later").
+- A side of more than one direction: a bar whose part lies on two opposite sides, or a clip whose body does not lie straight behind its opening (see "Deriving bars", "Where it will be wrong").
 
 ## Adding a kind
 
@@ -855,7 +1221,7 @@ Before a module's primitive list is written, its author reads the official primi
 ## Caching and inspection
 
 - A part's connectors are computed in the same walk that flattens its mesh and are stored with it in the cache in the data folder.
-- The cache key is the library release and archive checksum [LDRAW], the part's file name, the hash of the overrides entries that the walk met for this part, and the version of each registered kind module. Any change to one of these recomputes only the parts it touches.
+- The cache key is the library release and archive checksum [LDRAW], the part's file name, the hash of the overrides entries that the walk met for this part, and the version of each registered kind module. Any change to one of these recomputes only the parts it touches. The kinds count as one set, names and versions together: a kind given a new version, a kind added and a kind taken away each recompute every part, because any kind may claim files or read the mesh of any part (0.6.0's rule G on the body reads the stud kind's connectors, and a new kind's claims stop the walk descending).
 - Per placement, connectors in model coordinates are computed on demand from the cached list and the placement's transform, and kept in the spatial hash until the placement changes.
 - The catalogue command `part.connectors`, run as `./formblocks cli run part.connectors part=<part>` (there is no `cli connectors` subcommand), answers a part's connectors as the tables in "Worked examples" list them, with each one's `source`, the counts of each kind, the body box, the body slabs when there are more than one, and the footprint; the same command is the MCP tool `cmd_part_connectors`, read-only. It is how an override's author checks an entry, and how this document's examples can be checked once the engine exists.
 
@@ -866,7 +1232,8 @@ All read on 26 November 2026. Everything not marked with a key is FormBlocks' ow
 - [LDRAW] `spec/LDRAW.md` in this repository, which gives the ldraw.org source of each LDraw fact used here (units, axes, dimensions, line types, the transform, back-face culling, lookup, release names).
 - [LIB] LDraw.org Official Parts Library Specifications, revision 2.4, 3 February 2023: the origin and stud orientation rule for parts. https://www.ldraw.org/article/512.html
 - [PRIM] Primitives Reference, ldraw.org wiki: the names and descriptions of the stud, tube and underside primitives. https://wiki.ldraw.org/wiki/Primitives_Reference
-- [PART] Official library files fetched one by one from `https://library.ldraw.org/library/official/parts/` and `https://library.ldraw.org/library/official/p/`. Parts and sub-parts: `3001.dat`, `s/3001s01.dat`, `3003.dat`, `s/3003s01.dat`, `s/3003s02.dat`, `3023.dat`, `3023b.dat`, `s/3023bs01.dat`, `3039.dat`, `s/3039s01.dat`, `3068b.dat`, `s/3068bs01.dat`. Primitives: `stud.dat`, `studa.dat`, `stud2.dat`, `stud3.dat`, `stud4.dat`, `stud4a.dat`, `stud4o.dat`, `stud6.dat`, `stud9.dat`, `stud10.dat`, `stud12.dat`, `stud13.dat`, `stud15.dat`, `stud16.dat`, `stud17.dat`, `stud17a.dat`, `stud23.dat`, `stud26.dat`, `studel.dat`, `studh.dat`, `studp01.dat`, `studx.dat`, `stud2s.dat`, `stud-logo.dat`, `stud2-logo.dat`, `ridge.dat`, `stug-1x2.dat`, `stug-2x2.dat`, `stug2-1x2.dat`, `box3u2p.dat`, `box3u4a.dat`, `box4.dat`, `box4-4a.dat`, `box4t.dat`, `box5.dat`, `4-4cyli.dat`, `4-4ring3.dat`, and the circle, disc and edge primitives these reference. All carry `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`.
+- [PART] Official library files fetched one by one from `https://library.ldraw.org/library/official/parts/` and `https://library.ldraw.org/library/official/p/`. Parts and sub-parts: `3001.dat`, `s/3001s01.dat`, `3003.dat`, `s/3003s01.dat`, `s/3003s02.dat`, `3023.dat`, `3023b.dat`, `s/3023bs01.dat`, `3039.dat`, `s/3039s01.dat`, `3068b.dat`, `s/3068bs01.dat`.
+  Primitives: `stud.dat`, `studa.dat`, `stud2.dat`, `stud3.dat`, `stud4.dat`, `stud4a.dat`, `stud4o.dat`, `stud6.dat`, `stud9.dat`, `stud10.dat`, `stud12.dat`, `stud13.dat`, `stud15.dat`, `stud16.dat`, `stud17.dat`, `stud17a.dat`, `stud23.dat`, `stud26.dat`, `studel.dat`, `studh.dat`, `studp01.dat`, `studx.dat`, `stud2s.dat`, `stud-logo.dat`, `stud2-logo.dat`, `ridge.dat`, `stug-1x2.dat`, `stug-2x2.dat`, `stug2-1x2.dat`, `box3u2p.dat`, `box3u4a.dat`, `box4.dat`, `box4-4a.dat`, `box4t.dat`, `box5.dat`, `4-4cyli.dat`, `4-4ring3.dat`, and the circle, disc and edge primitives these reference. All carry `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`.
 - [PRIM-M] Primitives Reference, ldraw.org wiki, read again on 27 November 2026 for its "Miscellaneous primitives" section: the entries under Arm, Click-lock, Clip, Handle and Hinge, and the cylinder entries (`n-fcyli`, `n-fcylo`, `n-fcylc`). https://wiki.ldraw.org/wiki/Primitives_Reference
 - [PART-2] Official library files of the 2026-10 release, read on 27 November 2026 from the complete library unpacked on a check machine (never committed). Primitives: `clip1.dat` to `clip16.dat`, `clh1.dat` to `clh15.dat`, `clh2c.dat`, `clh3q.dat`, `clh5s.dat`, `clh6c.dat`, `clh6d.dat`, `clh6u.dat`, `clh-base.dat`, `clh-finger.dat`, `h1.dat`, `h2.dat`, `arm1.dat`, `arm2.dat`, `arm3.dat`, `phandle1.dat`, `phandle2.dat`, `handle.dat`, `handle2.dat`, `4-4cyli.dat`, `4-4cylo.dat`, `4-4cylc.dat` and the part-circle cylinders, cones and discs these reference. Parts and sub-parts: the ones the clip, bar and hinge examples name. Every file carries `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`. The numbers were taken by a throwaway script kept outside the repository, which walked the files with the walk of this document.
 - [ours] Hand arithmetic and a throwaway script, kept outside the repository and not part of FormBlocks, that walked the fetched files with the rules in this document; its output matched every number in the worked examples and the brick-on-brick snap table.

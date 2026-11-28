@@ -1,5 +1,5 @@
 {
-  "version": "1",
+  "version": "2",
   "studs": [
     "stud.dat",
     "studa.dat",
@@ -75,7 +75,8 @@
     "probe_start": 0.05,
     "probe_depth": 3.9,
     "probe_radius": 3.0,
-    "ray_height": 2.0
+    "ray_height": 2.0,
+    "body_inset": 0.5
   },
   "blocked": {
     "plane": 0.5,

@@ -1,6 +1,9 @@
+import { onDial } from '../view/turn-hub';
 import { docStore } from './doc-store';
 import { el, patchList, q, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
+import { notice } from './notice';
+import { onTurnAngle, pivotTool, typedAxisName, typeTurn } from './placing';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
@@ -51,4 +54,51 @@ onShellMounted(({ hosts }) => {
   };
   docStore.onChange(paint);
   paint();
+
+  const entry = el<HTMLInputElement>(`<input class="ui-hud-angle" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="10" aria-label="${S.turn.typeLabel}" data-shown="false">`);
+  hosts.hud.append(entry);
+  let shown = false;
+  let typing = false;
+  const rest = (): void => {
+    if (typing) return;
+    entry.value = `0° ${typedAxisName()}`;
+  };
+  onDial((spec) => {
+    shown = spec !== null;
+    entry.dataset.shown = String(shown);
+    entry.tabIndex = shown ? 0 : -1;
+    if (!shown && typing) { typing = false; entry.blur(); }
+    rest();
+  });
+  onTurnAngle((degrees) => {
+    if (typing) return;
+    if (degrees === null) rest();
+    else entry.value = `${Math.round(degrees * 100) / 100}° ${typedAxisName()}`;
+  });
+  entry.addEventListener('focus', () => {
+    if (!shown) { entry.blur(); return; }
+    typing = true;
+    entry.select();
+    notice(fill(S.turn.typeAngle, { axis: typedAxisName() }));
+  });
+  entry.addEventListener('blur', () => { typing = false; rest(); });
+  entry.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); entry.blur(); return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const found = /^\s*(-?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*°?\s*[A-Za-z ]*$/.exec(entry.value);
+    const degrees = found ? Number((found[1] ?? '').replace(',', '.')) : NaN;
+    if (!Number.isFinite(degrees) || Math.abs(degrees) > 3600) { notice(S.turn.badAngle, 'error'); return; }
+    entry.blur();
+    void typeTurn(degrees);
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!shown || !pivotTool() || typing || e.ctrlKey || e.metaKey || e.altKey || !/^[0-9.-]$/.test(e.key)) return;
+    const t = e.target;
+    if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault();
+    entry.focus();
+    entry.value = e.key;
+  }, true);
 });

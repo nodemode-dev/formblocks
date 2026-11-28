@@ -126,6 +126,32 @@ async def read_turn(body: TurnBody) -> dict:
         raise HTTPException(status_code=422, detail=str(exc))
 
 
+class PasteBody(BaseModel):
+    text: str = Field(min_length=1, max_length=4_000_000)
+    ray: Ray
+    rotation: Matrix | None = None
+    held: int | None = Field(None, ge=0)
+    snap: bool | None = None
+
+
+def paste(body: PasteBody) -> dict:
+    from app.cmd.commands.clipboard import _copied
+
+    doc = document()
+    with doc.lock:
+        items = _copied(doc, body.text)
+        found = placing.paste(doc, doc.editing, items, body.ray.origin, body.ray.dir, body.rotation, body.held, body.snap, fitting.stamp_of(doc))
+        return placing.paste_answer(found, items) | {"revision": doc.revision}
+
+
+@router.post("/paste")
+async def read_paste(body: PasteBody) -> dict:
+    try:
+        return await run_in_threadpool(paste, body)
+    except CommandError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
 @router.post("/preview")
 async def read_preview(body: PreviewBody) -> dict:
     try:

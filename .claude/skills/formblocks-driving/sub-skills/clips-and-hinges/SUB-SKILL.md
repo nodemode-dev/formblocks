@@ -34,6 +34,10 @@ The clip's centre is put on the bar's line, and it slides along the bar in grid 
 
 A floating bar is put exactly with `part.set_transform`, because `part.place` rounds an unseated part to the grid (the first line answered position `[4, -76, 4]` and `seated` false). With `on`, the clip took the first free stretch of the bar, its centre at y = -70. With a position, a clip whose centre was at y = -41 seated at -50, the nearest place at the Stud step. The clip of `4085c` is at `[0, 4, -20]` in the part's own axes (`part.connectors part=4085c`), so its origin ends up 4 above the clip's centre and 20 behind the bar's line. Always read `seated`, `joined` and `marks` in the answer.
 
+## Plates that carry a clip, handle or hinge finger
+
+From 0.6.0 such a plate seats on studs from above: `part.fit` of `4085c` and of `2540` over a `3001` at `[3, -12, 2]` answered `seated` true at `[10, -8, -10]` and `[0, -8, -10]`, each joined to the brick's studs. A bar's `ref` (read it with `part.connectors part=2540`: `[0, 0, 1]`, the side its own plate is on) and a clip's `ref` (`[0, 0, -1]` for `4085c`) now decide the turn: a clip mates only with its body turned away from the bar's part, and snapping never turns it, so turn the clip first. The second rule is read from the specification; a clip held near a bar high in the air did not seat in either turn when tried, so treat it as not shown working here and check `seated`.
+
 ## Seating hinge halves
 
 Snapping never turns a part. Turn the half first so its pivot line runs the way its partner's does, then place it near: it moves so the two lines meet.
@@ -63,4 +67,4 @@ Two halves joined by a seated hinge answered `count` 0. A clip seated on a bar, 
 
 ## Not found, not built
 
-A hinge or clip drawn without the library's own pieces is found only where the engine's list of corrections names it (the 1 x 2 hinge brick, the swivel plates, the 1 x 1 tile with a clip); other parts do not snap, so place them by position and say so. Pins, axles, ball joints, a bar into a hole, hinge turning limits, click positions and flexible parts are not built: do not promise them.
+A hinge or clip drawn without the library's own pieces is found only where the engine's list of corrections names it (the 1 x 2 hinge brick, the swivel plates, the 1 x 1 tile with a clip); other parts do not snap, so place them by position and say so. Pins and axles are in their own sub-skill (`sub-skills/pins-and-axles/SUB-SKILL.md`). Ball joints, a bar into a hole, hinge turning limits, click positions and flexible parts are not built: do not promise them.

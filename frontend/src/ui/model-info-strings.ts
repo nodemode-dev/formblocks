@@ -39,5 +39,7 @@ export const I = {
   noneMissing: 'Every part is in the library.',
   needs: '{n} needed',
   enterToSet: 'Enter to set, Esc to put back',
+  differs: 'Saved as {file} · named {name} inside',
+  differsHint: 'The file is {file} and the model inside it is named {name}. Nothing is renamed unless you change Name above.',
   cmdShow: { title: 'Model Information', summary: 'Show the Info tab with the model\'s name, description, author, file, counts and size.' },
 };

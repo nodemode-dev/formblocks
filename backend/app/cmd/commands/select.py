@@ -29,6 +29,14 @@ def _answer(doc) -> dict:
 
 
 IDS = Param("ids", "array", "Placement ids such as p12, in the submodel being edited.", True, args.ID_MAX, items="string", min_items=0)
+ADD = Param("add", "boolean", "true to add what this finds to the selection instead of replacing it.", False)
+
+
+def choose(doc, found: list[str], add: bool | None) -> None:
+    if add:
+        was = doc.selection()
+        found = was + [pid for pid in found if pid not in was]
+    doc.view["selection"] = found
 
 
 @command("select.set", "Select", "Make the selection exactly these placements; an empty list clears it.", params=(IDS,), kind="view")
@@ -75,17 +83,17 @@ def select_invert(doc) -> dict:
     "select.by_colour",
     "Select Same Colour",
     "Select every visible placement in a colour, or in the colours of the selection when no colour is given.",
-    params=(args.colour_param(False),),
+    params=(args.colour_param(False), ADD),
     kind="view",
 )
-def select_by_colour(doc, colour: int | None = None) -> dict:
+def select_by_colour(doc, colour: int | None = None, add: bool | None = None) -> dict:
     if colour is not None:
         wanted = {args.colour(colour)}
     else:
         wanted = {doc.model.placement(pid)["colour"] for pid in doc.selection()}
         if not wanted:
             raise CommandError("colour: give a colour code, or select a part first.")
-    doc.view["selection"] = [pid for pid in _visible(doc) if doc.model.placement(pid)["colour"] in wanted]
+    choose(doc, [pid for pid in _visible(doc) if doc.model.placement(pid)["colour"] in wanted], add)
     return _answer(doc)
 
 
@@ -93,17 +101,17 @@ def select_by_colour(doc, colour: int | None = None) -> dict:
     "select.by_part",
     "Select Same Part",
     "Select every visible placement of a part, or of the parts of the selection when no part is given; a printed part is a different part.",
-    params=(Param("part", "string", "The part's file name, such as 3001.dat, or a submodel's name.", False, args.NAME_MAX),),
+    params=(Param("part", "string", "The part's file name, such as 3001.dat, or a submodel's name.", False, args.NAME_MAX), ADD),
     kind="view",
 )
-def select_by_part(doc, part: str | None = None) -> dict:
+def select_by_part(doc, part: str | None = None, add: bool | None = None) -> dict:
     if part is not None:
         wanted = {key_of(args.part_name(doc, part))}
     else:
         wanted = {key_of(doc.model.placement(pid)["part"]) for pid in doc.selection()}
         if not wanted:
             raise CommandError("part: give a part name, or select a part first.")
-    doc.view["selection"] = [pid for pid in _visible(doc) if key_of(doc.model.placement(pid)["part"]) in wanted]
+    choose(doc, [pid for pid in _visible(doc) if key_of(doc.model.placement(pid)["part"]) in wanted], add)
     return _answer(doc)
 
 

@@ -1,6 +1,6 @@
 ---
 name: add-connector-kind
-description: Adds a connector kind to FormBlocks' connection model as a module that registers itself in backend/app/connect/kinds/, with its data beside it as JSON. Use when adding a joint beyond studs, anti-studs, clips, bars and the hinge families, such as pins or axles, when correcting the primitive list of an existing kind, or when a part's connectors come out wrong.
+description: Adds a connector kind to FormBlocks' connection model as a module that registers itself in backend/app/connect/kinds/, with its data beside it as JSON. Use when adding a joint beyond studs, anti-studs, clips, bars, the hinge families, pins and axles, such as ball joints or gears, when correcting the primitive list of an existing kind, or when a part's connectors come out wrong.
 ---
 
 # Add a connector kind
@@ -16,7 +16,7 @@ Load `sub-skills/laws-and-logs/SUB-SKILL.md` and `sub-skills/clean-room-and-spec
 
 ## Where the module lives
 
-- `backend/app/connect/kinds/[kind].py`, one module per kind or per family of kinds. `kinds.load()` imports every module in the package whose name does not start with `_`, in name order, so no list is edited anywhere.
+- `backend/app/connect/kinds/[kind].py`, one module per kind or per family of kinds (`pin.py` holds three pin kinds, `axle.py` two, and `_shaft.py` is the measuring they share). `kinds.load()` imports every module in the package whose name does not start with `_`, in name order, so no list is edited anywhere.
 - The module's data (primitive file names, tolerances) sits beside it as `[kind].json` and is read when the module loads, so a list can be corrected without touching code. A data file that cannot be read stops the engine with a sentence naming the file.
 - At the end of the module, one call per kind: `PIN = register(PinKind())`.
 
@@ -41,6 +41,10 @@ A subclass of `Kind` from `backend/app/connect/kinds/__init__.py`:
 | `spans` | True when a connector is a segment from `position` along `axis` for `length` (a bar): reach and mating distance are measured to the segment, the spatial hash keeps it by every cell it passes, and it is taken stretch by stretch. A `Mate` then says where along the partner it sits (`at`) and half the stretch it takes (`span`). |
 
 `kinds/clip.py` (clip and bar) and `kinds/hinge.py` (the five hinge families, three read from primitives and two from overrides only) are the worked examples; each has its numbers in `clip.json` or `hinge.json`. `mates_with` is declared once per kind and the registry makes it symmetric, so a half pairs only with the other half of its own family.
+
+`kinds/pin.py` (`pin`, `pin_friction`, `pin_hole`) and `kinds/axle.py` (`axle`, `axle_hole`), with `_shaft.py` for what they share, are the worked examples of a kind built in two passes. No primitive draws a whole hole, so `claims` and `from_reference` make one piece per open face (a face point and the inward direction), and `settle` joins the pieces once the walk is over: two faces that look at each other on one line, nearest first and at most `max_depth` apart, become one hole; a face left alone has its bore probed for its depth. A hole is a point with a depth: its `position` is the middle of the bore, its `axis` runs along it, its `length` is the depth from face to face, and the mate puts a pin's collar at the hole's near face, half the depth from `position` (`spec/CONNECTIONS.md`, "The mate of a pin in a hole"). A pin or an axle is a segment (`spans`), so a long one can take two holes.
+
+`version` is read from the top of the kind's JSON file (`"version"` in `pin.json`, `axle.json`, `clip.json`), not written in the module: raise it there in the same commit whenever the kind's rule or its data changes, and every cached part is derived again.
 
 Connectors already carry `ref` (for kinds whose turn about the axis matters) and `length` (for kinds that slide), so the connector shape does not change.
 

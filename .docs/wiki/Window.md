@@ -10,11 +10,15 @@ The full walk through is `docs/MANUAL.md` in the repository. This page is the ma
 
 ## Turning parts
 
-Select parts and a pivot dial shows: one ring about the up axis. Drag along it to turn in angle steps, Shift for whole degrees, Esc to put the parts back. Press **A** for the next angle step (90, 45, 22.5, 15, 5 or 1 degrees), **J** for the pivot tool with three rings and a click to set the pivot, and hold Alt with **R**, **T** or **Y** to turn by the angle step. A turn never leaves a part under the ground. A hinge half turns about its hinge.
+Select parts and a pivot dial shows: one ring about the up axis. Drag along it to turn in angle steps, Shift for whole degrees, Esc to put the parts back. Press **A** for the next angle step (90, 45, 22.5, 15, 5 or 1 degrees), **J** for the pivot tool with three rings and a click to set the pivot, and hold Alt with **R**, **T** or **Y** to turn by the angle step. With the pivot tool on (**J**), type a number of degrees into the box at the foot of the view and press Enter to turn by exactly that (a minus sign turns the other way). A turn never leaves a part under the ground. A hinge half turns about its hinge.
 
 ## Clips and hinges
 
-A clip seats on a bar and slides along it in grid steps; two hinge halves of one family seat on one pivot line once the half is turned the right way round. The manual's "Clips, bars and hinges" lists the five hinge families and what is not built yet (pins, axles, ball joints, hinge limits).
+A clip seats on a bar and slides along it in grid steps; two hinge halves of one family seat on one pivot line once the half is turned the right way round. The manual's "Clips, bars and hinges" lists the five hinge families and what is not built yet (ball joints, hinge limits, a pin that holds its angle).
+
+## Pins and axles
+
+A pin seats in the round hole of a beam, and a beam over an upright pin takes the hole's line; an axle goes through a pin hole or a cross-shaped hole such as a bush's. Turn the part first, since snapping never turns a part. A beam on a pin turns about the pin. The manual's "Pins and axles" says more.
 
 ## Overlaps and nested pairs
 

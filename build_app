@@ -65,7 +65,11 @@ setup/install_desktop
 
 if [ "$clean" = 1 ]; then
   step "cleaning earlier builds"
-  ( cd src-tauri && cargo clean )
+  if [ -n "${CARGO_TARGET_DIR:-}" ]; then
+    ( cd src-tauri && cargo clean --release -p formblocks )
+  else
+    ( cd src-tauri && cargo clean )
+  fi
   rm -rf backend/build/pyinstaller backend/dist-engine src-tauri/engine
 fi
 
@@ -89,7 +93,8 @@ tauri_args+=(${cfg[@]+"${cfg[@]}"})
 step "building the desktop app (the first build compiles several hundred Rust crates)"
 frontend/node_modules/.bin/tauri "${tauri_args[@]}"
 
-bundle="$FORMBLOCKS_ROOT/src-tauri/target/release/bundle"
+target="${CARGO_TARGET_DIR:-$FORMBLOCKS_ROOT/src-tauri/target}"
+bundle="$target/release/bundle"
 
 if [ "$os" = macos ]; then
   app="$bundle/macos/FormBlocks.app"
@@ -112,7 +117,7 @@ if [ "$os" = macos ]; then
   fi
   if [ "$open_app" = 1 ]; then open "${target_app:-$app}"; fi
 else
-  deb="$(ls -t "$bundle"/deb/*.deb 2>/dev/null | head -1 || true)"
+  deb="$(ls -t "$bundle"/deb/FormBlocks_"$version"_*.deb 2>/dev/null | head -1 || true)"
   [ -z "$deb" ] || app_say "package: $deb"
   if [ "$install_app" = yes ] && [ -n "$deb" ]; then
     sudo apt install -y "$deb"
@@ -120,7 +125,7 @@ else
     app_say "install it with: sudo apt install $deb   (or run ./build_app --install)"
   fi
   if [ "$open_app" = 1 ]; then
-    "$FORMBLOCKS_ROOT/src-tauri/target/release/formblocks" >/dev/null 2>&1 &
+    "$target/release/formblocks" >/dev/null 2>&1 &
   fi
 fi
 app_say "done in ${SECONDS}s"

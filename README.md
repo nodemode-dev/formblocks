@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-eef0f4?style=flat-square">
+  <img alt="version 0.6.0" src="https://img.shields.io/badge/version-0.6.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -31,7 +31,7 @@
 
 ## What it is
 
-FormBlocks is an open brick building app. Its parts are the LDraw Parts Library, the open library of brick shapes kept by many authors at ldraw.org; FormBlocks fetches it once, after you agree, or reads a copy you already have, and never bundles it. Models are LDraw files, so they open in every other LDraw program. It is written from its own functional specification in [`spec/`](spec), not from any other program.
+FormBlocks is an open brick building app for anyone who designs models from bricks on a computer, whether by hand or with an agent program, and wants files that other LDraw programs open too. Its parts are the LDraw Parts Library, an open library of brick shapes kept by many authors at ldraw.org and licensed CC BY 2.0 and CC BY 4.0; FormBlocks fetches it once, only after you agree to the address, size and licence it shows, or reads a copy you already have, and never bundles it. It is written from its own functional specification in [`spec/`](spec), not from any other program.
 
 <table>
   <tr>
@@ -42,11 +42,11 @@ FormBlocks is an open brick building app. Its parts are the LDraw Parts Library,
 </table>
 
 > [!IMPORTANT]
-> **Status:** in active development, functional. In the window you can choose or fetch the parts library, find parts in the palette, place them with the pointer in the 3D view where they seat on studs (including across a gap, resting on the tops of what is under them) and, with the clip and hinge parts, on bars and on each other's hinge halves, drag placed parts and copies of them, select with the pointer or a box, turn parts by the pointer on a pivot dial in angle steps from 90 degrees down to 1 (a hinge half turns about its hinge), colour parts, nudge, hide, pack parts into submodels, add and walk building steps with the earlier steps dimmed, read the model tree and the details of a part.
+> **Status:** in active development, functional. In the window you can choose or fetch the parts library, find parts in the palette, place them with the pointer in the 3D view where they seat on studs (including across a gap, resting on the tops of what is under them) and, with the clip, hinge, pin and axle parts, on bars, on each other's hinge halves and on pins and axles in beams, drag placed parts and copies of them, select with the pointer or a box, turn parts by the pointer on a pivot dial in angle steps from 90 degrees down to 1 (a hinge half turns about its hinge, and a beam about its pin), type an exact angle on the dial, copy, cut and paste parts, pick by kind, and use the stamp, brush and sampler on keys, colour parts, nudge, hide, pack parts into submodels, add and walk building steps with the earlier steps dimmed, read the model tree and the details of a part.
 >
 > You can also count what a model needs in the Parts tab and save it as CSV, read and edit the model's name, description, author and licence beside its counts and size in the Info tab, fold and resize the right column's three sections, tell real overlaps from parts that nest by design, save a picture of the view (and one picture per step), and save and open `.fblk`, `.ldr` and `.mpd` files.
 >
-> The agent dock runs Claude Code, Codex, Cursor and Antigravity beside the model. Not yet in the window: the stamp, brush and sampler tools, move handles, a typed angle on the pivot dial, pins, axles and ball joints, and a limit on how far a hinge opens. [docs/MANUAL.md](docs/MANUAL.md) walks through all of it and ends with what does not work yet.
+> The agent dock runs Claude Code, Codex, Cursor and Antigravity beside the model. Not yet in the window: a row of tool buttons (the tools are on keys), a right-button menu, ball joints, and a limit on how far a hinge opens. [docs/MANUAL.md](docs/MANUAL.md) walks through all of it and ends with what does not work yet.
 
 ## Quick start
 
@@ -55,11 +55,19 @@ FormBlocks is an open brick building app. Its parts are the LDraw Parts Library,
 ```sh
 git clone https://github.com/nodemode-dev/formblocks.git
 cd formblocks
-./formblocks_oc_install    # the engine's venv and the window's packages
-./formblocks               # the window at http://localhost:5330
+./formblocks_oc_install    # the engine's venv and the window's packages, once
+./formblocks               # starts the engine and the window; open http://localhost:5330 in a browser
 ```
 
-On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. `./formblocks doctor` checks the toolchain, the installs and the ports.
+The launcher opens no browser by itself and runs until you close its terminal. On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. `./formblocks doctor` checks the toolchain, the installs and the ports.
+
+**What it needs:**
+
+- A computer you can run Python and Node on (it was run on Linux; macOS and Windows are made to work and were not run), and a browser, or the desktop app.
+- The LDraw Parts Library, about 147 MB as one archive and about 20,000 parts. It is not part of FormBlocks. On the first start the window asks whether to use a library folder you already have or to fetch the official one; nothing is downloaded until you press the fetch button, and only you can press it.
+- A browser or webview with WebGL 2: without it the 3D view stays blank.
+- No account, no sign-in and no network except that one fetch. The first use of a library takes a little while to index.
+- Agent programs (Claude Code, Codex, Cursor, Antigravity) are optional, are the makers' own, and each needs its own sign-in with its maker.
 
 | Service | Address | Notes |
 | --- | --- | --- |
@@ -152,7 +160,9 @@ Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`CO
 ## Status
 
 In active development, functional. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler; the app has its icons.
-One desktop build has been made, on Linux x64 only (a deb of 50 MB and an AppImage of 121 MB, unsigned): its frozen engine started, the window drew and showed the sample car under a virtual display, and closing it ended every process; no macOS or Windows build has been run. The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. All four agent programs were run for real, none signed in: Claude Code 2.1.332, Codex 0.172.0, Cursor's agent and Antigravity 1.5.18, each found, started from a dock tab and from the launcher, and given a token that opened the engine's `/mcp` and nothing else, and stopped working when the tab closed. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
+One desktop build has been made, on Linux x64 only (a deb of 50 MB, an rpm of 133 MB and an AppImage of 125 MB, unsigned): each started its frozen engine, drew the window and showed the sample car under a virtual display, and closing it ended every process; a start that fails now shows the engine's reason in a dialog instead of hanging; no macOS or Windows build has been run.
+
+The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. All four agent programs were run for real, none signed in: Claude Code 2.1.332, Codex 0.172.0, Cursor's agent and Antigravity 1.5.18, each found, started from a dock tab and from the launcher, and given a token that opened the engine's `/mcp` and nothing else, and stopped working when the tab closed. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
 
 ## Licensing
 

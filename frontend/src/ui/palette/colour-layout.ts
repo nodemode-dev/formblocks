@@ -37,4 +37,20 @@ export function layoutSections(canvas: HTMLElement, sections: Section[], m: Metr
   }
   const height = `${Math.max(0, y)}px`;
   if (canvas.style.height !== height) canvas.style.height = height;
+  snapMarks(canvas, Math.ceil(Math.max(0, y) / step), step);
+}
+
+function snapMarks(canvas: HTMLElement, rows: number, step: number): void {
+  const marks = canvas.getElementsByClassName('cp-mark');
+  for (let i = marks.length; i < rows; i++) {
+    const mark = document.createElement('span');
+    mark.className = 'cp-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.style.top = `${i * step}px`;
+    canvas.appendChild(mark);
+  }
+  for (let i = 0; i < marks.length; i++) {
+    const mark = marks[i] as HTMLElement;
+    if (mark.hidden !== i >= rows) mark.hidden = i >= rows;
+  }
 }

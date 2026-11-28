@@ -19,6 +19,7 @@ export class CameraRig {
   readonly target = new THREE.Vector3();
   readonly turn = new THREE.Quaternion();
   distance = 600;
+  orthographic = false;
   onChange: () => void = () => undefined;
   private width = 1;
   private height = 1;
@@ -97,6 +98,10 @@ export class CameraRig {
 
   focusOn(point: THREE.Vector3, animate: boolean): void {
     const position = this.camera.position.clone();
+    if (this.orthographic) {
+      this.moveTo({ target: point.clone(), turn: this.turn.clone(), distance: this.distance }, animate);
+      return;
+    }
     const distance = Math.max(position.distanceTo(point), MIN_DISTANCE);
     const m = new THREE.Matrix4().lookAt(position, point, this.up.y >= 0 ? Y : this.up);
     const turn = new THREE.Quaternion().setFromRotationMatrix(m);
@@ -126,7 +131,26 @@ export class CameraRig {
     this.moveTo({ target: centre, turn: aim, distance }, animate);
   }
 
+  setOrthographic(on: boolean): void {
+    if (on === this.orthographic) return;
+    this.orthographic = on;
+    this.apply();
+  }
+
+  shape(cam: THREE.PerspectiveCamera, distance: number): void {
+    if (!this.orthographic) return;
+    const h = distance * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+    const w = h * cam.aspect;
+    cam.projectionMatrix.makeOrthographic(-w, w, h, -h, cam.near, cam.far);
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  }
+
   ray(x: number, y: number, out: THREE.Ray): THREE.Ray {
+    if (this.orthographic) {
+      out.origin.set((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1, -1).unproject(this.camera);
+      out.direction.set(0, 0, -1).applyQuaternion(this.camera.quaternion);
+      return out;
+    }
     out.origin.setFromMatrixPosition(this.camera.matrixWorld);
     out.direction.set((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1, 0.5).unproject(this.camera).sub(out.origin).normalize();
     return out;
@@ -185,7 +209,15 @@ export class CameraRig {
     const reach = Math.max(this.radius * 2.5, this.distance * 6);
     cam.near = Math.max(0.5, Math.min(toCentre - this.radius * 1.5, this.distance * 0.5), this.distance * 0.002);
     cam.far = toCentre + reach;
+    if (this.orthographic) {
+      const spread = this.target.distanceTo(this.centre) + this.radius * 2;
+      const back = this.distance + spread * 2;
+      cam.position.set(0, 0, back).applyQuaternion(this.turn).add(this.target);
+      cam.near = Math.max(0.5, back - spread * 2);
+      cam.far = back + spread * 2 + reach;
+    }
     cam.updateProjectionMatrix();
+    this.shape(cam, this.distance);
     cam.updateMatrixWorld(true);
     this.onChange();
   }

@@ -48,7 +48,7 @@ let answer: Answer | null = null;
 const pictures = new Map<string, string>();
 const natural = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
-const params = (): Record<string, unknown> => ({ scope, submodels: asRows ? 'row' : 'expand' });
+const params = (): Record<string, unknown> => ({ scope, submodels: asRows ? 'row' : 'expand', group: sortBy === 'colour' ? 'colour' : 'part' });
 
 function compare(a: PartRow, b: PartRow): number {
   const lost = Number(!!b.missing) - Number(!!a.missing);
