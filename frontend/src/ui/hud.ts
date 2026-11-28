@@ -12,9 +12,10 @@ const T = S.hud;
 
 interface Crumb { name: string; depth: number; last: boolean }
 
-function hiddenCount(): number {
-  const editing = docStore.editing();
-  return docStore.placementsOf(editing).filter((p) => p.hidden).length;
+export function hiddenItems(): number {
+  let n = 0;
+  for (const sub of docStore.allSubmodels()) for (const p of docStore.placementsOf(sub)) if (p.hidden) n++;
+  return n;
 }
 
 onShellMounted(({ hosts }) => {
@@ -47,7 +48,7 @@ onShellMounted(({ hosts }) => {
         setTitle(node, c.last ? T.here : T.back);
       },
     });
-    const n = hiddenCount();
+    const n = hiddenItems();
     setHidden(showAll, n === 0);
     setText(showText, fill(T.showAll, { n }));
     setTitle(showAll, T.showAllHint);
