@@ -6,7 +6,10 @@
 .ui-docname-dot { width: var(--space-2); height: var(--space-2); flex: none; border-radius: var(--radius-pill); background: var(--warn); }
 .ui-docname-dot[hidden] { display: none; }
 .ui-file-tools { display: flex; align-items: center; gap: var(--space-1); padding-left: var(--space-2); }
-.ui-topbar-fill { min-width: 0; }
+.ui-topbar-fill { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; }
+.ui-tool-row { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.ui-tool-row[hidden], .ui-tool-fold[hidden] { display: none; }
+.ui-menu-item.is-on .ui-menu-icon { color: var(--accent-color); }
 .ui-topbar-tools { display: flex; align-items: center; gap: var(--space-1); }
 .ui-topbar-gap { width: var(--space-2); }
 .ui-menu-wrap { position: relative; display: flex; }

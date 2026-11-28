@@ -115,6 +115,7 @@
   --focus-offset: 1px;
 
   --topbar-h: 40px;
+  --topbar-fold-w: 1152px;
   --status-h: 26px;
   --panel-w: 264px;
   --row-h: 36px;
