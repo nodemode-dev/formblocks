@@ -394,7 +394,17 @@ The engine keeps the open model, so reloading the window shows the same model an
 
 ### When a file will not open or save
 
-Every refusal is one sentence that names the file, says what to do next, and leaves the open model and the file on disk as they were. A file of more than 64 MB, or with more than 25,000 part lines (every submodel counted), is refused before it is read: a model that large takes minutes and gigabytes to open and the window cannot draw it. The sentence reads "path holds 25,001 part lines, more than the 25,000 FormBlocks opens at once, so it was not opened: open a smaller model, or one of its submodels saved as a file of its own" for a file of 25,001 lines, and "path names no file ... It may have been moved or deleted; choose it again where it is now." for a path that is not there. An empty file opens as an empty model named after the file. A file that is not UTF-8 is read as code page 1252 and saved as UTF-8, and the open report says so. A line FormBlocks cannot read is kept as it is and listed in the open report; the rest of the file opens. A submodel that uses itself opens, with the use that closes the loop kept, saved unchanged and drawn as a marked box, and the report names it. A save that cannot write (a locked or read-only place) changes nothing and offers **Save As**. Every model FormBlocks saves starts with a title line, so other programs show a description; an empty model gets its name without the extension. The first two refusals above and the empty file were run on a running engine; the others are as the specification says and were not tried here.
+Every refusal is one sentence that names the file, says what to do next, and leaves the open model and the file on disk as they were. A file of more than 64 MB is refused before it is read.
+A path that is not there is refused with "path names no file ... It may have been moved or deleted; choose it again where it is now."
+A file with more than 25,000 part lines (every submodel counted) is not refused but asked about: before it is read the window says how many lines it holds, that opening it may take minutes and much of the computer's memory and that the view may be slow, and offers **Open anyway** or **Cancel**, and Cancel leaves the open model as it was.
+From the command line or an agent, `model.open` answers that sentence ("path holds 25,001 part lines, more than the 25,000 that open quickly ... open it again with large true to open it anyway.") until it is asked again with `large` true.
+An empty file opens as an empty model named after the file.
+A file that is not UTF-8 is read as code page 1252 and saved as UTF-8, and the open report says so.
+A line FormBlocks cannot read is kept as it is and listed in the open report; the rest of the file opens.
+A submodel that uses itself opens, with the use that closes the loop kept, saved unchanged and drawn as a marked box, and the report names it.
+A save that cannot write (a locked or read-only place) changes nothing and offers **Save As**.
+Every model FormBlocks saves starts with a title line, so other programs show a description; an empty model gets its name without the extension.
+The 25,001-line question and the answer with `large` true (25,001 placements opened in half a second), the missing path and the empty file were run on a running engine; the window's Open anyway button and the other cases are as the specification says and were not tried here.
 
 ## Preferences and themes
 
