@@ -112,10 +112,14 @@ onShellMounted(({ hosts }) => {
 
   const paintDoc = (): void => {
     const s = docStore.state;
-    setText(sel, selectionText());
+    const selWords = selectionText();
+    setText(sel, selWords);
+    setTitle(sel, selWords);
     const sub = docStore.editing();
     const where = !sub || sub.main ? T.main : (sub.title || sub.name);
-    setText(step, fill(T.step, { step: s.step, steps: s.steps, where }));
+    const stepWords = fill(T.step, { step: s.step, steps: s.steps, where });
+    setText(step, stepWords);
+    setTitle(step, stepWords);
   };
   docStore.onChange(paintDoc);
   onColours(paintDoc);

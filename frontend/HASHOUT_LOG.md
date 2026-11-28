@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The status bar's selection and step cells show their whole text on pointing · 0.7.0 (src/ui/status.ts)
+
+At 1024 by 700 with a part selected the cells read "1 part selected in 1 col..." and "Step 8 of 8 · Main ...": their widths are fixed so nothing moves, and 0.6.0 gave the notice a tooltip but not these two. Each now carries its whole text as its title, written with the text. Found by the panel pass at 1024 by 700, 1280 by 720 and 1440 by 900 with the car, which listed every cut text in the window and whether it had a tooltip; these were the only two without one.
+
 ## The hide tool and the viewport's context menu · 0.7.0 (src/ui/hide-tool.ts, src/ui/context-menu.ts, src/ui/hide-strings.ts, src/ui/hud.ts, src/ui/features.ts)
 
 `SPEC.md` 9.1 and 18.5. The hide tool is a window tool like the brush: its state lives in `hide-tool.ts`, it fills the click hub's hide port, and every hide it makes is `part.hide`, so the engine keeps the state, the undo step and the project file. It is on K because H, Shift+H and Alt+H already hide, show and hide others; K was free. The other tools live in `edit-keys.ts`, which this lane does not own, so the hide tool wraps their window commands (sampler, stamp, brush, pivot tool, select tool) once at start to end itself first, and starts by running the select tool command, which ends theirs. Esc is caught on the window before the shortcut table, only while the tool is on and nothing is typed into, so Esc ends the tool without also clearing the selection; Esc during a live box is still taken first by the gestures and cancels only the box.
