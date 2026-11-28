@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## part.pivot says what a joined part turns about · 0.7.0 (app/cmd/commands/part.py)
+
+Since pins and axles came in 0.6.0, `hinge_axes` answers for a beam on a pin, an axle in a round hole and a clip on a bar as well as for a hinge, and `part.pivot` named every one of them `hinge`, so the window's angle readout said "0° the hinge" for a beam turning on a pin. The axis keeps its name `hinge`, which the window's turn rules test, and gains `joint`: `pin` when a pin or friction pin is one side of the pair, else `axle`, else `bar` for a clip and a bar, else `hinge`. It is read from the kinds of the pairs `hinge_axes` found, which `placing.hinge_of` does not pass on. Checked on 9230 with Example 10's beams on a pin and Example 11's axle in a beam: the upper beam and the lower beam answered `pin`, the axle `axle`.
+
 ## The parts list has one order, the engine's, and the saved file follows it · 0.7.0 (app/doc/partslist.py, app/cmd/commands/info.py)
 
 0.6.0 left two orders: the window sorted the Parts tab itself (colours by name, part numbers in natural order) while the engine wrote the CSV grouped by colour number and sorted numbers as plain text, so a list looked at by colour was saved Black, Blue, Light Grey (7), Red (4) on screen but 0, 1, 4, 7 in the file. `SPEC.md` 13.3 says the file is the table, so the order now lives once, in `partslist.order`: the sort column (number, description, colour by name then number, or count), turned round with `reverse`, ties by number in natural order and then colour, parts missing from the library first whatever the sort. `parts.list` and `parts.list_save` take `sort` and `reverse`; `group` stays and means number or colour when `sort` is not given, so `model.info`, the `/api/doc/parts.csv` route and `./formblocks cli parts list --by-colour` follow the same rule without a change of their own.
