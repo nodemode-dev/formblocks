@@ -1,0 +1,12 @@
+.ui-hud > .ui-view-menu-btn {
+  position: absolute;
+  right: var(--hud-pad);
+  bottom: var(--hud-pad);
+  border: var(--line-w) solid var(--line-2);
+  background: var(--hud-bg);
+}
+
+.ui-hud > .ui-view-menu-btn[aria-expanded='true'] {
+  color: var(--text-primary);
+  border-color: var(--accent-color);
+}

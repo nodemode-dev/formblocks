@@ -2,6 +2,11 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## A pin keeps a part at the top of Recent · 0.7.0 (prefs.ts, parts-palette.ts, tile.ts, tile.css, grid-keys.ts, strings.ts, ../icons.ts)
+
+`SPEC.md` 2.4, named in the manual as not built. Every Recent tile has a pin button under its star, and P pins or unpins the highlighted tile in any list. The engine keeps the pins in the settings as `pinned_parts`, newest first; Recent is the pinned names, then the rest of `recent_parts` without them, so placing another part puts it under the pins and a pinned part stays even after it falls off the last thirty. A search typed in Recent goes to the engine as before and is not reordered by the pins. P is also the window's projection key; the grid takes it first while it has the focus, as S for stars already does with snapping. The pin button sits in the tile over its picture like the star, hidden outside Recent, so showing it moves nothing.
+Walked headless at 1440 by 900 under 4x CPU and a slow network with the car: three parts placed gave 3003, 3023, 3001; the pin on 3023 by pointer put it first; a 3004 placed after went under it; P on 3001 put it above 3023, did not switch the projection, and `settings.json` held 3001 then 3023; layout shift 0.
+
 ## The hue row and the thumbnail sizes are one tab stop each · 0.6.0 (colour-palette.ts, view-bar.ts, ../roving.ts)
 
 A Tab walk through the window passed through ten hue buttons and three size buttons one by one, though each row is marked as a radio group, whose pattern is one tab stop that the arrow keys move along. Both now use `roving.ts`: the chosen button (All when no hue is chosen) holds the one tab stop, Left and Right (and Home and End) choose the next and move focus with it, and the stop follows when the choice changes by a click. Arrows choose a hue outright; only a click on the chosen hue clears it, as before. Walked headless: Right twice from All chose Oranges, Home went back to All, Right on the sizes chose Large; the Tab walk now meets one hue stop and one size stop.

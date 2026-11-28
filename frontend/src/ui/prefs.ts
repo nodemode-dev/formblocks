@@ -2,9 +2,10 @@ import { openOutsideAgents } from '../dock-outside';
 import { api, type GridStep } from '../io/api';
 import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
-import { commands, keyLabel } from './commands';
+import { chordsOf, comboOf, commands, keyLabel, keySpoken, systemKey, type KeyMap, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
-import { el, patchList, q, setHidden, setText } from './dom';
+import { el, isMac, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
+import { icon } from './icons';
 import { notice, noticeError } from './notice';
 import { keepHolding, setKeepHolding } from './placing';
 import { roving, settleRoving } from './roving';
@@ -18,6 +19,26 @@ const T = S.prefs;
 type Page = 'general' | 'building' | 'appearance' | 'keys' | 'library';
 const PAGES: Page[] = ['general', 'building', 'appearance', 'keys', 'library'];
 const ANGLES = ['90', '45', '22.5', '15', '5', '1'] as const;
+const WINDOW_KEYS = new Set(['Tab', 'Shift+Tab', 'Mod+J', 'Shift+F10', 'ContextMenu', 'Mod+R', 'Mod+Shift+R', 'F5', 'F12']);
+
+const named = (c: WindowCommand | undefined): string => (c?.title ?? '').replace(/(\.\.\.|…)$/, '');
+
+const keyMapOf = (v: unknown): KeyMap => (v && typeof v === 'object' && !Array.isArray(v) ? v as KeyMap : {});
+
+settings.onChange((s) => commands.setKeys(keyMapOf(s['keys'])));
+settings.onNotice((text) => notice(text, 'info'));
+
+export function tellFirstKeys(): void {
+  const list = commands.all().map((c) => ({ id: c.id, title: named(c), keys: commands.firstKeys(c.id) }));
+  void api.put('/api/settings/window-keys', { commands: list }).catch(() => undefined);
+}
+
+commands.onKeys(() => {
+  for (const b of Array.from(document.querySelectorAll<HTMLElement>('[data-cmd][title]'))) {
+    const c = commands.get(b.dataset.cmd ?? '');
+    if (c && (b.title === c.title || b.title.startsWith(`${c.title} · `))) setTitle(b, c.keys ? `${c.title} · ${keyLabel(c.keys)}` : c.title);
+  }
+});
 
 function row(words: string, label: string, note: string, control: HTMLElement): HTMLElement {
   const r = el(`<div class="ui-pref-row"><div class="ui-pref-text"><div class="ui-pref-label"></div><div class="ui-note ui-pref-note"></div></div><div class="ui-pref-control"></div></div>`);
@@ -157,25 +178,129 @@ class Preferences extends Dialog {
   }
 
   private keys(): void {
+    const K = T.keyEdit;
     const list = el('<div class="ui-pref-keys"></div>');
-    const dock = el('<div class="ui-pref-key"><span class="ui-pref-key-name"></span><kbd class="ui-pref-key-combo"></kbd></div>');
+    const keyRow = (): HTMLElement => el(`<div class="ui-pref-key"><span class="ui-pref-key-name"></span><button class="ui-pref-key-combo" type="button" data-act="change"></button><button class="ui-icon-btn ui-pref-key-reset" type="button" data-act="reset">${icon('undo')}</button></div>`);
+    const dock = keyRow();
     dock.dataset.words = `${T.dockKey} ${keyLabel('Mod+J')}`.toLowerCase();
     setText(q(dock, '.ui-pref-key-name'), T.dockKey);
     setText(q(dock, '.ui-pref-key-combo'), keyLabel('Mod+J'));
-    this.rows('keys').append(el(`<p class="ui-note ui-pref-lead">${T.keysLead}</p>`), dock, list);
+    setAttr(q(dock, '.ui-pref-key-combo'), 'aria-label', `${keySpoken('Mod+J')}, ${K.dock}`);
+    setTitle(q(dock, '.ui-pref-key-combo'), K.dock);
+    q<HTMLButtonElement>(dock, '.ui-pref-key-combo').disabled = true;
+    q<HTMLButtonElement>(dock, '.ui-pref-key-reset').disabled = true;
+    const say = el(`<div class="ui-pref-key-say" aria-live="polite"><span class="ui-note ui-pref-key-say-text"></span><span class="ui-pref-key-say-acts" hidden><button class="ui-btn ui-btn-primary" type="button" data-act="swap">${K.swap}</button><button class="ui-btn" type="button" data-act="cancel">${K.cancel}</button></span></div>`);
+    const sayText = q(say, '.ui-pref-key-say-text');
+    const sayActs = q(say, '.ui-pref-key-say-acts');
+    this.rows('keys').append(el(`<p class="ui-note ui-pref-lead">${isMac ? `${T.keysLead} ${T.keysMac}` : T.keysLead}</p>`), say, dock, list);
+    let waiting: WindowCommand | null = null;
+    let offer: { c: WindowCommand; combo: string; other: WindowCommand } | null = null;
+    const tell = (text: string, ask = false): void => {
+      setText(sayText, text);
+      setHidden(sayActs, !ask);
+    };
+    const words = (c: WindowCommand): string => chordsOf(c).map(keyLabel).join(' · ') || K.none;
+    const save = (map: KeyMap, done: string): void => {
+      void settings.set({ keys: map }).then((ok) => { if (ok) tell(done); });
+    };
+    const keep = (map: KeyMap, id: string, chords: string[]): KeyMap => {
+      const next = { ...map };
+      if (JSON.stringify(chords) === JSON.stringify(commands.firstKeys(id))) delete next[id];
+      else next[id] = chords;
+      return next;
+    };
+    const focusRow = (c: WindowCommand): void => q<HTMLButtonElement>(list, `[data-key="${CSS.escape(c.id)}"] [data-act="change"]`).focus();
+    const stopWaiting = (): void => {
+      if (!waiting) return;
+      const was = waiting;
+      waiting = null;
+      paint();
+      focusRow(was);
+    };
+    const give = (c: WindowCommand, combo: string): void => {
+      save(keep(commands.changedKeys(), c.id, [combo]), fill(K.set, { name: named(c), key: keyLabel(combo) }));
+    };
+    const swap = (): void => {
+      if (!offer) return;
+      const { c, combo, other } = offer;
+      offer = null;
+      focusRow(c);
+      const old = c.keys;
+      const theirs = chordsOf(other).flatMap((k) => (k === combo ? (old ? [old] : []) : [k]));
+      save(keep(keep(commands.changedKeys(), other.id, theirs), c.id, [combo]), fill(K.swapped, { name: named(c), key: keyLabel(combo), other: named(other), old: old ? keyLabel(old) : K.none }));
+    };
+    q(say, '[data-act="swap"]').addEventListener('click', swap);
+    q(say, '[data-act="cancel"]').addEventListener('click', () => { if (offer) focusRow(offer.c); offer = null; tell(K.cancelled); });
+    const resetOne = (c: WindowCommand): void => {
+      const taken = commands.firstKeys(c.id).map((k) => [k, commands.holder(k)] as const).find(([, h]) => h && h.id !== c.id);
+      if (taken) { tell(fill(K.resetTaken, { key: keyLabel(taken[0]), name: named(c), other: named(taken[1]) })); return; }
+      const next = { ...commands.changedKeys() };
+      delete next[c.id];
+      focusRow(c);
+      save(next, fill(K.resetDone, { name: named(c), key: commands.firstKeys(c.id).map(keyLabel).join(' · ') || K.none }));
+    };
+    const press = (e: KeyboardEvent): void => {
+      if (!waiting || e.isComposing || ['Shift', 'Control', 'Alt', 'Meta', 'OS', 'AltGraph', 'CapsLock'].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const c = waiting;
+      const combo = comboOf(e);
+      if (combo === 'Escape') { tell(K.stopped); stopWaiting(); return; }
+      if (combo.startsWith('Other+')) { tell(fill(K.other, { mod: isMac ? K.control : K.superKey, main: keyLabel('Mod'), alt: keyLabel('Alt') })); return; }
+      if (systemKey(combo)) { tell(fill(K.system, { key: keyLabel(combo) })); return; }
+      const other = commands.holder(combo);
+      if (WINDOW_KEYS.has(combo) && other?.id !== c.id) { tell(fill(K.window, { key: keyLabel(combo) })); return; }
+      stopWaiting();
+      if (other?.id === c.id) { tell(fill(K.same, { name: named(c), key: keyLabel(combo) })); return; }
+      if (other) {
+        offer = { c, combo, other };
+        tell(fill(c.keys ? K.clash : K.clashNone, { key: keyLabel(combo), other: named(other), old: c.keys ? keyLabel(c.keys) : '' }), true);
+        q<HTMLButtonElement>(say, '[data-act="swap"]').focus();
+        return;
+      }
+      give(c, combo);
+    };
+    this.frame.addEventListener('keydown', press, true);
+    list.addEventListener('click', (e) => {
+      const b = e.target instanceof Element ? e.target.closest<HTMLButtonElement>('[data-act]') : null;
+      const c = commands.get(b?.closest<HTMLElement>('.ui-pref-key')?.dataset.key ?? '');
+      if (!b || !c) return;
+      offer = null;
+      if (b.dataset.act === 'reset') { resetOne(c); return; }
+      waiting = c;
+      paint();
+      tell(fill(K.press, { name: named(c) }));
+    });
     const paint = (): void => {
-      const all = commands.all().filter((c) => c.keys);
-      patchList(list, all, {
+      patchList(list, commands.all(), {
         key: (c) => c.id,
-        create: () => el('<div class="ui-pref-key"><span class="ui-pref-key-name"></span><kbd class="ui-pref-key-combo"></kbd></div>'),
+        create: keyRow,
         update: (node, c) => {
-          node.dataset.words = `${c.title} ${c.group} ${keyLabel(c.keys)}`.toLowerCase();
+          const now = waiting?.id === c.id;
+          const own = c.id in commands.changedKeys();
+          node.dataset.words = `${c.title} ${c.group} ${words(c)}`.toLowerCase();
           setText(q(node, '.ui-pref-key-name'), c.title);
-          setText(q(node, '.ui-pref-key-combo'), [c.keys, ...(c.also ?? [])].map(keyLabel).join(' · '));
+          setText(q(node, '.ui-pref-key-combo'), now ? K.waiting : words(c));
+          setAttr(q(node, '.ui-pref-key-combo'), 'aria-label', fill(K.changeFor, { name: c.title, key: now ? K.waiting : chordsOf(c).map(keySpoken).join(', ') || K.none }));
+          setTitle(q(node, '.ui-pref-key-combo'), K.change);
+          setClass(node, 'is-waiting', now);
+          setClass(node, 'is-changed', own);
+          setClass(node, 'is-none', !chordsOf(c).length);
+          setAttr(q(node, '.ui-pref-key-reset'), 'aria-label', fill(K.resetFor, { name: c.title }));
+          setTitle(q(node, '.ui-pref-key-reset'), K.reset);
+          q<HTMLButtonElement>(node, '.ui-pref-key-reset').disabled = !own;
         },
       });
     };
-    this.paintKeys = paint;
+    commands.onKeys(() => { if (this.isOpen) { paint(); this.filter(); } });
+    this.reset('keys', () => {
+      const taken = Object.keys(commands.changedKeys()).length;
+      offer = null;
+      waiting = null;
+      if (!taken) { tell(K.allFirst); paint(); return; }
+      save({}, K.allReset);
+    });
+    this.paintKeys = () => { waiting = null; offer = null; tell(''); paint(); };
   }
 
   private paintKeys: () => void = () => undefined;

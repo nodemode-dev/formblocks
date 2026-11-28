@@ -651,7 +651,7 @@ function showTurn(t: Turning, degrees: number, up: number[]): void {
   previewTurn({ ids: t.ids, axis: t.axis.scene, point: t.point, degrees, up });
   setDialState({ up, blocked: t.blocked });
   for (const fn of angleWatch) fn(degrees);
-  const words = { count: countOf(t.ids.length), angle: Math.round(degrees * 100) / 100, axis: S.turn.axes[t.axis.name] ?? t.axis.name };
+  const words = { count: countOf(t.ids.length), angle: Math.round(degrees * 100) / 100, axis: S.turn.word(t.axis) };
   tell(fill(t.blocked ? S.turn.blocked : S.turn.turning, words));
 }
 
@@ -669,7 +669,7 @@ function typedAxis(): PivotAxis | null {
 
 export function typedAxisName(): string {
   const a = typedAxis();
-  return a ? S.turn.axes[a.name] ?? a.name : '';
+  return a ? S.turn.word(a) : '';
 }
 
 export async function typeTurn(degrees: number): Promise<boolean> {

@@ -24,6 +24,7 @@ Each command takes `ids`, a list of placement ids such as `["p3", "p4"]`. Left o
 | `part.hide` | `ids` | Hides placements: they stay in the model, the parts list and the overlap check, but are not drawn and offer no studs. |
 | `part.hide_others` | `ids` | Hides every placement of the submodel being edited except these. |
 | `part.show` | `ids` | Shows them again; with no `ids`, shows every hidden placement in the model. |
+| `part.hidden` | none | Reads: every hidden placement of the whole model, each with its id, part, colour and submodel, and how many; the count is the number on the window's Show all button. Use it before `part.show` to see what the person hid with the window's hide tool (K, a click or a dragged box). |
 
 ## Moving keeps nothing seated by itself
 

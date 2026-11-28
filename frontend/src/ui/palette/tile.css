@@ -127,6 +127,9 @@
 
 .pp-tile-btn .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .pp-star { right: var(--hair-gap); }
+.pp-pin { top: calc(var(--hair-gap) * 2 + var(--ctl-sm)); right: var(--hair-gap); }
+.pp-pin[hidden] { display: none; }
+.pp-tile.is-pinned .pp-pin { opacity: 1; color: var(--accent-color); }
 .pp-hide { left: var(--hair-gap); }
 .pp-tile-btn:hover { color: var(--text-primary); }
 

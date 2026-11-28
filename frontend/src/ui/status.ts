@@ -92,30 +92,36 @@ onShellMounted(({ hosts }) => {
   paintLink(live.state);
   live.onState(paintLink);
 
+  const keyed = (text: string, id: string): string => [text, keyLabel(commands.get(id)?.keys)].filter(Boolean).join(' · ');
   const paintSwitches = (): void => {
     const v = settings.value;
     setClass(snap, 'is-on', v.snap);
     setAttr(snap, 'aria-pressed', String(v.snap));
     setText(q(snap, '.ui-status-switch-text'), v.snap ? T.snap.on : T.snap.off);
-    setTitle(snap, `${T.snap.summary} · ${keyLabel('S')}`);
+    setTitle(snap, keyed(T.snap.summary, 'snap.toggle'));
     setText(q(grid, '.ui-status-switch-text'), T.gridSteps[v.grid_step]);
-    setTitle(grid, `${T.grid.summary} · ${keyLabel('G')}`);
+    setTitle(grid, keyed(T.grid.summary, 'grid.next'));
     setText(q(angle, '.ui-status-switch-text'), fill(S.turn.degrees, { n: angleStep() }));
-    setTitle(angle, `${S.turn.next.summary} · ${keyLabel('A')}`);
+    setTitle(angle, keyed(S.turn.next.summary, 'angle.next'));
     setClass(overlap, 'is-on', v.overlap);
     setAttr(overlap, 'aria-pressed', String(v.overlap));
     setText(q(overlap, '.ui-status-switch-text'), v.overlap ? T.overlap.on : T.overlap.off);
-    setTitle(overlap, `${T.overlap.summary} · ${keyLabel('O')}`);
+    setTitle(overlap, keyed(T.overlap.summary, 'overlap.toggle'));
   };
   paintSwitches();
   settings.onChange(paintSwitches);
+  commands.onKeys(paintSwitches);
 
   const paintDoc = (): void => {
     const s = docStore.state;
-    setText(sel, selectionText());
+    const selWords = selectionText();
+    setText(sel, selWords);
+    setTitle(sel, selWords);
     const sub = docStore.editing();
     const where = !sub || sub.main ? T.main : (sub.title || sub.name);
-    setText(step, fill(T.step, { step: s.step, steps: s.steps, where }));
+    const stepWords = fill(T.step, { step: s.step, steps: s.steps, where });
+    setText(step, stepWords);
+    setTitle(step, stepWords);
   };
   docStore.onChange(paintDoc);
   onColours(paintDoc);

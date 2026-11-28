@@ -52,6 +52,18 @@ export const ICONS: Record<string, string> = {
   picture: s('<path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h2.5l1.5-2.5h6L16.5 7H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/><circle cx="12" cy="13" r="3.5"/>'),
   fade: s('<rect x="3.5" y="9.5" width="11" height="11" rx="1.5" stroke-dasharray="2 2.2"/><rect x="9.5" y="3.5" width="11" height="11" rx="1.5"/>'),
   printed: s('<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M8 15l3-4 2.5 3 1.5-2 2 3"/><circle cx="9" cy="9.5" r="1"/>'),
+  cube: s('<path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/>'),
+  check: s('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  blank: s(''),
+  view: s('<path d="M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3"/><circle cx="12" cy="12" r="3"/>'),
+  stamp: s('<path d="M9.5 4h5v4.5l2.5 3.5H7l2.5-3.5z"/><rect x="4.5" y="12" width="15" height="4" rx="1"/><path d="M7 20h10"/>'),
+  brush: s('<path d="M19.5 4.5l-8 8"/><path d="M11.5 12.5l-1.8-1.8c-1.8 0-3.2 1.4-3.2 3.2 0 1.6-.8 2.9-2 3.6 3.6 1.6 7.8.6 8.8-3.2z"/>'),
+  sampler: s('<path d="M15.5 5.5l3 3"/><path d="M17 3.8a2 2 0 0 1 2.9 2.9l-2.4 2.4-2.9-2.9z"/><path d="M15.2 7.6L6.5 16.3 5 19l2.7-1.5 8.7-8.7"/>'),
+  handles: s('<path d="M12 4v16M4 12h16"/><path d="M9.5 6.5L12 4l2.5 2.5M9.5 17.5L12 20l2.5-2.5M6.5 9.5L4 12l2.5 2.5M17.5 9.5L20 12l-2.5 2.5"/>'),
+  pivot: s('<path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M17.5 3.5v3.8h-3.8"/><circle cx="12" cy="12" r="1.6"/>'),
+  pin: s('<path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/>'),
+  pick: s('<path d="M6 4.5l12 6.2-5.2 1.6-2.3 5.2z"/><path d="M13 13l5 5"/>'),
+  tools: s('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
 };
 
 export function icon(name: string): string {

@@ -175,7 +175,10 @@ def main() -> int:
         os.environ.setdefault("FORMBLOCKS_DIST", bundled)
     os.environ.setdefault("FORMBLOCKS_DESKTOP", "1")
     port = int(os.environ.get("FORMBLOCKS_PORT", "0") or 0)
-    host = os.environ.get("FORMBLOCKS_HOST", "127.0.0.1")
+    host = os.environ.get("FORMBLOCKS_HOST", "127.0.0.1").strip() or "127.0.0.1"
+    if host.lower() not in ("127.0.0.1", "localhost", "::1"):
+        runtime.release(data)
+        return start_error(f"FORMBLOCKS_HOST is {host}, but the FormBlocks engine listens on this computer only. Unset FORMBLOCKS_HOST, or set it to 127.0.0.1.", 6)
     if port and not port_free(host, port):
         runtime.release(data)
         return start_error(f"Port {port} on {host} is taken by another program, perhaps another FormBlocks. Close it, or set FORMBLOCKS_PORT to a free port (0 lets the engine choose one).", 3)
@@ -190,8 +193,6 @@ def main() -> int:
 
     if guard.stdout_mode():
         print(guard.KEY_LINE + guard.TOKEN, flush=True)
-    if host.strip().lower() not in guard.LOOPBACK:
-        print("[formblocks] warning: FORMBLOCKS_HOST=%s makes the engine listen beyond this computer; it answers only requests whose Host is 127.0.0.1 or localhost" % host, file=sys.stderr, flush=True)
     server = uvicorn.Server(uvicorn.Config(fastapi_app, host=host, port=port, log_level="info"))
     announce_port(server, data)
     try:

@@ -38,6 +38,7 @@ export class ApiError extends Error {
 
 const TOKEN_STORE = 'formblocks-token';
 const TIMEOUT_MS = 30000;
+const LONG_MS = 15 * 60000;
 let cachedToken = '';
 
 function keptToken(): string {
@@ -93,11 +94,11 @@ async function failure(res: Response): Promise<ApiError> {
   return new ApiError(res.status, message, code);
 }
 
-export async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+export async function call<T>(method: string, path: string, body?: unknown, wait = TIMEOUT_MS): Promise<T> {
   const headers: Record<string, string> = { ...keyHeaders() };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const ctl = new AbortController();
-  const timer = window.setTimeout(() => ctl.abort(), TIMEOUT_MS);
+  const timer = window.setTimeout(() => ctl.abort(), wait);
   let res: Response;
   try {
     res = await fetch(path, { method, headers, body: body === undefined ? null : JSON.stringify(body), signal: ctl.signal });
@@ -132,6 +133,7 @@ export const api = {
   doc: (): Promise<ModelDoc> => call('GET', '/api/doc'),
   changes: (since: number): Promise<DocChanges> => call('GET', `/api/doc/changes?since=${since}`),
   run: (name: string, params: Record<string, unknown> = {}): Promise<RunAnswer> => call('POST', '/api/commands/run', { name, params }),
+  runLong: (name: string, params: Record<string, unknown> = {}): Promise<RunAnswer> => call('POST', '/api/commands/run', { name, params }, LONG_MS),
   undo: (): Promise<unknown> => call('POST', '/api/undo'),
   redo: (): Promise<unknown> => call('POST', '/api/redo'),
   settings: (): Promise<SettingsAnswer> => call('GET', '/api/settings'),

@@ -16,6 +16,8 @@ description: Reads and saves the parts list of a FormBlocks model with parts.lis
 | `scope` | `model` the whole model; `submodel` the submodel being edited; `step` that submodel up to the step shown; `this_step` the step shown alone | `model` |
 | `submodels` | `expand` counts a submodel's parts once for each use; `row` counts each use of a submodel as one row of its own | `expand` |
 | `group` | `part` sorts by part number, `colour` by colour | `part` |
+| `sort` | `number`, `description`, `colour` or `count`: the column the rows follow, as the Parts tab's headings do. Colours go by their name (Black, Blue, Light Grey), ties by part number in natural order and then colour number, and parts the library lacks come first | `number` |
+| `reverse` | `true` turns the order round | false |
 | `text` | `true` adds `text`, the list as tab separated lines with a header row | false |
 
 Any other value is refused with one sentence naming the choices ("scope is one of model, submodel, step, this_step.").
@@ -49,7 +51,7 @@ The answer:
 | `separator` | `comma` or `tab`; from the ending when left out (`.tsv` is tab, `.csv` and `.txt` comma). |
 | `scope`, `group`, `submodels` | As for `parts.list`. |
 
-The file is UTF-8 with a byte order mark and CR LF line ends: a header row `Part,Description,Colour,Colour name,Count`, then one row per part and colour with the LDraw part number, description, LDraw colour number, colour name and count. A cell starting with `=`, `+`, `-` or `@` is written after an apostrophe, so a spreadsheet takes it as text. LDraw numbers only: there is no column in any other catalogue's numbers. The answer gives `written`, `separator`, `rows`, `count` and `bytes`.
+The file is UTF-8 with a byte order mark and CR LF line ends: a header row `Part,Description,Colour,Colour name,Count`, then one row per part and colour with the LDraw part number, description, LDraw colour number, colour name and count. A cell starting with `=`, `+`, `-` or `@` is written after an apostrophe, so a spreadsheet takes it as text. LDraw numbers only: there is no column in any other catalogue's numbers. The answer gives `written`, `separator`, `rows`, `count` and `bytes`. `parts.list_save` takes the same `scope`, `group`, `sort`, `reverse` and `submodels` as `parts.list` and writes the rows in the order `parts.list` returns them, which is also the order of the Parts tab and of its copied text.
 
 It is a file command: from outside the window it waits for the person like a save (`sub-skills/working-with-the-person/SUB-SKILL.md`), and a path outside the folder of the model's own file asks every time, even when your program is allowed always. A model with no file yet has no folder, so its first parts list save always asks. Say where you will write before you call it. On the command line a relative path is read from the folder the command was run in.
 

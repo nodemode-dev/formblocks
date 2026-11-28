@@ -20,6 +20,7 @@ export interface ViewExtras {
   setFade(on: boolean): void;
   setLastStep(step: number | null): void;
   fitTo(ids: string[]): boolean;
+  screenOf(ids: string[]): { x: number; y: number } | null;
   zoom(factor: number): void;
   orthographic(): boolean;
   setOrthographic(on: boolean): void;
@@ -68,6 +69,14 @@ export function bindExtras(host: ExtrasHost): ViewExtras {
       if (box.isEmpty()) return false;
       host.frame(box);
       return true;
+    },
+    screenOf(ids) {
+      const box = host.model.visibleBox(new Set(ids));
+      if (box.isEmpty()) return null;
+      const at = box.getCenter(corner).project(host.rig.camera);
+      if (at.z > 1) return null;
+      const { width, height } = host.size();
+      return { x: Math.min(width, Math.max(0, ((at.x + 1) / 2) * width)), y: Math.min(height, Math.max(0, ((1 - at.y) / 2) * height)) };
     },
     zoom(factor) {
       host.rig.zoom(factor, null);

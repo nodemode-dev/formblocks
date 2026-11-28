@@ -1,10 +1,10 @@
 ---
 name: formblocks-driving
-description: "Use when asked to build, stack, change, check, picture or save a brick model in FormBlocks through its MCP tools or ./formblocks cli: a wall, a tower, a house, a table, any LDraw model. Finds parts and colours in the LDraw parts library, places and seats bricks, clips and hinge halves on placements or the ground, builds walls in overlapping courses with plates, tiles and slopes, moves, turns, duplicates, copies, pastes and recolours parts, uses the selection and submodels, splits a model into steps and walks them, counts parts and saves the parts list as CSV, saves PNG pictures and reads them back to check a build, checks overlaps, and opens, saves and exports .fblk, .ldr and .mpd files. Covers Claude Code, Codex, Cursor and Antigravity in the agent dock or outside it, and the person's approval, which an agent never gives itself. Includes worked examples, coordinates, error codes and scripts. Not for changing FormBlocks' source code or installing it (formblocks-harness)."
+description: "Use when asked to build, stack, change, check, picture or save a brick model in FormBlocks through its MCP tools or ./formblocks cli: a wall, a tower, a house, a table, any LDraw model. Finds parts and colours in the LDraw parts library, places and seats bricks, clips and hinge halves on placements or the ground, builds walls in overlapping courses with plates, tiles and slopes, moves, turns, duplicates, copies, pastes and recolours parts, uses the selection and submodels, splits a model into steps and walks them, counts parts and saves the parts list as CSV, saves PNG pictures and reads them back to check a build, checks overlaps, moves the camera and keeps saved views, and opens, saves and exports .fblk, .ldr and .mpd files. Covers Claude Code, Codex, Cursor and Antigravity in the agent dock or outside it, and the person's approval, which an agent never gives itself. Not for changing FormBlocks' source code or installing it (formblocks-harness)."
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.6.0"
+  pack-version: "0.7.0"
   audience: operating agent
 ---
 
@@ -35,6 +35,8 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 | What a model is: its name, description, author, licence, counts, size, file facts, missing parts, and setting them (the Info tab) | `sub-skills/model-information/SUB-SKILL.md` |
 | Checking a build: the overlap check, floating parts, reading the model back, counting parts | `sub-skills/checking-a-model/SUB-SKILL.md` |
 | The parts list: counts per part and colour, scopes, missing and moved parts, selecting a row's parts, saving it as CSV | `sub-skills/parts-list/SUB-SKILL.md` |
+| Where the camera is and moving it, preset and fitted views, orbit, pan, zoom, perspective and orthographic, saved views of the model, camera.get, camera.view, views.save, views.goto | `sub-skills/camera-and-views/SUB-SKILL.md` |
+| What key does something in the window, changing, swapping or resetting a key, keys.list, keys.set, keys.reset | `sub-skills/window-keys/SUB-SKILL.md` |
 | A picture of the model or of every step, and looking at your own build by saving a PNG and reading it back | `sub-skills/pictures/SUB-SKILL.md` |
 | Library status, no library installed, a folder the person already has, the fetch that only the person can consent to | `sub-skills/parts-library/SUB-SKILL.md` |
 | The window asking the person, Allow once and Always allow, saves outside the model's folder, declines, shared undo | `sub-skills/working-with-the-person/SUB-SKILL.md` |

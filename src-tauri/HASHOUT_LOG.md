@@ -2,6 +2,45 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## macOS and Windows, read again for the first submission · 0.7.0 (tauri.conf.json, entitlements.plist, ../setup/, ../.github/workflows/ci.yml)
+
+Nothing of FormBlocks has been built on a Mac or on Windows, and no `.bat` file can run here. Read again on 27 November 2026 against formcompiler's `scripts/run_build.py` and `docs/REGISTRY.md`, FormCAD and FormVis:
+
+- Every `.bat` twin against its script. The root launcher dispatches the same commands, and `desktop build` passes its third to ninth arguments on, so `--config <file>` arrives. `freeze_backend.bat` names the three JSON folders the script finds by search (`app/connect/kinds`, `app/connect`, `app/library`), still every JSON folder of the engine. `desktop_build.bat` honours `FORMBLOCKS_CARGO_TARGET_DIR` as `lib.sh` does, and `install_desktop.bat` pins PyInstaller 6.22.3 as the script does. formcompiler runs this entry with `windows_shell` bash, so the twins are what a person runs, not what the build runs. Nothing plainly wrong was found.
+- `tauri.conf.json`: the `licenses` resource lands in `Contents/Resources/licenses` on macOS and beside the program on Windows, as `LICENSE` and `NOTICE.md` do. `csp` null, the two entitlements and `minimumSystemVersion` 14.0 are as FormCAD and FormVis have them.
+- `ci.yml`: all ten `uses:` lines pin the 40-hex commits formcompiler pins for `actions/checkout` v7.0.1, `actions/setup-node` v7.1.0 and `actions/setup-python` v7.1.0; no `${{ }}` inside a `run:`; the token reads only.
+- A correction to item 6 of the 0.6.0 list below: `formblocks-engine.exe` started alone, as formcompiler's Windows start check starts each helper, has no `FORMBLOCKS_PORT`, so it listens on a port the system picks, not 8330, and holds the default data folder until it is ended.
+
+What only the owner's Mac and Windows runs can tell, added to items 1 to 8 of the 0.6.0 list, which stand as corrected:
+
+9. Both: that `engine-port.txt` is written in the app's local data folder (`~/Library/Application Support/ai.nodemode.formblocks` on macOS, `%LOCALAPPDATA%\ai.nodemode.formblocks` on Windows) and that a restart opens the window on the same address, so the dock's guide does not come back. On Windows the bind test has no address reuse; if a port the last run left in `TIME_WAIT` fails it, the start only falls back to a new port.
+10. Windows: the `licenses` folder in the NSIS and MSI installers, and the installers' size with it.
+11. Both: the engine's refusal of a `FORMBLOCKS_HOST` beyond this computer shown as the same dialog as on Linux.
+
+## The Linux build for the first submission, 27 November 2026 · 0.7.0 (the whole shell)
+
+formcompiler's `scripts/run_build.py` ran the entry's three calls (`install --lite`, `install-desktop`, `desktop build --config <file>` with the uncompressed rpm, unsigned, no updater) from fresh clones of `feat/hide-tool-and-first-submission-0.7.0`, under the shared cargo lock with two jobs, the bundles copied out before the lock was let go.
+
+- At "fix(engine): part.pivot names the joint a part turns about, pin, axle, bar or hinge", right after FormAnything's first build had filled the target folder with other crate versions: 1414 s in all, of it 17 min 16 s compiling the shell.
+- At "docs(manual): the top bar's row of tool buttons and its Tools menu on a narrow window", after the hide and panels lanes had finished: 309 s, 2 min 23 s compiling. The freeze's self-check: 15 routers, 94 commands, 100 tools, data files and modules ok. `FormBlocks_0.6.0_amd64.deb` 50,309,586 bytes (installed size 131,341 KB, package `form-blocks`), `FormBlocks-0.6.0-1.x86_64.rpm` 134,360,457 bytes, `FormBlocks_0.6.0_amd64.AppImage` 124,991,992 bytes. Each carries `licenses/` beside `LICENSE`, `NOTICE.md` and `engine/`.
+- With the kept port of "The window keeps its address from one start to the next": 188 s, 1 min 32 s compiling.
+
+Run under Xvfb on display 95 at 1440 by 900 with no window manager, a scratch home and data folder and `FORMBLOCKS_LDRAW_DIR` on the unpacked library: the deb unpacked with `dpkg -x` (both builds) and the AppImage's own tree (`--appimage-extract`) each showed the window and drew the sample car, 61 parts in 8 steps, opened through the frozen engine's command line.
+Pointer events picked Brick 1 x 1 from the Brick category and a click in the viewport placed it (p62, 62 parts). The dock opened, a shell tab answered `echo`, and a Claude Code tab started the real program (its first-run screen; nothing signed in) and closed with it. Closing the window by the window manager's close message ended the program, the engine, the shell tab's `bash` and the web view's processes, and the engine removed its lock and port files.
+Each start-up failure ended in a dialog with one sentence, and its OK ended the app: `FORMBLOCKS_HOST=0.0.0.0` (the engine's new refusal), the engine folder moved away, `--user-data-dir` under `/proc`, a second copy on the same data folder (it named the first engine's process; the first kept running), a stand-in engine that exits 7, and a stand-in that never answers (the 90 second sentence; the shell ended the stand-in, whose own `sleep` child, a property of the stand-in script, was ended by hand).
+
+Not run: installing with `apt` or `rpm`, macOS, Windows, a signed build.
+
+## The window keeps its address from one start to the next · 0.7.0 (src/main.rs)
+
+Seen in the 0.7.0 Linux build: the dock's first-run guide came back at every start after Close the guide, and the window's own choices kept in web storage (the dock's side and size, the parts list's sort, the picture options, the current colour) were forgotten. The shell started the engine with port 0, so each start opened the window on a new `http://127.0.0.1:<port>`, and the web view keeps storage per address: the web view's folder held one storage file per start.
+The shell now keeps the port it was given in `engine-port.txt` in its own local data folder, beside the web view's storage, and asks the engine for that port at the next start when it is 1024 or above and can be bound on 127.0.0.1 at that moment; otherwise it asks for port 0 as before, so a second copy on another data folder still gets a port of its own (and, being the last to start, sets the port the next start asks for). Rust's listener sets address reuse on Unix, so a port the last run left in `TIME_WAIT` still counts as free, as it does for uvicorn. If another program takes the port between the shell's test and the engine's bind, the engine says the port is taken and the next start picks a new one. FormCAD and FormVis start their engines the same way and have the same loss; this is written here first.
+
+## The installers carry the licence texts of what they ship · 0.7.0 (licenses/, tauri.conf.json, ../setup/collect_licenses.py)
+
+MIT, BSD, ISC and Apache-2.0 each ask that their text and copyright lines travel with a binary copy. The 0.6.0 installers carried FormBlocks' own `LICENSE` and `NOTICE.md` but none of the third-party texts, and `NOTICE.md` names the licences without their words. `licenses/` now holds three files written by `setup/collect_licenses.py`: `python.txt` (the Python interpreter and every package the engine's requirements pull in, from each wheel's own licence files), `npm.txt` (the window's `dependencies` and what they depend on) and `rust.txt` (every crate `Cargo.lock` names for any platform, from the crate's own files in the cargo registry). A text repeated word for word is written once and named after that; lines over 400 characters are wrapped so no line reaches the registry's limit of 1000.
+`bundle.resources` maps the folder beside `LICENSE` and `NOTICE.md`. This is FormVis's `licenses/` idea in a smaller form, written afresh: one text file per toolchain, no cargo-about. A package for another system than the one that wrote the file (pywinpty on Linux) is listed by name, pointing to `NOTICE.md`.
+
 ## The Linux build for the first formcompiler build, 27 November 2026 · 0.6.0 (the whole shell)
 
 Nobody had built since the Tauri packages moved to 2.12.5 and the 0.5.0 release commit. formcompiler's sequence was run three times from fresh clones of `feat/pins-and-stud-seating-0.6.0` in a scratch folder, each `desktop build` under the shared cargo lock with the shared target folder and two jobs, and the bundles copied out at once. The config passed is the one formcompiler writes for this entry on Linux, `{"bundle":{"linux":{"rpm":{"compression":{"type":"none"}}}}}`; nothing was signed and no updater artefact was asked for.

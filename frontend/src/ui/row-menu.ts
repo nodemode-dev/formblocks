@@ -2,7 +2,7 @@ import { keyLabel } from './commands';
 import { el, patchList, q, setText, setTitle } from './dom';
 import { icon } from './icons';
 
-export interface RowAction { id: string; label: string; icon: string; keys?: string; hint?: string; enabled?: boolean; run(): void }
+export interface RowAction { id: string; label: string; icon: string; keys?: string; hint?: string; enabled?: boolean; on?: boolean; run(): void }
 
 const ITEM = '<button class="ui-menu-item" type="button" role="menuitem"><span class="ui-menu-icon"></span><span class="ui-menu-label"></span><span class="ui-menu-meta"></span></button>';
 
@@ -55,6 +55,10 @@ export function openRowMenu(list: RowAction[], at: { x: number; y: number }, fro
       setText(q(item, '.ui-menu-meta'), keyLabel(a.keys));
       setTitle(item, a.hint ?? '');
       (item as HTMLButtonElement).disabled = a.enabled === false;
+      item.setAttribute('role', a.on === undefined ? 'menuitem' : 'menuitemcheckbox');
+      if (a.on === undefined) item.removeAttribute('aria-checked');
+      else item.setAttribute('aria-checked', String(a.on));
+      item.classList.toggle('is-on', a.on === true);
     },
   });
   back = from;

@@ -14,12 +14,24 @@ interface Pose {
   distance: number;
 }
 
+export interface CameraPose {
+  position: number[];
+  target: number[];
+  up: number[];
+  fov: number;
+  orthographic: boolean;
+}
+
+const FOV_MIN = 10;
+const FOV_MAX = 100;
+
 export class CameraRig {
   readonly camera = new THREE.PerspectiveCamera(FOV, 1, 1, 1e5);
   readonly target = new THREE.Vector3();
   readonly turn = new THREE.Quaternion();
   distance = 600;
   orthographic = false;
+  fov = FOV;
   onChange: () => void = () => undefined;
   private width = 1;
   private height = 1;
@@ -118,7 +130,7 @@ export class CameraRig {
     const aim = (turn ?? this.goal?.turn ?? this.turn).clone();
     const centre = box.getCenter(new THREE.Vector3());
     const back = aim.clone().invert();
-    const tanV = Math.tan(THREE.MathUtils.degToRad(FOV) / 2);
+    const tanV = Math.tan(THREE.MathUtils.degToRad(this.fov) / 2);
     const tanH = tanV * this.camera.aspect;
     let distance = 0;
     const corner = new THREE.Vector3();
@@ -162,7 +174,24 @@ export class CameraRig {
   }
 
   unitsPerPixel(): number {
-    return (2 * this.distance * Math.tan(THREE.MathUtils.degToRad(FOV) / 2)) / this.height;
+    return (2 * this.distance * Math.tan(THREE.MathUtils.degToRad(this.fov) / 2)) / this.height;
+  }
+
+  pose(): CameraPose {
+    const position = this.v.set(0, 0, this.distance).applyQuaternion(this.turn).add(this.target).toArray();
+    return { position, target: this.target.toArray(), up: this.up.toArray(), fov: this.fov, orthographic: this.orthographic };
+  }
+
+  place(p: CameraPose, animate: boolean): void {
+    const eye = new THREE.Vector3().fromArray(p.position);
+    const target = new THREE.Vector3().fromArray(p.target);
+    const up = new THREE.Vector3().fromArray(p.up).normalize();
+    const distance = THREE.MathUtils.clamp(eye.distanceTo(target), MIN_DISTANCE, MAX_DISTANCE);
+    if (![eye.x, eye.y, eye.z, target.x, target.y, target.z, up.x, up.y, up.z].every(Number.isFinite) || up.lengthSq() === 0) return;
+    this.fov = THREE.MathUtils.clamp(Number.isFinite(p.fov) ? p.fov : FOV, FOV_MIN, FOV_MAX);
+    this.orthographic = p.orthographic;
+    const turn = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(eye, target, up));
+    this.moveTo({ target, turn, distance }, animate);
   }
 
   get moving(): boolean {
@@ -203,6 +232,7 @@ export class CameraRig {
 
   private apply(): void {
     const cam = this.camera;
+    cam.fov = this.fov;
     cam.quaternion.copy(this.turn);
     cam.position.set(0, 0, this.distance).applyQuaternion(this.turn).add(this.target);
     const toCentre = cam.position.distanceTo(this.centre);

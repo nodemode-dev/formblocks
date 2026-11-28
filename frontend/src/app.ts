@@ -6,6 +6,7 @@ import { comboOf, commands } from './ui/commands';
 import { anyDialogOpen } from './ui/dialogs';
 import { docStore } from './ui/doc-store';
 import { revealApp } from './ui/dom';
+import { tellFirstKeys } from './ui/prefs';
 import { mountShell, runMountHooks } from './ui/shell';
 import './ui/features';
 
@@ -22,13 +23,14 @@ const TEXT_KEYS = /^Mod\+(Shift\+)?([ACXVZYI]|Backspace|Delete|Arrow\w+|Home|End
 
 function bindShortcuts(): void {
   window.addEventListener('keydown', (e) => {
-    if (anyDialogOpen() || e.defaultPrevented) return;
+    if (anyDialogOpen() || e.defaultPrevented || e.isComposing) return;
     const t = e.target;
     const typing = t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
     const combo = comboOf(e);
     const cmd = commands.forCombo(combo);
     if (!cmd || (typing && !combo.startsWith('Mod+'))) return;
-    if (typing && TEXT_KEYS.test(combo)) return;
+    if (typing && (TEXT_KEYS.test(combo) || e.altKey)) return;
+    if ((combo === 'Enter' || combo === 'Space') && t instanceof Element && t.closest('button, a[href], summary, [role="button"], [role="menuitem"], [role="option"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"]')) return;
     if (commands.run(cmd.id)) e.preventDefault();
   });
 }
@@ -47,7 +49,7 @@ export function startApp(): void {
   bindShortcuts();
   runMountHooks(context);
   void catalogue.refresh();
-  live.onState((s) => { if (s === 'open') void catalogue.refresh(); });
+  live.onState((s) => { if (s === 'open') { void catalogue.refresh(); tellFirstKeys(); } });
   docStore.start();
   settings.start();
   library.start();

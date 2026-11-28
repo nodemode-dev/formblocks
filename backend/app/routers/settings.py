@@ -9,7 +9,7 @@ router = APIRouter(tags=["settings"])
 
 def shown() -> dict:
     store = settings.store()
-    return {"settings": store.get(), "defaults": settings.DEFAULTS, "notice": store.take_notice()}
+    return {"settings": store.get(), "defaults": settings.DEFAULTS, "notice": store.notice}
 
 
 @router.get("")
@@ -24,6 +24,14 @@ def change(body: dict) -> dict:
     values = settings.store().update(checked)
     library_host.apply_settings(values)
     return shown()
+
+
+@router.put("/window-keys")
+async def window_keys(body: dict = Body(...)) -> dict:
+    try:
+        return {"commands": await run_in_threadpool(settings.remember_first_keys, body.get("commands"))}
+    except settings.SettingsError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
 
 
 @router.put("")

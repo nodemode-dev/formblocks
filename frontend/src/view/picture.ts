@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CameraRig } from './camera';
+import { CameraRig, type CameraPose } from './camera';
 import type { ViewName } from './doc-types';
 import type { Ground } from './ground';
 import type { Rig } from './lights';
@@ -22,6 +22,7 @@ export interface PictureSpec {
   step: number | 'all' | 'shown';
   fade?: boolean | null;
   view?: ViewName | 'current';
+  pose?: CameraPose | null;
 }
 
 export interface PictureHost {
@@ -59,6 +60,13 @@ function frameOf(host: PictureHost): THREE.Box3 {
 }
 
 function cameraFor(host: PictureHost, spec: PictureSpec, aspect: number): THREE.PerspectiveCamera {
+  if (spec.pose) {
+    const rig = new CameraRig();
+    rig.size(aspect * 1000, 1000);
+    rig.setBounds(frameOf(host));
+    rig.place(spec.pose, false);
+    return rig.camera;
+  }
   if (!spec.view || spec.view === 'current') {
     const camera = host.rig.camera.clone();
     camera.aspect = aspect;
@@ -139,7 +147,7 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
     model.setLook(lookFor(host, spec, before, background));
     await model.ready();
     const camera = cameraFor(host, spec, width / height);
-    const focus = spec.view && spec.view !== 'current' ? frameOf(host).getCenter(new THREE.Vector3()) : host.rig.target;
+    const focus = spec.pose ? new THREE.Vector3().fromArray(spec.pose.target) : spec.view && spec.view !== 'current' ? frameOf(host).getCenter(new THREE.Vector3()) : host.rig.target;
     scene.background = background ? background.clone() : null;
     renderer.setClearColor(background ?? 0x000000, background ? 1 : 0);
     ground.mesh.visible = spec.ground;

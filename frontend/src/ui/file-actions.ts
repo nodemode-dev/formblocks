@@ -3,16 +3,19 @@ import { baseName as fileName, recentFiles, type Recent } from '../io/recent';
 import { commands, keyLabel, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
-import { el, patchList, q, setAttr, setHidden, setText, setTitle } from './dom';
+import { el, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { notice } from './notice';
-import { runCommand } from './run';
+import { api, ApiError, type RunAnswer } from '../io/api';
+import { runCommand, tellRefusal } from './run';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
 
 const T = S.files;
 const OPEN_FILTERS = [{ name: T.filterModels, extensions: ['fblk', 'ldr', 'mpd', 'dat'] }];
 const SAVE_FILTERS = [{ name: T.filterProject, extensions: ['fblk'] }, { name: T.filterLdraw, extensions: ['ldr', 'mpd'] }];
+
+const RECENT_WAIT_MS = 1500;
 
 const baseName = (path: string | null): string => (path ? fileName(path) : S.untitled);
 
@@ -47,14 +50,18 @@ class PathDialog extends Dialog {
     this.input.value = value;
     setHidden(this.recentHead, true);
     setHidden(this.recent, true);
-    const filled = mode === 'open' ? recentFiles().then((list) => this.fillRecent(list), () => undefined) : Promise.resolve();
     this.settle?.(null);
     return new Promise((resolve) => {
       this.settle = resolve;
-      void filled.then(() => {
-        if (this.settle !== resolve) return;
-        this.open(this.input);
-        this.input.select();
+      setClass(this.scrim, 'is-pending', mode === 'open');
+      this.open(this.input);
+      this.input.select();
+      if (mode !== 'open') return;
+      let shown = false;
+      const listed = recentFiles().then((list) => { if (!shown && this.settle === resolve) this.fillRecent(list); }, () => undefined);
+      void Promise.race([listed, new Promise((r) => { window.setTimeout(r, RECENT_WAIT_MS); })]).then(() => {
+        shown = true;
+        setClass(this.scrim, 'is-pending', false);
       });
     });
   }
@@ -158,7 +165,7 @@ export async function save(): Promise<boolean> {
   if (s.path && s.kind === 'fblk') {
     const ok = await runCommand('model.save');
     if (ok) notice(fill(T.saved, { name: baseName(s.path) }), 'ok');
-    return ok;
+    return ok || saveAs();
   }
   return saveAs();
 }
@@ -181,7 +188,75 @@ export async function openModel(path?: string): Promise<void> {
   const chosen = path ?? (await choosePath('open', ''));
   if (!chosen) return;
   if (!(await settled())) return;
-  if (await runCommand('model.open', { path: chosen, discard: true })) notice(fill(T.opened, { name: baseName(chosen) }), 'ok');
+  const answer = await openAsking(chosen);
+  if (answer) notice(...openedSay(baseName(chosen), answer.result as Opened));
+}
+
+const LARGE = /holds ([\d,]+) part lines, more than the [\d,]+ that open quickly/;
+
+class LargeDialog extends Dialog {
+  private readonly text = el<HTMLParagraphElement>('<p class="ui-dialog-text"></p>');
+  private readonly cancel = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.cancel}</button>`);
+  private settle: ((yes: boolean) => void) | null = null;
+
+  constructor() {
+    super(T.largeTitle);
+    const go = el<HTMLButtonElement>(`<button class="ui-btn ui-btn-primary" type="button">${T.openAnyway}</button>`);
+    this.body.append(this.text);
+    this.foot.append(this.cancel, go);
+    this.cancel.addEventListener('click', () => this.close());
+    go.addEventListener('click', () => this.pick(true));
+  }
+
+  ask(name: string, count: string): Promise<boolean> {
+    setText(this.text, fill(T.largeText, { name, count }));
+    this.settle?.(false);
+    return new Promise((resolve) => {
+      this.settle = resolve;
+      this.open(this.cancel);
+    });
+  }
+
+  private pick(yes: boolean): void {
+    const settle = this.settle;
+    this.settle = null;
+    super.close();
+    settle?.(yes);
+  }
+
+  override close(): void { this.pick(false); }
+}
+
+let largeDialog: LargeDialog | null = null;
+
+async function openAsking(path: string): Promise<RunAnswer | null> {
+  try {
+    return await api.run('model.open', { path, discard: true });
+  } catch (err) {
+    const found = err instanceof ApiError ? LARGE.exec(err.message) : null;
+    if (!found) { tellRefusal('model.open', err); return null; }
+    largeDialog ??= new LargeDialog();
+    if (!(await largeDialog.ask(baseName(path), found[1] ?? ''))) return null;
+    notice(fill(T.openingLarge, { name: baseName(path) }), 'info');
+    try {
+      return await api.runLong('model.open', { path, discard: true, large: true });
+    } catch (again) {
+      tellRefusal('model.open', again);
+      return null;
+    }
+  }
+}
+
+interface Opened { encoding?: string; issueCount?: number; issues?: string[] }
+
+function openedSay(name: string, r: Opened): [string, 'ok' | 'info'] {
+  const n = r.issueCount ?? 0;
+  if (n > 0) {
+    const count = n === 1 ? T.lineOne : fill(T.lineMany, { n });
+    return [fill(T.openedIssues, { name, count, first: r.issues?.[0] ?? '' }), 'info'];
+  }
+  if (r.encoding && r.encoding !== 'utf-8') return [fill(T.openedOldText, { name }), 'info'];
+  return [fill(T.opened, { name }), 'ok'];
 }
 
 const F = S.group.file;

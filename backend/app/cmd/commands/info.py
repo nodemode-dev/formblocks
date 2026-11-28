@@ -104,19 +104,25 @@ def _choice(value: str | None, allowed: tuple[str, ...], field: str, default: st
 
 
 SCOPE = Param("scope", "string", "model for the whole model, submodel for the submodel being edited, step for it up to the step shown, this_step for the step shown alone; model when left out.", False, 10)
-GROUP = Param("group", "string", "part to sort by part number, colour to sort by colour; part when left out.", False, 10)
+GROUP = Param("group", "string", "part to sort by part number, colour to sort by colour name; part when left out, and sort decides when given.", False, 10)
+SORT = Param("sort", "string", "The column the rows are in order of, as the Parts tab sorts them: number, description, colour (by name) or count; from group when left out.", False, 12)
+REVERSE = Param("reverse", "boolean", "Turn the order of the sort column round; rows that tie stay by number and colour, and parts missing from the library stay first.", False)
 SUBMODELS = Param("submodels", "string", "expand to count a submodel's parts once for each use, row to count each use of a submodel as one row of its own; expand when left out.", False, 10)
 TEXT = Param("text", "boolean", "Also answer the list as tab separated text with a header row, ready to paste into a spreadsheet.", False)
 
 
-def _table(doc, scope, group, submodels) -> dict:
+def _table(doc, scope, group, submodels, sort=None, reverse=False) -> dict:
     chosen = _choice(scope, partslist.SCOPES, "scope", "model")
     expand = _choice(submodels, partslist.EXPAND, "submodels", "expand")
+    grouped = _choice(group, partslist.GROUPS, "group", "part")
+    column = _choice(sort, partslist.SORTS, "sort", partslist.GROUP_SORT[grouped])
     key, first, last = partslist.span(doc, chosen)
     labels = model_info.Labels()
     found = partslist.tally(doc.model, key, first, last, expand == "expand")
-    rows = partslist.rows(doc.model, found, labels, _choice(group, partslist.GROUPS, "group", "part"))
+    rows = partslist.order(partslist.rows(doc.model, found, labels, grouped), column, bool(reverse))
     return {
+        "sort": column,
+        "reverse": bool(reverse),
         "scope": chosen,
         "submodels": expand,
         "submodel": doc.model.name_of(key),
@@ -138,11 +144,11 @@ def _table(doc, scope, group, submodels) -> dict:
     " and the placements of the submodel being edited that hold it; a submodel's parts counted once for each use"
     " unless submodels is row, a moved part counted under the number it moved to, parts missing from the library"
     " first and marked. With text true the answer also holds the list as tab separated text.",
-    params=(SCOPE, GROUP, SUBMODELS, TEXT),
+    params=(SCOPE, GROUP, SORT, REVERSE, SUBMODELS, TEXT),
     kind="read",
 )
-def parts_list(doc, scope=None, group=None, submodels=None, text=False) -> dict:
-    answer = _table(doc, scope, group, submodels)
+def parts_list(doc, scope=None, group=None, submodels=None, text=False, sort=None, reverse=False) -> dict:
+    answer = _table(doc, scope, group, submodels, sort, reverse)
     if text:
         answer["text"] = partslist.table_text(answer["rows"], "tab", bom=False)
     return answer
@@ -163,28 +169,31 @@ ENDINGS = {".csv": "comma", ".tsv": "tab", ".txt": "comma"}
         Param("separator", "string", "comma or tab; from the path's ending when left out.", False, 10),
         SCOPE,
         GROUP,
+        SORT,
+        REVERSE,
         SUBMODELS,
     ),
     kind="file",
 )
-def parts_list_save(doc, path: str, separator=None, scope=None, group=None, submodels=None) -> dict:
+def parts_list_save(doc, path: str, separator=None, scope=None, group=None, submodels=None, sort=None, reverse=False) -> dict:
     target = files.resolve(path)
     ending = target.suffix.lower()
     if ending not in ENDINGS:
         raise CommandError("path must end in .csv, .tsv or .txt, not %s." % (target.suffix or "no extension"))
     split = _choice(separator, tuple(partslist.SEPARATORS), "separator", ENDINGS[ending])
-    answer = _table(doc, scope, group, submodels)
+    answer = _table(doc, scope, group, submodels, sort, reverse)
     data = partslist.table_text(answer["rows"], split).encode("utf-8")
     files.write(target, data)
     return {"written": str(target), "separator": split, "scope": answer["scope"], "submodels": answer["submodels"], "rows": answer["pairs"], "count": answer["count"], "bytes": len(data)}
 
 
 @precheck("parts.list_save")
-def parts_list_save_first(doc, path: str, separator=None, scope=None, group=None, submodels=None) -> None:
+def parts_list_save_first(doc, path: str, separator=None, scope=None, group=None, submodels=None, sort=None, reverse=False) -> None:
     ending = files.resolve(path).suffix.lower()
     if ending not in ENDINGS:
         raise CommandError("path must end in .csv, .tsv or .txt, not %s." % (ending or "no extension"))
     _choice(separator, tuple(partslist.SEPARATORS), "separator", ENDINGS[ending])
     _choice(scope, partslist.SCOPES, "scope", "model")
     _choice(group, partslist.GROUPS, "group", "part")
+    _choice(sort, partslist.SORTS, "sort", "number")
     _choice(submodels, partslist.EXPAND, "submodels", "expand")

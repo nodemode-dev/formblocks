@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -24,6 +25,7 @@ DEFAULTS: dict = {
     "favourite_parts": [],
     "hidden_parts": [],
     "recent_parts": [],
+    "pinned_parts": [],
     "favourite_colours": [],
     "current_colour": 4,
     "recent_colours": [],
@@ -110,6 +112,7 @@ CHECKS = {
     "favourite_parts": _texts,
     "hidden_parts": _texts,
     "recent_parts": lambda n, v: _texts(n, v, RECENT_LIMIT),
+    "pinned_parts": lambda n, v: _texts(n, v, RECENT_LIMIT),
     "favourite_colours": _codes,
     "current_colour": _colour,
     "recent_colours": lambda n, v: _codes(n, v, RECENT_COLOURS),
@@ -147,6 +150,84 @@ def _column(name: str, value) -> dict:
 
 DEFAULTS["right_column"] = {"colours": None, "details": None, "closed": [], "tab": None}
 CHECKS["right_column"] = _column
+
+KEY_COMMANDS = 400
+KEYS_EACH = 4
+COMMAND_ID = re.compile(r"^[a-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$")
+NAMED_KEYS = {"Space", "Enter", "Escape", "Tab", "Backspace", "Delete", "Insert", "Home", "End", "PageUp", "PageDown", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ContextMenu", *(f"F{n}" for n in range(1, 13))}
+SYSTEM_KEYS = {"Mod+Q", "Mod+W", "Mod+H", "Mod+Alt+H", "Mod+M", "Mod+Tab", "Mod+`", "Mod+Space", "Mod+Shift+3", "Mod+Shift+4", "Mod+Shift+5"}
+
+
+def _chord(name: str, value) -> str:
+    if not isinstance(value, str):
+        raise SettingsError(f"Each key in {name} is written like Mod+Shift+S.")
+    head, plus, last = value.rpartition("+") if not value.endswith("++") else (value[:-2], "+", "+")
+    mods = head.split("+") if plus and head else []
+    key_ok = last in NAMED_KEYS or (len(last) == 1 and last.isprintable() and not last.isspace() and last == last.upper())
+    if not key_ok or mods != [m for m in ("Mod", "Alt", "Shift") if m in mods]:
+        raise SettingsError(f"{value!r} in {name} is not a key: write Mod, Alt and Shift in that order, then one key such as S, the comma itself, F2 or ArrowUp.")
+    if value in SYSTEM_KEYS:
+        raise SettingsError(f"{value} belongs to the system on a Mac and cannot be a command's key.")
+    return value
+
+
+def _keys(name: str, value) -> dict:
+    if not isinstance(value, dict) or len(value) > KEY_COMMANDS:
+        raise SettingsError(f"{name} maps at most {KEY_COMMANDS} command ids to their keys.")
+    kept: dict = {}
+    for command, chords in value.items():
+        if not isinstance(command, str) or len(command) > 80 or not COMMAND_ID.match(command):
+            raise SettingsError(f"{command!r} in {name} is not a command id such as file.save.")
+        if not isinstance(chords, list) or len(chords) > KEYS_EACH:
+            raise SettingsError(f"{name}.{command} is a list of at most {KEYS_EACH} keys; an empty list means no key.")
+        own = [_chord(f"{name}.{command}", c) for c in chords]
+        if len(set(own)) != len(own):
+            raise SettingsError(f"{name}.{command} names the same key twice.")
+        kept[command] = own
+    taken: dict = {}
+    for command, chords in kept.items():
+        for c in chords:
+            if c in taken:
+                raise SettingsError(f"{c} is given to both {taken[c]} and {command}; a key runs one command.")
+            taken[c] = command
+    return kept
+
+
+DEFAULTS["keys"] = {}
+CHECKS["keys"] = _keys
+
+FIRST_KEYS_FILE = "window-keys.json"
+FIRST_KEYS_MOST = 1000
+WINDOW_KEYS = {"Tab", "Shift+Tab", "Mod+J", "Shift+F10", "ContextMenu", "Mod+R", "Mod+Shift+R", "F5", "F12"}
+
+
+def remember_first_keys(given) -> int:
+    if not isinstance(given, list) or len(given) > FIRST_KEYS_MOST:
+        raise SettingsError(f"The window's keys are a list of at most {FIRST_KEYS_MOST} commands.")
+    kept = []
+    for entry in given:
+        if not isinstance(entry, dict) or not isinstance(entry.get("id"), str) or not COMMAND_ID.match(entry["id"]) or len(entry["id"]) > 80:
+            continue
+        title, chords = entry.get("title"), entry.get("keys")
+        if not isinstance(title, str) or len(title) > TEXT_LIMIT or not isinstance(chords, list) or len(chords) > KEYS_EACH:
+            continue
+        try:
+            kept.append({"id": entry["id"], "title": title, "keys": [_chord(entry["id"], c) for c in chords]})
+        except SettingsError:
+            continue
+    path = config.data_dir() / FIRST_KEYS_FILE
+    part = path.with_name(path.name + ".part")
+    part.write_text(json.dumps(kept, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(part, path)
+    return len(kept)
+
+
+def first_keys() -> list[dict]:
+    try:
+        kept = json.loads((config.data_dir() / FIRST_KEYS_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return kept if isinstance(kept, list) else []
 
 
 def clean(changes: dict) -> dict:
@@ -207,11 +288,6 @@ class Store:
     def get(self) -> dict:
         with self.lock:
             return json.loads(json.dumps(self.values))
-
-    def take_notice(self) -> str:
-        with self.lock:
-            notice, self.notice = self.notice, ""
-            return notice
 
     def update(self, changes: dict) -> dict:
         checked = clean(changes)

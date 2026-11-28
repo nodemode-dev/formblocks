@@ -13,6 +13,8 @@ export class SettingsStore {
   private taken = 0;
   private readonly listeners = new Set<(s: Settings) => void>();
   private readonly errors = new Set<(err: unknown) => void>();
+  private readonly notes = new Set<(text: string) => void>();
+  private told = '';
 
   get value(): Settings { return this.now; }
   get ready(): boolean { return this.known; }
@@ -20,6 +22,11 @@ export class SettingsStore {
   onChange(fn: (s: Settings) => void): () => void {
     this.listeners.add(fn);
     return () => { this.listeners.delete(fn); };
+  }
+
+  onNotice(fn: (text: string) => void): () => void {
+    this.notes.add(fn);
+    return () => { this.notes.delete(fn); };
   }
 
   onError(fn: (err: unknown) => void): () => void {
@@ -36,7 +43,12 @@ export class SettingsStore {
   async refresh(): Promise<void> {
     const asked = ++this.asked;
     try {
-      const answer = (await api.settings()).settings;
+      const whole = await api.settings();
+      if (whole.notice && whole.notice !== this.told) {
+        this.told = whole.notice;
+        for (const fn of this.notes) fn(whole.notice);
+      }
+      const answer = whole.settings;
       if (asked > this.taken) this.take(answer, asked);
     } catch (err) {
       for (const fn of this.errors) fn(err);

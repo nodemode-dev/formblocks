@@ -25,6 +25,10 @@ A program started in your own terminal (`./formblocks claude`, `codex`, `cursor`
 
 The arms write nothing unless they must: `claude` and `codex` pass the server on the command line, `cursor` and `antigravity` add a `formblocks` entry to `.cursor/mcp.json` or `.agents/mcp_config.json` of the folder you are in, keeping every other entry. `--print-config` shows how a program would be started and starts nothing. `./formblocks agents install [--dry-run]` registers FormBlocks with all four for your user.
 
+## What an agent can ask for
+
+Everything the window does is a command, and `./formblocks cli commands` lists them. Three groups arrived in 0.7.0. `camera.get`, `camera.set`, `camera.view`, `camera.fit`, `camera.orbit`, `camera.pan`, `camera.zoom` and `camera.projection` move the view and never ask, because they change no model. `views.save`, `views.list`, `views.goto`, `views.rename`, `views.move` and `views.delete` keep named views; saving, renaming, moving and deleting are changes with one undo step each. `keys.list`, `keys.set` and `keys.reset` read and change the window's keys. `part.hidden` lists the hidden parts, and `picture.save` and `picture.steps` take `saved` to draw from a saved view. The driving skill's `camera-and-views` and `window-keys` pages say how.
+
 ## What an agent cannot do
 
 It cannot agree to the parts library download: the engine refuses a fetch asked by an agent. It cannot use the person's window key, and a tab's token cannot call the person's routes. It cannot draw a picture without a window open, because the window draws pictures; `picture.save` is refused with a message saying so.

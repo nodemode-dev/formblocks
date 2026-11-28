@@ -38,4 +38,5 @@ A command added to `backend/app/cmd/commands/` is followed by `./formblocks agen
 
 - Its own `README.md` sections and `CHANGELOG.md`. The icons in `src-tauri/icons` and `assets/app-icon/` are the owner's art and are never redrawn.
 - Its `NOTICE.md` rows for every dependency it adds, the LDraw Parts Library's attribution, and the credit to the family apps it came from, which stays.
+- The licence texts of what its installers ship, in `src-tauri/licenses/`, written again by `backend/venv/bin/python setup/collect_licenses.py` after a dependency or the lock files change.
 - `notes_for_owner` in `apps/formblocks.json`.

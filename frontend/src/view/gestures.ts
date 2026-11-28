@@ -1,5 +1,5 @@
 import type { PointerRay } from './doc-types';
-import { paintPort } from './click-hub';
+import { hidePort, paintPort } from './click-hub';
 import { dragPort, holdingCopies, setDragDisplay, showDragGhosts, type DragGhost, type DragSession } from './drag-hub';
 import type { ScreenRect } from './pick';
 
@@ -28,6 +28,7 @@ export interface GestureHandlers {
   turn?(phase: TurnPhase, ring: number, x: number, y: number, free: boolean): boolean;
   handleAt?(x: number, y: number): number | null;
   handle?(phase: 'begin' | 'move' | 'drop' | 'cancel', index: number, x: number, y: number): boolean;
+  menu?(x: number, y: number, clientX: number, clientY: number): void;
 }
 
 export type TurnPhase = 'begin' | 'move' | 'drop' | 'cancel' | 'point';
@@ -186,8 +187,10 @@ export class Gestures {
     const ring = handle !== null ? handle : e.button === 0 && !this.placing() && !e.altKey && !mods.toggle ? this.h.ringAt?.(x, y) ?? null : null;
     const grab = ring === null && e.button === 0 && !this.placing() && !(e.altKey && e.shiftKey) ? this.h.partAt?.(x, y) ?? null : null;
     let kind: Drag;
-    const painting = e.button === 0 && !this.placing() && !e.altKey && !mods.shift && !mods.toggle && paintPort() !== null;
+    const plain = e.button === 0 && !this.placing() && !e.altKey && !mods.shift && !mods.toggle;
+    const painting = plain && paintPort() !== null;
     if (painting) kind = 'paint';
+    else if (plain && hidePort() !== null) kind = 'box';
     else if (e.button === 2) kind = e.shiftKey ? 'pan' : 'orbit';
     else if (e.button === 1) kind = 'pan';
     else if (handle !== null) kind = 'handle';
@@ -277,6 +280,8 @@ export class Gestures {
       this.h.focusAt(x, y);
     } else if (p.button === 2 && this.placing()) {
       this.h.place(x, y, 'cancel');
+    } else if (p.button === 2) {
+      this.h.menu?.(x, y, e.clientX, e.clientY);
     }
   }
 

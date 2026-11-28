@@ -10,6 +10,8 @@ This product is licensed under the Apache License 2.0 (see `LICENSE`, SPDX `Apac
 
 Every dependency, binary, font or asset gets a row here before it lands, with its licence and where it is used.
 
+The licence texts and copyright lines of everything the installers ship are in `src-tauri/licenses/` (`python.txt` for the engine, `npm.txt` for the window, `rust.txt` for the desktop shell), and every installer carries that folder beside this file. `setup/collect_licenses.py` writes them from the installed packages and the cargo registry; run it with the engine's venv after a dependency changes.
+
 ### Adapted from the Form family
 
 FormBlocks was made from FormAnything's app template, which is FormCAD's skeleton with everything about drafting and modelling taken out. Every file it adapts comes from an Apache-2.0 family app.
@@ -40,6 +42,7 @@ FormBlocks was made from FormAnything's app template, which is FormCAD's skeleto
 | ptyprocess 0.7.0 | ISC; pure Python, the agent dock's pseudo-terminals on macOS and Linux | `backend/requirements.txt` (macOS and Linux only) |
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
 | numpy 2.5.4 | BSD-3-Clause; its Linux wheel carries OpenBLAS (BSD-3-Clause), libgfortran (GPL-3.0 with the GCC Runtime Library Exception) and libquadmath (LGPL-2.1) as separate, unmodified shared libraries in `numpy.libs`, replaceable by the user | `backend/requirements.txt`, the part meshes in `backend/app/mesh/` |
+| Python, the interpreter and standard library the freeze carries (3.12 in formcompiler's build, by `toolchain.python` in `apps/formblocks.json`) | PSF-2.0 (Python Software Foundation License); its text is the first entry of `src-tauri/licenses/python.txt` | the frozen engine in `src-tauri/engine/` |
 | PyInstaller 6.22.3 | GPL-2.0-or-later with the bootloader exception | build tool only; the exception covers the bootloader inside the frozen engine |
 
 ### Desktop shell
@@ -71,4 +74,4 @@ FormBlocks shows this attribution in the About box and beside the download conse
 
 ## Trademarks
 
-LEGO, BrickLink and BrickLink Studio are either registered trademarks or trademarks of the LEGO Group in the United States and/or other countries. LDraw is a trademark owned and licensed by the Estate of James Jessiman. FormBlocks is not affiliated with or endorsed by the LEGO Group or by LDraw.org; the names describe file formats and compatibility only. They appear only in this repository's documents, never in its code, commands or window.
+LEGO, BrickLink and BrickLink Studio are either registered trademarks or trademarks of the LEGO Group in the United States and/or other countries. LDraw is a trademark owned and licensed by the Estate of James Jessiman. FormBlocks is not affiliated with or endorsed by the LEGO Group or by LDraw.org; the names describe file formats and compatibility only. They appear only in this file, the README's "instead of" line, `spec/PROVENANCE.md` (to name the public pages read) and the `alt_of` field of `apps/products-row.json` (what FormPortal shows the app is offered instead of), never in its code, commands or window.

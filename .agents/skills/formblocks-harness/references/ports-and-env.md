@@ -27,7 +27,7 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `FORMBLOCKS_DATA_DIR` | engine | The data folder. Default: the platform's app data folder under `FormBlocks`. |
 | `FORMBLOCKS_LDRAW_DIR` | engine (`library/locate.py`) | A parts library folder to use when the settings name none; how a check runs against a library unpacked by hand. Nothing from it is ever committed. |
 | `FORMBLOCKS_RELOAD` | `setup/boot_backend`, `backend/boot_backend` and their `.bat` twins | `1` runs uvicorn with reload on `backend/app`, as `--reload` does; off when unset, so an edit never restarts a running engine. |
-| `FORMBLOCKS_HOST` | `formblocks_engine.py`, `boot_backend.bat` | The address the engine binds; 127.0.0.1 unless changed, with a warning when it is not loopback. |
+| `FORMBLOCKS_HOST` | `formblocks_engine.py` | The address the engine binds, read by the engine's entry as the desktop app starts it. It is 127.0.0.1, `localhost` or `::1`; any other value stops the start with a `formblocks-start-error:` line and exit code 6, because the engine listens on this computer only. The boot and serve scripts ignore it and always listen on 127.0.0.1. |
 | `FORMBLOCKS_URL`, `FORMBLOCKS_TOKEN` | `./formblocks mcp` bridge, `cli` | The running engine's address and window key, instead of reading `engine.port` and `session.token` from the data folder. |
 | `FORMBLOCKS_CALLER_DIR` | `setup/cli` | The folder `cli` was run from, so a relative `path` is read from there. Set by the launcher. |
 | `FORMBLOCKS_SHELL_PID` | engine | The desktop shell's pid, so the engine ends with the shell. Set by the shell. |

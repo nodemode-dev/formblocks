@@ -1,6 +1,6 @@
 # FormBlocks manual
 
-This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.6.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
+This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.7.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
 
 Contents: [Starting](#starting-and-the-parts-library) · [The window](#the-window) · [A first model](#a-first-model-a-little-car) · [Finding parts and colours](#finding-parts-and-colours) · [Placing, snapping and the grid](#placing-snapping-and-the-grid) · [Moving, turning and deleting](#moving-turning-and-deleting) · [Selecting](#selecting) · [Submodels](#submodels) · [Steps](#steps) · [The Parts tab](#the-parts-tab-and-its-csv) · [The Info tab](#the-info-tab) · [Save Picture](#save-picture) · [Files](#files) · [Preferences and themes](#preferences-and-themes) · [Keys and mouse](#keys-and-mouse) · [The agent dock](#the-agent-dock) · [What does not work yet](#what-does-not-work-yet)
 
@@ -35,17 +35,21 @@ When a library is in place the card goes away, the palette lists the library's c
 
 The engine checks three things before it takes the model: that it can write its data folder, that no other FormBlocks has that folder, and that the port is free. When one fails it stops at once and prints one line that starts with `formblocks-start-error:` and says what to do. Two that were run from source: with the data folder under `/proc` the line said FormBlocks "cannot write its data folder" and named `--user-data-dir` as the way out (the engine ended with exit code 4), and with the port already taken it said "Port 9260 on 127.0.0.1 is taken by another program, perhaps another FormBlocks" and named `FORMBLOCKS_PORT` (exit code 3; set it to 0 and the engine chooses a free port). A second copy on the same data folder is named in the same way.
 
-The desktop app shows that line in a dialog and then closes, instead of showing nothing; an engine folder missing from the install, an engine that stops before it is ready (the dialog gives its exit code) and one that does not answer within 90 seconds are named too. The dialogs were seen in the Linux package under a virtual display only. `./formblocks serve` and the launcher run the engine's Python directly and print a Python traceback for an unwritable data folder instead.
+The desktop app shows that line in a dialog and then closes, instead of showing nothing; an engine folder missing from the install, an engine that stops before it is ready (the dialog gives its exit code) and one that does not answer within 90 seconds are named too. The dialogs were seen in the Linux package under a virtual display only.
+The engine inside the desktop app listens on this computer alone: if `FORMBLOCKS_HOST` names any other address it stops with a line saying so (exit code 6), which the dialog shows. The desktop app asks for the same address at every start when it is free, so what the window remembers (the dock's side and size, the parts list's sort, the picture options) is still there after a restart; when that address is taken it uses another and starts with those empty.
+The installers carry `LICENSE`, `NOTICE.md` and the licence texts of the dependencies they ship. `./formblocks serve` and the launcher run the engine's Python directly and print a Python traceback for an unwritable data folder instead.
 
 ### Using FormBlocks without the window
 
 The same engine answers a command line and an MCP server, so a script or an agent program can do what the window does. `./formblocks help` lists the commands; `./formblocks cli help` lists the command line's own. Only you can give the consent to fetch the library.
+What the window changes is changed the same way from outside: the camera and saved views (`camera.*`, `views.*`), hidden parts (`part.hide`, `part.hidden`), and the keys (`keys.list`, `keys.set`, `keys.reset`). `./formblocks cli commands` prints every command with its sentence, and a command run from outside the window that changes the model waits for your answer in the window.
 
 ## The window
 
 The window has five regions, and each one is where it is whatever you are doing, so nothing jumps when something new arrives.
 
-**Top bar.** At the left is the menu button, which opens every window command in groups (File, Edit, View, Select, Model, Step, Window, Help) with its key beside it, and then the model's name. A coloured dot after the name means there are changes not saved yet. In the middle are the file buttons: **New Model**, **Open...**, **Save**, **Save As...** and **Save Picture**. At the right are **Clear View** (hides or brings back both side columns so the model fills the window), **Undo** and **Redo** (their tooltips name what they would undo), **Search Commands**, the theme switch, and the **Agent Dock** button.
+**Top bar.** At the left is the menu button, which opens every window command in groups (File, Edit, View, Select, Model, Step, Window, Help) with its key beside it, and then the model's name. A coloured dot after the name means there are changes not saved yet. In the middle are the file buttons: **New Model**, **Open...**, **Save**, **Save As...** and **Save Picture**. Beside them is a quiet row of tool buttons: **Stamp** (C), **Brush** (B), **Sampler** (I), **Move Handles** (M), **Pivot Tool** (J), **Hide Tool** (K) and **Next Pick Mode** (Q).
+Pressing one starts that tool or switches it off, and its tooltip says what it does and its key; the key and the button are the same command. On a window narrower than 1152 pixels the row folds into one **Tools** button that opens the same list. At the right are **Clear View** (hides or brings back both side columns so the model fills the window), **Undo** and **Redo** (their tooltips name what they would undo), **Search Commands**, the theme switch, and the **Agent Dock** button.
 
 **Parts palette (left column).** A search box, three lists (**Categories**, **Favourites**, **Recent**), a count line with three thumbnail sizes, and a switch that shows or hides printed and stickered parts. At the foot, pointing at a thumbnail shows that part's number, description, category, keywords, author and licence.
 
@@ -71,8 +75,8 @@ This walk takes you from an empty window to a saved model with a parts list and 
 
 1. **Start and wait for the parts.** Start FormBlocks and open the window (see Starting). When the palette lists categories, the library is ready.
 2. **Choose a colour first.** The colour you have chosen is the colour of the next part. In **Search colours** at the top of the right column type `blue` and click the swatch called **Blue · 1** under **Solid**. Nothing may be selected when you do this, because choosing a colour with parts selected recolours them.
-3. **Place the base.** Click the palette's search box, type `plate 4 x 8` and press Enter (or click the picture of part 3035). A ghost of the plate follows the pointer over the viewport. Click to drop it, then press Esc, because another copy waits under the pointer after every drop.
-4. **Look from above.** Click on empty space in the viewport so the keys reach it, press **Alt+5** for the top view and **F** to fit the model to the view. From above, the studs form a square grid and it is easy to aim. Changing the view never changes the model, and the camera is not kept when you reload the page.
+3. **Place the base.** Click the palette's search box, type `plate 4 x 8` and press Enter (or click the picture of part 3035). A ghost of the plate follows the pointer over the viewport. Click to drop it, then press Esc, because another copy waits under the pointer after every drop. The part you dropped is now selected, and a second Esc clears the selection. Do that after every drop in this walk before you choose a colour: a colour chosen while a part is selected recolours it (in one test the second brick came out red because red was chosen with it still selected).
+4. **Look from above.** Click on empty space in the viewport so the keys reach it, press **Alt+5** for the top view and **F** to fit the model to the view. From above, the studs form a square grid and it is easy to aim. Changing the view never changes the model, and the camera stays as you left it when you reload the page.
 5. **Build the cab in steps.** Press **Ctrl+Enter** for step 2. Choose Yellow · 14 the same way, search `brick 2 x 4` and drop one brick on the back of the plate, then a second beside it. Press **Ctrl+Enter** for step 3, drop a third brick across the joint of the two, choose Red · 4 and drop a `plate 4 x 4` on top as the roof. While a part is held the status bar shows where the ghost would go in LDU, and small violet marks on the studs show the joins it will make.
 6. **Make the hood hinge.** Press **Ctrl+Enter** for step 4 and choose Black · 0. Place a `44302a` (a hinge plate with two fingers) on the free studs at the front, then search `44301a` (the half with one finger) and press **R** twice to turn it a half turn about the vertical axis, because a half seats only when its fingers run the other way. Bring it up to the first half's fingers; when marks show the two joined, click. Then place a red `plate 2 x 2` on the studs of the free half as the hood. A hinge half seats on a half of its own family only; the table under "Clips, bars and hinges" lists them.
 7. **Add a bar and a clip.** Press **Ctrl+Enter** for step 5. Choose Light Bluish Grey · 71 (the library spells grey with an e: typing `gray` finds no colour) and drop a `2540`, the plate 1 x 2 with a handle, on the roof. Choose Black again, search `4085c`, the plate 1 x 1 with a clip, and hold it with its jaws at the handle. When the marks show the clip on the bar, click.
@@ -92,9 +96,9 @@ Click in the search box at the top of the palette (or press `/` or Ctrl+F when t
 
 With the box empty, the palette shows one of three lists, chosen with the tabs under the box:
 
-- **Categories**: the library's own categories (Brick, Plate, Slope, Technic and so on) with a count each. Choosing one opens a grid of its parts, and the arrow at the left of the count line goes back. A star at the right of a category's row keeps it near the top.
+- **Categories**: the library's own categories (Brick, Plate, Slope, Tile and so on) with a count each. Choosing one opens a grid of its parts, and the arrow at the left of the count line goes back. A star at the right of a category's row keeps it near the top.
 - **Favourites**: parts you starred. Pointing at a thumbnail shows a star at its corner; press it, or press S while the thumbnail is highlighted, to add or remove the part.
-- **Recent**: the parts you placed last, newest first.
+- **Recent**: the parts you placed last, newest first. Pointing at a thumbnail in this list shows a pin at its corner; press it, or press P while the thumbnail is highlighted, and the part stays at the top however many others you place (press again to unpin). Pins belong to you, not to the model.
 
 A part you do not want to see again can be hidden from the palette with the crossed eye at the other corner of its thumbnail; a **Hidden** tab then appears, from which you can bring parts back. Printed and stickered parts are left out of the lists by default so the plain shapes are easy to find; the switch beside the size buttons shows them. Favourites, recent parts and hidden parts belong to you, not to the model, and are the same for every model.
 
@@ -156,7 +160,7 @@ The switches in the status bar are also keys: **S** turns snapping on and off, *
 
 The check compares the parts' real shapes, studs included. Two parts overlap when they cut more than 1 LDU into each other; parts that only touch, parts joined through their connectors, and a stud standing in the hollow of the part above never count. A part resting in a hollow it fits with no connector holding it, such as a rim in its tyre or a pin in its hole, is a **nested pair**: it never blocks placing, dragging or turning, and it is counted apart so nothing is hidden. Two hinge halves or a clip on a bar, seated, are joined by their connectors and are neither. While the check is on, every part of a real overlap already in the model is drawn washed out with edges in the warning colour, and is drawn as before once the overlap is gone or the check is off. The check is still a guide and not a proof that a model can be built: a part whose surface is not closed, or a part the library lacks, can be reported wrongly.
 
-**Show Overlaps** (Model menu, or Search Commands) looks over the whole model, selects the parts of every overlapping pair and says the result in the status bar, for example "1 overlap, 24 LDU deep · 0 nested". It works whether or not the overlap check is on. The **Nested** switch at the right of the status bar, and **Report nested pairs** on the General page of Preferences, choose whether nested pairs are listed too; it is off at the first start, and only changes what is reported. The sample car in the library's `models` folder has 0 overlaps and 19 nested pairs (rims in tyres, pins and hinge halves); before this version its check reported 20 pairs.
+**Show Overlaps** (Model menu, or Search Commands) looks over the whole model, selects the parts of every overlapping pair and says the result in the status bar, for example "1 overlap, 24 LDU deep · 0 nested". It works whether or not the overlap check is on. The **Nested** switch at the right of the status bar, and **Report nested pairs** on the General page of Preferences, choose whether nested pairs are listed too; it is off at the first start, and only changes what is reported. The sample car in the library's `models` folder has 0 overlaps and 19 nested pairs (rims in tyres, pins and hinge halves).
 
 ### Clips, bars and hinges
 
@@ -165,7 +169,7 @@ Besides studs, FormBlocks seats three more kinds of join, found from the shapes 
 **A clip on a bar.** A clip is a pair of jaws that closes round a rod 8 LDU across, and a bar is any free rod of that size with room round it for the jaws: the handle of a plate with a handle, the arm of a Bar 3L (`87994`), the rods many accessories carry.
 Hold a part with a clip (a Plate 1 x 1 with Clip, `4085c`) with its clip at the side of a bar and it seats with the clip's centre on the bar's line. The clip then slides: along the bar it takes the places that are whole grid steps from the bar's middle. On the Bar 3L, whose free length is 60 LDU, a clip held near the bar's middle seats there or 20 LDU either side of it at the Stud step, in steps of 10 at the Plate step, and anywhere along the free part at the Fine step (a clip held 63 LDU up the bar came to rest at 70 at Stud, 60 at Plate and 63 at Fine). One bar holds several clips side by side, but two clips cannot share the same stretch: a second clip held where the first sits is not seated. A clip turns on its bar: select it and the pivot dial shows one ring about the bar.
 
-**Plates that carry a clip, a handle or a hinge finger.** A plate with a side piece (`4085c` with its clip, `2540` with its handle, the hinge plates) now seats on studs from above like any other plate: its underside has anti-studs, which FormBlocks used to miss because the side piece widens the plate's outline. A `4085c` and a `2540` each held over a 2 x 4 brick came to rest on its studs. A clip also seats on a bar only with its body, the neck and the part it hangs from, turned away from the bar's own part; held the other way round it stays unseated, so turn the clip a half turn first. That second rule is taken from the specification; the walk through this manual did not test it.
+**Plates that carry a clip, a handle or a hinge finger.** A plate with a side piece (`4085c` with its clip, `2540` with its handle, the hinge plates) seats on studs from above like any other plate, by the anti-studs on its underside. A `4085c` and a `2540` each held over a 2 x 4 brick came to rest on its studs. A clip also seats on a bar only with its body, the neck and the part it hangs from, turned away from the bar's own part; held the other way round it stays unseated, so turn the clip a half turn first. That second rule comes from the specification and has not been tried in the window.
 
 **Hinge halves.** A hinge is two halves on one pivot line, the fingers of one between the fingers of the other. FormBlocks knows five families, and a half seats only on the other half of its own family:
 
@@ -187,7 +191,7 @@ Beams with holes, pins and axles seat the same way, from the shapes of the parts
 
 Hold a beam over a pin that stands upright, or a pin over a beam's hole, and the ghost takes the hole's line and the small violet marks show the join. A pin standing in the middle hole of a `32524` (Technic Beam 7) came out with its tip at the beam's lower face and its collar at the upper face, and a second beam held over the pin's free end sat on top of the first with the pin through its own hole. As with a hinge, snapping never turns a part: turn the pin first with **R** or the dial so that it runs along the hole, or it does not seat. An axle is seated the same way and slides along the hole in steps from its middle (a `3705`, Axle 4, 80 LDU long, turned upright and held near the middle hole of a beam came to rest in it, centred on the hole).
 
-A beam seated on a pin turns about the pin: select it and turn it, and the turn is about the pin's line. It turns all the way round, and the overlap check does not count a pin fitted in its holes as an overlap.
+A beam seated on a pin turns about the pin: select it and turn it, and the turn is about the pin's line. The status bar says what a part turns about ("Turning 1 part 45° about the pin: ..."), the pin, the axle, the bar or the hinge, and so does the angle box. It turns all the way round, and the overlap check does not count a pin fitted in its holes as an overlap.
 
 What is not here yet: ball joints, a bar into a hole made for it, limits on how far a hinge or a pin turns, a friction pin holding the angle it was turned to, click positions on a click hinge or an axle, gears turning one another, and flexible parts. Parts whose pins or holes are not drawn with the library's own round and cross pieces are not found; place them by position.
 
@@ -208,7 +212,8 @@ Hold **Alt** at the press to drag copies instead: the status bar says "Copying 1
 - **Left** and **Right** move the selection one grid step to the left and right of the screen; **Up** and **Down** move it away from you and towards you.
 - **Shift+Up** and **Shift+Down** move it up and down, 8 LDU (one plate) at a time at the Stud and Plate steps.
 - Hold **Alt** with any of these to move by exactly 1 LDU whatever the grid step.
-- In **Details**, the X, Y and Z fields hold the place of the selected part, or the centre of several. Type a number and press Enter to move there exactly; Esc puts the old number back. A nudge or a typed place ignores the studs: the part goes exactly where you sent it. With the overlap check on, a nudge or a typed place that would put the part into another part is refused and nothing moves. **Ctrl+Z** while you are dragging or holding a part cancels that drag or lets go of the part; it does not undo an earlier change.
+- In **Details**, the X, Y and Z fields hold the place of the selected part, or the centre of several. Type a number and press Enter to move there exactly; Esc puts the old number back. A nudge or a typed place ignores the studs: the part goes exactly where you sent it. With the overlap check on, a nudge or a typed place that would put the part into another part is refused and nothing moves. The **Turn** row holds three angles in degrees, about LDraw's X, Y and Z, each from -360 to 360: type one and press Enter to turn the part to it.
+A typed turn is one undo step, turns about the part's own origin, follows every rule of a turn (lifted off the ground, refused into another part with the overlap check on), and the row reads "Several turns" and cannot be typed into when the selected parts have different turns. The **Colour** row is a list of the library's colours (it reads "7 colours" when the selection has seven): choosing one recolours the selection, as one undo step. On the sample car, typing 90 into the X turn of the right door turned it and lifted it 18 LDU, and all 61 parts selected read "Several turns". **Ctrl+Z** while you are dragging or holding a part cancels that drag or lets go of the part; it does not undo an earlier change.
 
 ### Turning
 
@@ -237,6 +242,13 @@ Two rules hold for every turn, by key, by pointer or from an agent. A turn never
 
 **H** hides the selected parts, **Shift+H** shows every hidden part again, and **Alt+H** hides everything except the selection so you can work on one area. Hiding changes only what is drawn: hidden parts stay in the model and in the parts list, and cannot be picked in the view. While anything is hidden a **Show all (n)** button sits at the viewport's top right. Each row of the model tree has an eye that hides or shows that part.
 
+**The hide tool.** Press **K** (or choose **Hide Tool** in Search Commands, the Edit menu or the viewport's right-click menu) and a sign at the top of the viewport says "Hide tool: click or box parts to hide them · Esc stops". Click a part to hide it, or drag a box on the view to hide every part the box touches, in either direction; nothing needs selecting first. While the tool is on a drag never moves a part. Press **K** again, **V** or **Esc** to stop; starting the stamp, brush, sampler or pivot tool stops it too. Each hide is one change that Ctrl+Z takes back, and **Show all (n)** at the viewport's top right counts every hidden part of the whole model and brings them all back. A project file (`.fblk`) keeps which parts are hidden; an exported `.ldr` or `.mpd` does not. On the sample car, a box over the roof and body hid 39 parts and the button read "Show all (40)" with the one part hidden earlier.
+
+### The right-click menu
+
+Click the right button on the viewport without dragging (a right drag still orbits) and a menu opens beside the pointer. Over a part it first selects that part, unless it is already in the selection, then offers **Copy**, **Cut**, **Paste Here**, **Duplicate**, **Delete**, **Hide**, **Hide Others**, **Select Attached**, **Select Same Part and Colour**, **Take Its Colour** and **Details** (which opens the Details panel), each with its key; a use of a submodel adds **Edit Submodel**. Over empty space it offers **Paste Here**, **Show All** with the number hidden, **Select All**, **Fit**, the **Corner View** and the six preset views (Front, Back, Left, Right, Top, Bottom), the **Hide Tool**, and **Leave Submodel** while you are inside one.
+The menu key or **Shift+F10** opens it from the keyboard, for the selection or for the view; the arrow keys, Home and End move through it and Enter chooses. Esc, a click elsewhere, the wheel or a camera move closes it, and it always fits inside the window. Hidden parts are passed through, so a right click over one answers for what is behind it. While a part is held, a right click lets go of it instead. Opened on a part and on empty space of the sample car, both menus held the items above.
+
 ## Selecting
 
 The selection is what the keys act on. The status bar counts it ("3 parts selected in 2 colours") and **Details** describes it.
@@ -259,6 +271,14 @@ The selection belongs to the engine like the rest of the model, so it is still t
 - **P** switches the view between perspective, where far parts look smaller, and orthographic, where every part keeps its size; **Ctrl+=** and **Ctrl+-** zoom towards and away from the centre of the view. The view is only a view: no switch changes the model. P and the orthographic notice were tried.
 - A part dragged from the palette into the viewport is placed where you let go, seated like a click.
 - A double click on empty space inside a submodel leaves it, as **Leave Submodel** in Search Commands and Esc with nothing selected do.
+
+### The view menu and saved views
+
+A small button at the bottom right of the viewport opens the **view menu**. It lists, in this order: the **Corner View** and the six preset views (Front, Back, Left, Right, Top, Bottom) with their Alt keys; **Fit** and **Fit Selection**; **Perspective** and **Orthographic**, the one in use ticked; your saved views; **Save this view**, **Rename a saved view...** and **Delete a saved view...**; and **Snapping**, **Overlap check** and **Fade earlier steps**, each ticked when on. Open it with a click, or with Enter or Space on its button; the arrow keys move through it, Enter chooses and Esc closes it. Nothing else in the window moves when it opens.
+
+**Save this view** keeps the camera as it is (its place, the point it looks at, which way is up, the field of view and the projection) under a name, "View 1", "View 2" and so on; the status bar says "Saved this view as View 1." Choosing a saved view slides the camera to it. Rename and Delete ask which view in a small form. A name is 1 to 80 characters and two views never share one, whatever their capitals; a model keeps at most 100. Saved views belong to the model and are written into a `.fblk` file, so they come back when it is opened; an `.ldr` or `.mpd` export leaves them out. Saving, renaming or deleting one is a change you can undo and marks the model unsaved; going to a saved view only moves the camera and is never an undo step.
+
+The camera itself is kept too: the engine remembers where it was, so reloading the page leaves the view as you left it, and a `.fblk` file reopens looking from where it was saved. The same camera is reached from the command line and by agents, `camera.get` to read it and `camera.set`, `camera.view`, `camera.fit`, `camera.orbit`, `camera.pan`, `camera.zoom` and `camera.projection` to move it, and `views.save`, `views.list`, `views.goto`, `views.rename`, `views.move` and `views.delete` for saved views; `./formblocks cli commands camera` lists them. Moving the camera never asks the person's leave, but saving a view from outside the window does.
 
 ## Submodels
 
@@ -322,7 +342,7 @@ Part,Description,Colour,Colour name,Count
 3022,Plate 2 x 2,14,Yellow,1
 ```
 
-The **Part** and **Colour** columns are LDraw part and colour numbers, the numbers every LDraw program uses; there are no shop numbers yet. The file is UTF-8 with a byte order mark so spreadsheet programs read the characters correctly, and its lines end in CR LF. A cell that starts with `=`, `+`, `-` or `@` is written after an apostrophe so a spreadsheet reads it as text and never as a formula. The save uses whatever the tab is set to count, so choose **Whole model** first if you want the whole list. The file also follows the order the table shows: sorted by colour, the parts are written grouped by colour, and **Copy as text** does the same.
+The **Part** and **Colour** columns are LDraw part and colour numbers, the numbers every LDraw program uses; there are no shop numbers yet. The file is UTF-8 with a byte order mark so spreadsheet programs read the characters correctly, and its lines end in CR LF. A cell that starts with `=`, `+`, `-` or `@` is written after an apostrophe so a spreadsheet reads it as text and never as a formula. The save uses whatever the tab is set to count, so choose **Whole model** first if you want the whole list. The file and **Copy as text** follow the order the table shows, the engine deciding it once for all three: the column you sorted by and its direction, colours ordered by their name (Black before Blue, not by number), rows that tie by part number and then colour number, and parts the library lacks first.
 
 ## The Info tab
 
@@ -375,6 +395,20 @@ A model never contains a library part's own lines: it refers to `3001.dat` by na
 
 The engine keeps the open model, so reloading the window shows the same model and the same selection. That is not a save: nothing is written to your file until you save.
 
+### When a file will not open or save
+
+Every refusal is one sentence that names the file, says what to do next, and leaves the open model and the file on disk as they were. A file of more than 64 MB is refused before it is read.
+A path that is not there is refused with "path names no file ... It may have been moved or deleted; choose it again where it is now."
+A file with more than 25,000 part lines (every submodel counted) is not refused but asked about: before it is read the window says how many lines it holds, that opening it may take minutes and much of the computer's memory and that the view may be slow, and offers **Open anyway** or **Cancel**, and Cancel leaves the open model as it was.
+From the command line or an agent, `model.open` answers that sentence ("path holds 25,001 part lines, more than the 25,000 that open quickly ... open it again with large true to open it anyway.") until it is asked again with `large` true.
+An empty file opens as an empty model named after the file.
+A file that is not UTF-8 is read as code page 1252 and saved as UTF-8, and the open report says so.
+A line FormBlocks cannot read is kept as it is and listed in the open report; the rest of the file opens.
+A submodel that uses itself opens, with the use that closes the loop kept, saved unchanged and drawn as a marked box, and the report names it.
+A save that cannot write (a locked or read-only place) changes nothing and offers **Save As**.
+Every model FormBlocks saves starts with a title line, so other programs show a description; an empty model gets its name without the extension.
+The 25,001-line question and the answer with `large` true (25,001 placements opened in half a second), the missing path and the empty file were run on a running engine. In a headless window under 4x CPU the question appeared, Discard came first for the unsaved car, and after **Open anyway** the engine had the file open in about 11 seconds; the other cases are as the specification says and were not tried here.
+
 ## Preferences and themes
 
 **Preferences** (Ctrl+, or the menu) is a box with a search field and five pages. Changes take effect at once, and **Reset this page** puts the page back to its first-start values.
@@ -382,7 +416,8 @@ The engine keeps the open model, so reloading the window shows the same model an
 - **General**: **Another copy waits after a drop** (on at first start), **Snap**, **Grid step** (Stud, Plate or Fine) and **Overlap check**. Snap, grid step and overlap are the same switches as in the status bar, and the engine keeps them from one start to the next.
 - **Building**: the **Angle step** (90, 45, 22.5, 15, 5 or 1 degrees, the same setting as the status bar's and the A key) and **Dim earlier steps**, the same switch as the step strip's button.
 - **Appearance**: **Theme**, **Dark** or **Light**.
-- **Keys**: a list of every command and the key it answers to. It is for reading; the table in this manual is the same list. The keys work when the cursor is not in a text field.
+- **Keys**: a list of every command and the key it answers to, and where you change a key. Click a command's key, press the new one (Esc leaves it as it is) and the command answers to it from then on, with no reload. If the key already belongs to another command the page says so, as in "E is already the key of Next Pick Mode. Swap gives Next Pick Mode C instead; Cancel leaves both as they are.", and waits for **Swap** or **Cancel**. A command with no key shows **No key** and can be given one the same way.
+The arrow beside a changed key puts its first key back, **Reset this page** puts every command back ("Every command is back to its first key."), and a key the window needs for itself (one that moves the focus, opens a menu, reloads the window or opens the agent dock) is refused with a sentence. Your keys are kept in `settings.json` in the data folder. The keys work when the cursor is not in a text field. In the window, giving Next Pick Mode the key E worked and showed the arrow, and then giving Stamp the same key brought up the Swap and Cancel question quoted above (with Stamp's key C); pressing Swap, the reset buttons and the refused keys were not tried, and the Mac and Windows key rules were not run.
 - **Library and agents**: **Library in use** (the update and the folder it is read from), **Whose work the parts are** (the library's credit and licence text), **Use another folder** (a folder holding `parts`, `p` and `LDConfig.ldr`), and **Check for an update**, which asks `library.ldraw.org` whether the archive has changed and downloads nothing. The choices about outside agent programs are not on this page; they are in the agent dock's menu (see below).
 
 ### Themes
@@ -395,7 +430,7 @@ The settings you choose are kept in `settings.json` in the data folder, together
 
 ### Every key
 
-On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**. All of these work when the cursor is not in a text field; only the keys with Ctrl also work inside one. One of them catches you out: **Ctrl+A** inside a text field, the parts search box for example, selects every part of the model and not the text of the field. Triple-click the text to select it instead. The same list, as the window itself reports it, is on the **Keys** page of Preferences. Each key below, and each mouse action after it, was tried in the running window.
+On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes the keys that way there, and a key made with Control on a Mac (or with the Super key elsewhere) runs nothing, so it cannot toggle a switch by accident. That was written from the specification and the code and was not run on a Mac. All of these work when the cursor is not in a text field; only the keys with Ctrl also work inside one, and the editing keys among them (Ctrl+A, Ctrl+C, Ctrl+X, Ctrl+V) stay with the field: Ctrl+A in the parts search box selects the field's text and no part. The same list, as the window itself reports it, is on the **Keys** page of Preferences. Each key below, and each mouse action after it, was tried in the running window.
 
 | Key | What it does |
 | --- | --- |
@@ -428,6 +463,8 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**. All of these work w
 | Shift+Up, Shift+Down | Nudge up or down (8 LDU at the Stud and Plate steps) |
 | Alt+Left, Alt+Right, Alt+Up, Alt+Down | The same nudges by exactly 1 LDU |
 | Alt+Shift+Up, Alt+Shift+Down | Nudge up or down by exactly 1 LDU |
+| K | Hide tool: click or box parts to hide them; K, V or Esc stops |
+| ContextMenu key, Shift+F10 | Open the viewport's right-click menu from the keyboard |
 | H | Hide the selection |
 | Shift+H | Show every hidden part |
 | Alt+H | Hide everything except the selection |
@@ -477,6 +514,7 @@ Keys that have no key of their own are reached through **Search Commands**: Swit
 | Two finger scroll on a trackpad | Orbit; with Shift, pan |
 | Middle click | Centre the view on the point |
 | Right click while a part is held | Let go of it |
+| Right click, without dragging | Open the menu for the part under the pointer, or for the view over empty space |
 | Back and forward buttons | Previous step, next step |
 
 ## The agent dock
@@ -529,17 +567,16 @@ All four programs were real programs when this manual was checked, and none was 
 
 ## What does not work yet
 
-This is 0.6.0, in active development and functional. Here is what is not there, and what is not proven.
+This is 0.7.0, in active development and functional. Here is what is not there, and what is not proven.
 
 **Not built in the window yet**
 
-- A tool bar and the hide tool: the stamp, brush, sampler, move handles and pivot tool are on keys (C, B, I, M, J) and in Search Commands, not in a row of buttons, and the pick modes are on Q with no button in the top bar. Hide is H. The stamp takes the selection or one clicked part, not every part in a dragged box.
-- A context menu on the right button in the viewport, a View menu in the viewport's corner, and camera commands: a camera position is neither saved in the project file nor reachable from the command line or an agent.
-- Changing a key: the Keys page of Preferences lists every key and changes none.
+- The stamp takes the selection or one clicked part, not every part in a dragged box.
+- Putting saved views in another order with the pointer: the view menu lists them in the order kept, and only `views.move` (Search Commands, the command line or an agent) changes it.
 - Preferences for strict seating, edge lines, the ground, reduced motion, the thumbnail size, the field of view, the wheel's direction and how often a safety copy is made.
-- In the palette, a pin that keeps a part at the top of Recent. In the model tree, a small picture on each row, dragging a submodel's row into the viewport, and keeping which rows are open in the project file. In Details, typing a new turn or choosing a colour: those rows are read only, and the position is the one you can type.
+- In the model tree, a small picture on each row (drawing them made the window stall for about 90 milliseconds at a time on the software renderer it was measured on, so they were left out), dragging a submodel's row into the viewport, and keeping which rows are open in the project file. In Details, a turn that differs between several selected parts cannot be typed.
 - Any limit on how far a hinge opens or a beam turns on a pin.
-- Ball joints, a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, a pin that holds its angle, and flexible parts such as hoses and strings. Pins and axles are the joins added in this version (see "Pins and axles").
+- Ball joints, a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, a pin that holds its angle, and flexible parts such as hoses and strings. Pins and axles are described under "Pins and axles".
 - An "Open alone" view of a submodel by itself; a submodel is edited in place (double-click a use, or select it and press Enter).
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
@@ -550,7 +587,8 @@ This is 0.6.0, in active development and functional. Here is what is not there, 
 - Only Linux has run FormBlocks from source. macOS and Windows are made to work and have not been run, and no `.bat` file has been run. One desktop (Tauri) build has been made, on Linux only, unsigned (a deb, an rpm and an AppImage); each started its engine and drew the window under a virtual display, and a start that fails showed its reason in a dialog. No macOS or Windows desktop build, signing or updater has been run.
 - The window was run headless with software drawing, so how fast it draws on a real graphics card is not measured.
 - No agent program has been run signed in, so no real conversation has been seen with any of the four. The launcher and the dock's terminal on Windows, and a first message typed into a tab there, were made to work and checked only by taking the Windows paths on Linux; no `.bat` file has run.
-- A very large model has not been tried.
+- A very large model has not been timed in the window: a file of 25,001 part lines was opened by the engine in under a second, and in a headless window **Open anyway** was pressed and the engine had it open in about 11 seconds, but how long the window takes to draw it was not measured.
+- The Mac key rules (Cmd for Ctrl, the other modifier running nothing) and the Windows ones were not run on those systems.
 
 **Rough edges**
 

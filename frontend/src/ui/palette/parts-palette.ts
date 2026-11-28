@@ -121,6 +121,8 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
       const hit = source?.at(i) ?? null;
       fillTile(node, hit, {
         favourite: hit ? prefs.has('favourite_parts', hit.name) : false,
+        pinned: hit ? prefs.has('pinned_parts', hit.name) : false,
+        recentList: list === 'recent',
         hidden: hit ? prefs.has('hidden_parts', hit.name) : false,
         active: i === active && document.activeElement === scroller,
         hiddenList: list === 'hidden',
@@ -156,7 +158,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
   function makeSource(): Source | null {
     if (showingCategories()) return null;
     const pref = LIST_PREF[list];
-    if (pref && !text.trim()) return new NameSource([...prefs.list(pref)], details);
+    if (pref && !text.trim()) return new NameSource(list === 'recent' ? prefs.recent() : [...prefs.list(pref)], details);
     return new SearchSource((p) => deps.get(p), query());
   }
 
@@ -393,7 +395,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
       if (changed.has('category_order') || changed.has('starred_categories')) void loadCategories();
       const searchedList = pref !== null && changed.has(pref) && text.trim() !== '';
       if (searchedList || (changed.has('hidden_parts') && list !== 'hidden')) requery('stay');
-    } else if (pref && changed.has(pref) && !text.trim()) {
+    } else if (pref && (changed.has(pref) || (list === 'recent' && changed.has('pinned_parts'))) && !text.trim()) {
       requery('stay');
     }
     paint();
@@ -407,6 +409,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
     active = index;
     const el = event.target as HTMLElement;
     if (el.closest('.pp-star')) prefs.toggleFavourite(hit.name);
+    else if (el.closest('.pp-pin')) prefs.togglePin(hit.name);
     else if (el.closest('.pp-hide')) toggleHide(index);
     else choose(index);
     grid.refill();
@@ -461,6 +464,9 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
     else if ('star' in action) {
       const hit = source.at(active);
       if (hit) prefs.toggleFavourite(hit.name);
+    } else if ('pin' in action) {
+      const hit = source.at(active);
+      if (hit && !hit.missing) prefs.togglePin(hit.name);
     } else if ('hide' in action) toggleHide(active);
   });
 

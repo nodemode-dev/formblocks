@@ -18,6 +18,7 @@ from app.ldraw import (
 )
 from app.ldraw.bfc import INVERTNEXT as INVERT_NEXT
 
+from . import camera
 from .model import META, PLACE, SUB, Model, key_of, new_placement
 
 FALLBACK = "main.ldr"
@@ -75,6 +76,17 @@ def _steps_in(model: Model, steps: list[Step]) -> list[dict]:
     return out or [{"name": None, "closed": False, "items": []}]
 
 
+def _loops(model: Model) -> list[str]:
+    found = []
+    for key in model.keys():
+        for pid in model.ids(key):
+            part = model.placement(pid)["part"]
+            if model.is_use(part) and model.reaches(key_of(part), key):
+                loop = "uses itself" if key_of(part) == key else "uses %s, which holds %s again" % (part, model.name_of(key))
+                found.append("%s %s: that use is kept and saved as it is, and drawn as a marked box; delete it, or open the file in a text editor to change it." % (model.name_of(key), loop))
+    return found
+
+
 def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model, dict]:
     model = Model()
     blocks: list[dict] = []
@@ -104,6 +116,7 @@ def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model
             "camera": _text(state.camera) if state.camera else None,
             "snap": _text(state.snap) if state.snap else None,
             "colour": state.colour,
+            "views": camera.views_from_state(state.views),
         },
         "plain": not source.was_mpd,
     }
@@ -112,7 +125,7 @@ def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model
     info = {
         "show": show,
         "project": state.is_project,
-        "issues": [str(e) for e in source.issues],
+        "issues": [str(e) for e in source.issues] + _loops(model),
         "encoding": source.encoding,
     }
     return model, info
@@ -139,8 +152,9 @@ def _steps_out(model: Model, steps: list[dict]) -> list[Step]:
 
 def _state(model: Model, show: dict | None, library: str | None = None, snap: str | None = None) -> ProjectState:
     project = model.meta.get("project") or {}
-    lines = [_record(t) for t in (project.get("camera"), snap or project.get("snap")) if t]
+    lines = [_record(t) for t in (camera.line_of(model), snap or project.get("snap")) if t]
     state = read_state(lines)
+    state.views = [camera.view_record(v) for v in camera.views_of(model)]
     state.version = 1
     state.library = library or project.get("library")
     state.colour = project.get("colour")
@@ -174,5 +188,8 @@ def write(model: Model, kind: str, show: dict | None = None, library: str | None
         return write_model_file(source, project=False, as_mpd=True)
     single = len(source.parts) == 1 and isinstance(source.parts[0], Submodel)
     if single:
-        source.parts[0].name = None
+        part = source.parts[0]
+        if not any(isinstance(r, Title) for r in part.block.header):
+            part.block.header.insert(0, Title(text=(part.name or FALLBACK).rsplit(".", 1)[0]))
+        part.name = None
     return write_model_file(source, project=False, as_mpd=not single)

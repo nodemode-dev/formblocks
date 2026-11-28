@@ -6,7 +6,7 @@ import './tile.css';
 
 export const PART_DRAG_TYPE = 'application/x-formblocks-part';
 
-export interface TileLook { favourite: boolean; hidden: boolean; active: boolean; hiddenList: boolean }
+export interface TileLook { favourite: boolean; pinned: boolean; recentList: boolean; hidden: boolean; active: boolean; hiddenList: boolean }
 
 let made = 0;
 
@@ -21,6 +21,7 @@ export function createTile(): HTMLElement {
   node.innerHTML = `<div class="pp-thumb"><span class="pp-thumb-num"></span><img alt="" draggable="false"></div>`
     + `<div class="pp-num"></div><div class="pp-desc"></div>`
     + `<button type="button" class="pp-tile-btn pp-star" tabindex="-1">${glyph('star')}</button>`
+    + `<button type="button" class="pp-tile-btn pp-pin" tabindex="-1" hidden>${glyph('pin')}</button>`
     + `<button type="button" class="pp-tile-btn pp-hide" tabindex="-1">${glyph('eyeOff')}</button>`;
   return node;
 }
@@ -47,6 +48,15 @@ export function fillTile(node: HTMLElement, hit: Hit | null, look: TileLook): vo
     setAttr(star, 'aria-label', label);
     setAttr(star, 'title', label);
     setAttr(star, 'aria-pressed', look.favourite ? 'true' : 'false');
+  }
+  setClass(node, 'is-pinned', look.pinned);
+  const pin = node.querySelector<HTMLButtonElement>('.pp-pin');
+  if (pin) {
+    const label = look.pinned ? WORDS.parts.unpin : WORDS.parts.pin;
+    if (pin.hidden === (look.recentList && !missing)) pin.hidden = !(look.recentList && !missing);
+    setAttr(pin, 'aria-label', label);
+    setAttr(pin, 'title', label);
+    setAttr(pin, 'aria-pressed', look.pinned ? 'true' : 'false');
   }
   const hide = node.querySelector<HTMLButtonElement>('.pp-hide');
   if (hide) {

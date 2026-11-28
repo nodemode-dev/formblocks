@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .colours import format_colour_code, parse_colour_code
 from .errors import LineError
@@ -11,6 +11,7 @@ from .numbers import format_fixed, parse_int, parse_number
 
 FORMBLOCKS = "!FORMBLOCKS"
 LAYOUT_VERSION = 1
+VIEWS_LAYOUT = 2
 
 PERSPECTIVE = "PERSPECTIVE"
 ORTHOGRAPHIC = "ORTHOGRAPHIC"
@@ -79,6 +80,21 @@ class Camera(Record):
 
 
 @dataclass(frozen=True)
+class SavedView(Record):
+    projection: str = PERSPECTIVE
+    fov: float = 30.0
+    position: Vec3 = (0.0, 0.0, 0.0)
+    focus: Vec3 = (0.0, 0.0, 0.0)
+    up: Vec3 = (0.0, -1.0, 0.0)
+    name: str = ""
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("VIEW", self.projection, format_fixed(self.fov), *_vec(self.position), *_vec(self.focus), *_vec(self.up), clean_name(self.name))
+
+
+@dataclass(frozen=True)
 class Snap(Record):
     on: bool = True
     grid: str = "STUD"
@@ -121,7 +137,7 @@ class NextPlacement(Record):
         return _line("NEXT", "HIDDEN" if self.hidden else "", "OPEN" if self.open else "")
 
 
-STATE_TYPES = (FblkMark, LibraryRelease, Camera, Snap, CurrentColour, Show)
+STATE_TYPES = (FblkMark, LibraryRelease, Camera, SavedView, Snap, CurrentColour, Show)
 OWN_TYPES = (StepName, NextPlacement, *STATE_TYPES)
 
 
@@ -149,6 +165,12 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
             raise _fail(line_no, "PERSPECTIVE or ORTHOGRAPHIC, a field of view and nine numbers after CAMERA", after)
         n = [parse_number(t, line_no) for t in words[1:]]
         return Camera(projection=words[0], fov=n[0], position=(n[1], n[2], n[3]), focus=(n[4], n[5], n[6]), up=(n[7], n[8], n[9]), **common)
+    if word == "VIEW":
+        found, name = split_fields(after, 11)
+        if len(found) != 11 or found[0] not in PROJECTIONS or not name:
+            raise _fail(line_no, "PERSPECTIVE or ORTHOGRAPHIC, a field of view, nine numbers and a name after VIEW", after)
+        n = [parse_number(t, line_no) for t in found[1:]]
+        return SavedView(projection=found[0], fov=n[0], position=(n[1], n[2], n[3]), focus=(n[4], n[5], n[6]), up=(n[7], n[8], n[9]), name=" ".join(name.split()), **common)
     if word == "SNAP":
         if len(words) != 2 or words[0] not in ("ON", "OFF") or words[1] not in GRIDS:
             raise _fail(line_no, "ON or OFF, then STUD, PLATE or FINE after SNAP", after)
@@ -180,6 +202,7 @@ class ProjectState:
     snap: Snap | None = None
     colour: int | None = None
     show: Show | None = None
+    views: list[SavedView] = field(default_factory=list)
 
     @property
     def is_project(self) -> bool:
@@ -195,6 +218,8 @@ def read_state(records: Iterable[Record]) -> ProjectState:
             state.library = record.release
         elif isinstance(record, Camera) and state.camera is None:
             state.camera = record
+        elif isinstance(record, SavedView) and all(v.name.casefold() != record.name.casefold() for v in state.views):
+            state.views.append(record)
         elif isinstance(record, Snap) and state.snap is None:
             state.snap = record
         elif isinstance(record, CurrentColour) and state.colour is None:
@@ -205,10 +230,11 @@ def read_state(records: Iterable[Record]) -> ProjectState:
 
 
 def state_records(state: ProjectState) -> list[Record]:
-    out: list[Record] = [FblkMark(version=LAYOUT_VERSION)]
+    out: list[Record] = [FblkMark(version=VIEWS_LAYOUT if state.views else LAYOUT_VERSION)]
     out.append(LibraryRelease(release=state.library or UNKNOWN_RELEASE))
     if state.camera is not None:
         out.append(state.camera)
+    out.extend(state.views)
     if state.snap is not None:
         out.append(state.snap)
     if state.colour is not None:

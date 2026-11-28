@@ -18,3 +18,7 @@ import './prefs';
 import './splits';
 import './picture-agent';
 import './picture';
+import './camera-sync';
+import './view-menu';
+import './hide-tool';
+import './context-menu';

@@ -218,6 +218,18 @@ def _on_connector(doc, pid: str | None, point: list) -> list:
     return list(best) if best is not None and float(np.linalg.norm(np.subtract(best, point))) <= CONNECTOR_REACH else point
 
 
+JOINTS = (("pin", ("pin", "pin_friction")), ("axle", ("axle",)), ("bar", ("bar", "clip")))
+
+
+def _joint(doc, ids: list) -> str:
+    from app.connect import hinge_axes
+
+    key = doc.model.where(ids[0])[0]
+    found = hinge_axes(connect_host.hash_of(doc.model, key, fitting.stamp_of(doc)), ids[0])
+    kinds = {kind for h in found for kind in (h.kind, h.partner_kind)}
+    return next((name for name, members in JOINTS if kinds.intersection(members)), "hinge")
+
+
 def _scene(vector: list) -> list:
     return [round(float(v), 6) + 0.0 for v in to_scene(np.asarray([vector], dtype=np.float64))[0]]
 
@@ -225,7 +237,7 @@ def _scene(vector: list) -> list:
 @command(
     "part.pivot",
     "Pivot",
-    "Say what placements turn about when the pivot dial turns them: the centre of the box around their shapes with the X, Y and Z axes, or, for one part joined by a hinge, the hinge's point and axis alone;"
+    "Say what placements turn about when the pivot dial turns them: the centre of the box around their shapes with the X, Y and Z axes, or, for one part joined by a hinge, the hinge's point and axis alone, with what it turns about (joint: pin, axle, bar or hinge);"
     " with a pointer ray, the point where it meets a part of the submodel being edited (or the connector within 8 LDU of it), with X, Y and Z, and as without a ray when it meets none. Each point and axis in LDraw's axes and in the window's scene axes, with how far the box reaches from the point.",
     params=(
         args.ids_param(),
@@ -251,7 +263,7 @@ def pivot(doc, ids: list | None = None, origin: list | None = None, direction: l
         return {"ids": chosen, "kind": "point", "about": point, "scene": _scene(point), "axes": axes, "reach": reach, "on": found.key}
     if hinge is not None:
         point, axis = transform.settle_place(hinge[0]), transform.unit(hinge[1])
-        axes = [{"name": "hinge", "axis": axis}]
+        axes = [{"name": "hinge", "axis": axis, "joint": _joint(doc, chosen)}]
     else:
         point, axes = centre_of(doc, chosen), [{"name": k, "axis": v} for k, v in AXIS_VECTORS.items()]
     for entry in axes:
@@ -358,3 +370,15 @@ def show(doc, ids: list | None = None) -> dict:
     changed = _set_hidden(doc, chosen, False)
     doc.label = "Show %s" % args.count(len(changed))
     return {"shown": changed}
+
+
+@command("part.hidden", "Hidden Parts", "List every hidden placement of the whole model, each with its id, part, colour and submodel, and how many there are; the count is the number on the window's Show all button.", read_only=True)
+def hidden(doc) -> dict:
+    out = []
+    for key in doc.model.keys():
+        name = doc.model.name_of(key)
+        for pid in doc.model.ids(key):
+            p = doc.model.placement(pid)
+            if p["hidden"]:
+                out.append({"id": pid, "part": p["part"], "colour": p["colour"], "submodel": name})
+    return {"count": len(out), "placements": out}

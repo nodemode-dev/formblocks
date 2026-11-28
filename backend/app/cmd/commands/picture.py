@@ -2,7 +2,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from app.cmd.registry import CommandError, Param, command, precheck
-from app.doc import files
+from app.doc import camera, files
 from app.services.picture import NO_WINDOW, SIDE_MAX, SIDE_MIN, PictureProblem, broker, png_path, write_png
 
 BACKGROUNDS = ("scene", "white", "transparent")
@@ -20,6 +20,7 @@ LOOK = (
     Param("ground", "boolean", "Draw the ground grid and the axes; true when left out.", False),
     Param("view", "string", "current for the camera as the person left it, or front, back, left, right, top, bottom or corner, fitted to the model; current when left out.", False, 12),
     Param("fade", "boolean", "Draw the parts of earlier steps faded so the step's own parts stand out; the window's own choice when left out.", False),
+    Param("saved", "string", "A saved view's name, to draw from that view; not given together with view.", False, camera.NAME_MAX),
 )
 
 
@@ -38,13 +39,28 @@ def _side(value, field: str):
     return value
 
 
-def _spec(doc, width, height, scale, background, ground, view, fade) -> dict:
+def _pose(doc, view, saved) -> dict | None:
+    if saved is None:
+        return None
+    if view is not None:
+        raise CommandError("view and saved: give one of them, not both.")
+    views = camera.views_of(doc.model)
+    at = camera.find(views, saved)
+    if at < 0:
+        raise CommandError("saved: there is no saved view called %s; the saved views are %s." % (" ".join(str(saved).split()), ", ".join(v["name"] for v in views) or "none yet"))
+    found = views[at]
+    return camera.scene_pose(found) | {"fov": found["fov"], "orthographic": found["projection"] == "orthographic", "name": found["name"]}
+
+
+def _spec(doc, width, height, scale, background, ground, view, fade, saved=None) -> dict:
     w, h = _side(width, "width"), _side(height, "height")
     if (w is None) != (h is None):
         raise CommandError("width and height: give both, or neither for the view's own size.")
     if scale is not None and scale not in SCALES:
         raise CommandError("scale is 1, 2 or 4, not %d." % scale)
+    pose = _pose(doc, view, saved)
     return {
+        "pose": pose,
         "width": w,
         "height": h,
         "scale": scale or 1,
@@ -119,12 +135,13 @@ def _target(given: str, field: str):
     ),
     kind="file",
 )
-def save(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None) -> dict:
+def save(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None) -> dict:
     target = _target(path, "path")
-    spec = _spec(doc, width, height, scale, background, ground, view, fade)
+    spec = _spec(doc, width, height, scale, background, ground, view, fade, saved)
     chosen = _step(doc, step)
     data = _draw(doc, spec, chosen)
-    return _write(str(target), data, "path") | {"step": chosen, "view": spec["view"], "background": spec["background"]}
+    told = {"saved": spec["pose"]["name"]} if spec["pose"] else {}
+    return _write(str(target), data, "path") | {"step": chosen, "view": spec["view"], "background": spec["background"]} | told
 
 
 @command(
@@ -139,7 +156,7 @@ def save(doc, path: str, step=None, width=None, height=None, scale=None, backgro
     ),
     kind="file",
 )
-def steps(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None) -> dict:
+def steps(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None) -> dict:
     try:
         where = files.resolve(folder, "folder")
     except files.FileProblem as err:
@@ -149,7 +166,7 @@ def steps(doc, folder: str, name=None, width=None, height=None, scale=None, back
     stem = " ".join((name or "step").split()).strip(". ") or "step"
     if any(c in stem for c in '/\\:*?"<>|'):
         raise CommandError("name cannot hold / \\ : * ? \" < > or |.")
-    spec = _spec(doc, width, height, scale, background, ground, view, fade)
+    spec = _spec(doc, width, height, scale, background, ground, view, fade, saved)
     count = doc.model.step_count(doc.editing)
     if count > STEPS_MAX:
         raise CommandError("This submodel has %d steps; at most %d pictures are written at once." % (count, STEPS_MAX))
@@ -168,15 +185,15 @@ def _window() -> None:
 
 
 @precheck("picture.save")
-def save_first(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None) -> None:
+def save_first(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None) -> None:
     _target(path, "path")
-    _spec(doc, width, height, scale, background, ground, view, fade)
+    _spec(doc, width, height, scale, background, ground, view, fade, saved)
     _step(doc, step)
     _window()
 
 
 @precheck("picture.steps")
-def steps_first(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None) -> None:
+def steps_first(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None) -> None:
     try:
         where = files.resolve(folder, "folder")
     except files.FileProblem as err:
@@ -185,7 +202,7 @@ def steps_first(doc, folder: str, name=None, width=None, height=None, scale=None
         raise CommandError("folder is not an existing folder: %s." % where)
     if any(c in (name or "") for c in '/\\:*?"<>|'):
         raise CommandError("name cannot hold / \\ : * ? \" < > or |.")
-    _spec(doc, width, height, scale, background, ground, view, fade)
+    _spec(doc, width, height, scale, background, ground, view, fade, saved)
     if doc.model.step_count(doc.editing) > STEPS_MAX:
         raise CommandError("This submodel has more than %d steps; at most %d pictures are written at once." % (STEPS_MAX, STEPS_MAX))
     _window()

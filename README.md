@@ -11,12 +11,18 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.6.0" src="https://img.shields.io/badge/version-0.6.0-eef0f4?style=flat-square">
+  <img alt="version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
   <img alt="Status: in active development, functional" src="https://img.shields.io/badge/status-in%20active%20development%2C%20functional-d69e2e?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="assets/screenshot.png" alt="The FormBlocks window showing a small red car built from bricks: the parts palette on the left, the 3D view in the middle with the step strip under it, and the colours and the model's information on the right" width="100%">
+  <br>
+  <sub>The sample car from the LDraw library's <code>models</code> folder, opened in the window.</sub>
 </p>
 
 <p align="center">
@@ -46,7 +52,9 @@ FormBlocks is an open brick building app for anyone who designs models from bric
 >
 > You can also count what a model needs in the Parts tab and save it as CSV, read and edit the model's name, description, author and licence beside its counts and size in the Info tab, fold and resize the right column's three sections, tell real overlaps from parts that nest by design, save a picture of the view (and one picture per step), and save and open `.fblk`, `.ldr` and `.mpd` files.
 >
-> The agent dock runs Claude Code, Codex, Cursor and Antigravity beside the model. Not yet in the window: a row of tool buttons (the tools are on keys), a right-button menu, ball joints, and a limit on how far a hinge opens. [docs/MANUAL.md](docs/MANUAL.md) walks through all of it and ends with what does not work yet.
+> A row of tool buttons holds the stamp, brush, sampler, move handles, pivot tool, hide tool and pick mode, each also on a key; the hide tool hides what you click or box. A right click in the 3D view opens a menu for the part or the view, and a small view menu in its corner holds the preset views, fit, perspective or orthographic and saved views kept in the `.fblk` file. Details takes a typed turn and a colour, a part can be pinned to the top of Recent, and the Keys page of Preferences changes any key.
+>
+> The agent dock runs Claude Code, Codex, Cursor and Antigravity beside the model. Not yet in the window: ball joints, a limit on how far a hinge opens, a small picture on each row of the model tree, and Preferences for strict seating, edge lines and the ground. [docs/MANUAL.md](docs/MANUAL.md) walks through all of it and ends with what does not work yet.
 
 ## Quick start
 
@@ -159,10 +167,32 @@ Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`CO
 
 ## Status
 
-In active development, functional. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler; the app has its icons.
-One desktop build has been made, on Linux x64 only (a deb of 50 MB, an rpm of 133 MB and an AppImage of 125 MB, unsigned): each started its frozen engine, drew the window and showed the sample car under a virtual display, and closing it ended every process; a start that fails now shows the engine's reason in a dialog instead of hanging; no macOS or Windows build has been run.
+In active development, functional. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only. Desktop builds come from formcompiler.
 
-The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. All four agent programs were run for real, none signed in: Claude Code 2.1.332, Codex 0.172.0, Cursor's agent and Antigravity 1.5.18, each found, started from a dock tab and from the launcher, and given a token that opened the engine's `/mcp` and nothing else, and stopped working when the tab closed. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
+Proven, on Linux x64:
+- The engine and the window run from source against the full official library of release 2026-10, the window in a headless browser with software rendering.
+- A desktop build was made three times (a deb, an rpm and an AppImage, unsigned). Each started its frozen engine, drew the window and showed the sample car under a virtual display, and closing it ended every process. A start that fails shows the engine's reason in a dialog instead of hanging.
+- All four agent programs were run for real, none signed in: Claude Code, Codex, Cursor's agent and Antigravity. Each was found, started from a dock tab and from the launcher, and given a token that opened the engine's `/mcp` and nothing else, and it stopped working when the tab closed.
+
+Not proven:
+- Nobody has run it on macOS or on Windows, from source or as a build. CI builds and type checks the shell on both, and builds no installer.
+- No `.bat` launcher has been run.
+- No agent turn has been run signed in, so what an agent does with a real account is not seen.
+- How fast the window draws on a real graphics card is not measured.
+- The Mac and Windows key rules (Cmd and Option labels, and the other system's modifier running nothing) were written to the code and not tried on those systems.
+
+Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
+
+<br>
+
+---
+
+## Maintainers
+
+| Maintainer | Role |
+|---|---|
+| [@nodemode-ai](https://github.com/nodemode-ai) | Owner |
+| [@gbarnai](https://github.com/gbarnai) | Co-owner |
 
 ## Licensing
 

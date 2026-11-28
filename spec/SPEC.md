@@ -26,7 +26,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - Every action in this specification is a command in one catalogue owned by the engine. The window's menus, buttons, keys and mouse gestures, the command line `./formblocks cli`, and the MCP tools all call the same commands with the same arguments. [our own design]
 - A command has an id written as `area.verb` (for example `part.place`), named arguments, and a result. The command line runs it as `./formblocks cli run <area>.<verb> [name=value ...]`; the MCP tool is named `cmd_<area>_<verb>`, the id with its dots and dashes made underscores, the form every Form app's MCP server uses. [our own design]
-- Each command has one of four kinds, and the kind alone decides whether it is an undo step, by the rule of section 16.2: `read` (reads only; no revision); `view` (changes only what is shown: the selection, the step shown, the submodel being edited; moves the revision, is no undo step); `change` (changes the model, hiding and showing included; exactly one undo step however many parts it touches); `file` (starts, opens or writes a model file; never an undo step, and new and open start a new history). Settings and the camera are not model changes either, and are never undo steps. Undo and redo themselves are not commands of the catalogue. MCP tools of kind `change` or `file` ask the person in the window before an outside agent's change runs, unless the person has allowed that agent always or blocked agents; `read` and `view` tools never ask. [our own design]
+- Each command has one of four kinds, and the kind alone decides whether it is an undo step, by the rule of section 16.2: `read` (reads only; no revision); `view` (changes only what is shown: the selection, the step shown, the submodel being edited; moves the revision, is no undo step); `change` (changes the model, hiding and showing included; exactly one undo step however many parts it touches); `file` (starts, opens or writes a model file; never an undo step, and new and open start a new history). Settings and the camera are not model changes either: their commands are of kind `view` and never undo steps. Undo and redo themselves are not commands of the catalogue. MCP tools of kind `change` or `file` ask the person in the window before an outside agent's change runs, unless the person has allowed that agent always or blocked agents; `read` and `view` tools never ask.
+  So the kind is the one rule for outside agents: a hide waits for the person because it changes the model, and a change of keys does not because it changes only the settings. [our own design]
 - The window never changes the model by itself; it sends a command and draws what the engine reports back. [our own design]
 - The command tables in each section below give the id, how the window reaches it, and its kind. They are the plan for the catalogue, not a final list of argument names. [our own design]
 
@@ -285,7 +286,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - With the overlap check on, a turn with the mouse stops at the last free angle; a turn by key that would overlap is refused with a message. [S25; our own design]
 - Decided in 0.5.0, turning with the pointer, which replaces the quarter turn limit of 0.3.0 above: [our own design]
   - The pivot dial shows whenever parts are selected with the select tool, nothing is held and nothing is dragged: one ring lying flat about the up axis through the selection's pivot, a little wider than the selection. One ring and not three, because a turn about the up axis is the turn that leaves a part standing where it can seat, it is by far the most common, and three rings around a small selection cover the parts a press would take hold of to drag. J, the pivot tool, shows all three rings, about LDraw's X, Y and Z through the pivot, each in its own colour; J again, or Esc with no drag, goes back to the one ring. The rings are drawn in the viewport, so they appear and go without moving anything else in the window.
-  - The pivot is the centre of the box around the selected parts' shapes as they are placed. When the selection is one part joined by a hinge connector (`CONNECTIONS.md`), the pivot is the hinge's axis: the dial shows that one ring, about the hinge axis through the hinge, in place of the others. The engine answers the pivot (`part.pivot`); the window draws what it is told.
+  - The pivot is the centre of the box around the selected parts' shapes as they are placed. When the selection is one part joined by a hinge connector (`CONNECTIONS.md`), the pivot is the hinge's axis: the dial shows that one ring, about the hinge axis through the hinge, in place of the others. The engine answers the pivot (`part.pivot`); the window draws what it is told. Corrected in 0.7.0: the readout and the status bar name what the part turns about, the pin, the axle, the bar or the hinge, which `part.pivot` gives as the axis's `joint`.
   - Pressing on a ring and dragging along it turns the selection about the ring's axis, in steps of the angle step; Shift held frees the turn to whole degrees. The selected parts turn in place in the viewport while dragged, with the angle turned in the status bar. Letting go sends one `part.rotate` with the axis, the point and the angle, which is one undo step ("Rotate"); Esc during the drag, or losing the pointer, puts the parts back and adds no step.
   - The angle step is one setting of 90, 45, 22.5, 15, 5 or 1 degrees, 90 at the first start, shown in the status bar beside the grid step; a click on it or A goes to the next value, and it is the person's setting, like the grid step. It takes the place of the fine angle: Alt with R, T or Y turns by the angle step. 90 comes first because a quarter turn leaves a part where its studs can seat again; finer steps are a choice.
   - The engine decides every turn's result. A turn, by the pointer, by the keys or by `part.rotate`, never leaves what turned below the ground: when the turned parts' lowest point would be below the ground plane, the whole selection is lifted straight up until it rests on it, or, when it was already lower, until it is no lower than it was. A turn about a hinge is never lifted, which would pull the part off its hinge: the ground stops it as a part would, and the dial stays at the last free angle. With the overlap check on, a turn that would put a turned part into a part that does not turn is refused with a message naming the parts, as a move is; while dragging a ring, the engine is asked once for each step reached, not for each pointer move, and the parts stay at the last free angle in the warning colour until the pointer comes back to a free one.
@@ -300,6 +301,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Holding Alt with any nudge key moves by one LDU whatever the grid step. [S26; our own design]
 - M shows move handles on the selection: three arrows along the model's axes; dragging one moves the selection along that axis only, in grid steps. [S14, S26]
 - The details panel shows the position and rotation of a single selected part as numbers; typing a value moves or turns it exactly. With several parts selected the fields show the selection's centre and typing moves them together. [S15; our own design]
+- Built in 0.7.0: the turn is three angles in degrees, about X, then Y, then Z of LDraw's axes, each from -360 to 360. A typed turn is one `part.rotate` about the part's own origin (about the middle of several parts that share one turn), so it follows every rule of a turn and is refused into another part with the overlap check on; several different turns, or a mirrored matrix, cannot be typed. The colour is chosen from the library's colours in a list, one `part.recolour` of the selection. [S15; our own design]
 - Nudges and typed values ignore connectors: the selection goes exactly where it is sent, and the overlap check still applies. [our own design]
 
 ### 5.4 Duplicating
@@ -492,12 +494,15 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Shift+H shows every hidden part again. [S28, S36]
 - Alt+H (Option+H on macOS) hides everything except the selection, to work on one area alone. [S15; our own design]
 - The hide tool hides each part it is clicked on, or every part a dragged box touches, without selecting first. [S36]
+- Built in 0.7.0: K starts the hide tool and K again, V or Esc ends it; it is also in Search Commands and in the viewport's context menu (18.5). While it is on, a left drag never moves a part: from a part or from empty space it draws a box, and every part the box touches is hidden, in whichever direction it was drawn. Shift or Ctrl with a click still selects, as with the brush. Starting the stamp, the brush, the sampler or the pivot tool ends it, and starting it ends them. While a ghost is held, a click drops the ghost as always. [S36; our own design]
+- While the hide tool is on, a sign at the top centre of the viewport says so and how to stop, and the pointer is a crosshair over the view. [our own design]
 - Each row of the model tree and the steps panel has an eye; clicking it hides or shows that part, that use of a submodel, or every part of that step. [S33, S36]
 - "Show selected" in the model tree brings back the hidden rows selected there. [S21]
 
 ### 9.2 What the person sees
 
 - While anything is hidden, a "Show all" button sits in the top right corner of the viewport with the number of hidden items. [S36]
+- Decided in 0.7.0: the number counts every hidden item of the whole model, in every submodel, because "Show all" brings back every one of them; it is the same number `part.hidden` answers. [our own design]
 - A use of a submodel counts as one item. [S36]
 - Hidden rows in the model tree and steps panel are drawn dimmed with a crossed eye. [our own design]
 
@@ -507,6 +512,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Hidden parts cannot be selected in the viewport, offer no connectors, and are left out of saved pictures. [S29; our own design]
 - Hiding and showing are undoable, like changes to the model. [S21]
 - Which parts are hidden is saved in the project file and is not written into LDraw files. [our own design]
+- Decided in 0.7.0, from the rules above: in the catalogue hiding and showing are changes, not view switches. Each is one undo step labelled with what it did ("Hide 3 parts"); undoing it brings back the selection that went with it; it marks the model as changed, since the project file keeps it; a hide or show that changes nothing makes no undo step. So an outside agent's hide or show waits for the person in the window like every change, and an agent in a dock tab does not wait, while the step shown and the selection, which are not undo steps, never wait. [S21; our own design]
+- Hiding parts takes them out of the selection, since hidden parts cannot be selected. [our own design]
 - Hiding a part while editing a submodel hides it in every use of that submodel. [S36]
 
 ### 9.4 Edge cases
@@ -521,7 +528,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `hide.set` (parts, steps or submodel uses; hidden or shown) | H, hide tool, eyes | view change, undoable [S21, S36] |
 | `hide.others` | Alt+H | view change, undoable [S15; our own design] |
 | `hide.show_all` | Shift+H, "Show all" button | view change, undoable [S36] |
-| `hide.list` | "Show all" button count | reads only [our own design] |
+| `hide.list` | "Show all" button count | reads only, built in 0.7.0 as `part.hidden` [our own design] |
+| `hide.tool` (on or off) | K, Search Commands, context menu | a tool of the window, no command of the engine: each part it hides is `hide.set` [our own design] |
 
 ## 10. Submodels
 
@@ -695,6 +703,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - "Save parts list" writes the table as a CSV file: a header row, then one row per part and colour with part number, description, colour number, colour name and count. [S21, S39, S40]
 - The file is UTF-8 with commas between fields, and a field holding a comma or a quote is quoted. A tab separated file can be chosen instead. [S40; our own design]
+- Decided in 0.7.0: the file and the copied text are in the table's order, which the engine decides once for both: the column sorted by and its direction, colours by name, rows that tie by part number in natural order and then colour number, parts missing from the library first. [our own design]
 - In 0.x the list is saved with LDraw part and colour numbers only; a list in another catalogue's numbers waits until an openly licensed mapping is found. [our own design]
 
 ### 13.4 Edge cases
@@ -708,7 +717,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | --- | --- | --- |
 | `model.info` (`table` false leaves out the parts list) | Info tab | reads only [S21, S38] |
 | `model.set_info` (title, which is the description, author, licence; the name is `submodel.rename`) | Info tab | changes the model [S12; our own design] |
-| `parts.list` (scope: `model`, `submodel`, `step` for up to the step shown, or `this_step` for the step shown alone; group by; `submodels`: `expand` or `row`; `text`) | Parts tab | reads only [S38, S39] |
+| `parts.list` (scope: `model`, `submodel`, `step` for up to the step shown, or `this_step` for the step shown alone; group by; `sort`: `number`, `description`, `colour` or `count`, and `reverse`; `submodels`: `expand` or `row`; `text`) | Parts tab | reads only [S38, S39] |
 | `parts.list_save` (path, comma or tab) | "Save parts list" | writes a file [S21, S40] |
 
 - `./formblocks cli parts list model.ldr --csv out.csv` reads a model file and writes its parts list without opening a window. [S21; our own design]
@@ -761,6 +770,11 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - A file that is not UTF-8 is read with code page 1252, as the format allows, and saved as UTF-8; the person is told once. [S1]
 - A line that cannot be read (too few numbers, an unknown line type) is kept as it is and listed in a report the person can open; the rest of the file opens. [S1; our own design]
 - A file that cannot be written (a locked or read-only place) is not changed; the person is told and offered Save as. [our own design]
+- A file larger than 64 MB is refused before it is read, with a sentence that says so; the open model stays as it was. [our own design, decided in 0.7.0]
+- A file holding more than 25,000 part lines (type 1 lines, every submodel counted) is not refused: before it is read the window says how many it holds, that opening it may take minutes and much of the computer's memory and that the view may be slow, and offers Open anyway or Cancel; Cancel leaves the open model as it was. `model.open` without `large` true answers with that sentence, so an agent asks again with `large` true. Such a file opened in 0.6.0 and still opens. [our own design, decided in 0.7.0]
+- An empty file, or one holding only blank lines, opens as an empty model named after the file; saved or exported, it is given a title line, its name without the extension, as every model is. [our own design, decided in 0.7.0]
+- A submodel that uses itself, directly or through other submodels, opens: the use that closes the loop is kept and saved unchanged, drawn as a marked box, and listed in the open report with what to do. [our own design, decided in 0.7.0]
+- Every refusal to open or save is one sentence that names the file and says what to do next, and leaves the open model and the file on disk as they were. [our own design, decided in 0.7.0]
 - A model opened from a `.fblk` built with an older library update opens normally; parts the newer library has changed are drawn in their new shape. [S6; our own design]
 
 ### 14.7 Commands
@@ -811,7 +825,22 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The camera may orbit below the ground; the ground is then drawn faintly from beneath so the model stays in view. [our own design]
 - Zooming stops before the camera passes through the focus point. [our own design]
 
-### 15.5 Commands
+### 15.5 Saved views
+
+- "Save this view" in the view menu keeps the camera as it is (place, focus point, up direction, field of view and projection) under a name, "View 1", "View 2" and so on until the person renames it; the command line and agents may give the name. [S37; our own design]
+- The view menu lists the saved views in their order; choosing one slides the camera to it, as a preset view does. "Rename a saved view" and "Delete a saved view" in the same menu open the command's form, which asks for the name; the order is changed with `views.move` from the command palette, the command line or an agent. [our own design]
+- A name is 1 to 80 characters, kept as typed and trimmed, with runs of spaces made one and characters that print nothing left out; two saved views never share a name, compared without regard to capitals. A model holds at most 100 saved views. [our own design]
+- Saved views belong to the model: they are written in the project file and come back when it opens (`LDRAW.md`, "The project file `.fblk`"). "Export LDraw" leaves them out, as it leaves out the camera, and an `.ldr` or `.mpd` file never holds them. [our own design]
+- Saving, renaming, deleting or moving a saved view changes the project, so it is one undo step named for what it did (for example "Save view View 2") and marks the model unsaved; an outside agent's such change asks the person first, like any change. Going to a saved view only moves the camera: it is a view change, never an undo step, and never asks. Undo and redo of a saved view's change leave the camera where it is. [our own design]
+- `picture.save` and `picture.steps` take `saved` (a saved view's name) to draw from that view instead of the camera as the person left it or a preset view; `view` and `saved` are not given together. [our own design]
+
+### 15.6 The view menu
+
+- The view menu is one small button at the bottom right of the viewport, clear of the path, the "Show all" button and the angle box, which stand at the top and the bottom centre. It is in its place from the first frame and opening it moves nothing. [our own design]
+- It lists, in this order: the corner view and the six preset views with their keys; fit all and fit the selection; perspective or orthographic, the one on marked; the saved views, "Save this view" and the two forms of 15.5; and the view switches that exist (snapping, the overlap check, fading earlier steps), each marked on or off from the engine's own state at the moment the menu opens. [S42; our own design]
+- It opens with a click, or with Enter or Space on its button; the arrow keys, Home and End move between its items, Enter chooses, and Esc or Tab closes it and gives the focus back to the button. [our own design]
+
+### 15.7 Commands
 
 | Id | Window | Kind |
 | --- | --- | --- |
@@ -823,6 +852,10 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `camera.projection` (perspective or orthographic) | P | view only [S37, S42] |
 
 - Camera commands from the command line or MCP act on the running window when there is one, and otherwise on the camera stored with the model, which is the one used for saved pictures (section 19). [our own design]
+- Built in 0.7.0: the engine holds the open model's camera as numbers and the window follows it. `camera.get` (read) answers `projection`, `fov` in degrees, `position`, `focus`, `up` and `distance` in LDraw's axes and LDU, whether the camera is `stored` (set by the window, a command or the project file) or only the corner view the engine worked out, and the same pose in the window's scene axes under `scene`. `camera.set` takes `position` and `focus` (both, 4 to 200000 LDU apart), `up` (any direction not along the line of sight; -Y when left out, or the camera's own up when it looks straight up or down), `fov` (10 to 100 degrees) and `projection`, each kept as it was when left out, and `axes`: `ldraw` (the default) or `scene`, the window's axes, as for a pointer ray (0.2).
+  `camera.view` (`corner`, `front`, `back`, `left`, `right`, `top` or `bottom`) and `camera.fit` (`all` or `selection`) frame the parts drawn in the step shown; `camera.orbit` (`yaw` about the up axis and `pitch` up or down, in degrees), `camera.zoom` (`factor`: 2 halves the distance to the focus point, 0.5 doubles it) and `camera.pan` (`right` and `up` in LDU on the screen) move it by an amount; `camera.projection` switches it. [our own design]
+- Every camera command is of kind `view`: an outside agent's camera move changes only what is shown, so by the rule of 0.3 it never asks, like a selection or a step shown, and is never an undo step. A camera change does not move the model's revision or mark it unsaved, as for a setting; it is kept with the open model, written into the project file at the next save, and announced to the window, which slides to it. The window reports a camera the person moved once it has stood still for a moment, not on every frame, and does not follow its own report back. [our own design]
+- Built in 0.7.0: `views.list` (read), `views.goto` (view), `views.save` (`name`, optional; `replace` to overwrite a saved view of that name), `views.rename` (`name`, `to`), `views.delete` (`name`) and `views.move` (`name`, `to`, a place from 1) are the commands of the saved views of 15.5; the last four are of kind `change`. [our own design]
 
 ## 16. Undo and redo
 
@@ -904,10 +937,12 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `prefs.get` (name, or all) | preferences panel | reads only [our own design] |
 | `prefs.set` (name, value) | preferences panel | settings [our own design] |
 | `prefs.reset` (page, or all) | "Reset this page" | settings [our own design] |
-| `keys.list`, `keys.set` (command, key) | Keys page | reads only; settings [S21, S24] |
+| `keys.list`, `keys.set` (command, keys, swap), `keys.reset` (command, or all) | Keys page | reads only; settings [S21, S24] |
 | `library.status`, `library.locate` (folder), `library.fetch` (consent), `library.check_update` | Library page, library card | reads only; changes files and uses the network after consent [S6, S7, S8] |
 
 - `library.fetch` refuses to run without an explicit consent argument naming the address and the licence it will accept; agents cannot give that consent, only the person in the window or at the command line can. [S8, S11; our own design]
+- The keys commands, decided in 0.7.0: the window tells the engine each command's first keys when it starts, and the engine keeps that list in its data folder, so `keys.list` answers with no window open from the last list a window gave. `keys.set` gives a window command the keys listed (an empty list is no key) and is refused, with a sentence naming the other command, when a key belongs to another command, unless `swap` is true, which gives the other command this one's present key in its place, as the Keys page's Swap does; the keys the Mac keeps, Tab, Shift+Tab, Shift+F10, the Menu key, Ctrl+J and the reload and developer keys are refused as on the page.
+  `keys.reset` puts one command's first keys back, refused when another command now has one of them, or every command's with no command named. Like the other settings commands (`snap.set`, `grid.step`, `angle.step`), they change only the person's settings, never the model or a file, so an outside agent's call is not asked about; the window applies a change at once and the Keys page shows it. [our own design]
 
 ## 18. Keyboard and mouse conventions
 
@@ -941,6 +976,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | J | pivot tool | [our own design] |
 | B | brush | [our own design] |
 | I | sampler | [our own design] |
+| K | hide tool, decided in 0.7.0 (9.1) | [S36; our own design] |
+| Context menu key, Shift+F10 | the viewport's context menu, built in 0.7.0 (18.5) | [our own design] |
 | M | show or hide move handles | [our own design] |
 | Ctrl+A, Esc, Ctrl+I | select all, select none, invert | [S28, S31; our own design] |
 | R, T, Y (Shift reverses, Alt turns by the angle step, 5.2) | turn, tip, roll | [S24; our own design] |
@@ -982,6 +1019,15 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 18.4 Commands
 
 - Keys and gestures are not commands themselves: each one calls a command listed in the sections above, which is how the command line and MCP tools reach the same actions without a keyboard. `keys.list` answers the current map. [our own design]
+
+### 18.5 The context menu in the viewport
+
+- Built in 0.7.0. A right click on a part selects it first when it is not already selected, then opens the context menu for the selection; a right click on a part of a larger selection keeps the selection. The menu holds copy, cut, paste here, duplicate, delete, hide, hide others, select attached, select same part and colour, take its colour, and Details, which opens the Details panel; for one use of a submodel it adds Edit Submodel. Each action names its key where it has one. [our own design]
+- A right click on empty space opens the menu for the view: paste here, Show all (with the number hidden, unavailable when nothing is), select all, fit, the corner view and the six preset views, the hide tool, and leaving the submodel being edited when one is. It keeps the selection. [our own design]
+- The context menu key and Shift+F10 open the same menu with the keyboard while the viewport or nothing has the focus: for the selection, beside its centre on the screen, or for the view at the viewport's centre. The arrow keys, Home and End move between its items, Enter chooses, and Esc or Tab closes it and gives the focus back. [our own design]
+- It closes on Esc, on a click or a right press anywhere outside it, on the wheel, on a move of the camera and when the window changes size. It is drawn above every panel and always fits inside the window, moved in from any edge it would cross; opening and closing it moves nothing else. [our own design]
+- It never opens from a right drag, which orbits or pans, nor while a ghost or held copies wait, when a right click lets them go (4.3, 5.4). Hidden parts are passed through, so a right click over one answers for what is behind it. [our own design]
+- Every action is a command already listed in this specification, so the menu adds no command of the engine; the window's own command to open it is `view.contextMenu`, Context Menu in Search Commands (the context menu key, Shift+F10), and the hide tool's is `edit.hideTool` (K). [our own design]
 
 ## 19. Saving a picture of the view
 
@@ -1065,7 +1111,7 @@ The ids the engine's catalogue holds in 0.2.0 are the authority. The command tab
 | Area | Commands in the catalogue (kind) | The sections' ids they answer | Section |
 | --- | --- | --- | --- |
 | `model` | `new` (file), `open` (file), `save` (file), `save_as` (file), `insert` (change), `recent` (read), `report` (read), `tree` (read), `info` (read), `set_info` (change) | `file.new`, `file.open`, `file.save`, `file.export_ldraw` (`save_as` with an `.ldr` or `.mpd` path), `file.insert_ldraw`, `file.recent`, the open report of 14.6, `model.tree`, `model.info`, `model.set_info` (title, author, licence; the name is `submodel.rename`) | 12, 13, 14 [our own design] |
-| `part` | `place` (change), `place_at_ray` (change), `fit` (read), `pick` (read), `connectors` (read), `pivot` (read, 0.5.0: what the pivot dial turns about), `move`, `move_at_ray`, `set_transform`, `rotate`, `recolour`, `duplicate`, `duplicate_at_ray`, `delete`, `hide`, `hide_others`, `show` (change) | `part.place`, the drop of 4.3 from the pointer's ray in the window's scene axes, `part.fit`, picking the placement under the pointer, `selection.move`, putting a dragged selection down from the pointer's ray (5.1), `placement.set`, `selection.rotate`, `selection.recolour` and `placement.colour`, `selection.duplicate` (by an offset, or as a ghost dropped from the pointer's ray, 5.4), `selection.delete`, `hide.set`, `hide.others`, `hide.show_all` (`show` with no ids) | 3, 4, 5, 6, 9 [our own design] |
+| `part` | `place` (change), `place_at_ray` (change), `fit` (read), `pick` (read), `connectors` (read), `pivot` (read, 0.5.0: what the pivot dial turns about), `move`, `move_at_ray`, `set_transform`, `rotate`, `recolour`, `duplicate`, `duplicate_at_ray`, `delete`, `hide`, `hide_others`, `show` (change), `hidden` (read, 0.7.0) | `part.place`, the drop of 4.3 from the pointer's ray in the window's scene axes, `part.fit`, picking the placement under the pointer, `selection.move`, putting a dragged selection down from the pointer's ray (5.1), `placement.set`, `selection.rotate`, `selection.recolour` and `placement.colour`, `selection.duplicate` (by an offset, or as a ghost dropped from the pointer's ray, 5.4), `selection.delete`, `hide.set`, `hide.others`, `hide.show_all` (`show` with no ids), `hide.list` | 3, 4, 5, 6, 9 [our own design] |
 | `select` | `get` (read), `set`, `add`, `remove`, `all`, `clear`, `invert`, `by_colour`, `by_part` (view) | `selection.get`, `selection.set`, `selection.add`, `selection.remove`, `selection.all`, `selection.none`, `selection.invert`, `selection.by_colour`, `selection.by_part` | 6 [our own design] |
 | `step` | `list` (read), `goto` (view), `break_after`, `delete`, `move_parts`, `rename` (change) | `step.list`, `step.show`, `step.add`, `step.delete`, `step.move_parts`, `step.rename` | 11 [our own design] |
 | `submodel` | `list` (read), `enter`, `leave` (view), `create`, `dissolve`, `independent`, `rename`, `delete` (change) | `submodel.list`, `submodel.enter`, `submodel.leave`, `submodel.pack`, `submodel.unpack`, `submodel.independent`, `submodel.rename`, `submodel.delete` | 10 [our own design] |
@@ -1076,9 +1122,11 @@ The ids the engine's catalogue holds in 0.2.0 are the authority. The command tab
 | `colours` | `list`, `used` (read), `current` (view) | `colours.list`, `colours.used`, `colours.current`; the kind "settings" of 3.4 is registered as view, as for the switches | 3 [our own design] |
 | `library` | `status` (read) | `library.status` | 17 [our own design] |
 | `picture` | `save`, `steps` (file), built in 0.4.0 | `picture.save`, `picture.steps` | 19 [our own design] |
+| `camera` | `get` (read), `set`, `view`, `fit`, `orbit`, `zoom`, `pan`, `projection` (view), built in 0.7.0 | the `camera.*` ids of 15.7, the same names | 15 [our own design] |
+| `views` | `list` (read), `goto` (view), `save`, `rename`, `delete`, `move` (change), built in 0.7.0 | the saved views of 15.5 | 15 [our own design] |
 
 Undo, redo and the history are not catalogue commands: they are the MCP tools `formblocks_undo` and `formblocks_redo`, the command line's `undo` and `redo`, and the engine's history route (`edit.undo`, `edit.redo`, `edit.history` of 16.4). Fetching the library, using another library folder and checking for an update are the engine's library routes and the command line's `library fetch`, `library use` and `library check-update`, never catalogue commands, so no agent tool can start a fetch (17.5). [our own design]
 
-Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`; `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `hide.list`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `camera.get`, `camera.set`, `camera.orbit`, `camera.pan`, `camera.zoom`, `camera.fit`, `camera.view`, `camera.projection`; `prefs.get`, `prefs.set`, `prefs.reset`; `keys.list`, `keys.set`; `picture.copy`, which stays a button of the window (19). [our own design]
+Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`; `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `prefs.get`, `prefs.set`, `prefs.reset`; `picture.copy`, which stays a button of the window (19). [our own design]
 
 - A command added later is added to this section in the same change, with its kind. An id, once released, is not renamed: agents and saved scripts call it. [our own design]

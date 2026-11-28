@@ -9,6 +9,11 @@ export function setClickPort(next: ClickPort | null): void {
 }
 
 export function clickPart(id: string, add: boolean): boolean {
+  const hider = add ? null : hidePort();
+  if (hider) {
+    hider.hide([id]);
+    return true;
+  }
   return port?.(id, add) ?? false;
 }
 
@@ -25,6 +30,51 @@ export function setPaintPort(next: PaintPort | null): void {
 
 export function paintPort(): PaintPort | null {
   return paint?.active() ? paint : null;
+}
+
+export interface HidePort {
+  active(): boolean;
+  hide(ids: string[]): void;
+}
+
+let hiding: HidePort | null = null;
+
+export function setHidePort(next: HidePort | null): void {
+  hiding = next;
+}
+
+export function hidePort(): HidePort | null {
+  return hiding?.active() ? hiding : null;
+}
+
+export interface MenuAt {
+  id: string | null;
+  clientX: number;
+  clientY: number;
+  from: HTMLElement;
+}
+
+let menus: ((at: MenuAt) => void) | null = null;
+
+export function setMenuPort(next: ((at: MenuAt) => void) | null): void {
+  menus = next;
+}
+
+export function openMenuAt(at: MenuAt): boolean {
+  if (!menus) return false;
+  menus(at);
+  return true;
+}
+
+const cameraWatchers = new Set<() => void>();
+
+export function onCameraMove(fn: () => void): () => void {
+  cameraWatchers.add(fn);
+  return () => { cameraWatchers.delete(fn); };
+}
+
+export function cameraMoved(): void {
+  for (const fn of cameraWatchers) fn();
 }
 
 let emptyDouble: (() => void) | null = null;
