@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import './viewport.css';
 import { CameraRig } from './camera';
+import { bindCameraLink } from './camera-link';
 import { cameraMoved, clickPart, doubleClickEmpty, dropPort, hidePort, openMenuAt, type DropPort } from './click-hub';
 import { holdingCopies } from './drag-hub';
 import { ColourTable } from './colours';
@@ -106,8 +107,10 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   }
 
   let pose = '';
+  const link = bindCameraLink({ rig, size: () => ({ width, height }), placed: () => { interacted = true; } });
   rig.onChange = () => {
     invalidate();
+    link.changed();
     const c = rig.camera;
     const now = [c.type, ...c.position.toArray(), ...c.quaternion.toArray(), c.zoom].join(',');
     if (now === pose) return;
@@ -290,11 +293,17 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   canvas.addEventListener('pointerdown', () => { interacted = true; });
   canvas.addEventListener('wheel', () => { interacted = true; }, { passive: true });
 
-  const fitWhenLoaded = (doc: ViewDoc): void => {
+  let opening = 0;
+  const fitWhenLoaded = (doc: ViewDoc, ask: boolean): void => {
+    const mine = ++opening;
     const parts = new Set<string>();
     for (const sub of [doc.model.main, ...doc.model.submodels]) for (const p of sub.placements ?? []) if (!p.use) parts.add(p.part);
-    void Promise.all([...parts].map((part) => shapes.load(part))).then(() => {
-      if (!interacted) rig.look(aimOf('iso').from, aimOf('iso').up, frameBox(), false);
+    if (ask) link.hold();
+    const kept = ask ? link.opening(doc.path ?? null) : Promise.resolve(null);
+    void kept.then((p) => { if (p && mine === opening && !interacted) link.place(p, false); });
+    void Promise.allSettled([...[...parts].map((part) => shapes.load(part)), kept]).then(() => {
+      if (mine === opening && !interacted) rig.look(aimOf('iso').from, aimOf('iso').up, frameBox(), false);
+      if (mine === opening) link.arm();
     });
   };
 
@@ -315,9 +324,10 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     shownPath = doc.path;
     model.setDoc(doc);
     if (fresh || wasEmpty || opened) {
+      const ask = fresh || opened;
       fresh = false;
       interacted = false;
-      fitWhenLoaded(doc);
+      fitWhenLoaded(doc, ask);
     }
   };
 
@@ -365,6 +375,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       if (hoverFrame) cancelAnimationFrame(hoverFrame);
       rig.stop();
       pace.dispose();
+      link.dispose();
       observer.disconnect();
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('webglcontextrestored', restored);
