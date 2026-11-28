@@ -41,6 +41,51 @@
   border-style: dashed;
 }
 
+.ui-viewport[data-tool='hide'] .fb-view-canvas {
+  cursor: crosshair;
+}
+
+.ui-hud-show {
+  min-width: calc(var(--cell-w) * 2);
+  justify-content: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-hud-tool {
+  position: absolute;
+  top: calc(var(--hud-pad) + var(--ctl-md) + var(--space-2));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: calc(100% - var(--hud-pad) * 2);
+  height: var(--ctl-md);
+  transform: translateX(-50%);
+  padding: 0 var(--hair-gap) 0 var(--space-2);
+  border: var(--line-w) solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--hud-bg);
+  color: var(--text-primary);
+  font-size: var(--fs-12);
+  white-space: nowrap;
+}
+
+.ui-hud-tool[hidden] {
+  display: none;
+}
+
+.ui-hud-tool-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ui-hud-tool .ui-icon-btn {
+  flex: none;
+  width: var(--ctl-sm);
+  height: var(--ctl-sm);
+}
+
 .ui-hud-angle {
   position: absolute;
   left: 50%;
