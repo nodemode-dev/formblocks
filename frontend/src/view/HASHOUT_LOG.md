@@ -2,6 +2,11 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A right click and the hide tool reach the window through the click hub · 0.7.0 (gestures.ts, click-hub.ts)
+
+`SPEC.md` 15.1: a right click without dragging opens the context menu and a right drag never does. Gestures already told the two apart: a right press is an orbit (a pan with Shift) that only starts after 4 pixels, so a press let go before that is a click. Such a click still drops a held ghost or held copies when one is held; otherwise it now calls the handler's `menu` with the pointer's place, and the view passes the hit part (or none) to the one menu port of `click-hub.ts`, which the window fills. The view never builds a menu itself.
+The hide tool (`SPEC.md` 9.1, 0.7.0) is a port like the brush's: while it is active a plain left press is always a box, even on a part, so a drag never moves parts, and a click without a drag hides the part under the pointer before any other tool or pick mode sees it. Shift and Ctrl clicks skip it and select as before. The camera's moves are told through the same hub so the window can close its menu; a camera change counts only when the pose changes, since the rig also reports new bounds after a selection changes the drawn model.
+
 ## A move handle under the pointer is lit and the cursor says it moves · 0.6.0 (move-handles.ts, index.ts, viewport.css)
 
 The handles of M gave no sign before a press that the pointer was on one, unlike the dial's rings. The handles now look at the pointer on each move without a button down, once a frame, with the same 9 pixel test a press uses: the arrow under it is drawn wider, and the canvas takes the `is-on-handle` class, whose cursor is the move cursor; a class of its own, because the dial's hover clears `is-on-ring` whenever the pointer is off a ring. A class change on the canvas moves nothing. Checked headless on 7230: with the pointer on the X arrow the canvas had the class and the arrow was drawn wider; the drag then went as before.
