@@ -2,6 +2,21 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## macOS and Windows, read again for the first submission · 0.7.0 (tauri.conf.json, entitlements.plist, ../setup/, ../.github/workflows/ci.yml)
+
+Nothing of FormBlocks has been built on a Mac or on Windows, and no `.bat` file can run here. Read again on 27 November 2026 against formcompiler's `scripts/run_build.py` and `docs/REGISTRY.md`, FormCAD and FormVis:
+
+- Every `.bat` twin against its script. The root launcher dispatches the same commands, and `desktop build` passes its third to ninth arguments on, so `--config <file>` arrives. `freeze_backend.bat` names the three JSON folders the script finds by search (`app/connect/kinds`, `app/connect`, `app/library`), still every JSON folder of the engine. `desktop_build.bat` honours `FORMBLOCKS_CARGO_TARGET_DIR` as `lib.sh` does, and `install_desktop.bat` pins PyInstaller 6.22.3 as the script does. formcompiler runs this entry with `windows_shell` bash, so the twins are what a person runs, not what the build runs. Nothing plainly wrong was found.
+- `tauri.conf.json`: the `licenses` resource lands in `Contents/Resources/licenses` on macOS and beside the program on Windows, as `LICENSE` and `NOTICE.md` do. `csp` null, the two entitlements and `minimumSystemVersion` 14.0 are as FormCAD and FormVis have them.
+- `ci.yml`: all ten `uses:` lines pin the 40-hex commits formcompiler pins for `actions/checkout` v7.0.1, `actions/setup-node` v7.1.0 and `actions/setup-python` v7.1.0; no `${{ }}` inside a `run:`; the token reads only.
+- A correction to item 6 of the 0.6.0 list below: `formblocks-engine.exe` started alone, as formcompiler's Windows start check starts each helper, has no `FORMBLOCKS_PORT`, so it listens on a port the system picks, not 8330, and holds the default data folder until it is ended.
+
+What only the owner's Mac and Windows runs can tell, added to items 1 to 8 of the 0.6.0 list, which stand as corrected:
+
+9. Both: that `engine-port.txt` is written in the app's local data folder (`~/Library/Application Support/ai.nodemode.formblocks` on macOS, `%LOCALAPPDATA%\ai.nodemode.formblocks` on Windows) and that a restart opens the window on the same address, so the dock's guide does not come back. On Windows the bind test has no address reuse; if a port the last run left in `TIME_WAIT` fails it, the start only falls back to a new port.
+10. Windows: the `licenses` folder in the NSIS and MSI installers, and the installers' size with it.
+11. Both: the engine's refusal of a `FORMBLOCKS_HOST` beyond this computer shown as the same dialog as on Linux.
+
 ## The Linux build for the first submission, 27 November 2026 · 0.7.0 (the whole shell)
 
 formcompiler's `scripts/run_build.py` ran the entry's three calls (`install --lite`, `install-desktop`, `desktop build --config <file>` with the uncompressed rpm, unsigned, no updater) from fresh clones of `feat/hide-tool-and-first-submission-0.7.0`, under the shared cargo lock with two jobs, the bundles copied out before the lock was let go.
