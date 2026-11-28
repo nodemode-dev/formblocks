@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 from app.ldraw import new_model_file, parse_text, part_model_file, read_header, read_model_file
@@ -10,6 +11,8 @@ from .model import Model
 
 KINDS = {".fblk": "fblk", ".ldr": "ldr", ".mpd": "mpd", ".dat": "dat"}
 LARGEST = 64 * 1024 * 1024
+MOST_PLACEMENTS = 25000
+PART_LINE = re.compile(rb"^[ \t]*1[ \t]", re.M)
 LIBRARY_FOLDERS = ("parts", "p")
 
 
@@ -45,21 +48,28 @@ def library_name(path: Path) -> str | None:
 def _read_bytes(path: Path, field: str) -> bytes:
     try:
         if path.stat().st_size > LARGEST:
-            raise FileProblem("%s is larger than %d MB, which is more than a model file holds." % (field, LARGEST // (1024 * 1024)))
+            raise FileProblem("%s is larger than %d MB, which is more than a model file holds, so it was not opened: open a smaller model." % (field, LARGEST // (1024 * 1024)))
         return path.read_bytes()
     except FileNotFoundError:
-        raise FileProblem("%s names no file: %s." % (field, path))
+        raise FileProblem("%s names no file: %s. It may have been moved or deleted; choose it again where it is now." % (field, path))
     except IsADirectoryError:
         raise FileProblem("%s names a folder, not a file: %s." % (field, path))
     except PermissionError:
-        raise FileProblem("%s cannot be read: permission was refused for %s." % (field, path))
+        raise FileProblem("%s cannot be read: permission was refused for %s. Copy it somewhere you can read, or ask its owner to let you read it." % (field, path))
     except OSError as err:
         raise FileProblem("%s could not be read: %s." % (field, err.strerror or err))
+
+
+def _not_too_many(data: bytes, path: Path, field: str) -> None:
+    count = len(PART_LINE.findall(data))
+    if count > MOST_PLACEMENTS:
+        raise FileProblem("%s holds %s part lines, more than the %s FormBlocks opens at once, so it was not opened: open a smaller model, or one of its submodels saved as a file of its own (%s)." % (field, f"{count:,}", f"{MOST_PLACEMENTS:,}", path.name))
 
 
 def read(path: Path, field: str = "path") -> tuple[Model, dict]:
     kind = kind_of(path, field)
     data = _read_bytes(path, field)
+    _not_too_many(data, path, field)
     if kind == "dat":
         header = read_header(parse_text(data))
         inside = library_name(path)
@@ -83,7 +93,7 @@ def write(path: Path, data: bytes, field: str = "path") -> None:
     part = path.with_name(".%s.part-%d" % (path.name, os.getpid()))
     try:
         if not path.parent.is_dir():
-            raise FileProblem("%s is in a folder that does not exist: %s." % (field, path.parent))
+            raise FileProblem("%s is in a folder that does not exist: %s. Nothing was written; use Save As to choose a folder that exists." % (field, path.parent))
         part.write_bytes(data)
         os.replace(part, path)
     except FileProblem:
@@ -93,4 +103,4 @@ def write(path: Path, data: bytes, field: str = "path") -> None:
             part.unlink()
         except OSError:
             pass
-        raise FileProblem("%s could not be written, so the file was not changed: %s." % (field, err.strerror or err))
+        raise FileProblem("%s could not be written, so the file was not changed: %s. The model is still open with its changes; use Save As to choose a folder you can write to." % (field, err.strerror or err))
