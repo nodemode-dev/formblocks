@@ -26,6 +26,14 @@ def change(body: dict) -> dict:
     return shown()
 
 
+@router.put("/window-keys")
+async def window_keys(body: dict = Body(...)) -> dict:
+    try:
+        return {"commands": await run_in_threadpool(settings.remember_first_keys, body.get("commands"))}
+    except settings.SettingsError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
 @router.put("")
 async def write(body: dict = Body(...)) -> dict:
     try:

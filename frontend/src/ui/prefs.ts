@@ -28,6 +28,11 @@ const keyMapOf = (v: unknown): KeyMap => (v && typeof v === 'object' && !Array.i
 settings.onChange((s) => commands.setKeys(keyMapOf(s['keys'])));
 settings.onNotice((text) => notice(text, 'info'));
 
+export function tellFirstKeys(): void {
+  const list = commands.all().map((c) => ({ id: c.id, title: named(c), keys: commands.firstKeys(c.id) }));
+  void api.put('/api/settings/window-keys', { commands: list }).catch(() => undefined);
+}
+
 commands.onKeys(() => {
   for (const b of Array.from(document.querySelectorAll<HTMLElement>('[data-cmd][title]'))) {
     const c = commands.get(b.dataset.cmd ?? '');

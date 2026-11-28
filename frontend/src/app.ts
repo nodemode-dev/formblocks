@@ -6,6 +6,7 @@ import { comboOf, commands } from './ui/commands';
 import { anyDialogOpen } from './ui/dialogs';
 import { docStore } from './ui/doc-store';
 import { revealApp } from './ui/dom';
+import { tellFirstKeys } from './ui/prefs';
 import { mountShell, runMountHooks } from './ui/shell';
 import './ui/features';
 
@@ -48,7 +49,7 @@ export function startApp(): void {
   bindShortcuts();
   runMountHooks(context);
   void catalogue.refresh();
-  live.onState((s) => { if (s === 'open') void catalogue.refresh(); });
+  live.onState((s) => { if (s === 'open') { void catalogue.refresh(); tellFirstKeys(); } });
   docStore.start();
   settings.start();
   library.start();

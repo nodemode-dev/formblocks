@@ -196,6 +196,39 @@ def _keys(name: str, value) -> dict:
 DEFAULTS["keys"] = {}
 CHECKS["keys"] = _keys
 
+FIRST_KEYS_FILE = "window-keys.json"
+FIRST_KEYS_MOST = 1000
+WINDOW_KEYS = {"Tab", "Shift+Tab", "Mod+J", "Shift+F10", "ContextMenu", "Mod+R", "Mod+Shift+R", "F5", "F12"}
+
+
+def remember_first_keys(given) -> int:
+    if not isinstance(given, list) or len(given) > FIRST_KEYS_MOST:
+        raise SettingsError(f"The window's keys are a list of at most {FIRST_KEYS_MOST} commands.")
+    kept = []
+    for entry in given:
+        if not isinstance(entry, dict) or not isinstance(entry.get("id"), str) or not COMMAND_ID.match(entry["id"]) or len(entry["id"]) > 80:
+            continue
+        title, chords = entry.get("title"), entry.get("keys")
+        if not isinstance(title, str) or len(title) > TEXT_LIMIT or not isinstance(chords, list) or len(chords) > KEYS_EACH:
+            continue
+        try:
+            kept.append({"id": entry["id"], "title": title, "keys": [_chord(entry["id"], c) for c in chords]})
+        except SettingsError:
+            continue
+    path = config.data_dir() / FIRST_KEYS_FILE
+    part = path.with_name(path.name + ".part")
+    part.write_text(json.dumps(kept, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(part, path)
+    return len(kept)
+
+
+def first_keys() -> list[dict]:
+    try:
+        kept = json.loads((config.data_dir() / FIRST_KEYS_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return kept if isinstance(kept, list) else []
+
 
 def clean(changes: dict) -> dict:
     if not isinstance(changes, dict):
