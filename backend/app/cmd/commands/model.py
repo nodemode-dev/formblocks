@@ -39,13 +39,13 @@ def new(doc, discard: bool | None = None) -> dict:
     "model.open",
     "Open",
     "Open a .fblk, .ldr, .mpd or .dat file by its full path; a library part file opens as a new model holding one placement of the part.",
-    params=(Param("path", "string", "The file's full path.", True, PATH), DISCARD),
+    params=(Param("path", "string", "The file's full path.", True, PATH), DISCARD, Param("large", "boolean", "Open a file of more than 25,000 part lines anyway; without it such a file is answered with a sentence and not opened.", False)),
     kind="file",
 )
-def open_model(doc, path: str, discard: bool | None = None) -> dict:
+def open_model(doc, path: str, discard: bool | None = None, large: bool | None = None) -> dict:
     _guard(doc, discard)
     target = files.resolve(path)
-    model, info = files.read(target)
+    model, info = files.read(target, large=bool(large))
     is_part = "part" in info
     report = {"issues": info["issues"], "encoding": info["encoding"]}
     doc.replace(model, None if is_part else str(target), None if is_part else files.kind_of(target), report, info.get("show"))

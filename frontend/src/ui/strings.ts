@@ -324,6 +324,10 @@ export const S = {
     openedOldText: 'Opened {name}. It is not UTF-8 text, so it was read as code page 1252; saving writes it as UTF-8.',
     openedIssues: 'Opened {name}, with {count} to know about: {first}',
     lineOne: 'one thing', lineMany: '{n} things',
+    largeTitle: 'A very large model',
+    largeText: '{name} holds {count} part lines. Opening it may take minutes and much of this computer\'s memory, and the view may be slow to move. Open it anyway?',
+    openAnyway: 'Open anyway',
+    openingLarge: 'Opening {name}; a model this large can take minutes.',
     notSaved: 'Not saved yet',
   },
   details: {

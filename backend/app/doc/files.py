@@ -63,13 +63,14 @@ def _read_bytes(path: Path, field: str) -> bytes:
 def _not_too_many(data: bytes, path: Path, field: str) -> None:
     count = len(PART_LINE.findall(data))
     if count > MOST_PLACEMENTS:
-        raise FileProblem("%s holds %s part lines, more than the %s FormBlocks opens at once, so it was not opened: open a smaller model, or one of its submodels saved as a file of its own (%s)." % (field, f"{count:,}", f"{MOST_PLACEMENTS:,}", path.name))
+        raise FileProblem("%s holds %s part lines, more than the %s that open quickly (%s): opening it may take minutes and much of this computer's memory, and the view may be slow. It was not opened yet; open it again with large true to open it anyway." % (field, f"{count:,}", f"{MOST_PLACEMENTS:,}", path.name))
 
 
-def read(path: Path, field: str = "path") -> tuple[Model, dict]:
+def read(path: Path, field: str = "path", large: bool = True) -> tuple[Model, dict]:
     kind = kind_of(path, field)
     data = _read_bytes(path, field)
-    _not_too_many(data, path, field)
+    if not large:
+        _not_too_many(data, path, field)
     if kind == "dat":
         header = read_header(parse_text(data))
         inside = library_name(path)

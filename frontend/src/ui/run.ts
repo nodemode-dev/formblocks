@@ -12,10 +12,14 @@ export async function runFor(name: string, params: Record<string, unknown> = {})
   try {
     return await api.run(name, params);
   } catch (err) {
-    if (err instanceof ApiError && err.status !== 0) notice(fill(S.refused, { why: err.message.replace(/\.$/, ''), command: name }), 'error');
-    else noticeError(err);
+    tellRefusal(name, err);
     return null;
   }
+}
+
+export function tellRefusal(name: string, err: unknown): void {
+  if (err instanceof ApiError && err.status !== 0) notice(fill(S.refused, { why: err.message.replace(/\.$/, ''), command: name }), 'error');
+  else noticeError(err);
 }
 
 export async function undo(): Promise<void> {

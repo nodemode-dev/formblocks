@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Open anyway for a very large model · 0.7.0 (src/ui/file-actions.ts, src/ui/run.ts, src/io/api.ts, src/ui/strings.ts)
+
+When the engine answers that a file holds more than 25,000 part lines, the window asks instead of showing a refusal: the file's name and count, that opening may take minutes and much memory and the view may be slow, and Cancel (focused, so Enter does nothing rash) or Open anyway. The engine's sentence is recognised by its words, which the engine keeps for this. Open anyway says it may take minutes and runs `model.open` with `large` true on a request that waits up to fifteen minutes (`api.runLong`), because the usual 30 seconds would report "did not answer in time" while the engine was still reading. Checked in headless Chrome on the built window under 4x CPU and a slow network with the car open and a 30,000-placement file typed straight after Ctrl+O: the question appeared, Esc left the car open, and Open anyway opened the large model in 70 seconds; layout shift 0 with and without input.
+
 ## The top bar's undo and redo and the status bar's switches name the key in use · 0.7.0 (src/ui/topbar.ts, src/ui/status.ts)
 
 Their tooltips wrote a fixed chord (`keyLabel('Mod+Z')`, `keyLabel('S')`), so after a key was changed they still named the first one. They now read the command's present key from the catalogue each time they paint, and repaint when the keys change; with no key the tooltip is the sentence alone. The tool row repaints on a change of keys too. These are lane B3's files, edited here at the lead's word after B3 finished. The model tree's row menu still writes Ctrl+G and Ctrl+Shift+G for pack and unpack as fixed words (`src/ui/model-tree.ts`), left for its owner. Checked in the keys-commands walk: undo's tooltip read Ctrl+U (Cmd+U as a Mac) and snap's Shift+S after the change, and the first keys after the reset.

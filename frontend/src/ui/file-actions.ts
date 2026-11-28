@@ -6,7 +6,8 @@ import { docStore } from './doc-store';
 import { el, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { notice } from './notice';
-import { runCommand, runFor } from './run';
+import { api, ApiError, type RunAnswer } from '../io/api';
+import { runCommand, tellRefusal } from './run';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
 
@@ -187,8 +188,63 @@ export async function openModel(path?: string): Promise<void> {
   const chosen = path ?? (await choosePath('open', ''));
   if (!chosen) return;
   if (!(await settled())) return;
-  const answer = await runFor('model.open', { path: chosen, discard: true });
+  const answer = await openAsking(chosen);
   if (answer) notice(...openedSay(baseName(chosen), answer.result as Opened));
+}
+
+const LARGE = /holds ([\d,]+) part lines, more than the [\d,]+ that open quickly/;
+
+class LargeDialog extends Dialog {
+  private readonly text = el<HTMLParagraphElement>('<p class="ui-dialog-text"></p>');
+  private readonly cancel = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.cancel}</button>`);
+  private settle: ((yes: boolean) => void) | null = null;
+
+  constructor() {
+    super(T.largeTitle);
+    const go = el<HTMLButtonElement>(`<button class="ui-btn ui-btn-primary" type="button">${T.openAnyway}</button>`);
+    this.body.append(this.text);
+    this.foot.append(this.cancel, go);
+    this.cancel.addEventListener('click', () => this.close());
+    go.addEventListener('click', () => this.pick(true));
+  }
+
+  ask(name: string, count: string): Promise<boolean> {
+    setText(this.text, fill(T.largeText, { name, count }));
+    this.settle?.(false);
+    return new Promise((resolve) => {
+      this.settle = resolve;
+      this.open(this.cancel);
+    });
+  }
+
+  private pick(yes: boolean): void {
+    const settle = this.settle;
+    this.settle = null;
+    super.close();
+    settle?.(yes);
+  }
+
+  override close(): void { this.pick(false); }
+}
+
+let largeDialog: LargeDialog | null = null;
+
+async function openAsking(path: string): Promise<RunAnswer | null> {
+  try {
+    return await api.run('model.open', { path, discard: true });
+  } catch (err) {
+    const found = err instanceof ApiError ? LARGE.exec(err.message) : null;
+    if (!found) { tellRefusal('model.open', err); return null; }
+    largeDialog ??= new LargeDialog();
+    if (!(await largeDialog.ask(baseName(path), found[1] ?? ''))) return null;
+    notice(fill(T.openingLarge, { name: baseName(path) }), 'info');
+    try {
+      return await api.runLong('model.open', { path, discard: true, large: true });
+    } catch (again) {
+      tellRefusal('model.open', again);
+      return null;
+    }
+  }
 }
 
 interface Opened { encoding?: string; issueCount?: number; issues?: string[] }
