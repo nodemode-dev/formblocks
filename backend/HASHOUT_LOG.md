@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The sentence about an unreadable settings file reaches the person · 0.7.0 (app/routers/settings.py, app/core/settings.py)
+
+`SPEC.md` 17.4 says a settings file that cannot be read is set aside and the person is told once. The engine handed the sentence to the first reader of `/api/settings` and then forgot it (`take_notice`), and the first reader was the parts palette's own settings read, which does not show notices, so nobody was ever told. Every answer now carries the sentence for the life of the engine, and the window's settings store shows it once per page; `take_notice` is gone. Checked with a data folder whose `settings.json` was cut off mid-value: the file was kept as `settings.unreadable-<time>.json` and the status bar said so on a hard reload under 4x CPU and a slow network, with layout shift 0.
+
 ## Every saved model has a title line, and a loop of submodels is reported · 0.7.0 (app/ldraw/steps.py, app/doc/convert.py)
 
 An empty file opened as an empty model and exported as `.ldr` wrote a file of no bytes, and as `.mpd` a lone `0 FILE` line: a model without a title, which `LDRAW.md` (model files) and `SPEC.md` 14.3 do not allow. The writer gave a model a title only when its first line was a type 0 line, so a model starting with a part line, or with nothing, went without; it now adds one whenever the header has none, the block's name without the extension, and a plain `.ldr` takes the name the model had before its block name is dropped. Files that already have a title, the sample car among them, are written byte for byte as before.

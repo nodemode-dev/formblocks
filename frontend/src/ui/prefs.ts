@@ -26,6 +26,7 @@ const named = (c: WindowCommand | undefined): string => (c?.title ?? '').replace
 const keyMapOf = (v: unknown): KeyMap => (v && typeof v === 'object' && !Array.isArray(v) ? v as KeyMap : {});
 
 settings.onChange((s) => commands.setKeys(keyMapOf(s['keys'])));
+settings.onNotice((text) => notice(text, 'info'));
 
 commands.onKeys(() => {
   for (const b of Array.from(document.querySelectorAll<HTMLElement>('[data-cmd][title]'))) {

@@ -9,7 +9,7 @@ router = APIRouter(tags=["settings"])
 
 def shown() -> dict:
     store = settings.store()
-    return {"settings": store.get(), "defaults": settings.DEFAULTS, "notice": store.take_notice()}
+    return {"settings": store.get(), "defaults": settings.DEFAULTS, "notice": store.notice}
 
 
 @router.get("")

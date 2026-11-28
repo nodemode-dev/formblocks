@@ -256,11 +256,6 @@ class Store:
         with self.lock:
             return json.loads(json.dumps(self.values))
 
-    def take_notice(self) -> str:
-        with self.lock:
-            notice, self.notice = self.notice, ""
-            return notice
-
     def update(self, changes: dict) -> dict:
         checked = clean(changes)
         with self.lock:
