@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A tool button's focus ring is drawn whole · 0.7.0 (src/styles/topbar.css)
+
+The top bar's middle cut what overflowed it, and the focus ring of a tool button, drawn just outside the button, lost its top and bottom: a keyboard user saw two brackets. The middle no longer clips; the row is folded into the Tools button below 1152 pixels, so nothing there can overflow. Seen in a 4x enlargement of the bar with the sampler focused by Tab, before and after.
+
 ## The model tree's rows stay without a picture in 0.7.0 · 0.7.0 (src/ui/model-tree.ts, src/view/thumbnails.ts)
 
 The manual lists a small picture on each tree row as not built, and the task allowed it only if `thumbnails.ts` could give one without a dropped frame on the sample car. It cannot here: a picture is drawn on the main thread, one part at a time, on this machine's software renderer. Measured headless at 1440 by 900 without throttling, with the car: the Parts tab's first opening, drawing its ten pictures, had one long task of 86 to 104 ms; opening it again with the pictures kept had none; a sort that brought new rows into view made a 50 ms frame. The tree draws about twenty rows at a time, each a part and colour the Parts tab may not have drawn at the tree's smaller size, so it would drop frames on every first scroll. The rows are left as they are until pictures can be drawn off the main thread or from a sheet made once.
