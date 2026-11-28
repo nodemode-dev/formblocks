@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The installers carry the licence texts of what they ship · 0.7.0 (licenses/, tauri.conf.json, ../setup/collect_licenses.py)
+
+MIT, BSD, ISC and Apache-2.0 each ask that their text and copyright lines travel with a binary copy. The 0.6.0 installers carried FormBlocks' own `LICENSE` and `NOTICE.md` but none of the third-party texts, and `NOTICE.md` names the licences without their words. `licenses/` now holds three files written by `setup/collect_licenses.py`: `python.txt` (the Python interpreter and every package the engine's requirements pull in, from each wheel's own licence files), `npm.txt` (the window's `dependencies` and what they depend on) and `rust.txt` (every crate `Cargo.lock` names for any platform, from the crate's own files in the cargo registry). A text repeated word for word is written once and named after that; lines over 400 characters are wrapped so no line reaches the registry's limit of 1000. `bundle.resources` maps the folder beside `LICENSE` and `NOTICE.md`. This is FormVis's `licenses/` idea in a smaller form, written afresh: one text file per toolchain, no cargo-about. A package for another system than the one that wrote the file (pywinpty on Linux) is listed by name, pointing to `NOTICE.md`.
+
 ## The Linux build for the first formcompiler build, 27 November 2026 · 0.6.0 (the whole shell)
 
 Nobody had built since the Tauri packages moved to 2.12.5 and the 0.5.0 release commit. formcompiler's sequence was run three times from fresh clones of `feat/pins-and-stud-seating-0.6.0` in a scratch folder, each `desktop build` under the shared cargo lock with the shared target folder and two jobs, and the bundles copied out at once. The config passed is the one formcompiler writes for this entry on Linux, `{"bundle":{"linux":{"rpm":{"compression":{"type":"none"}}}}}`; nothing was signed and no updater artefact was asked for.
