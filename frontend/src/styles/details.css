@@ -1,11 +1,16 @@
+[data-sec="details"] .ui-sec-sum-id { width: calc(var(--num-w) * 1.5); overflow: hidden; text-overflow: ellipsis; text-align: start; }
 .ui-details-box { display: grid; grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; padding: var(--space-1) var(--space-3); }
 .ui-details-empty { grid-area: 1 / 1 / 2 / 2; margin: 0; }
 .ui-details-empty[hidden], .ui-details-body[hidden] { display: none; }
 .ui-details-body { grid-area: 1 / 1 / 2 / 2; display: grid; grid-auto-rows: var(--details-row-h); align-content: start; height: round(down, 100%, var(--details-row-h)); min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-gutter: stable; }
 .ui-details-row { display: grid; grid-template-columns: var(--num-w) minmax(0, 1fr); align-items: center; column-gap: var(--space-2); height: var(--details-row-h); font-size: var(--fs-12); scroll-snap-align: start; }
 .ui-details-label { color: var(--text-muted); font-size: var(--fs-11); }
-.ui-details-colour { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--text-primary); }
-.ui-details-colour-name, .ui-details-height, .ui-details-rot, .ui-details-step { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.ui-details-colour { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-2); min-width: 0; color: var(--text-primary); }
+.ui-details-pick { width: 100%; min-width: 0; height: var(--ctl-sm); padding: 0 var(--space-1); font-size: var(--fs-11); text-overflow: ellipsis; }
+.ui-details-turn { display: grid; align-items: center; min-width: 0; }
+.ui-details-turn > * { grid-area: 1 / 1 / 2 / 2; }
+.ui-details-turn > [hidden] { display: none; }
+.ui-details-height, .ui-details-rot, .ui-details-step { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .ui-details-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-1); }
 .ui-details-field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-1); color: var(--text-muted); font-size: var(--fs-11); }
 .ui-details-field .ui-input { width: 100%; height: var(--ctl-sm); padding: 0 var(--space-1); font-family: var(--font-mono); font-size: var(--fs-11); }

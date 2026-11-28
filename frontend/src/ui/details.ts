@@ -1,27 +1,74 @@
 import type { Placement } from '../io/api';
-import { askPart, colourOf, onColours, partInfo } from '../io/lookup';
+import { askPart, colourOf, colourTable, onColours, partInfo } from '../io/lookup';
 import { docStore } from './doc-store';
 import { q, setHidden, setText, setTitle } from './dom';
 import { notice } from './notice';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
+import { P } from './panel-strings';
 import { S, fill, plural } from './strings';
 
-const T = S.details;
+const T = { ...S.details, ...P.details };
 const AXES = ['x', 'y', 'z'] as const;
 const LIMIT = 1_000_000;
+const TURN_LIMIT = 360;
 
 const round = (v: number, d = 2): number => Math.round(v * 10 ** d) / 10 ** d + 0;
 
-export function anglesOf(m: number[]): number[] {
+const DEG = 180 / Math.PI;
+
+function exactAngles(m: number[]): number[] {
   const [a = 1, b = 0, c = 0, , e = 1, f = 0, , h = 0, i = 1] = m;
-  const deg = 180 / Math.PI;
   const y = Math.asin(Math.max(-1, Math.min(1, c)));
   let x: number;
   let z: number;
   if (Math.abs(c) < 0.9999) { x = Math.atan2(-f, i); z = Math.atan2(-b, a); }
   else { x = Math.atan2(h, e); z = 0; }
-  return [x, y, z].map((v) => round(v * deg, 1));
+  return [x * DEG, y * DEG, z * DEG];
+}
+
+export function anglesOf(m: number[]): number[] {
+  return exactAngles(m).map((v) => round(v, 1));
+}
+
+function matrixOf(deg: number[]): number[] {
+  const [x = 0, y = 0, z = 0] = deg.map((v) => v / DEG);
+  const [sx, cx, sy, cy, sz, cz] = [Math.sin(x), Math.cos(x), Math.sin(y), Math.cos(y), Math.sin(z), Math.cos(z)];
+  return [cy * cz, -cy * sz, sy, cx * sz + sx * sy * cz, cx * cz - sx * sy * sz, -sx * cy, sx * sz - cx * sy * cz, sx * cz + cx * sy * sz, cx * cy];
+}
+
+const det = (m: number[]): number => {
+  const [a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, g = 0, h = 0, i = 0] = m;
+  return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+};
+
+const pureTurn = (m: number[]): boolean => {
+  if (Math.abs(det(m) - 1) > 1e-3) return false;
+  for (let r = 0; r < 3; r++) {
+    const len = Math.hypot(m[r * 3] ?? 0, m[r * 3 + 1] ?? 0, m[r * 3 + 2] ?? 0);
+    if (Math.abs(len - 1) > 1e-3) return false;
+  }
+  return true;
+};
+
+export function turnBetween(from: number[], to: number[]): { axis: number[]; angle: number } | null {
+  const m = (r: number, c: number): number => {
+    let s = 0;
+    for (let k = 0; k < 3; k++) s += (to[r * 3 + k] ?? 0) * (from[c * 3 + k] ?? 0);
+    return s;
+  };
+  const [a, b, c, d, e, f, g, h, i] = [m(0, 0), m(0, 1), m(0, 2), m(1, 0), m(1, 1), m(1, 2), m(2, 0), m(2, 1), m(2, 2)];
+  const tr = a + e + i;
+  let q: number[];
+  if (tr > 0) { const s = Math.sqrt(tr + 1) * 2; q = [s / 4, (h - f) / s, (c - g) / s, (d - b) / s]; }
+  else if (a > e && a > i) { const s = Math.sqrt(1 + a - e - i) * 2; q = [(h - f) / s, s / 4, (b + d) / s, (c + g) / s]; }
+  else if (e > i) { const s = Math.sqrt(1 + e - a - i) * 2; q = [(c - g) / s, (b + d) / s, s / 4, (f + h) / s]; }
+  else { const s = Math.sqrt(1 + i - a - e) * 2; q = [(d - b) / s, (c + g) / s, (f + h) / s, s / 4]; }
+  const [w = 1, x = 0, y = 0, z = 0] = q;
+  const len = Math.hypot(x, y, z);
+  const angle = 2 * Math.atan2(len, w) * DEG;
+  if (len < 1e-9 || Math.abs(angle) < 1e-6) return null;
+  return { axis: [x / len, y / len, z / len].map((v) => round(v, 9)), angle: round(angle, 6) };
 }
 
 function heightText(y: number): string {
@@ -41,10 +88,10 @@ function centreOf(list: Placement[]): number[] {
 const VIEW = `<div class="ui-details-box">
 <p class="ui-note ui-details-empty"></p>
 <div class="ui-details-body">
-<div class="ui-details-row"><span class="ui-details-label">${T.colour}</span><span class="ui-details-colour"><span class="ui-tree-swatch"></span><span class="ui-details-colour-name"></span></span></div>
+<div class="ui-details-row"><span class="ui-details-label">${T.colour}</span><span class="ui-details-colour"><span class="ui-tree-swatch"></span><select class="ui-input ui-details-pick" aria-label="${T.pickColour}"><option class="ui-details-mixed" value="" disabled></option></select></span></div>
 <div class="ui-details-row"><span class="ui-details-label ui-details-pos-label"></span><span class="ui-details-fields">${AXES.map((a) => `<label class="ui-details-field"><span>${a.toUpperCase()}</span><input class="ui-input" type="number" step="any" data-axis="${a}" aria-label="${fill(T.axis, { axis: a.toUpperCase() })}"></label>`).join('')}</span></div>
 <div class="ui-details-row"><span class="ui-details-label">${T.height}</span><span class="ui-details-height"></span></div>
-<div class="ui-details-row"><span class="ui-details-label">${T.rotation}</span><span class="ui-details-rot"></span></div>
+<div class="ui-details-row"><span class="ui-details-label">${T.rotation}</span><span class="ui-details-turn"><span class="ui-details-fields">${AXES.map((a) => `<label class="ui-details-field"><span>${a.toUpperCase()}</span><input class="ui-input" type="number" step="any" data-turn="${a}" aria-label="${fill(T.turnAxis, { axis: a.toUpperCase() })}"></label>`).join('')}</span><span class="ui-details-rot"></span></span></div>
 <div class="ui-details-row"><span class="ui-details-label">${T.step}</span><span class="ui-details-step"></span></div>
 </div>
 </div>`;
@@ -58,13 +105,38 @@ onShellMounted(({ hosts }) => {
   const empty = q(box, '.ui-details-empty');
   const body = q(box, '.ui-details-body');
   const swatch = q(box, '.ui-details-colour .ui-tree-swatch');
-  const colourName = q(box, '.ui-details-colour-name');
+  const pick = q<HTMLSelectElement>(box, '.ui-details-pick');
+  const mixed = q<HTMLOptionElement>(pick, '.ui-details-mixed');
   const posLabel = q(box, '.ui-details-pos-label');
   const inputs = AXES.map((a) => q<HTMLInputElement>(box, `input[data-axis="${a}"]`));
   const height = q(box, '.ui-details-height');
+  const turnFields = q(box, '.ui-details-turn .ui-details-fields');
+  const turnInputs = AXES.map((a) => q<HTMLInputElement>(box, `input[data-turn="${a}"]`));
   const rot = q(box, '.ui-details-rot');
   const step = q(box, '.ui-details-step');
   let shownAt: number[] = [0, 0, 0];
+  let shownTurn: number[] | null = null;
+  let turnAngles: number[] = [0, 0, 0];
+  let listed = 0;
+
+  const fillColours = (): void => {
+    void colourTable().then((t) => {
+      const chosen = t.colours.filter((c) => c.swatch);
+      if (listed === chosen.length) return;
+      listed = chosen.length;
+      const groups = new Map<string, HTMLOptGroupElement>();
+      for (const c of chosen) {
+        let g = groups.get(c.group);
+        if (!g) { g = document.createElement('optgroup'); g.label = c.group; groups.set(c.group, g); }
+        const o = document.createElement('option');
+        o.value = String(c.code);
+        o.textContent = `${c.label} (${c.code})`;
+        g.append(o);
+      }
+      pick.append(...groups.values());
+      paint();
+    }, () => undefined);
+  };
 
   const selection = (): Placement[] => docStore.state.selection.map((id) => docStore.placements.get(id)).filter((p): p is Placement => !!p);
 
@@ -73,7 +145,7 @@ onShellMounted(({ hosts }) => {
     setHidden(empty, list.length > 0);
     setHidden(body, list.length === 0);
     setText(empty, T.none);
-    if (!list.length) { setText(title, ''); setTitle(title, ''); setText(idText, ''); return; }
+    if (!list.length) { setText(title, ''); setTitle(title, ''); setText(idText, ''); setTitle(idText, ''); return; }
     const one = list.length === 1 ? list[0] : undefined;
     if (one) {
       const info = one.use ? undefined : partInfo(one.part);
@@ -81,17 +153,26 @@ onShellMounted(({ hosts }) => {
       const name = one.use ? (docStore.byName(one.part)?.title || one.part) : (info?.description || one.part.replace(/\.dat$/i, ''));
       setText(title, name);
       setTitle(title, name);
-      setText(idText, `${one.id} · ${one.use ? S.tree.use : one.part.replace(/\.dat$/i, '')}`);
+      const idWords = `${one.id} · ${one.use ? S.tree.use : one.part.replace(/\.dat$/i, '')}`;
+      setText(idText, idWords);
+      setTitle(idText, idWords);
     } else {
       setText(title, plural(list.length, S.status.part, S.status.parts));
+      setTitle(title, '');
       setText(idText, '');
+      setTitle(idText, '');
     }
     const codes = new Set(list.map((p) => p.colour));
     const code = codes.size === 1 ? list[0]?.colour : undefined;
     const colour = code === undefined ? undefined : colourOf(code);
     const value = colour?.value ?? '';
     if (swatch.dataset.value !== value) { swatch.dataset.value = value; swatch.style.background = value; }
-    setText(colourName, code === undefined ? plural(codes.size, S.status.colour, S.status.colours) : `${colour?.label ?? T.unknownColour} (${code})`);
+    const named = code === undefined ? plural(codes.size, S.status.colour, S.status.colours) : `${colour?.label ?? T.unknownColour} (${code})`;
+    const listedCode = code !== undefined && colour?.swatch ? String(code) : '';
+    setText(mixed, named);
+    setTitle(pick, `${named} · ${T.pickColour}`);
+    const want = listedCode && pick.querySelector(`option[value="${listedCode}"]`) ? listedCode : '';
+    if (pick.value !== want) pick.value = want;
     shownAt = one ? one.position.map((v) => round(v)) : centreOf(list);
     setText(posLabel, one ? T.position : T.centre);
     inputs.forEach((input, k) => {
@@ -102,8 +183,19 @@ onShellMounted(({ hosts }) => {
     setText(height, heightText(shownAt[1] ?? 0));
     const turns = new Set(list.map((p) => p.rotation.map((v) => Math.round(v * 1e4) / 1e4).join(' ')));
     const turned = turns.size === 1 ? list[0] : undefined;
+    const typable = turned && pureTurn(turned.rotation) ? turned.rotation : null;
+    shownTurn = typable;
+    turnAngles = typable ? exactAngles(typable) : [0, 0, 0];
     const angles = turned ? anglesOf(turned.rotation) : [];
-    setText(rot, turned ? fill(T.angles, { x: angles[0] ?? 0, y: angles[1] ?? 0, z: angles[2] ?? 0 }) : T.several);
+    setHidden(turnFields, !typable);
+    setHidden(rot, !!typable);
+    setText(rot, !turned ? T.several : typable ? '' : T.mirrored);
+    setTitle(rot, !turned ? T.several : typable ? '' : T.mirrored);
+    turnInputs.forEach((input, k) => {
+      if (document.activeElement === input) return;
+      const v = String(angles[k] ?? 0);
+      if (input.value !== v) input.value = v;
+    });
     const steps = new Set(list.map((p) => p.step ?? 1));
     setText(step, steps.size === 1 ? String(list[0]?.step ?? 1) : Array.from(steps).sort((a, b) => a - b).join(', '));
   };
@@ -119,15 +211,58 @@ onShellMounted(({ hosts }) => {
     else void runCommand('part.move', { ids: list.map((p) => p.id), delta: next.map((v, k) => round(v - (shownAt[k] ?? 0), 4)) });
   };
 
-  for (const input of inputs) {
+  const commitTurn = (): void => {
+    const list = selection();
+    const from = shownTurn;
+    if (!list.length || !from) return;
+    const shown = anglesOf(from);
+    const typed = turnInputs.map((input, k) => (input.value.trim() === '' ? (shown[k] ?? 0) : Number(input.value)));
+    if (typed.some((v) => !Number.isFinite(v) || Math.abs(v) > TURN_LIMIT)) { notice(T.badTurn, 'error'); paint(); return; }
+    if (typed.every((v, k) => Math.abs(v - (shown[k] ?? 0)) < 1e-9)) return;
+    const want = typed.map((v, k) => (Math.abs(v - (shown[k] ?? 0)) < 1e-9 ? (turnAngles[k] ?? 0) : v));
+    const turn = turnBetween(from, matrixOf(want));
+    if (!turn) { paint(); return; }
+    const one = list.length === 1 ? list[0] : undefined;
+    const params: Record<string, unknown> = { ids: list.map((p) => p.id), axis_vector: turn.axis, angle: turn.angle };
+    if (one) params.about = one.position;
+    void runCommand('part.rotate', params).then((done) => { if (!done) paint(); });
+  };
+
+  const recolour = (): void => {
+    const list = selection();
+    const code = Number(pick.value);
+    if (!list.length || pick.value === '' || !Number.isInteger(code)) return;
+    if (list.every((p) => p.colour === code)) return;
+    void runCommand('part.recolour', { ids: list.map((p) => p.id), colour: code }).then((done) => { if (!done) paint(); });
+  };
+
+  const fieldKeys = (input: HTMLInputElement, done: () => void): void => {
+    let sent = true;
+    const send = (): void => { if (sent) return; sent = true; done(); };
+    input.addEventListener('input', () => { sent = false; });
     input.addEventListener('keydown', (e) => {
       e.stopPropagation();
-      if (e.key === 'Enter') { commit(); input.blur(); }
-      if (e.key === 'Escape') { input.blur(); paint(); }
+      if (e.key === 'Enter') { input.blur(); send(); }
+      if (e.key === 'Escape') { sent = true; input.blur(); paint(); }
     });
-    input.addEventListener('change', commit);
-  }
+    input.addEventListener('change', send);
+  };
+  for (const input of inputs) fieldKeys(input, commit);
+  for (const input of turnInputs) fieldKeys(input, commitTurn);
+  pick.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Tab' || e.altKey) return;
+    if (e.key === 'Escape') { paint(); pick.blur(); return; }
+    e.preventDefault();
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      try { pick.showPicker(); } catch { pick.focus(); }
+    }
+  });
+  pick.addEventListener('pointerdown', fillColours);
+  pick.addEventListener('focus', fillColours);
+  pick.addEventListener('change', recolour);
   docStore.onChange(paint);
-  onColours(paint);
+  onColours(() => { fillColours(); paint(); });
+  fillColours();
   paint();
 });
