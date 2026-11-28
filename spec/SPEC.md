@@ -817,7 +817,22 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The camera may orbit below the ground; the ground is then drawn faintly from beneath so the model stays in view. [our own design]
 - Zooming stops before the camera passes through the focus point. [our own design]
 
-### 15.5 Commands
+### 15.5 Saved views
+
+- "Save this view" in the view menu keeps the camera as it is (place, focus point, up direction, field of view and projection) under a name, "View 1", "View 2" and so on until the person renames it; the command line and agents may give the name. [S37; our own design]
+- The view menu lists the saved views in their order; choosing one slides the camera to it, as a preset view does. "Rename a saved view" and "Delete a saved view" in the same menu open the command's form, which asks for the name; the order is changed with `views.move` from the command palette, the command line or an agent. [our own design]
+- A name is 1 to 80 characters, kept as typed and trimmed; two saved views never share a name, compared without regard to capitals. A model holds at most 100 saved views. [our own design]
+- Saved views belong to the model: they are written in the project file and come back when it opens (`LDRAW.md`, "The project file `.fblk`"). "Export LDraw" leaves them out, as it leaves out the camera, and an `.ldr` or `.mpd` file never holds them. [our own design]
+- Saving, renaming, deleting or moving a saved view changes the project, so it is one undo step named for what it did (for example "Save view View 2") and marks the model unsaved; an outside agent's such change asks the person first, like any change. Going to a saved view only moves the camera: it is a view change, never an undo step, and never asks. Undo and redo of a saved view's change leave the camera where it is. [our own design]
+- `picture.save` and `picture.steps` take `saved` (a saved view's name) to draw from that view instead of the camera as the person left it or a preset view; `view` and `saved` are not given together. [our own design]
+
+### 15.6 The view menu
+
+- The view menu is one small button at the bottom right of the viewport, clear of the path, the "Show all" button and the angle box, which stand at the top and the bottom centre. It is in its place from the first frame and opening it moves nothing. [our own design]
+- It lists, in this order: the corner view and the six preset views with their keys; fit all and fit the selection; perspective or orthographic, the one on marked; the saved views, "Save this view" and the two forms of 15.5; and the view switches that exist (snapping, the overlap check, fading earlier steps), each marked on or off from the engine's own state at the moment the menu opens. [S42; our own design]
+- It opens with a click, or with Enter or Space on its button; the arrow keys, Home and End move between its items, Enter chooses, and Esc or Tab closes it and gives the focus back to the button. [our own design]
+
+### 15.7 Commands
 
 | Id | Window | Kind |
 | --- | --- | --- |
@@ -829,6 +844,9 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `camera.projection` (perspective or orthographic) | P | view only [S37, S42] |
 
 - Camera commands from the command line or MCP act on the running window when there is one, and otherwise on the camera stored with the model, which is the one used for saved pictures (section 19). [our own design]
+- Built in 0.7.0: the engine holds the open model's camera as numbers and the window follows it. `camera.get` (read) answers `projection`, `fov` in degrees, `position`, `focus`, `up` and `distance` in LDraw's axes and LDU, whether the camera is `stored` (set by the window, a command or the project file) or only the corner view the engine worked out, and the same pose in the window's scene axes under `scene`. `camera.set` takes `position` and `focus` (both, 4 to 200000 LDU apart), `up` (any direction not along the line of sight; -Y when left out, or the camera's own up when it looks straight up or down), `fov` (10 to 100 degrees) and `projection`, each kept as it was when left out, and `axes`: `ldraw` (the default) or `scene`, the window's axes, as for a pointer ray (0.2). `camera.view` (`corner`, `front`, `back`, `left`, `right`, `top` or `bottom`) and `camera.fit` (`all` or `selection`) frame the parts drawn in the step shown; `camera.orbit` (`yaw` about the up axis and `pitch` up or down, in degrees), `camera.zoom` (`factor`: 2 halves the distance to the focus point, 0.5 doubles it) and `camera.pan` (`right` and `up` in LDU on the screen) move it by an amount; `camera.projection` switches it. [our own design]
+- Every camera command is of kind `view`: an outside agent's camera move changes only what is shown, so by the rule of 0.3 it never asks, like a selection or a step shown, and is never an undo step. A camera change does not move the model's revision or mark it unsaved, as for a setting; it is kept with the open model, written into the project file at the next save, and announced to the window, which slides to it. The window reports a camera the person moved once it has stood still for a moment, not on every frame, and does not follow its own report back. [our own design]
+- Built in 0.7.0: `views.list` (read), `views.goto` (view), `views.save` (`name`, optional; `replace` to overwrite a saved view of that name), `views.rename` (`name`, `to`), `views.delete` (`name`) and `views.move` (`name`, `to`, a place from 1) are the commands of the saved views of 15.5; the last four are of kind `change`. [our own design]
 
 ## 16. Undo and redo
 
@@ -989,6 +1007,15 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - Keys and gestures are not commands themselves: each one calls a command listed in the sections above, which is how the command line and MCP tools reach the same actions without a keyboard. `keys.list` answers the current map. [our own design]
 
+### 18.5 The context menu in the viewport
+
+- Built in 0.7.0. A right click on a part selects it first when it is not already selected, then opens the context menu for the selection; a right click on a part of a larger selection keeps the selection. The menu holds copy, cut, paste here, duplicate, delete, hide, hide others, select attached, select same part and colour, take its colour, and Details, which opens the Details panel; for one use of a submodel it adds Edit Submodel. Each action names its key where it has one. [our own design]
+- A right click on empty space opens the menu for the view: paste here, Show all (with the number hidden, unavailable when nothing is), select all, fit, the corner view and the six preset views, the hide tool, and leaving the submodel being edited when one is. It keeps the selection. [our own design]
+- The context menu key and Shift+F10 open the same menu with the keyboard while the viewport or nothing has the focus: for the selection, beside its centre on the screen, or for the view at the viewport's centre. The arrow keys, Home and End move between its items, Enter chooses, and Esc or Tab closes it and gives the focus back. [our own design]
+- It closes on Esc, on a click or a right press anywhere outside it, on the wheel, on a move of the camera and when the window changes size. It is drawn above every panel and always fits inside the window, moved in from any edge it would cross; opening and closing it moves nothing else. [our own design]
+- It never opens from a right drag, which orbits or pans, nor while a ghost or held copies wait, when a right click lets them go (4.3, 5.4). Hidden parts are passed through, so a right click over one answers for what is behind it. [our own design]
+- Every action is a command already listed in this specification, so the menu adds no command of the engine; the window's own command to open it is `view.context_menu` (the context menu key, Shift+F10). [our own design]
+
 ## 19. Saving a picture of the view
 
 ### 19.1 What the person can do
@@ -1082,9 +1109,11 @@ The ids the engine's catalogue holds in 0.2.0 are the authority. The command tab
 | `colours` | `list`, `used` (read), `current` (view) | `colours.list`, `colours.used`, `colours.current`; the kind "settings" of 3.4 is registered as view, as for the switches | 3 [our own design] |
 | `library` | `status` (read) | `library.status` | 17 [our own design] |
 | `picture` | `save`, `steps` (file), built in 0.4.0 | `picture.save`, `picture.steps` | 19 [our own design] |
+| `camera` | `get` (read), `set`, `view`, `fit`, `orbit`, `zoom`, `pan`, `projection` (view), built in 0.7.0 | the `camera.*` ids of 15.7, the same names | 15 [our own design] |
+| `views` | `list` (read), `goto` (view), `save`, `rename`, `delete`, `move` (change), built in 0.7.0 | the saved views of 15.5 | 15 [our own design] |
 
 Undo, redo and the history are not catalogue commands: they are the MCP tools `formblocks_undo` and `formblocks_redo`, the command line's `undo` and `redo`, and the engine's history route (`edit.undo`, `edit.redo`, `edit.history` of 16.4). Fetching the library, using another library folder and checking for an update are the engine's library routes and the command line's `library fetch`, `library use` and `library check-update`, never catalogue commands, so no agent tool can start a fetch (17.5). [our own design]
 
-Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`; `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `camera.get`, `camera.set`, `camera.orbit`, `camera.pan`, `camera.zoom`, `camera.fit`, `camera.view`, `camera.projection`; `prefs.get`, `prefs.set`, `prefs.reset`; `keys.list`, `keys.set`; `picture.copy`, which stays a button of the window (19). [our own design]
+Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`; `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `prefs.get`, `prefs.set`, `prefs.reset`; `keys.list`, `keys.set`; `picture.copy`, which stays a button of the window (19). [our own design]
 
 - A command added later is added to this section in the same change, with its kind. An id, once released, is not renamed: agents and saved scripts call it. [our own design]
