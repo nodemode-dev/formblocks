@@ -118,7 +118,7 @@ document.addEventListener('paste', (e) => {
 });
 
 const PICK_MODES = ['one', 'colour', 'part', 'both', 'attached'] as const;
-type PickMode = (typeof PICK_MODES)[number];
+export type PickMode = (typeof PICK_MODES)[number];
 let pickMode: PickMode = 'one';
 
 function byKind(mode: PickMode, ids: string[], add: boolean): void {
@@ -167,6 +167,12 @@ function stampFrom(id: string): void {
 }
 
 let brushing = false;
+
+export type EditTool = 'select' | 'sampler' | 'stamp' | 'brush';
+
+export const editTool = (): EditTool => (sampling ? 'sampler' : stamping ? 'stamp' : brushing ? 'brush' : 'select');
+
+export const pickModeNow = (): PickMode => pickMode;
 
 function startBrush(): void {
   stamping = false;

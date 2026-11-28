@@ -29,6 +29,7 @@ function bindShortcuts(): void {
     const cmd = commands.forCombo(combo);
     if (!cmd || (typing && !combo.startsWith('Mod+'))) return;
     if (typing && (TEXT_KEYS.test(combo) || e.altKey)) return;
+    if ((combo === 'Enter' || combo === 'Space') && t instanceof Element && t.closest('button, a[href], summary, [role="button"], [role="menuitem"], [role="option"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"]')) return;
     if (commands.run(cmd.id)) e.preventDefault();
   });
 }
