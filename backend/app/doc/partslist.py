@@ -5,12 +5,16 @@ import io
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
+from app.library.categories import natural_key
+
 from . import transform, views
 from .model import Model
 
 MAIN_COLOUR = 16
 SCOPES = ("model", "submodel", "step", "this_step")
 GROUPS = ("part", "colour")
+SORTS = ("number", "description", "colour", "count")
+GROUP_SORT = {"part": "number", "colour": "colour"}
 EXPAND = ("expand", "row")
 SEPARATORS = {"comma": ",", "tab": "\t"}
 HEADER = ("Part", "Description", "Colour", "Colour name", "Count")
@@ -111,12 +115,22 @@ def tally(model: Model, key: str, first: int = 0, last: int | None = None, expan
     return found
 
 
-def _order(group: str):
-    def key(row: dict):
-        part = (row["number"].lower(), row["part"])
-        return (0 if row["missing"] else 1, *((part, row["colour"]) if group == "part" else (row["colour"], part)))
+def _primary(sort: str):
+    if sort == "description":
+        return lambda row: natural_key(row["description"] or row["number"])
+    if sort == "colour":
+        return lambda row: (natural_key(row["colourName"] or ""), row["colour"])
+    if sort == "count":
+        return lambda row: row["count"]
+    return lambda row: natural_key(row["number"])
 
-    return key
+
+def order(found_rows: list[dict], sort: str = "number", reverse: bool = False) -> list[dict]:
+    found_rows.sort(key=lambda row: (natural_key(row["number"]), row["part"].lower(), row["colour"]))
+    if sort != "number" or reverse:
+        found_rows.sort(key=_primary(sort), reverse=reverse)
+    found_rows.sort(key=lambda row: 0 if row["missing"] else 1)
+    return found_rows
 
 
 def rows(model: Model, found: dict[tuple[str, int], Tally], labels, group: str = "part") -> list[dict]:
@@ -155,8 +169,7 @@ def rows(model: Model, found: dict[tuple[str, int], Tally], labels, group: str =
     out = list(merged.values())
     for row in out:
         row["ids"] = list(row["ids"])
-    out.sort(key=_order(group))
-    return out
+    return order(out, GROUP_SORT[group])
 
 
 def safe(cell) -> str:

@@ -2,6 +2,11 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The parts list has one order, the engine's, and the saved file follows it · 0.7.0 (app/doc/partslist.py, app/cmd/commands/info.py)
+
+0.6.0 left two orders: the window sorted the Parts tab itself (colours by name, part numbers in natural order) while the engine wrote the CSV grouped by colour number and sorted numbers as plain text, so a list looked at by colour was saved Black, Blue, Light Grey (7), Red (4) on screen but 0, 1, 4, 7 in the file. `SPEC.md` 13.3 says the file is the table, so the order now lives once, in `partslist.order`: the sort column (number, description, colour by name then number, or count), turned round with `reverse`, ties by number in natural order and then colour, parts missing from the library first whatever the sort. `parts.list` and `parts.list_save` take `sort` and `reverse`; `group` stays and means number or colour when `sort` is not given, so `model.info`, the `/api/doc/parts.csv` route and `./formblocks cli parts list --by-colour` follow the same rule without a change of their own.
+Checked with `./formblocks cli parts list car.ldr --by-colour --csv`: Black, Blue, Light Grey, Red, Trans Red, Trans Very Light Blue, Trans Yellow, as the table shows them. Through the window on 9230 with the car: for number, colour, description and count, and number turned round, the rows the table drew and the first rows of the file `parts.list_save` wrote with the tab's sort were the same, in the same order.
+
 ## A picture can be drawn from a saved view · 0.7.0 (app/cmd/commands/picture.py)
 
 `SPEC.md` 15.5: `picture.save` and `picture.steps` take `saved`, a saved view's name. The engine looks the view up and sends the window its pose in the scene's axes with its field of view and projection, so the window draws from exactly that camera at the picture's own shape, as it does for `view=current`; `view` and `saved` together are refused, since one names a fitted preset and the other a fixed camera. The answer of `picture.save` names the saved view it used. An unknown name is refused before the window is asked, in the same pre-check that refuses a bad size. (The commit that listed the camera router said the self-check counts 16 routers; it counts 15, the length of `ROUTERS` with the camera router in it.)
