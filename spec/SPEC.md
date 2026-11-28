@@ -492,12 +492,15 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Shift+H shows every hidden part again. [S28, S36]
 - Alt+H (Option+H on macOS) hides everything except the selection, to work on one area alone. [S15; our own design]
 - The hide tool hides each part it is clicked on, or every part a dragged box touches, without selecting first. [S36]
+- Built in 0.7.0: K starts the hide tool and K again, V or Esc ends it; it is also in Search Commands and in the viewport's context menu (18.5). While it is on, a left drag never moves a part: from a part or from empty space it draws a box, and every part the box touches is hidden, in whichever direction it was drawn. Shift or Ctrl with a click still selects, as with the brush. Starting the stamp, the brush, the sampler or the pivot tool ends it, and starting it ends them. While a ghost is held, a click drops the ghost as always. [S36; our own design]
+- While the hide tool is on, a sign at the top centre of the viewport says so and how to stop, and the pointer is a crosshair over the view. [our own design]
 - Each row of the model tree and the steps panel has an eye; clicking it hides or shows that part, that use of a submodel, or every part of that step. [S33, S36]
 - "Show selected" in the model tree brings back the hidden rows selected there. [S21]
 
 ### 9.2 What the person sees
 
 - While anything is hidden, a "Show all" button sits in the top right corner of the viewport with the number of hidden items. [S36]
+- Decided in 0.7.0: the number counts every hidden item of the whole model, in every submodel, because "Show all" brings back every one of them; it is the same number `part.hidden` answers. [our own design]
 - A use of a submodel counts as one item. [S36]
 - Hidden rows in the model tree and steps panel are drawn dimmed with a crossed eye. [our own design]
 
@@ -507,6 +510,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Hidden parts cannot be selected in the viewport, offer no connectors, and are left out of saved pictures. [S29; our own design]
 - Hiding and showing are undoable, like changes to the model. [S21]
 - Which parts are hidden is saved in the project file and is not written into LDraw files. [our own design]
+- Decided in 0.7.0, from the rules above: in the catalogue hiding and showing are changes, not view switches. Each is one undo step labelled with what it did ("Hide 3 parts"); undoing it brings back the selection that went with it; it marks the model as changed, since the project file keeps it; a hide or show that changes nothing makes no undo step. So an outside agent's hide or show waits for the person in the window like every change, and an agent in a dock tab does not wait, while the step shown and the selection, which are not undo steps, never wait. [S21; our own design]
+- Hiding parts takes them out of the selection, since hidden parts cannot be selected. [our own design]
 - Hiding a part while editing a submodel hides it in every use of that submodel. [S36]
 
 ### 9.4 Edge cases
@@ -521,7 +526,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `hide.set` (parts, steps or submodel uses; hidden or shown) | H, hide tool, eyes | view change, undoable [S21, S36] |
 | `hide.others` | Alt+H | view change, undoable [S15; our own design] |
 | `hide.show_all` | Shift+H, "Show all" button | view change, undoable [S36] |
-| `hide.list` | "Show all" button count | reads only [our own design] |
+| `hide.list` | "Show all" button count | reads only, built in 0.7.0 as `part.hidden` [our own design] |
+| `hide.tool` (on or off) | K, Search Commands, context menu | a tool of the window, no command of the engine: each part it hides is `hide.set` [our own design] |
 
 ## 10. Submodels
 
