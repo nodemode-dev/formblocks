@@ -321,6 +321,9 @@ export const S = {
     unsavedText: '{name} has changes that are not saved. Save them first?',
     saved: 'Saved {name}.',
     opened: 'Opened {name}.',
+    openedOldText: 'Opened {name}. It is not UTF-8 text, so it was read as code page 1252; saving writes it as UTF-8.',
+    openedIssues: 'Opened {name}, with {count} to know about: {first}',
+    lineOne: 'one thing', lineMany: '{n} things',
     notSaved: 'Not saved yet',
   },
   details: {

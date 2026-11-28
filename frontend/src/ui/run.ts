@@ -1,17 +1,20 @@
-import { api, ApiError } from '../io/api';
+import { api, ApiError, type RunAnswer } from '../io/api';
 import type { CatalogueCommand } from '../io/catalogue';
 import { notice, noticeError } from './notice';
 import { ParamForm } from './param-form';
 import { S, fill } from './strings';
 
 export async function runCommand(name: string, params: Record<string, unknown> = {}): Promise<boolean> {
+  return (await runFor(name, params)) !== null;
+}
+
+export async function runFor(name: string, params: Record<string, unknown> = {}): Promise<RunAnswer | null> {
   try {
-    await api.run(name, params);
-    return true;
+    return await api.run(name, params);
   } catch (err) {
     if (err instanceof ApiError && err.status !== 0) notice(fill(S.refused, { why: err.message.replace(/\.$/, ''), command: name }), 'error');
     else noticeError(err);
-    return false;
+    return null;
   }
 }
 

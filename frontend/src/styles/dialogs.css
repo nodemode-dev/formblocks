@@ -1,5 +1,6 @@
 .ui-scrim { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: flex-start; justify-content: center; padding-top: 14vh; background: var(--bg-scrim); }
 .ui-scrim[hidden] { display: none; }
+.ui-scrim.is-pending { opacity: 0; }
 
 .ui-dialog { width: min(var(--dialog-w), calc(100vw - var(--space-8))); max-height: calc(100vh - 20vh); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--surface-2); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-xl); box-shadow: var(--shadow-window); outline: none; }
 .ui-dialog-palette { width: min(var(--palette-w), calc(100vw - var(--space-8))); }
