@@ -701,6 +701,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 - "Save parts list" writes the table as a CSV file: a header row, then one row per part and colour with part number, description, colour number, colour name and count. [S21, S39, S40]
 - The file is UTF-8 with commas between fields, and a field holding a comma or a quote is quoted. A tab separated file can be chosen instead. [S40; our own design]
+- Decided in 0.7.0: the file and the copied text are in the table's order, which the engine decides once for both: the column sorted by and its direction, colours by name, rows that tie by part number in natural order and then colour number, parts missing from the library first. [our own design]
 - In 0.x the list is saved with LDraw part and colour numbers only; a list in another catalogue's numbers waits until an openly licensed mapping is found. [our own design]
 
 ### 13.4 Edge cases
@@ -714,7 +715,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | --- | --- | --- |
 | `model.info` (`table` false leaves out the parts list) | Info tab | reads only [S21, S38] |
 | `model.set_info` (title, which is the description, author, licence; the name is `submodel.rename`) | Info tab | changes the model [S12; our own design] |
-| `parts.list` (scope: `model`, `submodel`, `step` for up to the step shown, or `this_step` for the step shown alone; group by; `submodels`: `expand` or `row`; `text`) | Parts tab | reads only [S38, S39] |
+| `parts.list` (scope: `model`, `submodel`, `step` for up to the step shown, or `this_step` for the step shown alone; group by; `sort`: `number`, `description`, `colour` or `count`, and `reverse`; `submodels`: `expand` or `row`; `text`) | Parts tab | reads only [S38, S39] |
 | `parts.list_save` (path, comma or tab) | "Save parts list" | writes a file [S21, S40] |
 
 - `./formblocks cli parts list model.ldr --csv out.csv` reads a model file and writes its parts list without opening a window. [S21; our own design]
