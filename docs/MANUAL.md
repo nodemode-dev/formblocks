@@ -237,6 +237,12 @@ Two rules hold for every turn, by key, by pointer or from an agent. A turn never
 
 **H** hides the selected parts, **Shift+H** shows every hidden part again, and **Alt+H** hides everything except the selection so you can work on one area. Hiding changes only what is drawn: hidden parts stay in the model and in the parts list, and cannot be picked in the view. While anything is hidden a **Show all (n)** button sits at the viewport's top right. Each row of the model tree has an eye that hides or shows that part.
 
+**The hide tool.** Press **K** (or choose **Hide Tool** in Search Commands, the Edit menu or the viewport's right-click menu) and a sign at the top of the viewport says "Hide tool: click or box parts to hide them · Esc stops". Click a part to hide it, or drag a box on the view to hide every part the box touches, in either direction; nothing needs selecting first. While the tool is on a drag never moves a part. Press **K** again, **V** or **Esc** to stop; starting the stamp, brush, sampler or pivot tool stops it too. Each hide is one change that Ctrl+Z takes back, and **Show all (n)** at the viewport's top right counts every hidden part of the whole model and brings them all back. A project file (`.fblk`) keeps which parts are hidden; an exported `.ldr` or `.mpd` does not. On the sample car, a box over the roof and body hid 39 parts and the button read "Show all (40)" with the one part hidden earlier.
+
+### The right-click menu
+
+Click the right button on the viewport without dragging (a right drag still orbits) and a menu opens beside the pointer. Over a part it first selects that part, unless it is already in the selection, then offers **Copy**, **Cut**, **Paste Here**, **Duplicate**, **Delete**, **Hide**, **Hide Others**, **Select Attached**, **Select Same Part and Colour**, **Take Its Colour** and **Details** (which opens the Details panel), each with its key; a use of a submodel adds **Edit Submodel**. Over empty space it offers **Paste Here**, **Show All** with the number hidden, **Select All**, **Fit**, the **Corner View** and the six preset views (Front, Back, Left, Right, Top, Bottom), the **Hide Tool**, and **Leave Submodel** while you are inside one. The menu key or **Shift+F10** opens it from the keyboard, for the selection or for the view; the arrow keys, Home and End move through it and Enter chooses. Esc, a click elsewhere, the wheel or a camera move closes it, and it always fits inside the window. Hidden parts are passed through, so a right click over one answers for what is behind it. While a part is held, a right click lets go of it instead. Opened on a part and on empty space of the sample car, both menus held the items above.
+
 ## Selecting
 
 The selection is what the keys act on. The status bar counts it ("3 parts selected in 2 colours") and **Details** describes it.
@@ -428,6 +434,8 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**. All of these work w
 | Shift+Up, Shift+Down | Nudge up or down (8 LDU at the Stud and Plate steps) |
 | Alt+Left, Alt+Right, Alt+Up, Alt+Down | The same nudges by exactly 1 LDU |
 | Alt+Shift+Up, Alt+Shift+Down | Nudge up or down by exactly 1 LDU |
+| K | Hide tool: click or box parts to hide them; K, V or Esc stops |
+| ContextMenu key, Shift+F10 | Open the viewport's right-click menu from the keyboard |
 | H | Hide the selection |
 | Shift+H | Show every hidden part |
 | Alt+H | Hide everything except the selection |
@@ -477,6 +485,7 @@ Keys that have no key of their own are reached through **Search Commands**: Swit
 | Two finger scroll on a trackpad | Orbit; with Shift, pan |
 | Middle click | Centre the view on the point |
 | Right click while a part is held | Let go of it |
+| Right click, without dragging | Open the menu for the part under the pointer, or for the view over empty space |
 | Back and forward buttons | Previous step, next step |
 
 ## The agent dock
