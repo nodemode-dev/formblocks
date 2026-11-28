@@ -966,6 +966,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | J | pivot tool | [our own design] |
 | B | brush | [our own design] |
 | I | sampler | [our own design] |
+| K | hide tool, decided in 0.7.0 (9.1) | [S36; our own design] |
+| Context menu key, Shift+F10 | the viewport's context menu, built in 0.7.0 (18.5) | [our own design] |
 | M | show or hide move handles | [our own design] |
 | Ctrl+A, Esc, Ctrl+I | select all, select none, invert | [S28, S31; our own design] |
 | R, T, Y (Shift reverses, Alt turns by the angle step, 5.2) | turn, tip, roll | [S24; our own design] |
