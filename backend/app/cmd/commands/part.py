@@ -358,3 +358,15 @@ def show(doc, ids: list | None = None) -> dict:
     changed = _set_hidden(doc, chosen, False)
     doc.label = "Show %s" % args.count(len(changed))
     return {"shown": changed}
+
+
+@command("part.hidden", "Hidden Parts", "List every hidden placement of the whole model, each with its id, part, colour and submodel, and how many there are; the count is the number on the window's Show all button.", read_only=True)
+def hidden(doc) -> dict:
+    out = []
+    for key in doc.model.keys():
+        name = doc.model.name_of(key)
+        for pid in doc.model.ids(key):
+            p = doc.model.placement(pid)
+            if p["hidden"]:
+                out.append({"id": pid, "part": p["part"], "colour": p["colour"], "submodel": name})
+    return {"count": len(out), "placements": out}

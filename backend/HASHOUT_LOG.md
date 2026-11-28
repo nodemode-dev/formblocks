@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## part.hidden lists what Show all brings back · 0.7.0 (app/cmd/commands/part.py)
+
+`SPEC.md` 9.5 named `hide.list` without building it. `part.hidden` reads every submodel, not only the one being edited, because `part.show` with no ids shows every hidden placement of the model; the window's Show all count is the same number. It answers id, part, colour and submodel so an agent can show one part back without reading the whole model. Hiding stays a change and not a view switch (`SPEC.md` 9.3, decided in 0.7.0): it is undoable and the project file keeps it. Run against the engine on 9210 with the car: two parts hidden gave count 2, then 3 after one more.
+
 ## A paste by offset refuses an overlap · 0.6.0 (app/cmd/commands/clipboard.py, app/cmd/placing.py)
 
 `SPEC.md` 8.2: with the check on, placing and duplicating never put a part where it would overlap. A paste at a pointer ray already followed the drag's rule; a paste without one, where the lines put the parts moved by `delta`, did not ask at all, so pasting a copy back with no offset stacked it inside its original. `placing.refuse_copies` now tests each pasted part's real shape at its new place against the model (`overlap_check`, with seated pairs judged as fitted, as for a turn) before anything is inserted, and the paste is refused with the pairs. Uses of submodels are not tested, as in a turn. `part.duplicate` keeps its old behaviour: with no offset it copies exactly onto the originals, which agents use before moving the copies, so refusing it would break that use. Checked on 9230: a copy pasted with no offset was refused with the check on, one pasted a brick higher or 100 LDU across was not, and with the check off the first went through.
