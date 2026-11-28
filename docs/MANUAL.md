@@ -568,13 +568,12 @@ This is 0.6.0, in active development and functional. Here is what is not there, 
 
 **Not built in the window yet**
 
-- A tool bar and the hide tool: the stamp, brush, sampler, move handles and pivot tool are on keys (C, B, I, M, J) and in Search Commands, not in a row of buttons, and the pick modes are on Q with no button in the top bar. Hide is H. The stamp takes the selection or one clicked part, not every part in a dragged box.
-- A context menu on the right button in the viewport, a View menu in the viewport's corner, and camera commands: a camera position is neither saved in the project file nor reachable from the command line or an agent.
-- Changing a key: the Keys page of Preferences lists every key and changes none.
+- The stamp takes the selection or one clicked part, not every part in a dragged box.
+- Putting saved views in another order with the pointer: the view menu lists them in the order kept, and only `views.move` (Search Commands, the command line or an agent) changes it.
 - Preferences for strict seating, edge lines, the ground, reduced motion, the thumbnail size, the field of view, the wheel's direction and how often a safety copy is made.
-- In the palette, a pin that keeps a part at the top of Recent. In the model tree, a small picture on each row, dragging a submodel's row into the viewport, and keeping which rows are open in the project file. In Details, typing a new turn or choosing a colour: those rows are read only, and the position is the one you can type.
+- In the model tree, a small picture on each row (drawing them made the window stall for about 90 milliseconds at a time on the software renderer it was measured on, so they were left out), dragging a submodel's row into the viewport, and keeping which rows are open in the project file. In Details, a turn that differs between several selected parts cannot be typed.
 - Any limit on how far a hinge opens or a beam turns on a pin.
-- Ball joints, a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, a pin that holds its angle, and flexible parts such as hoses and strings. Pins and axles are the joins added in this version (see "Pins and axles").
+- Ball joints, a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, a pin that holds its angle, and flexible parts such as hoses and strings. Pins and axles are described under "Pins and axles".
 - An "Open alone" view of a submodel by itself; a submodel is edited in place (double-click a use, or select it and press Enter).
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
@@ -585,7 +584,8 @@ This is 0.6.0, in active development and functional. Here is what is not there, 
 - Only Linux has run FormBlocks from source. macOS and Windows are made to work and have not been run, and no `.bat` file has been run. One desktop (Tauri) build has been made, on Linux only, unsigned (a deb, an rpm and an AppImage); each started its engine and drew the window under a virtual display, and a start that fails showed its reason in a dialog. No macOS or Windows desktop build, signing or updater has been run.
 - The window was run headless with software drawing, so how fast it draws on a real graphics card is not measured.
 - No agent program has been run signed in, so no real conversation has been seen with any of the four. The launcher and the dock's terminal on Windows, and a first message typed into a tab there, were made to work and checked only by taking the Windows paths on Linux; no `.bat` file has run.
-- A very large model has not been tried.
+- A very large model has not been drawn: a file of 25,001 part lines was opened by the engine in under a second, but the window was not shown it, and the question it asks first (Open anyway or Cancel) was not pressed.
+- The Mac key rules (Cmd for Ctrl, the other modifier running nothing) and the Windows ones were not run on those systems.
 
 **Rough edges**
 
