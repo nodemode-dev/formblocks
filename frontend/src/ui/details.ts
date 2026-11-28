@@ -91,7 +91,8 @@ const VIEW = `<div class="ui-details-box">
 <div class="ui-details-row"><span class="ui-details-label">${T.colour}</span><span class="ui-details-colour"><span class="ui-tree-swatch"></span><select class="ui-input ui-details-pick" aria-label="${T.pickColour}"><option class="ui-details-mixed" value="" disabled></option></select></span></div>
 <div class="ui-details-row"><span class="ui-details-label ui-details-pos-label"></span><span class="ui-details-fields">${AXES.map((a) => `<label class="ui-details-field"><span>${a.toUpperCase()}</span><input class="ui-input" type="number" step="any" data-axis="${a}" aria-label="${fill(T.axis, { axis: a.toUpperCase() })}"></label>`).join('')}</span></div>
 <div class="ui-details-row"><span class="ui-details-label">${T.height}</span><span class="ui-details-height"></span></div>
-<div class="ui-details-row"><span class="ui-details-label">${T.rotation}</span><span class="ui-details-turn"><span class="ui-details-fields">${AXES.map((a) => `<label class="ui-details-field"><span>${a.toUpperCase()}</span><input class="ui-input" type="number" step="any" data-turn="${a}" aria-label="${fill(T.turnAxis, { axis: a.toUpperCase() })}"></label>`).join('')}</span><span class="ui-details-rot"></span></span></div>
+<div class="ui-details-row"><span class="ui-details-label">${T.rotation}</span>
+<span class="ui-details-turn"><span class="ui-details-fields">${AXES.map((a) => `<label class="ui-details-field"><span>${a.toUpperCase()}</span><input class="ui-input" type="number" step="any" data-turn="${a}" aria-label="${fill(T.turnAxis, { axis: a.toUpperCase() })}"></label>`).join('')}</span><span class="ui-details-rot"></span></span></div>
 <div class="ui-details-row"><span class="ui-details-label">${T.step}</span><span class="ui-details-step"></span></div>
 </div>
 </div>`;
