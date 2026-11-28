@@ -413,7 +413,7 @@ The settings you choose are kept in `settings.json` in the data folder, together
 
 ### Every key
 
-On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**. All of these work when the cursor is not in a text field; only the keys with Ctrl also work inside one, and the editing keys among them (Ctrl+A, Ctrl+C, Ctrl+X, Ctrl+V) stay with the field: Ctrl+A in the parts search box selects the field's text and no part. The same list, as the window itself reports it, is on the **Keys** page of Preferences. Each key below, and each mouse action after it, was tried in the running window.
+On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes the keys that way there, and a key made with Control on a Mac (or with the Super key elsewhere) runs nothing, so it cannot toggle a switch by accident. That was written from the specification and the code and was not run on a Mac. All of these work when the cursor is not in a text field; only the keys with Ctrl also work inside one, and the editing keys among them (Ctrl+A, Ctrl+C, Ctrl+X, Ctrl+V) stay with the field: Ctrl+A in the parts search box selects the field's text and no part. The same list, as the window itself reports it, is on the **Keys** page of Preferences. Each key below, and each mouse action after it, was tried in the running window.
 
 | Key | What it does |
 | --- | --- |
