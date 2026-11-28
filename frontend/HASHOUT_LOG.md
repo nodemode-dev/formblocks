@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The model tree's rows stay without a picture in 0.7.0 · 0.7.0 (src/ui/model-tree.ts, src/view/thumbnails.ts)
+
+The manual lists a small picture on each tree row as not built, and the task allowed it only if `thumbnails.ts` could give one without a dropped frame on the sample car. It cannot here: a picture is drawn on the main thread, one part at a time, on this machine's software renderer. Measured headless at 1440 by 900 without throttling, with the car: the Parts tab's first opening, drawing its ten pictures, had one long task of 86 to 104 ms; opening it again with the pictures kept had none; a sort that brought new rows into view made a 50 ms frame. The tree draws about twenty rows at a time, each a part and colour the Parts tab may not have drawn at the tree's smaller size, so it would drop frames on every first scroll. The rows are left as they are until pictures can be drawn off the main thread or from a sheet made once.
+
 ## The status bar's selection and step cells show their whole text on pointing · 0.7.0 (src/ui/status.ts)
 
 At 1024 by 700 with a part selected the cells read "1 part selected in 1 col..." and "Step 8 of 8 · Main ...": their widths are fixed so nothing moves, and 0.6.0 gave the notice a tooltip but not these two. Each now carries its whole text as its title, written with the text. Found by the panel pass at 1024 by 700, 1280 by 720 and 1440 by 900 with the car, which listed every cut text in the window and whether it had a tooltip; these were the only two without one.
