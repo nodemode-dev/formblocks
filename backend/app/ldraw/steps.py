@@ -105,12 +105,7 @@ def read_block(records: Sequence[Record]) -> ModelBlock:
 
 
 def _needs_title(header: list[Record], body: list[Record], project: bool) -> bool:
-    if any(isinstance(r, Title) for r in header):
-        return False
-    if project:
-        return True
-    first = next((r for r in (*header, *body) if not isinstance(r, Blank)), None)
-    return first is not None and first.line_type == 0
+    return not any(isinstance(r, Title) for r in header)
 
 
 def write_block(block: ModelBlock, project: bool = False, main: bool = True, title: str = "") -> list[Record]:

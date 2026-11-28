@@ -76,6 +76,17 @@ def _steps_in(model: Model, steps: list[Step]) -> list[dict]:
     return out or [{"name": None, "closed": False, "items": []}]
 
 
+def _loops(model: Model) -> list[str]:
+    found = []
+    for key in model.keys():
+        for pid in model.ids(key):
+            part = model.placement(pid)["part"]
+            if model.is_use(part) and model.reaches(key_of(part), key):
+                loop = "uses itself" if key_of(part) == key else "uses %s, which holds %s again" % (part, model.name_of(key))
+                found.append("%s %s: that use is kept and saved as it is, and drawn as a marked box; delete it, or open the file in a text editor to change it." % (model.name_of(key), loop))
+    return found
+
+
 def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model, dict]:
     model = Model()
     blocks: list[dict] = []
@@ -114,7 +125,7 @@ def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model
     info = {
         "show": show,
         "project": state.is_project,
-        "issues": [str(e) for e in source.issues],
+        "issues": [str(e) for e in source.issues] + _loops(model),
         "encoding": source.encoding,
     }
     return model, info
@@ -177,5 +188,8 @@ def write(model: Model, kind: str, show: dict | None = None, library: str | None
         return write_model_file(source, project=False, as_mpd=True)
     single = len(source.parts) == 1 and isinstance(source.parts[0], Submodel)
     if single:
-        source.parts[0].name = None
+        part = source.parts[0]
+        if not any(isinstance(r, Title) for r in part.block.header):
+            part.block.header.insert(0, Title(text=(part.name or FALLBACK).rsplit(".", 1)[0]))
+        part.name = None
     return write_model_file(source, project=False, as_mpd=not single)
