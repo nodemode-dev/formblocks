@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Parts tab shows the engine's order and no longer sorts by itself · 0.7.0 (src/ui/parts-list.ts)
+
+The tab sorted its rows with its own comparer while the engine wrote the CSV in another order, so the saved list and the table disagreed (colours by number in the file, by name on screen), and turning the Number column round did nothing, because the direction only applied to the other columns. The engine now decides the order (`partslist.order`, see the engine's log): the tab sends `sort` and `reverse` with every `parts.list`, Copy and Save send the same, and the rows are shown as they come, the filter only leaving rows out. A click on a column heading asks again; the old rows stay until the answer is there and the scroller moves the kept nodes by key, so nothing is rebuilt. Walked headless at 1440 by 900, 4x CPU and a slow network, with the car: for each column, and Number turned round, the drawn rows equalled the first rows of the file `parts.list_save` wrote with the tab's sort; layout shift 0.
+
 ## Command stands where Ctrl does on a Mac · 0.7.0 (src/ui/commands.ts, src/app.ts, src/ui/prefs.ts, src/ui/strings.ts)
 
 Written from FormAnything's design in words for the Mac keys (lane A3's `MAC_KEYS_DESIGN.md`), in FormBlocks' own code; no line of FormAnything's window was read. The catalogue already wrote `Mod` and the listener already read Command on a Mac, but a chord with the other system's modifier fell through as the bare key: Control+S on a Mac, or Super+S on Linux, turned snap off as S does, and Control+A selected one part's worth of nothing. Such a chord now carries a modifier no command has, so it runs nothing; on a Mac Control with a letter stays with text editing as the system means it.

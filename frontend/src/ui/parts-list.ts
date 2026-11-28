@@ -46,29 +46,15 @@ let words: string[] = [];
 let answer: Answer | null = null;
 
 const pictures = new Map<string, string>();
-const natural = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
-const params = (): Record<string, unknown> => ({ scope, submodels: asRows ? 'row' : 'expand', group: sortBy === 'colour' ? 'colour' : 'part' });
-
-function compare(a: PartRow, b: PartRow): number {
-  const lost = Number(!!b.missing) - Number(!!a.missing);
-  if (lost) return lost;
-  let d = 0;
-  if (sortBy === 'count') d = a.count - b.count;
-  else if (sortBy === 'description') d = natural.compare(a.description || a.number, b.description || b.number);
-  else if (sortBy === 'colour') d = natural.compare(a.colourName, b.colourName) || a.colour - b.colour;
-  d = d * sortDir;
-  return d || natural.compare(a.number, b.number) || a.colour - b.colour;
-}
+const params = (): Record<string, unknown> => ({ scope, submodels: asRows ? 'row' : 'expand', sort: sortBy, reverse: sortDir < 0 });
 
 function visible(rows: PartRow[]): PartRow[] {
-  const shown = words.length
-    ? rows.filter((r) => {
-      const hay = `${r.number} ${r.description} ${r.colourName} ${r.colour} ${r.movedFrom.join(' ')}`.toLowerCase();
-      return words.every((w) => hay.includes(w));
-    })
-    : rows.slice();
-  return shown.sort(compare);
+  if (!words.length) return rows;
+  return rows.filter((r) => {
+    const hay = `${r.number} ${r.description} ${r.colourName} ${r.colour} ${r.movedFrom.join(' ')}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
 }
 
 const selectableIds = (r: PartRow): string[] =>
@@ -273,7 +259,7 @@ tabHost('parts', (host) => {
   const want = (): string => {
     const s = docStore.state;
     const step = scope === 'step' || scope === 'this_step' ? s.step : 0;
-    return JSON.stringify([edits, step, s.submodel, scope, asRows, !!library.status?.index_ready]);
+    return JSON.stringify([edits, step, s.submodel, scope, asRows, sortBy, sortDir, !!library.status?.index_ready]);
   };
 
   const load = async (): Promise<void> => {
@@ -322,7 +308,7 @@ tabHost('parts', (host) => {
     else { sortBy = col; sortDir = col === 'count' ? -1 : 1; }
     store(KEYS.sort, `${sortBy}:${sortDir}`);
     paintControls();
-    paint();
+    refresh();
   });
   select.addEventListener('change', () => {
     scope = SCOPES.includes(select.value) ? select.value : 'model';
