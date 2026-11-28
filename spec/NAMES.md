@@ -52,6 +52,7 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **details panel**: the panel at the bottom right showing and editing the selection's position, rotation and colour.
 - **path**: the line at the top left of the viewport showing which submodel is being edited.
 - **view menu**: the small menu at the bottom right of the viewport with views, fit, projection, saved views and the view switches.
+- **context menu**: the menu a right click without a drag, the context menu key or Shift+F10 opens in the viewport, with the actions for the part under the pointer, the selection or the view; not to be confused with the view menu.
 - **dock**: the family's panel under the status bar for terminals and agents.
 
 ## Building
