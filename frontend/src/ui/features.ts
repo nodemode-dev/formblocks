@@ -18,3 +18,5 @@ import './prefs';
 import './splits';
 import './picture-agent';
 import './picture';
+import './hide-tool';
+import './context-menu';
