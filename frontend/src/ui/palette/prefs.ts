@@ -1,8 +1,8 @@
 import { noticeError } from '../notice';
 
-export type PrefKey = 'favourite_parts' | 'recent_parts' | 'hidden_parts' | 'category_order' | 'starred_categories';
+export type PrefKey = 'favourite_parts' | 'recent_parts' | 'pinned_parts' | 'hidden_parts' | 'category_order' | 'starred_categories';
 
-const KEYS: PrefKey[] = ['favourite_parts', 'recent_parts', 'hidden_parts', 'category_order', 'starred_categories'];
+const KEYS: PrefKey[] = ['favourite_parts', 'recent_parts', 'pinned_parts', 'hidden_parts', 'category_order', 'starred_categories'];
 
 type Lists = Record<PrefKey, string[]>;
 
@@ -11,7 +11,7 @@ interface Io {
   put(path: string, body: unknown): Promise<any>;
 }
 
-const blank = (): Lists => ({ favourite_parts: [], recent_parts: [], hidden_parts: [], category_order: [], starred_categories: [] });
+const blank = (): Lists => ({ favourite_parts: [], recent_parts: [], pinned_parts: [], hidden_parts: [], category_order: [], starred_categories: [] });
 const lower = (s: string): string => s.toLowerCase();
 const same = (a: string[], b: string[]): boolean => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -50,6 +50,15 @@ export class PaletteSettings {
 
   toggleFavourite(name: string): void {
     this.set('favourite_parts', this.has('favourite_parts', name) ? this.without('favourite_parts', name) : [name, ...this.lists.favourite_parts]);
+  }
+
+  togglePin(name: string): void {
+    this.set('pinned_parts', this.has('pinned_parts', name) ? this.without('pinned_parts', name) : [name, ...this.lists.pinned_parts]);
+  }
+
+  recent(): string[] {
+    const pinned = this.lists.pinned_parts;
+    return [...pinned, ...this.lists.recent_parts.filter((v) => !pinned.some((p) => lower(p) === lower(v)))];
   }
 
   setHidden(name: string, on: boolean): void {

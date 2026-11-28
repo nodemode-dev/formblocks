@@ -1,4 +1,4 @@
-export type GridAction = { move: number } | { choose: true } | { star: true } | { hide: true } | { search: true } | null;
+export type GridAction = { move: number } | { choose: true } | { star: true } | { pin: true } | { hide: true } | { search: true } | null;
 
 export function gridAction(event: KeyboardEvent, index: number, count: number, cols: number, rowsInView: number): GridAction {
   if (event.altKey || event.ctrlKey || event.metaKey) return null;
@@ -16,6 +16,7 @@ export function gridAction(event: KeyboardEvent, index: number, count: number, c
     case 'PageUp': return { move: clamp(at - cols * rowsInView) };
     case 'Enter': return { choose: true };
     case 's': case 'S': return { star: true };
+    case 'p': case 'P': return { pin: true };
     case 'h': case 'H': return { hide: true };
     default: return null;
   }

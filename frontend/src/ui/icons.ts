@@ -61,6 +61,7 @@ export const ICONS: Record<string, string> = {
   sampler: s('<path d="M15.5 5.5l3 3"/><path d="M17 3.8a2 2 0 0 1 2.9 2.9l-2.4 2.4-2.9-2.9z"/><path d="M15.2 7.6L6.5 16.3 5 19l2.7-1.5 8.7-8.7"/>'),
   handles: s('<path d="M12 4v16M4 12h16"/><path d="M9.5 6.5L12 4l2.5 2.5M9.5 17.5L12 20l2.5-2.5M6.5 9.5L4 12l2.5 2.5M17.5 9.5L20 12l-2.5 2.5"/>'),
   pivot: s('<path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M17.5 3.5v3.8h-3.8"/><circle cx="12" cy="12" r="1.6"/>'),
+  pin: s('<path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/>'),
   pick: s('<path d="M6 4.5l12 6.2-5.2 1.6-2.3 5.2z"/><path d="M13 13l5 5"/>'),
   tools: s('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
 };
