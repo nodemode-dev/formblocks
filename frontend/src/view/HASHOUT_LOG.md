@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A preset view chosen while a model loads is not undone by the fit · 0.7.0 (index.ts)
+
+The fit to the corner view when a model has loaded waits for every mesh, and it ran unless the person had pressed a button on the canvas or turned the wheel. A preset chosen from the keys or the view menu in that time slid the camera and was then thrown away by the fit: seen headless under 4x CPU and a slow network, where the sample car's meshes take more than twenty seconds, Front chosen from the view menu ended in the corner view. `setView` now counts as the person's own move, as the pointer does. F does not, so a fit pressed early is still followed by the fit to everything once it has all loaded. Checked headless at 1024 by 700 under the same throttling: Front from the menu stayed Front.
+
 ## The view follows the engine's camera and reports its own once it settles · 0.7.0 (camera.ts, camera-link.ts, index.ts, picture.ts)
 
 `SPEC.md` 15.7: the engine holds the camera and the window follows it. The rig gains `pose()` and `place()`: a pose is the eye, the focus point and the up direction in the scene's axes with the field of view and the projection, the same numbers the engine answers under `scene`; `place` turns it into the rig's own focus, turn and distance with one `lookAt` and slides there as a preset view does, or jumps. The field of view, a constant until now, is a value of the rig (10 to 100 degrees), since a project file may carry another; its default stays 40, so nothing drawn changes until a file or an agent asks.

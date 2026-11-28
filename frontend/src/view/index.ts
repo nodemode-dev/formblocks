@@ -354,6 +354,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       rig.frame(frameBox(), null, true);
     },
     setView(name) {
+      interacted = true;
       const aim = aimOf(name);
       rig.look(aim.from, aim.up, frameBox(), true);
     },
