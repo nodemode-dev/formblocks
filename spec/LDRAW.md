@@ -221,9 +221,10 @@ State of the whole file: a run of lines in the main model's block, after its hea
 
 | Line | Holds |
 | --- | --- |
-| `0 !FORMBLOCKS FBLK 1` | The mark of a project file and the version of this layout, 1. |
+| `0 !FORMBLOCKS FBLK <1 or 2>` | The mark of a project file and the version of this layout: 2 when the file holds a `VIEW` line, 1 otherwise, so a project without saved views is written as FormBlocks wrote it before 0.7.0. |
 | `0 !FORMBLOCKS LIBRARY <YYYY-RR>` | The library release the model was last saved with, named as in "How updates are named"; `unknown` when no release name was found. |
 | `0 !FORMBLOCKS CAMERA <PERSPECTIVE or ORTHOGRAPHIC> <fov> <px> <py> <pz> <fx> <fy> <fz> <ux> <uy> <uz>` | The projection, the field of view in degrees, and the camera's position, focus point and up direction, in LDraw axes and LDU. |
+| `0 !FORMBLOCKS VIEW <PERSPECTIVE or ORTHOGRAPHIC> <fov> <px> <py> <pz> <fx> <fy> <fz> <ux> <uy> <uz> <name>` | One saved view (`SPEC.md` 15.5): the same eleven values as `CAMERA`, then the view's name as the rest of the line. One line per saved view, in the order the person keeps them; none when there are none. Since layout 2, written by 0.7.0. |
 | `0 !FORMBLOCKS SNAP <ON or OFF> <STUD, PLATE or FINE>` | The snap switch and the grid step. |
 | `0 !FORMBLOCKS COLOUR <code>` | The current colour, by its `LDConfig.ldr` code. |
 | `0 !FORMBLOCKS SHOW <step> <submodel>` | The step shown and the name of the submodel it belongs to, as written after its `0 FILE`. |
@@ -236,7 +237,9 @@ State of one placement, in the block that holds it, only for placements it appli
 | `0 !FORMBLOCKS NEXT OPEN` | The next placement, a use of a submodel, has its row open in the model tree. |
 | `0 !FORMBLOCKS NEXT HIDDEN OPEN` | Both. |
 
-- These nine forms and `STEPNAME` are every line FormBlocks writes of its own. "Export LDraw" writes only `STEPNAME` [ours].
+- These ten forms and `STEPNAME` are every line FormBlocks writes of its own. "Export LDraw" writes only `STEPNAME` [ours].
+- Layout 2 adds the `VIEW` line and changes nothing else, so a reader of layout 1 opens a layout 2 file whole: it keeps each `VIEW` line as a META line it does not know, in place, and a later save by it still holds them. A reader takes any layout number it finds and reads the lines it knows; a file of layout 1 opened and saved by 0.7.0 with no saved view added stays layout 1; the one line it may gain is `CAMERA`, which layout 1 always had and which FormBlocks before 0.7.0 kept but never knew to fill [ours].
+- A `VIEW` line that cannot be read is kept as it is, like any line that cannot be read, and that one saved view is not offered; a second `VIEW` line with a name already read (compared without regard to capitals) is not offered either [ours].
 - Palette state that belongs to the person and not to a model (favourite and recent parts, parts hidden from the palette, favourite colours) is kept in FormBlocks' settings and never written into a file (`SPEC.md` sections 2.4 and 3.2) [ours].
 - A `.fblk` whose state lines are missing or cannot be read opens with the defaults: the corner view fitted to the model, the last step shown, nothing hidden, the current colour unchanged, and snap and grid from preferences [ours].
 
