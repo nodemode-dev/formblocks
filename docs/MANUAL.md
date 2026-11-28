@@ -94,7 +94,7 @@ With the box empty, the palette shows one of three lists, chosen with the tabs u
 
 - **Categories**: the library's own categories (Brick, Plate, Slope, Tile and so on) with a count each. Choosing one opens a grid of its parts, and the arrow at the left of the count line goes back. A star at the right of a category's row keeps it near the top.
 - **Favourites**: parts you starred. Pointing at a thumbnail shows a star at its corner; press it, or press S while the thumbnail is highlighted, to add or remove the part.
-- **Recent**: the parts you placed last, newest first.
+- **Recent**: the parts you placed last, newest first. Pointing at a thumbnail in this list shows a pin at its corner; press it, or press P while the thumbnail is highlighted, and the part stays at the top however many others you place (press again to unpin). Pins belong to you, not to the model.
 
 A part you do not want to see again can be hidden from the palette with the crossed eye at the other corner of its thumbnail; a **Hidden** tab then appears, from which you can bring parts back. Printed and stickered parts are left out of the lists by default so the plain shapes are easy to find; the switch beside the size buttons shows them. Favourites, recent parts and hidden parts belong to you, not to the model, and are the same for every model.
 
