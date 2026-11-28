@@ -36,7 +36,7 @@ A turn of a whole number of full circles changes nothing and adds no undo step.
 
 ## part.pivot
 
-`part.pivot` (read) says what the person's pivot dial turns about: for `ids` or the selection, `kind` `centre` with the centre of the box and the three axes in LDraw's axes (`about`, `axes`) and in the window's scene axes (`scene`), and `reach`, how far the box extends from the point. For one part joined by a hinge it answers the hinge's own point and axis alone. With a pointer ray (`origin`, `direction`, scene axes) it answers the point the ray meets on a part, or the connector within 8 LDU of it. Use it to find the axis for an `axis_vector` turn; it changes nothing.
+`part.pivot` (read) says what the person's pivot dial turns about: for `ids` or the selection, `kind` `centre` with the centre of the box and the three axes in LDraw's axes (`about`, `axes`) and in the window's scene axes (`scene`), and `reach`, how far the box extends from the point. For one part joined by a hinge, a pin, an axle or a bar it answers that joint's own point and axis alone, and the axis's `joint` says which: `hinge`, `pin`, `axle` or `bar`, the word the window's status bar uses. With a pointer ray (`origin`, `direction`, scene axes) it answers the point the ray meets on a part, or the connector within 8 LDU of it. Use it to find the axis for an `axis_vector` turn; it changes nothing.
 
 ## The angle step, the person's setting
 
