@@ -769,6 +769,10 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - A file that is not UTF-8 is read with code page 1252, as the format allows, and saved as UTF-8; the person is told once. [S1]
 - A line that cannot be read (too few numbers, an unknown line type) is kept as it is and listed in a report the person can open; the rest of the file opens. [S1; our own design]
 - A file that cannot be written (a locked or read-only place) is not changed; the person is told and offered Save as. [our own design]
+- A file larger than 64 MB, or holding more than 25,000 part lines (type 1 lines, every submodel counted), is refused before it is read, with a sentence that says so; the open model stays as it was. A model that large takes minutes and gigabytes to open on an ordinary computer, and the window cannot draw it. [our own design, decided in 0.7.0]
+- An empty file, or one holding only blank lines, opens as an empty model named after the file; saved or exported, it is given a title line, its name without the extension, as every model is. [our own design, decided in 0.7.0]
+- A submodel that uses itself, directly or through other submodels, opens: the use that closes the loop is kept and saved unchanged, drawn as a marked box, and listed in the open report with what to do. [our own design, decided in 0.7.0]
+- Every refusal to open or save is one sentence that names the file and says what to do next, and leaves the open model and the file on disk as they were. [our own design, decided in 0.7.0]
 - A model opened from a `.fblk` built with an older library update opens normally; parts the newer library has changed are drawn in their new shape. [S6; our own design]
 
 ### 14.7 Commands
