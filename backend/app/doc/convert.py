@@ -18,6 +18,7 @@ from app.ldraw import (
 )
 from app.ldraw.bfc import INVERTNEXT as INVERT_NEXT
 
+from . import camera
 from .model import META, PLACE, SUB, Model, key_of, new_placement
 
 FALLBACK = "main.ldr"
@@ -104,6 +105,7 @@ def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model
             "camera": _text(state.camera) if state.camera else None,
             "snap": _text(state.snap) if state.snap else None,
             "colour": state.colour,
+            "views": camera.views_from_state(state.views),
         },
         "plain": not source.was_mpd,
     }
@@ -139,8 +141,9 @@ def _steps_out(model: Model, steps: list[dict]) -> list[Step]:
 
 def _state(model: Model, show: dict | None, library: str | None = None, snap: str | None = None) -> ProjectState:
     project = model.meta.get("project") or {}
-    lines = [_record(t) for t in (project.get("camera"), snap or project.get("snap")) if t]
+    lines = [_record(t) for t in (camera.line_of(model), snap or project.get("snap")) if t]
     state = read_state(lines)
+    state.views = [camera.view_record(v) for v in camera.views_of(model)]
     state.version = 1
     state.library = library or project.get("library")
     state.colour = project.get("colour")
