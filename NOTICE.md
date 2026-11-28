@@ -10,6 +10,8 @@ This product is licensed under the Apache License 2.0 (see `LICENSE`, SPDX `Apac
 
 Every dependency, binary, font or asset gets a row here before it lands, with its licence and where it is used.
 
+The licence texts and copyright lines of everything the installers ship are in `src-tauri/licenses/` (`python.txt` for the engine, `npm.txt` for the window, `rust.txt` for the desktop shell), and every installer carries that folder beside this file. `setup/collect_licenses.py` writes them from the installed packages and the cargo registry; run it with the engine's venv after a dependency changes.
+
 ### Adapted from the Form family
 
 FormBlocks was made from FormAnything's app template, which is FormCAD's skeleton with everything about drafting and modelling taken out. Every file it adapts comes from an Apache-2.0 family app.
