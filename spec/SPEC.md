@@ -934,10 +934,11 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `prefs.get` (name, or all) | preferences panel | reads only [our own design] |
 | `prefs.set` (name, value) | preferences panel | settings [our own design] |
 | `prefs.reset` (page, or all) | "Reset this page" | settings [our own design] |
-| `keys.list`, `keys.set` (command, key) | Keys page | reads only; settings [S21, S24] |
+| `keys.list`, `keys.set` (command, keys, swap), `keys.reset` (command, or all) | Keys page | reads only; settings [S21, S24] |
 | `library.status`, `library.locate` (folder), `library.fetch` (consent), `library.check_update` | Library page, library card | reads only; changes files and uses the network after consent [S6, S7, S8] |
 
 - `library.fetch` refuses to run without an explicit consent argument naming the address and the licence it will accept; agents cannot give that consent, only the person in the window or at the command line can. [S8, S11; our own design]
+- The keys commands, decided in 0.7.0: the window tells the engine each command's first keys when it starts, and the engine keeps that list in its data folder, so `keys.list` answers with no window open from the last list a window gave. `keys.set` gives a window command the keys listed (an empty list is no key) and is refused, with a sentence naming the other command, when a key belongs to another command, unless `swap` is true, which gives the other command this one's present key in its place, as the Keys page's Swap does; the keys the Mac keeps, Tab, Shift+Tab, Shift+F10, the Menu key, Ctrl+J and the reload and developer keys are refused as on the page. `keys.reset` puts one command's first keys back, refused when another command now has one of them, or every command's with no command named. Like the other settings commands (`snap.set`, `grid.step`, `angle.step`), they change only the person's settings, never the model or a file, so an outside agent's call is not asked about; the window applies a change at once and the Keys page shows it. [our own design]
 
 ## 18. Keyboard and mouse conventions
 
@@ -1122,6 +1123,6 @@ The ids the engine's catalogue holds in 0.2.0 are the authority. The command tab
 
 Undo, redo and the history are not catalogue commands: they are the MCP tools `formblocks_undo` and `formblocks_redo`, the command line's `undo` and `redo`, and the engine's history route (`edit.undo`, `edit.redo`, `edit.history` of 16.4). Fetching the library, using another library folder and checking for an update are the engine's library routes and the command line's `library fetch`, `library use` and `library check-update`, never catalogue commands, so no agent tool can start a fetch (17.5). [our own design]
 
-Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`; `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `prefs.get`, `prefs.set`, `prefs.reset`; `keys.list`, `keys.set`; `picture.copy`, which stays a button of the window (19). [our own design]
+Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`; `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `prefs.get`, `prefs.set`, `prefs.reset`; `picture.copy`, which stays a button of the window (19). [our own design]
 
 - A command added later is added to this section in the same change, with its kind. An id, once released, is not renamed: agents and saved scripts call it. [our own design]
