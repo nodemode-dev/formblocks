@@ -209,12 +209,13 @@ class Preferences extends Dialog {
       else next[id] = chords;
       return next;
     };
+    const focusRow = (c: WindowCommand): void => q<HTMLButtonElement>(list, `[data-key="${CSS.escape(c.id)}"] [data-act="change"]`).focus();
     const stopWaiting = (): void => {
       if (!waiting) return;
       const was = waiting;
       waiting = null;
       paint();
-      q<HTMLButtonElement>(list, `[data-key="${CSS.escape(was.id)}"] [data-act="change"]`).focus();
+      focusRow(was);
     };
     const give = (c: WindowCommand, combo: string): void => {
       save(keep(commands.changedKeys(), c.id, [combo]), fill(K.set, { name: named(c), key: keyLabel(combo) }));
@@ -223,17 +224,19 @@ class Preferences extends Dialog {
       if (!offer) return;
       const { c, combo, other } = offer;
       offer = null;
+      focusRow(c);
       const old = c.keys;
       const theirs = chordsOf(other).flatMap((k) => (k === combo ? (old ? [old] : []) : [k]));
       save(keep(keep(commands.changedKeys(), other.id, theirs), c.id, [combo]), fill(K.swapped, { name: named(c), key: keyLabel(combo), other: named(other), old: old ? keyLabel(old) : K.none }));
     };
     q(say, '[data-act="swap"]').addEventListener('click', swap);
-    q(say, '[data-act="cancel"]').addEventListener('click', () => { offer = null; tell(K.cancelled); });
+    q(say, '[data-act="cancel"]').addEventListener('click', () => { if (offer) focusRow(offer.c); offer = null; tell(K.cancelled); });
     const resetOne = (c: WindowCommand): void => {
       const taken = commands.firstKeys(c.id).map((k) => [k, commands.holder(k)] as const).find(([, h]) => h && h.id !== c.id);
       if (taken) { tell(fill(K.resetTaken, { key: keyLabel(taken[0]), name: named(c), other: named(taken[1]) })); return; }
       const next = { ...commands.changedKeys() };
       delete next[c.id];
+      focusRow(c);
       save(next, fill(K.resetDone, { name: named(c), key: commands.firstKeys(c.id).map(keyLabel).join(' · ') || K.none }));
     };
     const press = (e: KeyboardEvent): void => {
