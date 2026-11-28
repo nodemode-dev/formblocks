@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The tool row has the hide tool · 0.7.0 (src/ui/topbar.ts, src/ui/panel-strings.ts)
+
+Lane B1's hide tool (`edit.hideTool`, K) landed this version; its button sits after the pivot tool's, pressed while the tool is on, read from `hideToolOn` and repainted on `onHideTool`. Starting it ends the brush through the select tool, and the row follows that from the brush's notice ending. Walked headless at 1440 by 900 under 4x CPU and a slow network: with the brush on, a click on the hide button left only the hide tool pressed, titled "Hide Tool (on) · K"; K then released it; layout shift 0.
+
 ## The Turn row keeps its height between fields and "Several turns" · 0.7.0 (src/styles/details.css)
 
 Lane B1 saw a layout shift without input on `ui-details-turn` after selecting the car's parts. The row's middle held either the three fields (24 pixels) or the sentence (one line of text) and took the height of whichever showed, so switching between one part and many moved it by the difference. It now has the fields' height whichever is shown. Reproduced headless at 1440 by 900 under 4x CPU and a slow network with the old height: Select All, then p4, then Select All gave 0.0000087 at each switch from `ui-details-turn`; with the fix the same walk gave 0.

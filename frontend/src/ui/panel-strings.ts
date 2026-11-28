@@ -7,7 +7,7 @@ export const P = {
   },
   tools: {
     label: 'Tools',
-    hint: 'Tools: the stamp, the brush, the sampler, move handles, the pivot tool and the pick mode',
+    hint: 'Tools: the stamp, the brush, the sampler, move handles, the pivot tool, the hide tool and the pick mode',
     on: '{title} (on) · {keys}',
     pickNow: '{title}: a click selects {mode} · {keys}',
   },
