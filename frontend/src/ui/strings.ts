@@ -380,7 +380,8 @@ export const S = {
   turn: {
     turning: 'Turning {count} {angle}° about {axis}: let go to put down, Shift for whole degrees, Esc to put back.',
     blocked: 'Turning {count} stopped at {angle}°: further would overlap another part.',
-    axes: { x: 'X', y: 'Y', z: 'Z', hinge: 'the hinge' } as Record<string, string>,
+    axes: { x: 'X', y: 'Y', z: 'Z', hinge: 'the hinge', pin: 'the pin', axle: 'the axle', bar: 'the bar' } as Record<string, string>,
+    word: (a: { name: string; joint?: string }): string => S.turn.axes[a.joint ?? a.name] ?? a.joint ?? a.name,
     degrees: '{n}°',
     typeAngle: 'Type an angle in degrees about {axis}, Enter to turn, Esc to stop.',
     typeLabel: 'Angle to turn, in degrees',
