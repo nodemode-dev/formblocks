@@ -389,6 +389,10 @@ A model never contains a library part's own lines: it refers to `3001.dat` by na
 
 The engine keeps the open model, so reloading the window shows the same model and the same selection. That is not a save: nothing is written to your file until you save.
 
+### When a file will not open or save
+
+Every refusal is one sentence that names the file, says what to do next, and leaves the open model and the file on disk as they were. A file of more than 64 MB, or with more than 25,000 part lines (every submodel counted), is refused before it is read: a model that large takes minutes and gigabytes to open and the window cannot draw it. The sentence reads "path holds 25,001 part lines, more than the 25,000 FormBlocks opens at once, so it was not opened: open a smaller model, or one of its submodels saved as a file of its own" for a file of 25,001 lines, and "path names no file ... It may have been moved or deleted; choose it again where it is now." for a path that is not there. An empty file opens as an empty model named after the file. A file that is not UTF-8 is read as code page 1252 and saved as UTF-8, and the open report says so. A line FormBlocks cannot read is kept as it is and listed in the open report; the rest of the file opens. A submodel that uses itself opens, with the use that closes the loop kept, saved unchanged and drawn as a marked box, and the report names it. A save that cannot write (a locked or read-only place) changes nothing and offers **Save As**. Every model FormBlocks saves starts with a title line, so other programs show a description; an empty model gets its name without the extension. The first two refusals above and the empty file were run on a running engine; the others are as the specification says and were not tried here.
+
 ## Preferences and themes
 
 **Preferences** (Ctrl+, or the menu) is a box with a search field and five pages. Changes take effect at once, and **Reset this page** puts the page back to its first-start values.
