@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## Saved views are VIEW lines, and only they make a file layout 2 · 0.7.0 (formblocks.py)
+
+`spec/LDRAW.md` gives a saved view the `CAMERA` line's eleven values and then its name, so `SavedView` is `Camera` with a name, and the name is the rest of the line with its runs of spaces made one, as the engine keeps names. It is a state record, so the step splitter takes it out of step 1 like the other state lines and `state_records` writes every one, in order, after `CAMERA`. `ProjectState.views` is a list; `read_state` keeps the first of two views whose names differ only in capitals, as it keeps the first `CAMERA`. `FBLK` is written 2 only when there is a view, so a project with none is the same bytes as before; the reader has never refused a layout number, which is what lets 0.6.0 open a layout 2 file and keep its `VIEW` lines as META lines it does not know. Checked by reading lines back: a view with a doubled space read as one name, a second view of the same name in other capitals was dropped, and a short `VIEW` line was a line error.
+
 ## Warnings for lines that read but break a rule · 0.2.0 (lines.py)
 
 `warnings` lists what the format forbids or advises against on a type 1 line that the reader still keeps: colour 24, a singular matrix (determinant within 1e-9 of zero, the flattener's own threshold in `spec/LDRAW.md`) and the file name advice. They are separate from `issues()` because these lines were read and are kept; a caller adds them to the report the person can open without treating them as unreadable. None of the 13 official files fetched for the check raises one.
