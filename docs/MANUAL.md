@@ -35,11 +35,14 @@ When a library is in place the card goes away, the palette lists the library's c
 
 The engine checks three things before it takes the model: that it can write its data folder, that no other FormBlocks has that folder, and that the port is free. When one fails it stops at once and prints one line that starts with `formblocks-start-error:` and says what to do. Two that were run from source: with the data folder under `/proc` the line said FormBlocks "cannot write its data folder" and named `--user-data-dir` as the way out (the engine ended with exit code 4), and with the port already taken it said "Port 9260 on 127.0.0.1 is taken by another program, perhaps another FormBlocks" and named `FORMBLOCKS_PORT` (exit code 3; set it to 0 and the engine chooses a free port). A second copy on the same data folder is named in the same way.
 
-The desktop app shows that line in a dialog and then closes, instead of showing nothing; an engine folder missing from the install, an engine that stops before it is ready (the dialog gives its exit code) and one that does not answer within 90 seconds are named too. The dialogs were seen in the Linux package under a virtual display only. `./formblocks serve` and the launcher run the engine's Python directly and print a Python traceback for an unwritable data folder instead.
+The desktop app shows that line in a dialog and then closes, instead of showing nothing; an engine folder missing from the install, an engine that stops before it is ready (the dialog gives its exit code) and one that does not answer within 90 seconds are named too. The dialogs were seen in the Linux package under a virtual display only.
+The engine inside the desktop app listens on this computer alone: if `FORMBLOCKS_HOST` names any other address it stops with a line saying so (exit code 6), which the dialog shows. The desktop app asks for the same address at every start when it is free, so what the window remembers (the dock's side and size, the parts list's sort, the picture options) is still there after a restart; when that address is taken it uses another and starts with those empty.
+The installers carry `LICENSE`, `NOTICE.md` and the licence texts of the dependencies they ship. `./formblocks serve` and the launcher run the engine's Python directly and print a Python traceback for an unwritable data folder instead.
 
 ### Using FormBlocks without the window
 
 The same engine answers a command line and an MCP server, so a script or an agent program can do what the window does. `./formblocks help` lists the commands; `./formblocks cli help` lists the command line's own. Only you can give the consent to fetch the library.
+What the window changes is changed the same way from outside: the camera and saved views (`camera.*`, `views.*`), hidden parts (`part.hide`, `part.hidden`), and the keys (`keys.list`, `keys.set`, `keys.reset`). `./formblocks cli commands` prints every command with its sentence, and a command run from outside the window that changes the model waits for your answer in the window.
 
 ## The window
 
