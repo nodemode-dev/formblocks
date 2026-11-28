@@ -22,13 +22,13 @@ const TEXT_KEYS = /^Mod\+(Shift\+)?([ACXVZYI]|Backspace|Delete|Arrow\w+|Home|End
 
 function bindShortcuts(): void {
   window.addEventListener('keydown', (e) => {
-    if (anyDialogOpen() || e.defaultPrevented) return;
+    if (anyDialogOpen() || e.defaultPrevented || e.isComposing) return;
     const t = e.target;
     const typing = t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
     const combo = comboOf(e);
     const cmd = commands.forCombo(combo);
     if (!cmd || (typing && !combo.startsWith('Mod+'))) return;
-    if (typing && TEXT_KEYS.test(combo)) return;
+    if (typing && (TEXT_KEYS.test(combo) || e.altKey)) return;
     if (commands.run(cmd.id)) e.preventDefault();
   });
 }

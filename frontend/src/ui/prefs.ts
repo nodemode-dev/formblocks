@@ -2,9 +2,9 @@ import { openOutsideAgents } from '../dock-outside';
 import { api, type GridStep } from '../io/api';
 import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
-import { commands, keyLabel } from './commands';
+import { commands, keyLabel, keySpoken } from './commands';
 import { Dialog } from './dialogs';
-import { el, patchList, q, setHidden, setText } from './dom';
+import { el, isMac, patchList, q, setAttr, setHidden, setText } from './dom';
 import { notice, noticeError } from './notice';
 import { keepHolding, setKeepHolding } from './placing';
 import { roving, settleRoving } from './roving';
@@ -162,7 +162,8 @@ class Preferences extends Dialog {
     dock.dataset.words = `${T.dockKey} ${keyLabel('Mod+J')}`.toLowerCase();
     setText(q(dock, '.ui-pref-key-name'), T.dockKey);
     setText(q(dock, '.ui-pref-key-combo'), keyLabel('Mod+J'));
-    this.rows('keys').append(el(`<p class="ui-note ui-pref-lead">${T.keysLead}</p>`), dock, list);
+    q(dock, '.ui-pref-key-combo').setAttribute('aria-label', keySpoken('Mod+J'));
+    this.rows('keys').append(el(`<p class="ui-note ui-pref-lead">${isMac ? `${T.keysLead} ${T.keysMac}` : T.keysLead}</p>`), dock, list);
     const paint = (): void => {
       const all = commands.all().filter((c) => c.keys);
       patchList(list, all, {
@@ -172,6 +173,7 @@ class Preferences extends Dialog {
           node.dataset.words = `${c.title} ${c.group} ${keyLabel(c.keys)}`.toLowerCase();
           setText(q(node, '.ui-pref-key-name'), c.title);
           setText(q(node, '.ui-pref-key-combo'), [c.keys, ...(c.also ?? [])].map(keyLabel).join(' · '));
+          setAttr(q(node, '.ui-pref-key-combo'), 'aria-label', [c.keys, ...(c.also ?? [])].map(keySpoken).join(', '));
         },
       });
     };
