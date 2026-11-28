@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The top bar's undo and redo and the status bar's switches name the key in use · 0.7.0 (src/ui/topbar.ts, src/ui/status.ts)
+
+Their tooltips wrote a fixed chord (`keyLabel('Mod+Z')`, `keyLabel('S')`), so after a key was changed they still named the first one. They now read the command's present key from the catalogue each time they paint, and repaint when the keys change; with no key the tooltip is the sentence alone. The tool row repaints on a change of keys too. These are lane B3's files, edited here at the lead's word after B3 finished. The model tree's row menu still writes Ctrl+G and Ctrl+Shift+G for pack and unpack as fixed words (`src/ui/model-tree.ts`), left for its owner. Checked in the keys-commands walk: undo's tooltip read Ctrl+U (Cmd+U as a Mac) and snap's Shift+S after the change, and the first keys after the reset.
+
 ## A focused button keeps Enter and Space, and the editing tool can be asked · 0.7.0 (src/app.ts, src/ui/edit-keys.ts)
 
 Lane B3 found that Enter or Space on a focused button also ran the window's Enter (edit the selected submodel) and Space (drop) and stopped the button's own press; its tool row stopped them itself, other buttons did not. The listener now leaves plain Enter and Space to a focused button, link, summary or element with a button-like role (menu item, option, tab, switch, checkbox, radio). The parts palette's tiles are not buttons (the grid holds the focus), so picking a part by click and dropping it with Space works as before. B3's row also read the stamp, brush, sampler and pick mode from status notices; `editTool()` and `pickModeNow()` now answer directly. Checked in headless Chrome on the built window: a part picked by its tile dropped on Space, and Enter on the focused New button ran New (it asked about unsaved changes) without entering a submodel.

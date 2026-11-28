@@ -156,6 +156,7 @@ function toolRow(fill_: HTMLElement): void {
     openRowMenu(list, { x: r.left, y: r.bottom }, fold, T.tools);
   });
   onNotice(later);
+  commands.onKeys(later);
   onHandles(later);
   onHideTool(later);
   docStore.onChange(later);
@@ -180,9 +181,11 @@ onShellMounted(({ hosts }) => {
     const s = docStore.state;
     setDisabled(undoBtn, s.undo === null);
     setDisabled(redoBtn, s.redo === null);
-    setTitle(undoBtn, `${s.undo ? fill(T.undoWhat, { what: s.undo }) : T.nothingToUndo} · ${keyLabel('Mod+Z')}`);
-    setTitle(redoBtn, `${s.redo ? fill(T.redoWhat, { what: s.redo }) : T.nothingToRedo} · ${keyLabel('Mod+Shift+Z')}`);
+    const keyed = (text: string, id: string): string => [text, keyLabel(commands.get(id)?.keys)].filter(Boolean).join(' · ');
+    setTitle(undoBtn, keyed(s.undo ? fill(T.undoWhat, { what: s.undo }) : T.nothingToUndo, 'edit.undo'));
+    setTitle(redoBtn, keyed(s.redo ? fill(T.redoWhat, { what: s.redo }) : T.nothingToRedo, 'edit.redo'));
   };
   docStore.onChange(paintHistory);
+  commands.onKeys(paintHistory);
   paintHistory();
 });
