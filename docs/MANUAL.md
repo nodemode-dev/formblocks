@@ -328,7 +328,7 @@ Part,Description,Colour,Colour name,Count
 3022,Plate 2 x 2,14,Yellow,1
 ```
 
-The **Part** and **Colour** columns are LDraw part and colour numbers, the numbers every LDraw program uses; there are no shop numbers yet. The file is UTF-8 with a byte order mark so spreadsheet programs read the characters correctly, and its lines end in CR LF. A cell that starts with `=`, `+`, `-` or `@` is written after an apostrophe so a spreadsheet reads it as text and never as a formula. The save uses whatever the tab is set to count, so choose **Whole model** first if you want the whole list. The file also follows the order the table shows: sorted by colour, the parts are written grouped by colour, and **Copy as text** does the same.
+The **Part** and **Colour** columns are LDraw part and colour numbers, the numbers every LDraw program uses; there are no shop numbers yet. The file is UTF-8 with a byte order mark so spreadsheet programs read the characters correctly, and its lines end in CR LF. A cell that starts with `=`, `+`, `-` or `@` is written after an apostrophe so a spreadsheet reads it as text and never as a formula. The save uses whatever the tab is set to count, so choose **Whole model** first if you want the whole list. The file and **Copy as text** follow the order the table shows, the engine deciding it once for all three: the column you sorted by and its direction, colours ordered by their name (Black before Blue, not by number), rows that tie by part number and then colour number, and parts the library lacks first.
 
 ## The Info tab
 
