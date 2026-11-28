@@ -52,7 +52,9 @@ FormBlocks is an open brick building app for anyone who designs models from bric
 >
 > You can also count what a model needs in the Parts tab and save it as CSV, read and edit the model's name, description, author and licence beside its counts and size in the Info tab, fold and resize the right column's three sections, tell real overlaps from parts that nest by design, save a picture of the view (and one picture per step), and save and open `.fblk`, `.ldr` and `.mpd` files.
 >
-> The agent dock runs Claude Code, Codex, Cursor and Antigravity beside the model. Not yet in the window: a row of tool buttons (the tools are on keys), a right-button menu, ball joints, and a limit on how far a hinge opens. [docs/MANUAL.md](docs/MANUAL.md) walks through all of it and ends with what does not work yet.
+> A row of tool buttons holds the stamp, brush, sampler, move handles, pivot tool, hide tool and pick mode, each also on a key; the hide tool hides what you click or box. A right click in the 3D view opens a menu for the part or the view, and a small view menu in its corner holds the preset views, fit, perspective or orthographic and saved views kept in the `.fblk` file. Details takes a typed turn and a colour, a part can be pinned to the top of Recent, and the Keys page of Preferences changes any key.
+>
+> The agent dock runs Claude Code, Codex, Cursor and Antigravity beside the model. Not yet in the window: ball joints, a limit on how far a hinge opens, a small picture on each row of the model tree, and Preferences for strict seating, edge lines and the ground. [docs/MANUAL.md](docs/MANUAL.md) walks through all of it and ends with what does not work yet.
 
 ## Quick start
 
