@@ -1,4 +1,5 @@
 import type { Placement, SubmodelInfo } from '../io/api';
+import { commands } from './commands';
 import { askPart, colourOf, onColours, partInfo } from '../io/lookup';
 import { docStore } from './doc-store';
 import { el, patchList, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from './dom';
@@ -204,12 +205,12 @@ tabHost('model', (host) => {
       { id: 'edit', label: SM.edit, icon: 'submodel', keys: 'Enter', run: () => { void runCommand('submodel.enter', { id: p.id }); } },
       { id: 'rename', label: SM.rename, icon: 'note', keys: 'F2', run: () => renameSubmodel(sub.name) },
       { id: 'independent', label: SM.independent, icon: 'duplicate', hint: SM.independentHint, run: () => makeIndependent(p.id) },
-      { id: 'unpack', label: SM.unpack.title, icon: 'submodel', keys: 'Mod+Shift+G', run: () => unpack(p.id) },
+      { id: 'unpack', label: SM.unpack.title, icon: 'submodel', keys: commands.get('submodel.unpack')?.keys, run: () => unpack(p.id) },
     );
     out.push(
-      { id: 'pack', label: SM.pack.title, icon: 'submodel', keys: 'Mod+G', hint: SM.pack.summary, run: packSelection },
+      { id: 'pack', label: SM.pack.title, icon: 'submodel', keys: commands.get('submodel.pack')?.keys, hint: SM.pack.summary, run: packSelection },
       { id: 'hide', label: p.hidden ? SM.show : SM.hide, icon: p.hidden ? 'eye' : 'eyeOff', run: () => { void runCommand(p.hidden ? 'part.show' : 'part.hide', { ids }); } },
-      { id: 'delete', label: SM.del, icon: 'delete', keys: 'Delete', run: () => { void runCommand('part.delete', { ids }); } },
+      { id: 'delete', label: SM.del, icon: 'delete', keys: commands.get('edit.delete')?.keys, run: () => { void runCommand('part.delete', { ids }); } },
     );
     return out;
   };
