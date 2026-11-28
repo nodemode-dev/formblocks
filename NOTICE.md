@@ -74,4 +74,4 @@ FormBlocks shows this attribution in the About box and beside the download conse
 
 ## Trademarks
 
-LEGO, BrickLink and BrickLink Studio are either registered trademarks or trademarks of the LEGO Group in the United States and/or other countries. LDraw is a trademark owned and licensed by the Estate of James Jessiman. FormBlocks is not affiliated with or endorsed by the LEGO Group or by LDraw.org; the names describe file formats and compatibility only. They appear only in this repository's documents, never in its code, commands or window.
+LEGO, BrickLink and BrickLink Studio are either registered trademarks or trademarks of the LEGO Group in the United States and/or other countries. LDraw is a trademark owned and licensed by the Estate of James Jessiman. FormBlocks is not affiliated with or endorsed by the LEGO Group or by LDraw.org; the names describe file formats and compatibility only. They appear only in this file, the README's "instead of" line, `spec/PROVENANCE.md` (to name the public pages read) and the `alt_of` field of `apps/products-row.json` (what FormPortal shows the app is offered instead of), never in its code, commands or window.
