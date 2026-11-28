@@ -20,6 +20,12 @@
 </p>
 
 <p align="center">
+  <img src="assets/screenshot.png" alt="The FormBlocks window showing a small red car built from bricks: the parts palette on the left, the 3D view in the middle with the step strip under it, and the colours and the model's information on the right" width="100%">
+  <br>
+  <sub>The sample car from the LDraw library's <code>models</code> folder, opened in the window.</sub>
+</p>
+
+<p align="center">
   <a href="#what-it-is">What it is</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#the-parts-library">Parts library</a> ·
