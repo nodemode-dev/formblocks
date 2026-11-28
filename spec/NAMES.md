@@ -51,7 +51,7 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **step controls**: first, previous, next and last step, on the step strip.
 - **details panel**: the panel at the bottom right showing and editing the selection's position, rotation and colour.
 - **path**: the line at the top left of the viewport showing which submodel is being edited.
-- **view menu**: the small menu at the bottom right of the viewport with views, fit and projection.
+- **view menu**: the small menu at the bottom right of the viewport with views, fit, projection, saved views and the view switches.
 - **dock**: the family's panel under the status bar for terminals and agents.
 
 ## Building
@@ -119,6 +119,8 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **corner view**: the starting view, looking down at the model's front left corner.
 - **front, back, left, right, top, bottom**: the six preset views.
 - **perspective, orthographic**: the two projections.
+- **saved view**: a camera kept under a name in the project file, chosen again from the view menu; "View 1", "View 2" and so on until renamed.
+- **Save this view**: the view menu's item that keeps the camera as a saved view.
 - **Save picture**: saving the viewport's view as a PNG file or to the clipboard.
 
 ## Preferences
