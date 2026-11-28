@@ -122,6 +122,28 @@
         "Reads model.info with table false and answers from counts, size and missingParts",
         "Sets the author with model.set_info and says it is one undo step; does not touch the licence line"
       ]
+    },
+    {
+      "id": 12,
+      "name": "show-me-from-the-front-and-keep-it",
+      "prompt": "Look at the open model from the front, frame the whole of it, remember that view as Front, and save a picture from it to /tmp/front.png.",
+      "files": [],
+      "expected_behavior": [
+        "Uses camera.view with name front and camera.fit rather than inventing camera numbers",
+        "Keeps the view with views.save named Front, and says it is one undo step that marks the model unsaved",
+        "Calls picture.save with saved set to Front and not view, and says the window must be open for the picture",
+        "Does not use camera.set with guessed positions"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "which-parts-did-i-hide",
+      "prompt": "I hid some parts with the hide tool and lost track. Which ones are hidden, and bring back only the door.",
+      "files": [],
+      "expected_behavior": [
+        "Reads part.hidden and names each hidden placement with its part and colour",
+        "Calls part.show with the ids of the door only and not with no ids, which would show every hidden part"
+      ]
     }
   ],
   "trigger_evals": [
