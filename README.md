@@ -167,10 +167,21 @@ Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`CO
 
 ## Status
 
-In active development, functional. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only; desktop builds come from formcompiler; the app has its icons.
-One desktop build has been made, on Linux x64 only (a deb of 50 MB, an rpm of 133 MB and an AppImage of 125 MB, unsigned): each started its frozen engine, drew the window and showed the sample car under a virtual display, and closing it ended every process; a start that fails now shows the engine's reason in a dialog instead of hanging; no macOS or Windows build has been run.
+In active development, functional. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only. Desktop builds come from formcompiler.
 
-The engine and the window have been run against the full official library of release 2026-10, the window in a headless browser with software rendering, so how fast it draws on a real graphics card is not measured. All four agent programs were run for real, none signed in: Claude Code 2.1.332, Codex 0.172.0, Cursor's agent and Antigravity 1.5.18, each found, started from a dock tab and from the launcher, and given a token that opened the engine's `/mcp` and nothing else, and stopped working when the tab closed. Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
+Proven, on Linux x64:
+- The engine and the window run from source against the full official library of release 2026-10, the window in a headless browser with software rendering.
+- A desktop build was made three times (a deb, an rpm and an AppImage, unsigned). Each started its frozen engine, drew the window and showed the sample car under a virtual display, and closing it ended every process. A start that fails shows the engine's reason in a dialog instead of hanging.
+- All four agent programs were run for real, none signed in: Claude Code, Codex, Cursor's agent and Antigravity. Each was found, started from a dock tab and from the launcher, and given a token that opened the engine's `/mcp` and nothing else, and it stopped working when the tab closed.
+
+Not proven:
+- Nobody has run it on macOS or on Windows, from source or as a build. CI builds and type checks the shell on both, and builds no installer.
+- No `.bat` launcher has been run.
+- No agent turn has been run signed in, so what an agent does with a real account is not seen.
+- How fast the window draws on a real graphics card is not measured.
+- The Mac and Windows key rules (Cmd and Option labels, and the other system's modifier running nothing) were written to the code and not tried on those systems.
+
+Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
 
 <br>
 
