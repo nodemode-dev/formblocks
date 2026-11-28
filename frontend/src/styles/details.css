@@ -7,7 +7,7 @@
 .ui-details-label { color: var(--text-muted); font-size: var(--fs-11); }
 .ui-details-colour { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-2); min-width: 0; color: var(--text-primary); }
 .ui-details-pick { width: 100%; min-width: 0; height: var(--ctl-sm); padding: 0 var(--space-1); font-size: var(--fs-11); text-overflow: ellipsis; }
-.ui-details-turn { display: grid; align-items: center; min-width: 0; }
+.ui-details-turn { display: grid; align-items: center; min-width: 0; height: var(--ctl-sm); }
 .ui-details-turn > * { grid-area: 1 / 1 / 2 / 2; }
 .ui-details-turn > [hidden] { display: none; }
 .ui-details-height, .ui-details-rot, .ui-details-step { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
