@@ -51,6 +51,10 @@ File commands sent from outside the window wait for the person, like changes (`s
 - An `.ldr` or `.mpd` from another LDraw program opens with every part reference, submodel and step. Lines FormBlocks does not use (comments, unknown commands) are kept in place and written back.
 - `model.open` answers `issueCount` and the first issues; `model.report` lists them all. A file that is not UTF-8 is read as code page 1252.
 - A part the library does not have is kept, drawn as a warning box and saved unchanged.
+- A file over 64 MB or with more than 25,000 part lines (every submodel counted) is refused before it is read, and the open model stays as it was: the sentence says to open a smaller model or a submodel saved as a file of its own. Do not retry the same file; split it.
+- An empty file opens as an empty model named after the file. A submodel that uses itself opens, with the closing use kept as a marked box and named in `model.report`.
+- Every refusal names the file and says what to do next. A path that is not there says it may have been moved or deleted; ask the person for the right path.
+- The hide tool's hidden parts and the camera with its saved views are kept in a `.fblk` and left out of an exported `.ldr` or `.mpd`.
 
 ## After saving
 
