@@ -1018,7 +1018,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The context menu key and Shift+F10 open the same menu with the keyboard while the viewport or nothing has the focus: for the selection, beside its centre on the screen, or for the view at the viewport's centre. The arrow keys, Home and End move between its items, Enter chooses, and Esc or Tab closes it and gives the focus back. [our own design]
 - It closes on Esc, on a click or a right press anywhere outside it, on the wheel, on a move of the camera and when the window changes size. It is drawn above every panel and always fits inside the window, moved in from any edge it would cross; opening and closing it moves nothing else. [our own design]
 - It never opens from a right drag, which orbits or pans, nor while a ghost or held copies wait, when a right click lets them go (4.3, 5.4). Hidden parts are passed through, so a right click over one answers for what is behind it. [our own design]
-- Every action is a command already listed in this specification, so the menu adds no command of the engine; the window's own command to open it is `view.context_menu` (the context menu key, Shift+F10). [our own design]
+- Every action is a command already listed in this specification, so the menu adds no command of the engine; the window's own command to open it is `view.contextMenu`, Context Menu in Search Commands (the context menu key, Shift+F10), and the hide tool's is `edit.hideTool` (K). [our own design]
 
 ## 19. Saving a picture of the view
 
