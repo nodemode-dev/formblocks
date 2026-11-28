@@ -65,16 +65,52 @@ function withoutSystemKeys(c: WindowCommand): WindowCommand {
   return { ...c, keys, also };
 }
 
+export type KeyMap = Record<string, string[]>;
+
+export const chordsOf = (c: WindowCommand): string[] => [c.keys, ...(c.also ?? [])].filter((k): k is string => !!k);
+
 export class Commands {
   private readonly list: WindowCommand[] = [];
+  private readonly firsts = new Map<string, string[]>();
+  private changed: KeyMap = {};
+  private readonly keyWatchers = new Set<() => void>();
 
   add(...cmds: WindowCommand[]): void {
     for (const given of cmds) {
       const c = withoutSystemKeys(given);
+      this.firsts.set(c.id, chordsOf(c));
+      const own = this.changed[c.id];
+      if (own) this.give(c, own);
       const at = this.list.findIndex((x) => x.id === c.id);
       if (at >= 0) this.list[at] = c;
       else this.list.push(c);
     }
+  }
+
+  firstKeys(id: string): string[] { return this.firsts.get(id) ?? []; }
+
+  changedKeys(): KeyMap { return this.changed; }
+
+  holder(combo: string): WindowCommand | undefined { return this.list.find((c) => chordsOf(c).includes(combo)); }
+
+  setKeys(map: KeyMap): void {
+    if (JSON.stringify(map) === JSON.stringify(this.changed)) return;
+    this.changed = map;
+    for (const c of this.list) this.give(c, map[c.id] ?? this.firstKeys(c.id));
+    for (const fn of this.keyWatchers) fn();
+  }
+
+  onKeys(fn: () => void): () => void {
+    this.keyWatchers.add(fn);
+    return () => { this.keyWatchers.delete(fn); };
+  }
+
+  private give(c: WindowCommand, chords: string[]): void {
+    const [first, ...rest] = chords.filter((k) => !systemKey(k));
+    if (first) c.keys = first;
+    else delete c.keys;
+    if (rest.length) c.also = rest;
+    else delete c.also;
   }
 
   all(): WindowCommand[] { return this.list; }
