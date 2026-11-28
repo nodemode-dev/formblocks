@@ -2,6 +2,14 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The window and the engine keep one camera between them · 0.7.0 (src/ui/camera-sync.ts)
+
+`SPEC.md` 15.7. `camera-sync.ts` is the window's half of the camera: it answers the view's question on opening with `camera.get` (a pose only when the engine says the camera is `stored`), posts each settled pose the view hands it to `POST /api/camera/report` one after another, never two at once, and slides the view to every `camera` event except those carrying its own tag, which it makes once per window. An event the window caused itself is dropped rather than compared, because by the time it arrives the person may have moved on, and a comparison would pull the camera back. `cameraReported()` sends a pose still waiting in the settle timer at once and waits for every report to land, so "Save this view" saves the camera the person sees, not the one of half a second before. Checked headless with the sample car: an orbit reported once, an agent's `camera.view name=top` and `camera.projection` slid the view with no report back.
+
+## The angle readout names the pin or the axle a part turns on · 0.7.0 (src/ui/strings.ts, src/ui/placing.ts)
+
+A beam on a pin read "0° the hinge" in the readout and "Turning 1 part 30° about the hinge" in the status bar, because the window named the axis by its name, and the engine calls every joint's axis `hinge`. `part.pivot` now gives the joint (pin, axle, bar or hinge) beside it, and `S.turn.word` names an axis by its joint when there is one, else by its name; the name stays `hinge`, which the turn's rules still test. Checked headless on 9230 with the specification's Example 10 and 11 parts: the upper and the lower beam read "0° the pin", the axle "0° the axle"; layout shift 0.
+
 ## The Parts tab shows the engine's order and no longer sorts by itself · 0.7.0 (src/ui/parts-list.ts)
 
 The tab sorted its rows with its own comparer while the engine wrote the CSV in another order, so the saved list and the table disagreed (colours by number in the file, by name on screen), and turning the Number column round did nothing, because the direction only applied to the other columns. The engine now decides the order (`partslist.order`, see the engine's log): the tab sends `sort` and `reverse` with every `parts.list`, Copy and Save send the same, and the rows are shown as they come, the filter only leaving rows out. A click on a column heading asks again; the old rows stay until the answer is there and the scroller moves the kept nodes by key, so nothing is rebuilt. Walked headless at 1440 by 900, 4x CPU and a slow network, with the car: for each column, and Number turned round, the drawn rows equalled the first rows of the file `parts.list_save` wrote with the tab's sort; layout shift 0.
