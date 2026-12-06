@@ -12,97 +12,94 @@
 
 <p align="center">
   <img alt="version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-eef0f4?style=flat-square">
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
-  <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
-  <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
+  <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="Python and FastAPI" src="https://img.shields.io/badge/Python-FastAPI-009688?style=flat-square">
+  <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: in active development, functional" src="https://img.shields.io/badge/status-in%20active%20development%2C%20functional-d69e2e?style=flat-square">
+  <img alt="Status: live" src="https://img.shields.io/badge/status-live-d69e2e?style=flat-square">
 </p>
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="The FormBlocks window showing a small red car built from bricks: the parts palette on the left, the 3D view in the middle with the step strip under it, and the colours and the model's information on the right" width="100%">
+  <a href="https://formblocks.formai.tools/"><b>Download FormBlocks on formai.tools</b></a> ·
+  <a href="#run-it-from-source">Run it from source</a>
+</p>
+
+<br>
+
+<p align="center">
+  <img src="assets/screenshot.png" width="100%" alt="The FormBlocks window showing a small red car built from bricks: the parts palette on the left, the 3D view in the middle with the step strip under it, and the colours and the model's information on the right">
   <br>
   <sub>The sample car from the LDraw library's <code>models</code> folder, opened in the window.</sub>
 </p>
 
 <p align="center">
-  <a href="#what-it-is">What it is</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#the-parts-library">Parts library</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#everything-in-the-box">In the box</a> ·
   <a href="#built-for-agents">Agents</a> ·
+  <a href="#the-parts-library">Parts library</a> ·
   <a href="#under-the-hood">Under the hood</a> ·
-  <a href="#development">Development</a> ·
-  <a href="#licensing">Licensing</a>
+  <a href="#download">Download</a> ·
+  <a href="#run-it-from-source">Run from source</a>
 </p>
 
-## What it is
-
-FormBlocks is an open brick building app for anyone who designs models from bricks on a computer, whether by hand or with an agent program, and wants files that other LDraw programs open too. Its parts are the LDraw Parts Library, an open library of brick shapes kept by many authors at ldraw.org and licensed CC BY 2.0 and CC BY 4.0; FormBlocks fetches it once, only after you agree to the address, size and licence it shows, or reads a copy you already have, and never bundles it. It is written from its own functional specification in [`spec/`](spec), not from any other program.
+<br>
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h3>The open parts library</h3>Every part's number, description, category and keywords, searched as you type; the library's own colours; each part drawn from its files.</td>
-    <td width="33%" valign="top"><h3>One engine</h3>The engine owns the library, the model and every command. The window, the command line and agents all reach the same engine.</td>
-    <td width="33%" valign="top"><h3>Agent-ready</h3>An MCP server and a JSON command line over one catalogue; an agent can search parts but cannot agree to a download for you.</td>
+    <td width="25%" valign="top"><h3>The open parts library</h3>About 20,000 LDraw parts, searched by number, description, category and keywords as you type, in the library's own colours.</td>
+    <td width="25%" valign="top"><h3>Parts that seat</h3>A ghost shows where a part will sit before you drop it: on studs, clips on bars, hinge halves, pins in pin holes and axles through axle holes.</td>
+    <td width="25%" valign="top"><h3>Local-first</h3>No account and no telemetry. Models stay on your computer, the engine listens on 127.0.0.1 only, and the library is fetched only when you agree.</td>
+    <td width="25%" valign="top"><h3>Agent-ready</h3>The window, a JSON command line and an MCP server run one catalogue of commands, and the window asks before an outside agent changes anything.</td>
   </tr>
 </table>
 
-> [!IMPORTANT]
-> **Status:** in active development, functional. In the window you can choose or fetch the parts library, find parts in the palette, place them with the pointer in the 3D view where they seat on studs (including across a gap, resting on the tops of what is under them) and, with the clip, hinge, pin and axle parts, on bars, on each other's hinge halves and on pins and axles in beams, drag placed parts and copies of them, select with the pointer or a box, turn parts by the pointer on a pivot dial in angle steps from 90 degrees down to 1 (a hinge half turns about its hinge, and a beam about its pin), type an exact angle on the dial, copy, cut and paste parts, pick by kind, and use the stamp, brush and sampler on keys, colour parts, nudge, hide, pack parts into submodels, add and walk building steps with the earlier steps dimmed, read the model tree and the details of a part.
->
-> You can also count what a model needs in the Parts tab and save it as CSV, read and edit the model's name, description, author and licence beside its counts and size in the Info tab, fold and resize the right column's three sections, tell real overlaps from parts that nest by design, save a picture of the view (and one picture per step), and save and open `.fblk`, `.ldr` and `.mpd` files.
->
-> A row of tool buttons holds the stamp, brush, sampler, move handles, pivot tool, hide tool and pick mode, each also on a key; the hide tool hides what you click or box. A right click in the 3D view opens a menu for the part or the view, and a small view menu in its corner holds the preset views, fit, perspective or orthographic and saved views kept in the `.fblk` file. Details takes a typed turn and a colour, a part can be pinned to the top of Recent, and the Keys page of Preferences changes any key.
->
-> The agent dock runs Claude Code, Codex, Cursor and Antigravity beside the model. Not yet in the window: ball joints, a limit on how far a hinge opens, a small picture on each row of the model tree, and Preferences for strict seating, edge lines and the ground. [docs/MANUAL.md](docs/MANUAL.md) walks through all of it and ends with what does not work yet.
+<br>
 
-## Quick start
+## Features
 
-**Requires:** Node 22.12 or newer and Python 3.12 or newer; Rust only for the desktop app.
+<table>
+  <tr>
+    <td width="50%" valign="top"><h3>Placing and snapping</h3>Pick a part and its ghost rests on whatever is under its whole footprint, across a gap too, seating on studs as you move. Clips grip bars, hinge halves meet, pins seat in pin holes and axles slide through axle holes, each found from the part's own shape. Snapping never turns a part for you.</td>
+    <td width="50%" valign="top"><h3>Turning and editing</h3>The pivot tool turns a part on its pin, axle, bar or hinge in steps from 90 degrees down to 1, or to an angle you type. Move, copy, cut and paste, drag copies, use the stamp, brush and sampler, nudge with the keys, and select with the pointer, a box or by kind.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><h3>Steps and submodels</h3>Build in steps with the earlier ones dimmed, walk them in a strip with a chip per step, read the model tree in step order, and pack parts into submodels you rename and unpack.</td>
+    <td width="50%" valign="top"><h3>The parts list</h3>The Parts tab counts what the model needs by part and colour, for the whole model, a submodel or a step, and saves it as a CSV with LDraw part and colour numbers that a spreadsheet opens directly.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><h3>The 3D view</h3>Six preset views, fit, perspective or orthographic, and views you save, name and reorder, kept in the <code>.fblk</code> project. A right-click menu acts on the part under the pointer, the selection or empty space, and the hide tool hides what you click or box.</td>
+    <td width="50%" valign="top"><h3>Keys and Preferences</h3>Every command has a key, and the Keys page of Preferences changes any of them, asking Swap or Cancel when a key is in use. On a Mac, Command stands where Ctrl does. A row of tool buttons holds the stamp, brush, sampler, move handles, pivot, hide and pick mode.</td>
+  </tr>
+</table>
 
-```sh
-git clone https://github.com/nodemode-dev/formblocks.git
-cd formblocks
-./formblocks_oc_install    # the engine's venv and the window's packages, once
-./formblocks               # starts the engine and the window; open http://localhost:5330 in a browser
-```
+Every feature in detail, ending with what it does not do yet: [`docs/MANUAL.md`](docs/MANUAL.md). The specification FormBlocks is written from: [`spec/`](spec).
 
-The launcher opens no browser by itself and runs until you close its terminal. On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. `./formblocks doctor` checks the toolchain, the installs and the ports.
+## Everything in the box
 
-**What it needs:**
+- **Parts library:** choose a library folder you already have or fetch the official one after you agree; search as you type, favourites, Recent with pinned parts, your own order of categories, and a moved part number that follows to its new one.
+- **Placing:** the ghost and its stud marks, seating on studs including across a gap, clips on bars, hinge halves on each other, pins and axles in beams, plates with a clip, handle or hinge finger on studs, and an overlap check judged on the parts' real shapes that keeps apart parts that nest by design.
+- **Editing:** drag placed parts and copies of them, move handles, the pivot dial with a typed angle, copy, cut and paste, the stamp, brush and sampler on keys, nudge, hide and Show All, select by pointer, box or kind, and one undo step for each change.
+- **Colours:** the library's own colour table, a colour per part, and a colour chosen from a list in Details.
+- **Model:** building steps with the earlier ones dimmed, submodels, the model tree, the details of a part with a typed turn about X, Y or Z, and an Info tab with the model's name, description, author and licence beside its counts and size.
+- **Parts tab:** counts by part and colour for the model, a submodel, up to the step shown or this step only, copied or saved as CSV, in the same order the command line and agents see.
+- **Pictures:** Save Picture at the view's size, 2x, 4x or a typed size, on white or transparent, and one picture per step into a folder.
+- **The window:** a right column whose three sections fold and resize, panels that fit short windows, the agent dock (Ctrl+J), Preferences with a Building page and a Keys page, and a dark theme by default.
+- **Desktop:** a Tauri 2 shell that starts its frozen engine, says why in a dialog when a start fails, keeps its port from one start to the next, and ships the licence texts of what it carries.
 
-- A computer you can run Python and Node on (it was run on Linux; macOS and Windows are made to work and were not run), and a browser, or the desktop app.
-- The LDraw Parts Library, about 147 MB as one archive and about 20,000 parts. It is not part of FormBlocks. On the first start the window asks whether to use a library folder you already have or to fetch the official one; nothing is downloaded until you press the fetch button, and only you can press it.
-- A browser or webview with WebGL 2: without it the 3D view stays blank.
-- No account, no sign-in and no network except that one fetch. The first use of a library takes a little while to index.
-- Agent programs (Claude Code, Codex, Cursor, Antigravity) are optional, are the makers' own, and each needs its own sign-in with its maker.
+### Not yet
 
-| Service | Address | Notes |
-| --- | --- | --- |
-| Window | http://localhost:5330 | Vite, this computer only; `./formblocks frontend` alone |
-| Window preview | http://localhost:5331 | `npm run preview` in `frontend/` after a build |
-| Engine | http://127.0.0.1:8330 | `FORMBLOCKS_PORT` moves it; `./formblocks backend` alone |
+Ball joints, gears and flexible parts; a limit on how far a hinge or a beam turns; a small picture on each row of the model tree; and Preferences for strict seating, edge lines and the ground. [`docs/MANUAL.md`](docs/MANUAL.md#what-does-not-work-yet) keeps the full list.
 
-The desktop app: `./formblocks install-desktop`, then `./formblocks desktop dev` to run it or `./build_app` to build and install it. The bundle takes the app's icons from `src-tauri/icons`, made from the owner's art in `assets/`.
+### Formats
 
-## The parts library
-
-FormBlocks needs the LDraw Parts Library on your computer, about 147 MB as one archive. It never ships with the app. Either point FormBlocks at a copy you already have (a folder holding `parts`, `p` and `LDConfig.ldr`, read in place and never written to), or let it fetch the archive from `https://library.ldraw.org/library/updates/complete.zip` after it has shown you the address, the size the server reports, the licence and whose work it is.
-
-```sh
-./formblocks cli library status                 # found or not, where, the update, the consent text
-./formblocks cli library use ~/ldraw             # use a library you already have
-./formblocks cli library fetch --i-consent "https://library.ldraw.org/library/updates/complete.zip CC BY 2.0 and CC BY 4.0"
-./formblocks cli library check-update           # ask the server whether a newer archive is offered
-./formblocks cli parts search brick 2 x 4       # 3001 first
-./formblocks cli parts show 3023                # a moved number follows to 3023b
-./formblocks cli part-mesh 3001                 # triangles, edges, bounds, and whether the cache answered
-./formblocks cli colours                        # the library's own colours
-```
-
-The fetch runs only with your consent, given on the library card in the window or with `--i-consent` naming the address and the licence at the command line. An agent cannot give it: the engine refuses a fetch asked by an agent, even one that names both. `FORMBLOCKS_LDRAW_DIR` names a library folder for the engine and the command line when your settings name none. The parts are the work of the library's many authors, under CC BY 2.0 and CC BY 4.0; [NOTICE.md](NOTICE.md) carries the attribution FormBlocks shows.
+- **Native:** `.fblk` projects, which keep the model, hidden parts and saved views
+- **LDraw in and out:** `.ldr` and `.mpd`, read by other LDraw programs; a saved model holds references to parts, never a part file's own lines, and hidden parts are left out
+- **Parts list:** CSV with LDraw part and colour numbers
+- **Pictures:** PNG of the view or of each step
 
 ## Built for agents
+
+The window, the command line and the MCP server call the same catalogue of commands, so an agent builds in the model you have open. Every `cli` subcommand prints JSON, so an agent can read the library's status, search parts, read a part's mesh counts and place, move, colour and count parts.
 
 ```sh
 ./formblocks mcp                       # the MCP server on stdio
@@ -115,73 +112,75 @@ The fetch runs only with your consent, given on the library card in the window o
 
 A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)). Two skill packs live in [`skills/`](skills): `formblocks-harness`, for changing this code, and `formblocks-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`.
 
-The agent dock in the window (Ctrl+J) holds Chat for Claude Code, a terminal tab for each of Claude Code, Codex, Cursor and Antigravity, and a plain shell; each tab is connected to this engine with a token of its own that is revoked when the tab closes. A program that is not installed shows the line that installs it and nothing is run for you. An agent program started outside the window with `./formblocks claude` (or `codex`, `cursor`, `antigravity`) reads the model freely, and the window asks you before it changes anything: **Deny**, **Allow once** or **Always allow**, with a read-only Outside agents tab logging each call.
+The agent dock in the window (Ctrl+J) holds Chat for Claude Code, a terminal tab for each of Claude Code, Codex, Cursor and Antigravity, and a plain shell; each tab reaches this engine with a token of its own that is revoked when the tab closes. A program that is not installed shows the line that installs it and nothing is run for you. An agent program started outside the window reads the model freely, and the window asks you before it changes the model or a file: **Deny**, **Allow once** or **Always allow**, with a read-only Outside agents tab logging each call. Fetching the parts library is the one thing an agent is always refused, because only you can agree to that download. What each program gets: [`docs/AGENT_DOCK.md`](docs/AGENT_DOCK.md).
 
-[docs/AGENT_DOCK.md](docs/AGENT_DOCK.md) says what each program gets and what was run; all four programs were real there (none signed in, so no turn with a model was run). Every `cli` subcommand prints JSON, so an agent can read the library's status, search parts and read a part's mesh counts; fetching the library is the one thing it is refused, because only you can agree to that download.
+## The parts library
 
-## What FormBlocks sends over the network
+FormBlocks needs the LDraw Parts Library on your computer, about 147 MB as one archive and about 20,000 parts. It never ships with the app. Either point FormBlocks at a copy you already have (a folder holding `parts`, `p` and `LDConfig.ldr`, read in place and never written to), or let it fetch the archive from `https://library.ldraw.org/library/updates/complete.zip` after it has shown you the address, the size the server reports, the licence and whose work it is.
 
-Nothing, unless you ask. It has no account and no telemetry, and the engine listens on 127.0.0.1 only. It reaches one server, `library.ldraw.org`, and only when you ask: to fetch the parts library after your consent, to show the archive's current size on the library card, or when you choose "Check for an update". It never checks for updates by itself. When an agent program is missing, the dock shows the line that installs it and never runs it.
+```sh
+./formblocks cli library status                 # found or not, where, the update, the consent text
+./formblocks cli library use ~/ldraw             # use a library you already have
+./formblocks cli library fetch --i-consent "https://library.ldraw.org/library/updates/complete.zip CC BY 2.0 and CC BY 4.0"
+./formblocks cli library check-update           # ask the server whether a newer archive is offered
+./formblocks cli parts search brick 2 x 4       # 3001 first
+./formblocks cli parts show 3023                # a moved number follows to 3023b
+./formblocks cli part-mesh 3001                 # triangles, edges, bounds, and whether the cache answered
+./formblocks cli colours                        # the library's own colours
+```
+
+The fetch runs only with your consent, given on the library card in the window or with `--i-consent` naming the address and the licence at the command line; the engine refuses a fetch asked by an agent, even one that names both. `FORMBLOCKS_LDRAW_DIR` names a library folder for the engine and the command line when your settings name none. The parts are the work of the library's many authors, under CC BY 2.0 and CC BY 4.0; [`NOTICE.md`](NOTICE.md) carries the attribution FormBlocks shows.
 
 ## Under the hood
 
-- **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and layers from one tokens file, dark by default.
-- **Engine:** Python and FastAPI, bound to 127.0.0.1; every route needs the window's key, and every write is the person's.
-- **Parts library:** `backend/app/library/` finds or fetches the library, indexes its 20,000 listed parts once and searches them on every keystroke, and reads the colour table; the engine holds it in `backend/app/services/library_host.py` and serves it under `/api/library`, `/api/parts` and `/api/colours`.
+- **Engine:** Python and FastAPI, bound to 127.0.0.1; every route needs the window's key, and every write is the person's. Commands live in a registry in `backend/app/cmd/`, each a module that registers itself.
+- **Window:** vanilla TypeScript and Vite with no UI framework and a WebGL 2 view; colours, spacing and layers come from one tokens file, dark by default.
+- **Parts library:** `backend/app/library/` finds or fetches the library, indexes its listed parts once and searches them on every keystroke, and reads the colour table; the engine serves it under `/api/library`, `/api/parts` and `/api/colours`.
 - **Part meshes:** `backend/app/mesh/` flattens a part's files into one mesh with `numpy` and keeps it on disk, keyed by the library update, so a part is flattened once.
-- **Settings:** the person's choices (library folder, quality, category order, favourites, grid step, snap and overlap) in `settings.json` in the data folder, at `/api/settings`.
-- **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
-- **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
+- **Settings:** the library folder, quality, category order, favourites, grid step, snap, overlap and keys in `settings.json` in the data folder, at `/api/settings`.
+- **Desktop:** a Tauri 2 shell that starts the engine frozen by PyInstaller beside the window.
+- **Network:** nothing unless you ask. The one server FormBlocks reaches is `library.ldraw.org`, to fetch the library after your consent, to show the archive's size on the library card, or when you choose Check for an update. It never checks for updates by itself.
 
-## Development
+## Download
 
-`./formblocks help` prints the commands in this table. On Windows the launcher is `formblocks.bat`; no `.bat` file has been run.
+| Platform | Download | Release |
+|---|---|---|
+| macOS | [Download FormBlocks for macOS](https://formai.tools/get/formblocks/macos) | [FormBlocks releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formblocks-v&expanded=true) |
+| Windows | [Download FormBlocks for Windows](https://formai.tools/get/formblocks/windows) | [FormBlocks releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formblocks-v&expanded=true) |
+| Linux | [Download FormBlocks for Linux](https://formai.tools/get/formblocks/linux) | [FormBlocks releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formblocks-v&expanded=true) |
 
-| Command | What it does |
-| --- | --- |
-| `./formblocks` (none), `boot`, `dev` | boot the engine (8330) and the window (5330) together |
-| `install [--lite]` | install the engine venv and the window's packages (--lite is accepted and installs the same) |
-| `install-desktop` | install PyInstaller and check the Rust and Tauri toolchain |
-| `backend` | boot the engine only |
-| `frontend` | boot the window only |
-| `build` | production build of the frontend into frontend/dist |
-| `serve` | serve the built window from the engine on 127.0.0.1:8330 |
-| `freeze` | freeze the engine (PyInstaller onedir) into src-tauri/engine |
-| `desktop dev\|build` | run or bundle the desktop app; build passes --config <file> on to the bundler |
-| `doctor` | check the toolchain, installs and ports |
-| `mcp` | the engine's MCP server over stdio |
-| `cli [command] [args]` | run a catalogue command from the command line |
-| `agents sync\|check\|status\|install [--dry-run]` | mirror skills into .claude/skills and .agents/skills and write agents/manifest.json; check the kit; say per program what FormBlocks has given it (status [--json]); register FormBlocks with Claude Code, Codex, Cursor and Antigravity |
-| `claude\|codex\|cursor\|antigravity [--print-config] [args]` | start that agent program in this folder with FormBlocks' MCP server attached |
-| `clean [--all]` | remove build output (--all also the engine venv and node_modules) |
-| `version` | the version and build (also --version) |
-| `help` | this text |
+All FormBlocks builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler) from [`apps/formblocks.json`](apps/formblocks.json); this repo holds the source. The app needs a webview with WebGL 2, and the parts library on first start.
 
-Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and agents alike. [`spec/`](spec) is the authority on what FormBlocks does: write from it, and from the public LDraw documentation, never from another program. [CONTRIBUTING.md](CONTRIBUTING.md) says what CI runs, [docs/](docs) how FormBlocks came from the family's template and how it is released.
+## Run it from source
+
+Prefer it in your browser, or want to contribute? Run the web UI straight from this repo.
+
+**Requires:** Python 3.12+ and Node 22.12+; Rust only for the desktop app.
+
+```sh
+git clone git@github.com:nodemode-dev/formblocks.git
+cd formblocks
+./formblocks_oc_install    # the engine's venv and the window's packages, once
+./formblocks               # engine on 127.0.0.1:8330, web UI at http://localhost:5330
+```
+
+The launcher opens no browser by itself and runs until you close its terminal. `./formblocks help` lists every command, and `./formblocks doctor` checks the toolchain, the installs and the ports. `./formblocks install-desktop` then `./formblocks desktop dev` opens the desktop window instead, and `./build_app` builds and installs the desktop app. On Windows use `formblocks_oc_install.bat`, `formblocks.bat` and `build_app.bat`. `FORMBLOCKS_PORT` moves the engine and `FORMBLOCKS_DATA_DIR` moves the data folder. The wiki's [Building](.docs/wiki/Building.md) page covers building in detail.
+
+**Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to FormCompiler. Read [`CLAUDE.md`](CLAUDE.md) first; its laws bind people and agents alike. Write from [`spec/`](spec) and the public LDraw documentation, never from another program. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md). Report security issues privately as [`SECURITY.md`](SECURITY.md) describes.
 
 ## Repository
 
-`backend/` the engine (`app/library/` the parts library, `app/mesh/` part meshes, `app/ldraw/` the LDraw reader, `app/routers/` the routes) · `frontend/` the window · `src-tauri/` the desktop shell · `setup/` install and boot scripts · `skills/` agent skill packs · `spec/` the functional specification · `apps/` the proposed registry entry and portal row · `docs/` the manual (`MANUAL.md`), the agent dock page and how it is made and released
+| Path | What it is |
+|---|---|
+| `backend/` | FastAPI engine: `app/library/` the parts library, `app/mesh/` part meshes, `app/ldraw/` the LDraw reader, `app/cmd/` the commands, `app/routers/` the routes |
+| `frontend/` | Vanilla TypeScript and Vite window: the 3D view, palettes, panels, the model tree, Preferences and the agent dock |
+| `src-tauri/` | Tauri 2 desktop shell |
+| `setup/` | the install and boot scripts behind `./formblocks` |
+| `skills/` | the agent skill packs |
+| `spec/` | the functional specification |
+| `apps/` | the registry entry and the portal row |
 
-Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md) · Conduct: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) · Security: [`SECURITY.md`](SECURITY.md) · Notices: [`NOTICE.md`](NOTICE.md)
-
-## Status
-
-In active development, functional. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux only. Desktop builds come from formcompiler.
-
-Proven, on Linux x64:
-- The engine and the window run from source against the full official library of release 2026-10, the window in a headless browser with software rendering.
-- A desktop build was made three times (a deb, an rpm and an AppImage, unsigned). Each started its frozen engine, drew the window and showed the sample car under a virtual display, and closing it ended every process. A start that fails shows the engine's reason in a dialog instead of hanging.
-- All four agent programs were run for real, none signed in: Claude Code, Codex, Cursor's agent and Antigravity. Each was found, started from a dock tab and from the launcher, and given a token that opened the engine's `/mcp` and nothing else, and it stopped working when the tab closed.
-
-Not proven:
-- Nobody has run it on macOS or on Windows, from source or as a build. CI builds and type checks the shell on both, and builds no installer.
-- No `.bat` launcher has been run.
-- No agent turn has been run signed in, so what an agent does with a real account is not seen.
-- How fast the window draws on a real graphics card is not measured.
-- The Mac and Windows key rules (Cmd and Option labels, and the other system's modifier running nothing) were written to the code and not tried on those systems.
-
-Releases are made by the family's compiler from [`apps/formblocks.json`](apps/formblocks.json), never by this repository.
+Docs: [`CHANGELOG.md`](CHANGELOG.md), [`docs/MANUAL.md`](docs/MANUAL.md), [`docs/AGENT_DOCK.md`](docs/AGENT_DOCK.md), [`docs/RELEASE.md`](docs/RELEASE.md), [`.docs/wiki`](.docs/wiki) · Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Conduct: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
 
 <br>
 
@@ -194,8 +193,8 @@ Releases are made by the family's compiler from [`apps/formblocks.json`](apps/fo
 | [@nodemode-ai](https://github.com/nodemode-ai) | Owner |
 | [@gbarnai](https://github.com/gbarnai) | Co-owner |
 
-## Licensing
+## License
 
-FormBlocks is licensed under the Apache License 2.0 ([LICENSE](LICENSE), SPDX `Apache-2.0`). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [NOTICE.md](NOTICE.md). The LDraw Parts Library is not part of FormBlocks: it is the work of its many authors under CC BY 2.0 and CC BY 4.0, fetched by you, and credited in [NOTICE.md](NOTICE.md) and in the app.
+FormBlocks is licensed under the Apache License 2.0 ([`LICENSE`](LICENSE), SPDX `Apache-2.0`). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [`NOTICE.md`](NOTICE.md). The LDraw Parts Library is not part of FormBlocks: it is the work of its many authors under CC BY 2.0 and CC BY 4.0, fetched by you, and credited in [`NOTICE.md`](NOTICE.md) and in the app.
 
 <sub>LEGO, BrickLink and BrickLink Studio are either registered trademarks or trademarks of the LEGO Group in the United States and/or other countries. LDraw is a trademark owned and licensed by the Estate of James Jessiman. FormBlocks is not affiliated with or endorsed by the LEGO Group or by LDraw.org; the names describe file formats and compatibility only.</sub>
