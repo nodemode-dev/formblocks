@@ -2,6 +2,11 @@
 
 Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
+## A part held against a side face anchors on a stud or anti-stud facing it · 0.8.0 (held.py)
+
+A person reported that snap points are "generally only on the bottom". `anchor` treated a face that is neither up nor down as having no stud connection: it took a connector of another kind or the bottom centre, so a plate tipped onto its side and pointed at the side of a brick with a stud on its side was placed by its bottom centre and seated only when that centre fell within the snap's reach of the side stud. It now tries first the held part's studs and anti-studs (the face kinds) whose turned axis points into the face, `dot(axis, normal) <= -cos 45`, nearest the grip or the bottom centre, and falls back to the old rule. Which pair actually forms is still the snap's decision (`registry.mate`), so a held stud that points into a face with no anti-stud seats on nothing, as before.
+No outside connection data was used: the rule follows from the part's own derived connectors and the face the ray met (`spec/CONNECTIONS.md`, step 2 of the drag). Checked on a test library made for the walk (a 1 x 1 box with a `stud.dat` turned to +X, and a 1 x 2 plate): with the plate turned so its anti-studs face -X and `part.fit` along rays at scene heights 8, 12 and 16 against the side, the engine before the change seated only at 8 and left the plate 14 LDU off at 12 and 16; after it, all three seated the plate's anti-stud 1 on the side stud with a mark at the stud.
+
 ## The overlap threshold stays "thicker than 1 LDU", and a seated pin is a fitted pair · 0.6.0 (overlap.py, solid.py; no code changed)
 
 The default is still the proposed one; the owner has not decided what counts as an overlap. 0.5.0 left one question: the check missed 2 of its 158 constructed faults, a 2 by 4 brick sunk 1 LDU into another's top and a 1 by 1 plate pushed 1 LDU into a brick's side. Should the rule be "thicker than 1 LDU", "at least 1 LDU", or need a test finer than the 1 LDU cells near the threshold?
