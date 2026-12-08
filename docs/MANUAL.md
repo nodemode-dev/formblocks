@@ -1,6 +1,6 @@
 # FormBlocks manual
 
-This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.7.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
+This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.8.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
 
 Contents: [Starting](#starting-and-the-parts-library) · [The window](#the-window) · [A first model](#a-first-model-a-little-car) · [Finding parts and colours](#finding-parts-and-colours) · [Placing, snapping and the grid](#placing-snapping-and-the-grid) · [Moving, turning and deleting](#moving-turning-and-deleting) · [Selecting](#selecting) · [Submodels](#submodels) · [Steps](#steps) · [The Parts tab](#the-parts-tab-and-its-csv) · [The Info tab](#the-info-tab) · [Save Picture](#save-picture) · [Files](#files) · [Preferences and themes](#preferences-and-themes) · [Keys and mouse](#keys-and-mouse) · [The agent dock](#the-agent-dock) · [What does not work yet](#what-does-not-work-yet)
 
@@ -578,7 +578,7 @@ All four programs were real programs when this manual was checked, and none was 
 
 ## What does not work yet
 
-This is 0.7.0, in active development and functional. Here is what is not there, and what is not proven.
+This is 0.8.0, in active development and functional. Here is what is not there, and what is not proven.
 
 **Not built in the window yet**
 
@@ -591,7 +591,9 @@ This is 0.7.0, in active development and functional. Here is what is not there, 
 - An "Open alone" view of a submodel by itself; a submodel is edited in place (double-click a use, or select it and press Enter).
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
-- Instruction pages, photoreal rendering, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
+- Instruction pages in the window itself: since 0.8.0 an agent with the `formblocks-manual` skill pack makes a printable booklet (HTML and PDF) from a model's steps, but there is no booklet view in the window.
+- Cameras and lights kept in the model file, photoreal rendering, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
+- Several views: a view that is not the one worked in is drawn flat and cannot be changed to perspective until it is clicked; the layout is kept in the window, not in the project file.
 
 **Not proven**
 

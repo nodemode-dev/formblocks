@@ -2,7 +2,7 @@
 
 FormBlocks is an Apache-2.0 brick building app for macOS, Linux and Windows. You find parts in the open LDraw parts library, place and snap them in a 3D view, colour them, build in steps, count what the model needs, save LDraw files and pictures, and an agent program can do the same through the engine's command line and MCP server.
 
-Version: 0.7.0 (in active development, functional).
+Version: 0.8.0 (in active development, functional).
 
 ## Start here
 
