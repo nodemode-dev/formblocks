@@ -3,7 +3,7 @@ import { GRID_LDU, settings } from '../io/settings';
 import { setClickPort, setEmptyDoubleClick, setPaintPort } from '../view/click-hub';
 import { viewExtras } from '../view/extras';
 import { handlesOn, setHandles } from '../view/move-hub';
-import { commands, type WindowCommand } from './commands';
+import { commands, type KeyMap, type WindowCommand } from './commands';
 import { anyDialogOpen } from './dialogs';
 import { currentColour } from './current-colour';
 import { docStore } from './doc-store';
@@ -62,6 +62,33 @@ function tipOrRoll(which: 'right' | 'forward', sign: number, byStep: boolean): v
   if (byStep) turnByStep(a.axis, sign * a.sign);
   else turn(a.axis, sign * a.sign);
 }
+
+function turnHalf(axis: Axis, sign: number): void {
+  if (turnDrag(axis, sign / 2)) return;
+  if (holding()) { turnHeld(axis, sign / 2); return; }
+  if (!some()) return;
+  void runCommand('part.rotate', { ids: selected(), axis, angle: sign * 45 });
+}
+
+function tipHalf(sign: number): void {
+  const a = along('right');
+  turnHalf(a.axis, sign * a.sign);
+}
+
+const ARROWS = ['Left', 'Right', 'Up', 'Down'] as const;
+
+export const arrowTurnKeys = (): KeyMap => {
+  const map: KeyMap = {};
+  for (const a of ARROWS) {
+    map[`edit.turn${a}`] = [`Arrow${a}`];
+    map[`edit.turnHalf${a}`] = [`Shift+Arrow${a}`];
+  }
+  Object.assign(map, {
+    'edit.nudgeLeft': ['Mod+ArrowLeft'], 'edit.nudgeRight': ['Mod+ArrowRight'], 'edit.nudgeIn': ['Mod+ArrowUp'], 'edit.nudgeOut': ['Mod+ArrowDown'],
+    'edit.nudgeUp': ['Mod+Shift+ArrowUp'], 'edit.nudgeDown': ['Mod+Shift+ArrowDown'],
+  });
+  return map;
+};
 
 function nextAngle(): void {
   void runCommand('angle.next').then(() => settings.refresh());
@@ -286,6 +313,14 @@ commands.add(
   c('edit.tipStepBack', TS.tipBack, ed, 'rotate', 'Alt+Shift+T', () => tipOrRoll('right', -1, true)),
   c('edit.rollStep', TS.roll, ed, 'rotate', 'Alt+Y', () => tipOrRoll('forward', 1, true)),
   c('edit.rollStepBack', TS.rollBack, ed, 'rotate', 'Alt+Shift+Y', () => tipOrRoll('forward', -1, true)),
+  c('edit.turnLeft', TS.left, ed, 'rotate', 'Mod+ArrowLeft', () => turn('y', -1)),
+  c('edit.turnRight', TS.right, ed, 'rotate', 'Mod+ArrowRight', () => turn('y', 1)),
+  c('edit.turnUp', TS.up, ed, 'rotate', 'Mod+ArrowUp', () => tipOrRoll('right', 1, false)),
+  c('edit.turnDown', TS.down, ed, 'rotate', 'Mod+ArrowDown', () => tipOrRoll('right', -1, false)),
+  c('edit.turnHalfLeft', TS.halfLeft, ed, 'rotate', 'Mod+Shift+ArrowLeft', () => turnHalf('y', -1)),
+  c('edit.turnHalfRight', TS.halfRight, ed, 'rotate', 'Mod+Shift+ArrowRight', () => turnHalf('y', 1)),
+  c('edit.turnHalfUp', TS.halfUp, ed, 'rotate', 'Mod+Shift+ArrowUp', () => tipHalf(1)),
+  c('edit.turnHalfDown', TS.halfDown, ed, 'rotate', 'Mod+Shift+ArrowDown', () => tipHalf(-1)),
   c('angle.next', TS.next, S.group.view, 'rotate', 'A', nextAngle),
   c('edit.pivotTool', TS.pivot, ed, 'rotate', 'J', () => togglePivotTool()),
   c('edit.nudgeLeft', E.left, ed, 'prev', 'ArrowLeft', () => nudge(-1, 0, 0, false)),

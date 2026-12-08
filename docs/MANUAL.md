@@ -221,6 +221,8 @@ A typed turn is one undo step, turns about the part's own origin, follows every 
 
 Those keys turn by the **angle step**, which starts at 90°, a quarter turn, because a quarter turn leaves a part where its studs can seat again. The step is one of 90°, 45°, 22.5°, 15°, 5° and 1°. Press **A**, or click the angle in the status bar, to go to the next one; it is your setting like the grid step and is kept from one start to the next. Hold **Alt** with R, T or Y (Alt+Shift reverses) to turn by the angle step instead of a quarter turn, on a part you hold, a selection you are dragging or a selection standing still. Each key press on a standing selection is one step you can undo.
 
+The arrow keys turn too, with **Ctrl** (Cmd on a Mac): **Ctrl+Left** and **Ctrl+Right** turn a quarter turn about the vertical axis, **Ctrl+Up** and **Ctrl+Down** tip a quarter turn about the left to right axis, and **Ctrl+Shift** with an arrow does the same by 45°. If you come from a program where the plain arrows turn the part, switch on **Arrow keys turn parts** on the Keys page of Preferences: then the arrows turn, Shift with an arrow turns by 45°, Ctrl with an arrow nudges and Ctrl+Shift+Up or Down nudges up or down. Switching it off puts those keys back.
+
 ### Turning with the pointer
 
 Whenever parts are selected and nothing is held or dragged, a **pivot dial** shows in the viewport: one green ring lying flat about the vertical axis through the middle of the selection, a little wider than the selection. Press on the ring and drag along it to turn the selection about that axis in angle steps; hold **Shift** to turn in whole degrees. The parts turn in place as you drag, and the status bar says "Turning 1 part 45° about Y: let go to put down, Shift for whole degrees, Esc to put back." Letting go is one undo step, "Rotate"; Esc, or losing the pointer, puts the parts back and leaves no step.
@@ -456,6 +458,9 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | T, Shift+T | Tip a quarter turn about the left to right axis, and back |
 | Y, Shift+Y | Roll a quarter turn about the front to back axis, and back |
 | Alt+R, Alt+T, Alt+Y (with Shift to reverse) | The same turns by the angle step instead of a quarter turn |
+| Ctrl+Left, Ctrl+Right | Turn a quarter turn about the vertical axis, anticlockwise or clockwise seen from above |
+| Ctrl+Up, Ctrl+Down | Tip a quarter turn about the left to right axis |
+| Ctrl+Shift with an arrow | The same turns and tips by 45° |
 | A | Next angle step: 90°, 45°, 22.5°, 15°, 5°, 1° |
 | J | Pivot tool: three rings, and a click sets the pivot; J again goes back to one ring |
 | Left, Right | Nudge one grid step left or right |

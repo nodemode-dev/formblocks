@@ -299,6 +299,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The arrow keys move the selection one grid step along the horizontal axis nearest to the screen's left and right (Left and Right) or into the screen (Up and Down). [S26; our own design]
 - Shift+Up and Shift+Down move the selection one grid step up or down. [S14; our own design]
 - Holding Alt with any nudge key moves by one LDU whatever the grid step. [S26; our own design]
+- Decided in 0.8.0: Ctrl with Left and Right turns the selection or the held part a quarter turn about the up axis (anticlockwise and clockwise seen from above), and Ctrl with Up and Down tips it a quarter turn about the screen's left to right axis; Ctrl+Shift with the same arrows turns or tips 45 degrees. A switch on the Keys page, "Arrow keys turn parts", swaps the two: the arrows turn, Shift with an arrow turns 45 degrees, Ctrl with an arrow nudges and Ctrl+Shift with Up or Down nudges up or down. The switch writes ordinary changed keys, so each key can still be changed alone afterwards. [our own design]
 - M shows move handles on the selection: three arrows along the model's axes; dragging one moves the selection along that axis only, in grid steps. [S14, S26]
 - The details panel shows the position and rotation of a single selected part as numbers; typing a value moves or turns it exactly. With several parts selected the fields show the selection's centre and typing moves them together. [S15; our own design]
 - Built in 0.7.0: the turn is three angles in degrees, about X, then Y, then Z of LDraw's axes, each from -360 to 360. A typed turn is one `part.rotate` about the part's own origin (about the middle of several parts that share one turn), so it follows every rule of a turn and is refused into another part with the overlap check on; several different turns, or a mirrored matrix, cannot be typed. The colour is chosen from the library's colours in a list, one `part.recolour` of the selection. [S15; our own design]
@@ -983,6 +984,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | R, T, Y (Shift reverses, Alt turns by the angle step, 5.2) | turn, tip, roll | [S24; our own design] |
 | A | next angle step: 90, 45, 22.5, 15, 5, 1 degrees (decided in 0.5.0) | [our own design] |
 | Arrow keys; Shift+Up, Shift+Down (Alt for one LDU) | nudge across; nudge up and down | [S14, S26; our own design] |
+| Ctrl with an arrow; Ctrl+Shift with an arrow | turn or tip a quarter turn; turn or tip 45 degrees (decided in 0.8.0, 5.3; swapped with the nudges by "Arrow keys turn parts") | [our own design] |
 | Space | drop the held ghost | [S22] |
 | S | snap on or off | [S29; our own design] |
 | G | next grid step | [S34; our own design] |
