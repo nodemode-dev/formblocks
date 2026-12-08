@@ -269,6 +269,19 @@
         "picture-round-trip",
         "verify"
       ]
+    },
+    {
+      "name": "formblocks-manual",
+      "sub_skills": [
+        "build-along",
+        "checking-the-manual",
+        "manual-director",
+        "page-layout",
+        "parts-callouts",
+        "step-design",
+        "step-pictures",
+        "submodel-callouts"
+      ]
     }
   ],
   "dock": {

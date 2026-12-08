@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Dock tabs get the manual pack too · 0.8.0 (app/services/agent_programs.py; setup/agents.py)
+
+The new `formblocks-manual` pack (instruction booklets from a model's steps) is for the same agents that drive the app, so Cursor's and Antigravity's dock folders get a copy beside `formblocks-driving` at each open (`SKILLS`), their `AGENTS.md` names it for booklets, and `./formblocks agents install` places it in the user skill folders as it does the driving pack (`USE_SKILLS`). `SKILL` stays the driving pack, the one the tab's note and guide point to first. The pack's scripts drive a running app through `./formblocks mcp` like the driving pack's, and draw a sub-assembly alone in a scratch model saved in the manual's folder, because the engine has no command that draws a submodel by itself (the window's "Open alone" of `SPEC.md` 10.3 is not built); saving the scratch model first is what keeps every picture from asking the person, since a picture outside the open model's folder asks each time.
+
 ## The one-engine lock is a lock of the system's, not a pid in a file · 0.8.0 (app/core/runtime.py)
 
 A person on Windows reported that the second start of FormBlocks refused with "already running ... engine process 10052" until they deleted `engine.lock` by hand. The lock was a pid written in a file and judged by asking whether that process lived. The desktop shell ends the engine with `TerminateJobObject`, so `release` never runs and the file stays; on Windows `OpenProcess` then answers yes for a process that has ended while any handle to it is open (the shell holds its child's) and for an unrelated process that was given the same id, which Windows reuses quickly. Either way the next start believed the dead engine was alive.

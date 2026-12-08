@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""Collect an instruction manual from a running FormBlocks through its MCP server. Standard library only.
+
+usage: collect_manual.py --out FOLDER [--model PATH.fblk] [--callouts] [--root DIR] [--connect HOST:PORT|auto]
+                         [--width W] [--height H] [--scale S] [--views SUBMODEL:STEP=VIEW ...]
+                         [--turns SUBMODEL:STEP=TURN ...] [--title T] [--author A] [--ages A]
+For the main model: each step's own parts (parts.list scope this_step, submodel uses as rows) and its picture
+(picture.save, white, no ground, earlier steps faded), a cover picture of the whole model, then the bill of materials
+(parts.list scope model). A submodel cannot be drawn alone in the open model, so when the model has submodels with uses,
+or with --callouts, the model must be saved at --model: a scratch model saved as FOLDER/parts-scratch.fblk takes the
+model inserted, draws each submodel's steps and finished picture with one use of it alone, then (--callouts) one
+picture per part and colour, and the saved model is opened again. Writes FOLDER/manifest.json (references/manifest-format.md). The window must be open, since the
+engine cannot draw by itself; each change waits for the person in the window when they have asked to be asked.
+The step shown and the submodel being edited are put back at the end.
+exit 0 written, 1 a call failed or was refused, 2 the server or the app could not be reached.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+
+REPLY_TIMEOUT = 300.0
+VIEWS = {"corner", "front", "back", "left", "right", "top", "bottom"}
+TURNS = {"quarter-left", "quarter-right", "half", "over"}
+
+
+class Failed(Exception):
+    pass
+
+
+class Session:
+    def __init__(self, command):
+        self.next_id = 0
+        self.proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+
+    def rpc(self, method, params=None):
+        self.next_id += 1
+        self.proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.next_id, "method": method, "params": params or {}}) + "\n")
+        self.proc.stdin.flush()
+        while True:
+            box = []
+            reader = threading.Thread(target=lambda: box.append(self.proc.stdout.readline()), daemon=True)
+            reader.start()
+            reader.join(REPLY_TIMEOUT)
+            if not box or not box[0]:
+                raise Failed("no reply to %s within %.0f s" % (method, REPLY_TIMEOUT))
+            reply = json.loads(box[0])
+            if reply.get("id") == self.next_id:
+                if "error" in reply:
+                    raise Failed("%s: %s" % (method, reply["error"].get("message")))
+                return reply["result"]
+
+    def notify(self, method):
+        self.proc.stdin.write(json.dumps({"jsonrpc": "2.0", "method": method}) + "\n")
+        self.proc.stdin.flush()
+
+    def call(self, name, arguments=None):
+        result = self.rpc("tools/call", {"name": name, "arguments": arguments or {}})
+        data = result.get("structuredContent") or {}
+        if result.get("isError"):
+            raise Failed("%s: %s" % (name, data.get("error") or result))
+        return data.get("result", data)
+
+    def close(self):
+        try:
+            self.proc.stdin.close()
+            self.proc.wait(10)
+        except (OSError, subprocess.TimeoutExpired):
+            self.proc.kill()
+
+
+def safe(name):
+    stem = os.path.splitext(name)[0]
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", stem).strip("-") or "model"
+
+
+def pairs(items, allowed=None, what="value"):
+    out = {}
+    for item in items or []:
+        where, _, value = item.partition("=")
+        sub, _, step = where.rpartition(":")
+        if not sub or not step.isdigit() or not value:
+            raise Failed("%s must read SUBMODEL:STEP=%s, not %r" % (what, what.upper(), item))
+        if allowed is not None and value not in allowed and not value.startswith("saved:"):
+            raise Failed("%s %r is not one of %s" % (what, value, ", ".join(sorted(allowed))))
+        out[(sub.lower(), int(step))] = value
+    return out
+
+
+ROW_KEYS = ("part", "number", "description", "colour", "colourName", "colourValue", "count", "submodel", "missing")
+
+
+def row_of(r):
+    return {k: r.get(k) for k in ROW_KEYS}
+
+
+def picture(session, path, step, view, opts, size, fade=True):
+    args = {"path": path, "step": str(step), "width": size[0], "height": size[1], "scale": opts.scale, "background": "white", "ground": False, "fade": fade}
+    if view.startswith("saved:"):
+        args["saved"] = view[len("saved:"):]
+    else:
+        args["view"] = view
+    written = session.call("cmd_picture_save", args)
+    if not written.get("written") or not os.path.isfile(path):
+        raise Failed("the picture of step %s was not written to %s" % (step, path))
+
+
+def walk(session, name, main, opts, views, turns):
+    if not main:
+        session.call("cmd_submodel_enter", {"name": name})
+    try:
+        listed = session.call("cmd_step_list")
+        steps = []
+        small = (opts.width // 2, opts.height // 2) if not main else (opts.width, opts.height)
+        for s in listed.get("steps", []):
+            n = s["number"]
+            session.call("cmd_step_goto", {"index": n})
+            rows = session.call("cmd_parts_list", {"scope": "this_step", "submodels": "row"}).get("rows", [])
+            if not rows:
+                raise Failed("step %d of %s adds no parts; delete it or move parts into it first" % (n, name))
+            view = views.get((name.lower(), n), "corner")
+            file = "%s-step-%02d.png" % (safe(name), n)
+            picture(session, os.path.join(opts.out, file), n, view, opts, small)
+            steps.append({"number": n, "name": s.get("name"), "picture": file, "view": view, "turn": turns.get((name.lower(), n)), "parts": [row_of(r) for r in rows]})
+            print("%s step %d: %d rows, %d parts" % (name, n, len(rows), sum(r.get("count", 0) for r in rows)))
+        return steps
+    finally:
+        if not main:
+            session.call("cmd_submodel_leave")
+
+
+def built(models, main):
+    times = {main: 1}
+    pending = True
+    while pending:
+        pending = False
+        for name in models:
+            if name == main:
+                continue
+            total = 0
+            for parent, steps in models.items():
+                if parent == name:
+                    continue
+                uses = sum(r["count"] for s in steps for r in s["parts"] if r.get("submodel") and str(r.get("part", "")).lower() == name.lower())
+                if uses:
+                    total += times.get(parent, 0) * uses
+            if times.get(name) != total:
+                times[name] = total
+                pending = True
+    return times
+
+
+def scratch(session, opts, subs, bom, views, turns):
+    if not opts.model or not opts.model.lower().endswith(".fblk") or not os.path.isfile(opts.model):
+        raise Failed("sub-assemblies and part pictures need --model with the full path of the model saved as .fblk, to open again afterwards")
+    print("A scratch model saved as parts-scratch.fblk in the manual folder draws each sub-assembly alone%s; then %s is opened again." % (" and each part" if opts.callouts else "", opts.model))
+    session.call("cmd_model_new")
+    session.call("cmd_model_save_as", {"path": os.path.join(opts.out, "parts-scratch.fblk")})
+    models, finished, pictures = {}, {}, {}
+    try:
+        if subs:
+            inserted = session.call("cmd_model_insert", {"path": opts.model})
+            names = set(inserted.get("submodels", []))
+            use = inserted.get("use", {}).get("id")
+            if use:
+                session.call("cmd_part_delete", {"ids": [use]})
+            for name in subs:
+                if name not in names:
+                    raise Failed("%s was renamed when the model was inserted into the scratch model; rename it in the model and try again" % name)
+                placed = session.call("cmd_part_place", {"part": name, "colour": 16, "position": [0, 0, 0]}).get("placement", {}).get("id")
+                models[name] = walk(session, name, False, opts, views, turns)
+                file = "%s-done.png" % safe(name)
+                picture(session, os.path.join(opts.out, file), "all", "corner", opts, (opts.width // 2, opts.height // 2), fade=False)
+                finished[name] = file
+                if placed:
+                    session.call("cmd_part_delete", {"ids": [placed]})
+        if opts.callouts:
+            pictures = part_pictures(session, bom, opts)
+    finally:
+        session.call("cmd_model_open", {"path": opts.model, "discard": True})
+    return models, finished, pictures
+
+
+def part_pictures(session, bom, opts):
+    out = {}
+    for r in bom:
+        if r.get("missing"):
+            continue
+        placed = session.call("cmd_part_place", {"part": r["part"], "colour": r["colour"], "position": [0, 0, 0]})
+        pid = placed.get("placement", {}).get("id")
+        file = "part-%s-%s.png" % (safe(r["number"] or r["part"]), r["colour"])
+        session.call("cmd_picture_save", {"path": os.path.join(opts.out, file), "step": "all", "view": "corner", "width": 240, "height": 240, "background": "white", "ground": False})
+        if pid:
+            session.call("cmd_part_delete", {"ids": [pid]})
+        out["%s|%s" % (r["part"], r["colour"])] = file
+    return out
+
+
+def collect(session, opts):
+    session.rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "collect_manual", "version": "1"}})
+    session.notify("notifications/initialized")
+    status = session.call("formblocks_status")
+    if status.get("engine") != "running":
+        raise Failed("FormBlocks is not running; start the app first")
+    if not session.call("cmd_library_status").get("found"):
+        raise Failed("no parts library is in use; only the person can find or fetch it")
+    views = pairs(opts.views, VIEWS, "view")
+    turns = pairs(opts.turns, TURNS, "turn")
+    listed = session.call("cmd_submodel_list")
+    editing = listed.get("editing", [])
+    for _ in editing[1:]:
+        session.call("cmd_submodel_leave")
+    shown = session.call("cmd_step_list").get("shown")
+    info = session.call("cmd_model_info")
+    subs = listed.get("submodels", [])
+    main = next((s["name"] for s in subs if s.get("main")), None)
+    if main is None:
+        raise Failed("the model has no main model")
+    order = [main] + [s["name"] for s in subs if not s.get("main") and s.get("uses")]
+    titles = {s["name"]: s.get("title") or s["name"] for s in subs}
+    models = {}
+    try:
+        models[main] = walk(session, main, True, opts, views, turns)
+        picture(session, os.path.join(opts.out, "cover.png"), "all", "corner", opts, (opts.width, opts.height), fade=False)
+    finally:
+        if shown:
+            session.call("cmd_step_goto", {"index": shown})
+    bom = [row_of(r) for r in session.call("cmd_parts_list", {"scope": "model", "submodels": "expand"}).get("rows", [])]
+    finished, pictures = {}, {}
+    if len(order) > 1 or opts.callouts:
+        more, finished, pictures = scratch(session, opts, order[1:], bom, views, turns)
+        models.update(more)
+        if shown:
+            session.call("cmd_step_goto", {"index": shown})
+    times = built(models, main)
+    manifest = {
+        "format": "formblocks-manual",
+        "version": 1,
+        "title": opts.title or info.get("title") or titles.get(main, main),
+        "author": opts.author or info.get("author") or "",
+        "ages": opts.ages or "",
+        "main": main,
+        "total": sum(r["count"] for r in bom),
+        "cover": "cover.png",
+        "submodels": {name: {"title": titles.get(name, name), "uses": times.get(name, 0), "picture": finished.get(name), "steps": models[name]} for name in order},
+        "bom": bom,
+        "partPictures": pictures,
+    }
+    with open(os.path.join(opts.out, "manifest.json"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+    print("manifest: %d submodels, %d steps, %d parts in the bill of materials" % (len(order), sum(len(v) for v in models.values()), manifest["total"]))
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Collect an instruction manual from a running FormBlocks.")
+    parser.add_argument("--out", required=True, help="a folder for the pictures and manifest.json")
+    parser.add_argument("--root", default=os.getcwd(), help="the FormBlocks checkout")
+    parser.add_argument("--connect", default="auto", help="HOST:PORT of the running engine, or auto")
+    parser.add_argument("--width", type=int, default=1200)
+    parser.add_argument("--height", type=int, default=900)
+    parser.add_argument("--scale", type=int, default=1, choices=(1, 2, 4))
+    parser.add_argument("--callouts", action="store_true", help="one picture per part and colour (opens a new model, then --model again)")
+    parser.add_argument("--model", default="", help="the full path of the model saved as .fblk, for --callouts")
+    parser.add_argument("--views", nargs="*", help="SUBMODEL:STEP=corner|front|...|saved:NAME")
+    parser.add_argument("--turns", nargs="*", help="SUBMODEL:STEP=quarter-left|quarter-right|half|over")
+    parser.add_argument("--title", default="")
+    parser.add_argument("--author", default="")
+    parser.add_argument("--ages", default="")
+    opts = parser.parse_args()
+    opts.out = os.path.abspath(opts.out)
+    os.makedirs(opts.out, exist_ok=True)
+    launcher = os.path.join(opts.root, "formblocks.bat" if os.name == "nt" else "formblocks")
+    if not os.path.isfile(launcher):
+        print("no formblocks launcher at %s; pass --root" % launcher)
+        return 2
+    try:
+        session = Session([launcher, "mcp", "--connect", opts.connect])
+    except OSError as err:
+        print("cannot start %s: %s" % (launcher, err))
+        return 2
+    try:
+        collect(session, opts)
+    except Failed as err:
+        text = str(err)
+        print("stopped: %s" % text)
+        return 2 if "not running" in text or "not accepting connections" in text else 1
+    except (ValueError, OSError, KeyError) as err:
+        print("the server answered badly: %s" % err)
+        return 1
+    finally:
+        session.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
