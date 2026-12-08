@@ -92,6 +92,7 @@ export const S = {
     stamping: 'Click a part to pick up a copy of it, Esc to stop.',
     handles: { title: 'Move Handles', summary: 'Show or hide three arrows on the selection, along X, up and Z; drag one to move the selection along it in grid steps.' },
     handleMoving: 'Moving {count} {n} LDU along {axis}: let go to put down, Esc to put back.',
+    handlePlane: 'Moving {count} {a} LDU along {first} and {b} LDU along {second}: let go to put down, Esc to put back.',
     brush: { title: 'Brush', summary: 'Recolour each part clicked with the current colour, until Esc or V.' },
     brushing: 'Click parts to give them the current colour, Esc to stop.',
     selectTool: { title: 'Select Tool', summary: 'Go back to choosing parts with the pointer, ending the brush, the sampler or the stamp.' },
