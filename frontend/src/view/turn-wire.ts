@@ -8,7 +8,7 @@ import { pickPoint, setDialView, turnPort, type TurnPreview, type TurnSession } 
 
 export interface DialHost {
   host: HTMLElement;
-  canvas: HTMLCanvasElement;
+  canvas: HTMLElement;
   scene: THREE.Scene;
   rig: CameraRig;
   model: ModelScene;

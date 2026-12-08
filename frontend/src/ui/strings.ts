@@ -241,6 +241,16 @@ export const S = {
     bottom: { title: 'Bottom View', summary: 'Look up at the model from below.' },
     corner: { title: 'Corner View', summary: 'Look down at the model\'s front left corner, the starting view.' },
     clear: { title: 'Clear View', summary: 'Hide or bring back both side columns for a clear view of the model.' },
+    single: { title: 'Single View', summary: 'One view fills the viewport.' },
+    quad: { title: 'Quad View', summary: 'Four views: the one you work in, and Top, Front and Right drawn flat. Click a view to work in it.' },
+    horizontal: { title: 'Split Horizontal', summary: 'Two views, one above the other: the one you work in, and Top drawn flat. Click a view to work in it.' },
+    vertical: { title: 'Split Vertical', summary: 'Two views side by side: the one you work in, and Top drawn flat. Click a view to work in it.' },
+    layouts: 'Views in the viewport',
+  },
+  cube: {
+    label: 'View cube',
+    look: 'Look from here: a face, an edge or a corner',
+    faces: { front: 'Front', back: 'Back', left: 'Left', right: 'Right', top: 'Top', bottom: 'Bottom' },
   },
   viewMenu: {
     button: 'View menu',

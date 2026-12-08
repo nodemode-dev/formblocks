@@ -2,11 +2,17 @@ import { onShellMounted } from './shell';
 import { api, type Ray } from '../io/api';
 import { colourTable, onColours } from '../io/lookup';
 import { docStore } from './doc-store';
-import type { Ghost, PointerPhase, ViewModule, Viewport, ViewName } from './mounts';
+import { store, stored } from './dom';
+import type { Ghost, Layout, PointerPhase, ViewModule, Viewport, ViewName } from './mounts';
 import { noticeError } from './notice';
 import { runCommand } from './run';
+import { S } from './strings';
 
 const views = import.meta.glob<ViewModule>('../view/index.ts', { eager: true });
+
+const LAYOUT_KEY = 'formblocks.layout';
+export const LAYOUTS: Layout[] = ['single', 'quad', 'horizontal', 'vertical'];
+const keptLayout = (): Layout => LAYOUTS.find((l) => l === stored(LAYOUT_KEY)) ?? 'single';
 
 let view: Viewport | null = null;
 const ready = new Set<(v: Viewport) => void>();
@@ -82,7 +88,10 @@ onShellMounted(({ hosts }) => {
       onPick: pick,
       onHover: (id) => { for (const fn of hover) fn(id); },
       onPointer: (ray, phase) => { for (const fn of pointer) if (fn(ray, phase)) return; },
+      layout: keptLayout(),
+      cube: S.cube,
     });
+    view.onLayout((l) => store(LAYOUT_KEY, l));
   } catch (err) {
     const none = host.parentElement?.querySelector<HTMLElement>('.ui-no-webgl');
     if (none) none.hidden = false;

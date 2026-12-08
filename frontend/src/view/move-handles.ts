@@ -34,7 +34,7 @@ const PLANES: Plane[] = HANDLE_PLANES.map(([i, j]) => {
 
 export interface HandlesHost {
   scene: THREE.Scene;
-  canvas: HTMLCanvasElement;
+  canvas: HTMLElement;
   rig: CameraRig;
   model: ModelScene;
   ink: SceneInk;
@@ -48,7 +48,7 @@ const a = new THREE.Vector3();
 const b = new THREE.Vector3();
 const sa = new THREE.Vector2();
 const sb = new THREE.Vector2();
-const drawn = new THREE.Vector2();
+const drawn = new THREE.Vector4();
 const ray = new THREE.Ray();
 const met = new THREE.Vector3();
 const corners = [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()];
@@ -79,7 +79,7 @@ export class MoveHandles {
       line.renderOrder = 31;
       line.frustumCulled = false;
       line.quaternion.setFromUnitVectors(X, axis);
-      line.onBeforeRender = (renderer) => { material.resolution.copy(renderer.getSize(drawn)); };
+      line.onBeforeRender = (renderer) => { renderer.getViewport(drawn); material.resolution.set(drawn.z, drawn.w); };
       this.group.add(line);
       this.lines.push(line);
       this.materials.push(material);
@@ -89,7 +89,7 @@ export class MoveHandles {
       outline.setPositions([...plane.corners, plane.corners[0] as THREE.Vector3].flatMap((p) => [p.x, p.y, p.z]));
       const material = new LineMaterial({ linewidth: LINE_PX - 1, worldUnits: false, depthTest: false, depthWrite: false, transparent: true });
       const line = new Line2(outline, material);
-      line.onBeforeRender = (renderer) => { material.resolution.copy(renderer.getSize(drawn)); };
+      line.onBeforeRender = (renderer) => { renderer.getViewport(drawn); material.resolution.set(drawn.z, drawn.w); };
       const surface = new THREE.BufferGeometry().setFromPoints(plane.corners);
       surface.setIndex([0, 1, 2, 0, 2, 3]);
       const fill = new THREE.MeshBasicMaterial({ transparent: true, opacity: PLANE_FILL, side: THREE.DoubleSide, depthTest: false, depthWrite: false });

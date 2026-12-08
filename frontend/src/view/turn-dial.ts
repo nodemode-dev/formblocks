@@ -47,7 +47,7 @@ const hitPoint = new THREE.Vector3();
 const plane = new THREE.Plane();
 const spare = new THREE.Vector2();
 const spare2 = new THREE.Vector2();
-const drawn = new THREE.Vector2();
+const drawn = new THREE.Vector4();
 
 export class TurnDial {
   readonly group = new THREE.Group();
@@ -70,7 +70,7 @@ export class TurnDial {
       line.renderOrder = 30;
       line.frustumCulled = false;
       line.visible = false;
-      line.onBeforeRender = (renderer) => { material.resolution.copy(renderer.getSize(drawn)); };
+      line.onBeforeRender = (renderer) => { renderer.getViewport(drawn); material.resolution.set(drawn.z, drawn.w); };
       this.group.add(line);
       this.rings.push({ line, material, axis: new THREE.Vector3(0, 1, 0), name: '' });
     }

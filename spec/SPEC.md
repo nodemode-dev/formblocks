@@ -842,6 +842,13 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - It lists, in this order: the corner view and the six preset views with their keys; fit all and fit the selection; perspective or orthographic, the one on marked; the saved views, "Save this view" and the two forms of 15.5; and the view switches that exist (snapping, the overlap check, fading earlier steps), each marked on or off from the engine's own state at the moment the menu opens. [S42; our own design]
 - It opens with a click, or with Enter or Space on its button; the arrow keys, Home and End move between its items, Enter chooses, and Esc or Tab closes it and gives the focus back to the button. [our own design]
 
+### 15.6a The view cube and the layouts (decided in 0.8.0)
+
+- A view cube stands at the top right of every view: a small cube turned as the camera is turned, its faces named Front, Back, Left, Right, Top and Bottom. Each face is cut into nine cells: the middle cell looks straight at that face, an edge cell looks along the edge between two faces, and a corner cell looks at the corner where three faces meet. Clicking a cell slides that view's camera there, fitted to the model, as a preset view does. The cube is a pointer tool only; the keys of 15.2 do the same from the keyboard. The "Show all" button stands left of it. [our own design]
+- The viewport shows one view, four views, or two views one above the other or side by side: Single View (Alt+7), Quad View (Alt+8), Split Horizontal (Alt+9) and Split Vertical, from four buttons beside the view menu and from the view menu. The first view is the one the person works in, with the camera the engine knows (15.7); the others are drawn flat (orthographic) from Top, Front and Right in a quad, and from Top in a split, and fit the model whenever it changes until the person works in them. [our own design]
+- Exactly one view takes the pointer at a time, outlined in the accent colour. Clicking another view makes it the one worked in: it takes the pointer, the keys, the ghost, the dial and the move handles, and its camera becomes the camera the engine knows; the view left keeps its camera and is drawn as it was. Changing the layout first makes the first view the one worked in again, so the new layout starts from the first view's camera; the other views start from their presets. [our own design]
+- The layout is the person's, kept in the window between starts, not in the model or the project file, and it changes nothing an agent sees: `camera.*` always answer for the view worked in. [our own design]
+
 ### 15.7 Commands
 
 | Id | Window | Kind |

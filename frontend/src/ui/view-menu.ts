@@ -13,6 +13,8 @@ import { closeRowMenu, openRowMenu, type RowAction } from './row-menu';
 import { invoke, runCommand } from './run';
 import { onShellMounted } from './shell';
 import { fadeOn } from './step-strip';
+import { viewport } from './model-view';
+import { LAYOUT_COMMANDS } from './view-keys';
 import { S, fill } from './strings';
 
 const T = S.viewMenu;
@@ -77,6 +79,7 @@ function items(): RowAction[] {
     windowItem('view.fitSelection', 'fit'),
     projection(false, T.perspective),
     projection(true, T.orthographic),
+    ...LAYOUT_COMMANDS.map(([layout, id]) => windowItem(id, 'blank', undefined, viewport()?.layout() === layout)),
     ...saved.map((v): RowAction => ({ id: `saved:${v.name}`, label: v.name, icon: 'view', hint: T.goHint, run: () => { void runCommand('views.goto', { name: v.name }); } })),
     { id: 'saved.new', label: T.save, icon: 'add', hint: T.saveHint, enabled: docStore.ready, run: () => { void saveView(); } },
     form('views.rename', T.rename, 'blank'),
