@@ -1,4 +1,5 @@
 import { library } from '../io/library';
+import { commands } from './commands';
 import { baseName, recentFiles, type Recent } from '../io/recent';
 import { docStore } from './doc-store';
 import { el, patchList, q, setHidden, setText, setTitle } from './dom';
@@ -22,9 +23,16 @@ onShellMounted(({ hosts }) => {
   const recent = q(card, '.ui-start-recent');
   const recentBox = q(card, '.ui-start-recent-box');
   let holding = false;
+  let dismissed = false;
   let asked = -1;
 
-  q(card, '.ui-start-new').addEventListener('click', () => { void newModel(); });
+  q(card, '.ui-start-new').addEventListener('click', () => {
+    void newModel().then(() => {
+      dismissed = true;
+      paint();
+      commands.run('parts.focus');
+    });
+  });
   q(card, '.ui-start-open').addEventListener('click', () => { void openModel(); });
   recent.addEventListener('click', (e) => {
     const row = (e.target as HTMLElement).closest<HTMLElement>('.ui-path-row');
@@ -48,7 +56,8 @@ onShellMounted(({ hosts }) => {
   const wanted = (): boolean => {
     const s = docStore.state;
     const empty = docStore.ready && docStore.placements.size === 0 && !s.path && !s.dirty && s.undo === null;
-    return empty && library.usable && !holding;
+    if (docStore.placements.size > 0 || s.path) dismissed = false;
+    return empty && library.usable && !holding && !dismissed;
   };
   const paint = (): void => {
     const revision = docStore.state.revision;
