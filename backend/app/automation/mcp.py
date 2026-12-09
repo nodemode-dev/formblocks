@@ -98,13 +98,15 @@ def t_execute(server, a):
 
 
 def t_undo(server, a):
-    server.gate("formblocks_undo")
-    return _result(runner.undo(int(a.get("steps", 1))))
+    steps = int(a.get("steps", 1))
+    server.gate("formblocks_undo", False, "undo the last change" if steps == 1 else "undo the last %d changes" % steps)
+    return _result(runner.undo(steps))
 
 
 def t_redo(server, a):
-    server.gate("formblocks_redo")
-    return _result(runner.redo(int(a.get("steps", 1))))
+    steps = int(a.get("steps", 1))
+    server.gate("formblocks_redo", False, "redo the last change that was undone" if steps == 1 else "redo the last %d changes that were undone" % steps)
+    return _result(runner.redo(steps))
 
 
 def t_folders(server, a):
@@ -166,22 +168,22 @@ class Server:
         self.legacy = False
         self.handlers = {n: h for n, _, _, _, h in FIXED}
 
-    def gate(self, tool: str, every_time: bool = False, what: str = "") -> None:
+    def gate(self, tool: str, every_time: bool = False, what: str = "", lines: tuple = ()) -> None:
         if self.who == TAB:
-            if consent.allowed_without_asking() is False:
+            if consent.allowed_without_asking(tool) is False:
                 raise consent.Refused("The person has blocked agents in FormBlocks. Nothing was changed.")
             return
         if self.who == HEADLESS:
-            standing = consent.allowed_without_asking()
+            standing = consent.allowed_without_asking(tool)
             if standing is True and not every_time:
                 return
             if standing is False:
                 raise consent.Refused("The person has blocked outside agents in FormBlocks. Nothing was changed.")
             raise consent.Refused("FormBlocks is not open, so nobody can allow this change. Ask the person to start the app, then try again; reading works without it.")
-        standing = consent.allowed_without_asking()
+        standing = consent.allowed_without_asking(tool)
         if (standing is not True or every_time) and standing is not False and not events.windows():
             raise consent.Refused("No FormBlocks window is open, so nobody can allow this change. Ask the person to open the window, then try again; reading works without it.")
-        consent.ask(self.client, tool, every_time, what)
+        consent.ask(self.client, tool, every_time, what, lines)
 
     def run_command(self, name: str, params, tool: str) -> dict:
         entry = registry.resolve(name)
@@ -198,8 +200,9 @@ class Server:
             except (registry.CommandError, FileProblem) as err:
                 return _result({"ok": False, "command": entry.name, "error": str(err)}, True)
             target = params.get(WRITES.get(entry.name, ""), "") if isinstance(params, dict) else ""
-            what = "run %s%s" % (entry.title, ", writing to %s" % target if isinstance(target, str) and target else "")
-            self.gate(tool, entry.name in granted.ASK_EVERY_TIME, what)
+            what = "run %s (%s)%s" % (entry.title, entry.name, ", writing to %s" % target if isinstance(target, str) and target else "")
+            lines = consent.plain_arguments(params if isinstance(params, dict) else {}) if self.who == OUTSIDE else ()
+            self.gate(tool, entry.name in granted.ASK_EVERY_TIME, what, lines)
             refused = granted.refusal(entry.name, params)
             if refused:
                 return _result({"ok": False, "command": entry.name, "error": refused, "refused": True}, True)

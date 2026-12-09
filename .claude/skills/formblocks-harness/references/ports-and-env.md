@@ -57,5 +57,5 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `engine.lock` | Held by the running engine with a lock of the system's own (`flock`, or a byte lock on Windows), so a second engine on the same folder refuses to start; the lock ends with the process however it ends, so a leftover file never blocks a start. The pid inside only names the holder in the refusal. |
 | `engine.port` | The running engine's pid and port; the stdio MCP server and `cli` read it to bridge to that engine. Written only by `formblocks_engine.py`, not by `setup/boot_backend`'s uvicorn. |
 | `agent-tabs/cursor/`, `agent-tabs/antigravity/` | The working folders of Cursor's and Antigravity's dock tabs (mode 0700), with their MCP file, `AGENTS.md`, Cursor's rule and a copy of the driving pack, written at each open. |
-| `agents.json`, `agents.key` | The person's standing choice for outside agents (ask, allowed, blocked, and the programs always allowed), sealed with the key so a hand edit is noticed and falls back to asking. |
+| `agents.json`, `agents.key` | The person's standing choice for outside agents (ask, allowed, blocked, and the tools always allowed; never a program by its name), sealed with the key so a hand edit is noticed and falls back to asking. |
 | `Logs/formblocks-engine.log` | The engine's log, rotated by size. |

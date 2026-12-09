@@ -15,7 +15,7 @@ Read and view commands never ask. A `change`, `file` or `setting` command, and u
 | --- | --- |
 | Deny | The call is refused and nothing changes. |
 | Allow once | This call runs. The next change asks again. |
-| Always allow | This call runs, and later changes from every outside agent run without asking, until the person sets Ask again. The name an agent gives is shown, never trusted. |
+| Always allow | This call runs, and later calls to the same tool from any outside agent run without asking, until the person sets Ask again. Not offered for `formblocks_execute` or `formshot.send`. The name an agent gives is shown, never trusted. |
 
 Files: an outside agent reads model files (`model.open`, `model.insert`) and writes files (`model.save_as`, `model.export`, `parts.list_save`, `picture.save`, `picture.steps`) only in the open model's own folder (not the folders below it) or the agent folder that `formblocks_folders` names, and never over an existing file; a model you opened is never saved over, so save it as a new name. `formshot.send` asks every time. Any other path is refused before anything is asked; ask the person to open or save the model where you need it.
 
