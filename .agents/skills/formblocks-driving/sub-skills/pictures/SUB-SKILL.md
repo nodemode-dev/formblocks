@@ -22,6 +22,10 @@ The engine has no renderer. `picture.save` asks the open FormBlocks window to dr
 | `view` | `current` (the camera as the person left it), or `front`, `back`, `left`, `right`, `top`, `bottom`, `corner`, each fitted to the model | `current` |
 | `saved` | the name of a saved view of the model (`sub-skills/camera-and-views/SUB-SKILL.md`), drawn from that view; not together with `view` | none |
 | `fade` | earlier steps faded so the step's own parts stand out | the window's own Dim Earlier Steps choice |
+| `alone` | while a submodel is entered, draw it without the rest of the model | false |
+| `see` | placement ids drawn see-through, for a part behind or inside the new ones | none |
+
+`view` also takes `step`: the step's own camera (`step.camera_set`), or the camera as it is for a step without one.
 
 The answer: `written`, `width`, `height`, `bytes`, `step`, `view`, `background`. A named view uses a camera of its own, so the person's camera does not move, and a step by number does not change the step shown. Hidden parts, the selection outline and the ghost are never in the picture.
 

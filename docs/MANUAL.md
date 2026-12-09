@@ -274,6 +274,26 @@ The selection belongs to the engine like the rest of the model, so it is still t
 - A part dragged from the palette into the viewport is placed where you let go, seated like a click.
 - A double click on empty space inside a submodel leaves it, as **Leave Submodel** in Search Commands and Esc with nothing selected do.
 
+### Display: styles, background, highlight and lighting
+
+The round half-filled button above the view menu button (or **D**) opens the **Display** panel:
+
+- **Style**: **Edges** (shaded with edge lines, the usual look), **Shaded** (no edge lines), **Flat** (even light, like printed instructions), **Wireframe** (only the edges, each in its part's colour) and **See-through** (every part partly transparent, to see what is inside or behind). **W** switches Wireframe on and off, **X** See-through, and **E** the edge lines.
+- **Background**: the theme's own, **White**, **Solid** (the colour below) or **Gradient** (that colour fading down to near black). Choosing a colour switches to Solid.
+- **Selection**: **Tint** washes selected parts in the accent colour, **Outline** draws only their edges in it, and **Off** marks nothing (and nothing lights up under the pointer). With the edges off, Outline falls back to Tint so a selection never disappears.
+- **Lighting**: **Studio**, **Bright** or **Dramatic**.
+- **Ground**: the **Grid** and the **Axes** lines, each on or off.
+
+**Reset display** puts everything back. Your choice is kept for the next start and is the same for every model; pictures you save follow the style, the highlight and the lighting.
+
+### A camera for each step
+
+Turn the view the way a step is best seen and press **Shift+C** (**Set Step Camera**): from then on, showing that step, with the step strip, the Steps tab or the keys, slides the camera there. **Clear Step Camera** in Search Commands takes it away. Step cameras are saved with the model, in `.fblk`, `.ldr` and `.mpd` files, so a booklet made from the model uses them too.
+
+### Showing a submodel alone
+
+While you edit a submodel in place, **Shift+O** (**Show Submodel Alone**) hides the faded rest of the model so you see only the submodel (every use of it), and fits the view to it. Leaving the submodel shows everything again.
+
 ### The view cube and several views
 
 The small cube at the top right of the viewport turns as the camera turns, with its faces named. Click the middle of a face to look straight at it, an edge to look along that edge, or a corner to look down at that corner; the camera slides there and fits the model.
@@ -499,6 +519,10 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | Alt+1, Alt+2, Alt+3, Alt+4 | Front, back, left and right views |
 | Alt+5, Alt+6 | Top and bottom views |
 | Alt+0 | Corner view, the starting view |
+| D | The Display panel |
+| W, X, E | Wireframe, See-through, edge lines on or off |
+| Shift+C | Set the shown step's camera |
+| Shift+O | Show the submodel being edited alone |
 | Ctrl+\ | Clear View: hide or bring back both side columns |
 | Home, End | First step, last step |
 | `,` (comma), `.` (full stop) | Previous step, next step |
@@ -588,7 +612,7 @@ This is 0.8.0, in active development and functional. Here is what is not there, 
 - In the model tree, a small picture on each row (drawing them made the window stall for about 90 milliseconds at a time on the software renderer it was measured on, so they were left out), dragging a submodel's row into the viewport, and keeping which rows are open in the project file. In Details, a turn that differs between several selected parts cannot be typed.
 - Any limit on how far a hinge opens or a beam turns on a pin.
 - Ball joints, a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, a pin that holds its angle, and flexible parts such as hoses and strings. Pins and axles are described under "Pins and axles".
-- An "Open alone" view of a submodel by itself; a submodel is edited in place (double-click a use, or select it and press Enter).
+- Opening a submodel alone as if it were the main model, with its own steps panel: since 0.9.0 Shift+O shows it alone while you edit it in place, but the steps panel stays the submodel's place in the model.
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
 - Instruction pages in the window itself: since 0.8.0 an agent with the `formblocks-manual` skill pack makes a printable booklet (HTML and PDF) from a model's steps, but there is no booklet view in the window.

@@ -80,6 +80,20 @@ class Camera(Record):
 
 
 @dataclass(frozen=True)
+class StepCamera(Record):
+    projection: str = PERSPECTIVE
+    fov: float = 30.0
+    position: Vec3 = (0.0, 0.0, 0.0)
+    focus: Vec3 = (0.0, 0.0, 0.0)
+    up: Vec3 = (0.0, -1.0, 0.0)
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("STEPCAMERA", self.projection, format_fixed(self.fov), *_vec(self.position), *_vec(self.focus), *_vec(self.up))
+
+
+@dataclass(frozen=True)
 class SavedView(Record):
     projection: str = PERSPECTIVE
     fov: float = 30.0
@@ -138,7 +152,7 @@ class NextPlacement(Record):
 
 
 STATE_TYPES = (FblkMark, LibraryRelease, Camera, SavedView, Snap, CurrentColour, Show)
-OWN_TYPES = (StepName, NextPlacement, *STATE_TYPES)
+OWN_TYPES = (StepName, StepCamera, NextPlacement, *STATE_TYPES)
 
 
 def _fail(line_no: int | None, expected: str, found: str) -> LineError:
@@ -165,6 +179,11 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
             raise _fail(line_no, "PERSPECTIVE or ORTHOGRAPHIC, a field of view and nine numbers after CAMERA", after)
         n = [parse_number(t, line_no) for t in words[1:]]
         return Camera(projection=words[0], fov=n[0], position=(n[1], n[2], n[3]), focus=(n[4], n[5], n[6]), up=(n[7], n[8], n[9]), **common)
+    if word == "STEPCAMERA":
+        if len(words) != 11 or words[0] not in PROJECTIONS:
+            raise _fail(line_no, "PERSPECTIVE or ORTHOGRAPHIC, a field of view and nine numbers after STEPCAMERA", after)
+        n = [parse_number(t, line_no) for t in words[1:]]
+        return StepCamera(projection=words[0], fov=n[0], position=(n[1], n[2], n[3]), focus=(n[4], n[5], n[6]), up=(n[7], n[8], n[9]), **common)
     if word == "VIEW":
         found, name = split_fields(after, 11)
         if len(found) != 11 or found[0] not in PROJECTIONS or not name:

@@ -72,7 +72,11 @@ def _steps_in(model: Model, steps: list[Step]) -> list[dict]:
             pid = model.new_id()
             model.items[PLACE + pid] = placement
             items.append(pid)
-        out.append({"name": step.name, "closed": step.closed, "items": items})
+        made = {"name": step.name, "closed": step.closed, "items": items}
+        view = camera.from_record(step.camera) if step.camera is not None else None
+        if view is not None:
+            made["camera"] = view
+        out.append(made)
     return out or [{"name": None, "closed": False, "items": []}]
 
 
@@ -146,7 +150,9 @@ def _steps_out(model: Model, steps: list[dict]) -> list[Step]:
             if p["hidden"] or p["open"]:
                 flags[len(lines)] = NextPlacement(hidden=p["hidden"], open=p["open"])
             lines.append(SubfileRef(colour=p["colour"], position=tuple(p["position"]), matrix=tuple(p["rotation"]), name=p["part"]))
-        out.append(Step(lines=lines, name=step["name"] or None, flags=flags, closed=step["closed"]))
+        view = step.get("camera")
+        kept = camera.step_record(view) if isinstance(view, dict) else None
+        out.append(Step(lines=lines, name=step["name"] or None, flags=flags, closed=step["closed"], camera=kept))
     return out
 
 

@@ -66,3 +66,15 @@ export interface PointerRay {
 export type PointerPhase = 'move' | 'commit' | 'cancel';
 
 export type ViewName = 'iso' | 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom';
+
+export interface ViewDisplay {
+  background: 'theme' | 'white' | 'solid' | 'gradient';
+  colour: string;
+  style: 'edges' | 'shaded' | 'flat' | 'wireframe' | 'xray';
+  highlight: 'tint' | 'outline' | 'off';
+  lighting: 'studio' | 'bright' | 'dramatic';
+  grid: boolean;
+  axes: boolean;
+}
+
+export const DISPLAY: ViewDisplay = { background: 'theme', colour: '#2a2d33', style: 'edges', highlight: 'tint', lighting: 'studio', grid: true, axes: true };

@@ -48,7 +48,9 @@ def submodel_json(model: Model, key: str, counts: Counter | None = None, placeme
     steps = []
     for number, step in enumerate(sub["steps"], 1):
         ids = [i for i in step["items"] if isinstance(i, str)]
-        steps.append({"number": number, "name": step["name"], "placements": ids, "lines": len(step["items"]) - len(ids)})
+        cam = step.get("camera")
+        view = {k: cam[k] for k in ("projection", "fov", "position", "focus", "up")} if isinstance(cam, dict) else None
+        steps.append({"number": number, "name": step["name"], "placements": ids, "lines": len(step["items"]) - len(ids), "camera": view})
     out = {"key": key, "name": sub["name"], "title": title_of(sub), "main": key == model.main, "uses": counts.get(key, 0), "steps": steps}
     if placements:
         out["placements"] = [placement_json(model, pid) for pid in model.ids(key)]

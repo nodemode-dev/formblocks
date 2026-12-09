@@ -20,5 +20,6 @@ import './picture-agent';
 import './picture';
 import './camera-sync';
 import './view-menu';
+import './display';
 import './hide-tool';
 import './context-menu';

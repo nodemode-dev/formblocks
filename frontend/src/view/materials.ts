@@ -110,6 +110,21 @@ export class Materials {
     return [set.solid, set.solidTwo, set.clear, set.clearTwo];
   }
 
+  setLook(show: boolean, see: number): void {
+    for (const m of [this.faces.solid, this.faces.solidTwo]) {
+      const clear = see < 1;
+      if (m.transparent !== clear) m.needsUpdate = true;
+      m.transparent = clear;
+      m.opacity = see;
+      m.depthWrite = !clear;
+      m.visible = show;
+    }
+    for (const m of [this.faces.clear, this.faces.clearTwo]) {
+      m.opacity = Math.min(1, see);
+      m.visible = show;
+    }
+  }
+
   dispose(): void {
     for (const set of [this.faces, this.ghostFaces]) for (const m of this.faceList(set)) m.dispose();
     this.lines.dispose();

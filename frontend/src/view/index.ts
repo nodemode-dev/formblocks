@@ -6,7 +6,7 @@ import { cameraMoved, clickPart, doubleClickEmpty, dropPort, hidePort, openMenuA
 import { holdingCopies } from './drag-hub';
 import { ColourTable } from './colours';
 import { bindExtras } from './extras';
-import type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
+import { DISPLAY, type GhostSpec, type PointerPhase, type PointerRay, type ViewChanges, type ViewColour, type ViewDisplay, type ViewDoc, type ViewName } from './doc-types';
 import { Gestures, type Mods } from './gestures';
 import { Ghost } from './ghost';
 import { Ground } from './ground';
@@ -28,7 +28,7 @@ export { LAYOUTS } from './panes';
 
 const CUBE_WORDS: CubeWords = { label: 'View cube', look: 'Look from here', faces: { front: 'Front', back: 'Back', left: 'Left', right: 'Right', top: 'Top', bottom: 'Bottom' } };
 
-export type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
+export type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDisplay, ViewDoc, ViewName } from './doc-types';
 export { missingTokens } from './tokens';
 
 const pickMode = (mods: Mods): 'set' | 'add' | 'toggle' => (mods.toggle ? 'toggle' : mods.shift ? 'add' : 'set');
@@ -54,6 +54,9 @@ export interface Viewport {
   setView(name: ViewName): void;
   setLayout(layout: Layout): void;
   layout(): Layout;
+  setDisplay(display: ViewDisplay): void;
+  setAlone(on: boolean): void;
+  alone(): boolean;
   onLayout(fn: (layout: Layout) => void): void;
   facing(): { right: number[]; into: number[] };
   thumbnail(part: string, colour: number, px: number): Promise<string>;
@@ -400,9 +403,48 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   };
   canvas.addEventListener('dblclick', doubled);
 
+  let display: ViewDisplay = { ...DISPLAY };
+  let gradient: THREE.CanvasTexture | null = null;
+  const paintBackground = (): void => {
+    gradient?.dispose();
+    gradient = null;
+    if (display.background === 'white') scene.background = new THREE.Color(0xffffff);
+    else if (display.background === 'solid') scene.background = new THREE.Color(display.colour);
+    else if (display.background === 'gradient') {
+      const c = document.createElement('canvas');
+      c.width = 2;
+      c.height = 256;
+      const g = c.getContext('2d');
+      if (g) {
+        const fill = g.createLinearGradient(0, 0, 0, 256);
+        const top = new THREE.Color(display.colour);
+        fill.addColorStop(0, `#${top.getHexString()}`);
+        fill.addColorStop(1, `#${top.clone().lerp(new THREE.Color(0x000000), 0.65).getHexString()}`);
+        g.fillStyle = fill;
+        g.fillRect(0, 0, 2, 256);
+      }
+      gradient = new THREE.CanvasTexture(c);
+      gradient.colorSpace = THREE.SRGBColorSpace;
+      scene.background = gradient;
+    } else scene.background = ink.background.clone();
+    invalidate();
+  };
+  const setDisplay = (next: ViewDisplay): void => {
+    display = { ...next };
+    paintBackground();
+    const edges = display.style !== 'shaded';
+    model.showLines(edges);
+    materials.setLook(display.style !== 'wireframe', display.style === 'xray' ? 0.28 : 1);
+    model.setWire(display.style === 'wireframe');
+    lights.preset(display.style === 'flat' ? 'flat' : display.lighting);
+    model.setHighlight(display.highlight === 'outline' && !edges ? 'tint' : display.highlight);
+    ground.show(display.grid, display.axes);
+    invalidate();
+  };
+
   const themeWatch = new MutationObserver(() => {
     ink = readInk(host);
-    scene.background = ink.background.clone();
+    paintBackground();
     ground.setInk(ink);
     model.setInk(ink);
     ghost.setInk(ink);
@@ -477,6 +519,11 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     setStep(index) {
       model.setStep(index);
     },
+    setAlone(on) {
+      model.setAlone(on);
+      rig.frame(frameBox(), null, true);
+    },
+    alone: () => model.isAlone,
     setGhost(g) {
       ghost.set(g);
       invalidate();
@@ -491,6 +538,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     },
     setLayout,
     layout: () => layout,
+    setDisplay,
     onLayout(fn) {
       layoutWatchers.add(fn);
     },

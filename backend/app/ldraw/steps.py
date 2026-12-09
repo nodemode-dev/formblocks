@@ -4,7 +4,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 
 from .bfc import INVERTNEXT, Bfc
-from .formblocks import STATE_TYPES, NextPlacement, ProjectState, StepName, clean_name, read_state, state_records
+from .formblocks import STATE_TYPES, NextPlacement, ProjectState, StepCamera, StepName, clean_name, read_state, state_records
 from .header import Header, Title, header_length, read_header
 from .lines import Blank, Record, SubfileRef
 from .meta import StepBreak
@@ -20,6 +20,7 @@ class Step:
     name: str | None = None
     flags: dict[int, NextPlacement] = field(default_factory=dict)
     closed: bool = False
+    camera: StepCamera | None = None
 
     def placements(self) -> Iterator[tuple[int, SubfileRef]]:
         for index, record in enumerate(self.lines):
@@ -61,6 +62,11 @@ def split_steps(records: Sequence[Record]) -> list[Step]:
                 current.name = clean_name(record.name)
             pending = None
             continue
+        if isinstance(record, StepCamera):
+            if current.camera is None:
+                current.camera = record
+            pending = None
+            continue
         if isinstance(record, STATE_TYPES):
             pending = None
             continue
@@ -72,7 +78,7 @@ def split_steps(records: Sequence[Record]) -> list[Step]:
         else:
             pending = None
         current.lines.append(record)
-    trailing_blanks = all(isinstance(r, Blank) for r in current.lines) and current.name is None
+    trailing_blanks = all(isinstance(r, Blank) for r in current.lines) and current.name is None and current.camera is None
     if not steps or not trailing_blanks:
         steps.append(current)
     return steps
@@ -84,6 +90,8 @@ def join_steps(steps: Sequence[Step], placement_state: bool = True) -> list[Reco
     for number, step in enumerate(steps):
         if step.name:
             out.append(StepName(name=clean_name(step.name)))
+        if step.camera is not None:
+            out.append(step.camera)
         for index, record in enumerate(step.lines):
             flag = step.flags.get(index) if placement_state else None
             if flag is not None and (flag.hidden or flag.open) and isinstance(record, SubfileRef):

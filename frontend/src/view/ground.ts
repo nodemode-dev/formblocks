@@ -21,6 +21,8 @@ uniform vec3 axisZInk;
 uniform vec3 centre;
 uniform float reach;
 uniform float strength;
+uniform float showGrid;
+uniform float showAxes;
 varying vec3 vWorld;
 float lineAt(float step, out float density) {
   vec2 c = vWorld.xz / step;
@@ -38,7 +40,9 @@ void main() {
   vec2 axisW = max(fwidth(vWorld.xz) * 1.5, vec2(1e-6));
   float onX = 1.0 - min(abs(vWorld.z) / axisW.y, 1.0);
   float onZ = 1.0 - min(abs(vWorld.x) / axisW.x, 1.0);
-  float axis = max(onX, onZ);
+  float axis = max(onX, onZ) * showAxes;
+  minor *= showGrid;
+  major *= showGrid;
   float alpha = max(max(minor * 0.7, major), axis) * fade * strength;
   if (alpha < 0.004) discard;
   vec3 ink = mix(minorInk, majorInk, major);
@@ -58,7 +62,15 @@ export class Ground {
     centre: { value: new THREE.Vector3() },
     reach: { value: 2000 },
     strength: { value: 1 },
+    showGrid: { value: 1 },
+    showAxes: { value: 1 },
   };
+
+  show(grid: boolean, axes: boolean): void {
+    this.uniforms.showGrid.value = grid ? 1 : 0;
+    this.uniforms.showAxes.value = axes ? 1 : 0;
+    this.mesh.visible = grid || axes;
+  }
 
   constructor(ink: SceneInk) {
     const geometry = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);

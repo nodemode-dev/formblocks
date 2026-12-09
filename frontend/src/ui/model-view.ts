@@ -118,5 +118,6 @@ onShellMounted(({ hosts }) => {
     const s = docStore.state;
     if (c.reset || !before || before.selection.join() !== s.selection.join()) v.setSelection(s.selection);
     if (c.reset || !before || before.step !== s.step || before.steps !== s.steps) v.setStep(stepShown());
+    if (v.alone() && (c.reset || !before || before.editing.join() !== s.editing.join())) v.setAlone(false);
   });
 });

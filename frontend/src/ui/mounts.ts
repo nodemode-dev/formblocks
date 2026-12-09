@@ -17,6 +17,16 @@ export interface ViewportDeps {
 
 export type Layout = 'single' | 'quad' | 'horizontal' | 'vertical';
 
+export interface Display {
+  background: 'theme' | 'white' | 'solid' | 'gradient';
+  colour: string;
+  style: 'edges' | 'shaded' | 'flat' | 'wireframe' | 'xray';
+  highlight: 'tint' | 'outline' | 'off';
+  lighting: 'studio' | 'bright' | 'dramatic';
+  grid: boolean;
+  axes: boolean;
+}
+
 export interface Viewport {
   setDoc(doc: ModelDoc): void;
   applyChanges(changes: DocChanges): void;
@@ -29,6 +39,9 @@ export interface Viewport {
   setLayout(layout: Layout): void;
   layout(): Layout;
   onLayout(fn: (layout: Layout) => void): void;
+  setDisplay(display: Display): void;
+  setAlone(on: boolean): void;
+  alone(): boolean;
   facing(): { right: number[]; into: number[] };
   thumbnail(part: string, colour: number, px: number): Promise<string>;
   refreshColours(): void;

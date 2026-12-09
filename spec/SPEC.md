@@ -556,6 +556,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - A path at the top left of the viewport shows where the person is, for example "Main model › Wall › Window"; clicking a name goes back to that level. [S32; our own design]
 - Esc with nothing selected, or a double click on empty space, leaves to the level above. [S32]
 - "Open alone" on a submodel's row shows that submodel by itself in the viewport, with its own steps in the steps panel, as if it were the main model. [S32, S33]
+- Built in 0.9.0: while a submodel is edited in place, Show Submodel Alone (Shift+O) hides the faded rest of the model and fits the view to the submodel's uses; it ends when the person leaves the submodel. `picture.save` and `picture.steps` take `alone` to draw the same way, and `see`, a list of placement ids drawn see-through, as an instruction booklet shows a part behind or inside the new ones. [our own design]
 - New parts, packing, steps and hiding all act on the submodel being edited. [S33; our own design]
 
 ### 10.4 Rules
@@ -848,6 +849,18 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The viewport shows one view, four views, or two views one above the other or side by side: Single View (Alt+7), Quad View (Alt+8), Split Horizontal (Alt+9) and Split Vertical, from four buttons beside the view menu and from the view menu. The first view is the one the person works in, with the camera the engine knows (15.7); the others are drawn flat (orthographic) from Top, Front and Right in a quad, and from Top in a split, and fit the model whenever it changes until the person works in them. [our own design]
 - Exactly one view takes the pointer at a time, outlined in the accent colour. Clicking another view makes it the one worked in: it takes the pointer, the keys, the ghost, the dial and the move handles, and its camera becomes the camera the engine knows; the view left keeps its camera and is drawn as it was. Changing the layout first makes the first view the one worked in again, so the new layout starts from the first view's camera; the other views start from their presets. [our own design]
 - The layout is the person's, kept in the window between starts, not in the model or the project file, and it changes nothing an agent sees: `camera.*` always answer for the view worked in. [our own design]
+
+### 15.6b Display (decided in 0.9.0)
+
+- A Display button at the bottom right of the viewport, above the view menu button, and D, open a panel that sets how the viewport draws: the style (Edges, the shaded look with edge lines; Shaded, without them; Flat, even light with edge lines as printed instructions look; Wireframe, the edge lines alone, each in its part's colour; See-through, every part partly transparent), the background (the theme's, white, a solid colour, or a gradient from a colour down to near black), the selection highlight (Tint, the part washed in the accent colour; Outline, its edge lines alone in the accent colour; Off, no mark, and no hover mark either), the lighting (Studio, Bright, Dramatic) and whether the ground grid and the axis lines are drawn. W, X and E switch Wireframe, See-through and the edge lines without the panel. [our own design]
+- The display is the person's setting (`display` in the settings file), not the model's: it is the same for every model and is kept between starts. `view.display`, `view.display_get` and `view.display_reset` read and change it, as view commands, so an outside agent is never asked. [our own design]
+- With the edge lines off, an Outline highlight would show nothing, so the window tints the selection instead until edges come back. Pictures follow the style, the lighting and the highlight; their background stays their own `background`. [our own design]
+
+### 15.6c Step cameras (decided in 0.9.0)
+
+- A step may have a camera of its own: Set Step Camera (Shift+C) keeps the camera as it is for the step shown, and `step.camera_set` does the same or takes a position and focus. Showing that step, by the step strip, the Steps tab, a key or `step.goto`, moves the camera there; a step without one leaves the camera where it is. `step.camera_clear` takes it away. Both are changes to the model, one undo step each. [our own design]
+- The camera is written as `0 !FORMBLOCKS STEPCAMERA` with the projection, the field of view and nine numbers (position, focus, up, in LDraw axes), right after the step's name line, in `.fblk`, `.ldr` and `.mpd` files alike; another program skips the line. `step.list` and `model.tree` answer each step's `camera` or null. [our own design]
+- `picture.save` and `picture.steps` take `view: "step"` to draw each step from its own camera (the camera as it is for a step without one). [our own design]
 
 ### 15.7 Commands
 
