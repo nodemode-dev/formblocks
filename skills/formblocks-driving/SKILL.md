@@ -4,7 +4,7 @@ description: "Use when asked to build, stack, change, check, picture or save a b
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.8.0"
+  pack-version: "0.9.0"
   audience: operating agent
 ---
 

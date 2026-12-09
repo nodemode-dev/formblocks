@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.0 · 2026-12-08
+
+The ninth version is about how the viewport draws and where each step is seen from.
+
+- Display: a panel (the half-filled circle above the view menu button, or D) sets the style (shaded with edges, shaded, flat like printed instructions, wireframe with each part's edges in its own colour, or see-through), the background (the theme's, white, a solid colour or a gradient), how the selection is shown (tinted, outlined or not at all), the lighting (studio, bright, dramatic) and the ground grid and axes. W, X and E switch wireframe, see-through and the edge lines. The choice is yours, kept between starts, the same for every model, and agents read and change it with `view.display`.
+- Step cameras: Shift+C keeps the camera for the step shown; showing that step again, in the window or by an agent, moves the view there. Saved in `.fblk`, `.ldr` and `.mpd` as a `0 !FORMBLOCKS STEPCAMERA` line beside the step's name, and `step.camera_set` and `step.camera_clear` for agents.
+- Show Submodel Alone: Shift+O while editing a submodel hides the rest of the model.
+- Pictures take `alone`, `see` (parts drawn see-through, for instruction booklets) and `view: "step"` (each step from its own camera).
+- Run for this version: the window in headless Chrome under a 4x slower processor and a slow network on a test library made for the walk, every style, highlight, background and option, step cameras through the window and through agents' commands, the pictures, layout shift 0; the engine's self-check, the type check, the window build and `./formblocks agents check`.
+- Not run: the official parts library, Windows, macOS, a desktop build, a real graphics card.
+
 ## v0.8.0 · 2026-12-08
 
 The eighth version answers the first round of feedback from people building with FormBlocks: a second start on Windows no longer refuses, the start card's New model button works, the arrow keys can turn parts, the move handles move in planes and turn, the viewport gains a view cube and four layouts, parts held against a side face seat on side studs, and a new skill pack makes real building instruction booklets.
