@@ -1,6 +1,6 @@
 # FormBlocks manual
 
-This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.7.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
+This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.8.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
 
 Contents: [Starting](#starting-and-the-parts-library) · [The window](#the-window) · [A first model](#a-first-model-a-little-car) · [Finding parts and colours](#finding-parts-and-colours) · [Placing, snapping and the grid](#placing-snapping-and-the-grid) · [Moving, turning and deleting](#moving-turning-and-deleting) · [Selecting](#selecting) · [Submodels](#submodels) · [Steps](#steps) · [The Parts tab](#the-parts-tab-and-its-csv) · [The Info tab](#the-info-tab) · [Save Picture](#save-picture) · [Files](#files) · [Preferences and themes](#preferences-and-themes) · [Keys and mouse](#keys-and-mouse) · [The agent dock](#the-agent-dock) · [What does not work yet](#what-does-not-work-yet)
 
@@ -221,6 +221,8 @@ A typed turn is one undo step, turns about the part's own origin, follows every 
 
 Those keys turn by the **angle step**, which starts at 90°, a quarter turn, because a quarter turn leaves a part where its studs can seat again. The step is one of 90°, 45°, 22.5°, 15°, 5° and 1°. Press **A**, or click the angle in the status bar, to go to the next one; it is your setting like the grid step and is kept from one start to the next. Hold **Alt** with R, T or Y (Alt+Shift reverses) to turn by the angle step instead of a quarter turn, on a part you hold, a selection you are dragging or a selection standing still. Each key press on a standing selection is one step you can undo.
 
+The arrow keys turn too, with **Ctrl** (Cmd on a Mac): **Ctrl+Left** and **Ctrl+Right** turn a quarter turn about the vertical axis, **Ctrl+Up** and **Ctrl+Down** tip a quarter turn about the left to right axis, and **Ctrl+Shift** with an arrow does the same by 45°. If you come from a program where the plain arrows turn the part, switch on **Arrow keys turn parts** on the Keys page of Preferences: then the arrows turn, Shift with an arrow turns by 45°, Ctrl with an arrow nudges and Ctrl+Shift+Up or Down nudges up or down. Switching it off puts those keys back.
+
 ### Turning with the pointer
 
 Whenever parts are selected and nothing is held or dragged, a **pivot dial** shows in the viewport: one green ring lying flat about the vertical axis through the middle of the selection, a little wider than the selection. Press on the ring and drag along it to turn the selection about that axis in angle steps; hold **Shift** to turn in whole degrees. The parts turn in place as you drag, and the status bar says "Turning 1 part 45° about Y: let go to put down, Shift for whole degrees, Esc to put back." Letting go is one undo step, "Rotate"; Esc, or losing the pointer, puts the parts back and leaves no step.
@@ -267,14 +269,20 @@ The selection belongs to the engine like the rest of the model, so it is still t
 - The **Select** menu selects by what parts are: **Same Colour** (every visible part in the colours of the selection), **Same Part**, **Same Part and Colour**, and **Attached**, which adds every part joined to the selection through seated connectors, however far the chain goes. The same four are commands in Search Commands, and an agent can ask each to add to the selection instead of replacing it.
 - **Q** goes to the next pick mode: one part, same colour, same part, same part and colour, or attached. The status bar says "A click selects: same colour." and a plain click then selects that kind from the part you click; Shift adds.
 - **B**, the brush, recolours each part you click with the current colour; dragging across parts recolours every part the stroke crosses, as one undo step. **I**, the sampler, makes the colour of the next part you click the current colour, selects nothing and ends. **C**, the stamp, holds copies of the selection under the pointer, or with nothing selected of the next part you click, and each click drops another set. **V**, the select tool, or Esc, ends the brush, the sampler or the stamp. In the status bar a notice says what each is waiting for ("Click a part to take its colour, Esc to stop."). The sampler and, with a part clicked, the select tool were tried in the window.
-- **M** shows move handles on the selection: three arrows along X, up and Z. Dragging one moves the selection along it in grid steps ("Moving 1 part 20 LDU along X: let go to put down, Esc to put back."), a drop is one undo step and Esc puts everything back. M again hides them. The handles were seen drawn on a selected brick; dragging one was not tried here.
+- **M** shows move handles on the selection: three arrows along X, up and Z, three small squares between them, and the pivot dial's three rings. Dragging an arrow moves the selection along it in grid steps ("Moving 1 part 20 LDU along X: let go to put down, Esc to put back."); dragging a square moves it in that square's plane, along two axes at once ("Moving 1 part 40 LDU along X and 20 LDU along Z: ..."); dragging a ring turns it about that axis by the angle step. A drop is one undo step and Esc puts everything back. A square seen edge on cannot be taken; turn the view a little. M again hides them.
 - **P** switches the view between perspective, where far parts look smaller, and orthographic, where every part keeps its size; **Ctrl+=** and **Ctrl+-** zoom towards and away from the centre of the view. The view is only a view: no switch changes the model. P and the orthographic notice were tried.
 - A part dragged from the palette into the viewport is placed where you let go, seated like a click.
 - A double click on empty space inside a submodel leaves it, as **Leave Submodel** in Search Commands and Esc with nothing selected do.
 
+### The view cube and several views
+
+The small cube at the top right of the viewport turns as the camera turns, with its faces named. Click the middle of a face to look straight at it, an edge to look along that edge, or a corner to look down at that corner; the camera slides there and fits the model.
+
+Four buttons left of the view menu button choose how many views the viewport shows: **Single View** (Alt+7), **Quad View** (Alt+8), **Split Horizontal** (Alt+9, one view above the other) and **Split Vertical** (side by side). The first view is yours as you left it; the others look flat from Top, Front and Right (Top alone in a split) and keep the model framed. The view you work in has a thin accent outline. Click another view to work in it; from then on it keeps its own camera. Each view has its own cube. Changing the layout keeps the first view's camera, so going back to Single View shows the first view. The window remembers the layout for the next start.
+
 ### The view menu and saved views
 
-A small button at the bottom right of the viewport opens the **view menu**. It lists, in this order: the **Corner View** and the six preset views (Front, Back, Left, Right, Top, Bottom) with their Alt keys; **Fit** and **Fit Selection**; **Perspective** and **Orthographic**, the one in use ticked; your saved views; **Save this view**, **Rename a saved view...** and **Delete a saved view...**; and **Snapping**, **Overlap check** and **Fade earlier steps**, each ticked when on. Open it with a click, or with Enter or Space on its button; the arrow keys move through it, Enter chooses and Esc closes it. Nothing else in the window moves when it opens.
+A small button at the bottom right of the viewport opens the **view menu**. It lists, in this order: the **Corner View** and the six preset views (Front, Back, Left, Right, Top, Bottom) with their Alt keys; **Fit** and **Fit Selection**; **Perspective** and **Orthographic**, the one in use ticked; **Single View**, **Quad View**, **Split Horizontal** and **Split Vertical**, the one in use ticked; your saved views; **Save this view**, **Rename a saved view...** and **Delete a saved view...**; and **Snapping**, **Overlap check** and **Fade earlier steps**, each ticked when on. Open it with a click, or with Enter or Space on its button; the arrow keys move through it, Enter chooses and Esc closes it. Nothing else in the window moves when it opens.
 
 **Save this view** keeps the camera as it is (its place, the point it looks at, which way is up, the field of view and the projection) under a name, "View 1", "View 2" and so on; the status bar says "Saved this view as View 1." Choosing a saved view slides the camera to it. Rename and Delete ask which view in a small form. A name is 1 to 80 characters and two views never share one, whatever their capitals; a model keeps at most 100. Saved views belong to the model and are written into a `.fblk` file, so they come back when it is opened; an `.ldr` or `.mpd` export leaves them out. Saving, renaming or deleting one is a change you can undo and marks the model unsaved; going to a saved view only moves the camera and is never an undo step.
 
@@ -456,6 +464,9 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | T, Shift+T | Tip a quarter turn about the left to right axis, and back |
 | Y, Shift+Y | Roll a quarter turn about the front to back axis, and back |
 | Alt+R, Alt+T, Alt+Y (with Shift to reverse) | The same turns by the angle step instead of a quarter turn |
+| Ctrl+Left, Ctrl+Right | Turn a quarter turn about the vertical axis, anticlockwise or clockwise seen from above |
+| Ctrl+Up, Ctrl+Down | Tip a quarter turn about the left to right axis |
+| Ctrl+Shift with an arrow | The same turns and tips by 45° |
 | A | Next angle step: 90°, 45°, 22.5°, 15°, 5°, 1° |
 | J | Pivot tool: three rings, and a click sets the pivot; J again goes back to one ring |
 | Left, Right | Nudge one grid step left or right |
@@ -567,7 +578,7 @@ All four programs were real programs when this manual was checked, and none was 
 
 ## What does not work yet
 
-This is 0.7.0, in active development and functional. Here is what is not there, and what is not proven.
+This is 0.8.0, in active development and functional. Here is what is not there, and what is not proven.
 
 **Not built in the window yet**
 
@@ -580,7 +591,9 @@ This is 0.7.0, in active development and functional. Here is what is not there, 
 - An "Open alone" view of a submodel by itself; a submodel is edited in place (double-click a use, or select it and press Enter).
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
-- Instruction pages, photoreal rendering, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
+- Instruction pages in the window itself: since 0.8.0 an agent with the `formblocks-manual` skill pack makes a printable booklet (HTML and PDF) from a model's steps, but there is no booklet view in the window.
+- Cameras and lights kept in the model file, photoreal rendering, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
+- Several views: a view that is not the one worked in is drawn flat and cannot be changed to perspective until it is clicked; the layout is kept in the window, not in the project file.
 
 **Not proven**
 

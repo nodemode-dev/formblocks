@@ -299,7 +299,9 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The arrow keys move the selection one grid step along the horizontal axis nearest to the screen's left and right (Left and Right) or into the screen (Up and Down). [S26; our own design]
 - Shift+Up and Shift+Down move the selection one grid step up or down. [S14; our own design]
 - Holding Alt with any nudge key moves by one LDU whatever the grid step. [S26; our own design]
+- Decided in 0.8.0: Ctrl with Left and Right turns the selection or the held part a quarter turn about the up axis (anticlockwise and clockwise seen from above), and Ctrl with Up and Down tips it a quarter turn about the screen's left to right axis; Ctrl+Shift with the same arrows turns or tips 45 degrees. A switch on the Keys page, "Arrow keys turn parts", swaps the two: the arrows turn, Shift with an arrow turns 45 degrees, Ctrl with an arrow nudges and Ctrl+Shift with Up or Down nudges up or down. The switch writes ordinary changed keys, so each key can still be changed alone afterwards. [our own design]
 - M shows move handles on the selection: three arrows along the model's axes; dragging one moves the selection along that axis only, in grid steps. [S14, S26]
+- Decided in 0.8.0: the move handles also carry three small squares, one in each of the planes X and up, Z and up, and X and Z, coloured as the axis the plane stands across; dragging a square moves the selection in that plane only, each axis in its own grid step, as one undo step. A square seen edge on cannot be taken. While the handles are shown the pivot dial shows its three rings, as the pivot tool does, so one key gives moving along, moving in a plane and turning about all three axes. [our own design]
 - The details panel shows the position and rotation of a single selected part as numbers; typing a value moves or turns it exactly. With several parts selected the fields show the selection's centre and typing moves them together. [S15; our own design]
 - Built in 0.7.0: the turn is three angles in degrees, about X, then Y, then Z of LDraw's axes, each from -360 to 360. A typed turn is one `part.rotate` about the part's own origin (about the middle of several parts that share one turn), so it follows every rule of a turn and is refused into another part with the overlap check on; several different turns, or a mirrored matrix, cannot be typed. The colour is chosen from the library's colours in a list, one `part.recolour` of the selection. [S15; our own design]
 - Nudges and typed values ignore connectors: the selection goes exactly where it is sent, and the overlap check still applies. [our own design]
@@ -840,6 +842,13 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - It lists, in this order: the corner view and the six preset views with their keys; fit all and fit the selection; perspective or orthographic, the one on marked; the saved views, "Save this view" and the two forms of 15.5; and the view switches that exist (snapping, the overlap check, fading earlier steps), each marked on or off from the engine's own state at the moment the menu opens. [S42; our own design]
 - It opens with a click, or with Enter or Space on its button; the arrow keys, Home and End move between its items, Enter chooses, and Esc or Tab closes it and gives the focus back to the button. [our own design]
 
+### 15.6a The view cube and the layouts (decided in 0.8.0)
+
+- A view cube stands at the top right of every view: a small cube turned as the camera is turned, its faces named Front, Back, Left, Right, Top and Bottom. Each face is cut into nine cells: the middle cell looks straight at that face, an edge cell looks along the edge between two faces, and a corner cell looks at the corner where three faces meet. Clicking a cell slides that view's camera there, fitted to the model, as a preset view does. The cube is a pointer tool only; the keys of 15.2 do the same from the keyboard. The "Show all" button stands left of it. [our own design]
+- The viewport shows one view, four views, or two views one above the other or side by side: Single View (Alt+7), Quad View (Alt+8), Split Horizontal (Alt+9) and Split Vertical, from four buttons beside the view menu and from the view menu. The first view is the one the person works in, with the camera the engine knows (15.7); the others are drawn flat (orthographic) from Top, Front and Right in a quad, and from Top in a split, and fit the model whenever it changes until the person works in them. [our own design]
+- Exactly one view takes the pointer at a time, outlined in the accent colour. Clicking another view makes it the one worked in: it takes the pointer, the keys, the ghost, the dial and the move handles, and its camera becomes the camera the engine knows; the view left keeps its camera and is drawn as it was. Changing the layout first makes the first view the one worked in again, so the new layout starts from the first view's camera; the other views start from their presets. [our own design]
+- The layout is the person's, kept in the window between starts, not in the model or the project file, and it changes nothing an agent sees: `camera.*` always answer for the view worked in. [our own design]
+
 ### 15.7 Commands
 
 | Id | Window | Kind |
@@ -983,6 +992,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | R, T, Y (Shift reverses, Alt turns by the angle step, 5.2) | turn, tip, roll | [S24; our own design] |
 | A | next angle step: 90, 45, 22.5, 15, 5, 1 degrees (decided in 0.5.0) | [our own design] |
 | Arrow keys; Shift+Up, Shift+Down (Alt for one LDU) | nudge across; nudge up and down | [S14, S26; our own design] |
+| Ctrl with an arrow; Ctrl+Shift with an arrow | turn or tip a quarter turn; turn or tip 45 degrees (decided in 0.8.0, 5.3; swapped with the nudges by "Arrow keys turn parts") | [our own design] |
 | Space | drop the held ghost | [S22] |
 | S | snap on or off | [S29; our own design] |
 | G | next grid step | [S34; our own design] |

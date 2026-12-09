@@ -1,12 +1,16 @@
 export interface MoveSession {
   ids: string[];
-  move(along: number): number;
+  move(along: number[]): number[];
   drop(): Promise<void>;
   cancel(): void;
 }
 
+export const HANDLE_PLANES: ReadonlyArray<readonly [number, number]> = [[0, 1], [2, 1], [0, 2]];
+
+export const handleAxes = (handle: number): number[] => (handle < 3 ? [handle] : [...(HANDLE_PLANES[handle - 3] ?? [])]);
+
 export interface MovePort {
-  begin(axis: number): MoveSession | null;
+  begin(handle: number): MoveSession | null;
 }
 
 let port: MovePort | null = null;

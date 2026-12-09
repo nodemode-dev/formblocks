@@ -1,7 +1,7 @@
 import { api, call, type Pose, type Ray } from '../io/api';
 import { GRID_LDU, settings } from '../io/settings';
 import { setDropPort } from '../view/click-hub';
-import { setMovePort } from '../view/move-hub';
+import { handleAxes, handlesOn, onHandles, setMovePort } from '../view/move-hub';
 import { setDragPort, setHoldingCopies, showDragGhosts, type DragGhost } from '../view/drag-hub';
 import { PART_DRAG_TYPE } from './palette/tile';
 import { previewTurn, setDialState, setPointPick, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
@@ -469,26 +469,30 @@ const HANDLE_AXES: Array<{ name: string; ldraw: number[] }> = [
 ];
 
 setMovePort({
-  begin(index) {
+  begin(handle) {
     const p = pivot;
-    const axis = HANDLE_AXES[index];
-    if (!p || !axis || turning || held || drag || pasting) return null;
+    const axes = handleAxes(handle).map((i) => HANDLE_AXES[i]).filter((a) => a !== undefined);
+    if (!p || !axes.length || turning || held || drag || pasting) return null;
     const ids = p.ids.slice();
     const grid = GRID_LDU[settings.value.grid_step];
-    const step = index === 1 ? grid.up : grid.across;
-    let along = 0;
+    const steps = handleAxes(handle).map((i) => (i === 1 ? grid.up : grid.across));
+    let along = axes.map(() => 0);
     return {
       ids,
       move(raw) {
-        along = Math.round(raw / step) * step + 0;
-        tell(fill(S.edit.handleMoving, { count: countOf(ids.length), n: along, axis: axis.name }));
+        along = axes.map((_, k) => Math.round((raw[k] ?? 0) / (steps[k] ?? 1)) * (steps[k] ?? 1) + 0);
+        const [a, b] = axes;
+        if (a && b) tell(fill(S.edit.handlePlane, { count: countOf(ids.length), a: along[0] ?? 0, b: along[1] ?? 0, first: a.name, second: b.name }));
+        else if (a) tell(fill(S.edit.handleMoving, { count: countOf(ids.length), n: along[0] ?? 0, axis: a.name }));
         return along;
       },
       async drop() {
         noticeOver(told);
-        if (!along) return;
+        if (!along.some((v) => v)) return;
+        const delta = [0, 0, 0];
+        axes.forEach((axis, k) => axis.ldraw.forEach((v, i) => { delta[i] = (delta[i] ?? 0) + v * (along[k] ?? 0) + 0; }));
         const changed = settled();
-        if (await runCommand('part.move', { ids, delta: axis.ldraw.map((v) => v * along + 0) })) await changed;
+        if (await runCommand('part.move', { ids, delta })) await changed;
       },
       cancel() {
         noticeOver(told);
@@ -578,7 +582,7 @@ const NO_LIFT = [0, 0, 0];
 export const pivotTool = (): boolean => tool;
 
 function dialAxes(p: Pivot): PivotAxis[] {
-  if (p.kind !== 'centre' || tool) return p.axes;
+  if (p.kind !== 'centre' || tool || handlesOn()) return p.axes;
   return p.axes.filter((a) => a.name === 'y');
 }
 
@@ -607,6 +611,8 @@ async function askPivot(): Promise<void> {
   }
   paintDial();
 }
+
+onHandles(() => { lastRing = null; paintDial(); });
 
 export function togglePivotTool(on = !tool): void {
   if (on === tool) return;

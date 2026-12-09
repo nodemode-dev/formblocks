@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-eef0f4?style=flat-square">
+  <img alt="version 0.8.0" src="https://img.shields.io/badge/version-0.8.0-eef0f4?style=flat-square">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python and FastAPI" src="https://img.shields.io/badge/Python-FastAPI-009688?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
@@ -110,7 +110,7 @@ The window, the command line and the MCP server call the same catalogue of comma
 ./formblocks claude | codex | cursor | antigravity   # start that program here with FormBlocks attached
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)). Two skill packs live in [`skills/`](skills): `formblocks-harness`, for changing this code, and `formblocks-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`.
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)). Three skill packs live in [`skills/`](skills): `formblocks-harness`, for changing this code, `formblocks-manual`, for printable building instructions made from a model's steps, and `formblocks-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`.
 
 The agent dock in the window (Ctrl+J) holds Chat for Claude Code, a terminal tab for each of Claude Code, Codex, Cursor and Antigravity, and a plain shell; each tab reaches this engine with a token of its own that is revoked when the tab closes. A program that is not installed shows the line that installs it and nothing is run for you. An agent program started outside the window reads the model freely, and the window asks you before it changes the model or a file: **Deny**, **Allow once** or **Always allow**, with a read-only Outside agents tab logging each call. Fetching the parts library is the one thing an agent is always refused, because only you can agree to that download. What each program gets: [`docs/AGENT_DOCK.md`](docs/AGENT_DOCK.md).
 

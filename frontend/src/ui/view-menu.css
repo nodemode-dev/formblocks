@@ -6,6 +6,23 @@
   background: var(--hud-bg);
 }
 
+.ui-hud > .ui-layout-group {
+  position: absolute;
+  right: calc(var(--hud-pad) + var(--ctl-md) + var(--line-w) * 2 + var(--space-2));
+  bottom: var(--hud-pad);
+  display: flex;
+  gap: var(--hair-gap);
+  padding: var(--hair-gap);
+  border: var(--line-w) solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--hud-bg);
+}
+
+.ui-layout-group > .ui-icon-btn {
+  width: calc(var(--ctl-md) - var(--hair-gap) * 2);
+  height: calc(var(--ctl-md) - var(--hair-gap) * 2);
+}
+
 .ui-hud > .ui-view-menu-btn[aria-expanded='true'] {
   color: var(--text-primary);
   border-color: var(--accent-color);

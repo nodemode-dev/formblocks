@@ -2,6 +2,15 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The arrow keys turn with Ctrl, and a switch makes them turn alone · 0.8.0 (src/ui/edit-keys.ts, src/ui/prefs.ts, src/ui/strings.ts)
+
+A person used to brick programs where the plain arrows turn the part asked for arrow-key turns of 90 and 45 degrees. The plain arrows are FormBlocks' nudges (`SPEC.md` 5.3), so the turns get their own eight window commands on Ctrl (Cmd) with an arrow, a quarter turn, and Ctrl+Shift with an arrow, 45 degrees: Left and Right about the up axis, Up and Down about the screen's left to right axis through `along('right')`, the same choice T makes. A 45-degree turn is half a quarter turn for a held or dragged part (the ghost takes any fraction) and `part.rotate` with `angle` 45 for a standing selection, as the angle-step turns are. Those chords were free.
+"Arrow keys turn parts" on the Keys page is a preset, not a mode: it writes ordinary changed keys (`arrowTurnKeys()`, the eight turns on the plain and Shift arrows and the six nudges on Ctrl and Ctrl+Shift), so the engine checks them like any key change, the Keys page shows each as changed with its own reset, and switching off deletes exactly those entries. The switch reads as on only while every one of the fourteen entries is as the preset wrote it, so changing one of them by hand shows it off. Nothing names another program.
+
+## New model on the start card puts the card away and goes to the parts search · 0.8.0 (src/ui/start-card.ts)
+
+A person reported that the start card's New model button did nothing while Open worked. The card shows only when the model is empty, unnamed, unchanged and has no undo, and New ran `model.new` on exactly that model, so the result was the same empty model and the card, judged again, stayed. Nothing was wrong with the click; there was nothing for it to change. New now runs as before (it still asks about unsaved changes when there are any) and then marks the card put away and runs `parts.focus`, so the card hides and the caret is in the parts search, the first thing a new model needs. The mark is cleared once the model holds a part or has a file, so the card comes back for the next empty start as before. Only the card's `hidden` flips; the HUD reserves nothing for it, so nothing else moves.
+
 ## The Keys page keeps the focus after Swap, Cancel and a row's reset · 0.7.0 (src/ui/prefs.ts)
 
 A row's reset arrow is disabled once it has put the first key back, and Swap and Cancel are hidden once chosen, so the button that had the focus went away and the focus fell to the page. Preferences listens for Esc inside its own frame, so Esc then closed nothing, and a keyboard user had to Tab back into the dialog. Each of the three now gives the focus to the row's key button first, as stopping a wait already did. Found in the review walk; checked in headless Chrome on the built window: after a row's reset the focus was on that row's key, and one Esc closed Preferences.

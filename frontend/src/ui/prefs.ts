@@ -4,6 +4,7 @@ import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
 import { chordsOf, comboOf, commands, keyLabel, keySpoken, systemKey, type KeyMap, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
+import { arrowTurnKeys } from './edit-keys';
 import { el, isMac, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { notice, noticeError } from './notice';
@@ -192,7 +193,26 @@ class Preferences extends Dialog {
     const say = el(`<div class="ui-pref-key-say" aria-live="polite"><span class="ui-note ui-pref-key-say-text"></span><span class="ui-pref-key-say-acts" hidden><button class="ui-btn ui-btn-primary" type="button" data-act="swap">${K.swap}</button><button class="ui-btn" type="button" data-act="cancel">${K.cancel}</button></span></div>`);
     const sayText = q(say, '.ui-pref-key-say-text');
     const sayActs = q(say, '.ui-pref-key-say-acts');
-    this.rows('keys').append(el(`<p class="ui-note ui-pref-lead">${isMac ? `${T.keysLead} ${T.keysMac}` : T.keysLead}</p>`), say, dock, list);
+    const mod = keyLabel('Mod');
+    const arrows = toggle(T.arrows.label);
+    const arrowsOn = (): boolean => {
+      const now = commands.changedKeys();
+      return Object.entries(arrowTurnKeys()).every(([id, chords]) => JSON.stringify(now[id]) === JSON.stringify(chords));
+    };
+    arrows.addEventListener('change', () => {
+      const preset = arrowTurnKeys();
+      const next = { ...commands.changedKeys() };
+      for (const id of Object.keys(preset)) {
+        if (arrows.checked) next[id] = preset[id] as string[];
+        else delete next[id];
+      }
+      offer = null;
+      waiting = null;
+      save(next, fill(arrows.checked ? T.arrows.on : T.arrows.off, { mod }));
+    });
+    commands.onKeys(() => { arrows.checked = arrowsOn(); });
+    arrows.checked = arrowsOn();
+    this.rows('keys').append(el(`<p class="ui-note ui-pref-lead">${isMac ? `${T.keysLead} ${T.keysMac}` : T.keysLead}</p>`), row('arrow keys turn rotate nudge', T.arrows.label, fill(T.arrows.note, { mod }), arrows), say, dock, list);
     let waiting: WindowCommand | null = null;
     let offer: { c: WindowCommand; combo: string; other: WindowCommand } | null = null;
     const tell = (text: string, ask = false): void => {

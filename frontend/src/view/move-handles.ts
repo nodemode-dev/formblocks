@@ -4,7 +4,7 @@ import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import type { CameraRig } from './camera';
 import type { ModelScene } from './model-scene';
-import { handlesOn, movePort, onHandles, type MoveSession } from './move-hub';
+import { HANDLE_PLANES, handlesOn, movePort, onHandles, type MoveSession } from './move-hub';
 import type { SceneInk } from './tokens';
 import { onDial, type DialSpec } from './turn-hub';
 
@@ -17,10 +17,24 @@ const AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.
 const X = new THREE.Vector3(1, 0, 0);
 const ON_HANDLE = 'is-on-handle';
 const ARROW =[0, 0, 0, 1, 0, 0, 0.86, 0.06, 0, 1, 0, 0, 0.86, -0.06, 0];
+const PLANE_AT = 0.22;
+const PLANE_SIZE = 0.2;
+const PLANE_FILL = 0.22;
+const PLANE_LIT = 0.45;
+const EDGE_ON = 0.08;
+const SQUARE = [[PLANE_AT, PLANE_AT], [PLANE_AT + PLANE_SIZE, PLANE_AT], [PLANE_AT + PLANE_SIZE, PLANE_AT + PLANE_SIZE], [PLANE_AT, PLANE_AT + PLANE_SIZE]] as const;
+
+interface Plane { u: THREE.Vector3; v: THREE.Vector3; normal: number; corners: THREE.Vector3[] }
+
+const PLANES: Plane[] = HANDLE_PLANES.map(([i, j]) => {
+  const u = AXES[i] as THREE.Vector3;
+  const v = AXES[j] as THREE.Vector3;
+  return { u, v, normal: 3 - i - j, corners: SQUARE.map(([cu, cv]) => u.clone().multiplyScalar(cu).addScaledVector(v, cv)) };
+});
 
 export interface HandlesHost {
   scene: THREE.Scene;
-  canvas: HTMLCanvasElement;
+  canvas: HTMLElement;
   rig: CameraRig;
   model: ModelScene;
   ink: SceneInk;
@@ -28,18 +42,24 @@ export interface HandlesHost {
   invalidate(): void;
 }
 
-interface Grip { index: number; x: number; y: number; dir: THREE.Vector2; perUnit: number; session: MoveSession }
+interface Grip { index: number; x: number; y: number; dir: THREE.Vector2; perUnit: number; session: MoveSession; plane: THREE.Plane | null; start: THREE.Vector3 }
 
 const a = new THREE.Vector3();
 const b = new THREE.Vector3();
 const sa = new THREE.Vector2();
 const sb = new THREE.Vector2();
-const drawn = new THREE.Vector2();
+const drawn = new THREE.Vector4();
+const ray = new THREE.Ray();
+const met = new THREE.Vector3();
+const corners = [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()];
 
 export class MoveHandles {
   readonly group = new THREE.Group();
   private readonly lines: Line2[] = [];
   private readonly materials: LineMaterial[] = [];
+  private readonly planeMaterials: LineMaterial[] = [];
+  private readonly fills: THREE.MeshBasicMaterial[] = [];
+  private readonly planeParts: THREE.Object3D[] = [];
   private readonly centre = new THREE.Vector3();
   private length = SHORTEST;
   private spec: DialSpec | null = null;
@@ -59,10 +79,29 @@ export class MoveHandles {
       line.renderOrder = 31;
       line.frustumCulled = false;
       line.quaternion.setFromUnitVectors(X, axis);
-      line.onBeforeRender = (renderer) => { material.resolution.copy(renderer.getSize(drawn)); };
+      line.onBeforeRender = (renderer) => { renderer.getViewport(drawn); material.resolution.set(drawn.z, drawn.w); };
       this.group.add(line);
       this.lines.push(line);
       this.materials.push(material);
+    });
+    PLANES.forEach((plane) => {
+      const outline = new LineGeometry();
+      outline.setPositions([...plane.corners, plane.corners[0] as THREE.Vector3].flatMap((p) => [p.x, p.y, p.z]));
+      const material = new LineMaterial({ linewidth: LINE_PX - 1, worldUnits: false, depthTest: false, depthWrite: false, transparent: true });
+      const line = new Line2(outline, material);
+      line.onBeforeRender = (renderer) => { renderer.getViewport(drawn); material.resolution.set(drawn.z, drawn.w); };
+      const surface = new THREE.BufferGeometry().setFromPoints(plane.corners);
+      surface.setIndex([0, 1, 2, 0, 2, 3]);
+      const fill = new THREE.MeshBasicMaterial({ transparent: true, opacity: PLANE_FILL, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
+      const mesh = new THREE.Mesh(surface, fill);
+      for (const part of [line, mesh]) {
+        part.renderOrder = 30;
+        part.frustumCulled = false;
+        this.group.add(part);
+        this.planeParts.push(part);
+      }
+      this.planeMaterials.push(material);
+      this.fills.push(fill);
     });
     h.scene.add(this.group);
     let hoverAt: { x: number; y: number } | null = null;
@@ -100,7 +139,18 @@ export class MoveHandles {
       const d = segmentDistance(x, y, sa, sb);
       if (d < near) { near = d; best = i; }
     });
+    if (best !== null) return best;
+    PLANES.forEach((plane, i) => {
+      if (best !== null || this.edgeOn(plane)) return;
+      plane.corners.forEach((p, k) => this.screen(a.copy(p).multiplyScalar(this.length).add(this.centre), corners[k] as THREE.Vector2));
+      if (inside(x, y, corners)) best = 3 + i;
+    });
     return best;
+  }
+
+  private edgeOn(plane: Plane): boolean {
+    this.h.rig.camera.getWorldDirection(a);
+    return Math.abs(a.dot(AXES[plane.normal] as THREE.Vector3)) < EDGE_ON;
   }
 
   hover(index: number | null): void {
@@ -110,6 +160,8 @@ export class MoveHandles {
   }
 
   begin(index: number, x: number, y: number): boolean {
+    const plane = PLANES[index - 3];
+    if (plane) return this.beginPlane(index, plane, x, y);
     const axis = AXES[index];
     const session = axis ? movePort()?.begin(index) ?? null : null;
     if (!axis || !session) return false;
@@ -118,20 +170,41 @@ export class MoveHandles {
     const dir = sb.clone().sub(sa);
     const px = dir.length();
     if (px < 1) { session.cancel(); return false; }
-    this.grip = { index, x, y, dir: dir.divideScalar(px), perUnit: px / this.length, session };
+    this.grip = { index, x, y, dir: dir.divideScalar(px), perUnit: px / this.length, session, plane: null, start: new THREE.Vector3() };
+    this.paint();
+    return true;
+  }
+
+  private beginPlane(index: number, plane: Plane, x: number, y: number): boolean {
+    if (this.edgeOn(plane)) return false;
+    const flat = new THREE.Plane().setFromNormalAndCoplanarPoint(AXES[plane.normal] as THREE.Vector3, this.centre);
+    const start = this.h.rig.ray(x, y, ray).intersectPlane(flat, new THREE.Vector3());
+    const session = start ? movePort()?.begin(index) ?? null : null;
+    if (!start || !session) return false;
+    this.grip = { index, x, y, dir: new THREE.Vector2(), perUnit: 1, session, plane: flat, start };
     this.paint();
     return true;
   }
 
   move(x: number, y: number): void {
     const g = this.grip;
-    const axis = g ? AXES[g.index] : undefined;
-    if (!g || !axis) return;
-    const raw = ((x - g.x) * g.dir.x + (y - g.y) * g.dir.y) / g.perUnit;
-    const along = g.session.move(raw);
-    this.group.position.copy(axis).multiplyScalar(along);
-    this.matrix.makeTranslation(axis.x * along, axis.y * along, axis.z * along);
-    this.h.model.setTurn(g.session.ids, along ? this.matrix : null);
+    if (!g) return;
+    const plane = PLANES[g.index - 3];
+    const shift = new THREE.Vector3();
+    if (plane && g.plane) {
+      if (!this.h.rig.ray(x, y, ray).intersectPlane(g.plane, met)) return;
+      met.sub(g.start);
+      const [u, v] = g.session.move([met.dot(plane.u), met.dot(plane.v)]);
+      shift.copy(plane.u).multiplyScalar(u ?? 0).addScaledVector(plane.v, v ?? 0);
+    } else {
+      const axis = AXES[g.index];
+      if (!axis) return;
+      const raw = ((x - g.x) * g.dir.x + (y - g.y) * g.dir.y) / g.perUnit;
+      shift.copy(axis).multiplyScalar(g.session.move([raw])[0] ?? 0);
+    }
+    this.group.position.copy(shift);
+    this.matrix.makeTranslation(shift.x, shift.y, shift.z);
+    this.h.model.setTurn(g.session.ids, shift.lengthSq() ? this.matrix : null);
     this.h.invalidate();
   }
 
@@ -155,7 +228,8 @@ export class MoveHandles {
   dispose(): void {
     this.h.canvas.removeEventListener('pointermove', this.moved);
     this.lines[0]?.geometry.dispose();
-    for (const m of this.materials) m.dispose();
+    for (const m of [...this.materials, ...this.planeMaterials, ...this.fills]) m.dispose();
+    for (const part of this.planeParts) if (part instanceof THREE.Mesh || part instanceof Line2) part.geometry.dispose();
   }
 
   private end(g: Grip): void {
@@ -173,7 +247,7 @@ export class MoveHandles {
     if (show && spec) {
       this.centre.set(spec.point[0] ?? 0, spec.point[1] ?? 0, spec.point[2] ?? 0);
       this.length = Math.max(SHORTEST, spec.reach * LONGER);
-      this.lines.forEach((line) => { line.position.copy(this.centre); line.scale.setScalar(this.length); });
+      for (const part of [...this.lines, ...this.planeParts]) { part.position.copy(this.centre); part.scale.setScalar(this.length); }
     }
     this.h.invalidate();
   }
@@ -193,8 +267,28 @@ export class MoveHandles {
       m.linewidth = lit ? HOVER_PX : LINE_PX;
       m.opacity = this.grip && this.grip.index !== i ? 0.25 : 1;
     });
+    PLANES.forEach((plane, i) => {
+      const index = 3 + i;
+      const lit = this.grip ? this.grip.index === index : this.hovered === index;
+      const dim = this.grip !== null && this.grip.index !== index;
+      const colour = colours[plane.normal] ?? ink.select;
+      const line = this.planeMaterials[i];
+      const fill = this.fills[i];
+      if (line) { line.color.copy(colour); line.linewidth = lit ? HOVER_PX - 1 : LINE_PX - 1; line.opacity = dim ? 0.25 : 1; }
+      if (fill) { fill.color.copy(colour); fill.opacity = dim ? 0.06 : lit ? PLANE_LIT : PLANE_FILL; }
+    });
     this.h.invalidate();
   }
+}
+
+function inside(x: number, y: number, poly: THREE.Vector2[]): boolean {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const p = poly[i] as THREE.Vector2;
+    const q = poly[j] as THREE.Vector2;
+    if ((p.y > y) !== (q.y > y) && x < ((q.x - p.x) * (y - p.y)) / (q.y - p.y) + p.x) hit = !hit;
+  }
+  return hit;
 }
 
 function segmentDistance(x: number, y: number, p: THREE.Vector2, q: THREE.Vector2): number {

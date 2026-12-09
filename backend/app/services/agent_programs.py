@@ -23,6 +23,7 @@ HEADER = "X-FormBlocks-Token"
 SCOPE = ("/mcp",)
 OWN_FOLDER = ("cursor", "antigravity")
 SKILL = "formblocks-driving"
+SKILLS = (SKILL, "formblocks-manual")
 SKIP_FILES = {".DS_Store"}
 TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
 NOTE = ("You are running in a tab of the agent dock inside FormBlocks, the app open on this computer. "
@@ -179,14 +180,16 @@ def guide_text(kind: str) -> str:
     skill = ".agents/skills/" + SKILL + "/SKILL.md"
     lines = [f"# {TITLES.get(kind, kind)} in FormBlocks' agent dock", "", NOTE, "",
              f"Read `{skill}` before the first change when it is here; it routes to the right sub-skill for each task.",
+             f"For building instructions or a step-by-step booklet, read `.agents/skills/{SKILLS[1]}/SKILL.md` as well.",
              "Fetching the LDraw parts library needs the person's own consent in the window; never ask the engine to fetch it."]
     return "\n".join(lines) + "\n"
 
 
 def write_guide(kind: str, folder: Path) -> None:
-    source = config.REPO_DIR / "skills" / SKILL
-    if source.is_dir():
-        _copy_tree(source, folder / ".agents" / "skills" / SKILL)
+    for name in SKILLS:
+        source = config.REPO_DIR / "skills" / name
+        if source.is_dir():
+            _copy_tree(source, folder / ".agents" / "skills" / name)
     _write_text(folder / "AGENTS.md", guide_text(kind))
     if kind == "cursor":
         _write_text(folder / ".cursor" / "rules" / "formblocks.mdc", "---\ndescription: FormBlocks' agent dock tab\nalwaysApply: true\n---\n\n" + guide_text(kind))

@@ -34,6 +34,6 @@
 .ui-hud-crumb + .ui-hud-crumb::before { content: '›'; margin-right: var(--space-2); color: var(--text-muted); }
 .ui-hud-crumb:hover { color: var(--text-primary); }
 .ui-hud-crumb.is-last { color: var(--text-primary); font-weight: var(--fw-medium); cursor: default; }
-.ui-hud-show { position: absolute; top: var(--hud-pad); right: var(--hud-pad); background: var(--hud-bg); }
+.ui-hud-show { position: absolute; top: var(--hud-pad); right: calc(var(--hud-pad) * 2 + var(--cube-room)); background: var(--hud-bg); }
 .ui-hud-show[hidden] { display: none; }
 .ui-library-error { color: var(--danger-text); }

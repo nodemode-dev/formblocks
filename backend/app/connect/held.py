@@ -138,6 +138,11 @@ def anchor(
         if gripped is not None and gripped.kind not in resting and distance(gripped.position, grip) <= MATE_DISTANCE:
             return gripped, gripped.position
     if not (looks_up or looks_down):
+        target = grip if grip is not None else centre
+        facing = [c for c in info.connectors if c.kind in resting and dot(apply(rotation, c.axis), normal) <= -FACE_COS]
+        if facing:
+            best = min(facing, key=lambda c: (distance(c.position, target), c.sort_key()))
+            return best, best.position
         others = [c for c in info.connectors if c.kind not in resting]
         if grip is None and others:
             best = min(others, key=lambda c: (distance(c.position, centre), c.sort_key()))

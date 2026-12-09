@@ -78,46 +78,75 @@ def stop_logging() -> None:
                 handler.close()
 
 
-def _alive(pid: int) -> bool:
-    if pid <= 0:
-        return False
-    if sys.platform == "win32":
-        import ctypes
+LOCK_AT = 1 << 30
+_held: int | None = None
 
-        handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
-        if handle:
-            ctypes.windll.kernel32.CloseHandle(handle)
-        return bool(handle)
+
+def _take(fd: int) -> bool:
     try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
+        if sys.platform == "win32":
+            import msvcrt
+
+            os.lseek(fd, LOCK_AT, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
         return False
-    except PermissionError:
-        return True
+    return True
+
+
+def _drop(fd: int) -> None:
     try:
-        with open(f"/proc/{pid}/stat") as handle:
-            return handle.read().rpartition(")")[2].split()[0] != "Z"
-    except (OSError, IndexError):
-        return True
+        if sys.platform == "win32":
+            import msvcrt
+
+            os.lseek(fd, LOCK_AT, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fd, fcntl.LOCK_UN)
+    except OSError:
+        pass
+    os.close(fd)
 
 
 def claim(data: Path) -> Path:
+    global _held
     lock = data / LOCK_NAME
-    try:
-        held = int(json.loads(lock.read_text()).get("pid", 0))
-    except (OSError, ValueError, AttributeError):
-        held = 0
-    if held and held != os.getpid() and _alive(held):
-        raise AlreadyRunning(f"FormBlocks is already running on {data} (engine process {held}).")
-    lock.write_text(json.dumps({"pid": os.getpid(), "started": int(STARTED)}))
+    if _held is not None:
+        return lock
+    fd = os.open(lock, os.O_RDWR | os.O_CREAT, 0o600)
+    if not _take(fd):
+        try:
+            held = int(json.loads(lock.read_text()).get("pid", 0))
+        except (OSError, ValueError, AttributeError):
+            held = 0
+        os.close(fd)
+        named = f" (engine process {held})" if held else ""
+        raise AlreadyRunning(f"FormBlocks is already running on {data}{named}.")
+    os.lseek(fd, 0, os.SEEK_SET)
+    os.ftruncate(fd, 0)
+    os.write(fd, json.dumps({"pid": os.getpid(), "started": int(STARTED)}).encode())
+    _held = fd
     return lock
 
 
 def release(data: Path) -> None:
-    for name in (LOCK_NAME, PORT_NAME):
-        held = data / name
-        try:
-            if int(json.loads(held.read_text()).get("pid", 0)) == os.getpid():
-                held.unlink()
-        except (OSError, ValueError, AttributeError):
-            pass
+    global _held
+    try:
+        if int(json.loads((data / PORT_NAME).read_text()).get("pid", 0)) == os.getpid():
+            (data / PORT_NAME).unlink()
+    except (OSError, ValueError, AttributeError):
+        pass
+    if _held is None:
+        return
+    fd, _held = _held, None
+    try:
+        os.ftruncate(fd, 0)
+    except OSError:
+        pass
+    _drop(fd)

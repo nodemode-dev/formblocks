@@ -3,14 +3,88 @@
   overflow: hidden;
 }
 
-.fb-view-canvas {
+.fb-view-gl {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  pointer-events: none;
+}
+
+.fb-view-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
   touch-action: none;
   outline: none;
+}
+
+.fb-view-host:not([data-layout='single']) .fb-view-canvas {
+  box-shadow: inset 0 0 0 var(--line-w) var(--accent-color);
+}
+
+.fb-view-pane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  cursor: pointer;
+}
+
+.fb-cube {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: var(--z-raised);
+  width: var(--cube-size);
+  height: var(--cube-size);
+  margin: calc((var(--cube-room) - var(--cube-size)) / 2 + var(--hud-pad)) 0 0 calc(0px - var(--cube-size) - (var(--cube-room) - var(--cube-size)) / 2 - var(--hud-pad));
+}
+
+.fb-cube-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.fb-cube-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 24% 52% 24%;
+  grid-template-rows: 24% 52% 24%;
+  border: var(--line-w) solid var(--line-2);
+  border-radius: var(--radius-xs);
+  background: var(--hud-bg);
+  backface-visibility: hidden;
+}
+
+.fb-cube-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-medium);
+  pointer-events: none;
+}
+
+.fb-cube-cell {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  cursor: pointer;
+}
+
+.fb-cube-cell:hover {
+  background: var(--accent-color-dim);
 }
 
 .fb-view-canvas.is-on-ring {

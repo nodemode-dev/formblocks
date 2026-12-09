@@ -4,8 +4,8 @@ import { docStore } from './doc-store';
 import { el, setAttr, setClass, store, stored } from './dom';
 import { icon } from './icons';
 import { onShellMounted } from './shell';
-import { fitView, setView, viewport } from './model-view';
-import type { ViewName } from './mounts';
+import { fitView, setView, viewport, whenViewport } from './model-view';
+import type { Layout, ViewName } from './mounts';
 import { S } from './strings';
 
 const T = S.view;
@@ -20,6 +20,13 @@ const views: Array<[ViewName, string, { title: string; summary: string }]> = [
   ['top', 'Alt+5', T.top],
   ['bottom', 'Alt+6', T.bottom],
   ['iso', 'Alt+0', T.corner],
+];
+
+export const LAYOUT_COMMANDS: Array<[Layout, string, string, string]> = [
+  ['single', 'view.layoutSingle', 'layoutSingle', 'Alt+7'],
+  ['quad', 'view.layoutQuad', 'layoutQuad', 'Alt+8'],
+  ['horizontal', 'view.layoutHorizontal', 'layoutHorizontal', 'Alt+9'],
+  ['vertical', 'view.layoutVertical', 'layoutVertical', ''],
 ];
 
 function clearState(): 'on' | 'off' | null {
@@ -47,7 +54,31 @@ commands.add(
   cmd('view.fitSelection', S.walk.fitSelection, 'fit', 'Shift+F', () => { viewExtras()?.fitTo(docStore.state.selection); }, () => has() && docStore.state.selection.length > 0),
   ...views.map(([name, keys, words]) => cmd(`view.${name}`, words, 'brick', keys, () => setView(name), has)),
   cmd('view.clear', T.clear, 'columns', 'Mod+\\', toggleClear),
+  ...LAYOUT_COMMANDS.map(([layout, id, ic, keys]) => ({ ...cmd(id, T[layout], ic, keys, () => viewport()?.setLayout(layout), has), ...(keys ? {} : { keys: undefined }) })),
 );
+
+onShellMounted(({ hosts }) => {
+  const group = el(`<div class="ui-layout-group" role="group" aria-label="${T.layouts}"></div>`);
+  const buttons = LAYOUT_COMMANDS.map(([layout, id, ic, keys]) => {
+    const b = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="${id}">${icon(ic)}</button>`);
+    b.title = keys ? `${T[layout].title} · ${keyLabel(keys)}` : T[layout].title;
+    b.setAttribute('aria-label', T[layout].title);
+    b.addEventListener('click', () => commands.run(id));
+    group.append(b);
+    return [layout, b] as const;
+  });
+  hosts.hud.append(group);
+  const paint = (now: Layout): void => {
+    for (const [layout, b] of buttons) {
+      setClass(b, 'is-on', layout === now);
+      setAttr(b, 'aria-pressed', String(layout === now));
+    }
+  };
+  whenViewport((v) => {
+    v.onLayout(paint);
+    paint(v.layout());
+  });
+});
 
 onShellMounted(({ hosts }) => {
   const b = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="view.clear">${icon('columns')}</button>`);

@@ -11,7 +11,11 @@ export interface ViewportDeps {
   onPick(ids: string[], mode: 'set' | 'add' | 'toggle'): void;
   onHover(id: string | null): void;
   onPointer(ray: Ray, phase: PointerPhase): void;
+  layout?: Layout;
+  cube?: { label: string; look: string; faces: Record<'front' | 'back' | 'left' | 'right' | 'top' | 'bottom', string> };
 }
+
+export type Layout = 'single' | 'quad' | 'horizontal' | 'vertical';
 
 export interface Viewport {
   setDoc(doc: ModelDoc): void;
@@ -22,6 +26,9 @@ export interface Viewport {
   setGhost(g: Ghost | null): void;
   fit(): void;
   setView(name: ViewName): void;
+  setLayout(layout: Layout): void;
+  layout(): Layout;
+  onLayout(fn: (layout: Layout) => void): void;
   facing(): { right: number[]; into: number[] };
   thumbnail(part: string, colour: number, px: number): Promise<string>;
   refreshColours(): void;

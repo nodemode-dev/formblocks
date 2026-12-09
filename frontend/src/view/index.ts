@@ -21,6 +21,12 @@ import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
 import { attachDial } from './turn-wire';
 import { MoveHandles } from './move-handles';
+import { othersOf, paneRects, passiveRig, ViewCube, type CubeWords, type Layout, type Pane, type Rect } from './panes';
+
+export type { CubeWords, Layout } from './panes';
+export { LAYOUTS } from './panes';
+
+const CUBE_WORDS: CubeWords = { label: 'View cube', look: 'Look from here', faces: { front: 'Front', back: 'Back', left: 'Left', right: 'Right', top: 'Top', bottom: 'Bottom' } };
 
 export type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDoc, ViewName } from './doc-types';
 export { missingTokens } from './tokens';
@@ -33,6 +39,8 @@ export interface ViewportDeps {
   onPick(ids: string[], mode: 'set' | 'add' | 'toggle'): void;
   onHover(id: string | null): void;
   onPointer(ray: PointerRay, phase: PointerPhase): void;
+  layout?: Layout;
+  cube?: CubeWords;
 }
 
 export interface Viewport {
@@ -44,6 +52,9 @@ export interface Viewport {
   setGhost(g: GhostSpec | null): void;
   fit(): void;
   setView(name: ViewName): void;
+  setLayout(layout: Layout): void;
+  layout(): Layout;
+  onLayout(fn: (layout: Layout) => void): void;
   facing(): { right: number[]; into: number[] };
   thumbnail(part: string, colour: number, px: number): Promise<string>;
   refreshColours(): void;
@@ -55,17 +66,21 @@ const EMPTY_PLATE = new THREE.Box3(new THREE.Vector3(-320, 0, -320), new THREE.V
 
 export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport {
   host.classList.add('fb-view-host');
-  const canvas = document.createElement('canvas');
+  host.dataset.layout = 'single';
+  const gl = document.createElement('canvas');
+  gl.className = 'fb-view-gl';
+  const canvas = document.createElement('div');
   canvas.className = 'fb-view-canvas';
   canvas.tabIndex = -1;
   canvas.setAttribute('aria-label', 'Model view');
   const boxEl = document.createElement('div');
   boxEl.className = 'fb-view-box';
   boxEl.hidden = true;
-  host.append(canvas, boxEl);
+  canvas.append(boxEl);
+  host.append(gl, canvas);
 
   let ink = readInk(host);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   const scene = new THREE.Scene();
   scene.background = ink.background.clone();
@@ -99,11 +114,39 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     if (boundsDirty) {
       boundsDirty = false;
       const box = model.visibleBox();
-      rig.setBounds(box.isEmpty() ? EMPTY_PLATE : box);
+      const bounds = box.isEmpty() ? EMPTY_PLATE : box;
+      for (const p of panes) {
+        p.rig.setBounds(bounds);
+        if (p.auto && p.rig !== rig) {
+          const aim = aimOf(p.auto);
+          p.rig.look(aim.from, aim.up, frameBox(), false);
+        }
+      }
     }
-    ground.follow(rig.target, rig.camera, rig.distance);
-    lights.aim(rig.camera, rig.target);
-    renderer.render(scene, rig.camera);
+    const several = panes.length > 1;
+    const dialShown = dial.group.visible;
+    const handlesShown = handles.group.visible;
+    renderer.setScissorTest(false);
+    if (several) {
+      renderer.setClearColor(ink.grid, 1);
+      renderer.clear();
+    }
+    renderer.setScissorTest(several);
+    for (const p of panes) {
+      const r = p.rect;
+      const live = p.rig === rig;
+      renderer.setViewport(r.x, fullHeight - r.y - r.h, r.w, r.h);
+      renderer.setScissor(r.x, fullHeight - r.y - r.h, r.w, r.h);
+      dial.group.visible = live && dialShown;
+      handles.group.visible = live && handlesShown;
+      ground.follow(p.rig.target, p.rig.camera, p.rig.distance);
+      lights.aim(p.rig.camera, p.rig.target);
+      renderer.render(scene, p.rig.camera);
+      p.cube.turn(p.rig.camera);
+    }
+    dial.group.visible = dialShown;
+    handles.group.visible = handlesShown;
+    renderer.setScissorTest(false);
   }
 
   let pose = '';
@@ -119,14 +162,101 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   };
   let width = 1;
   let height = 1;
+  let fullWidth = 1;
+  let fullHeight = 1;
+  let layout: Layout = 'single';
+  const panes: Pane[] = [];
+  const layoutWatchers = new Set<(l: Layout) => void>();
+  const cubeWords = deps.cube ?? CUBE_WORDS;
+  const cubeAt = (index: number) => (from: THREE.Vector3, up: THREE.Vector3): void => {
+    const p = panes[index];
+    if (!p) return;
+    activate(p);
+    interacted = true;
+    rig.look(from, up, frameBox(), true);
+  };
+  const makePane = (rect: Rect, own: CameraRig, auto: ViewName | null): Pane => {
+    const index = panes.length;
+    const cube = new ViewCube(cubeWords, cubeAt(index));
+    const cover = document.createElement('div');
+    cover.className = 'fb-view-pane';
+    cover.hidden = own === rig;
+    cover.addEventListener('pointerdown', (e) => {
+      const p = panes[index];
+      if (!p || e.button !== 0) return;
+      e.preventDefault();
+      activate(p);
+    });
+    host.append(cover, cube.el);
+    return { rect, rig: own, auto, cube, cover };
+  };
+  const placeRect = (node: HTMLElement, r: Rect): void => {
+    node.style.transform = `translate(${r.x}px, ${r.y}px)`;
+    node.style.width = `${r.w}px`;
+    node.style.height = `${r.h}px`;
+  };
+  const activate = (p: Pane): void => {
+    const was = panes.find((q) => q.rig === rig);
+    if (!was || was === p) return;
+    const mine = rig.pose();
+    const theirs = p.rig.pose();
+    const other = p.rig;
+    other.place(mine, false);
+    was.rig = other;
+    was.auto = null;
+    p.rig = rig;
+    p.auto = null;
+    rig.place(theirs, false);
+    arrange();
+  };
+  const arrange = (): void => {
+    const rects = paneRects(layout, fullWidth, fullHeight);
+    rects.forEach((r, i) => {
+      const p = panes[i];
+      if (!p) return;
+      p.rect = r;
+      p.rig.size(r.w, r.h);
+      p.cover.hidden = p.rig === rig;
+      if (!p.cover.hidden) placeRect(p.cover, r);
+      p.cube.place(r);
+      if (p.rig === rig) {
+        width = r.w;
+        height = r.h;
+        placeRect(canvas, r);
+      }
+    });
+    invalidate();
+  };
+  const setLayout = (next: Layout): void => {
+    if (next === layout && panes.length) return;
+    if (panes[0]) activate(panes[0]);
+    const live = panes.find((p) => p.rig === rig);
+    for (const p of panes) if (p !== live) { p.cover.remove(); p.cube.dispose(); }
+    for (const p of panes) if (p === live) p.cube.dispose();
+    live?.cover.remove();
+    panes.length = 0;
+    layout = next;
+    host.dataset.layout = next;
+    const rects = paneRects(next, fullWidth, fullHeight);
+    panes.push(makePane(rects[0] as Rect, rig, null));
+    othersOf(next).forEach((name, i) => {
+      const r = rects[i + 1] as Rect;
+      const own = passiveRig(name, frameBox(), r);
+      own.onChange = invalidate;
+      panes.push(makePane(r, own, name));
+    });
+    boundsDirty = true;
+    arrange();
+    for (const fn of layoutWatchers) fn(next);
+  };
   const resize = (): void => {
-    width = Math.max(1, host.clientWidth);
-    height = Math.max(1, host.clientHeight);
+    fullWidth = Math.max(1, host.clientWidth);
+    fullHeight = Math.max(1, host.clientHeight);
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
-    renderer.setSize(width, height, false);
-    rig.size(width, height);
-    invalidate();
+    renderer.setSize(fullWidth, fullHeight, false);
+    if (panes.length) arrange();
+    else { width = fullWidth; height = fullHeight; rig.size(width, height); invalidate(); }
   };
   resize();
   rig.look(aimOf('iso').from, aimOf('iso').up, EMPTY_PLATE, false);
@@ -137,7 +267,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     boundsDirty = true;
     invalidate();
   };
-  canvas.addEventListener('webglcontextrestored', restored);
+  gl.addEventListener('webglcontextrestored', restored);
 
   const ray = new THREE.Ray();
   const hitAt = (x: number, y: number): Hit | null => pickRay(rig.ray(x, y, ray), model.drawn(), (key) => model.pickOf(key));
@@ -290,6 +420,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
 
   let fresh = true;
   let interacted = false;
+  setLayout(deps.layout ?? 'single');
   canvas.addEventListener('pointerdown', () => { interacted = true; });
   canvas.addEventListener('wheel', () => { interacted = true; }, { passive: true });
 
@@ -358,6 +489,11 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       const aim = aimOf(name);
       rig.look(aim.from, aim.up, frameBox(), true);
     },
+    setLayout,
+    layout: () => layout,
+    onLayout(fn) {
+      layoutWatchers.add(fn);
+    },
     facing() {
       return { right: rig.right.toArray(), into: rig.forward.add(rig.up).toArray() };
     },
@@ -379,7 +515,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       link.dispose();
       observer.disconnect();
       window.removeEventListener('resize', resize);
-      canvas.removeEventListener('webglcontextrestored', restored);
+      gl.removeEventListener('webglcontextrestored', restored);
       canvas.removeEventListener('dragover', dragOver);
       canvas.removeEventListener('drop', dropped);
       canvas.removeEventListener('dblclick', doubled);
@@ -393,7 +529,9 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       thumbs.dispose();
       materials.dispose();
       renderer.dispose();
+      for (const p of panes) { p.cover.remove(); p.cube.dispose(); if (p.rig !== rig) p.rig.stop(); }
       canvas.remove();
+      gl.remove();
       boxEl.remove();
       host.classList.remove('fb-view-host');
     },

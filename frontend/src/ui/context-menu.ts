@@ -124,9 +124,9 @@ document.addEventListener('contextmenu', (e) => {
 
 function fromKeys(): boolean {
   const v = hosts?.viewport;
-  const canvas = v?.querySelector<HTMLElement>('canvas');
+  const canvas = v?.querySelector<HTMLElement>('.fb-view-canvas');
   if (!v || !canvas) return false;
-  const r = v.getBoundingClientRect();
+  const r = canvas.getBoundingClientRect();
   const sel = docStore.state.selection;
   const spot = sel.length ? viewExtras()?.screenOf(sel) ?? null : null;
   openMarked({ id: sel.length ? sel[0] ?? null : null, clientX: r.left + (spot ? spot.x : r.width / 2), clientY: r.top + (spot ? spot.y : r.height / 2), from: canvas });

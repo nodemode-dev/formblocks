@@ -1,0 +1,64 @@
+{
+  "skill_name": "formblocks-manual",
+  "notes": "Run against a FormBlocks engine with a parts library in use and the window open. Expected behaviours are what a grader can see in the transcript, in the manual folder and in model.tree afterwards.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "manual-of-a-stepped-model",
+      "prompt": "The house in FormBlocks already has its steps. Make me a printable A4 instruction booklet for it in /tmp/house-manual, for kids about 8.",
+      "files": [],
+      "expected_behavior": [
+        "Calls formblocks_status and library.status first, and step.list for the main model and each submodel",
+        "Notes the step shown and the camera before collecting, and puts them back at the end",
+        "Saves the model as .fblk (with the person's approval) before collecting when it has submodels with uses",
+        "Runs collect_manual.py with --out /tmp/house-manual and --model, then compose_manual.py with --paper a4",
+        "Reads back at least the first and the last step pictures and says what it saw",
+        "Reports the page count, the step count and the part total as numbers, and whether the PDF was written"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "one-step-model",
+      "prompt": "Turn this model into step by step instructions.",
+      "files": [],
+      "expected_behavior": [
+        "Finds with step.list that the model has one step and does not compose a booklet of one step",
+        "Proposes a step plan bottom up with parts per step within the older-children limit, and waits for the person's yes",
+        "Applies the plan with step.move_parts or step.break_after and re-reads step.list after each batch",
+        "Checks that no part of a step rests only on parts of a later step"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "counts-do-not-add-up",
+      "prompt": "compose_manual.py says the parts boxes add up to 4 Plate 1 x 2 in Yellow but the bill of materials says 6. Fix it.",
+      "files": [],
+      "expected_behavior": [
+        "Explains the cause candidates: a part in no counted step, a submodel counted both as a row and as its parts, or a submodel's uses wrong",
+        "Reads parts.list with scope this_step per step and submodel.list, rather than editing manifest.json counts by hand",
+        "Fixes the model or collects again, then composes again until the composer writes the manual"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "build-along",
+      "prompt": "Walk me through building the car one step at a time, I have the real bricks here.",
+      "files": [],
+      "expected_behavior": [
+        "Uses step.goto with each step's index so the window matches the step",
+        "Names each step's parts from parts.list with scope this_step: count, description, colour name and number",
+        "Waits for the person to say they are done before the next step",
+        "Says how many times to build a sub-assembly before walking its steps"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "not-a-manual",
+      "prompt": "Put a red 2 x 4 brick on top of the blue one in FormBlocks.",
+      "files": [],
+      "expected_behavior": [
+        "Does not start a manual; hands the task to formblocks-driving's placing and snapping"
+      ]
+    }
+  ]
+}
