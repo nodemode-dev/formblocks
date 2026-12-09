@@ -862,6 +862,14 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The camera is written as `0 !FORMBLOCKS STEPCAMERA` with the projection, the field of view and nine numbers (position, focus, up, in LDraw axes), right after the step's name line, in `.fblk`, `.ldr` and `.mpd` files alike; another program skips the line. `step.list` and `model.tree` answer each step's `camera` or null. [our own design]
 - `picture.save` and `picture.steps` take `view: "step"` to draw each step from its own camera (the camera as it is for a step without one). [our own design]
 
+### 15.6d Building with an agent: plan, parts bin, see-through joins (decided in 0.10.0)
+
+- A model may carry a building plan: title, goal, builder, footprint in studs, height in bricks, colour codes, sections, sub-assemblies, a step outline, notes and whether the person agreed. `plan.get` reads it, `plan.set` changes only the fields given (any field but `notes` sets `agreed` back to false unless `agreed` is given), `plan.clear` removes it; the Info tab shows it under Plan. It is project state, written as one `0 !FORMBLOCKS PLAN` line of JSON in `.fblk` only. [our own design]
+- A model may carry a parts bin: part and colour with a count, gathered before building. `bin.add`, `bin.remove`, `bin.fill` (exactly what the model uses), `bin.clear` change it; `bin.list` answers each row with `placed` and `left`, the rows that are `short`, the parts used `outside` the bin and the `names`. The parts palette's This build tab lists the bin's parts. Written as `0 !FORMBLOCKS BIN colour count part` lines in `.fblk` only. [our own design]
+- `step.covering` answers the earlier placements joined to a step's new parts that stand on the line from the step's camera (or the corner view) to a new part's middle, for `picture.save` `see`. [our own design]
+- Showing a submodel alone shows one use of it, the first, and pictures with `alone` are framed to it. [our own design]
+- The optional shadow library of connection data is `spec/CONNECTIONS.md`, "The optional shadow library". `shadow.status` reads it; only the person fetches, chooses or removes it. [our own design]
+
 ### 15.7 Commands
 
 | Id | Window | Kind |

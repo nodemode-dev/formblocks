@@ -6,6 +6,7 @@ from .connector import Connector, merge, sort
 from .geometry import Mesh
 from .kinds import Registry
 from .overrides import EMPTY, Matcher, Overrides
+from .shadow import ShadowLibrary
 from .shape import PartInfo, PartShape
 from .walk import Walker
 
@@ -19,14 +20,23 @@ class Derivation:
     mesh: Mesh | None = None
 
 
-def derive(walker: Walker, registry: Registry, reference: str, overrides: Overrides = EMPTY) -> Derivation:
+def _refs_of(walker: Walker):
+    def refs(reference: str):
+        data = walker.source.get(reference)
+        return None if data is None else data.refs
+
+    return refs
+
+
+def derive(walker: Walker, registry: Registry, reference: str, overrides: Overrides = EMPTY, shadow: ShadowLibrary | None = None) -> Derivation:
     walked = walker.walk(reference)
     if not walked.found:
         empty = PartShape(None, None, None, None)
         return Derivation(PartInfo(walked.reference, (), empty, found=False), dict(walked.visited))
     mesh = walked.mesh
     grouped: dict[str, list[Connector]] = {}
-    for item in walked.connectors:
+    extra = shadow.connectors(walked.reference, _refs_of(walker)) if shadow is not None and shadow.covers(walked.reference) else []
+    for item in [*walked.connectors, *extra]:
         grouped.setdefault(item.kind, []).append(item)
     settled: list[Connector] = []
     for kind in registry.all():

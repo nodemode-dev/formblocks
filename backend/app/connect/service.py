@@ -14,6 +14,7 @@ from .derive import Derivation, derive
 from .kinds import Registry, load
 from .overrides import DEFAULT_PATH, EMPTY, Overrides, OverridesError
 from .overrides import load as load_overrides
+from .shadow import ShadowLibrary
 from .shape import PartInfo, Placed
 from .vec import Pose
 from .walk import FileSource, Walker
@@ -54,6 +55,7 @@ class ConnectService:
         self._resolver: Resolver | None = None
         self._walker: Walker | None = None
         self._key: str | None = None
+        self.shadow: ShadowLibrary | None = None
 
     def overrides(self) -> Overrides:
         stamp = _stat(self.overrides_path)
@@ -127,21 +129,29 @@ class ConnectService:
             return self._walker, self._key
 
     def library_key(self) -> str:
-        return self.walker()[1]
+        key = self.walker()[1]
+        return key if self.shadow is None else f"{key}-shadow-{self.shadow.stamp}"
+
+    def use_shadow(self, shadow: ShadowLibrary | None) -> None:
+        with self._lock:
+            self.shadow = shadow
 
     def derive(self, part: str) -> Derivation:
         walker, _ = self.walker()
-        return derive(walker, self.registry, part_reference(part), self.overrides())
+        return derive(walker, self.registry, part_reference(part), self.overrides(), self.shadow)
 
     def info(self, part: str) -> PartInfo:
         walker, key = self.walker()
         reference = part_reference(part)
         overrides = self.overrides()
         versions = self.registry.versions()
+        shadow = self.shadow if self.shadow is not None and self.shadow.covers(reference) else None
+        if shadow is not None:
+            key = f"{key}-shadow-{shadow.stamp}"
         found = self.cache.get(key, reference, overrides, versions)
         if found is not None:
             return found
-        derivation = derive(walker, self.registry, reference, overrides)
+        derivation = derive(walker, self.registry, reference, overrides, shadow)
         if derivation.info.found:
             self.cache.put(key, derivation.info, derivation.visited, versions)
         return derivation.info

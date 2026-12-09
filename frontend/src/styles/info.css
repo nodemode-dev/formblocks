@@ -35,6 +35,7 @@
 .ui-info-none { margin: 0; min-height: calc(var(--fs-11) * var(--lh)); }
 .ui-info-differs { height: calc(var(--fs-11) * var(--lh)); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-info-none[hidden] { display: none; }
+.ui-info-plan { margin: 0; min-height: calc(var(--fs-11) * var(--lh)); white-space: pre-line; overflow-wrap: anywhere; }
 .ui-info-missing { display: grid; row-gap: var(--hair-gap); margin: 0; padding: 0; list-style: none; }
 .ui-info-lost { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); min-height: calc(var(--fs-12) * var(--lh)); font-size: var(--fs-12); }
 .ui-info-lost-num { min-width: 0; overflow: hidden; color: var(--warn); font-family: var(--font-mono); text-overflow: ellipsis; white-space: nowrap; }

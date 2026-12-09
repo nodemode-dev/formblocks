@@ -92,6 +92,7 @@ export class ModelScene {
   private lines = true;
   private highlight: Highlight = 'tint';
   private alone = false;
+  private firstUse: string | null = null;
   private wire = false;
   private see = new Set<string>();
   private readonly scratch = new THREE.Matrix4();
@@ -406,7 +407,7 @@ export class ModelScene {
     const part = new THREE.Box3();
     const point = new THREE.Vector3();
     for (const node of this.nodes.values()) {
-      if (node.use) continue;
+      if (node.use || this.leftOut(node)) continue;
       const shape = this.shapes.get(node.part) ?? (this.shapes.failure(node.part) ? missingShape() : null);
       if (shape) box.union(part.copy(shape.box).applyMatrix4(node.world));
       else box.expandByPoint(point.setFromMatrixPosition(node.world));
@@ -450,6 +451,7 @@ export class ModelScene {
     this.byId.clear();
     this.byPick.clear();
     this.usesOf.clear();
+    this.firstUse = null;
     const top = this.subs.get(this.top);
     if (top) this.expandSub(top, this.rootContext());
     this.changed();
@@ -508,6 +510,7 @@ export class ModelScene {
       slot: -1,
     };
     node.world.multiplyMatrices(ctx.world, sceneMatrix(p.matrix, this.scratch));
+    if (inEdited && this.firstUse === null) this.firstUse = ctx.prefix;
     this.nodes.set(key, node);
     this.index(this.byId, p.id, key);
     if (node.pick) this.index(this.byPick, node.pick, key);
@@ -576,9 +579,13 @@ export class ModelScene {
     if (!set.size) map.delete(id);
   }
 
+  private leftOut(node: Node): boolean {
+    return this.alone && this.edited !== this.top && (node.pick === null || !node.key.startsWith(`${this.firstUse}/`));
+  }
+
   private visible(node: Node): boolean {
     if (node.hidden) return false;
-    if (this.alone && this.edited !== this.top && node.pick === null) return false;
+    if (this.leftOut(node)) return false;
     if (this.step !== null && node.step !== null && node.step > this.step) return false;
     return true;
   }

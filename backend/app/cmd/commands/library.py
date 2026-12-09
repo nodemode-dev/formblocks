@@ -66,6 +66,18 @@ def status(doc) -> dict:
 
 
 @command(
+    "shadow.status",
+    "Shadow Library Status",
+    "Read whether the optional shadow library of connection data is installed, where, how many files it has, the fetch in progress if any, and the card the person sees. It is third-party data that may lag behind the parts library; only the person can fetch, choose or remove it.",
+    kind="read",
+)
+def shadow_status(doc) -> dict:
+    from app.services import shadow_host
+
+    return shadow_host.status()
+
+
+@command(
     "colours.list",
     "Colours",
     "List the library's colours with code, name, value, edge and finish, or the swatches of one group, hue family or name words.",

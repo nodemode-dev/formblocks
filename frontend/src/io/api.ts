@@ -13,6 +13,8 @@ export interface SettingsAnswer { settings: Settings; defaults: Settings; notice
 
 export interface LibraryFetch { running: boolean; stage: string; done: number; total: number | null; outcome: string; error: string }
 export interface LibraryCard { address: string; size: number | null; size_text: string; licence: string; licence_urls: string[]; consent: string; attribution: string }
+export interface ShadowCard { address: string; licence: string; what: string; caution: string; consent: string; attribution: string }
+export interface ShadowStatus { installed: boolean; folder: string | null; source: string | null; files: number; fetch: LibraryFetch; card: ShadowCard }
 export interface LibraryStatus { found: boolean; folder: string | null; update: string; index_ready: boolean; indexing: boolean; parts: number | null; fetch: LibraryFetch; card: LibraryCard; consent: string; attribution: string }
 
 export interface Ray { origin: number[]; dir: number[] }
@@ -144,6 +146,10 @@ export const api = {
   libraryCancel: (): Promise<unknown> => call('POST', '/api/library/cancel'),
   libraryUse: (path: string | null): Promise<unknown> => call('POST', '/api/library/use', { path }),
   libraryCheck: (): Promise<{ available: boolean; reason: string }> => call('POST', '/api/library/check_update'),
+  shadow: (): Promise<ShadowStatus> => call('GET', '/api/shadow/status'),
+  shadowFetch: (address: string, licence: string): Promise<unknown> => call('POST', '/api/shadow/fetch', { consent: { address, licence } }),
+  shadowUse: (path: string | null): Promise<ShadowStatus> => call('POST', '/api/shadow/use', { path }),
+  shadowRemove: (): Promise<ShadowStatus> => call('POST', '/api/shadow/remove'),
   preview,
   colours: (): Promise<ColourTable> => call('GET', '/api/colours'),
   part: (name: string): Promise<PartInfo> => call('GET', `/api/parts/${part(name)}`),

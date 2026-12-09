@@ -15,14 +15,16 @@ A submodel is a group the builder makes on the side and then attaches whole. In 
 
 ## Collecting a callout
 
-A submodel entered in place is drawn with the rest of the model faded around it, which is wrong for a callout, and the engine has no command to draw a submodel alone. So callouts are drawn in a scratch model:
+A submodel entered in place is drawn with the rest of the model faded around it, which is wrong for a callout. `picture.save` with `alone: true` draws it by itself instead: only one use of the submodel being edited, framed to fill the picture. In the window the same view is Open alone (Shift+O).
 
-1. Save the person's model as `.fblk` (`model.save` or `model.save_as`).
-2. `model.new`, `model.save_as` to `parts-scratch.fblk` in the manual's folder (so pictures there do not ask the person each time), `model.insert` the saved model, and `part.delete` the use of its main model that the insert placed.
-3. For each submodel with uses: `part.place` one use of it at `[0, 0, 0]` with colour 16, `submodel.enter` with its `name`, then for each of its steps `step.goto`, `parts.list` with `scope: "this_step"` and `submodels: "row"`, and `picture.save` with that `step` at half the size of the main steps; `submodel.leave`; one more `picture.save` with `step: "all"` and `fade: false` as the finished sub-assembly; `part.delete` the use.
-4. `model.open` the saved model with `discard: true`.
+For each submodel with uses:
 
-`scripts/collect_manual.py --model PATH.fblk` does exactly this. A submodel inside a submodel is drawn the same way and becomes a callout placed before the callout that uses it.
+1. `submodel.enter` with its `name`.
+2. For each of its steps: `step.goto`, `parts.list` with `scope: "this_step"` and `submodels: "row"`, `step.covering`, and `picture.save` with that `step`, `alone: true`, the `see` list, and half the size of the main steps.
+3. One more `picture.save` with `step: "all"`, `alone: true` and `fade: false` as the finished sub-assembly.
+4. `submodel.leave`.
+
+Nothing changes in the model, so nothing asks the person. `scripts/collect_manual.py` does exactly this for every submodel with uses. A submodel inside a submodel is drawn the same way and becomes a callout placed before the callout that uses it.
 
 ## In the parent's step
 
@@ -30,4 +32,4 @@ The parts box of the attaching step shows the sub-assembly as one row: its finis
 
 ## Nesting
 
-Keep callouts at most two deep on a page. A third level reads better as its own page section before the callout that needs it. The composer lays out a callout's steps in a grid of up to six per box and continues on the next page when longer.
+Keep callouts at most two deep on a page. A third level reads better as its own page section before the callout that needs it. The composer lays out a callout's steps in a grid of up to six per box (three across on landscape pages) and continues on the next page when longer.

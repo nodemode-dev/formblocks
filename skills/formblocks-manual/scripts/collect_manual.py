@@ -4,26 +4,30 @@
 usage: collect_manual.py --out FOLDER [--model PATH.fblk] [--callouts] [--root DIR] [--connect HOST:PORT|auto]
                          [--width W] [--height H] [--scale S] [--views SUBMODEL:STEP=VIEW ...]
                          [--turns SUBMODEL:STEP=TURN ...] [--title T] [--author A] [--ages A]
-For the main model: each step's own parts (parts.list scope this_step, submodel uses as rows) and its picture
-(picture.save, white, no ground, earlier steps faded), a cover picture of the whole model, then the bill of materials
-(parts.list scope model). A submodel cannot be drawn alone in the open model, so when the model has submodels with uses,
-or with --callouts, the model must be saved at --model: a scratch model saved as FOLDER/parts-scratch.fblk takes the
-model inserted, draws each submodel's steps and finished picture with one use of it alone, then (--callouts) one
-picture per part and colour, and the saved model is opened again. Writes FOLDER/manifest.json (references/manifest-format.md). The window must be open, since the
+For the main model and each submodel with uses: each step's own parts (parts.list scope this_step, submodel uses as
+rows) and its picture (picture.save, white, no ground, full colour unless --fade, from the step's own camera when it
+has one, earlier parts that hide its connections drawn see-through from step.covering unless --no-see); a turn
+callout comes from the change of direction between step cameras unless --turns says otherwise. Submodels are entered
+and drawn alone, with a finished picture. Then a cover picture, the bill of materials (parts.list scope model), the
+plan (plan.get) and the parts bin (bin.list). With --callouts the model must be saved at --model: a scratch model
+saved as FOLDER/parts-scratch.fblk draws one picture per part and colour, and the saved model is opened again.
+Writes FOLDER/manifest.json (references/manifest-format.md). The window must be open, since the
 engine cannot draw by itself; each change waits for the person in the window when they have asked to be asked.
 The step shown and the submodel being edited are put back at the end.
 exit 0 written, 1 a call failed or was refused, 2 the server or the app could not be reached.
 """
 import argparse
 import json
+import math
 import os
 import re
 import subprocess
 import sys
 import threading
+import zlib
 
 REPLY_TIMEOUT = 300.0
-VIEWS = {"corner", "front", "back", "left", "right", "top", "bottom"}
+VIEWS = {"corner", "step", "front", "back", "left", "right", "top", "bottom"}
 TURNS = {"quarter-left", "quarter-right", "half", "over"}
 
 
@@ -97,8 +101,10 @@ def row_of(r):
     return {k: r.get(k) for k in ROW_KEYS}
 
 
-def picture(session, path, step, view, opts, size, fade=True):
-    args = {"path": path, "step": str(step), "width": size[0], "height": size[1], "scale": opts.scale, "background": "white", "ground": False, "fade": fade}
+def picture(session, path, step, view, opts, size, fade=False, alone=False, see=None):
+    args = {"path": path, "step": str(step), "width": size[0], "height": size[1], "scale": opts.scale, "background": "white", "ground": False, "fade": fade, "alone": alone}
+    if see:
+        args["see"] = see
     if view.startswith("saved:"):
         args["saved"] = view[len("saved:"):]
     else:
@@ -108,6 +114,99 @@ def picture(session, path, step, view, opts, size, fade=True):
         raise Failed("the picture of step %s was not written to %s" % (step, path))
 
 
+CORNER = (0.6, 0.51, 0.6)
+MARGIN = 0.04
+PAPER_WHITE = 245
+
+
+def _paeth(a, b, c):
+    p = a + b - c
+    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+    return a if pa <= pb and pa <= pc else b if pb <= pc else c
+
+
+def extent(path):
+    """The box of the picture that is not white paper, as fractions (left, top, right, bottom), or None."""
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    at, idat, head = 8, [], None
+    while at < len(data):
+        size = int.from_bytes(data[at:at + 4], "big")
+        kind = data[at + 4:at + 8]
+        if kind == b"IHDR":
+            head = data[at + 8:at + 8 + 13]
+        elif kind == b"IDAT":
+            idat.append(data[at + 8:at + 8 + size])
+        at += size + 12
+    if head is None:
+        return None
+    width, height = int.from_bytes(head[0:4], "big"), int.from_bytes(head[4:8], "big")
+    depth, colour, interlace = head[8], head[9], head[12]
+    channels = {2: 3, 6: 4}.get(colour)
+    if depth != 8 or channels is None or interlace:
+        return None
+    raw = zlib.decompress(b"".join(idat))
+    stride = width * channels
+    prev = bytearray(stride)
+    left, top, right, bottom = width, height, -1, -1
+    for y in range(height):
+        start = y * (stride + 1)
+        kind, row = raw[start], bytearray(raw[start + 1:start + 1 + stride])
+        if kind == 1:
+            for i in range(channels, stride):
+                row[i] = (row[i] + row[i - channels]) & 255
+        elif kind == 2:
+            for i in range(stride):
+                row[i] = (row[i] + prev[i]) & 255
+        elif kind == 3:
+            for i in range(stride):
+                row[i] = (row[i] + ((row[i - channels] if i >= channels else 0) + prev[i]) // 2) & 255
+        elif kind == 4:
+            for i in range(stride):
+                row[i] = (row[i] + _paeth(row[i - channels] if i >= channels else 0, prev[i], prev[i - channels] if i >= channels else 0)) & 255
+        prev = row
+        inked = [x for x in range(width) if min(row[x * channels:x * channels + 3]) < PAPER_WHITE or (channels == 4 and 0 < row[x * channels + 3] < 255)]
+        if inked:
+            top, bottom = min(top, y), y
+            left, right = min(left, inked[0]), max(right, inked[-1])
+    if right < 0:
+        return None
+    return (left / width, top / height, (right + 1) / width, (bottom + 1) / height)
+
+
+def crop_of(boxes):
+    boxes = [b for b in boxes if b]
+    if not boxes:
+        return None
+    l, t = min(b[0] for b in boxes) - MARGIN, min(b[1] for b in boxes) - MARGIN
+    r, b = max(b[2] for b in boxes) + MARGIN, max(b[3] for b in boxes) + MARGIN
+    return [round(max(0.0, l), 4), round(max(0.0, t), 4), round(min(1.0, r), 4), round(min(1.0, b), 4)]
+
+
+def sight(cam):
+    if not cam:
+        return CORNER
+    d = [f - p for f, p in zip(cam["focus"], cam["position"])]
+    size = math.sqrt(sum(v * v for v in d)) or 1.0
+    return tuple(v / size for v in d)
+
+
+def turn_between(before, after):
+    if before is None:
+        return None
+    if (before[1] > 0.3) != (after[1] > 0.3) and abs(before[1] - after[1]) > 0.8:
+        return "over"
+    yaw = math.degrees(math.atan2(after[2], after[0]) - math.atan2(before[2], before[0]))
+    yaw = (yaw + 180) % 360 - 180
+    if abs(yaw) > 135:
+        return "half"
+    if abs(yaw) > 45:
+        return "quarter-left" if yaw > 0 else "quarter-right"
+    return None
+
+
 def walk(session, name, main, opts, views, turns):
     if not main:
         session.call("cmd_submodel_enter", {"name": name})
@@ -115,17 +214,30 @@ def walk(session, name, main, opts, views, turns):
         listed = session.call("cmd_step_list")
         steps = []
         small = (opts.width // 2, opts.height // 2) if not main else (opts.width, opts.height)
+        looked = None
         for s in listed.get("steps", []):
             n = s["number"]
             session.call("cmd_step_goto", {"index": n})
             rows = session.call("cmd_parts_list", {"scope": "this_step", "submodels": "row"}).get("rows", [])
             if not rows:
                 raise Failed("step %d of %s adds no parts; delete it or move parts into it first" % (n, name))
-            view = views.get((name.lower(), n), "corner")
+            cam = s.get("camera")
+            view = views.get((name.lower(), n)) or ("step" if cam else "corner")
+            see = [] if opts.no_see else session.call("cmd_step_covering", {"step": n}).get("see", [])
             file = "%s-step-%02d.png" % (safe(name), n)
-            picture(session, os.path.join(opts.out, file), n, view, opts, small)
-            steps.append({"number": n, "name": s.get("name"), "picture": file, "view": view, "turn": turns.get((name.lower(), n)), "parts": [row_of(r) for r in rows]})
-            print("%s step %d: %d rows, %d parts" % (name, n, len(rows), sum(r.get("count", 0) for r in rows)))
+            picture(session, os.path.join(opts.out, file), n, view, opts, small, fade=opts.fade, alone=not main, see=see)
+            now = sight(cam if view == "step" else None)
+            turn = turns.get((name.lower(), n)) or turn_between(looked, now)
+            looked = now
+            steps.append({"number": n, "name": s.get("name"), "picture": file, "view": view, "turn": turn, "see": see, "parts": [row_of(r) for r in rows]})
+            print("%s step %d: %d rows, %d parts%s" % (name, n, len(rows), sum(r.get("count", 0) for r in rows), ", %d see-through" % len(see) if see else ""))
+        crop = crop_of([extent(os.path.join(opts.out, s["picture"])) for s in steps])
+        for s in steps:
+            s["crop"] = crop
+        if not main:
+            file = "%s-done.png" % safe(name)
+            picture(session, os.path.join(opts.out, file), "all", "corner", opts, small, fade=False, alone=True)
+            steps[-1]["done"] = file
         return steps
     finally:
         if not main:
@@ -153,35 +265,16 @@ def built(models, main):
     return times
 
 
-def scratch(session, opts, subs, bom, views, turns):
+def part_pictures_alone(session, bom, opts):
     if not opts.model or not opts.model.lower().endswith(".fblk") or not os.path.isfile(opts.model):
-        raise Failed("sub-assemblies and part pictures need --model with the full path of the model saved as .fblk, to open again afterwards")
-    print("A scratch model saved as parts-scratch.fblk in the manual folder draws each sub-assembly alone%s; then %s is opened again." % (" and each part" if opts.callouts else "", opts.model))
+        raise Failed("part pictures need --model with the full path of the model saved as .fblk, to open again afterwards")
+    print("A scratch model saved as parts-scratch.fblk in the manual folder draws each part; then %s is opened again." % opts.model)
     session.call("cmd_model_new")
     session.call("cmd_model_save_as", {"path": os.path.join(opts.out, "parts-scratch.fblk")})
-    models, finished, pictures = {}, {}, {}
     try:
-        if subs:
-            inserted = session.call("cmd_model_insert", {"path": opts.model})
-            names = set(inserted.get("submodels", []))
-            use = inserted.get("use", {}).get("id")
-            if use:
-                session.call("cmd_part_delete", {"ids": [use]})
-            for name in subs:
-                if name not in names:
-                    raise Failed("%s was renamed when the model was inserted into the scratch model; rename it in the model and try again" % name)
-                placed = session.call("cmd_part_place", {"part": name, "colour": 16, "position": [0, 0, 0]}).get("placement", {}).get("id")
-                models[name] = walk(session, name, False, opts, views, turns)
-                file = "%s-done.png" % safe(name)
-                picture(session, os.path.join(opts.out, file), "all", "corner", opts, (opts.width // 2, opts.height // 2), fade=False)
-                finished[name] = file
-                if placed:
-                    session.call("cmd_part_delete", {"ids": [placed]})
-        if opts.callouts:
-            pictures = part_pictures(session, bom, opts)
+        return part_pictures(session, bom, opts)
     finally:
         session.call("cmd_model_open", {"path": opts.model, "discard": True})
-    return models, finished, pictures
 
 
 def part_pictures(session, bom, opts):
@@ -223,25 +316,30 @@ def collect(session, opts):
     titles = {s["name"]: s.get("title") or s["name"] for s in subs}
     models = {}
     try:
-        models[main] = walk(session, main, True, opts, views, turns)
+        for name in order:
+            models[name] = walk(session, name, name == main, opts, views, turns)
         picture(session, os.path.join(opts.out, "cover.png"), "all", "corner", opts, (opts.width, opts.height), fade=False)
     finally:
         if shown:
             session.call("cmd_step_goto", {"index": shown})
     bom = [row_of(r) for r in session.call("cmd_parts_list", {"scope": "model", "submodels": "expand"}).get("rows", [])]
-    finished, pictures = {}, {}
-    if len(order) > 1 or opts.callouts:
-        more, finished, pictures = scratch(session, opts, order[1:], bom, views, turns)
-        models.update(more)
+    finished = {name: models[name][-1].get("done") for name in order[1:]}
+    plan = session.call("cmd_plan_get").get("plan") or {}
+    gathered = session.call("cmd_bin_list").get("rows", [])
+    pictures = {}
+    if opts.callouts:
+        pictures = part_pictures_alone(session, bom, opts)
         if shown:
             session.call("cmd_step_goto", {"index": shown})
     times = built(models, main)
     manifest = {
         "format": "formblocks-manual",
         "version": 1,
-        "title": opts.title or info.get("title") or titles.get(main, main),
+        "title": opts.title or plan.get("title") or info.get("title") or titles.get(main, main),
         "author": opts.author or info.get("author") or "",
-        "ages": opts.ages or "",
+        "ages": opts.ages or plan.get("builder") or "",
+        "plan": plan,
+        "bin": [row_of(r) for r in gathered],
         "main": main,
         "total": sum(r["count"] for r in bom),
         "cover": "cover.png",
@@ -269,6 +367,8 @@ def main():
     parser.add_argument("--title", default="")
     parser.add_argument("--author", default="")
     parser.add_argument("--ages", default="")
+    parser.add_argument("--fade", action="store_true", help="fade earlier steps instead of drawing every step in full colour")
+    parser.add_argument("--no-see", action="store_true", help="do not draw earlier parts that hide a connection see-through")
     opts = parser.parse_args()
     opts.out = os.path.abspath(opts.out)
     os.makedirs(opts.out, exist_ok=True)

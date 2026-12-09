@@ -1,6 +1,6 @@
 # FormBlocks manual
 
-This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.9.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
+This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.10.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
 
 Contents: [Starting](#starting-and-the-parts-library) · [The window](#the-window) · [A first model](#a-first-model-a-little-car) · [Finding parts and colours](#finding-parts-and-colours) · [Placing, snapping and the grid](#placing-snapping-and-the-grid) · [Moving, turning and deleting](#moving-turning-and-deleting) · [Selecting](#selecting) · [Submodels](#submodels) · [Steps](#steps) · [The Parts tab](#the-parts-tab-and-its-csv) · [The Info tab](#the-info-tab) · [Save Picture](#save-picture) · [Files](#files) · [Preferences and themes](#preferences-and-themes) · [Keys and mouse](#keys-and-mouse) · [The agent dock](#the-agent-dock) · [What does not work yet](#what-does-not-work-yet)
 
@@ -99,6 +99,7 @@ With the box empty, the palette shows one of three lists, chosen with the tabs u
 - **Categories**: the library's own categories (Brick, Plate, Slope, Tile and so on) with a count each. Choosing one opens a grid of its parts, and the arrow at the left of the count line goes back. A star at the right of a category's row keeps it near the top.
 - **Favourites**: parts you starred. Pointing at a thumbnail shows a star at its corner; press it, or press S while the thumbnail is highlighted, to add or remove the part.
 - **Recent**: the parts you placed last, newest first. Pointing at a thumbnail in this list shows a pin at its corner; press it, or press P while the thumbnail is highlighted, and the part stays at the top however many others you place (press again to unpin). Pins belong to you, not to the model.
+- **This build**: the parts in the model's parts bin, the parts gathered for this model before building (see "Planning a model and gathering its parts"). Empty until the bin has parts; it belongs to the model and is kept in its `.fblk` file.
 
 A part you do not want to see again can be hidden from the palette with the crossed eye at the other corner of its thumbnail; a **Hidden** tab then appears, from which you can bring parts back. Printed and stickered parts are left out of the lists by default so the plain shapes are easy to find; the switch beside the size buttons shows them. Favourites, recent parts and hidden parts belong to you, not to the model, and are the same for every model.
 
@@ -385,6 +386,14 @@ Under the groups, **Not in this library** names each part number the library lac
 
 The same values come from `model.info` and are changed with `model.set_info` and `submodel.rename`, so an agent reads and edits what the tab shows. The values are counted by the engine and the tab only shows them.
 
+Under the groups, **Plan** shows the model's building plan when it has one: the title, the goal, who builds it, the size, the sections and sub-assemblies and the step outline, and whether you agreed to it.
+
+## Planning a model and gathering its parts
+
+An agent asked to build something for you starts by asking you a few questions and writing down what you agreed as the model's **plan** (`plan.set`): what it is and for whom, its size, its colours, its sections in building order, the groups built on the side and a step outline. You see it on the Info tab and the agent asks you before marking it agreed. It then builds against the plan, and stops to ask when the build shows the plan was wrong.
+
+The model can also keep a **parts bin**: the parts and colours gathered for it, with counts, as you would sort the bricks for a model out of the box. `bin.add` gathers a part, `bin.fill` makes the bin exactly what a finished model uses, and `bin.list` says for each how many were gathered, how many the model already uses and how many are left, and which parts are short. The palette's **This build** tab shows only the bin's parts, and a manual made by an agent opens with a page of them to gather. The plan and the bin are kept only in `.fblk` files; an `.ldr` or `.mpd` keeps the model alone. Changing either is one undo step, and an outside agent asks you first.
+
 ## Save Picture
 
 **Save Picture** writes a PNG picture of the viewport. Open it from the camera button in the top bar, from the **File** group of the menu, or with **Ctrl+Shift+P**. The panel asks:
@@ -447,6 +456,7 @@ The 25,001-line question and the answer with `large` true (25,001 placements ope
 - **Keys**: a list of every command and the key it answers to, and where you change a key. Click a command's key, press the new one (Esc leaves it as it is) and the command answers to it from then on, with no reload. If the key already belongs to another command the page says so, as in "E is already the key of Next Pick Mode. Swap gives Next Pick Mode C instead; Cancel leaves both as they are.", and waits for **Swap** or **Cancel**. A command with no key shows **No key** and can be given one the same way.
 The arrow beside a changed key puts its first key back, **Reset this page** puts every command back ("Every command is back to its first key."), and a key the window needs for itself (one that moves the focus, opens a menu, reloads the window or opens the agent dock) is refused with a sentence. Your keys are kept in `settings.json` in the data folder. The keys work when the cursor is not in a text field. In the window, giving Next Pick Mode the key E worked and showed the arrow, and then giving Stamp the same key brought up the Swap and Cancel question quoted above (with Stamp's key C); pressing Swap, the reset buttons and the refused keys were not tried, and the Mac and Windows key rules were not run.
 - **Library and agents**: **Library in use** (the update and the folder it is read from), **Whose work the parts are** (the library's credit and licence text), **Use another folder** (a folder holding `parts`, `p` and `LDConfig.ldr`), and **Check for an update**, which asks `library.ldraw.org` whether the archive has changed and downloads nothing. The choices about outside agent programs are not on this page; they are in the agent dock's menu (see below).
+  Under them, **Shadow library (optional)**: a community-made library of connection data that you may add. Nothing is read until you **Fetch** it, after the consent shown beside the button, or choose a folder of yours with **Shadow library folder**. When it is in use and a model uses a part it covers, FormBlocks reads that part's data to add pins, pin holes, axles, axle holes, bars and clips it would otherwise miss; parts it does not cover connect as before. It is made and kept by a third party, not by FormBlocks: it may lag behind the parts library, may or may not be maintained, and a change on its side may break or change how parts connect. That is on its maintainers, not FormBlocks. **Remove** goes back to FormBlocks' own connections. An agent can read whether it is in use (`shadow.status`) but cannot fetch, choose or remove it.
 
 ### Themes
 
@@ -602,7 +612,7 @@ All four programs were real programs when this manual was checked, and none was 
 
 ## What does not work yet
 
-This is 0.9.0, in active development and functional. Here is what is not there, and what is not proven.
+This is 0.10.0, in active development and functional. Here is what is not there, and what is not proven.
 
 **Not built in the window yet**
 
@@ -615,7 +625,8 @@ This is 0.9.0, in active development and functional. Here is what is not there, 
 - Opening a submodel alone as if it were the main model, with its own steps panel: since 0.9.0 Shift+O shows it alone while you edit it in place, but the steps panel stays the submodel's place in the model.
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
-- Instruction pages in the window itself: since 0.8.0 an agent with the `formblocks-manual` skill pack makes a printable booklet (HTML and PDF) from a model's steps, but there is no booklet view in the window.
+- Instruction pages in the window itself: since 0.8.0 an agent with the `formblocks-manual` skill pack makes a printable booklet (HTML and PDF, landscape since 0.10.0, in full colour with see-through parts at hidden joins, turn callouts from step cameras and a pick list) from a model's steps, but there is no booklet view in the window.
+- The shadow library's data was mapped from its line syntax without reading its files, and checked only against test files written for FormBlocks; the real library has not been fetched or read here.
 - Cameras and lights kept in the model file, photoreal rendering, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
 - Several views: a view that is not the one worked in is drawn flat and cannot be changed to perspective until it is clicked; the layout is kept in the window, not in the project file.
 
