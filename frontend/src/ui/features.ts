@@ -9,6 +9,7 @@ import './parts-list';
 import './model-info';
 import './details';
 import './file-actions';
+import './export-actions';
 import './library-card';
 import './hud';
 import './start-card';

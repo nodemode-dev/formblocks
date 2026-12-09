@@ -16,6 +16,7 @@ from .formblocks import (
     CurrentColour,
     FblkMark,
     LibraryRelease,
+    Light,
     NextPlacement,
     ProjectState,
     Show,
@@ -23,6 +24,7 @@ from .formblocks import (
     StepCamera,
     StepName,
     read_state,
+    scene_records,
     state_records,
 )
 from .header import (
@@ -135,6 +137,8 @@ __all__ = [
     "Step",
     "StepBreak",
     "StepCamera",
+    "Light",
+    "scene_records",
     "StepName",
     "StructureError",
     "SubfileRef",

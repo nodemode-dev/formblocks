@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.10.0" src="https://img.shields.io/badge/version-0.10.0-eef0f4?style=flat-square">
+  <img alt="version 0.11.0" src="https://img.shields.io/badge/version-0.11.0-eef0f4?style=flat-square">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python and FastAPI" src="https://img.shields.io/badge/Python-FastAPI-009688?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
@@ -96,6 +96,8 @@ Ball joints, gears and flexible parts; a limit on how far a hinge or a beam turn
 - **LDraw in and out:** `.ldr` and `.mpd`, read by other LDraw programs; a saved model holds references to parts, never a part file's own lines, and hidden parts are left out
 - **Parts list:** CSV with LDraw part and colour numbers
 - **Pictures:** PNG of the view or of each step
+- **3D export:** GLB (submodels, colours as materials, cameras and lights, real size in metres), OBJ with its MTL, and STL in millimetres for printing
+- **FormShot:** Send to FormShot (Ctrl+Shift+E) hands the model to FormShot through the Form apps' GoF folder and opens it there, and Keep in Sync sends every change
 
 ## Built for agents
 
@@ -139,7 +141,7 @@ The fetch runs only with your consent, given on the library card in the window o
 - **Part meshes:** `backend/app/mesh/` flattens a part's files into one mesh with `numpy` and keeps it on disk, keyed by the library update, so a part is flattened once.
 - **Settings:** the library folder, quality, category order, favourites, grid step, snap, overlap and keys in `settings.json` in the data folder, at `/api/settings`.
 - **Desktop:** a Tauri 2 shell that starts the engine frozen by PyInstaller beside the window.
-- **Network:** nothing unless you ask. The one server FormBlocks reaches is `library.ldraw.org`, to fetch the library after your consent, to show the archive's size on the library card, or when you choose Check for an update. It never checks for updates by itself.
+- **Network:** nothing unless you ask. FormBlocks reaches `library.ldraw.org` to fetch the library after your consent, to show the archive's size on the library card, or when you choose Check for an update, and the optional shadow library's address only when you fetch it after its consent. It never checks for updates by itself.
 
 ## Download
 

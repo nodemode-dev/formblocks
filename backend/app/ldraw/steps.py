@@ -4,7 +4,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 
 from .bfc import INVERTNEXT, Bfc
-from .formblocks import STATE_TYPES, NextPlacement, ProjectState, StepCamera, StepName, clean_name, read_state, state_records
+from .formblocks import STATE_TYPES, NextPlacement, ProjectState, StepCamera, StepName, clean_name, read_state, scene_records, state_records
 from .header import Header, Title, header_length, read_header
 from .lines import Blank, Record, SubfileRef
 from .meta import StepBreak
@@ -118,7 +118,7 @@ def _needs_title(header: list[Record], body: list[Record], project: bool) -> boo
 
 def write_block(block: ModelBlock, project: bool = False, main: bool = True, title: str = "") -> list[Record]:
     header = list(block.header)
-    body: list[Record] = state_records(block.state) if project and main else []
+    body: list[Record] = state_records(block.state) if project and main else scene_records(block.state) if main else []
     body += join_steps(block.steps, placement_state=project)
     if _needs_title(header, body, project):
         header.insert(0, Title(text=title))

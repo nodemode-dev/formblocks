@@ -870,6 +870,13 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Showing a submodel alone shows one use of it, the first, and pictures with `alone` are framed to it. [our own design]
 - The optional shadow library of connection data is `spec/CONNECTIONS.md`, "The optional shadow library". `shadow.status` reads it; only the person fetches, chooses or removes it. [our own design]
 
+### 15.6e Export, lights and Send to FormShot (decided in 0.11.0)
+
+- `model.export` writes the whole model, hidden parts left out, as `.glb` (glTF 2.0 binary: the main model's placements as nodes, a use of a submodel as a node with its own children, one mesh per part and colour shared by every placement of it, one material per LDraw colour and sidedness with its value, transparency as blend and its finish as metal and roughness, the saved views and step cameras as glTF cameras, the model's lights through `KHR_lights_punctual`; metres, +Y up, 1 LDU = 0.4 mm), `.obj` with a `.mtl` of the same name (metres, +Y up), or `.stl` (binary, millimetres, +Z up, as slicers expect). Parts the library lacks are left out and named in the answer. The window's Export Model (Ctrl+E) asks for the path. [our own design]
+- A model may carry lights: name, kind (`point`, `spot`, `sun`), position and target in LDraw units, intensity in glTF's units (candela, or lux for the sun), colour and a spot's cone. `lights.list`, `lights.add`, `lights.set`, `lights.remove`; each change is one undo step. Written as `0 !FORMBLOCKS LIGHT kind intensity #RRGGBB x y z tx ty tz angle name`. [our own design]
+- Saved views (`0 !FORMBLOCKS VIEW`) and lights are written into `.ldr` and `.mpd` files as well as `.fblk`, so another renderer reading the LDraw file finds them; the plan, the bin and the rest of the project state stay in `.fblk` only. [our own design]
+- `formshot.send` writes the model as a GLB into the Form family's GoF hand-off folder (`FORMSCULPT_GOF`, else `Formsculpt/GoF` in the home folder) as `formblocks-{title}.glb`, adds or replaces its entry in `gof.json` (target `formshot`, app `formblocks`, units `m`, its revision and counts) keeping every other app's entries, and starts FormShot with the file (the `formshot_path` setting, `FORMSHOT_APP`, `formshot` on the path, or the installed app). A `gof.json` that cannot be read is never overwritten. With `sync` true the model is sent again 1.5 seconds after the last of a run of changes, without starting FormShot, until `sync` false or the engine stops. `formshot.status` reads the folder, whether FormShot was found and the sync state. The window's Send to FormShot is Ctrl+Shift+E. [our own design]
+
 ### 15.7 Commands
 
 | Id | Window | Kind |

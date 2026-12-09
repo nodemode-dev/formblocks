@@ -1,6 +1,6 @@
 ---
 name: files
-description: Opens, starts, saves and exports FormBlocks models, and says what .fblk, .ldr, .mpd and .dat files each keep. Use when asked to save, save as, export to LDraw, open or import a model file, start a new model, insert one model into another, or when a save or open is refused or asks the person.
+description: Opens, starts, saves and exports FormBlocks models, and says what .fblk, .ldr, .mpd and .dat files each keep; exports GLB, OBJ and STL, keeps lights, and sends a model to FormShot. Use when asked to save, save as, export to LDraw or a 3D format, add lights, render in FormShot, open or import a model file, start a new model, insert one model into another, or when a save or open is refused or asks the person.
 ---
 
 # Files
@@ -54,8 +54,14 @@ File commands sent from outside the window wait for the person, like changes (`s
 - A file over 64 MB is refused before it is read. A file with more than 25,000 part lines (every submodel counted) is answered with a sentence that says how many it holds and that opening may take minutes and much memory; the open model stays as it was until you ask again with `large: true`. Ask the person before you do: the window offers them Open anyway or Cancel for the same file.
 - An empty file opens as an empty model named after the file. A submodel that uses itself opens, with the closing use kept as a marked box and named in `model.report`.
 - Every refusal names the file and says what to do next. A path that is not there says it may have been moved or deleted; ask the person for the right path.
-- The hide tool's hidden parts and the camera with its saved views are kept in a `.fblk` and left out of an exported `.ldr` or `.mpd`.
+- The hide tool's hidden parts, the camera, the plan and the parts bin are kept in a `.fblk` and left out of an exported `.ldr` or `.mpd`. Since 0.11.0 the saved views (`0 !FORMBLOCKS VIEW`) and lights (`0 !FORMBLOCKS LIGHT`) are written into `.ldr` and `.mpd` too.
 
 ## After saving
 
 Read the answer: `written` (the path), `writtenKind`, `bytes`, and `dirty` false after a `.fblk` save. Exporting `.ldr` or `.mpd` does not clear `dirty`, because the project itself was not saved.
+
+## 3D export, lights and FormShot
+
+- `model.export` with `path` ending `.glb`, `.obj` or `.stl` (and `quality` `low`, `standard` or `high`). GLB keeps submodels as nodes, one material per LDraw colour, saved views and step cameras as cameras, and lights; it is in metres with +Y up. OBJ writes a `.mtl` beside it, in metres. STL is one mesh in millimetres with +Z up, for printing. Hidden parts are left out; `missing` names parts the library lacks. Writing outside the model's folder asks the person, like any file.
+- `lights.add` with `name`, `kind` (`point`, `spot`, `sun`), `position` and `target` in LDraw units (-Y is up), `intensity` in candela (lux for the sun; at model scale 1 to 5 is plenty), `colour` `#RRGGBB` and `angle` for a spot. `lights.set` changes fields, `lights.remove` removes, `lights.list` reads. Each change is one undo step.
+- `formshot.send` exports a GLB into the GoF hand-off folder, writes its entry in `gof.json` and starts FormShot with it; `open: false` skips starting it, `sync: true` re-sends after every change until `sync: false`. `formshot.status` says where the folder is and whether FormShot was found. Tell the person when `started` is false and why.
