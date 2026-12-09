@@ -217,3 +217,10 @@ def test_window_answer_routes_do_not_wait_for_a_worker_thread():
     agents = importlib.import_module("app.routers.agents")
     for name in ("choice", "blocked", "result"):
         assert inspect.iscoroutinefunction(getattr(agents, name)), name
+
+
+def test_hidden_and_blank_characters_are_shown_as_escapes():
+    shown = consent.plain_arguments({"path": "report‮fdp.exe​ㅤ"})[0]
+    for code in ("\\u202e", "\\u200b", "\\u3164"):
+        assert code in shown
+    assert "‮" not in shown and "ㅤ" not in shown

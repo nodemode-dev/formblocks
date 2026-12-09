@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The consent question's arguments scroll · after 0.11.0 (src/styles/dock-tokens.css)
+
+The question lists every argument as its notes, up to sixteen lines of 400 characters, and the dock's own style lets the box grow past the window, which hid the buttons. `dock-tokens.css`, outside the hashed dock, caps the notes at half the window's height and scrolls them.
+
 ## The page takes the window key with the launcher's code; Always allow is for one tool · after 0.11.0 (vite.config.ts, src/io/api.ts, src/main.ts, src/io/outside-agents.ts)
 
 The engine no longer writes its window key to disk, so `vite.config.ts` no longer reads `session.token`, stamps a key on proxied requests or puts one in the page (any local program could have asked the development server first). In a browser the launcher prints the window's address ending in `#claim=<code>`; `claimKey()` in `io/api.ts` reads the code from the fragment (never sent to a server or a log), removes it from the address, sends it as `X-FormBlocks-Claim` to `POST /api/window/key`, and keeps the key in session storage for a reload. `main.ts` runs it before `startApp`. A page opened without the code has no key. The consent question asks with `always: 'all'`, because the engine no longer trusts the name an agent gives, offers Always only when the engine says the tool may have it, and lists every argument as the question's notes with a last note that Always covers this tool only (the dock's own button text is hashed); forgetting an agent sets the standing choice back to ask.
