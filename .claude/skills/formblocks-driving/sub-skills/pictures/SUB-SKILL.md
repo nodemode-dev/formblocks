@@ -57,7 +57,7 @@ Both commands write a file, so from outside the window they wait for the person 
 | "folder is not an existing folder: ..." | `picture.steps` writes only into a folder that exists. |
 | "The window did not finish the picture within 90 seconds; nothing was written." | The window was busy or closed; try a smaller size. |
 
-When the engine runs but no window is open, an outside agent's call waits for an answer nobody can give and ends after two minutes with "Nobody answered in the FormBlocks window". If the person says the window is closed, ask them to open it rather than waiting.
+When the engine runs but no window is open, an outside agent's call waits for an answer nobody can give and ends after 90 seconds with "Nobody answered in the FormBlocks window". If the person says the window is closed, ask them to open it rather than waiting.
 
 ## For the person
 

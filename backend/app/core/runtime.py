@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import sys
 import time
 from logging.handlers import RotatingFileHandler
@@ -14,6 +15,17 @@ LOG_KEEP = 3
 STARTED = time.time()
 _FORMAT = "%(asctime)s %(levelname)s %(name)s %(message)s"
 _LOGGERS = ("formblocks", "uvicorn", "uvicorn.error", "uvicorn.access")
+
+
+_SECRET = re.compile(r"(token=)[^&\s\"']+")
+
+
+class Redact(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        text = record.getMessage()
+        if "token=" in text:
+            record.msg, record.args = _SECRET.sub(r"\1[hidden]", text), ()
+        return True
 
 
 class AlreadyRunning(RuntimeError):
@@ -59,6 +71,7 @@ def start_logging(data: Path) -> Path:
     level = getattr(logging, os.environ.get("FORMBLOCKS_LOG_LEVEL", "INFO").upper(), logging.INFO)
     handler = RotatingFileHandler(path, maxBytes=max(size, 1024), backupCount=LOG_KEEP, encoding="utf-8")
     handler.setFormatter(logging.Formatter(_FORMAT))
+    handler.addFilter(Redact())
     handler.set_name("formblocks-file")
     for name in _LOGGERS:
         log = logging.getLogger(name)

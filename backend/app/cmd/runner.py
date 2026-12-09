@@ -14,7 +14,7 @@ def run(name: str, params=None) -> dict:
     try:
         if entry.kind == "view":
             result = doc.look(lambda d: entry.run(d, **clean))
-        elif entry.kind in ("read", "file"):
+        elif entry.kind in ("read", "file", "setting"):
             with doc.lock:
                 result = entry.run(doc, **clean)
         else:

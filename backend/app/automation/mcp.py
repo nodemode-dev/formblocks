@@ -1,9 +1,8 @@
 import json
 import threading
-from pathlib import Path
 
 from app import __version__
-from app.automation import forms
+from app.automation import forms, granted
 from app.cmd import registry, runner
 from app.core import config
 from app.doc import events
@@ -63,7 +62,7 @@ def _result(data, error: bool = False) -> dict:
 
 
 STEPS = {"steps": {"type": "integer", "minimum": 1, "maximum": 200, "description": "How many steps; 1 when omitted."}}
-WRITES = {"model.save_as": "path", "parts.list_save": "path", "picture.save": "path", "picture.steps": "folder"}
+WRITES = {name: field for name, (field, mode) in granted.PATHS.items() if mode == "write"}
 
 
 def t_status(server, a):
@@ -99,30 +98,46 @@ def t_execute(server, a):
 
 
 def t_undo(server, a):
-    server.gate("formblocks_undo")
-    return _result(runner.undo(int(a.get("steps", 1))))
+    steps = int(a.get("steps", 1))
+    server.gate("formblocks_undo", False, "undo the last change" if steps == 1 else "undo the last %d changes" % steps)
+    return _result(runner.undo(steps))
 
 
 def t_redo(server, a):
-    server.gate("formblocks_redo")
-    return _result(runner.redo(int(a.get("steps", 1))))
+    steps = int(a.get("steps", 1))
+    server.gate("formblocks_redo", False, "redo the last change that was undone" if steps == 1 else "redo the last %d changes that were undone" % steps)
+    return _result(runner.redo(steps))
 
 
+def t_folders(server, a):
+    return _result({"folders": [str(f) for f in granted.folders()], "output": str(granted.output_folder()),
+                    "note": "An outside agent may read model files and write files only in these folders, and never writes over a file."})
+
+
+READ = {"read_only": True, "destructive": False, "idempotent": True, "open_world": False}
 FIXED = [
-    ("formblocks_status", "Read what this FormBlocks is: its version, the model's revision, placement count, file and unsaved mark, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}), forms.annotations(True), t_status),
-    ("formblocks_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
-    ("formblocks_get_doc", "Read the whole open model: {model: {main, submodels, data}, selection, step, steps, submodel, editing, path, kind, dirty, undo, redo, revision}, each submodel with its steps and placements (id, part, colour, position, rotation, hidden). The revision rises with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
+    ("formblocks_status", "Read what this FormBlocks is: its version, the model's revision, placement count, file and unsaved mark, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}),
+     forms.hints(title="Read the app's status", **READ), t_status),
+    ("formblocks_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, its kind (read, view, change, file or setting), and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}),
+     forms.hints(title="List the commands", **READ), t_list_commands),
+    ("formblocks_get_doc", "Read the whole open model: {model: {main, submodels, data}, selection, step, steps, submodel, editing, path, kind, dirty, undo, redo, revision}, each submodel with its steps and placements (id, part, colour, position, rotation, hidden). The revision rises with every change, undo and redo included.", _obj({}),
+     forms.hints(title="Read the open model", **READ), t_get_doc),
+    ("formblocks_folders", "List the folders an outside agent may use: the open model's folder and the agent folder in the data folder (created private to this user). model.open and model.insert read, and model.save_as, model.export, parts.list_save, picture.save and picture.steps write, only there; a write never replaces an existing file.", _obj({}),
+     forms.hints(title="List the folders an agent may use", **READ), t_folders),
     (
         "formblocks_execute",
         "Run any command by name with a JSON object of its parameters, for example"
         " {command: 'part.place', params: {part: '3001', colour: 4, position: [0, 0, 0]}}."
-        " formblocks_list_commands gives the names and parameters. Returns {ok, command, result, revision}.",
+        " formblocks_list_commands gives the names and parameters. Returns {ok, command, result, revision}."
+        " Prefer the command's own cmd_* tool, whose hints say what it changes.",
         _obj({"command": {"type": "string", "maxLength": 120}, "params": {"type": "object"}}, ["command"]),
-        forms.annotations(False, destructive=True),
+        forms.hints(title="Run a command by name", read_only=False, destructive=True, idempotent=False, open_world=False),
         t_execute,
     ),
-    ("formblocks_undo", "Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list.", _obj(STEPS), forms.annotations(False, destructive=True), t_undo),
-    ("formblocks_redo", "Redo changes that formblocks_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}.", _obj(STEPS), forms.annotations(False), t_redo),
+    ("formblocks_undo", "Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list.", _obj(STEPS),
+     forms.hints(title="Undo the last changes", read_only=False, destructive=False, idempotent=False, open_world=False), t_undo),
+    ("formblocks_redo", "Redo changes that formblocks_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}.", _obj(STEPS),
+     forms.hints(title="Redo undone changes", read_only=False, destructive=False, idempotent=False, open_world=False), t_redo),
 ]
 
 _tools_cache: list | None = None
@@ -133,7 +148,7 @@ def tool_list() -> list:
     global _tools_cache
     with _lock:
         if _tools_cache is None:
-            fixed = [{"name": n, "title": n.replace("formblocks_", "").replace("_", " ").capitalize(), "description": d, "inputSchema": s, "annotations": a} for n, d, s, a, _ in FIXED]
+            fixed = [{"name": n, "title": a["title"], "description": d, "inputSchema": s, "annotations": a} for n, d, s, a, _ in FIXED]
             _tools_cache = sorted(fixed, key=lambda t: t["name"]) + forms.command_tools()
         return _tools_cache
 
@@ -153,41 +168,30 @@ class Server:
         self.legacy = False
         self.handlers = {n: h for n, _, _, _, h in FIXED}
 
-    def gate(self, tool: str, every_time: bool = False, what: str = "") -> None:
+    def gate(self, tool: str, every_time: bool = False, what: str = "", lines: tuple = ()) -> None:
         if self.who == TAB:
-            if consent.allowed_without_asking(self.client) is False:
+            if consent.allowed_without_asking(tool) is False:
                 raise consent.Refused("The person has blocked agents in FormBlocks. Nothing was changed.")
             return
         if self.who == HEADLESS:
-            standing = consent.allowed_without_asking(self.client)
+            standing = consent.allowed_without_asking(tool)
             if standing is True and not every_time:
                 return
             if standing is False:
                 raise consent.Refused("The person has blocked outside agents in FormBlocks. Nothing was changed.")
             raise consent.Refused("FormBlocks is not open, so nobody can allow this change. Ask the person to start the app, then try again; reading works without it.")
-        standing = consent.allowed_without_asking(self.client)
+        standing = consent.allowed_without_asking(tool)
         if (standing is not True or every_time) and standing is not False and not events.windows():
             raise consent.Refused("No FormBlocks window is open, so nobody can allow this change. Ask the person to open the window, then try again; reading works without it.")
-        consent.ask(self.client, tool, every_time, what)
-
-    @staticmethod
-    def writes_outside(name: str, params) -> bool:
-        field = WRITES.get(name)
-        given = params.get(field) if field and isinstance(params, dict) else None
-        if not isinstance(given, str):
-            return False
-        current = document().file
-        if not current:
-            return True
-        folder = Path(current).expanduser().resolve().parent
-        target = Path(given.strip()).expanduser().resolve()
-        where = target if field == "folder" else target.parent
-        return folder != where and folder not in where.parents
+        consent.ask(self.client, tool, every_time, what, lines)
 
     def run_command(self, name: str, params, tool: str) -> dict:
         entry = registry.resolve(name)
         if entry is None:
             return _result({"ok": False, "error": "There is no command %s. formblocks_list_commands lists them." % name}, True)
+        refused = granted.refusal(entry.name, params)
+        if refused:
+            return _result({"ok": False, "command": entry.name, "error": refused, "refused": True}, True)
         if not entry.read_only:
             doc = document()
             try:
@@ -196,9 +200,15 @@ class Server:
             except (registry.CommandError, FileProblem) as err:
                 return _result({"ok": False, "command": entry.name, "error": str(err)}, True)
             target = params.get(WRITES.get(entry.name, ""), "") if isinstance(params, dict) else ""
-            what = "run %s%s" % (entry.title, ", writing to %s" % target if isinstance(target, str) and target else "")
-            self.gate(tool, self.writes_outside(entry.name, params), what)
+            what = "run %s (%s)%s" % (entry.title, entry.name, ", writing to %s" % target if isinstance(target, str) and target else "")
+            lines = consent.plain_arguments(params if isinstance(params, dict) else {}) if self.who == OUTSIDE else ()
+            self.gate(tool, entry.name in granted.ASK_EVERY_TIME, what, lines)
+            refused = granted.refusal(entry.name, params)
+            if refused:
+                return _result({"ok": False, "command": entry.name, "error": refused, "refused": True}, True)
         r = runner.run(name, params)
+        if r["ok"]:
+            granted.note(entry.name, params)
         return _result(r, not r["ok"])
 
     def capabilities(self) -> dict:
@@ -241,7 +251,7 @@ class Server:
             raise RpcError(INVALID_PARAMS, "Unknown tool: %s. formblocks_list_commands lists the commands; formblocks_execute runs any of them by name." % name)
         bad = forms.validate(args, tool["inputSchema"])
         if bad:
-            raise RpcError(INVALID_PARAMS, bad)
+            return _result({"ok": False, "error": "%s %s" % (bad, forms.takes(tool["inputSchema"]))}, True)
         try:
             handler = self.handlers.get(name)
             if handler is not None:

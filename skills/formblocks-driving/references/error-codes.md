@@ -40,7 +40,7 @@ These come back only for `change` and `file` commands and for undo and redo, sen
 | The sentence says | Why | What to do |
 | --- | --- | --- |
 | "The person declined this change in the FormBlocks window." | They chose Deny. | Say what you meant to do and let them choose. Do not try it another way. |
-| "Nobody answered in the FormBlocks window within 120 seconds" | Nobody was looking. | Ask the person to look at the window, then send it once more. |
+| "Nobody answered in the FormBlocks window within 90 seconds" | Nobody was looking. | Ask the person to look at the window, then send it once more. |
 | "The person has blocked outside agents in FormBlocks." | Their standing choice is `blocked`. | Stop changing the model; reading still works. |
 | "FormBlocks is not open, so nobody can allow this change." | The server is headless and the person has not allowed this program always. | Ask the person to start the app. |
 

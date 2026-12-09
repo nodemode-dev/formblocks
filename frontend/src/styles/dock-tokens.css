@@ -69,3 +69,4 @@
 .ft-dock .ft-dock-menu-row { max-width: 100%; }
 .ft-dock .ft-dock-stage > .ft-term[hidden] { display: block; position: absolute; top: var(--dock-space-1); left: var(--dock-space-2); right: var(--dock-space-2); bottom: 0; height: auto; visibility: hidden; pointer-events: none; }
 .ft-dock .ft-dock-menu-how, .ft-dock .ft-dock-menu-cmd { max-width: 100%; overflow-wrap: anywhere; }
+.ft-consent .ft-consent-notes { max-height: 50vh; overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior: contain; }

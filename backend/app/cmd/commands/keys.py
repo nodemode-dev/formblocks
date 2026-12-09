@@ -59,7 +59,7 @@ def list_keys(doc) -> dict:
         Param("keys", "array", "The keys, at most four; an empty list leaves the command with no key.", True, 4, "string", 0),
         Param("swap", "boolean", "true to give a command that already has one of these keys this command's present key instead.", False),
     ),
-    kind="view",
+    kind="setting",
 )
 def set_keys(doc, command: str, keys: list, swap: bool | None = None) -> dict:
     first, changed = _state()
@@ -98,7 +98,7 @@ def set_keys(doc, command: str, keys: list, swap: bool | None = None) -> dict:
     "Reset Keys",
     "Put a window command's first keys back, or every command's when no command is named. Refused when another command now has one of that command's first keys; change that one first.",
     params=(Param("command", "string", "The window command's id; leave it out to put every first key back.", False, 80),),
-    kind="view",
+    kind="setting",
 )
 def reset_keys(doc, command: str | None = None) -> dict:
     first, changed = _state()

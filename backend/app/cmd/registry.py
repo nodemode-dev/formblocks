@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list}
-KINDS = ("read", "view", "change", "file")
+KINDS = ("read", "view", "change", "file", "setting")
 _lock = threading.Lock()
 _loaded = {"done": False}
 

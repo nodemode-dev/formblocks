@@ -7,5 +7,6 @@ import './ui/model-view';
 import './ui/status';
 import './ui/overlaps';
 import './dock-adapter';
+import { claimKey } from './io/api';
 
-startApp();
+void claimKey().finally(startApp);
