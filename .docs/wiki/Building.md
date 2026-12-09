@@ -23,7 +23,7 @@ On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. Neither has bee
 | Window preview | http://localhost:5331 | `npm run preview` in `frontend/` after a build |
 | Engine | http://127.0.0.1:8330 | `FORMBLOCKS_PORT` moves it; `./formblocks backend` alone |
 
-The engine binds 127.0.0.1 only: if `FORMBLOCKS_HOST` names any other address it refuses to start, with exit code 6 and a message saying to unset it. Every route needs the window's key, which the engine writes into the data folder as `session.token` and the window's dev server reads; an agent's own token is never accepted where the key is needed. To run a second copy beside the first (for example while testing), give it its own ports and data folder: `FORMBLOCKS_PORT`, `FORMBLOCKS_DATA_DIR` and, if the engine refuses the window's address, `FORMBLOCKS_CORS_ORIGINS`.
+The engine binds 127.0.0.1 only: if `FORMBLOCKS_HOST` names any other address it refuses to start, with exit code 6 and a message saying to unset it. Every route needs the window's key, which is never written to disk: the desktop shell reads it from the engine, and in a browser the window takes it once per engine start from the one-time code at the end of the address `./formblocks` or `./formblocks serve` prints (`#claim=...`). Outside agents use their own key from `agent.token` in the data folder, which opens `/mcp` only, so an agent's key is never accepted where the window's key is needed. To run a second copy beside the first (for example while testing), give it its own ports and data folder: `FORMBLOCKS_PORT`, `FORMBLOCKS_DATA_DIR` and, if the engine refuses the window's address, `FORMBLOCKS_CORS_ORIGINS`.
 
 ## Where things live
 

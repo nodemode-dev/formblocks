@@ -3,9 +3,6 @@ import os
 import sys
 import tempfile
 import time
-import urllib.error
-import urllib.parse
-import urllib.request
 
 EXIT_OK, EXIT_FAILED, EXIT_USAGE = 0, 1, 2
 HELP = """usage: formblocks-engine <command> [options]
@@ -124,29 +121,33 @@ def params_of(words: list) -> dict:
     return found
 
 
-def call(url: str, method: str, path: str, body=None) -> dict:
-    from app.automation import stdio
+CLI_AGENT = "the formblocks command line"
+RUNNING = "FormBlocks is running, and the command line reaches a running engine only through its MCP tools: do this in the FormBlocks window, or quit FormBlocks and run the command again."
 
-    data = json.dumps(body).encode("utf-8") if body is not None else None
-    req = urllib.request.Request(url + path, data=data, method=method)
+
+def call(url: str, tool: str, args: dict) -> dict:
+    from app.automation import mcp, stdio
+
     try:
-        req.add_header("X-FormBlocks-Token", stdio.window_key())
+        key = stdio.agent_key()
     except RuntimeError as exc:
-        raise Failed("%s An engine answers at %s, but its window key is not in this data folder; give the engine's folder with --settings-dir or FORMBLOCKS_DATA_DIR." % (exc, url))
-    req.add_header("X-FormBlocks-Client", "cli")
-    if data is not None:
-        req.add_header("Content-Type", "application/json")
+        raise Failed("%s An engine answers at %s, but its agent key is not in this data folder; give the engine's folder with --settings-dir or FORMBLOCKS_DATA_DIR." % (exc, url))
+    text = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": args}})
+    body, ok = stdio.forward(url, key, text, mcp.LEGACY[0], CLI_AGENT)
+    if not ok:
+        raise Failed("The engine stopped answering or refused the call: %s." % body)
     try:
-        with urllib.request.urlopen(req, timeout=60) as res:
-            return json.loads(res.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        try:
-            detail = json.loads(exc.read().decode("utf-8")).get("detail")
-        except (ValueError, AttributeError):
-            detail = None
-        raise Failed(detail if isinstance(detail, str) else "The engine answered %d." % exc.code)
-    except (urllib.error.URLError, OSError) as exc:
-        raise Failed("The engine stopped answering: %s." % exc)
+        reply = json.loads(body or "")
+    except ValueError:
+        raise Failed("The engine's /mcp answered something that is not JSON.")
+    if not isinstance(reply, dict) or "error" in reply:
+        message = (reply.get("error") or {}).get("message") if isinstance(reply, dict) else None
+        raise Failed(str(message or "The engine refused the call."))
+    result = reply.get("result") or {}
+    data = result.get("structuredContent")
+    if result.get("isError"):
+        raise Failed(str((data or {}).get("error") or "The engine refused the call."))
+    return data if isinstance(data, dict) else {}
 
 
 def engine() -> str | None:
@@ -177,7 +178,7 @@ def cmd_run(pos: list, opts: dict) -> dict:
         params["path"] = os.path.normpath(os.path.join(base, given.strip()))
     url = engine()
     if url:
-        return call(url, "POST", "/api/commands/run", {"name": name, "params": params})
+        return call(url, "formblocks_execute", {"command": name, "params": params})
     from app.cmd import registry, runner
 
     try:
@@ -191,7 +192,7 @@ def cmd_doc(pos: list, opts: dict) -> dict:
         raise Usage("doc takes no arguments.")
     url = engine()
     if url:
-        return call(url, "GET", "/api/doc")
+        return call(url, "formblocks_get_doc", {})
     from app.doc.document import document
 
     return document().snapshot()
@@ -214,7 +215,7 @@ def history(kind: str):
         steps = steps_of(pos)
         url = engine()
         if url:
-            return call(url, "POST", "/api/" + kind, {"steps": steps})
+            return call(url, "formblocks_" + kind, {"steps": steps})
         from app.cmd import runner
 
         return getattr(runner, kind)(steps)
@@ -253,11 +254,8 @@ OPTIONS: dict[str, tuple[tuple, tuple]] = {
 
 
 def through(method: str, path: str, local, body=None, query: dict | None = None):
-    url = engine()
-    if url:
-        if query:
-            path += "?" + urllib.parse.urlencode({k: v for k, v in query.items() if v not in (None, "", False)})
-        return call(url, method, path, body)
+    if method != "GET" and engine():
+        raise Failed(RUNNING)
     try:
         return local()
     except Exception as exc:
@@ -302,9 +300,6 @@ def parts_show(pos: list, opts: dict) -> dict:
     from app.routers import parts
 
     name = pos[0]
-    url = engine()
-    if url:
-        return call(url, "GET", "/api/parts/" + urllib.parse.quote(name, safe=""))
     shown = through("GET", "", lambda: parts.show(name))
     if shown is None:
         raise Failed("There is no part %s in this library." % name)
@@ -508,10 +503,8 @@ def library_fetch(pos: list, opts: dict) -> dict:
         raise Failed('%s To agree, run: ./formblocks cli library fetch --i-consent "%s %s"' % (text, LIBRARY_URL, LICENCE))
     address, _, licence = given.partition(" ")
     consent = {"address": address, "licence": licence.strip()}
-    url = engine()
-    if url:
-        call(url, "POST", "/api/library/fetch", {"consent": consent})
-        return follow(lambda: call(url, "GET", "/api/library/status")["fetch"], lambda: call(url, "POST", "/api/library/cancel"))
+    if engine():
+        raise Failed(RUNNING)
     try:
         library_host.fetch(FetchConsent(**consent))
     except ConsentRequired as exc:

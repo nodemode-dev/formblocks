@@ -9,15 +9,15 @@ The person and the agent work on the same open model. Everything the agent chang
 
 ## When the window asks
 
-Read and view commands never ask. A `change` or `file` command, and undo and redo, sent by an outside agent through `./formblocks mcp`, waits while the window asks the person, for up to two minutes. The question names your program and the tool.
+Read and view commands never ask. A `change`, `file` or `setting` command, and undo and redo, sent by an outside agent through `./formblocks mcp`, waits while the window asks the person, for up to 90 seconds. The question names your program, the tool and what it would write. At most four questions wait at once; a fifth call is refused at once.
 
 | The person answers | What happens |
 | --- | --- |
 | Deny | The call is refused and nothing changes. |
 | Allow once | This call runs. The next change asks again. |
-| Always allow | This call runs, and later changes from a program of the same name run without asking. |
+| Always allow | This call runs, and later changes from every outside agent run without asking, until the person sets Ask again. The name an agent gives is shown, never trusted. |
 
-So the first change asks, and once the person has chosen Always allow, it does not ask again, with one exception: `model.save_as`, `parts.list_save`, `picture.save` or `picture.steps` writing outside the folder of the model's own file asks every time, and the question then names the command and the path, whatever the person chose before. A model with no file yet has no folder, so its first save as always asks.
+Files: an outside agent reads model files (`model.open`, `model.insert`) and writes files (`model.save_as`, `model.export`, `parts.list_save`, `picture.save`, `picture.steps`) only in the open model's own folder (not the folders below it) or the agent folder that `formblocks_folders` names, and never over an existing file; a model you opened is never saved over, so save it as a new name. `formshot.send` asks every time. Any other path is refused before anything is asked; ask the person to open or save the model where you need it.
 
 The question is the person's alone. Never answer it, never change the standing choice, and never reach for the engine's own routes or the window to do either: an approval you give yourself is not the person's (`sub-skills/agent-dock/SUB-SKILL.md`).
 

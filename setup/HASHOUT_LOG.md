@@ -2,6 +2,14 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## boot_all and serve hand the window its key through the printed address · after 0.11.0 (boot_all, serve, their .bat twins)
+
+Each makes a one-time code (`od` on `/dev/urandom`; two GUIDs in PowerShell, or Python's `secrets` once the venv is active, on Windows), gives it to the engine alone as `FORMBLOCKS_WINDOW_CLAIM`, and prints the window's address ending in `#claim=<code>`. Open that address once; the window keeps its key on reload. An engine started by `boot_backend` alone has no code, so no browser window can take its key. Not run here: Windows.
+
+## The manifest lists view tools as not gated · after 0.11.0 (agents.py)
+
+View commands are no longer marked read-only (they change what the window shows), but they still never ask the person, so `build_manifest` leaves them out of `approval_gated`, and the command reference says "the view only" for them instead of "yes".
+
 ## serve and backend name a taken port before uvicorn does · 0.6.0 (serve, boot_backend, their .bat twins)
 
 `./formblocks` checks both ports before it starts anything, but `./formblocks serve` and `./formblocks backend` started uvicorn straight away, which on a taken `FORMBLOCKS_PORT` ran the whole start-up, printed `[Errno 98] error while attempting to bind` among its own lines and shut down again. Both now stop first with one sentence naming the port and the two remedies, as the launcher does, using the same `app_port_busy` test. The batch twins ask `netstat -an` for a listener on `127.0.0.1:<port>`, since `cmd` has no socket test. The engine's own entry, which the desktop app and the frozen engine use, says the same since this version (`backend/HASHOUT_LOG.md`). Checked on Linux with an engine on 9251: both scripts said so and exited 1; with the port free `boot_backend` started as before. The `.bat` twins were not run (no Windows here).

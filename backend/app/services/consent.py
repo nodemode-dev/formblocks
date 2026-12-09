@@ -11,7 +11,8 @@ from pathlib import Path
 from app.core import config
 from app.doc import events
 
-WAIT = 120.0
+WAIT = 90.0
+MAX_WAITING = 4
 STATE_FILE = "agents.json"
 KEY_FILE = "agents.key"
 CHOICES = ("ask", "allowed", "blocked")
@@ -90,7 +91,7 @@ def _load() -> None:
         _state["choice"] = "blocked" if choice == "blocked" else "ask"
         _state["clients"] = []
         return
-    _state.update(choice=choice, clients=body["clients"])
+    _state.update(choice=choice, clients=[])
 
 
 def _save() -> None:
@@ -107,12 +108,12 @@ def state() -> dict:
                 "sealBroken": _state["broken"], "waiting": len(_waiting)}
 
 
-def allowed_without_asking(client: str) -> bool | None:
+def allowed_without_asking() -> bool | None:
     with _lock:
         _load()
         if _state["choice"] == "blocked":
             return False
-        if _state["choice"] == "allowed" or (client and client in _state["clients"]):
+        if _state["choice"] == "allowed":
             return True
         return None
 
@@ -124,13 +125,15 @@ def _finish(question: Question, allowed: bool, reason: str) -> None:
 
 
 def ask(client: str, tool: str, every_time: bool = False, what: str = "") -> None:
-    standing = allowed_without_asking(client)
+    standing = allowed_without_asking()
     if standing is True and not every_time:
         return
     if standing is False:
         raise Refused("The person has blocked outside agents in FormBlocks. Nothing was changed.")
     question = Question(client[:NAME_MAX], tool, what)
     with _lock:
+        if len(_waiting) >= MAX_WAITING:
+            raise Refused("%d changes are already waiting for the person in the FormBlocks window, so this one was not asked. Wait for an answer, then try again." % MAX_WAITING)
         _waiting[question.id] = question
     events.publish({"type": "consent", **question.view()})
     answered = question.event.wait(WAIT)
@@ -150,10 +153,8 @@ def answer(qid: str, allowed: bool, always: bool = False) -> bool:
             return False
         if allowed and always:
             _load()
-            if question.client:
-                _state["clients"] = sorted(set(_state["clients"]) | {question.client})
-            else:
-                _state["choice"] = "allowed"
+            _state["choice"] = "allowed"
+            _state["clients"] = []
             _save()
     _finish(question, allowed, "answered")
     return True
@@ -178,24 +179,6 @@ def set_choice(value: str) -> dict:
             _waiting.pop(question.id, None)
     for question in held:
         _finish(question, value == "allowed", "choice")
-    return state()
-
-
-def set_policy(client: str, policy: str) -> dict:
-    if policy not in ("allow", "ask"):
-        raise ValueError("The policy is allow or ask.")
-    name = client.strip()[:NAME_MAX]
-    if not name:
-        raise ValueError("Name the agent.")
-    with _lock:
-        _load()
-        clients = set(_state["clients"])
-        if policy == "allow":
-            clients.add(name)
-        else:
-            clients.discard(name)
-        _state["clients"] = sorted(clients)
-        _save()
     return state()
 
 

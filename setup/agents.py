@@ -157,8 +157,9 @@ def dispatch_of(tools, commands):
 def build_manifest(tools, commands):
     names = [t["name"] for t in tools]
     read_only = [t["name"] for t in tools if (t.get("annotations") or {}).get("readOnlyHint") is True]
+    views = {own_tool(c["name"]) for c in commands if c.get("kind") == "view"}
     transports = (["stdio"] if os.path.isfile(MCP_STDIO) else []) + (["http"] if http_route() else [])
-    mcp = {"tools": names, "read_only": read_only, "approval_gated": [n for n in names if n not in read_only], "transports": transports}
+    mcp = {"tools": names, "read_only": read_only, "approval_gated": [n for n in names if n not in read_only and n not in views], "transports": transports}
     dispatch = dispatch_of(tools, commands)
     if dispatch:
         mcp["dispatch"] = dispatch
@@ -199,7 +200,7 @@ def reference_text(tools, commands):
     lines += ["", "## Commands", "", "| Command | Title | Reads only | Parameters | What it does |", "| --- | --- | --- | --- | --- |"]
     for c in commands:
         params = ", ".join(f"`{p['name']}` ({p['type']}{'' if p.get('required', True) else ', optional'})" for p in c.get("params", [])) or "none"
-        ro = "yes" if c.get("readOnly") else "no"
+        ro = "yes" if c.get("kind") == "read" else "the view only" if c.get("kind") == "view" else "no"
         lines.append(f"| `{c['name']}` | {cell(c.get('title', ''))} | {ro} | {params} | {cell(c.get('summary', ''))} |")
     return "\n".join(lines) + "\n"
 

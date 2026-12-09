@@ -5,11 +5,12 @@ cd "$FORMBLOCKS_ROOT"
 for port in "$FORMBLOCKS_PORT" "$FORMBLOCKS_WINDOW_PORT"; do
   if app_port_busy "$port"; then app_die "port $port is already in use; stop what holds it or run ./formblocks doctor"; fi
 done
+claim="$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
 pids=()
-setup/boot_backend &
+FORMBLOCKS_WINDOW_CLAIM="$claim" setup/boot_backend &
 pids+=($!)
 setup/boot_frontend &
 pids+=($!)
 trap 'kill "${pids[@]}" 2>/dev/null' EXIT INT TERM
-app_say "frontend http://localhost:$FORMBLOCKS_WINDOW_PORT · engine http://127.0.0.1:$FORMBLOCKS_PORT"
+app_say "open the window at http://localhost:$FORMBLOCKS_WINDOW_PORT/#claim=$claim (once; it keeps its key on reload) · engine http://127.0.0.1:$FORMBLOCKS_PORT"
 wait

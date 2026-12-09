@@ -192,7 +192,7 @@ def main() -> int:
         return start_error(f"The FormBlocks engine could not load ({err.__class__.__name__}: {err}). Reinstall FormBlocks.", 5)
 
     if guard.stdout_mode():
-        print(guard.KEY_LINE + guard.TOKEN, flush=True)
+        print(guard.KEY_LINE + guard.WINDOW_KEY, flush=True)
     server = uvicorn.Server(uvicorn.Config(fastapi_app, host=host, port=port, log_level="info"))
     announce_port(server, data)
     try:

@@ -26,7 +26,7 @@ function arrive(q: Question): void {
     agent: q.client,
     what: q.what || (q.tool ? `use ${q.tool.replace(/_/g, ' ')}` : 'change your model'),
     offers: ['deny', 'once', 'always'],
-    always: q.client ? 'agent' : 'all',
+    always: 'all',
     escape: 'deny',
     ...(q.wait > 0 ? { expires: Date.now() + q.wait * 1000 } : {}),
   };
@@ -82,7 +82,7 @@ export const outsideAgents = {
     const agents = Array.isArray(s.allowedAgents) ? s.allowedAgents.filter((a): a is string => typeof a === 'string') : [];
     return { value, agents, changedOutside: s.sealBroken === true };
   },
-  async forget(client: string): Promise<void> {
-    await call('POST', '/api/agents/policy', { client, policy: 'ask' });
+  async forget(_client: string): Promise<void> {
+    await call('POST', '/api/agents/choice', { value: 'ask' });
   },
 };

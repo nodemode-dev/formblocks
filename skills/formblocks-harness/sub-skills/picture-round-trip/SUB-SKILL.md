@@ -23,7 +23,7 @@ Load `sub-skills/laws-and-logs/SUB-SKILL.md` first. The engine owns all state an
 - The bytes are checked to be a PNG with sides of 16 to 8192 pixels (`SPEC.md` 19.3) before anything is written; a body over 256 MB is refused with 413. Both routes need the window key; a tab's token is refused.
 - A `file` command runs holding the document's lock, and the window, while it draws, reads the model's changes through routes that take the same lock. `_unlocked` releases every hold of the lock for the wait and takes them back after, so the command cannot deadlock against the window that serves it.
 - `picture.steps` asks once per step of the submodel being edited and writes `name-01.png` onwards into an existing folder, with at least two digits so the files sort.
-- Approval comes first: `automation/mcp.py`'s gate asks the person before the command runs, so an outside agent's call with a bad argument still asks, and a call with the engine running but no window waits the consent timeout (120 seconds) before "Nobody answered". Moving the window check before the question is a change to `automation/mcp.py`; say so in the hashout log if you make it.
+- Approval comes first: `automation/mcp.py`'s gate asks the person before the command runs, so an outside agent's call with a bad argument still asks, and a call with the engine running but no window waits the consent timeout (90 seconds) before "Nobody answered". Moving the window check before the question is a change to `automation/mcp.py`; say so in the hashout log if you make it.
 
 ## The window's side
 

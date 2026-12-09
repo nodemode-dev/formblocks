@@ -6,5 +6,6 @@ app_venv
 if app_port_busy "$FORMBLOCKS_PORT"; then app_die "port $FORMBLOCKS_PORT on 127.0.0.1 is taken, perhaps by another FormBlocks; stop it, or set FORMBLOCKS_PORT to a free port"; fi
 cd "$FORMBLOCKS_ROOT/backend"
 export FORMBLOCKS_DIST="$FORMBLOCKS_ROOT/frontend/dist"
-app_say "serving http://127.0.0.1:$FORMBLOCKS_PORT"
+export FORMBLOCKS_WINDOW_CLAIM="$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+app_say "open the window at http://127.0.0.1:$FORMBLOCKS_PORT/#claim=$FORMBLOCKS_WINDOW_CLAIM (once; it keeps its key on reload)"
 exec python -m uvicorn app.main:app --host 127.0.0.1 --port "$FORMBLOCKS_PORT"
