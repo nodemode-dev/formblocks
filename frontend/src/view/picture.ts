@@ -21,6 +21,8 @@ export interface PictureSpec {
   ground: boolean;
   step: number | 'all' | 'shown';
   fade?: boolean | null;
+  alone?: boolean | null;
+  see?: string[] | null;
   view?: ViewName | 'current';
   pose?: CameraPose | null;
 }
@@ -86,9 +88,10 @@ function cameraFor(host: PictureHost, spec: PictureSpec, aspect: number): THREE.
 function lookFor(host: PictureHost, spec: PictureSpec, before: SceneLook, background: THREE.Color | null): SceneLook {
   const fade = spec.fade ?? before.fade;
   const fadeInk = background ?? host.ink().background;
-  if (spec.step === 'all') return { step: null, lastStep: null, fade, plain: true, fadeInk };
-  if (spec.step === 'shown') return { ...before, fade, plain: true, fadeInk };
-  return { step: spec.step, lastStep: null, fade, plain: true, fadeInk };
+  const extra = { alone: spec.alone ?? before.alone ?? false, see: spec.see ?? [] };
+  if (spec.step === 'all') return { step: null, lastStep: null, fade, plain: true, fadeInk, ...extra };
+  if (spec.step === 'shown') return { ...before, fade, plain: true, fadeInk, ...extra };
+  return { step: spec.step, lastStep: null, fade, plain: true, fadeInk, ...extra };
 }
 
 function unpremultiply(data: Uint8ClampedArray): void {

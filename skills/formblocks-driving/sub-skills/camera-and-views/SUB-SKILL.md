@@ -1,6 +1,6 @@
 ---
 name: camera-and-views
-description: Moves and reads the FormBlocks camera and keeps saved views of the open model with camera.get, camera.set, camera.view, camera.fit, camera.orbit, camera.pan, camera.zoom, camera.projection and the views.* commands. Use when asked to look at a model from the front, top or a corner, to frame a selection, to orbit, zoom or pan, to switch perspective and orthographic, or to save, list, go to, rename, move or delete a named view, or to draw a picture from one.
+description: Moves and reads the FormBlocks camera and keeps saved views of the open model with camera.get, camera.set, camera.view, camera.fit, camera.orbit, camera.pan, camera.zoom, camera.projection and the views.* commands. Use when asked to look at a model from the front, top or a corner, to frame a selection, to orbit, zoom or pan, to switch perspective and orthographic, or to save, list, go to, rename, move or delete a named view, or to draw a picture from one; also a step's own camera (step.camera_set, step.camera_clear) and how the viewport draws (view.display: wireframe, see-through, flat, background, highlight, lighting, grid).
 ---
 
 # Camera and saved views
@@ -41,6 +41,14 @@ A name is 1 to 80 characters, kept as typed and trimmed; two views never share a
 ## Pictures from a view
 
 `picture.save` and `picture.steps` take `saved` (a saved view's name) to draw from that view instead of the person's camera or a preset; give `view` or `saved`, never both. See `sub-skills/pictures/SUB-SKILL.md`; the window must be open.
+
+## Step cameras
+
+A step may carry its own camera. `step.camera_set` keeps the camera as it is for a step (the step shown when `step` is left out), or takes `position` and `focus` in LDraw axes with optional `up`, `fov` and `projection`; `step.camera_clear` removes it. Both are changes: one undo step, and from outside the window they wait for the person. After that, `step.goto` to that step moves the camera there and answers `camera: true`; `step.list` shows each step's `camera` or null. Pictures take `view: "step"` to draw each step from its own camera. Set a step camera when a step's new parts face away from the corner view: the person walking the steps and the booklet then both see them.
+
+## Display
+
+How the viewport draws is the person's setting, not the model's: `view.display` takes any of `style` (`edges`, `shaded`, `flat`, `wireframe`, `xray`), `background` (`theme`, `white`, `solid`, `gradient`) with `colour` `#rrggbb`, `highlight` (`tint`, `outline`, `off`), `lighting` (`studio`, `bright`, `dramatic`), `grid` and `axes`; `view.display_get` reads it and `view.display_reset` puts it back. They are view commands and never ask, but change only what the person asked for, and say what you changed: the setting outlives the conversation. Pictures follow the style, highlight and lighting.
 
 ## Traps
 

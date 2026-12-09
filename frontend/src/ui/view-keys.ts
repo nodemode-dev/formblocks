@@ -4,7 +4,9 @@ import { docStore } from './doc-store';
 import { el, setAttr, setClass, store, stored } from './dom';
 import { icon } from './icons';
 import { onShellMounted } from './shell';
+import { cameraReported } from './camera-sync';
 import { fitView, setView, viewport, whenViewport } from './model-view';
+import { runCommand } from './run';
 import type { Layout, ViewName } from './mounts';
 import { S } from './strings';
 
@@ -54,6 +56,9 @@ commands.add(
   cmd('view.fitSelection', S.walk.fitSelection, 'fit', 'Shift+F', () => { viewExtras()?.fitTo(docStore.state.selection); }, () => has() && docStore.state.selection.length > 0),
   ...views.map(([name, keys, words]) => cmd(`view.${name}`, words, 'brick', keys, () => setView(name), has)),
   cmd('view.clear', T.clear, 'columns', 'Mod+\\', toggleClear),
+  cmd('submodel.alone', T.alone, 'view', 'Shift+O', () => { const v = viewport(); if (v) v.setAlone(!v.alone()); }, () => has() && docStore.state.editing.length > 1),
+  cmd('step.cameraSet', T.stepCamera, 'view', 'Shift+C', () => { void cameraReported().then(() => runCommand('step.camera_set')); }, has),
+  cmd('step.cameraClear', T.stepCameraClear, 'view', '', () => { void runCommand('step.camera_clear'); }, has),
   ...LAYOUT_COMMANDS.map(([layout, id, ic, keys]) => ({ ...cmd(id, T[layout], ic, keys, () => viewport()?.setLayout(layout), has), ...(keys ? {} : { keys: undefined }) })),
 );
 

@@ -53,6 +53,8 @@ export interface SceneLook {
   fade: boolean;
   plain: boolean;
   fadeInk: THREE.Color | null;
+  alone?: boolean;
+  see?: string[];
 }
 
 export interface SceneStats {
@@ -63,6 +65,8 @@ export interface SceneStats {
 }
 
 const NONE: Tint = [0, 0, 0, 0];
+
+export type Highlight = 'tint' | 'outline' | 'off';
 const lower = (s: string): string => s.toLowerCase();
 
 export class ModelScene {
@@ -86,6 +90,10 @@ export class ModelScene {
   private plain = false;
   private fadeInk: THREE.Color | null = null;
   private lines = true;
+  private highlight: Highlight = 'tint';
+  private alone = false;
+  private wire = false;
+  private see = new Set<string>();
   private readonly scratch = new THREE.Matrix4();
   private turned = new Set<string>();
   private clashing = new Set<string>();
@@ -213,7 +221,7 @@ export class ModelScene {
   }
 
   look(): SceneLook {
-    return { step: this.step, lastStep: this.lastStep, fade: this.fade, plain: this.plain, fadeInk: this.fadeInk };
+    return { step: this.step, lastStep: this.lastStep, fade: this.fade, plain: this.plain, fadeInk: this.fadeInk, alone: this.alone, see: [...this.see] };
   }
 
   setLook(look: SceneLook): void {
@@ -222,6 +230,46 @@ export class ModelScene {
     this.fade = look.fade;
     this.plain = look.plain;
     this.fadeInk = look.fadeInk;
+    this.alone = look.alone ?? false;
+    this.setSee(look.see ?? []);
+    this.refreshAll();
+  }
+
+  setWire(on: boolean): void {
+    if (on === this.wire) return;
+    this.wire = on;
+    this.refreshAll();
+  }
+
+  setAlone(on: boolean): void {
+    if (on === this.alone) return;
+    this.alone = on;
+    this.refreshAll();
+  }
+
+  get isAlone(): boolean {
+    return this.alone;
+  }
+
+  private setSee(ids: string[]): void {
+    const next = new Set(ids);
+    if (next.size === this.see.size && [...next].every((id) => this.see.has(id))) return;
+    const touched = new Set([...this.see, ...next]);
+    this.see = next;
+    for (const node of this.nodes.values()) {
+      if (node.use || !(touched.has(node.id) || (node.pick !== null && touched.has(node.pick)))) continue;
+      this.hide(node);
+      this.show(node);
+    }
+  }
+
+  private seeThrough(node: Node): boolean {
+    return this.see.has(node.id) || (node.pick !== null && this.see.has(node.pick));
+  }
+
+  setHighlight(mode: Highlight): void {
+    if (mode === this.highlight) return;
+    this.highlight = mode;
     this.refreshAll();
   }
 
@@ -530,6 +578,7 @@ export class ModelScene {
 
   private visible(node: Node): boolean {
     if (node.hidden) return false;
+    if (this.alone && this.edited !== this.top && node.pick === null) return false;
     if (this.step !== null && node.step !== null && node.step > this.step) return false;
     return true;
   }
@@ -544,14 +593,18 @@ export class ModelScene {
       const w = this.ink.blocked;
       return [[bg.r, bg.g, bg.b, CLASH_FACE], [w.r, w.g, w.b, 1]];
     }
-    if (node.pick && this.selection.has(node.pick)) {
-      const s = this.ink.select;
-      return [[s.r, s.g, s.b, SELECT_FACE], [s.r, s.g, s.b, 1]];
-    }
     const face: Tint = faded ? [bg.r, bg.g, bg.b, FADE] : NONE;
-    if (node.pick && node.pick === this.hover) {
+    if (node.pick && this.selection.has(node.pick) && this.highlight !== 'off') {
+      const s = this.ink.select;
+      return [this.highlight === 'tint' ? [s.r, s.g, s.b, SELECT_FACE] : face, [s.r, s.g, s.b, 1]];
+    }
+    if (node.pick && node.pick === this.hover && this.highlight !== 'off') {
       const h = this.ink.hover;
       return [face, [h.r, h.g, h.b, HOVER_LINE]];
+    }
+    if (this.wire) {
+      const c = this.table.solid(node.colour);
+      return [face, [c.r, c.g, c.b, faded ? 0.45 : 1]];
     }
     return [face, faded ? [bg.r, bg.g, bg.b, FADE] : NONE];
   }
@@ -592,7 +645,7 @@ export class ModelScene {
 
   private show(node: Node): void {
     if (node.batch || !this.visible(node)) return;
-    const batch = this.batchFor(node.part, node.colour);
+    const batch = this.batchFor(node.part, node.colour, this.seeThrough(node));
     const [face, line] = this.tints(node);
     node.batch = batch;
     node.slot = batch.add(node.key, node.world, face, line);
@@ -612,11 +665,11 @@ export class ModelScene {
     this.changed();
   }
 
-  private batchFor(part: string, colour: number): Batch {
-    const key = `${lower(part)}|${colour}`;
+  private batchFor(part: string, colour: number, see = false): Batch {
+    const key = `${lower(part)}|${colour}${see ? '|see' : ''}`;
     let batch = this.batches.get(key);
     if (batch) return batch;
-    batch = new Batch(part, colour, this.root, this.materials, this.materials.faces, this.materials.lines);
+    batch = new Batch(part, colour, this.root, this.materials, see ? this.materials.ghostFaces : this.materials.faces, this.materials.lines);
     batch.showLines(this.lines);
     this.batches.set(key, batch);
     const made = batch;

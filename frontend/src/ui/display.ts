@@ -1,0 +1,118 @@
+import './display.css';
+import { settings } from '../io/settings';
+import { commands, keyLabel } from './commands';
+import { el, q, setAttr, setClass, setHidden } from './dom';
+import { icon } from './icons';
+import { whenViewport } from './model-view';
+import type { Display } from './mounts';
+import { runCommand } from './run';
+import { onShellMounted } from './shell';
+import { S } from './strings';
+
+const T = S.display;
+
+export const FIRST: Display = { background: 'theme', colour: '#2a2d33', style: 'edges', highlight: 'tint', lighting: 'studio', grid: true, axes: true };
+
+type Choice = 'background' | 'style' | 'highlight' | 'lighting';
+
+const CHOICES: Array<[Choice, string[]]> = [
+  ['style', ['edges', 'shaded', 'flat', 'wireframe', 'xray']],
+  ['background', ['theme', 'white', 'solid', 'gradient']],
+  ['highlight', ['tint', 'outline', 'off']],
+  ['lighting', ['studio', 'bright', 'dramatic']],
+];
+
+export function displayNow(): Display {
+  const v = settings.value['display'];
+  return v && typeof v === 'object' ? { ...FIRST, ...(v as Partial<Display>) } : { ...FIRST };
+}
+
+export function setDisplay(change: Partial<Display>): void {
+  void runCommand('view.display', change as Record<string, unknown>).then(() => settings.refresh());
+}
+
+const flip = (key: 'style', on: Display['style']): void => {
+  setDisplay({ [key]: displayNow().style === on ? 'edges' : on });
+};
+
+let panelOpen: (() => void) | null = null;
+
+commands.add(
+  { id: 'view.displayPanel', title: T.panel.title, summary: T.panel.summary, group: S.group.view, icon: 'view', keys: 'D', run: () => panelOpen?.() },
+  { id: 'view.wireframe', title: T.wireframe.title, summary: T.wireframe.summary, group: S.group.view, icon: 'view', keys: 'W', run: () => flip('style', 'wireframe') },
+  { id: 'view.xray', title: T.xray.title, summary: T.xray.summary, group: S.group.view, icon: 'view', keys: 'X', run: () => flip('style', 'xray') },
+  { id: 'view.edges', title: T.edges.title, summary: T.edges.summary, group: S.group.view, icon: 'view', keys: 'E', run: () => setDisplay({ style: displayNow().style === 'shaded' ? 'edges' : 'shaded' }) },
+);
+
+settings.onChange(() => whenViewport((v) => v.setDisplay(displayNow())));
+
+onShellMounted(({ hosts }) => {
+  const button = el<HTMLButtonElement>(`<button class="ui-icon-btn ui-display-btn" type="button" aria-haspopup="dialog" aria-expanded="false">${icon('shading')}</button>`);
+  button.title = `${T.panel.title} · ${keyLabel('D')}`;
+  button.setAttribute('aria-label', T.panel.title);
+  const rows = CHOICES.map(([key, values]) => `<div class="ui-display-row" data-key="${key}"><span class="ui-display-label">${T.labels[key]}</span><div class="ui-display-seg" role="radiogroup" aria-label="${T.labels[key]}">${values.map((v) => `<button type="button" role="radio" class="ui-display-opt" data-value="${v}">${T.values[v] ?? v}</button>`).join('')}</div></div>`).join('');
+  const panel = el(`<section class="ui-display-panel" role="dialog" aria-label="${T.panel.title}" hidden>
+<h3 class="ui-display-title">${T.panel.title}</h3>
+${rows}
+<div class="ui-display-row"><span class="ui-display-label">${T.labels.colour}</span><input class="ui-display-colour" type="color" aria-label="${T.labels.colour}"></div>
+<div class="ui-display-row"><span class="ui-display-label">${T.labels.ground}</span><div class="ui-display-seg"><button type="button" role="switch" class="ui-display-opt" data-switch="grid">${T.values.grid}</button><button type="button" role="switch" class="ui-display-opt" data-switch="axes">${T.values.axes}</button></div></div>
+<div class="ui-display-foot"><button class="ui-btn ui-display-reset" type="button">${T.reset}</button></div>
+</section>`);
+  const colour = q<HTMLInputElement>(panel, '.ui-display-colour');
+  hosts.hud.append(panel, button);
+  const paint = (): void => {
+    const d = displayNow();
+    for (const [key] of CHOICES) {
+      for (const b of panel.querySelectorAll<HTMLElement>(`[data-key="${key}"] .ui-display-opt`)) {
+        const on = b.dataset.value === d[key];
+        setClass(b, 'is-on', on);
+        setAttr(b, 'aria-checked', String(on));
+      }
+    }
+    for (const b of panel.querySelectorAll<HTMLElement>('[data-switch]')) {
+      const on = d[b.dataset.switch === 'axes' ? 'axes' : 'grid'];
+      setClass(b, 'is-on', on);
+      setAttr(b, 'aria-checked', String(on));
+    }
+    if (colour.value !== d.colour) colour.value = d.colour;
+  };
+  const show = (open: boolean): void => {
+    setHidden(panel, !open);
+    setAttr(button, 'aria-expanded', String(open));
+    setClass(button, 'is-on', open);
+    if (open) {
+      paint();
+      panel.querySelector<HTMLElement>('.ui-display-opt.is-on')?.focus();
+    }
+  };
+  const closed = (): boolean => panel.hidden !== false;
+  panelOpen = () => show(closed());
+  button.addEventListener('click', () => show(closed()));
+  panel.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('.ui-display-opt');
+    if (b?.dataset.switch) {
+      const key = b.dataset.switch as 'grid' | 'axes';
+      setDisplay({ [key]: !displayNow()[key] });
+    } else if (b?.dataset.value) {
+      const key = b.closest<HTMLElement>('[data-key]')?.dataset.key as Choice | undefined;
+      if (key) setDisplay({ [key]: b.dataset.value } as Partial<Display>);
+    }
+  });
+  colour.addEventListener('change', () => {
+    const d = displayNow();
+    setDisplay({ colour: colour.value, background: d.background === 'theme' || d.background === 'white' ? 'solid' : d.background });
+  });
+  q(panel, '.ui-display-reset').addEventListener('click', () => { void runCommand('view.display_reset').then(() => settings.refresh()); });
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      show(false);
+      button.focus();
+    }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!closed() && !panel.contains(e.target as Node) && !button.contains(e.target as Node)) show(false);
+  });
+  settings.onChange(paint);
+  paint();
+});

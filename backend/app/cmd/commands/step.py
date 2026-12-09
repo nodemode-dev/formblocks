@@ -1,6 +1,7 @@
 from app.cmd import args
+from app.cmd.commands.camera import current, put
 from app.cmd.registry import CommandError, Param, command
-from app.doc import views
+from app.doc import camera, views
 
 
 def _steps(doc, key: str) -> dict:
@@ -58,7 +59,57 @@ def goto(doc, index: int | None = None, to: str | None = None) -> dict:
             raise CommandError("to is first, previous, next or last, not %s." % to)
         index = moves[chosen]
     doc.view["shown"][key] = args.step_number(doc, key, index, field="index")
-    return _steps(doc, key)
+    cam = doc.model.submodel(key)["steps"][doc.view["shown"][key] - 1].get("camera")
+    if isinstance(cam, dict):
+        held, _ = current(doc)
+        put(doc, cam | {"aspect": held.get("aspect", cam.get("aspect"))})
+    return _steps(doc, key) | {"camera": isinstance(cam, dict)}
+
+
+@command(
+    "step.camera_set",
+    "Set Step Camera",
+    "Give a step its own camera: the camera as it is now, or one given by position and focus in LDraw axes. Showing that step then moves the view there, in the window and for an agent, and the step's picture in a booklet uses it. Kept in the file with the step. One undo step.",
+    params=(
+        Param("step", "integer", "The step number, from 1; the step shown when left out.", False),
+        args.submodel_param(),
+        args.vector_param("position", "Where the camera is, in LDU in LDraw axes; with focus. The camera as it is now when left out.", False),
+        args.vector_param("focus", "The point the camera looks at; with position.", False),
+        args.vector_param("up", "Which way is up on the screen; LDraw's up (0, -1, 0) when left out.", False),
+        Param("fov", "number", "The field of view in degrees, 10 to 100.", False),
+        Param("projection", "string", "perspective or orthographic.", False, 20),
+    ),
+)
+def camera_set(doc, step=None, submodel=None, position=None, focus=None, up=None, fov=None, projection=None) -> dict:
+    key = args.submodel(doc, submodel)
+    number = args.step_number(doc, key, step if step is not None else doc.shown(key))
+    if (position is None) != (focus is None):
+        raise CommandError("position and focus: give both, or neither for the camera as it is now.")
+    held, _ = current(doc)
+    try:
+        cam = held if position is None else camera.make(position, focus, up, fov if fov is not None else held["fov"], projection or held["projection"], held.get("aspect"))
+    except camera.CameraProblem as err:
+        raise CommandError(str(err)) from None
+    doc.model.edit_submodel(key)["steps"][number - 1]["camera"] = dict(cam)
+    doc.label = "Set camera of step %d" % number
+    return _steps(doc, key) | {"step": number}
+
+
+@command(
+    "step.camera_clear",
+    "Clear Step Camera",
+    "Take a step's own camera away, so showing it leaves the view where it is. One undo step.",
+    params=(Param("step", "integer", "The step number, from 1; the step shown when left out.", False), args.submodel_param()),
+)
+def camera_clear(doc, step=None, submodel=None) -> dict:
+    key = args.submodel(doc, submodel)
+    number = args.step_number(doc, key, step if step is not None else doc.shown(key))
+    held = doc.model.edit_submodel(key)["steps"][number - 1]
+    if "camera" not in held:
+        raise CommandError("step: step %d has no camera of its own." % number)
+    del held["camera"]
+    doc.label = "Clear camera of step %d" % number
+    return _steps(doc, key) | {"step": number}
 
 
 @command(

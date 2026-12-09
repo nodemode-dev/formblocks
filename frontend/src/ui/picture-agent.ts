@@ -14,6 +14,8 @@ interface Asked {
   ground: boolean;
   view: string;
   fade: boolean | null;
+  alone?: boolean | null;
+  see?: string[] | null;
   step: number | 'all' | 'shown';
   revision: number;
   pose?: PictureSpec['pose'];
@@ -34,7 +36,7 @@ function caughtUp(revision: number): Promise<void> {
 
 function specOf(a: Asked): PictureSpec {
   const size = a.width && a.height ? { width: a.width, height: a.height } : viewSize(a.scale || 1);
-  return { ...size, background: a.background, ground: a.ground, step: a.step, fade: a.fade, view: VIEWS[a.view] ?? 'current', pose: a.pose ?? null };
+  return { ...size, background: a.background, ground: a.ground, step: a.step, fade: a.fade, alone: a.alone ?? null, see: a.see ?? null, view: VIEWS[a.view] ?? 'current', pose: a.pose ?? null };
 }
 
 async function serve(id: string, asked: Asked): Promise<void> {

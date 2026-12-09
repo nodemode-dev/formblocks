@@ -4,7 +4,7 @@ description: "Use when asked to build, stack, change, check, picture or save a b
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.8.0"
+  pack-version: "0.9.0"
   audience: operating agent
 ---
 
@@ -35,7 +35,7 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 | What a model is: its name, description, author, licence, counts, size, file facts, missing parts, and setting them (the Info tab) | `sub-skills/model-information/SUB-SKILL.md` |
 | Checking a build: the overlap check, floating parts, reading the model back, counting parts | `sub-skills/checking-a-model/SUB-SKILL.md` |
 | The parts list: counts per part and colour, scopes, missing and moved parts, selecting a row's parts, saving it as CSV | `sub-skills/parts-list/SUB-SKILL.md` |
-| Where the camera is and moving it, preset and fitted views, orbit, pan, zoom, perspective and orthographic, saved views of the model, camera.get, camera.view, views.save, views.goto | `sub-skills/camera-and-views/SUB-SKILL.md` |
+| Where the camera is and moving it, preset and fitted views, orbit, pan, zoom, perspective and orthographic, saved views of the model, camera.get, camera.view, views.save, views.goto, a step's own camera, how the viewport draws (view.display: wireframe, see-through, background, highlight) | `sub-skills/camera-and-views/SUB-SKILL.md` |
 | What key does something in the window, changing, swapping or resetting a key, keys.list, keys.set, keys.reset | `sub-skills/window-keys/SUB-SKILL.md` |
 | A picture of the model or of every step, and looking at your own build by saving a PNG and reading it back | `sub-skills/pictures/SUB-SKILL.md` |
 | Library status, no library installed, a folder the person already has, the fetch that only the person can consent to | `sub-skills/parts-library/SUB-SKILL.md` |

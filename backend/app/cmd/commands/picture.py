@@ -1,12 +1,13 @@
 from contextlib import contextmanager
 from pathlib import Path
 
+from app.cmd import args
 from app.cmd.registry import CommandError, Param, command, precheck
 from app.doc import camera, files
 from app.services.picture import NO_WINDOW, SIDE_MAX, SIDE_MIN, PictureProblem, broker, png_path, write_png
 
 BACKGROUNDS = ("scene", "white", "transparent")
-VIEWS = ("current", "front", "back", "left", "right", "top", "bottom", "corner")
+VIEWS = ("current", "front", "back", "left", "right", "top", "bottom", "corner", "step")
 SCALES = (1, 2, 4)
 STEPS_MAX = 999
 
@@ -18,9 +19,11 @@ SIZE = (
 LOOK = (
     Param("background", "string", "scene for the view's own background, white, or transparent; scene when left out.", False, 12),
     Param("ground", "boolean", "Draw the ground grid and the axes; true when left out.", False),
-    Param("view", "string", "current for the camera as the person left it, or front, back, left, right, top, bottom or corner, fitted to the model; current when left out.", False, 12),
+    Param("view", "string", "current for the camera as the person left it, front, back, left, right, top, bottom or corner fitted to the model, or step for the step's own camera (the camera as left when the step has none); current when left out.", False, 12),
     Param("fade", "boolean", "Draw the parts of earlier steps faded so the step's own parts stand out; the window's own choice when left out.", False),
     Param("saved", "string", "A saved view's name, to draw from that view; not given together with view.", False, camera.NAME_MAX),
+    Param("alone", "boolean", "While a submodel is being edited, draw it by itself without the rest of the model.", False),
+    Param("see", "array", "Placement ids to draw see-through, as an instruction booklet shows a part that sits behind or inside the new ones.", False, args.ID_MAX, items="string", min_items=0),
 )
 
 
@@ -52,7 +55,21 @@ def _pose(doc, view, saved) -> dict | None:
     return camera.scene_pose(found) | {"fov": found["fov"], "orthographic": found["projection"] == "orthographic", "name": found["name"]}
 
 
-def _spec(doc, width, height, scale, background, ground, view, fade, saved=None) -> dict:
+def _step_pose(doc, spec: dict, number) -> dict:
+    if spec["view"] != "step":
+        return spec
+    shown = doc.shown(doc.editing) if number in ("shown", "all") else number
+    cam = doc.model.submodel(doc.editing)["steps"][shown - 1].get("camera")
+    if not isinstance(cam, dict):
+        return spec | {"view": "current"}
+    return spec | {"view": "current", "pose": camera.scene_pose(cam) | {"fov": cam["fov"], "orthographic": cam["projection"] == "orthographic", "name": "step %d" % shown}}
+
+
+def _spec(doc, width, height, scale, background, ground, view, fade, saved=None, alone=None, see=None) -> dict:
+    if see:
+        for pid in see:
+            if doc.model.where(pid) is None:
+                raise CommandError("see: there is no placement %s." % pid)
     w, h = _side(width, "width"), _side(height, "height")
     if (w is None) != (h is None):
         raise CommandError("width and height: give both, or neither for the view's own size.")
@@ -68,6 +85,8 @@ def _spec(doc, width, height, scale, background, ground, view, fade, saved=None)
         "ground": True if ground is None else ground,
         "view": _choice(view, VIEWS, "view", "current"),
         "fade": fade,
+        "alone": bool(alone),
+        "see": list(see or []),
         "submodel": doc.model.name_of(doc.editing),
     }
 
@@ -135,10 +154,11 @@ def _target(given: str, field: str):
     ),
     kind="file",
 )
-def save(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None) -> dict:
+def save(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None, alone=None, see=None) -> dict:
     target = _target(path, "path")
-    spec = _spec(doc, width, height, scale, background, ground, view, fade, saved)
+    spec = _spec(doc, width, height, scale, background, ground, view, fade, saved, alone, see)
     chosen = _step(doc, step)
+    spec = _step_pose(doc, spec, chosen)
     data = _draw(doc, spec, chosen)
     told = {"saved": spec["pose"]["name"]} if spec["pose"] else {}
     return _write(str(target), data, "path") | {"step": chosen, "view": spec["view"], "background": spec["background"]} | told
@@ -156,7 +176,7 @@ def save(doc, path: str, step=None, width=None, height=None, scale=None, backgro
     ),
     kind="file",
 )
-def steps(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None) -> dict:
+def steps(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None, alone=None, see=None) -> dict:
     try:
         where = files.resolve(folder, "folder")
     except files.FileProblem as err:
@@ -166,7 +186,7 @@ def steps(doc, folder: str, name=None, width=None, height=None, scale=None, back
     stem = " ".join((name or "step").split()).strip(". ") or "step"
     if any(c in stem for c in '/\\:*?"<>|'):
         raise CommandError("name cannot hold / \\ : * ? \" < > or |.")
-    spec = _spec(doc, width, height, scale, background, ground, view, fade, saved)
+    spec = _spec(doc, width, height, scale, background, ground, view, fade, saved, alone, see)
     count = doc.model.step_count(doc.editing)
     if count > STEPS_MAX:
         raise CommandError("This submodel has %d steps; at most %d pictures are written at once." % (count, STEPS_MAX))
@@ -174,7 +194,7 @@ def steps(doc, folder: str, name=None, width=None, height=None, scale=None, back
     written = []
     for number in range(1, count + 1):
         target = Path(where) / ("%s-%0*d.png" % (stem, digits, number))
-        data = _draw(doc, spec, number)
+        data = _draw(doc, _step_pose(doc, spec, number), number)
         written.append(_write(str(target), data, "folder")["written"])
     return {"folder": str(where), "written": written, "count": len(written), "submodel": spec["submodel"]}
 
@@ -185,15 +205,15 @@ def _window() -> None:
 
 
 @precheck("picture.save")
-def save_first(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None) -> None:
+def save_first(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None, alone=None, see=None) -> None:
     _target(path, "path")
-    _spec(doc, width, height, scale, background, ground, view, fade, saved)
+    _spec(doc, width, height, scale, background, ground, view, fade, saved, alone, see)
     _step(doc, step)
     _window()
 
 
 @precheck("picture.steps")
-def steps_first(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None) -> None:
+def steps_first(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None, alone=None, see=None) -> None:
     try:
         where = files.resolve(folder, "folder")
     except files.FileProblem as err:
@@ -202,7 +222,7 @@ def steps_first(doc, folder: str, name=None, width=None, height=None, scale=None
         raise CommandError("folder is not an existing folder: %s." % where)
     if any(c in (name or "") for c in '/\\:*?"<>|'):
         raise CommandError("name cannot hold / \\ : * ? \" < > or |.")
-    _spec(doc, width, height, scale, background, ground, view, fade, saved)
+    _spec(doc, width, height, scale, background, ground, view, fade, saved, alone, see)
     if doc.model.step_count(doc.editing) > STEPS_MAX:
         raise CommandError("This submodel has more than %d steps; at most %d pictures are written at once." % (STEPS_MAX, STEPS_MAX))
     _window()

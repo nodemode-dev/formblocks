@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 from app.ldraw import parse_line
-from app.ldraw.formblocks import ORTHOGRAPHIC, PERSPECTIVE, Camera, SavedView
+from app.ldraw.formblocks import ORTHOGRAPHIC, PERSPECTIVE, Camera, SavedView, StepCamera
 from app.mesh import from_scene, to_scene
 
 from . import events
@@ -93,6 +93,10 @@ def from_record(record) -> dict | None:
 
 def record_of(cam: dict) -> Camera:
     return Camera(projection=cam["projection"].upper(), fov=cam["fov"], position=tuple(cam["position"]), focus=tuple(cam["focus"]), up=tuple(cam["up"]))
+
+
+def step_record(cam: dict) -> StepCamera:
+    return StepCamera(projection=cam["projection"].upper(), fov=cam["fov"], position=tuple(cam["position"]), focus=tuple(cam["focus"]), up=tuple(cam["up"]))
 
 
 def view_record(view: dict) -> SavedView:

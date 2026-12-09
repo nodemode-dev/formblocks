@@ -1,0 +1,91 @@
+.ui-hud > .ui-display-btn {
+  position: absolute;
+  right: var(--hud-pad);
+  bottom: calc(var(--hud-pad) + var(--ctl-md) + var(--space-2));
+  border: var(--line-w) solid var(--line-2);
+  background: var(--hud-bg);
+}
+
+.ui-hud > .ui-display-panel {
+  position: absolute;
+  right: calc(var(--hud-pad) + var(--ctl-md) + var(--space-2));
+  bottom: var(--hud-pad);
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: calc(100% - var(--hud-pad) * 2 - var(--ctl-md) - var(--space-2));
+  padding: var(--space-3);
+  border: var(--line-w) solid var(--line-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-md);
+}
+
+.ui-hud > .ui-display-panel[hidden] {
+  display: none;
+}
+
+.ui-display-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+}
+
+.ui-display-row {
+  display: grid;
+  grid-template-columns: calc(var(--cell-w) + var(--space-2)) auto;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+
+.ui-display-label {
+  color: var(--text-secondary);
+  font-size: var(--fs-12);
+}
+
+.ui-display-seg {
+  display: flex;
+  gap: var(--hair-gap);
+  padding: var(--hair-gap);
+  border: var(--line-w) solid var(--line-1);
+  border-radius: var(--radius);
+}
+
+.ui-display-opt {
+  height: var(--ctl-sm);
+  padding: 0 var(--space-2);
+  border: var(--line-w) solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-12);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ui-display-opt:hover {
+  color: var(--text-primary);
+}
+
+.ui-display-opt.is-on {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-color);
+}
+
+.ui-display-colour {
+  width: calc(var(--ctl-md) * 2);
+  height: var(--ctl-sm);
+  padding: 0;
+  border: var(--line-w) solid var(--line-1);
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+
+.ui-display-foot {
+  display: flex;
+  justify-content: flex-end;
+}

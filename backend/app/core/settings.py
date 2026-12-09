@@ -151,6 +151,41 @@ def _column(name: str, value) -> dict:
 DEFAULTS["right_column"] = {"colours": None, "details": None, "closed": [], "tab": None}
 CHECKS["right_column"] = _column
 
+DISPLAY_CHOICES = {
+    "background": ("theme", "white", "solid", "gradient"),
+    "style": ("edges", "shaded", "flat", "wireframe", "xray"),
+    "highlight": ("tint", "outline", "off"),
+    "lighting": ("studio", "bright", "dramatic"),
+}
+DISPLAY_SWITCHES = ("grid", "axes")
+HEX_COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
+DISPLAY_DEFAULT = {"background": "theme", "colour": "#2a2d33", "style": "edges", "highlight": "tint", "lighting": "studio", "grid": True, "axes": True}
+
+
+def _display(name: str, value) -> dict:
+    if not isinstance(value, dict) or set(value) - set(DISPLAY_DEFAULT):
+        raise SettingsError(f"{name} is an object with {', '.join(DISPLAY_DEFAULT)}.")
+    kept = dict(DISPLAY_DEFAULT)
+    for key, allowed in DISPLAY_CHOICES.items():
+        if key in value:
+            if value[key] not in allowed:
+                raise SettingsError(f"{name}.{key} is one of {', '.join(allowed)}.")
+            kept[key] = value[key]
+    for key in DISPLAY_SWITCHES:
+        if key in value:
+            if not isinstance(value[key], bool):
+                raise SettingsError(f"{name}.{key} is true or false.")
+            kept[key] = value[key]
+    if "colour" in value:
+        if not isinstance(value["colour"], str) or not HEX_COLOUR.match(value["colour"]):
+            raise SettingsError(f"{name}.colour is a colour written #rrggbb.")
+        kept["colour"] = value["colour"].lower()
+    return kept
+
+
+DEFAULTS["display"] = dict(DISPLAY_DEFAULT)
+CHECKS["display"] = _display
+
 KEY_COMMANDS = 400
 KEYS_EACH = 4
 COMMAND_ID = re.compile(r"^[a-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$")
