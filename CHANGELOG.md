@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.10.0 · 2026-12-08
+
+The tenth version is about building with an agent: agreeing what to build, gathering the parts, and a booklet a builder can follow.
+
+- A building plan kept in the model: what it is and for whom, its size, colours, sections, sub-assemblies and step outline, and whether you agreed to it. Shown on the Info tab under Plan; agents use `plan.get`, `plan.set` and `plan.clear`, and must ask you before marking it agreed. Kept in `.fblk` files.
+- A parts bin: the parts and colours gathered for the model, with counts. The parts palette's new This build tab lists only those parts. `bin.list` says how many of each are gathered, used and left, and which are short; `bin.add`, `bin.remove`, `bin.fill` and `bin.clear` change it. Kept in `.fblk` files.
+- Booklets (the `formblocks-manual` pack): landscape pages with steps side by side (`--portrait` for the old layout), every step in full colour, earlier parts that hide a join drawn see-through (`step.covering`), each step drawn from its own camera with turn callouts worked out from the camera changes, sub-assemblies drawn alone in the open model, pictures cropped to the model, a page of parts to gather, and the plan's goal on the cover. Two new sub-skills: a planning session and the parts bin.
+- Show Submodel Alone now shows one use of the submodel, and pictures of it fill the frame.
+- An optional shadow library of connection data. Nothing is read until you fetch it, with the consent shown, or choose a folder of yours, both in Preferences, Library and agents. When it is in use, a part it covers gains the pins, pin holes, axles, axle holes, bars and clips it describes; other parts connect as before. It is a third party's work: it may lag behind the parts library, may or may not be maintained, and a change on its side may break or change how parts connect, which is on them, not FormBlocks. Agents can read `shadow.status` but cannot fetch, choose or remove it.
+- Run for this version: the window in headless Chrome under a 4x slower processor and a slow network, a 108-part test cottage built from new certified test parts, solid from six sides, together with test parts for every BFC case (mirrored subfile, INVERTNEXT, uncertified mixed winding, no BFC line); the cottage's 13-page booklet collected and composed; the This build tab, the Info plan and the shadow library rows, layout shift 0; plan and bin `.fblk` round trip; `step.covering` from the corner and from below; the shadow library from test files of our own (pin holes, bar, clip, axle by include, clear), off and on, an agent's fetch refused; the engine's self-check, the type check, the window build and `./formblocks agents check`.
+- Not run: the official parts library, the real shadow library (its address and licence on the card were not fetched or checked here), Windows, macOS, a desktop build, a real graphics card.
+
 ## v0.9.0 · 2026-12-08
 
 The ninth version is about how the viewport draws and where each step is seen from.
