@@ -19,6 +19,8 @@ export const ICONS: Record<string, string> = {
   open: s('<path d="M3.5 6.5a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v9.3a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M3.5 10h17"/>'),
   save: s('<path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8 4v5h7.5V4"/><rect x="8" y="13" width="9" height="7"/>'),
   saveAs: s('<path d="M5 4h11.5L20 7.5V11"/><path d="M5 4v16h6"/><path d="M8 4v5h7.5V4"/><path d="M14 20l1-3.2 4.8-4.8 2.2 2.2-4.8 4.8z"/>'),
+  exportModel: s('<path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/>'),
+  sendShot: s('<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10.5l4.5-2.5v8l-4.5-2.5"/><path d="M7 12h5M10 10l2 2-2 2"/>'),
   eye: s('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
   eyeOff: s('<path d="M4.5 8.6C3.2 10.3 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.6 0 3-.5 4.3-1.1M9.5 5.9c.8-.2 1.6-.4 2.5-.4 6 0 9.5 6.5 9.5 6.5s-.8 1.5-2.3 3.1"/><path d="M4 4l16 16"/><path d="M10 10.1a2.8 2.8 0 0 0 3.9 3.9"/>'),
   first: s('<path d="M6.5 5.5v13M17.5 6l-7 6 7 6"/>'),

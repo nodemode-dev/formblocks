@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Export Model and Send to FormShot · 0.11.0 (src/ui/export-actions.ts, features.ts, icons.ts, strings.ts)
+
+Two commands in the File group with buttons appended to the file tools once at mount, so the bar's layout is final before first paint. Export asks for a path with the system dialog in the desktop app and with a path dialog in a browser, as Save Parts List does; a path without a known ending gets `.glb`. Send to FormShot runs `formshot.send` and reports either the file sent or why FormShot was not started. Keep FormShot in Sync is a command only (Search Commands), toggled by the window's own flag and answered with a notice, since the engine holds the real state and an agent can change it too. Checked under 4x CPU and a slow network: both buttons, a send into the GoF folder, an STL export through the path dialog, layout shift 0.
+
 ## The This build tab, the Info plan and the shadow library rows · 0.10.0 (src/ui/bin-store.ts, palette/list-tabs.ts, palette/parts-palette.ts, palette/types.ts, palette/strings.ts, side-panel.ts, mounts.ts, model-info.ts, model-info-strings.ts, prefs.ts, strings.ts, io/api.ts; styles/info.css, prefs.css)
 
 `buildBin` keeps the bin's part names and fetches `bin.list` again only when the document's revision changes, so the palette's This build tab requeries once per change and never on its own timer. The tab is a list source like Recent: `makeSource` filters the library's hits by the bin's names, and an empty bin shows the tab's note in the list's own reserved space, so choosing the tab moves nothing. The Info tab's Plan block is one `.ui-info-plan` paragraph written with `setText` from `plan.get` (`pre-line` keeps its lines), present from the first paint and empty when there is no plan, so a plan arriving changes its text and nothing else.

@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.11.0 · 2026-12-08
+
+The eleventh version takes models out of FormBlocks: to other 3D programs, to printers and to FormShot. It is the release that brings 0.9.0 and 0.10.0 with it.
+
+- Export Model (Ctrl+E, `model.export`): GLB with submodels as groups, one material per LDraw colour (transparency and finish kept), saved views and step cameras as cameras, and lights, at real size in metres; OBJ with its MTL; STL in millimetres with Z up for printing. Hidden parts are left out.
+- Lights kept with the model: point, spot and sun, with a place, a target, a colour and a strength (`lights.add`, `lights.set`, `lights.remove`, `lights.list`), written as `0 !FORMBLOCKS LIGHT` lines.
+- Saved views and lights are now written into `.ldr` and `.mpd` files as well as `.fblk`, for other programs that read them.
+- Send to FormShot (Ctrl+Shift+E, `formshot.send`): exports the model into the Form apps' GoF hand-off folder, writes its entry for FormShot beside other apps' entries, and starts FormShot with it. Keep FormShot in Sync sends every change a moment later until turned off; `formshot.status` says where things are.
+- Run for this version: the 108-part test cottage exported to GLB, OBJ and STL; the GLB read by another glTF reader at true size (12.8 cm across) with its two cameras and two lights, drawn from its saved camera; views and lights through an `.ldr` and back; Send to FormShot into a GoF folder that already held another app's entry, which was kept; Keep in Sync re-sending once after a run of changes and stopping when off; Export and Send from the window under a 4x slower processor and a slow network, layout shift 0; the engine's self-check, the type check, the window build and `./formblocks agents check`.
+- Not run: a real FormShot (not installed here), the official parts library, the real shadow library, Windows, macOS, a desktop build.
+
 ## v0.10.0 · 2026-12-08
 
 The tenth version is about building with an agent: agreeing what to build, gathering the parts, and a booklet a builder can follow.

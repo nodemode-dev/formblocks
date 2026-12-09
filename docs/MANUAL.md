@@ -1,6 +1,6 @@
 # FormBlocks manual
 
-This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.10.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
+This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.11.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
 
 Contents: [Starting](#starting-and-the-parts-library) · [The window](#the-window) · [A first model](#a-first-model-a-little-car) · [Finding parts and colours](#finding-parts-and-colours) · [Placing, snapping and the grid](#placing-snapping-and-the-grid) · [Moving, turning and deleting](#moving-turning-and-deleting) · [Selecting](#selecting) · [Submodels](#submodels) · [Steps](#steps) · [The Parts tab](#the-parts-tab-and-its-csv) · [The Info tab](#the-info-tab) · [Save Picture](#save-picture) · [Files](#files) · [Preferences and themes](#preferences-and-themes) · [Keys and mouse](#keys-and-mouse) · [The agent dock](#the-agent-dock) · [What does not work yet](#what-does-not-work-yet)
 
@@ -394,6 +394,20 @@ An agent asked to build something for you starts by asking you a few questions a
 
 The model can also keep a **parts bin**: the parts and colours gathered for it, with counts, as you would sort the bricks for a model out of the box. `bin.add` gathers a part, `bin.fill` makes the bin exactly what a finished model uses, and `bin.list` says for each how many were gathered, how many the model already uses and how many are left, and which parts are short. The palette's **This build** tab shows only the bin's parts, and a manual made by an agent opens with a page of them to gather. The plan and the bin are kept only in `.fblk` files; an `.ldr` or `.mpd` keeps the model alone. Changing either is one undo step, and an outside agent asks you first.
 
+## Export and Send to FormShot
+
+**Export Model** (the cube button in the top bar, or Ctrl+E) writes the whole model for other 3D programs. Give the file a name ending in:
+
+- `.glb` for most 3D programs and renderers: submodels stay grouped, every LDraw colour is a material with its transparency and finish, your saved views and step cameras come along as cameras, and the model's lights as lights. Real size, in metres: a 16 x 16 baseplate is 12.8 cm across.
+- `.obj` with a `.mtl` of the same name beside it, in metres.
+- `.stl` for 3D printing: one mesh in millimetres with Z up. Colours are not kept.
+
+Hidden parts are left out, and so are parts not in your library (the message says how many).
+
+**Send to FormShot** (the camera-and-arrow button, or Ctrl+Shift+E) exports the model as a `.glb` into the Form apps' shared hand-off folder (`Formsculpt/GoF` in your home folder), writes it into that folder's list for FormShot, and starts FormShot with it, so one press takes the model into the renderer. If FormShot is not found, the file waits in the folder and FormShot offers it when it starts. **Keep FormShot in Sync** (Search Commands) sends the model again a moment after every change until you turn it off; with FormShot's Hand-offs set to always allow FormBlocks, the render follows your building.
+
+**Lights** are kept with the model (`lights.add`, `lights.set`, `lights.remove` and `lights.list`, for agents and Search Commands): point, spot or sun, with a place, a target, a colour and a strength in the units glTF uses (candela, or lux for the sun; at model scale a few candela is plenty). Lights and saved views are written into `.ldr` and `.mpd` files too, so other programs that read FormBlocks' lines find them.
+
 ## Save Picture
 
 **Save Picture** writes a PNG picture of the viewport. Open it from the camera button in the top bar, from the **File** group of the menu, or with **Ctrl+Shift+P**. The panel asks:
@@ -476,6 +490,8 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | Ctrl+O | Open a model |
 | Ctrl+S | Save |
 | Ctrl+Shift+S | Save As |
+| Ctrl+E | Export Model (GLB, OBJ or STL) |
+| Ctrl+Shift+E | Send to FormShot |
 | Ctrl+Shift+P | Save Picture |
 | Ctrl+Z | Undo (while a part is held, let go of it) |
 | Ctrl+Shift+Z, Ctrl+Y | Redo |
@@ -612,7 +628,7 @@ All four programs were real programs when this manual was checked, and none was 
 
 ## What does not work yet
 
-This is 0.10.0, in active development and functional. Here is what is not there, and what is not proven.
+This is 0.11.0, in active development and functional. Here is what is not there, and what is not proven.
 
 **Not built in the window yet**
 
@@ -627,7 +643,8 @@ This is 0.10.0, in active development and functional. Here is what is not there,
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.
 - Instruction pages in the window itself: since 0.8.0 an agent with the `formblocks-manual` skill pack makes a printable booklet (HTML and PDF, landscape since 0.10.0, in full colour with see-through parts at hidden joins, turn callouts from step cameras and a pick list) from a model's steps, but there is no booklet view in the window.
 - The shadow library's data was mapped from its line syntax without reading its files, and checked only against test files written for FormBlocks; the real library has not been fetched or read here.
-- Cameras and lights kept in the model file, photoreal rendering, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
+- Photoreal rendering inside FormBlocks (Send to FormShot does it in FormShot), lights shown in the viewport, a check that a model could stand, a part designer and flexible parts. These are described in `spec/SPEC.md` as later work.
+- Send to FormShot has not been run against a real FormShot here: the GoF folder and its list were written and checked, and the exported `.glb` was read back by another glTF reader, but FormShot was not installed.
 - Several views: a view that is not the one worked in is drawn flat and cannot be changed to perspective until it is clicked; the layout is kept in the window, not in the project file.
 
 **Not proven**

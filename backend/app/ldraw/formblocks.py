@@ -20,6 +20,7 @@ GRIDS = ("STUD", "PLATE", "FINE")
 UNKNOWN_RELEASE = "unknown"
 
 _RELEASE = re.compile(r"\d{4}-\d{2}")
+_HEX = re.compile(r"#[0-9A-Fa-f]{6}")
 _BREAKS = re.compile(r"[\r\n]+")
 
 
@@ -173,7 +174,26 @@ class BinPart(Record):
         return _line("BIN", format_colour_code(self.colour), str(self.count), self.part)
 
 
-STATE_TYPES = (FblkMark, LibraryRelease, Camera, SavedView, Snap, CurrentColour, Show, PlanLine, BinPart)
+LIGHT_KINDS = ("POINT", "SPOT", "SUN")
+
+
+@dataclass(frozen=True)
+class Light(Record):
+    kind: str = "POINT"
+    intensity: float = 1.0
+    colour: str = "#FFFFFF"
+    position: Vec3 = (0.0, -400.0, 0.0)
+    target: Vec3 = (0.0, 0.0, 0.0)
+    angle: float = 45.0
+    name: str = ""
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("LIGHT", self.kind, format_fixed(self.intensity), self.colour, *_vec(self.position), *_vec(self.target), format_fixed(self.angle), clean_name(self.name))
+
+
+STATE_TYPES = (FblkMark, LibraryRelease, Camera, SavedView, Snap, CurrentColour, Show, PlanLine, BinPart, Light)
 OWN_TYPES = (StepName, StepCamera, NextPlacement, *STATE_TYPES)
 
 
@@ -240,6 +260,12 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
         if count < 1:
             raise _fail(line_no, "a count from 1 after BIN", found[1])
         return BinPart(colour=parse_colour_code(found[0], line_no), count=count, part=part.strip(), **common)
+    if word == "LIGHT":
+        found, name = split_fields(after, 10)
+        if len(found) != 10 or found[0] not in LIGHT_KINDS or not _HEX.fullmatch(found[2]) or not name:
+            raise _fail(line_no, "POINT, SPOT or SUN, an intensity, a colour #RRGGBB, six numbers, an angle and a name after LIGHT", after)
+        n = [parse_number(t, line_no) for t in (found[1], *found[3:])]
+        return Light(kind=found[0], intensity=n[0], colour=found[2].upper(), position=(n[1], n[2], n[3]), target=(n[4], n[5], n[6]), angle=n[7], name=" ".join(name.split()), **common)
     if word == "NEXT":
         if words not in (["HIDDEN"], ["OPEN"], ["HIDDEN", "OPEN"]):
             raise _fail(line_no, "HIDDEN, OPEN or HIDDEN OPEN after NEXT", after)
@@ -258,6 +284,7 @@ class ProjectState:
     views: list[SavedView] = field(default_factory=list)
     plan: PlanLine | None = None
     bin: list[BinPart] = field(default_factory=list)
+    lights: list[Light] = field(default_factory=list)
 
     @property
     def is_project(self) -> bool:
@@ -285,7 +312,14 @@ def read_state(records: Iterable[Record]) -> ProjectState:
             state.plan = record
         elif isinstance(record, BinPart):
             state.bin.append(record)
+        elif isinstance(record, Light) and all(v.name.casefold() != record.name.casefold() for v in state.lights):
+            state.lights.append(record)
     return state
+
+
+def scene_records(state: ProjectState) -> list[Record]:
+    """The lines an LDraw export keeps of the project: saved views and lights, for other renderers."""
+    return [*state.views, *state.lights]
 
 
 def state_records(state: ProjectState) -> list[Record]:
@@ -303,4 +337,5 @@ def state_records(state: ProjectState) -> list[Record]:
     if state.plan is not None:
         out.append(state.plan)
     out.extend(state.bin)
+    out.extend(state.lights)
     return out
