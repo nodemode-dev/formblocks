@@ -4,7 +4,7 @@ description: "Use when asked to build, stack, change, check, picture or save a b
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.9.0"
+  pack-version: "0.10.0"
   audience: operating agent
 ---
 
@@ -22,6 +22,7 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 | Studs and anti-studs, seating on a part or the ground, part.place, part.fit, on, seated, refused placements | `sub-skills/placing-and-snapping/SUB-SKILL.md` |
 | Clips on bars, hinge halves, hinge plates and bricks, swivel plates, sliding a clip, folding a hinge, part.connectors kinds | `sub-skills/clips-and-hinges/SUB-SKILL.md` |
 | Planning a build, walls in overlapping courses, corners, openings, plates and tiles, roofs of slopes | `sub-skills/building-in-order/SUB-SKILL.md` |
+| Agreeing a plan with the person before building (plan.set, plan.get) or gathering the parts first (bin.add, bin.fill, bin.list, the This build palette tab) | `planning-session` and `parts-bin` in the `formblocks-manual` pack |
 | Moving, turning, duplicating, recolouring, hiding, showing and deleting placements, undo and redo | `sub-skills/changing-parts/SUB-SKILL.md` |
 | Beams with holes, pins, friction pins, axles, bushes, a brick with a hole, joining beams, turning a beam on a pin | `sub-skills/pins-and-axles/SUB-SKILL.md` |
 | Copying, cutting and pasting parts as LDraw lines, repeating a group at an offset, clipboard.copy, clipboard.cut, clipboard.paste | `sub-skills/clipboard/SUB-SKILL.md` |

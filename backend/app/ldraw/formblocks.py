@@ -151,7 +151,29 @@ class NextPlacement(Record):
         return _line("NEXT", "HIDDEN" if self.hidden else "", "OPEN" if self.open else "")
 
 
-STATE_TYPES = (FblkMark, LibraryRelease, Camera, SavedView, Snap, CurrentColour, Show)
+@dataclass(frozen=True)
+class PlanLine(Record):
+    text: str = "{}"
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("PLAN", clean_name(self.text))
+
+
+@dataclass(frozen=True)
+class BinPart(Record):
+    part: str = ""
+    colour: int = 16
+    count: int = 1
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("BIN", format_colour_code(self.colour), str(self.count), self.part)
+
+
+STATE_TYPES = (FblkMark, LibraryRelease, Camera, SavedView, Snap, CurrentColour, Show, PlanLine, BinPart)
 OWN_TYPES = (StepName, StepCamera, NextPlacement, *STATE_TYPES)
 
 
@@ -206,6 +228,18 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
         if step < 1:
             raise _fail(line_no, "a step number from 1 after SHOW", found[0])
         return Show(step=step, submodel=submodel, **common)
+    if word == "PLAN":
+        if not after.strip():
+            raise _fail(line_no, "the plan as one JSON object after PLAN", after)
+        return PlanLine(text=after.strip(), **common)
+    if word == "BIN":
+        found, part = split_fields(after, 2)
+        if len(found) != 2 or not part:
+            raise _fail(line_no, "a colour code, a count and a part file after BIN", after)
+        count = parse_int(found[1], line_no)
+        if count < 1:
+            raise _fail(line_no, "a count from 1 after BIN", found[1])
+        return BinPart(colour=parse_colour_code(found[0], line_no), count=count, part=part.strip(), **common)
     if word == "NEXT":
         if words not in (["HIDDEN"], ["OPEN"], ["HIDDEN", "OPEN"]):
             raise _fail(line_no, "HIDDEN, OPEN or HIDDEN OPEN after NEXT", after)
@@ -222,6 +256,8 @@ class ProjectState:
     colour: int | None = None
     show: Show | None = None
     views: list[SavedView] = field(default_factory=list)
+    plan: PlanLine | None = None
+    bin: list[BinPart] = field(default_factory=list)
 
     @property
     def is_project(self) -> bool:
@@ -245,6 +281,10 @@ def read_state(records: Iterable[Record]) -> ProjectState:
             state.colour = record.code
         elif isinstance(record, Show) and state.show is None:
             state.show = record
+        elif isinstance(record, PlanLine) and state.plan is None:
+            state.plan = record
+        elif isinstance(record, BinPart):
+            state.bin.append(record)
     return state
 
 
@@ -260,4 +300,7 @@ def state_records(state: ProjectState) -> list[Record]:
         out.append(CurrentColour(code=state.colour))
     if state.show is not None:
         out.append(state.show)
+    if state.plan is not None:
+        out.append(state.plan)
+    out.extend(state.bin)
     return out

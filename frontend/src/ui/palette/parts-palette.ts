@@ -25,8 +25,8 @@ const INDEX_POLL_MS = 1500;
 type Library = 'unknown' | 'missing' | 'indexing' | 'ready' | 'failed';
 type Scroll = 'top' | 'restore' | 'stay';
 
-const LIST_PARAM: Record<ListName, Query['list']> = { categories: '', favourites: 'favourites', recent: 'recent', hidden: 'hidden' };
-const LIST_PREF: Record<ListName, PrefKey | null> = { categories: null, favourites: 'favourite_parts', recent: 'recent_parts', hidden: 'hidden_parts' };
+const LIST_PARAM: Record<ListName, Query['list']> = { categories: '', favourites: 'favourites', recent: 'recent', build: '', hidden: 'hidden' };
+const LIST_PREF: Record<ListName, PrefKey | null> = { categories: null, favourites: 'favourite_parts', recent: 'recent_parts', build: null, hidden: 'hidden_parts' };
 
 export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPalette {
   const root = document.createElement('section');
@@ -157,6 +157,10 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
 
   function makeSource(): Source | null {
     if (showingCategories()) return null;
+    if (list === 'build') {
+      const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      return new NameSource((deps.build?.names() ?? []).filter((n) => words.every((w) => n.toLowerCase().includes(w))), details);
+    }
     const pref = LIST_PREF[list];
     if (pref && !text.trim()) return new NameSource(list === 'recent' ? prefs.recent() : [...prefs.list(pref)], details);
     return new SearchSource((p) => deps.get(p), query());
@@ -232,6 +236,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
     if (text.trim()) return { title: WORDS.state.noMatch, note: WORDS.state.noMatchNote };
     if (list === 'favourites') return { title: WORDS.state.noFavourites, note: WORDS.state.noFavouritesNote };
     if (list === 'recent') return { title: WORDS.state.noRecent, note: WORDS.state.noRecentNote };
+    if (list === 'build') return { title: WORDS.state.noBuild, note: WORDS.state.noBuildNote };
     if (list === 'hidden') return { title: WORDS.state.noHidden, note: WORDS.state.noHiddenNote };
     return { title: WORDS.state.noMatch, note: WORDS.state.noMatchNote };
   }
@@ -387,6 +392,10 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
       }
     })();
   }
+
+  deps.build?.onChange(() => {
+    if (list === 'build') requery('stay');
+  });
 
   prefs.on((changed, saved) => {
     grid.refill();

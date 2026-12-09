@@ -56,6 +56,7 @@ export interface PartsPaletteDeps {
   put(path: string, body: unknown): Promise<unknown>;
   thumbnail(part: string, colour: number, px: number): Promise<string>;
   onChoose(part: string): void;
+  build?: { names(): string[]; onChange(fn: () => void): void };
 }
 
 export interface PartsPalette { refresh(): void; focusSearch(): void; dispose(): void }

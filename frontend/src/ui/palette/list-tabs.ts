@@ -2,9 +2,9 @@ import { setAttr, setClass } from '../dom';
 import { WORDS } from './strings';
 import './list-tabs.css';
 
-export type ListName = 'categories' | 'favourites' | 'recent' | 'hidden';
+export type ListName = 'categories' | 'favourites' | 'recent' | 'build' | 'hidden';
 
-const ORDER: ListName[] = ['categories', 'favourites', 'recent', 'hidden'];
+const ORDER: ListName[] = ['categories', 'favourites', 'recent', 'build', 'hidden'];
 
 export class ListTabs {
   readonly node: HTMLElement;

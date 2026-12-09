@@ -19,6 +19,7 @@ NOT_SWATCHES = (16, 24)
 
 DEFAULTS: dict = {
     "library_folder": None,
+    "shadow_folder": None,
     "quality": "standard",
     "category_order": [],
     "starred_categories": [],
@@ -106,6 +107,7 @@ def _folder(name: str, value) -> str | None:
 
 CHECKS = {
     "library_folder": _folder,
+    "shadow_folder": _folder,
     "quality": lambda n, v: _choice(n, v, QUALITIES),
     "category_order": _texts,
     "starred_categories": _texts,

@@ -1,6 +1,7 @@
 import { api } from '../io/api';
 import { library } from '../io/library';
 import { settings } from '../io/settings';
+import { buildBin } from './bin-store';
 import { commands } from './commands';
 import { whenViewport } from './model-view';
 import type { PaletteModule, PartsPalette } from './mounts';
@@ -35,6 +36,7 @@ onShellMounted(({ hosts }) => {
       get: (path) => api.get(path),
       put: (path, body) => api.put(path, body),
       thumbnail,
+      build: buildBin,
       onChoose: (part) => {
         pick(part);
         const typing = document.activeElement;

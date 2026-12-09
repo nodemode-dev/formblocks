@@ -17,6 +17,9 @@ def service() -> ConnectService:
             from app.connect import solid
 
             solid.use(solid.for_library(library, config.data_dir()))
+            from app.services import shadow_host
+
+            _HELD["service"].use_shadow(shadow_host.active())
         return _HELD["service"]
 
 

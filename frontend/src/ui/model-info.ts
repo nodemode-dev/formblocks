@@ -56,8 +56,27 @@ function panel(): string {
     `<section class="ui-info-group"><h3 class="ui-info-h">${I.size}</h3><dl class="ui-info-facts">${SIZES.map(([k, l]) => fact(k, l)).join('')}</dl></section>`,
     `<section class="ui-info-group"><h3 class="ui-info-h">${I.file}</h3><dl class="ui-info-facts">${FACTS.map(([k, l]) => fact(k, l)).join('')}</dl></section>`,
     `<section class="ui-info-group"><h3 class="ui-info-h">${I.missing}</h3><p class="ui-note ui-info-none"></p><ul class="ui-info-missing"></ul></section>`,
+    `<section class="ui-info-group"><h3 class="ui-info-h">${I.plan}</h3><p class="ui-note ui-info-plan"></p></section>`,
     '</div>',
   ].join('');
+}
+
+function planText(p: Record<string, unknown>): string {
+  const lines: string[] = [];
+  const say = (label: string, value: unknown): void => { if (value !== undefined && value !== null && value !== '') lines.push(`${label}: ${String(value)}`); };
+  say(I.planWords.title, p['title']);
+  say(I.planWords.goal, p['goal']);
+  say(I.planWords.builder, p['builder']);
+  const foot = p['footprint'];
+  if (Array.isArray(foot)) say(I.planWords.footprint, `${foot[0]} x ${foot[1]} studs`);
+  say(I.planWords.height, p['height'] !== undefined ? `${String(p['height'])} bricks` : undefined);
+  for (const key of ['sections', 'submodels', 'steps'] as const) {
+    const list = p[key];
+    if (Array.isArray(list) && list.length) lines.push(`${I.planWords[key]}:`, ...list.map((t) => `  ${String(t)}`));
+  }
+  say(I.planWords.notes, p['notes']);
+  lines.push(p['agreed'] ? I.planWords.agreed : I.planWords.notAgreed);
+  return lines.join('\n');
 }
 
 const number = (n: number): string => (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100));
@@ -208,10 +227,27 @@ tabHost('info', (host) => {
     });
   });
 
+  const planNote = q(host, '.ui-info-plan');
+  let planAsked = -1;
+  const loadPlan = async (): Promise<void> => {
+    const revision = docStore.state.revision;
+    if (currentTab() !== 'info' || revision === planAsked) return;
+    planAsked = revision;
+    try {
+      const got = await api.run('plan.get');
+      const p = (got.result as { plan: Record<string, unknown> | null }).plan;
+      setText(planNote, p ? planText(p) : I.noPlan);
+    } catch {
+      planAsked = -1;
+    }
+  };
+
   docStore.onChange((change) => {
     if (change.reset || change.submodels || change.touched.size || change.removed.size) edits++;
     refresh();
+    void loadPlan();
   });
+  onTabShown((tab) => { if (tab === 'info') void loadPlan(); });
   library.onChange(() => refresh());
   onTabShown((tab) => { if (tab === 'info') refresh(); });
   paint();

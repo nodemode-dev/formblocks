@@ -1,6 +1,6 @@
 ---
 name: page-layout
-description: "Lays out a FormBlocks instruction manual as printable pages with compose_manual.py: cover, section headings from step names, step pages with the step number, parts box, picture and rotate arrows, sub-assembly callout boxes, page numbers, and bill of materials pages, as HTML and PDF on A4 or Letter. Use for the booklet's look, page size, steps per page, PDF output or a layout that breaks."
+description: "Lays out a FormBlocks instruction manual as printable pages with compose_manual.py: landscape by default, cover with the plan's goal, a pick list of parts to gather, section headings from step names, step pages with the step number, parts box, picture and rotate arrows, sub-assembly callout boxes, page numbers, and bill of materials pages, as HTML and PDF on A4 or Letter. Use for the booklet's look, page size or orientation, steps per page, the pick list, PDF output or a layout that breaks."
 ---
 
 # Page layout
@@ -11,14 +11,15 @@ description: "Lays out a FormBlocks instruction manual as printable pages with c
 
 | Page | Content |
 | --- | --- |
-| Cover | The model's title, its finished picture (the last step of the main model), the part count and, if given, the builder's age band and the author |
-| Step page | One to four steps of the main model. Each step: its number large at the top left, the parts box beside it, the step picture below, a rotate arrow before the picture when `turn` is set, and a section heading above the step when the step has a name |
+| Cover | The model's title, its finished picture, the plan's goal when there is one, the part count and, if given, the builder and the author |
+| Pick list | Every part and colour to gather before building, with its picture and count: the parts bin (`parts-bin`) when it has rows, else the bill of materials. `--no-pick-list` leaves it out |
+| Step page | One to four steps of the main model, side by side on landscape pages and one above another on portrait pages. Each step: its number large at the top left, the parts box beside it, the step picture below, a rotate arrow before the picture when `turn` is set, and a section heading across the page when the page's first step has a name |
 | Callout | A boxed group of a submodel's steps placed before the parent step that attaches it, with the submodel's title and `xN` in the corner |
 | Bill of materials | Every part and colour with its picture, count, number, description and colour name, grouped by colour, as many pages as it takes |
 
 ## Choices
 
-- `--paper a4` or `--paper letter`. Margins are 12 mm; nothing is shrunk below the size the picture was saved at, so pages break instead.
+- `--paper a4` or `--paper letter`, landscape unless `--portrait`. Landscape suits pictures, which are wider than tall, and puts two steps side by side. Margins are 12 mm; nothing is shrunk below the size the picture was saved at, so pages break instead.
 - `--per-page N` sets the main steps per page (1 to 4, default 2). Young builders: 1. A step with 8 or more rows in its parts box always gets a page of its own.
 - `--title`, `--author`, `--ages` override what the manifest says.
 - `--no-pdf` writes the HTML only.

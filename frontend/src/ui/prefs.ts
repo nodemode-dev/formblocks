@@ -1,5 +1,5 @@
 import { openOutsideAgents } from '../dock-outside';
-import { api, type GridStep } from '../io/api';
+import { api, type GridStep, type ShadowStatus } from '../io/api';
 import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
 import { chordsOf, comboOf, commands, keyLabel, keySpoken, systemKey, type KeyMap, type WindowCommand } from './commands';
@@ -361,6 +361,58 @@ class Preferences extends Dialog {
     };
     library.onChange(paint);
     paint();
+    this.shadow();
+  }
+
+  private shadow(): void {
+    const W = T.shadow;
+    const state = el('<div class="ui-pref-value"></div>');
+    const caution = el<HTMLParagraphElement>('<p class="ui-note ui-pref-caution"></p>');
+    const shadowFolder = el<HTMLInputElement>(`<input class="ui-input ui-pref-path" type="text" spellcheck="false" autocomplete="off" aria-label="${W.folderLabel}">`);
+    const shadowUse = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.library.use}</button>`);
+    const fetchBtn = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${W.fetch}</button>`);
+    const remove = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${W.remove}</button>`);
+    const useBox = el('<div class="ui-card-row"></div>');
+    useBox.append(shadowFolder, shadowUse);
+    const what = row('shadow library optional connections third party', W.label, '', state);
+    const fetchRow = row('shadow library fetch download consent', W.fetchLabel, '', fetchBtn);
+    this.rows('library').append(
+      what,
+      row('shadow library lags third party warranty', W.cautionLabel, '', caution),
+      row('shadow library folder', W.folderLabel, W.folderNote, useBox),
+      fetchRow,
+      row('shadow library remove', W.removeLabel, W.removeNote, remove),
+    );
+    let status: ShadowStatus | null = null;
+    let timer = 0;
+    const paint = (s: ShadowStatus): void => {
+      status = s;
+      setText(state, s.installed ? fill(W.inUse, { files: String(s.files), folder: s.folder ?? '' }) : s.fetch.running ? W.fetching : s.fetch.error ? fill(W.failed, { why: s.fetch.error }) : W.none);
+      setText(q(what, '.ui-pref-note'), s.card.what);
+      setHidden(q(what, '.ui-pref-note'), false);
+      setText(caution, `${s.card.caution} ${s.card.attribution}`);
+      setText(q(fetchRow, '.ui-pref-note'), `${s.card.consent} ${s.card.address} (${s.card.licence})`);
+      setHidden(q(fetchRow, '.ui-pref-note'), false);
+      fetchBtn.disabled = s.fetch.running;
+      remove.disabled = !s.installed || s.fetch.running;
+      window.clearTimeout(timer);
+      if (s.fetch.running) timer = window.setTimeout(refresh, 1000);
+    };
+    const refresh = (): void => { void api.shadow().then(paint, () => undefined); };
+    shadowUse.addEventListener('click', () => {
+      const path = shadowFolder.value.trim();
+      if (!path) { shadowFolder.focus(); return; }
+      void api.shadowUse(path).then((s) => { notice(W.found, 'ok'); paint(s); }, noticeError);
+    });
+    shadowFolder.addEventListener('keydown', (e) => { if (e.key === 'Enter') shadowUse.click(); });
+    fetchBtn.addEventListener('click', () => {
+      const s = status;
+      if (!s) return;
+      fetchBtn.disabled = true;
+      void api.shadowFetch(s.card.address, s.card.licence).then(refresh, (err: unknown) => { noticeError(err); fetchBtn.disabled = false; });
+    });
+    remove.addEventListener('click', () => { void api.shadowRemove().then((s) => { notice(W.removed, 'ok'); paint(s); }, noticeError); });
+    refresh();
   }
 
   private filter(): void {

@@ -1175,6 +1175,33 @@ What 0.6.0 does not model, each a later module registered with the service, writ
 - Gears meshing, pins and holes of other systems of sizes, friction as a held angle and the click steps of axle connectors (see "Pins and axles", "Still left for later").
 - A side of more than one direction: a bar whose part lies on two opposite sides, or a clip whose body does not lie straight behind its opening (see "Deriving bars", "Where it will be wrong").
 
+## The optional shadow library
+
+Since 0.10.0 a person may add a third-party shadow library of connection data, a folder of `.dat` files beside `parts` and `p` that carry `0 !LDCAD SNAP_...` lines. It is never bundled, never fetched by an agent and never read until the person fetches it with the consent its card shows (Preferences, Library and agents) or chooses a folder of theirs. `app/connect/shadow.py` reads it; `app/services/shadow_host.py` finds, fetches and forgets it.
+
+### When it is read
+
+Only when it is installed, and only for a part the shadow library has a file for: a model whose parts it does not cover derives exactly as without it. For a covered part the service walks the part's own subfile lines and reads the shadow file of the part and of every file it uses, in the part's axes, so data given for a primitive (`p/`) reaches every part that uses it. Its connectors are added to the ones FormBlocks derives before the kinds settle, so a pin hole or an axle both give joins into one; nothing FormBlocks derives is taken away. The cache keys of covered parts and the spatial hashes carry the shadow library's stamp, so installing, changing or removing it derives again.
+
+### What it maps
+
+| Shadow line | Becomes |
+| --- | --- |
+| `SNAP_CYL` with an `A` section, male | `axle`, its cross from the snap's X axis |
+| `SNAP_CYL` with an `A` section, female | `axle_hole` |
+| `SNAP_CYL` of `R` sections, male, radius 3.5 to 4.5 | `bar` |
+| `SNAP_CYL` of `R` sections, female, radius 5.5 to 6.5, at least 10 LDU | `pin_hole` |
+| `SNAP_CLP` of radius 3.5 to 4.5 | `clip`, no opening direction |
+| `SNAP_INCL` | the snaps of the file it names, at its position, for each place of its grid |
+| `SNAP_CLEAR` | no snaps from the files below it, or only those of the `id` it names |
+| `SNAP_FGR`, `SNAP_GEN` and every other cylinder | nothing; counted as skipped |
+
+A cylinder runs along the snap's Y axis from `pos`, or about it with `center=true`; `grid` repeats a snap across its X and Z axes, `C` centring a count. Studs and anti-studs stay FormBlocks' own, which already derive well.
+
+### Where it will be wrong
+
+The shadow library is made and kept by others. It can lag behind the parts library, may or may not be maintained, and a change on its side can break or change how parts connect; that is on its maintainers, and the window says so beside it. FormBlocks was written without reading its files: the mapping above follows the line syntax alone and is checked against test files of our own, so a part whose shadow data means something else is drawn with the connectors listed and no more. Removing the library returns every part to FormBlocks' own connections.
+
 ## Adding a kind
 
 A connector kind is a module that registers itself with the connection service. The service never names a kind; adding a pin, an axle, a clip or a hinge adds a module and, where needed, override entries, and changes nothing else.
