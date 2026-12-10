@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A path is checked exactly as the command will use it · after 0.11.0 (app/automation/granted.py)
+
+`refusal` checked `given.strip()` while the command used the argument as sent, so a path with a leading or trailing space or newline was checked as one path and used as another. Now a path with surrounding white space, or with a `..` part, is refused, and the check runs on the argument exactly as given.
+
 ## A path argument that is present must be a full path · after 0.11.0 (app/automation/granted.py)
 
 `refusal` skipped the folder check when a path or folder argument was empty, blank or not text, so a command that then fell back to its own default (the current folder, the last folder) wrote or read where no agent folder had been checked. Now only a missing argument skips the check; an argument that is present must be a full path inside a folder an agent may use, and anything else gets the same refusal.
