@@ -186,3 +186,14 @@ def test_a_path_argument_that_is_present_must_be_a_full_path(value):
 
     assert granted.refusal("model.save_as", {"path": value})
     assert granted.refusal("picture.steps", {"folder": value})
+
+
+def test_a_path_is_checked_exactly_as_given():
+    from app.automation import granted
+
+    out = granted.output_folder()
+    assert granted.refusal("model.save_as", {"path": str(out / "plain.fblk")}) is None
+    assert granted.refusal("model.save_as", {"path": " " + str(out / "padded.fblk")})
+    assert granted.refusal("model.save_as", {"path": str(out / "padded.fblk") + " "})
+    assert granted.refusal("model.save_as", {"path": str(out / "sub" / ".." / "up.fblk")})
+    assert granted.refusal("picture.steps", {"folder": str(out) + "\n"})
