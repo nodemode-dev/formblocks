@@ -100,9 +100,11 @@ def refusal(name: str, params) -> str | None:
     if entry is None or not isinstance(params, dict):
         return None
     field, mode = entry
-    given = params.get(field)
-    if not isinstance(given, str) or not given.strip():
+    if field not in params:
         return None
+    given = params[field]
+    if not isinstance(given, str) or not given.strip():
+        return "%s of %s must be a full path inside a folder an agent may use, or left out: %s." % (field, name, ", ".join(str(f) for f in folders()))
     target = Path(given.strip()).expanduser()
     if not target.is_absolute():
         return "%s of %s must be a full path inside a folder an agent may use: %s." % (field, name, ", ".join(str(f) for f in folders()))
