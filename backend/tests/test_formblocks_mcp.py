@@ -178,3 +178,11 @@ def test_formshot_send_asks_every_time():
     from app.automation import granted
 
     assert "formshot.send" in granted.ASK_EVERY_TIME
+
+
+@pytest.mark.parametrize("value", ["", "   ", 7, None, ["/tmp/x"]])
+def test_a_path_argument_that_is_present_must_be_a_full_path(value):
+    from app.automation import granted
+
+    assert granted.refusal("model.save_as", {"path": value})
+    assert granted.refusal("picture.steps", {"folder": value})
