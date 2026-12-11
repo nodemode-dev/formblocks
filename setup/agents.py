@@ -556,7 +556,12 @@ def install_claude(home, dry, said):
     env = lookup.child_env(claude) if claude else None
     line = subprocess.list2cmdline([LAUNCH, *ARGS])
     if claude:
-        have = subprocess.run([claude, "mcp", "get", SERVER], capture_output=True, text=True, timeout=60, env=env)
+        try:
+            have = lookup.run([claude, "mcp", "get", SERVER], env, 60)
+        except lookup.CommandLineRefused as exc:
+            said.append(f"  {exc} Run by hand: claude mcp add --scope user {SERVER} -- {line}")
+            copy_skills(home / ".claude" / "skills", dry, said)
+            return
         user = have.returncode == 0 and re.search(r"(?mi)^\s*Scope:\s*User", have.stdout) is not None
         if user and LAUNCH in have.stdout:
             said.append(f"  MCP server {SERVER} already set (user scope)")
@@ -565,7 +570,7 @@ def install_claude(home, dry, said):
         else:
             said.append(f"  claude mcp add --scope user {SERVER} -- {line}")
             if not dry:
-                subprocess.run([claude, "mcp", "add", "--scope", "user", SERVER, "--", LAUNCH, *ARGS], capture_output=True, text=True, timeout=60, env=env).check_returncode()
+                lookup.run([claude, "mcp", "add", "--scope", "user", SERVER, "--", LAUNCH, *ARGS], env, 60).check_returncode()
     else:
         said.append(f"  the claude program was not found (set {CLAUDE_BIN} to its path). Once it runs: claude mcp add --scope user {SERVER} -- {line}")
     copy_skills(home / ".claude" / "skills", dry, said)

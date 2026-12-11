@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +18,6 @@ KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
 OVERRIDES = {"claude": "FORMBLOCKS_CLAUDE_BIN", "codex": "FORMBLOCKS_CODEX_BIN", "cursor": "FORMBLOCKS_CURSOR_BIN", "antigravity": "FORMBLOCKS_ANTIGRAVITY_BIN", "grok": "FORMBLOCKS_GROK_BIN"}
 FILES = {"cursor": (".cursor", "mcp.json"), "antigravity": (".agents", "mcp_config.json"), "grok": (".mcp.json",)}
 SKILL = agents.USE_SKILLS[0]
-WINDOWS_START = os.path.join(ROOT, "backend", "app", "services", "windows_start.py")
 MESSAGE_VARS = ("FORMBLOCKS_MESSAGE", "FORMBLOCKS_MESSAGE_FILE")
 
 
@@ -48,15 +48,43 @@ def note() -> str:
             f"Read {skill} before the first change; it routes to the right sub-skill for each task.")
 
 
-def claude_args() -> list[str]:
-    config = json.dumps({"mcpServers": {agents.SERVER: {"type": "stdio", **entry()}}})
-    return ["--mcp-config", config, "--allowedTools", f"mcp__{agents.SERVER}", "--append-system-prompt", note()]
+def private_file(suffix: str, text: str, made: list[str]) -> str:
+    fd, path = tempfile.mkstemp(prefix="formblocks-", suffix=suffix)
+    made.append(path)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.chmod(path, 0o600)
+    return path
+
+
+def claude_args(made: list[str], note_file: bool = False) -> list[str]:
+    config = private_file(".json", json.dumps({"mcpServers": {agents.SERVER: {"type": "stdio", **entry()}}}, indent=2) + "\n", made)
+    how = ["--append-system-prompt-file", private_file(".txt", note(), made)] if note_file else ["--append-system-prompt", note()]
+    return ["--mcp-config", config, "--allowedTools", f"mcp__{agents.SERVER}", *how]
+
+
+def toml_text(value: str) -> str:
+    return f"'{value}'" if "'" not in value and "\n" not in value else json.dumps(value)
 
 
 def codex_args() -> list[str]:
     key = f"mcp_servers.{agents.SERVER}"
-    return ["-c", f"{key}.command={json.dumps(agents.LAUNCH)}", "-c", f"{key}.args={json.dumps(list(agents.ARGS))}",
-            "-c", f"{key}.startup_timeout_sec=90", "-c", f"{key}.tool_timeout_sec=600", "-c", f"developer_instructions={json.dumps(note())}"]
+    return ["-c", f"{key}.command={toml_text(agents.LAUNCH)}", "-c", f"{key}.args=[{', '.join(toml_text(a) for a in agents.ARGS)}]",
+            "-c", f"{key}.startup_timeout_sec=90", "-c", f"{key}.tool_timeout_sec=600", "-c", f"developer_instructions={toml_text(note())}"]
+
+
+def command_for(finder, kind: str, path: str, options: list[str], message: str | None, env: dict, made: list[str]) -> list[str]:
+    tries = [False, True] if kind == "claude" else [False]
+    for note_file in tries:
+        extra = claude_args(made, note_file) if kind == "claude" else codex_args() if kind == "codex" else []
+        try:
+            return finder.start_argv([path, *extra, *placed(kind, options, message)], env)
+        except finder.CommandLineRefused:
+            continue
+    if message is None:
+        raise finder.CommandLineRefused(finder.REFUSAL)
+    say("The first message holds text the Windows command interpreter would change, so it is not passed; type it once the program is ready.")
+    return command_for(finder, kind, path, options, None, env, made)
 
 
 def message_file(name: str) -> str:
@@ -144,8 +172,20 @@ def main(argv: list[str]) -> int:
     folder = Path(os.environ.get("FORMBLOCKS_CALLER_DIR") or os.getcwd()).resolve()
     finder = lookup()
     found = finder.check(finder.find(kind, override_vars=(OVERRIDES[kind],)))
-    extra = claude_args() if kind == "claude" else codex_args() if kind == "codex" else []
+    made: list[str] = []
+    try:
+        return run(kind, found, finder, folder, options, message, dry, made)
+    finally:
+        for path in made:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+
+
+def run(kind: str, found, finder, folder: Path, options: list[str], message: str | None, dry: bool, made: list[str]) -> int:
     if dry:
+        extra = claude_args(made) if kind == "claude" else codex_args() if kind == "codex" else []
         print(json.dumps({"program": kind, "found": found.path, "state": found.state, "version": found.version, "folder": str(folder),
                           "arguments": [*extra, *placed(kind, options, message)], "file": ensure_file(kind, folder, True) if kind in FILES else None, "skill": skill_hint(kind, folder)}, indent=2))
         return 0
@@ -155,11 +195,10 @@ def main(argv: list[str]) -> int:
     env = finder.child_env(found.path)
     for name in ("FORMBLOCKS_TOKEN", "FORMBLOCKS_TAB_TOKEN", "FORMBLOCKS_MCP_URL", *MESSAGE_VARS):
         env.pop(name, None)
-    words = [*extra, *placed(kind, options, message)]
     try:
-        command = load("formblocks_windows_start", WINDOWS_START).argv(found.path, words, env) if finder.windows() else [found.path, *words]
-    except ValueError as exc:
-        say(f"{exc} Nothing was started: start it without that text and type the text once the program runs.")
+        command = command_for(finder, kind, found.path, options, message, env, made)
+    except finder.CommandLineRefused as exc:
+        say(f"{exc} Nothing was started.")
         return 1
     told = ensure_file(kind, folder, False) if kind in FILES else None
     if told:
