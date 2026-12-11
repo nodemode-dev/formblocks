@@ -451,7 +451,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     handles.setInk(ink);
     invalidate();
   });
-  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
 
   const frameBox = (): THREE.Box3 => {
     const box = model.visibleBox();

@@ -14,7 +14,8 @@ import { roving, settleRoving } from './roving';
 import { runCommand } from './run';
 import { fadeOn, onFade, setFade } from './step-strip';
 import { S, fill } from './strings';
-import { currentTheme, onTheme, setTheme, type Theme } from './themes';
+import { ACCENTS, accentHex, DEFAULT_ACCENT, DEFAULT_THEME, THEMES } from './theme-list';
+import { currentAccent, currentTheme, onTheme, setAccent, setTheme, type Theme } from './themes';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
 const T = S.prefs;
@@ -183,9 +184,24 @@ class Preferences extends Dialog {
   }
 
   private appearance(): void {
-    const theme = choice<Theme>(T.theme.label, [['dark', T.theme.dark], ['light', T.theme.light]]);
-    theme.addEventListener('change', () => setTheme(theme.value === 'light' ? 'light' : 'dark'));
-    this.rows('appearance').append(row('theme colours dark light', T.theme.label, T.theme.note, theme));
+    const theme = choice<Theme>(T.theme.label, THEMES.map((t): [string, string] => [t.id, t.label]));
+    theme.addEventListener('change', () => setTheme(theme.value));
+    this.rows('appearance').append(row(`theme colours dark light amoled ${THEMES.map((t) => t.label).join(' ')}`, T.theme.label, T.theme.note, theme));
+    const accent = choice<string>(T.accent.label, [...ACCENTS, ['custom', T.accent.custom]]);
+    const accentPick = el<HTMLInputElement>('<input class="ui-pref-accent" type="color">');
+    accentPick.setAttribute('aria-label', T.accent.customLabel);
+    const accentBox = el('<div class="ui-pref-size-box"></div>');
+    accentBox.append(accent, accentPick);
+    this.rows('appearance').append(row('accent colour color highlight orange', T.accent.label, T.accent.note, accentBox));
+    const paintAccent = (): void => {
+      const now = currentAccent();
+      accent.value = ACCENTS.some(([v]) => v === now) ? now : 'custom';
+      accentPick.value = accentHex(now, currentTheme());
+    };
+    accent.addEventListener('change', () => { if (accent.value !== 'custom') setAccent(accent.value); else accentPick.click(); });
+    accentPick.addEventListener('input', () => setAccent(accentPick.value.toLowerCase()));
+    onTheme(paintAccent);
+    paintAccent();
     const presets = UI_SCALE_PRESETS.map((p) => String(Math.round(p * 100)));
     const size = choice<string>(T.size.label, [...presets.map((p): [string, string] => [p, fill(T.size.value, { n: p })]), ['custom', T.size.custom]]);
     const custom = el<HTMLInputElement>(`<input class="ui-input ui-pref-size" type="number" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" step="5" inputmode="numeric">`);
@@ -205,7 +221,7 @@ class Preferences extends Dialog {
     const paint = (t: Theme): void => { theme.value = t; };
     onTheme(paint);
     paint(currentTheme());
-    this.reset('appearance', () => { setTheme('dark'); void setScale(1).then(paintSize); });
+    this.reset('appearance', () => { setTheme(DEFAULT_THEME); setAccent(DEFAULT_ACCENT); void setScale(1).then(paintSize); });
   }
 
   private keys(): void {

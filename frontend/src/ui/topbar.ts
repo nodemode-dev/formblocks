@@ -12,6 +12,7 @@ import { openRowMenu, type RowAction } from './row-menu';
 import { redo, undo } from './run';
 import { P } from './panel-strings';
 import { S, fill } from './strings';
+import { isLight } from './theme-list';
 import { currentTheme, onTheme, type Theme } from './themes';
 
 let palette: CommandPalette | null = null;
@@ -172,8 +173,8 @@ onShellMounted(({ hosts }) => {
   const redoBtn = button('edit.redo');
   hosts.tools.append(undoBtn, redoBtn, el('<span class="ui-topbar-gap"></span>'), button('palette.open'), theme);
   const paint = (t: Theme): void => {
-    setHtml(theme, icon(t === 'dark' ? 'sun' : 'moon'), t);
-    setTitle(theme, t === 'dark' ? T.toLight : T.toDark);
+    setHtml(theme, icon(isLight(t) ? 'moon' : 'sun'), isLight(t) ? 'moon' : 'sun');
+    setTitle(theme, isLight(t) ? T.toDark : T.toLight);
   };
   paint(currentTheme());
   onTheme(paint);

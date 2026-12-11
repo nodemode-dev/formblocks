@@ -75,7 +75,7 @@ export function attachDial(h: DialHost): DialHandle {
   h.canvas.addEventListener('pointermove', moved);
 
   const themeWatch = new MutationObserver(() => dial.setInk(readInk(h.host)));
-  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
 
   const turn = (phase: TurnPhase, ring: number, x: number, y: number, free: boolean): boolean => {
     if (phase === 'point') {

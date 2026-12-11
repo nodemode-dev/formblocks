@@ -211,7 +211,8 @@ export const S = {
     overlap: { label: 'Overlap check', note: 'Keep parts from being put inside each other: a part may not cut more than 1 LDU into another. A guide, not a proof.' },
     nested: { label: 'Report nested pairs', note: 'Also report parts that sit in another part\'s hollow by design, such as a rim in its tyre. Off reports only real overlaps, the proposed default.' },
     size: { label: 'Interface size', note: 'How large the whole window draws, from 50% to 200%. The View menu and the command palette have Interface Zoom In, Interface Zoom Out and Actual Size; Ctrl with plus and minus stay with the model view.', value: '{n}%', custom: 'Custom', customLabel: 'Interface size in percent' },
-    theme: { label: 'Theme', note: 'The window\'s colours.', dark: 'Dark', light: 'Light' },
+    theme: { label: 'Theme', note: 'The window\'s colours: 26 themes, six of them light. FORM-DARK is the family\'s black theme; AMOLED Black is black on every surface.' },
+    accent: { label: 'Accent colour', note: 'The colour of buttons, selections and marks. Text on it turns black or white, whichever reads better.', custom: 'Custom', customLabel: 'Choose an accent colour' },
     keysLead: 'The keys every command answers to. They work when the cursor is not in a text field. Click a key, then press the new one; the arrow beside a changed key puts its first key back.',
     keyEdit: {
       change: 'Change this key', reset: 'Put the first key back', swap: 'Swap', cancel: 'Cancel', none: 'No key', waiting: 'Press a key', dock: 'Kept by the agent dock',
@@ -369,7 +370,7 @@ export const S = {
     nothingToUndo: 'Nothing to undo',
     nothingToRedo: 'Nothing to redo',
     toLight: 'Switch to the light theme',
-    toDark: 'Switch to the dark theme',
+    toDark: 'Switch to FORM-DARK',
   },
   files: {
     cmdNew: { title: 'New Model', summary: 'Start a new model named Untitled with one empty step.' },
@@ -521,7 +522,7 @@ export const S = {
   },
   refused: '{why} ({command}).',
   common: {
-    theme: { title: 'Switch Theme', summary: 'Switch the window between the dark and the light theme. The choice is kept for the next start.' },
+    theme: { title: 'Switch Theme', summary: 'Switch the window to the Light theme, or from a light theme back to FORM-DARK. Preferences, Appearance has all 26 themes. The choice is kept for the next start.' },
     wrong: 'Something went wrong',
     command: 'Command',
     commands: 'Commands',
