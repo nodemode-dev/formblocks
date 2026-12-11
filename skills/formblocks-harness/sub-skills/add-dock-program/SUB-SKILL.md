@@ -9,7 +9,7 @@ Load `sub-skills/laws-and-logs/SUB-SKILL.md` first. `docs/AGENT_DOCK.md` is the 
 
 ## What never changes
 
-- `frontend/src/dock/` is the family's shared module, the same bytes in every app, checked against its `MANIFEST.json` by `./formblocks agents check`. Never edit a file there. Its `CONTRACT.md` (sixteen clauses and the 2.1.0, 2.2.0 and 2.2.1 sections) says what the adapter and the engine owe it.
+- `frontend/src/dock/` is the family's shared module, the same bytes in every app, checked against its `MANIFEST.json` by `./formblocks agents check`. Never edit a file there. Its `CONTRACT.md` (sixteen clauses and the 2.1.0, 2.2.0, 2.2.1 and 2.3.0 sections) says what the adapter and the engine owe it.
 - The module knows four programs in `agents.ts`: `claude`, `codex`, `cursor`, `antigravity`. A kind it does not know needs no change in the folder either: the adapter lists its id in `tabs().builtin`, its status answer carries a `label`, and the module draws it with the terminal picture and the shared sentences (CONTRACT, "A kind that is not in the list").
 - A tab's token is made when the tab opens, is good for `/mcp` only, is passed in the environment and never in the arguments, and is revoked when the tab closes. The window key never reaches a child, and a plain shell gets no token.
 

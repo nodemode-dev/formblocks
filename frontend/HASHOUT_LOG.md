@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The shared dock is 2.3.0 · 0.12.0 (src/dock/)
+
+The family's dock module is copied whole at 2.3.0, `MANIFEST.json` and `CONTRACT.md` included, and checked by `./formblocks agents check` against its hashes as before. It adds Grok to the module's own list, an Install button for a missing program when the adapter gives `install`, and Claude Code as the tab the dock opens on when there is no tab and Chat was not last. The engine says `2.3.0` on the contract routes and `setup/agents.py` lists `grok` among the dock's tabs. An adapter written for 2.2.x behaves as before apart from the first tab, so this commit changes nothing else in the window; Grok and the Install buttons are wired in the commits that follow.
+
 ## The consent question's arguments scroll · after 0.11.0 (src/styles/dock-tokens.css)
 
 The question lists every argument as its notes, up to sixteen lines of 400 characters, and the dock's own style lets the box grow past the window, which hid the buttons. `dock-tokens.css`, outside the hashed dock, caps the notes at half the window's height and scrolls them.

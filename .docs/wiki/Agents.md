@@ -15,7 +15,7 @@ FormBlocks never installs one for you, never signs in for you and never sees a s
 
 ## The dock
 
-The agent dock (button in the top bar, or Ctrl+J) is a panel at the bottom or the right of the window. It holds Chat for Claude Code, a terminal tab for each program and plain shell tabs. It is the family's shared dock module (`frontend/src/dock/`, the same files in every Form app, version 2.2.1); FormBlocks supplies `frontend/src/dock-adapter.ts` and the engine supplies the routes the module's contract asks for. `docs/AGENT_DOCK.md` goes through the contract clause by clause.
+The agent dock (button in the top bar, or Ctrl+J) is a panel at the bottom or the right of the window. It holds Chat for Claude Code, a terminal tab for each program and plain shell tabs. It is the family's shared dock module (`frontend/src/dock/`, the same files in every Form app, version 2.3.0); FormBlocks supplies `frontend/src/dock-adapter.ts` and the engine supplies the routes the module's contract asks for. `docs/AGENT_DOCK.md` goes through the contract clause by clause.
 
 Each tab is given the window's MCP address and a token of its own in its environment (never in its arguments). The token is good only for the MCP address, is revoked when the tab closes, and is refused on every route the person's window key opens. A plain shell tab gets neither, and the engine strips its own secrets from every child's environment.
 

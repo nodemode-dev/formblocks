@@ -10,7 +10,7 @@ from pathlib import Path
 from app.core import config, guard
 from app.services import agent_lookup, terminal, windows_start
 
-CONTRACT = "2.2.1"
+CONTRACT = "2.3.0"
 KINDS = ("claude", "codex", "cursor", "antigravity")
 OVERRIDES = {"claude": ("FORMBLOCKS_CLAUDE_BIN",), "codex": ("FORMBLOCKS_CODEX_BIN",), "cursor": ("FORMBLOCKS_CURSOR_BIN",), "antigravity": ("FORMBLOCKS_ANTIGRAVITY_BIN",)}
 SHELL_WAIT = 10.0
