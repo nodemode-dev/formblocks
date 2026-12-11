@@ -21,6 +21,7 @@ const CODES: Record<string, DockErrorKind> = { refused: 'refused', unreachable: 
 const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
 const AGENT_KINDS_FROM = [2, 2];
 const GROK_FROM = [2, 3];
+const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
 let offered: Array<DockKind | Extra> = [...ALL];
 
 const atLeast = (version: string, want: number[]): boolean => {
@@ -111,6 +112,7 @@ export function formblocksDock(): DockAdapter<Extra> {
       close: (id) => terminalApi.close(id),
       channel: (id) => socketChannel(termSocket(id)),
     },
+    install: async (kind, o) => (await terminalApi.install(kind, o.cols, o.rows)) as DockTerminal<Extra>,
     agentStatus: async () => {
       try {
         const { contract: _contract, ...programs } = await terminalApi.status();
@@ -172,6 +174,17 @@ onShellMounted(({ hosts }) => {
       group: 'Window',
       run: () => { void dock.newTerminal(); },
     },
+    ...INSTALLS.map(([kind, name]) => ({
+      id: `dock.install.${kind}`,
+      title: `Install ${name}`,
+      summary: `Run the maker's install command for ${name} in a new tab of the agent dock, where you see the command and its output. FormBlocks opens ${name} when it is done.`,
+      icon: 'terminal',
+      group: 'Window',
+      run: () => {
+        if (!dock.isOpen()) dock.toggle(true, 'none');
+        void dock.install(kind);
+      },
+    })),
   );
   const button = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="dock.toggle">${icon('terminal')}</button>`);
   button.title = `Agent Dock · ${isMac ? 'Cmd' : 'Ctrl'}+J`;

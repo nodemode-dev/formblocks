@@ -45,7 +45,7 @@ A tab's token is made when the tab opens, is good only for `/mcp`, and is revoke
 | 2.1.0 | The app's words, `openSettings`, the ask line on Claude Code | `dock-adapter.ts` |
 | 2.2.0 | Antigravity listed in `tabs()` and reported in status; part names used by the checks below | `dock-adapter.ts`, `agent_programs.py` |
 | 2.2.1 | The module's guide names the other three programs; nothing for the adapter to change | |
-| 2.3.0 | Grok listed in `tabs()` and reported in status, `install(kind, {cols, rows})` for the Install buttons, Claude Code as the first tab | `dock-adapter.ts`, `agent_programs.py` |
+| 2.3.0 | Grok listed in `tabs()` and reported in status, `install(kind, {cols, rows})` for the Install buttons (`POST /api/agents/install`, a tab titled Install and the program's name running the maker's line), Claude Code as the first tab | `dock-adapter.ts`, `agent_programs.py` |
 
 ## Outside agents
 

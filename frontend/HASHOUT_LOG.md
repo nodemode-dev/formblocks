@@ -2,6 +2,14 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Install buttons and Install commands · 0.12.0 (src/dock-adapter.ts, src/io/terminal-api.ts)
+
+The adapter gives the module `install(kind, {cols, rows})`, which posts to `/api/agents/install` and hands back the tab's record, so the dock shows an Install button on a missing program's More agents row and on Claude Code's not-installed note, runs the maker's line in a new tab and opens the program when the tab ends. The command palette gains Install Claude Code, Install Codex, Install Cursor, Install Antigravity and Install Grok (group Window), which open the dock without a new tab when it is hidden and call the module's own `install`, so the module's one-install-at-a-time rule holds for them too.
+
+## Grok in the adapter · 0.12.0 (src/dock-adapter.ts, src/io/terminal-api.ts)
+
+`Extra` is `'antigravity' | 'grok'`, `ALL` lists Grok last, and `engineOffers()` offers it only from an engine on contract 2.3 or later (antigravity from 2.2, as before), so a window against an older engine never shows a tab the engine would refuse.
+
 ## The shared dock is 2.3.0 · 0.12.0 (src/dock/)
 
 The family's dock module is copied whole at 2.3.0, `MANIFEST.json` and `CONTRACT.md` included, and checked by `./formblocks agents check` against its hashes as before. It adds Grok to the module's own list, an Install button for a missing program when the adapter gives `install`, and Claude Code as the tab the dock opens on when there is no tab and Chat was not last. The engine says `2.3.0` on the contract routes and `setup/agents.py` lists `grok` among the dock's tabs. An adapter written for 2.2.x behaves as before apart from the first tab, so this commit changes nothing else in the window; Grok and the Install buttons are wired in the commits that follow.

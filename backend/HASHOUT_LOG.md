@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Install buttons run the maker's line in a dock tab · 0.12.0 (app/services/agent_programs.py, app/routers/terminal.py)
+
+`POST /api/agents/install {kind, cols, rows}` (window key, like every dock route) opens a shell-kind tab titled "Install <Program>" in the home folder running `agent_lookup.install_argv(kind)`: PowerShell with the line as one `-Command` word on Windows, the login shell with `-l -c` elsewhere, so the person sees the maker's own installer run. A kind the finder has no line for on this system is a 404 with a sentence, an unknown kind 422, and a second click while that install tab still runs returns the same tab. When the tab's program ends, the finder's cache and the status cache are dropped, so the dock's next status call (module 2.3.0 asks for it when the tab ends) finds the new program and opens it. Nothing is installed without the click. Checked on Linux with the install line replaced by an `echo`: the tab ran it and ended, and the Windows words were the PowerShell form.
+
 ## The shell tab on Windows is the person's shell, started with no words · 0.12.0 (app/services/terminal.py)
 
 A shell tab on Windows started whatever `COMSPEC` said, or a bare `cmd.exe` when it was unset. It now starts `COMSPEC` only when that names a file that exists, else PowerShell (`powershell.exe -NoLogo`, found on the PATH), else `cmd.exe`. The shell gets no words of FormBlocks' own: the folder (the repository from source, the home folder in the desktop build, or `FORMBLOCKS_TERMINAL_DIR`), which may have spaces, is the pseudo-terminal's working folder, given to ConPTY as the process's folder, never a `cd` on a line the shell parses, so nothing in a folder name is read by cmd.exe. The same holds for the install tabs, which start `powershell.exe` with the maker's line as one `-Command` word. Not run on Windows.
