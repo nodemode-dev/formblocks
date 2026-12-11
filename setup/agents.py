@@ -457,12 +457,12 @@ def check_tab_files(problems):
             path = tabs.tab_file(kind, root)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
-            tabs.write_tab_file(kind, root, 8330, "check-token")
+            tabs.write_tab_file(kind, root, 8410, "check-token")
             data = json.loads(path.read_text(encoding="utf-8"))
             entry = data["mcpServers"].get(tabs.SERVER) or {}
             if os.name != "nt" and (path.stat().st_mode & 0o777) != 0o600:
                 problems.append(f"{title} tab's {path.relative_to(root).as_posix()} is not mode 0600")
-            if entry.get(key) != tabs.mcp_url(8330) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
+            if entry.get(key) != tabs.mcp_url(8410) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
                 problems.append(f"{title} tab's entry does not carry the address and its token beside the entries already there")
             tabs.remove_tab_file(kind, root, "check-token")
             data = json.loads(path.read_text(encoding="utf-8"))

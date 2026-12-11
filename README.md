@@ -163,7 +163,7 @@ Prefer it in your browser, or want to contribute? Run the web UI straight from t
 git clone git@github.com:nodemode-dev/formblocks.git
 cd formblocks
 ./formblocks_oc_install    # the engine's venv and the window's packages, once
-./formblocks               # engine on 127.0.0.1:8330, web UI at http://localhost:5330
+./formblocks               # engine on 127.0.0.1:8410, web UI at http://localhost:5410
 ```
 
 The launcher opens no browser by itself and runs until you close its terminal. `./formblocks help` lists every command, and `./formblocks doctor` checks the toolchain, the installs and the ports. `./formblocks install-desktop` then `./formblocks desktop dev` opens the desktop window instead, and `./build_app` builds and installs the desktop app. On Windows use `formblocks_oc_install.bat`, `formblocks.bat` and `build_app.bat`. `FORMBLOCKS_PORT` moves the engine and `FORMBLOCKS_DATA_DIR` moves the data folder. The wiki's [Building](.docs/wiki/Building.md) page covers building in detail.

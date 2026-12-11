@@ -39,10 +39,10 @@ For any task that edits files, load `laws-and-logs` as well as the specialist. I
 
 Run these from the repository root, in this order, and stop at the first failure.
 
-1. `./formblocks doctor` prints ok, warn or FAIL for Node 22, npm, Python 3.12, the engine venv, Rust, and ports 5330 and 8330. Exit 0 means no FAIL line.
+1. `./formblocks doctor` prints ok, warn or FAIL for Node 22, npm, Python 3.12, the engine venv, Rust, and ports 5410 and 8410. Exit 0 means no FAIL line.
 2. `./formblocks version` prints the version from `frontend/src/version.ts`.
 3. `backend/venv/bin/python backend/formblocks_engine.py --selfcheck` prints one JSON object and exits 0 when the engine imports and its routers mount. On Windows the interpreter is `backend\venv\Scripts\python.exe`.
-4. `./formblocks` boots the engine on 127.0.0.1:8330 and the window on localhost:5330. `python3 skills/formblocks-harness/scripts/health_probe.py --wait 30` confirms the engine answers `GET /api/health`.
+4. `./formblocks` boots the engine on 127.0.0.1:8410 and the window on localhost:5410. `python3 skills/formblocks-harness/scripts/health_probe.py --wait 30` confirms the engine answers `GET /api/health`.
 5. `python3 skills/formblocks-harness/scripts/mcp_smoke.py --root .` starts the MCP server on stdio, adds a step to the model, undoes it and exits 0. It needs no parts library.
 
 ## Hard stops

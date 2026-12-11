@@ -13,15 +13,15 @@ cd formblocks
 ./formblocks               # the engine and the window together
 ```
 
-The launcher opens no browser: it prints its two addresses, you open `http://localhost:5330` yourself, and it runs until you close its terminal. `./formblocks serve` has the engine serve the built window on `http://127.0.0.1:8330` instead; it gives its key to the first page that loads, so use one tab there (a second shows "The engine did not answer").
+The launcher opens no browser: it prints its two addresses, you open `http://localhost:5410` yourself, and it runs until you close its terminal. `./formblocks serve` has the engine serve the built window on `http://127.0.0.1:8410` instead; it gives its key to the first page that loads, so use one tab there (a second shows "The engine did not answer").
 
 On Windows use `formblocks_oc_install.bat` and `formblocks.bat`. Neither has been run yet; only Linux has run FormBlocks from source.
 
 | Service | Address | Notes |
 | --- | --- | --- |
-| Window | http://localhost:5330 | Vite, this computer only; `./formblocks frontend` alone |
-| Window preview | http://localhost:5331 | `npm run preview` in `frontend/` after a build |
-| Engine | http://127.0.0.1:8330 | `FORMBLOCKS_PORT` moves it; `./formblocks backend` alone |
+| Window | http://localhost:5410 | Vite, this computer only; `./formblocks frontend` alone |
+| Window preview | http://localhost:5411 | `npm run preview` in `frontend/` after a build |
+| Engine | http://127.0.0.1:8410 | `FORMBLOCKS_PORT` moves it; `./formblocks backend` alone |
 
 The engine binds 127.0.0.1 only: if `FORMBLOCKS_HOST` names any other address it refuses to start, with exit code 6 and a message saying to unset it. Every route needs the window's key, which is never written to disk: the desktop shell reads it from the engine, and in a browser the window takes it once per engine start from the one-time code at the end of the address `./formblocks` or `./formblocks serve` prints (`#claim=...`). Outside agents use their own key from `agent.token` in the data folder, which opens `/mcp` only, so an agent's key is never accepted where the window's key is needed. To run a second copy beside the first (for example while testing), give it its own ports and data folder: `FORMBLOCKS_PORT`, `FORMBLOCKS_DATA_DIR` and, if the engine refuses the window's address, `FORMBLOCKS_CORS_ORIGINS`.
 

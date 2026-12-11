@@ -12,7 +12,7 @@ Every name of the app is spelled one way everywhere, so each was a plain substit
 | Display name | `FormBlocks` |
 | Environment prefix | `FORMBLOCKS_` |
 | Identifier | `ai.nodemode.formblocks` |
-| Window, preview and engine ports | 5330, 5331, 8330 |
+| Window, preview and engine ports | 5410, 5411, 8410 |
 | Kind, project file and summary | `bricks`, `.fblk`, and the summary in `apps/formblocks.json` |
 
 File names carry the registry name too (`formblocks`, `formblocks.bat`, `formblocks_oc_install`, `backend/formblocks_engine.py`, `apps/formblocks.json`, the two skill packs). The dock module in `frontend/src/dock/` and the `LICENSE` were copied unchanged. Installed and built folders (`node_modules`, `venv`, `dist`, `target`, `src-tauri/engine`) are never copied or committed.

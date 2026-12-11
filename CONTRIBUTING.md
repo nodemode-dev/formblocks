@@ -10,7 +10,7 @@ Thank you for helping. FormBlocks is a Form family desktop app for building with
 
 ## Setting up
 
-Clone the repository and run `./formblocks_oc_install`, then `./formblocks` (on Windows, `formblocks_oc_install.bat`, then `formblocks.bat`). The first installs the engine's Python environment and the window's packages; the second starts the engine on 127.0.0.1:8330 and the window at http://localhost:5330. `./formblocks doctor` checks the toolchain, the installs and the ports, and `./formblocks desktop dev` opens the desktop window after `./formblocks install-desktop`.
+Clone the repository and run `./formblocks_oc_install`, then `./formblocks` (on Windows, `formblocks_oc_install.bat`, then `formblocks.bat`). The first installs the engine's Python environment and the window's packages; the second starts the engine on 127.0.0.1:8410 and the window at http://localhost:5410. `./formblocks doctor` checks the toolchain, the installs and the ports, and `./formblocks desktop dev` opens the desktop window after `./formblocks install-desktop`.
 
 | Folder | What is there |
 | --- | --- |

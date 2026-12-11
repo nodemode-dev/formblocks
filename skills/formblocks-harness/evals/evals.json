@@ -92,7 +92,7 @@
   "trigger_evals": [
     { "query": "add a new command to the FormBlocks engine", "should_trigger": true },
     { "query": "wire another agent program into the formblocks dock and launcher", "should_trigger": true },
-    { "query": "formblocks wont boot, port 8330 busy, help", "should_trigger": true },
+    { "query": "formblocks wont boot, port 8410 busy, help", "should_trigger": true },
     { "query": "Please run the selfcheck, the contract checker and agents check on the FormBlocks checkout.", "should_trigger": true },
     { "query": "add a connector kind for axles to formblocks", "should_trigger": true },
     { "query": "freeze the formblocks engine and build the desktop app", "should_trigger": true },

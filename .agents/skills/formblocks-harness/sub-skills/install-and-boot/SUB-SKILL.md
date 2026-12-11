@@ -24,10 +24,10 @@ Windows uses the `.bat` twins: `formblocks_oc_install.bat`, `formblocks.bat`, `b
 
 | Command | Starts |
 | --- | --- |
-| `./formblocks` (also `boot`, `dev`) | The engine on 127.0.0.1:8330 and the window's Vite server on localhost:5330; Ctrl-C stops both. |
+| `./formblocks` (also `boot`, `dev`) | The engine on 127.0.0.1:8410 and the window's Vite server on localhost:5410; Ctrl-C stops both. |
 | `./formblocks backend` | The engine only. |
 | `./formblocks frontend` | The window only; it proxies `/api` to the engine's port. |
-| `./formblocks build` then `./formblocks serve` | The window built into `frontend/dist`, served by the engine on 8330. |
+| `./formblocks build` then `./formblocks serve` | The window built into `frontend/dist`, served by the engine on 8410. |
 | `./formblocks desktop dev` | The Tauri shell with the frozen engine beside it (freezes once if there is none). |
 | `./formblocks mcp` | The MCP server on stdio (the formblocks-driving pack). |
 | `./formblocks cli [subcommand] [args]` | One catalogue command (`cli run [id] name=value`) or a subcommand of its own (`cli --help` lists them) from the shell. |

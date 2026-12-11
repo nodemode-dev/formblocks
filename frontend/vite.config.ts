@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
-const FRONTEND_PORT = 5330;
-const BACKEND_PORT = Number(process.env.FORMBLOCKS_BACKEND_PORT) || 8330;
+const FRONTEND_PORT = 5410;
+const BACKEND_PORT = Number(process.env.FORMBLOCKS_BACKEND_PORT) || 8410;
 
 const proxy = {
   '/api': {

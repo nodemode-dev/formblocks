@@ -42,7 +42,7 @@ FormBlocks is a Form family desktop app for building with bricks on the open LDr
 
 ## Layout notes
 
-- Ports: the window on http://localhost:5330 (Vite, `server.host` false, `strictPort`), its preview on 5331, the engine on http://127.0.0.1:8330 (`FORMBLOCKS_PORT`). Identifier `ai.nodemode.formblocks`.
+- Ports: the window on http://localhost:5410 (Vite, `server.host` false, `strictPort`), its preview on 5411, the engine on http://127.0.0.1:8410 (`FORMBLOCKS_PORT`). Identifier `ai.nodemode.formblocks`.
 - `./formblocks` (and `formblocks.bat`) dispatches to `setup/`; `./formblocks help` lists every command. `formblocks_oc_install` is the one-step install, `build_app` the desktop build for a person, `./formblocks desktop build --config <file>` the step formcompiler runs.
 - `backend/formblocks_engine.py` is the engine's entry: `--selfcheck`, `mcp` (the MCP server on stdio, `./formblocks mcp`) and the command line (`./formblocks cli`). `setup/freeze_backend` freezes it into `src-tauri/engine/`.
 - `skills/` holds the packs (`formblocks-harness` for changing this code, `formblocks-driving` for using the running app, `formblocks-manual` for instruction booklets made from a model's steps); `./formblocks agents sync` mirrors them into `.claude/skills` and `.agents/skills`, writes `agents/manifest.json` and the driving pack's command reference. Never edit the mirrors, the manifest or the reference by hand.
