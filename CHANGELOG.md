@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.12.1 · 2026-12-11
+
+Fixed
+
+- On Windows, a Codex that is a plain batch file at a path with a space, on a drive without short names, opens in the agent dock again. Its tab instructions could not go on the command interpreter's line, so that tab now starts in its own folder in FormBlocks' data folder, where Codex reads them from `AGENTS.md` beside the driving and manual skill packs. Every other Codex start is unchanged.
+- The shared agent dock is module 2.3.1: its Install buttons carry the base button class as well as the primary one.
+
 ## v0.12.0 · 2026-12-11
 
 The twelfth version brings FormBlocks up to the Form family's suite release: a fifth agent program, safer starts on Windows, themes, interface size and a Linux menu entry.
