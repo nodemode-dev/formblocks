@@ -1,5 +1,36 @@
 # Changelog
 
+## v0.12.0 · 2026-12-11
+
+The twelfth version brings FormBlocks up to the Form family's suite release: a fifth agent program, safer starts on Windows, themes, interface size and a Linux menu entry.
+
+Added
+
+- Grok (xAI's `grok`, Grok Build) is the fifth agent program: a tab in the agent dock with its own `.mcp.json` and token, reported in the dock's status, and `./formblocks grok` outside the window.
+- Install buttons: a program that is not on the computer gets an Install button in the dock (and Claude Code's note has one), which runs the maker's own installer in a dock tab where you see the command, then opens the program. The command palette has Install Claude Code, Codex, Cursor, Antigravity and Grok. Nothing is installed until you click.
+- The shared agent dock 2.3.0: Grok, the Install buttons, and Claude Code as the tab the dock opens on.
+- 26 themes in Preferences, Appearance, six of them light, among them FORM-DARK (the family's black theme) and AMOLED Black, now black on every surface; an accent colour (FormBlocks orange, Classic violet, six more or your own), with text on it turning black or white, whichever reads better. New people start on FORM-DARK with the orange accent. If you used FormBlocks before, you keep the dark theme and violet accent you had and can switch at any time.
+- Interface size: 75, 90, 100, 110, 125 or 150%, or your own from 50 to 200%, in Preferences, Appearance, and Interface Zoom In, Interface Zoom Out and Actual Size in the View menu and the command palette. Ctrl with plus and minus stay with the model view's camera. The desktop app applies it as the window's own zoom before the first frame.
+- Linux AppImage: FormBlocks adds itself to your applications menu with its icon the first time it starts; a notice says so with a Remove button, and Preferences, General has the switch that turns it off at any time.
+- The start card opens with the FormBlocks mark, its name and "by nodemode.ai".
+
+Changed
+
+- The engine now listens on 8410, was 8330, and the window from source on 5410 and its preview on 5411, were 5330 and 5331, so FormBlocks and FormCite can run at the same time. Agent setups need nothing: the `formblocks` server they name is `./formblocks mcp`, which finds the engine itself.
+- The family finder is 1.2.0 (it was 1.0.1). On Windows a program that is a `.cmd` or `.bat` file is no longer handed to the command interpreter unchecked: an npm, pnpm or bun shim starts its own script or program, any other batch file goes through the interpreter only with words it cannot change, and spaced paths fall back to their short names.
+- Claude Code's connection settings are passed as a private file (readable by you alone) instead of inline text, in the dock, in Chat and from `./formblocks claude`; on Windows the tab's instructions go into such a file too when the command interpreter would refuse them, and a first message it would refuse is typed into the tab once Claude Code is ready. Messages typed into a tab arrive as one paste, so a message with line breaks is sent once. Chat already sends your messages on standard input.
+- A shell tab on Windows starts your shell (COMSPEC, else PowerShell) in its folder with no words for cmd.exe to read.
+- The README carries the family's Live status badge and says FormBlocks is built and released for macOS, Windows and Linux.
+
+Fixed
+
+- The Windows installer stops a running `formblocks-engine.exe` before it replaces or removes files, so an install no longer stops with a file in use.
+- Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMBLOCKS_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- The harness pack and the dock audit named four programs and launch helpers that are gone.
+
+- Run for this version: the engine's self-check, its tests (also with short Windows names stood in), the type check, the window build, `./formblocks agents check`, `cargo check` of the shell, the shell syntax and long dash checks; a Grok stand-in's tab with its `.mcp.json` (0600) written and emptied again; the real Claude Code 2.1.345 started from Chat and from a dock tab with the settings file; the Windows routes taken on Linux with a plain `claude.cmd` in a folder with a space; the window in Chrome at 75, 100 and 150% and with FORM-DARK, AMOLED Black, Paper and Light.
+- Not run: Windows, macOS, a real Wayland desktop, the AppImage menu entry in a real desktop session, the real installers of the five programs, signed builds.
+
 ## v0.11.0 · 2026-12-08
 
 The eleventh version takes models out of FormBlocks: to other 3D programs, to printers and to FormShot. It is the release that brings 0.9.0 and 0.10.0 with it.
