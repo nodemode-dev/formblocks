@@ -9,6 +9,8 @@ use tauri_plugin_shell::ShellExt;
 
 mod packaged;
 mod reveal;
+#[cfg(target_os = "linux")]
+mod system_wayland;
 mod traffic_lights;
 #[cfg(windows)]
 mod win_job;
@@ -232,6 +234,8 @@ fn open_main(handle: &tauri::AppHandle, port: u16, key: Option<String>) {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    system_wayland::use_system_wayland();
     reveal::mark_launch();
     #[cfg(windows)]
     portable_web_view_data();

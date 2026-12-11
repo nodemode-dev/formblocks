@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The AppImage uses the system's Wayland libraries · 0.12.0 (src/system_wayland.rs, src/main.rs)
+
+The Linux AppImage carries libwayland from the machine it was built on, and on a newer desktop the system's Mesa EGL driver, which loads libwayland-client on X11 too, then fails with "Could not create default EGL display: EGL_BAD_PARAMETER" before the window shows (FormVis issue #47). `system_wayland.rs` is FormVis 2.10.1's file with FormBlocks' names: inside an AppImage it finds the system's libwayland copies and starts the shell once more with them in `LD_PRELOAD`, which the web view's processes inherit; it is the first thing `main()` does on Linux, before the launch mark, so nothing runs twice. `FORMBLOCKS_BUNDLED_WAYLAND=1` keeps the AppImage's own copies. The deb and rpm use the system's libraries already and are not affected. Not run on a real Wayland desktop.
+
 ## The Windows installer stops the engine first · 0.12.0 (windows/hooks.nsh, tauri.conf.json)
 
 FormBlocks ships its engine as a separate program, `engine/formblocks-engine.exe` among the bundle's resources, which keeps running while the window is open and can outlive it for a moment. An installer that replaces its files while it runs stops with a "file in use" error. `windows/hooks.nsh` gives NSIS a pre-install and a pre-uninstall step that run `"$SYSDIR\taskkill.exe" /F /T /IM formblocks-engine.exe` (the system's own copy, by full path), drop its exit code (none running is fine) and wait 800 ms for the files to be let go, as formpdf does; `bundle.windows.nsis.installerHooks` names the file. Not run: no Windows installer is built here.
