@@ -15,6 +15,7 @@ import { runCommand } from './run';
 import { fadeOn, onFade, setFade } from './step-strip';
 import { S, fill } from './strings';
 import { currentTheme, onTheme, setTheme, type Theme } from './themes';
+import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
 const T = S.prefs;
 
@@ -185,10 +186,26 @@ class Preferences extends Dialog {
     const theme = choice<Theme>(T.theme.label, [['dark', T.theme.dark], ['light', T.theme.light]]);
     theme.addEventListener('change', () => setTheme(theme.value === 'light' ? 'light' : 'dark'));
     this.rows('appearance').append(row('theme colours dark light', T.theme.label, T.theme.note, theme));
+    const presets = UI_SCALE_PRESETS.map((p) => String(Math.round(p * 100)));
+    const size = choice<string>(T.size.label, [...presets.map((p): [string, string] => [p, fill(T.size.value, { n: p })]), ['custom', T.size.custom]]);
+    const custom = el<HTMLInputElement>(`<input class="ui-input ui-pref-size" type="number" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" step="5" inputmode="numeric">`);
+    custom.setAttribute('aria-label', T.size.customLabel);
+    const sizeBox = el('<div class="ui-pref-size-box"></div>');
+    sizeBox.append(size, custom);
+    this.rows('appearance').append(row('interface size scale zoom larger smaller percent', T.size.label, T.size.note, sizeBox));
+    const paintSize = (): void => {
+      const n = String(Math.round(readScale() * 100));
+      size.value = presets.includes(n) ? n : 'custom';
+      if (document.activeElement !== custom) custom.value = n;
+    };
+    size.addEventListener('change', () => { if (size.value !== 'custom') void setScale(Number(size.value) / 100).then(paintSize); else custom.focus(); });
+    custom.addEventListener('change', () => { const n = Number(custom.value); if (Number.isFinite(n) && custom.value !== '') void setScale(n / 100).then(() => { custom.value = String(Math.round(readScale() * 100)); paintSize(); }); });
+    document.addEventListener(UI_SCALE_EVENT, paintSize);
+    paintSize();
     const paint = (t: Theme): void => { theme.value = t; };
     onTheme(paint);
     paint(currentTheme());
-    this.reset('appearance', () => setTheme('dark'));
+    this.reset('appearance', () => { setTheme('dark'); void setScale(1).then(paintSize); });
   }
 
   private keys(): void {

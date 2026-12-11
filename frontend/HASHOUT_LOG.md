@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Interface size in Preferences and the View menu · 0.12.0 (src/ui/prefs.ts, interface-size.ts, strings.ts, src/styles/prefs.css)
+
+Preferences, Appearance has "Interface size": a select of 75, 90, 100, 110, 125 and 150% and Custom, beside a number field (50 to 200, step 5) that is always there, so choosing Custom moves the focus into it and nothing appears or moves; both follow the module's change event, and Reset this page puts 100% back. The View menu and the command palette have Interface Zoom In, Interface Zoom Out and Actual Size (10% steps), each saying the new size in the status bar. They have no keys: Ctrl or Cmd with `=` and `-` already zoom the model view's camera (`view.zoomIn`, `view.zoomOut`), so `scaleChord` is not bound, and "Zoom In" stays the camera's name. Checked in Chrome at 1440 by 900 with the scale at 75%, 100% and 150%: no horizontal scroll; at 150% the window is 960 CSS pixels wide, so the status bar's selection and step cells end in an ellipsis as they already did below 1024 pixels, and the library card scrolls inside the viewport.
+
 ## Interface size: the family's scale module, booted first · 0.12.0 (src/ui/ui-scale.ts, boot-scale.ts, src/main.ts)
 
 `ui-scale.ts` is the family's module, unchanged. `boot-scale.ts` calls `bootScale()` and is the entry's first import, so in a browser the kept scale is set as CSS `zoom` on the root before any other module runs, while `#app` is still hidden; in the desktop app it does nothing, since the shell's page zoom is already on. FormBlocks had no size setting of its own, so there is nothing to carry over.
