@@ -2,6 +2,22 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## Interface size is the web view's own zoom · 0.12.0 (src/ui_scale.rs, src/main.rs, build.rs, capabilities/default.json)
+
+`ui_scale.rs` is the family's file: the scale (0.5 to 2) is kept in `ui-scale.json` in the config folder and applied with the web view's page zoom from the main window's `on_page_load`, before its other work, so a start or a reload draws at the kept size from the first frame and text stays sharp, with each monitor's own scaling still applied on top. `ui_scale_get` and `ui_scale_set` are app commands, so they are in `build.rs`'s manifest and allowed in the capability with `core:webview:allow-set-webview-zoom`. The minimum window size stays 720 by 480 logical pixels whatever the scale (the family's known limit).
+
+## The AppImage adds itself to the applications menu · 0.12.0 (src/desktop_entry.rs, src/main.rs, build.rs, capabilities/default.json)
+
+A person who runs the AppImage had no menu entry: the deb and rpm install one, the AppImage cannot. `desktop_entry.rs` is the family's file: in `setup`, after the Wayland restart in `main()` has happened, `sync` writes `ai.nodemode.formblocks.desktop` into `$XDG_DATA_HOME/applications` (else `~/.local/share/applications`) pointing at `$APPIMAGE`, copies the AppImage's own hicolor icons beside it and asks `update-desktop-database` to refresh; a moved AppImage gets its entry rewritten on the next start, and outside an AppImage nothing happens. `desktop_entry_status` and `desktop_entry_set(on)` answer the window; off writes `desktop-entry-off` in the config folder and removes the entry and icons. On macOS and Windows the two commands answer "none" and change nothing. The window is a remote origin to Tauri here, so both commands are in `build.rs`'s app manifest and allowed in the capability like `app_ready`. The entry's comment is the catalogue summary's first clause, its categories Graphics, 3DGraphics and Education.
+
+## The AppImage uses the system's Wayland libraries · 0.12.0 (src/system_wayland.rs, src/main.rs)
+
+The Linux AppImage carries libwayland from the machine it was built on, and on a newer desktop the system's Mesa EGL driver, which loads libwayland-client on X11 too, then fails with "Could not create default EGL display: EGL_BAD_PARAMETER" before the window shows (FormVis issue #47). `system_wayland.rs` is FormVis 2.10.1's file with FormBlocks' names: inside an AppImage it finds the system's libwayland copies and starts the shell once more with them in `LD_PRELOAD`, which the web view's processes inherit; it is the first thing `main()` does on Linux, before the launch mark, so nothing runs twice. `FORMBLOCKS_BUNDLED_WAYLAND=1` keeps the AppImage's own copies. The deb and rpm use the system's libraries already and are not affected. Not run on a real Wayland desktop.
+
+## The Windows installer stops the engine first · 0.12.0 (windows/hooks.nsh, tauri.conf.json)
+
+FormBlocks ships its engine as a separate program, `engine/formblocks-engine.exe` among the bundle's resources, which keeps running while the window is open and can outlive it for a moment. An installer that replaces its files while it runs stops with a "file in use" error. `windows/hooks.nsh` gives NSIS a pre-install and a pre-uninstall step that run `"$SYSDIR\taskkill.exe" /F /T /IM formblocks-engine.exe` (the system's own copy, by full path), drop its exit code (none running is fine) and wait 800 ms for the files to be let go, as formpdf does; `bundle.windows.nsis.installerHooks` names the file. Not run: no Windows installer is built here.
+
 ## macOS and Windows, read again for the first submission · 0.7.0 (tauri.conf.json, entitlements.plist, ../setup/, ../.github/workflows/ci.yml)
 
 Nothing of FormBlocks has been built on a Mac or on Windows, and no `.bat` file can run here. Read again on 27 November 2026 against formcompiler's `scripts/run_build.py` and `docs/REGISTRY.md`, FormCAD and FormVis:

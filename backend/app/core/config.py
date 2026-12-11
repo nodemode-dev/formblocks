@@ -7,8 +7,8 @@ from app import __version__
 APP_ID = "formblocks"
 APP_NAME = "FormBlocks"
 VERSION = __version__
-FRONTEND_PORT = 5330
-BACKEND_PORT = 8330
+FRONTEND_PORT = 5410
+BACKEND_PORT = 8410
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_DIR = BACKEND_DIR.parent
 

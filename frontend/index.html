@@ -13,23 +13,39 @@
   <link rel="preload" href="/fonts/inter/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #111111; }
-    html[data-theme="light"], html[data-theme="light"] body { background: #ecebe6; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--bg-primary, #000000); }
     #app { visibility: hidden; }
     body.app-ready #app { visibility: visible; }
   </style>
   <script>
 (function () {
-  var theme = 'dark';
+  var LIGHT = ['light', 'sand', 'paper', 'mist', 'sage', 'blossom'];
+  var DARK = ['form-dark', 'dark', 'studio', 'nodemode-dark', 'github-dark', 'midnight', 'forest', 'ember', 'violet', 'slate', 'mono', 'ocean', 'rose', 'terminal', 'contrast', 'amoled', 'graphite', 'dusk', 'fjord', 'aurora'];
+  var root = document.documentElement;
+  var theme = null, accent = null, before = false;
   try {
-    var kept = localStorage.getItem('formblocks.theme');
-    if (kept === 'light' || kept === 'dark') theme = kept;
+    for (var i = 0; i < localStorage.length; i++) if ((localStorage.key(i) || '').indexOf('formblocks.') === 0) before = true;
+    theme = localStorage.getItem('formblocks.theme');
+    accent = localStorage.getItem('formblocks.accent');
+    if (!theme) { theme = before ? 'dark' : 'form-dark'; localStorage.setItem('formblocks.theme', theme); }
+    if (!accent) { accent = before ? 'classic' : '#ffa040'; localStorage.setItem('formblocks.accent', accent); }
   } catch (e) {}
-  document.documentElement.setAttribute('data-theme', theme);
+  var light = LIGHT.indexOf(theme) >= 0;
+  if (!light && DARK.indexOf(theme) < 0) theme = 'form-dark';
+  if (accent !== 'classic' && !/^#[0-9a-f]{6}$/i.test(accent || '')) accent = '#ffa040';
+  var hex = accent === 'classic' ? (light ? '#7a5cc0' : '#9a7bd8') : accent;
+  var n = parseInt(hex.slice(1), 16);
+  var lin = function (c) { var s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+  var lum = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  root.setAttribute('data-theme', theme);
+  if (light) root.setAttribute('data-light', 'true');
+  if (accent !== 'classic') root.style.setProperty('--accent-color', hex);
+  root.style.setProperty('--accent-contrast', (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#000000' : '#ffffff');
 })();
   </script>
   <link rel="stylesheet" href="/src/styles/fonts.css">
   <link rel="stylesheet" href="/src/styles/tokens.css">
+  <link rel="stylesheet" href="/src/styles/themes.css">
   <link rel="stylesheet" href="/src/styles/shell.css">
   <link rel="stylesheet" href="/src/styles/topbar.css">
   <link rel="stylesheet" href="/src/styles/menu.css">

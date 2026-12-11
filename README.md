@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.11.0" src="https://img.shields.io/badge/version-0.11.0-eef0f4?style=flat-square">
+  <img alt="version 0.12.0" src="https://img.shields.io/badge/version-0.12.0-eef0f4?style=flat-square">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python and FastAPI" src="https://img.shields.io/badge/Python-FastAPI-009688?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: live" src="https://img.shields.io/badge/status-live-d69e2e?style=flat-square">
+  <img alt="Status: Live - v0.12.0" src="https://img.shields.io/badge/status-Live%20--%20v0.12.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -83,8 +83,8 @@ Every feature in detail, ending with what it does not do yet: [`docs/MANUAL.md`]
 - **Model:** building steps with the earlier ones dimmed, submodels, the model tree, the details of a part with a typed turn about X, Y or Z, and an Info tab with the model's name, description, author and licence beside its counts and size.
 - **Parts tab:** counts by part and colour for the model, a submodel, up to the step shown or this step only, copied or saved as CSV, in the same order the command line and agents see.
 - **Pictures:** Save Picture at the view's size, 2x, 4x or a typed size, on white or transparent, and one picture per step into a folder.
-- **The window:** a right column whose three sections fold and resize, panels that fit short windows, the agent dock (Ctrl+J), Preferences with a Building page and a Keys page, and a dark theme by default.
-- **Desktop:** a Tauri 2 shell that starts its frozen engine, says why in a dialog when a start fails, keeps its port from one start to the next, and ships the licence texts of what it carries.
+- **The window:** a right column whose three sections fold and resize, panels that fit short windows, the agent dock (Ctrl+J), Preferences with a Building page and a Keys page, 26 themes with FORM-DARK by default, an accent colour, and an interface size from 50% to 200%.
+- **Desktop:** a Tauri 2 shell that starts its frozen engine, says why in a dialog when a start fails, keeps its port from one start to the next, and ships the licence texts of what it carries. Built and released for macOS, Windows and Linux; the Linux AppImage adds itself to the applications menu, which you can turn off in Preferences.
 
 ### Not yet
 
@@ -109,12 +109,12 @@ The window, the command line and the MCP server call the same catalogue of comma
 ./formblocks agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor and Antigravity
 ./formblocks agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ./formblocks agents status [--json]    # per program: found or not, version, where FormBlocks is registered
-./formblocks claude | codex | cursor | antigravity   # start that program here with FormBlocks attached
+./formblocks claude | codex | cursor | antigravity | grok   # start that program here with FormBlocks attached
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)). Three skill packs live in [`skills/`](skills): `formblocks-harness`, for changing this code, `formblocks-manual`, for printable building instructions made from a model's steps, and `formblocks-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`.
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)); Grok reads the same `.mcp.json` as Claude Code. Three skill packs live in [`skills/`](skills): `formblocks-harness`, for changing this code, `formblocks-manual`, for printable building instructions made from a model's steps, and `formblocks-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`.
 
-The agent dock in the window (Ctrl+J) holds Chat for Claude Code, a terminal tab for each of Claude Code, Codex, Cursor and Antigravity, and a plain shell; each tab reaches this engine with a token of its own that is revoked when the tab closes. A program that is not installed shows the line that installs it and nothing is run for you. An agent program started outside the window reads the model freely, and the window asks you before it changes the model or a file: **Deny**, **Allow once** or **Always allow**, with a read-only Outside agents tab logging each call. Fetching the parts library is the one thing an agent is always refused, because only you can agree to that download. What each program gets: [`docs/AGENT_DOCK.md`](docs/AGENT_DOCK.md).
+The agent dock in the window (Ctrl+J) holds Chat for Claude Code, a terminal tab for each of Claude Code, Codex, Cursor, Antigravity and Grok, and a plain shell; each tab reaches this engine with a token of its own that is revoked when the tab closes. A program that is not installed gets an Install button, which runs its maker's own installer in a dock tab where you see the command, and opens the program when it is done; nothing is installed until you click. An agent program started outside the window reads the model freely, and the window asks you before it changes the model or a file: **Deny**, **Allow once** or **Always allow**, with a read-only Outside agents tab logging each call. Fetching the parts library is the one thing an agent is always refused, because only you can agree to that download. What each program gets: [`docs/AGENT_DOCK.md`](docs/AGENT_DOCK.md).
 
 ## The parts library
 
@@ -163,7 +163,7 @@ Prefer it in your browser, or want to contribute? Run the web UI straight from t
 git clone git@github.com:nodemode-dev/formblocks.git
 cd formblocks
 ./formblocks_oc_install    # the engine's venv and the window's packages, once
-./formblocks               # engine on 127.0.0.1:8330, web UI at http://localhost:5330
+./formblocks               # engine on 127.0.0.1:8410, web UI at http://localhost:5410
 ```
 
 The launcher opens no browser by itself and runs until you close its terminal. `./formblocks help` lists every command, and `./formblocks doctor` checks the toolchain, the installs and the ports. `./formblocks install-desktop` then `./formblocks desktop dev` opens the desktop window instead, and `./build_app` builds and installs the desktop app. On Windows use `formblocks_oc_install.bat`, `formblocks.bat` and `build_app.bat`. `FORMBLOCKS_PORT` moves the engine and `FORMBLOCKS_DATA_DIR` moves the data folder. The wiki's [Building](.docs/wiki/Building.md) page covers building in detail.

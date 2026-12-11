@@ -2,6 +2,18 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## FormBlocks moves to 5410, 5411 and 8410 · 0.12.0 (lib.sh, the .bat twins, ../formblocks, ../frontend/vite.config.ts, ../backend/app/core/config.py, ../backend/boot_backend, ci.yml, docs, skills)
+
+FormBlocks and FormCite both used the window on 5330 (preview 5331) and the engine on 8330, so the two could not run at once from source. FormCite keeps its ports and FormBlocks moves: the window to 5410, its preview to 5411 and the engine to 8410, everywhere they are written (the engine's defaults and `FORMBLOCKS_PORT`'s default, Vite's strict ports and its proxy, the boot, serve and doctor scripts and their twins, the check workflow's health probe, the harness pack's probe and pages, the README, CLAUDE.md, CONTRIBUTING.md, SECURITY.md, the manual and the wiki). The window's allowed origin follows `FRONTEND_PORT`. Nothing an agents install wrote holds a port: the `formblocks` server it registers is `./formblocks mcp` on stdio, which finds the running engine itself, and a dock tab is given the engine's address when it opens. The desktop app picks its engine port at start and is not affected. Older hashout entries keep the ports they were checked on.
+
+## The arms start programs through finder 1.2.0, with the settings in a file · 0.12.0 (agent_launch.py, agents.py)
+
+The arms loaded `backend/app/services/windows_start.py`, which is gone (see the engine's log); they now build the command with the finder's `start_argv`. `./formblocks claude` passed the `formblocks` server as inline JSON, which 1.2.0 refuses through cmd.exe because of its quotes, so it is written to a private temporary file (0600, `formblocks-*.json`) named by `--mcp-config` and removed when the program ends; when the line is still refused the note goes to such a file too (`--append-system-prompt-file`), and when only a first message is refused the program starts without it and the arm says to type it. Codex's `-c` values are TOML literal strings, so they hold no quote mark unless a path itself has an apostrophe. `agents install` asked `claude mcp get` and `claude mcp add` by starting the found path directly, which for a `claude.cmd` let Windows hand the line to cmd.exe unchecked; both now go through `lookup.run`, and a refused line prints the command to run by hand.
+
+## Grok is the fifth arm · 0.12.0 (agent_launch.py, grok, grok.bat, ../formblocks, ../formblocks.bat, agents.py)
+
+`./formblocks grok` (and `formblocks.bat grok`) starts Grok Build (`grok`, `FORMBLOCKS_GROK_BIN`) in the caller's folder the way the Cursor and Antigravity arms start theirs: Grok reads a project's `.mcp.json` in Claude Code's format, so the arm adds `formblocks` there when it is missing and keeps every other entry; this checkout's own `.mcp.json` already names it. Grok's own documentation names no first-prompt option this arm could rely on, so a first message is not passed: the arm says to type it once Grok is ready. `agents check` now writes and removes a Grok tab's `.mcp.json` entry beside Antigravity's and holds both to mode 0600 and to taking out only their own entry. `agents install` and `agents status` stay with the four programs whose user-wide files are documented; Grok in this folder or in the dock needs neither.
+
 ## The check workflow runs the window authority and MCP tests · after 0.11.0 (.github/workflows/ci.yml)
 
 The backend job installs `backend/requirements-dev.txt` (pytest and httpx, tests only, never in a build) and runs `python -m pytest -q tests` in `backend/`: the window key's handoff, what the agent key opens, consent, the tools' hints and the granted folders.

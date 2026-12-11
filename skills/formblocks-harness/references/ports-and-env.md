@@ -10,9 +10,9 @@
 
 | Service | Address | Notes |
 | --- | --- | --- |
-| Window | http://localhost:5330 | Vite dev server, `server.host` false, `strictPort`. |
-| Preview | http://localhost:5331 | `vite preview` of the built window, also strict. |
-| Engine | http://127.0.0.1:8330 | FastAPI, loopback only; `FORMBLOCKS_PORT` moves it. |
+| Window | http://localhost:5410 | Vite dev server, `server.host` false, `strictPort`. |
+| Preview | http://localhost:5411 | `vite preview` of the built window, also strict. |
+| Engine | http://127.0.0.1:8410 | FastAPI, loopback only; `FORMBLOCKS_PORT` moves it. |
 
 The three numbers live in `setup/lib.sh`, `frontend/vite.config.ts` and `backend/app/core/config.py`. When a task gives an agent its own ports, set `FORMBLOCKS_PORT` for the engine; `setup/boot_frontend` passes it to the window's proxy as `FORMBLOCKS_BACKEND_PORT`. Never stop a process you did not start.
 
@@ -22,7 +22,7 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 
 | Variable | Read by | Meaning |
 | --- | --- | --- |
-| `FORMBLOCKS_PORT` | setup scripts, engine | The engine's port (default 8330). |
+| `FORMBLOCKS_PORT` | setup scripts, engine | The engine's port (default 8410). |
 | `FORMBLOCKS_BACKEND_PORT` | `frontend/vite.config.ts` | Development only: the engine port the window proxies to. |
 | `FORMBLOCKS_DATA_DIR` | engine | The data folder. Default: the platform's app data folder under `FormBlocks`. |
 | `FORMBLOCKS_LDRAW_DIR` | engine (`library/locate.py`) | A parts library folder to use when the settings name none; how a check runs against a library unpacked by hand. Nothing from it is ever committed. |
@@ -31,11 +31,11 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `FORMBLOCKS_URL`, `FORMBLOCKS_TOKEN` | `./formblocks mcp` bridge, `cli` | The running engine's address and agent key, instead of reading `engine.port` and `agent.token` from the data folder. The agent key opens `/mcp` only. |
 | `FORMBLOCKS_CALLER_DIR` | `setup/cli` | The folder `cli` was run from, so a relative `path` is read from there. Set by the launcher. |
 | `FORMBLOCKS_SHELL_PID` | engine | The desktop shell's pid, so the engine ends with the shell. Set by the shell. |
-| `FORMBLOCKS_WINDOW_PORT`, `FORMBLOCKS_PREVIEW_PORT`, `FORMBLOCKS_ROOT` | `setup/lib.sh` | Set by the setup scripts themselves (5330, 5331, the checkout); not read from the environment. |
+| `FORMBLOCKS_WINDOW_PORT`, `FORMBLOCKS_PREVIEW_PORT`, `FORMBLOCKS_ROOT` | `setup/lib.sh` | Set by the setup scripts themselves (5410, 5411, the checkout); not read from the environment. |
 | `FORMBLOCKS_PORTABLE` | engine | `1` keeps the data beside the app, in `FormBlocksData`. |
 | `FORMBLOCKS_DIST` | engine, `setup/serve` | A built window folder to serve instead of `frontend/dist`. |
 | `FORMBLOCKS_DESKTOP` | engine | `1` when the desktop shell started the engine. |
-| `FORMBLOCKS_CORS_ORIGINS` | engine guard | Extra window origins accepted, for development only. A window on a port other than 5330 needs its origin here (`http://localhost:[window]`), or the engine refuses it with 403. |
+| `FORMBLOCKS_CORS_ORIGINS` | engine guard | Extra window origins accepted, for development only. A window on a port other than 5410 needs its origin here (`http://localhost:[window]`), or the engine refuses it with 403. |
 | `FORMBLOCKS_API_DOCS` | engine | `1` turns on the generated API pages. |
 | `FORMBLOCKS_LOG_LEVEL`, `FORMBLOCKS_LOG_BYTES` | engine | The log's level and size before it rotates. |
 | `FORMBLOCKS_WINDOW_KEY_STDOUT` | engine guard | Set by the desktop shell: the window key is handed over on standard output instead of in the page. |

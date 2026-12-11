@@ -33,7 +33,7 @@ REFERENCE = os.path.join(ROOT, *REFERENCE_REL.split("/"))
 DOCK_DIR = os.path.join(ROOT, "frontend", "src", "dock")
 DOCK_DIR_REL = "frontend/src/dock"
 DOCK_MANIFEST = os.path.join(DOCK_DIR, "MANIFEST.json")
-DOCK = {"positions": ["bottom", "right"], "tabs": ["terminal", "chat", "claude-code", "codex", "cursor", "antigravity", "outside-agents"]}
+DOCK = {"positions": ["bottom", "right"], "tabs": ["terminal", "chat", "claude-code", "codex", "cursor", "antigravity", "grok", "outside-agents"]}
 EXTENSIONS = None
 if os.name == "nt":
     LAUNCH = os.path.join(ROOT, "backend", "venv", "Scripts", "python.exe")
@@ -453,20 +453,21 @@ def check_tab_files(problems):
         return
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
-        path = tabs.antigravity_file(root)
-        path.parent.mkdir(parents=True)
-        path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
-        tabs.write_antigravity(root, 8330, "check-token")
-        data = json.loads(path.read_text(encoding="utf-8"))
-        entry = data["mcpServers"].get(tabs.SERVER) or {}
-        if os.name != "nt" and (path.stat().st_mode & 0o777) != 0o600:
-            problems.append("an Antigravity tab's .agents/mcp_config.json is not mode 0600")
-        if entry.get("serverUrl") != tabs.mcp_url(8330) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
-            problems.append("an Antigravity tab's entry does not carry the address and its token beside the entries already there")
-        tabs.remove_antigravity(root, "check-token")
-        data = json.loads(path.read_text(encoding="utf-8"))
-        if tabs.SERVER in data["mcpServers"] or "other" not in data["mcpServers"]:
-            problems.append("closing an Antigravity tab does not take out only its own entry")
+        for kind, title, key in (("antigravity", "an Antigravity", "serverUrl"), ("grok", "a Grok", "url")):
+            path = tabs.tab_file(kind, root)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
+            tabs.write_tab_file(kind, root, 8410, "check-token")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            entry = data["mcpServers"].get(tabs.SERVER) or {}
+            if os.name != "nt" and (path.stat().st_mode & 0o777) != 0o600:
+                problems.append(f"{title} tab's {path.relative_to(root).as_posix()} is not mode 0600")
+            if entry.get(key) != tabs.mcp_url(8410) or (entry.get("headers") or {}).get(tabs.HEADER) != "check-token" or "other" not in data["mcpServers"]:
+                problems.append(f"{title} tab's entry does not carry the address and its token beside the entries already there")
+            tabs.remove_tab_file(kind, root, "check-token")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if tabs.SERVER in data["mcpServers"] or "other" not in data["mcpServers"]:
+                problems.append(f"closing {title} tab does not take out only its own entry")
         tabs.write_cursor(root)
         text = (root / ".cursor" / "mcp.json").read_text(encoding="utf-8")
         if "check-token" in text or tabs.TOKEN_VAR not in text:
@@ -555,7 +556,12 @@ def install_claude(home, dry, said):
     env = lookup.child_env(claude) if claude else None
     line = subprocess.list2cmdline([LAUNCH, *ARGS])
     if claude:
-        have = subprocess.run([claude, "mcp", "get", SERVER], capture_output=True, text=True, timeout=60, env=env)
+        try:
+            have = lookup.run([claude, "mcp", "get", SERVER], env, 60)
+        except lookup.CommandLineRefused as exc:
+            said.append(f"  {exc} Run by hand: claude mcp add --scope user {SERVER} -- {line}")
+            copy_skills(home / ".claude" / "skills", dry, said)
+            return
         user = have.returncode == 0 and re.search(r"(?mi)^\s*Scope:\s*User", have.stdout) is not None
         if user and LAUNCH in have.stdout:
             said.append(f"  MCP server {SERVER} already set (user scope)")
@@ -564,7 +570,7 @@ def install_claude(home, dry, said):
         else:
             said.append(f"  claude mcp add --scope user {SERVER} -- {line}")
             if not dry:
-                subprocess.run([claude, "mcp", "add", "--scope", "user", SERVER, "--", LAUNCH, *ARGS], capture_output=True, text=True, timeout=60, env=env).check_returncode()
+                lookup.run([claude, "mcp", "add", "--scope", "user", SERVER, "--", LAUNCH, *ARGS], env, 60).check_returncode()
     else:
         said.append(f"  the claude program was not found (set {CLAUDE_BIN} to its path). Once it runs: claude mcp add --scope user {SERVER} -- {line}")
     copy_skills(home / ".claude" / "skills", dry, said)

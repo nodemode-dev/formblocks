@@ -3,6 +3,7 @@ import { api, type GridStep, type ShadowStatus } from '../io/api';
 import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
 import { chordsOf, comboOf, commands, keyLabel, keySpoken, systemKey, type KeyMap, type WindowCommand } from './commands';
+import { entryNow, entryStatus, setEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
 import { arrowTurnKeys } from './edit-keys';
 import { el, isMac, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
@@ -13,7 +14,9 @@ import { roving, settleRoving } from './roving';
 import { runCommand } from './run';
 import { fadeOn, onFade, setFade } from './step-strip';
 import { S, fill } from './strings';
-import { currentTheme, onTheme, setTheme, type Theme } from './themes';
+import { ACCENTS, accentHex, DEFAULT_ACCENT, DEFAULT_THEME, THEMES } from './theme-list';
+import { currentAccent, currentTheme, onTheme, setAccent, setTheme, type Theme } from './themes';
+import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
 const T = S.prefs;
 
@@ -128,6 +131,18 @@ class Preferences extends Dialog {
       row('overlap', T.overlap.label, T.overlap.note, overlap),
       row('overlap nested hollow', T.nested.label, T.nested.note, nested),
     );
+    const menuEntry = toggle(T.menuEntry.label);
+    const menuRow = row('applications menu desktop entry appimage launcher', T.menuEntry.label, T.menuEntry.note, menuEntry);
+    this.rows('general').append(menuRow);
+    const paintEntry = (): void => {
+      const s = entryNow();
+      menuRow.dataset.off = String(!s?.appimage);
+      setHidden(menuRow, !s?.appimage);
+      menuEntry.checked = !!s?.enabled;
+    };
+    menuEntry.addEventListener('change', () => { void setEntry(menuEntry.checked).then((ok) => { if (!ok) notice(S.desktopEntry.failed, 'error'); paintEntry(); }); });
+    paintEntry();
+    void entryStatus().then(paintEntry);
     const paint = (): void => {
       keep.checked = keepHolding();
       snap.checked = settings.value.snap;
@@ -169,13 +184,44 @@ class Preferences extends Dialog {
   }
 
   private appearance(): void {
-    const theme = choice<Theme>(T.theme.label, [['dark', T.theme.dark], ['light', T.theme.light]]);
-    theme.addEventListener('change', () => setTheme(theme.value === 'light' ? 'light' : 'dark'));
-    this.rows('appearance').append(row('theme colours dark light', T.theme.label, T.theme.note, theme));
+    const theme = choice<Theme>(T.theme.label, THEMES.map((t): [string, string] => [t.id, t.label]));
+    theme.addEventListener('change', () => setTheme(theme.value));
+    this.rows('appearance').append(row(`theme colours dark light amoled ${THEMES.map((t) => t.label).join(' ')}`, T.theme.label, T.theme.note, theme));
+    const accent = choice<string>(T.accent.label, [...ACCENTS, ['custom', T.accent.custom]]);
+    const accentPick = el<HTMLInputElement>('<input class="ui-pref-accent" type="color">');
+    accentPick.setAttribute('aria-label', T.accent.customLabel);
+    const accentBox = el('<div class="ui-pref-size-box"></div>');
+    accentBox.append(accent, accentPick);
+    this.rows('appearance').append(row('accent colour color highlight orange', T.accent.label, T.accent.note, accentBox));
+    const paintAccent = (): void => {
+      const now = currentAccent();
+      accent.value = ACCENTS.some(([v]) => v === now) ? now : 'custom';
+      accentPick.value = accentHex(now, currentTheme());
+    };
+    accent.addEventListener('change', () => { if (accent.value !== 'custom') setAccent(accent.value); else accentPick.click(); });
+    accentPick.addEventListener('input', () => setAccent(accentPick.value.toLowerCase()));
+    onTheme(paintAccent);
+    paintAccent();
+    const presets = UI_SCALE_PRESETS.map((p) => String(Math.round(p * 100)));
+    const size = choice<string>(T.size.label, [...presets.map((p): [string, string] => [p, fill(T.size.value, { n: p })]), ['custom', T.size.custom]]);
+    const custom = el<HTMLInputElement>(`<input class="ui-input ui-pref-size" type="number" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" step="5" inputmode="numeric">`);
+    custom.setAttribute('aria-label', T.size.customLabel);
+    const sizeBox = el('<div class="ui-pref-size-box"></div>');
+    sizeBox.append(size, custom);
+    this.rows('appearance').append(row('interface size scale zoom larger smaller percent', T.size.label, T.size.note, sizeBox));
+    const paintSize = (): void => {
+      const n = String(Math.round(readScale() * 100));
+      size.value = presets.includes(n) ? n : 'custom';
+      if (document.activeElement !== custom) custom.value = n;
+    };
+    size.addEventListener('change', () => { if (size.value !== 'custom') void setScale(Number(size.value) / 100).then(paintSize); else custom.focus(); });
+    custom.addEventListener('change', () => { const n = Number(custom.value); if (Number.isFinite(n) && custom.value !== '') void setScale(n / 100).then(() => { custom.value = String(Math.round(readScale() * 100)); paintSize(); }); });
+    document.addEventListener(UI_SCALE_EVENT, paintSize);
+    paintSize();
     const paint = (t: Theme): void => { theme.value = t; };
     onTheme(paint);
     paint(currentTheme());
-    this.reset('appearance', () => setTheme('dark'));
+    this.reset('appearance', () => { setTheme(DEFAULT_THEME); setAccent(DEFAULT_ACCENT); void setScale(1).then(paintSize); });
   }
 
   private keys(): void {
@@ -421,7 +467,7 @@ class Preferences extends Dialog {
       const page = this.pages.get(p) as HTMLElement;
       let any = false;
       for (const r of Array.from(page.querySelectorAll<HTMLElement>('.ui-pref-row, .ui-pref-key'))) {
-        const hit = words.every((w) => (r.dataset.words ?? '').includes(w));
+        const hit = r.dataset.off !== 'true' && words.every((w) => (r.dataset.words ?? '').includes(w));
         setHidden(r, !hit);
         any ||= hit;
       }

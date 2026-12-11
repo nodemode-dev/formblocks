@@ -207,9 +207,12 @@ export const S = {
     keep: { label: 'Another copy waits after a drop', note: 'After a part is dropped, another of the same part stays under the pointer until Esc.' },
     snap: { label: 'Snap', note: 'Parts seat on each other\'s studs. Kept for new models.' },
     grid: { label: 'Grid step', note: 'How far a part moves when it does not seat: Stud 20 LDU, Plate 10, Fine 1.' },
+    menuEntry: { label: 'Add to the applications menu (AppImage)', note: 'Keeps FormBlocks in your applications menu, pointing at this AppImage, with its icon. Off removes the entry.' },
     overlap: { label: 'Overlap check', note: 'Keep parts from being put inside each other: a part may not cut more than 1 LDU into another. A guide, not a proof.' },
     nested: { label: 'Report nested pairs', note: 'Also report parts that sit in another part\'s hollow by design, such as a rim in its tyre. Off reports only real overlaps, the proposed default.' },
-    theme: { label: 'Theme', note: 'The window\'s colours.', dark: 'Dark', light: 'Light' },
+    size: { label: 'Interface size', note: 'How large the whole window draws, from 50% to 200%. The View menu and the command palette have Interface Zoom In, Interface Zoom Out and Actual Size; Ctrl with plus and minus stay with the model view.', value: '{n}%', custom: 'Custom', customLabel: 'Interface size in percent' },
+    theme: { label: 'Theme', note: 'The window\'s colours: 26 themes, six of them light. FORM-DARK is the family\'s black theme; AMOLED Black is black on every surface.' },
+    accent: { label: 'Accent colour', note: 'The colour of buttons, selections and marks. Text on it turns black or white, whichever reads better.', custom: 'Custom', customLabel: 'Choose an accent colour' },
     keysLead: 'The keys every command answers to. They work when the cursor is not in a text field. Click a key, then press the new one; the arrow beside a changed key puts its first key back.',
     keyEdit: {
       change: 'Change this key', reset: 'Put the first key back', swap: 'Swap', cancel: 'Cancel', none: 'No key', waiting: 'Press a key', dock: 'Kept by the agent dock',
@@ -266,6 +269,18 @@ export const S = {
     noLibrary: 'No parts library yet. The library card in the viewport finds or fetches one.',
     licence: 'FormBlocks is licensed under Apache-2.0.',
   },
+  uiScale: {
+    zoomIn: { title: 'Interface Zoom In', summary: 'Draw the whole window 10% larger, up to 200%.' },
+    zoomOut: { title: 'Interface Zoom Out', summary: 'Draw the whole window 10% smaller, down to 50%.' },
+    reset: { title: 'Actual Size', summary: 'Draw the whole window at 100%.' },
+    now: 'Interface size {n}%',
+  },
+  desktopEntry: {
+    added: 'FormBlocks was added to your applications menu. You can remove it now or turn this off at any time in Settings.',
+    remove: 'Remove',
+    removed: 'FormBlocks was removed from your applications menu. Preferences, General turns it back on.',
+    failed: 'The applications menu entry could not be changed.',
+  },
   view: {
     fit: { title: 'Fit', summary: 'Move the camera so every visible part fills the view.' },
     front: { title: 'Front View', summary: 'Look at the model from the front.' },
@@ -316,6 +331,7 @@ export const S = {
     saved: 'Saved this view as {name}.',
   },
   start: {
+    by: 'by nodemode.ai',
     title: 'Start building',
     lead: 'Pick a part in the palette on the left, then click in the viewport to drop it. R turns it, Esc lets go.',
     newModel: 'New model',
@@ -355,7 +371,7 @@ export const S = {
     nothingToUndo: 'Nothing to undo',
     nothingToRedo: 'Nothing to redo',
     toLight: 'Switch to the light theme',
-    toDark: 'Switch to the dark theme',
+    toDark: 'Switch to FORM-DARK',
   },
   files: {
     cmdNew: { title: 'New Model', summary: 'Start a new model named Untitled with one empty step.' },
@@ -507,7 +523,7 @@ export const S = {
   },
   refused: '{why} ({command}).',
   common: {
-    theme: { title: 'Switch Theme', summary: 'Switch the window between the dark and the light theme. The choice is kept for the next start.' },
+    theme: { title: 'Switch Theme', summary: 'Switch the window to the Light theme, or from a light theme back to FORM-DARK. Preferences, Appearance has all 26 themes. The choice is kept for the next start.' },
     wrong: 'Something went wrong',
     command: 'Command',
     commands: 'Commands',

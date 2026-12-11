@@ -23,7 +23,7 @@ Source of truth: `CLAUDE.md` (and `AGENTS.md`, which points to it). Read both at
 
 ## Version sites
 
-A version is `x.yy.z` and is bumped by hand at every site in one commit: `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the shell's entry in `src-tauri/Cargo.lock`, `frontend/package.json` and both fields of `frontend/package-lock.json`, `frontend/src/version.ts`, `backend/app/__init__.py`, and a new `## x.yy.z` section of `CHANGELOG.md`. Search for the old version to find them all. An agent does not bump a version unless asked.
+A version is `x.yy.z` and is bumped by hand at every site in one commit: `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the shell's entry in `src-tauri/Cargo.lock`, `frontend/package.json` and both fields of `frontend/package-lock.json`, `frontend/src/version.ts`, `backend/app/__init__.py`, the version and status badges of `README.md`, and a new `## x.yy.z` section of `CHANGELOG.md`. Search for the old version to find them all. An agent does not bump a version unless asked.
 
 ## Before an edit
 

@@ -10,7 +10,7 @@ Thank you for helping. FormBlocks is a Form family desktop app for building with
 
 ## Setting up
 
-Clone the repository and run `./formblocks_oc_install`, then `./formblocks` (on Windows, `formblocks_oc_install.bat`, then `formblocks.bat`). The first installs the engine's Python environment and the window's packages; the second starts the engine on 127.0.0.1:8330 and the window at http://localhost:5330. `./formblocks doctor` checks the toolchain, the installs and the ports, and `./formblocks desktop dev` opens the desktop window after `./formblocks install-desktop`.
+Clone the repository and run `./formblocks_oc_install`, then `./formblocks` (on Windows, `formblocks_oc_install.bat`, then `formblocks.bat`). The first installs the engine's Python environment and the window's packages; the second starts the engine on 127.0.0.1:8410 and the window at http://localhost:5410. `./formblocks doctor` checks the toolchain, the installs and the ports, and `./formblocks desktop dev` opens the desktop window after `./formblocks install-desktop`.
 
 | Folder | What is there |
 | --- | --- |
@@ -34,7 +34,7 @@ Run what CI runs:
 ./formblocks agents check
 ```
 
-CI also boots the engine and probes `/api/health`, runs `bash -n` over the shell scripts, and fails on a long dash in tracked markdown or a pictograph in tracked text. A `desktop` job installs, freezes the engine and type checks the Tauri shell on macOS (Apple silicon and Intel) and Windows runners, so a change to `src-tauri/` or `setup/` is checked there too; that job builds no installer and nobody has yet run the app itself on macOS or Windows.
+CI also boots the engine and probes `/api/health`, runs `bash -n` over the shell scripts, and fails on a long dash in tracked markdown or a pictograph in tracked text. A `desktop` job installs, freezes the engine and type checks the Tauri shell on macOS (Apple silicon and Intel) and Windows runners, so a change to `src-tauri/` or `setup/` is checked there too; the installers are built and released for macOS, Windows and Linux by FormCompiler.
 
 - Keep each pull request to one change.
 - Write commit subjects the way the history does: `type(scope): lowercase sentence describing the effect (x.y.z)`, where `type` is one of feat, fix, docs, refactor, perf, chore, style, build or ci, a scope in brackets is always given, and the first word after the colon is lowercase. A subject that breaks this cannot be repaired once the history is signed. Leave the version alone; a maintainer bumps every version site together when releasing.

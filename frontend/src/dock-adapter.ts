@@ -12,14 +12,16 @@ import { el, isMac, setAttr, setClass } from './ui/dom';
 import { icon } from './ui/icons';
 import { onTheme } from './ui/themes';
 
-type Extra = 'antigravity';
+type Extra = 'antigravity' | 'grok';
 
 const WORDS = { app: 'FormBlocks', noun: 'model', start: './formblocks' } as const;
 const LEAD = "Ask Claude Code about your model. It works through FormBlocks's commands, and every change shows in the window.";
 
 const CODES: Record<string, DockErrorKind> = { refused: 'refused', unreachable: 'unreachable', not_installed: 'notInstalled', old_engine: 'oldEngine', busy: 'busy' };
-const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity'];
+const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
 const AGENT_KINDS_FROM = [2, 2];
+const GROK_FROM = [2, 3];
+const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
 let offered: Array<DockKind | Extra> = [...ALL];
 
 const atLeast = (version: string, want: number[]): boolean => {
@@ -32,7 +34,8 @@ async function engineOffers(): Promise<Array<DockKind | Extra>> {
   try {
     const c = await terminalApi.contract();
     if (!c.available) return ['chat'];
-    return atLeast(c.contract, AGENT_KINDS_FROM) ? [...ALL] : ALL.filter((k) => k !== 'antigravity');
+    if (atLeast(c.contract, GROK_FROM)) return [...ALL];
+    return atLeast(c.contract, AGENT_KINDS_FROM) ? ALL.filter((k) => k !== 'grok') : ALL.filter((k) => k !== 'antigravity' && k !== 'grok');
   } catch (err) {
     return errorKind(err) === 'oldEngine' ? ['chat', 'shell', 'claude'] : [...ALL];
   }
@@ -109,6 +112,7 @@ export function formblocksDock(): DockAdapter<Extra> {
       close: (id) => terminalApi.close(id),
       channel: (id) => socketChannel(termSocket(id)),
     },
+    install: async (kind, o) => (await terminalApi.install(kind, o.cols, o.rows)) as DockTerminal<Extra>,
     agentStatus: async () => {
       try {
         const { contract: _contract, ...programs } = await terminalApi.status();
@@ -157,7 +161,7 @@ onShellMounted(({ hosts }) => {
     {
       id: 'dock.toggle',
       title: 'Agent Dock',
-      summary: `Show or hide the agent dock (${isMac ? 'Cmd' : 'Ctrl'}+J): a terminal, Claude Code, Codex, Cursor and Antigravity with FormBlocks connected. Tabs keep running while it is hidden.`,
+      summary: `Show or hide the agent dock (${isMac ? 'Cmd' : 'Ctrl'}+J): a terminal, Claude Code, Codex, Cursor, Antigravity and Grok with FormBlocks connected. Tabs keep running while it is hidden.`,
       icon: 'terminal',
       group: 'Window',
       run: () => { dock.toggle(); },
@@ -170,6 +174,17 @@ onShellMounted(({ hosts }) => {
       group: 'Window',
       run: () => { void dock.newTerminal(); },
     },
+    ...INSTALLS.map(([kind, name]) => ({
+      id: `dock.install.${kind}`,
+      title: `Install ${name}`,
+      summary: `Run the maker's install command for ${name} in a new tab of the agent dock, where you see the command and its output. FormBlocks opens ${name} when it is done.`,
+      icon: 'terminal',
+      group: 'Window',
+      run: () => {
+        if (!dock.isOpen()) dock.toggle(true, 'none');
+        void dock.install(kind);
+      },
+    })),
   );
   const button = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="dock.toggle">${icon('terminal')}</button>`);
   button.title = `Agent Dock · ${isMac ? 'Cmd' : 'Ctrl'}+J`;

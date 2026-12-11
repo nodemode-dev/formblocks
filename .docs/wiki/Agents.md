@@ -2,7 +2,7 @@
 
 FormBlocks is built to be driven by agent programs as well as by a person. The window, the command line and the MCP server all reach the same engine and the same command catalogue, so what an agent does shows in the window at once and can be undone with Undo.
 
-## The four programs
+## The five programs
 
 | Program | Command | Install line shown when it is missing |
 | --- | --- | --- |
@@ -10,20 +10,21 @@ FormBlocks is built to be driven by agent programs as well as by a person. The w
 | Codex | `codex` | `npm install -g @openai/codex` |
 | Cursor | `cursor-agent` | `curl https://cursor.com/install -fsS \| bash` |
 | Antigravity | `agy` | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` |
+| Grok | `grok` | `curl -fsSL https://x.ai/cli/install.sh \| bash` |
 
-FormBlocks never installs one for you, never signs in for you and never sees a sign-in. `./formblocks agents status` says, for each, whether it was found, its version, where FormBlocks is registered with it, where the driving skill is and which instruction files it reads. `FORMBLOCKS_CLAUDE_BIN`, `FORMBLOCKS_CODEX_BIN`, `FORMBLOCKS_CURSOR_BIN` and `FORMBLOCKS_ANTIGRAVITY_BIN` name a copy kept elsewhere.
+FormBlocks never installs one for you, never signs in for you and never sees a sign-in. `./formblocks agents status` says, for each, whether it was found, its version, where FormBlocks is registered with it, where the driving skill is and which instruction files it reads. `FORMBLOCKS_CLAUDE_BIN`, `FORMBLOCKS_CODEX_BIN`, `FORMBLOCKS_CURSOR_BIN`, `FORMBLOCKS_ANTIGRAVITY_BIN` and `FORMBLOCKS_GROK_BIN` name a copy kept elsewhere.
 
 ## The dock
 
-The agent dock (button in the top bar, or Ctrl+J) is a panel at the bottom or the right of the window. It holds Chat for Claude Code, a terminal tab for each program and plain shell tabs. It is the family's shared dock module (`frontend/src/dock/`, the same files in every Form app, version 2.2.1); FormBlocks supplies `frontend/src/dock-adapter.ts` and the engine supplies the routes the module's contract asks for. `docs/AGENT_DOCK.md` goes through the contract clause by clause.
+The agent dock (button in the top bar, or Ctrl+J) is a panel at the bottom or the right of the window. It holds Chat for Claude Code, a terminal tab for each program and plain shell tabs. It is the family's shared dock module (`frontend/src/dock/`, the same files in every Form app, version 2.3.0); FormBlocks supplies `frontend/src/dock-adapter.ts` and the engine supplies the routes the module's contract asks for. `docs/AGENT_DOCK.md` goes through the contract clause by clause.
 
 Each tab is given the window's MCP address and a token of its own in its environment (never in its arguments). The token is good only for the MCP address, is revoked when the tab closes, and is refused on every route the person's window key opens. A plain shell tab gets neither, and the engine strips its own secrets from every child's environment.
 
 ## Outside agents
 
-A program started in your own terminal (`./formblocks claude`, `codex`, `cursor` or `antigravity`, or by its own configuration) reaches the engine through `./formblocks mcp`, a stdio bridge that uses the window key from the data folder. Reading the model needs no answer. A call that changes it waits for you: the window shows **Deny**, **Allow once** and **Always allow any agent named X**. The dock's More agents menu has an **Outside agents** entry for the standing choice (ask each time, allow every outside agent, block every agent) and the agents allowed by name. Every call is written to a read-only Outside agents tab.
+A program started in your own terminal (`./formblocks claude`, `codex`, `cursor`, `antigravity` or `grok`, or by its own configuration) reaches the engine through `./formblocks mcp`, a stdio bridge that uses the window key from the data folder. Reading the model needs no answer. A call that changes it waits for you: the window shows **Deny**, **Allow once** and **Always allow any agent named X**. The dock's More agents menu has an **Outside agents** entry for the standing choice (ask each time, allow every outside agent, block every agent) and the agents allowed by name. Every call is written to a read-only Outside agents tab.
 
-The arms write nothing unless they must: `claude` and `codex` pass the server on the command line, `cursor` and `antigravity` add a `formblocks` entry to `.cursor/mcp.json` or `.agents/mcp_config.json` of the folder you are in, keeping every other entry. `--print-config` shows how a program would be started and starts nothing. `./formblocks agents install [--dry-run]` registers FormBlocks with all four for your user.
+The arms write nothing unless they must: `claude` and `codex` pass the server on the command line, `cursor`, `antigravity` and `grok` add a `formblocks` entry to `.cursor/mcp.json`, `.agents/mcp_config.json` or `.mcp.json` of the folder you are in, keeping every other entry. `--print-config` shows how a program would be started and starts nothing. `./formblocks agents install [--dry-run]` registers FormBlocks with Claude Code, Codex, Cursor and Antigravity for your user.
 
 ## What an agent can ask for
 

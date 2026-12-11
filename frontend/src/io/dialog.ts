@@ -11,7 +11,17 @@ function core(): Promise<Invoke | null> {
   return invoker;
 }
 
-export type Asked = { kind: 'path'; path: string } | { kind: 'cancelled' } | { kind: 'unavailable' };
+export async function desktopCall<T>(cmd: string, args?: Record<string, unknown>): Promise<T | null> {
+  const invoke = await core();
+  if (!invoke) return null;
+  try {
+    return (await invoke(cmd, args)) as T;
+  } catch {
+    return null;
+  }
+}
+
+export type Asked ={ kind: 'path'; path: string } | { kind: 'cancelled' } | { kind: 'unavailable' };
 
 async function ask(cmd: 'open' | 'save', options: Record<string, unknown>): Promise<Asked> {
   const invoke = await core();

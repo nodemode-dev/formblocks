@@ -6,10 +6,10 @@ import { settings } from '../io/settings';
 import { VERSION } from '../version';
 import { commands, keyLabel } from './commands';
 import { docStore } from './doc-store';
-import { el, q, setAttr, setClass, setText, setTitle } from './dom';
+import { el, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { onViewportHover } from './model-view';
-import { onNotice, type Tone } from './notice';
+import { onNotice, type NoticeAction, type Tone } from './notice';
 import { angleStep, onPointerPlace } from './placing';
 import { runCommand } from './run';
 import { S, fill, plural } from './strings';
@@ -19,7 +19,7 @@ const T = S.status;
 
 const BAR = `<span class="ui-status-link" data-state="idle"><span class="ui-status-dot"></span></span>
 <span class="ui-status-sel"></span>
-<span class="ui-status-message" role="status" aria-live="polite"></span>
+<span class="ui-status-note"><span class="ui-status-message" role="status" aria-live="polite"></span><button class="ui-status-action" type="button" hidden></button></span>
 <span class="ui-status-step"></span>
 <span class="ui-status-at"></span>
 <span class="ui-status-switches"></span>
@@ -72,6 +72,9 @@ onShellMounted(({ hosts }) => {
   const link = q(bar, '.ui-status-link');
   const sel = q(bar, '.ui-status-sel');
   const message = q(bar, '.ui-status-message');
+  const action = q<HTMLButtonElement>(bar, '.ui-status-action');
+  let acting: (() => void) | null = null;
+  action.addEventListener('click', () => { const run = acting; acting = null; setHidden(action, true); run?.(); });
   const step = q(bar, '.ui-status-step');
   const at = q(bar, '.ui-status-at');
   const progress = q(bar, '.ui-status-progress');
@@ -130,23 +133,28 @@ onShellMounted(({ hosts }) => {
   let timer = 0;
   let noticeShown = false;
   let hoverId: string | null = null;
-  const say = (text: string, tone: Tone): void => {
+  const say = (text: string, tone: Tone, act?: NoticeAction): void => {
     window.clearTimeout(timer);
     noticeShown = true;
+    acting = act?.run ?? null;
+    if (act) setText(action, act.label);
+    setHidden(action, !act);
     setAttr(message, 'data-tone', tone);
     setText(message, text);
     setTitle(message, text);
-    if (tone !== 'error') timer = window.setTimeout(() => { noticeShown = false; paintHover(); }, CLEAR_AFTER_MS);
+    if (tone !== 'error' && !act) timer = window.setTimeout(() => { noticeShown = false; paintHover(); }, CLEAR_AFTER_MS);
   };
   const paintHover = (): void => {
     if (noticeShown) return;
+    acting = null;
+    setHidden(action, true);
     setAttr(message, 'data-tone', 'hint');
     setText(message, hoverId ? hoverText(hoverId) : '');
     setTitle(message, hoverId ? hoverText(hoverId) : '');
   };
   onViewportHover((id) => { hoverId = id; paintHover(); });
-  onNotice(({ text, tone, over }) => {
-    if (!over) { say(text, tone); return; }
+  onNotice(({ text, tone, over, action: act }) => {
+    if (!over) { say(text, tone, act); return; }
     if (!noticeShown || message.textContent !== text) return;
     window.clearTimeout(timer);
     noticeShown = false;

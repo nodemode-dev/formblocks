@@ -14,7 +14,7 @@ Read `CLAUDE.md` first; its laws apply to every agent, whichever program it runs
 
 ## Using the running app
 
-`./formblocks mcp` is the MCP server on stdio; `.mcp.json`, `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` already name it for Claude Code, Codex, Cursor and Antigravity. `./formblocks claude`, `codex`, `cursor` or `antigravity` starts that program in the current folder with the server attached, and `./formblocks agents status` says, per program, whether it is found and where FormBlocks' server and skills are installed for it.
+`./formblocks mcp` is the MCP server on stdio; `.mcp.json`, `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` already name it for Claude Code, Codex, Cursor and Antigravity, and Grok reads `.mcp.json` as Claude Code does. `./formblocks claude`, `codex`, `cursor`, `antigravity` or `grok` starts that program in the current folder with the server attached, and `./formblocks agents status` says, per program, whether it is found and where FormBlocks' server and skills are installed for it.
 
 Where the skill packs are:
 
@@ -24,6 +24,7 @@ Where the skill packs are:
 | Codex | `.agents/skills`, with this file | `~/.agents/skills` |
 | Cursor | `.agents/skills`, with this file and `.cursor/rules/formblocks.mdc` | `~/.agents/skills` |
 | Antigravity | `.agents/skills`, with this file | `~/.gemini/config/skills` |
+| Grok | `.agents/skills`, with this file | not installed by `agents install` |
 
 The `formblocks-driving` pack says how to use the tools: placing and seating parts, moving them along a pointer ray, steps and walking them, the parts list and its CSV, and pictures an agent saves and reads back to check its own build (they need the window open, since the window draws them). The `formblocks-manual` pack makes a printable instruction booklet from a model's steps (a parts box per step, sub-assembly callouts, a bill of materials) and builds alongside it. The `formblocks-harness` pack is for changing this code. `./formblocks cli` runs any command from the shell and prints JSON. The two mirrors and `agents/manifest.json` are written by `./formblocks agents sync` from `skills/`; never edit them by hand.
 

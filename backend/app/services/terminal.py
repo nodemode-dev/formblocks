@@ -20,7 +20,7 @@ except ImportError:
 SCROLLBACK = 256 * 1024
 MIN_COLS, MIN_ROWS = 10, 4
 MAX_SESSIONS = 16
-RESTARTABLE = ("shell", "claude", "codex", "cursor", "antigravity")
+RESTARTABLE = ("shell", "claude", "codex", "cursor", "antigravity", "grok")
 ENGINE_SECRETS = ("FORMBLOCKS_TOKEN", "FORMBLOCKS_WINDOW_KEY_STDOUT", "FORMBLOCKS_WINDOW_CLAIM", "FORMBLOCKS_TAB_TOKEN", "FORMBLOCKS_MCP_URL")
 
 
@@ -83,7 +83,11 @@ def note_port(port: int | None) -> int:
 
 def login_shell() -> list[str]:
     if os.name == "nt":
-        return [os.environ.get("COMSPEC", "cmd.exe")]
+        comspec = os.environ.get("COMSPEC", "")
+        if os.path.isfile(comspec):
+            return [comspec]
+        powershell = shutil.which("powershell.exe")
+        return [powershell, "-NoLogo"] if powershell else ["cmd.exe"]
     shell = os.environ.get("SHELL") or shutil.which("bash") or "/bin/sh"
     return [shell, "-l"]
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 FORMBLOCKS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-FORMBLOCKS_WINDOW_PORT=5330
-FORMBLOCKS_PREVIEW_PORT=5331
-FORMBLOCKS_PORT="${FORMBLOCKS_PORT:-8330}"
+FORMBLOCKS_WINDOW_PORT=5410
+FORMBLOCKS_PREVIEW_PORT=5411
+FORMBLOCKS_PORT="${FORMBLOCKS_PORT:-8410}"
 export FORMBLOCKS_ROOT FORMBLOCKS_PORT
 app_say() { printf '[formblocks] %s\n' "$*"; }
 app_die() { printf '[formblocks] error: %s\n' "$*" >&2; exit 1; }
