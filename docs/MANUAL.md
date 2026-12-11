@@ -466,15 +466,16 @@ The 25,001-line question and the answer with `large` true (25,001 placements ope
 
 - **General**: **Another copy waits after a drop** (on at first start), **Snap**, **Grid step** (Stud, Plate or Fine) and **Overlap check**. Snap, grid step and overlap are the same switches as in the status bar, and the engine keeps them from one start to the next.
 - **Building**: the **Angle step** (90, 45, 22.5, 15, 5 or 1 degrees, the same setting as the status bar's and the A key) and **Dim earlier steps**, the same switch as the step strip's button.
-- **Appearance**: **Theme**, **Dark** or **Light**.
+- **General** also has **Add to the applications menu (AppImage)** when FormBlocks runs as a Linux AppImage: on, the app keeps an entry with its icon in your applications menu; off removes it.
+- **Appearance**: **Theme** (26 themes, FORM-DARK first), **Accent colour** (FormBlocks orange, Classic violet, six more or Custom) and **Interface size** (75, 90, 100, 110, 125 or 150%, or Custom from 50 to 200%).
 - **Keys**: a list of every command and the key it answers to, and where you change a key. Click a command's key, press the new one (Esc leaves it as it is) and the command answers to it from then on, with no reload. If the key already belongs to another command the page says so, as in "E is already the key of Next Pick Mode. Swap gives Next Pick Mode C instead; Cancel leaves both as they are.", and waits for **Swap** or **Cancel**. A command with no key shows **No key** and can be given one the same way.
-The arrow beside a changed key puts its first key back, **Reset this page** puts every command back ("Every command is back to its first key."), and a key the window needs for itself (one that moves the focus, opens a menu, reloads the window or opens the agent dock) is refused with a sentence. Your keys are kept in `settings.json` in the data folder. The keys work when the cursor is not in a text field. In the window, giving Next Pick Mode the key E worked and showed the arrow, and then giving Stamp the same key brought up the Swap and Cancel question quoted above (with Stamp's key C); pressing Swap, the reset buttons and the refused keys were not tried, and the Mac and Windows key rules were not run.
+The arrow beside a changed key puts its first key back, **Reset this page** puts every command back ("Every command is back to its first key."), and a key the window needs for itself (one that moves the focus, opens a menu, reloads the window or opens the agent dock) is refused with a sentence. Your keys are kept in `settings.json` in the data folder. The keys work when the cursor is not in a text field. In the window, giving Next Pick Mode the key E worked and showed the arrow, and then giving Stamp the same key brought up the Swap and Cancel question quoted above (with Stamp's key C); pressing Swap, the reset buttons and the refused keys were not tried.
 - **Library and agents**: **Library in use** (the update and the folder it is read from), **Whose work the parts are** (the library's credit and licence text), **Use another folder** (a folder holding `parts`, `p` and `LDConfig.ldr`), and **Check for an update**, which asks `library.ldraw.org` whether the archive has changed and downloads nothing. The choices about outside agent programs are not on this page; they are in the agent dock's menu (see below).
   Under them, **Shadow library (optional)**: a community-made library of connection data that you may add. Nothing is read until you **Fetch** it, after the consent shown beside the button, or choose a folder of yours with **Shadow library folder**. When it is in use and a model uses a part it covers, FormBlocks reads that part's data to add pins, pin holes, axles, axle holes, bars and clips it would otherwise miss; parts it does not cover connect as before. It is made and kept by a third party, not by FormBlocks: it may lag behind the parts library, may or may not be maintained, and a change on its side may break or change how parts connect. That is on its maintainers, not FormBlocks. **Remove** goes back to FormBlocks' own connections. An agent can read whether it is in use (`shadow.status`) but cannot fetch, choose or remove it.
 
 ### Themes
 
-FormBlocks starts dark. The sun or moon button in the top bar, the command **Switch Theme** and the Appearance page all switch between the **dark** and the **light** theme, and the choice is kept for the next start. The window reads the theme from one set of colour tokens, so everything changes together, the viewport's ground and background included. **Clear View** (Ctrl+\) hides or brings back both side columns when you want the model to fill the window.
+FormBlocks starts on **FORM-DARK**, the Form family's black theme, with an orange accent; if you used FormBlocks before 0.12.0 it keeps the dark theme and violet accent you had. Preferences, Appearance offers 26 themes, six of them light, among them **AMOLED Black**, black on every surface. The sun or moon button in the top bar and the command **Switch Theme** switch to **Light**, or from a light theme back to FORM-DARK. Text on the accent colour turns black or white, whichever reads better. The choices are kept for the next start. The window reads the theme from one set of colour tokens, so everything changes together, the viewport's ground and background included. **Clear View** (Ctrl+\) hides or brings back both side columns when you want the model to fill the window.
 
 The settings you choose are kept in `settings.json` in the data folder, together with your favourites, recent parts and the library folder.
 
@@ -584,7 +585,7 @@ You can build everything in this manual by hand. You can also ask an **agent** t
 
 ### What an agent program is
 
-An agent program is a separate program from another company that you talk to in words. You type "place a red 2 x 4 brick on the ground" and it works out the steps and does them. It does not draw on the screen; it sends commands to FormBlocks' engine, exactly the commands this window sends when you click, and the window shows each change as it happens. Everything it does can be undone with **Ctrl+Z** like your own work. FormBlocks works with four such programs:
+An agent program is a separate program from another company that you talk to in words. You type "place a red 2 x 4 brick on the ground" and it works out the steps and does them. It does not draw on the screen; it sends commands to FormBlocks' engine, exactly the commands this window sends when you click, and the window shows each change as it happens. Everything it does can be undone with **Ctrl+Z** like your own work. FormBlocks works with five such programs:
 
 | Program | Made by | Started with |
 | --- | --- | --- |
@@ -592,15 +593,16 @@ An agent program is a separate program from another company that you talk to in 
 | **Codex** | OpenAI | `codex` |
 | **Cursor** | Cursor (Anysphere) | `cursor-agent` |
 | **Antigravity** | Google | `agy` |
+| **Grok** (Grok Build) | xAI | `grok` |
 
-FormBlocks does not contain them and never installs one for you. They are the makers' programs, and each may ask you to sign in to an account with its maker before it will work; FormBlocks has no account of its own and never sees your sign-in. If a program is missing, the dock shows the one line that installs it and a **Copy** button, and runs nothing.
+FormBlocks does not contain them and installs one only when you press its **Install** button. They are the makers' programs, and each may ask you to sign in to an account with its maker before it will work (Grok needs a SuperGrok or X Premium+ plan); FormBlocks has no account of its own and never sees your sign-in. If a program is missing, the dock shows the line that installs it, a **Copy** button and an **Install** button, and runs nothing until you press it.
 
 ### The dock
 
 Press the **Agent Dock** button at the right of the top bar, or **Ctrl+J**. A panel opens at the bottom of the window (the button at its right edge moves it to the right side and back; drag its edge to resize it; **Hide** closes it). The first time, a five step guide offers to show you round; **Show me around** in the dock's menu brings it back.
 
 - **Chat** is a conversation with Claude Code in a single line: type under "Ask Claude Code about your model" and press Enter. A menu picks **Ask**, **Auto-accept edits** or **Plan** (Plan makes it propose before it acts), **Stop** stops it, **New Chat** starts over, and **Continue in Claude Code** carries the conversation into a terminal tab.
-- **Terminal tabs** run a real terminal inside the dock. **New Terminal** (the plus) opens a plain shell. The robot button opens **Claude Code** in its own tab, and the **More agents** menu (three dots) opens **Codex**, **Cursor** and **Antigravity** the same way. The tab starts the program in the right folder with FormBlocks connected, so you can type to it as you would in any terminal. **Restart this tab** starts the program again.
+- **Terminal tabs** run a real terminal inside the dock. **New Terminal** (the plus) opens a plain shell. The robot button opens **Claude Code** in its own tab, and the **More agents** menu (three dots) opens **Codex**, **Cursor**, **Antigravity** and **Grok** the same way. A program that is not on your computer has an **Install** button there (and Claude Code's note has one too): it runs the maker's own installer in a new tab, where you see the command, and opens the program when it is done. The command palette has **Install Claude Code**, **Install Codex**, **Install Cursor**, **Install Antigravity** and **Install Grok** as well. The tab starts the program in the right folder with FormBlocks connected, so you can type to it as you would in any terminal. **Restart this tab** starts the program again.
 - When Claude Code is installed but you have not signed in, the Chat line says so ("not signed in: run claude in a terminal and sign in with /login"). Open the Claude Code tab, type `/login` and follow the steps once.
 
 Each tab gets its own pass to FormBlocks, made when the tab opens and thrown away when it closes. The pass lets the program use the engine's commands and nothing else: it cannot reach your files through the window's own routes, and it cannot press the button that fetches the parts library.
@@ -610,11 +612,11 @@ Each tab gets its own pass to FormBlocks, made when the tab opens and thrown awa
 You can also start a program in your own terminal, outside the window, and have it use the running FormBlocks:
 
 ```
-./formblocks claude        # or codex, cursor, antigravity
+./formblocks claude        # or codex, cursor, antigravity, grok
 ./formblocks claude --print-config    # show how it would be started, and start nothing
 ```
 
-Each starts that program in the current folder with FormBlocks attached. Claude Code and Codex are given the connection on their command line and no file is changed. Cursor and Antigravity read a configuration file, so FormBlocks adds a `formblocks` entry to `.cursor/mcp.json` or `.agents/mcp_config.json` in the folder you are in, leaving every other entry as it was. `./formblocks agents status` says, for each program, whether it was found, its version, and where FormBlocks is registered with it; `./formblocks agents install` registers FormBlocks with all four for your user (`--dry-run` shows what it would do).
+Each starts that program in the current folder with FormBlocks attached. Claude Code and Codex are given the connection on their command line and no file is changed. Cursor, Antigravity and Grok read a configuration file, so FormBlocks adds a `formblocks` entry to `.cursor/mcp.json`, `.agents/mcp_config.json` or `.mcp.json` in the folder you are in, leaving every other entry as it was. `./formblocks agents status` says, for each program, whether it was found, its version, and where FormBlocks is registered with it; `./formblocks agents install` registers FormBlocks with Claude Code, Codex, Cursor and Antigravity for your user (`--dry-run` shows what it would do).
 
 An outside agent can read your model without asking. **When it asks to change the model, the window stops and asks you**, in a box in the middle of the window: "Allow an agent calling itself (name) to make changes in FormBlocks?" with **Deny**, **Allow once** and **Always allow all outside agents**. Nothing changes until you answer, and a question nobody answers within 90 seconds is a refusal. The box lists every argument of the call in full; a call too long to show is refused without asking. The name is only what the program calls itself, so FormBlocks never trusts it: **Always allow** allows this one tool, for every outside agent, until you set **Ask me each time** again. It is not offered for running a command by name or for a step that asks every time, such as Send to FormShot. An outside agent reads and writes files only in the open model's folder and FormBlocks' own agent folder, and never over a file that is already there.
 
@@ -627,7 +629,7 @@ All four programs were real programs when this manual was checked, and none was 
 
 ## What does not work yet
 
-This is 0.11.0, in active development and functional. Here is what is not there, and what is not proven.
+Here is what FormBlocks does not do yet, and what is not proven.
 
 **Not built in the window yet**
 
@@ -648,11 +650,10 @@ This is 0.11.0, in active development and functional. Here is what is not there,
 
 **Not proven**
 
-- Only Linux has run FormBlocks from source. macOS and Windows are made to work and have not been run, and no `.bat` file has been run. One desktop (Tauri) build has been made, on Linux only, unsigned (a deb, an rpm and an AppImage); each started its engine and drew the window under a virtual display, and a start that fails showed its reason in a dialog. No macOS or Windows desktop build, signing or updater has been run.
+- FormBlocks is built and released for macOS, Windows and Linux by FormCompiler. The app has no updater: a new version is a new download.
 - The window was run headless with software drawing, so how fast it draws on a real graphics card is not measured.
-- No agent program has been run signed in, so no real conversation has been seen with any of the four. The launcher and the dock's terminal on Windows, and a first message typed into a tab there, were made to work and checked only by taking the Windows paths on Linux; no `.bat` file has run.
+- No agent program has been run signed in for this manual, so no real conversation with any of the five is described here.
 - A very large model has not been timed in the window: a file of 25,001 part lines was opened by the engine in under a second, and in a headless window **Open anyway** was pressed and the engine had it open in about 11 seconds, but how long the window takes to draw it was not measured.
-- The Mac key rules (Cmd for Ctrl, the other modifier running nothing) and the Windows ones were not run on those systems.
 
 **Rough edges**
 

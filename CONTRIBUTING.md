@@ -34,7 +34,7 @@ Run what CI runs:
 ./formblocks agents check
 ```
 
-CI also boots the engine and probes `/api/health`, runs `bash -n` over the shell scripts, and fails on a long dash in tracked markdown or a pictograph in tracked text. A `desktop` job installs, freezes the engine and type checks the Tauri shell on macOS (Apple silicon and Intel) and Windows runners, so a change to `src-tauri/` or `setup/` is checked there too; that job builds no installer and nobody has yet run the app itself on macOS or Windows.
+CI also boots the engine and probes `/api/health`, runs `bash -n` over the shell scripts, and fails on a long dash in tracked markdown or a pictograph in tracked text. A `desktop` job installs, freezes the engine and type checks the Tauri shell on macOS (Apple silicon and Intel) and Windows runners, so a change to `src-tauri/` or `setup/` is checked there too; the installers are built and released for macOS, Windows and Linux by FormCompiler.
 
 - Keep each pull request to one change.
 - Write commit subjects the way the history does: `type(scope): lowercase sentence describing the effect (x.y.z)`, where `type` is one of feat, fix, docs, refactor, perf, chore, style, build or ci, a scope in brackets is always given, and the first word after the colon is lowercase. A subject that breaks this cannot be repaired once the history is signed. Leave the version alone; a maintainer bumps every version site together when releasing.
