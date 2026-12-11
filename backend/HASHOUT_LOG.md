@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The family finder is 1.2.0: no batch file goes through cmd.exe unchecked · 0.12.0 (app/services/agent_lookup.py)
+
+FormBlocks still carried the family finder at 1.0.1, whose `start_argv` put `cmd.exe /c` in front of any `.cmd` or `.bat` with no look at the words at all. Every `--version`, `auth status` and `login status` check went that way, and so would any start that used it. The file is now the family's 1.2.0, byte for byte (SHA-256 `83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b`): an npm, pnpm or bun shim is started as the node or bun script or the `.exe` it names, any other batch file goes through the interpreter only when `cmd_safe` passes every word (no `& | < > ^ ( ) ! % "` or control character, and a spaced program path only as the line's one quoted word), a spaced path is retried by its short 8.3 name, and a refusal is `CommandLineRefused`. It also brings Grok (`grok`, with its installers and folders), Cursor's Windows install line and `install_argv`. FormBlocks records no finder hashes (no check holds it to one), so there was no table to extend.
+
 ## A path is checked exactly as the command will use it · after 0.11.0 (app/automation/granted.py)
 
 `refusal` checked `given.strip()` while the command used the argument as sent, so a path with a leading or trailing space or newline was checked as one path and used as another. Now a path with surrounding white space, or with a `..` part, is refused, and the check runs on the argument exactly as given.
