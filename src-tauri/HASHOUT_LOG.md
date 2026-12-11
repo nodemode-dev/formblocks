@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The Windows installer stops the engine first · 0.12.0 (windows/hooks.nsh, tauri.conf.json)
+
+FormBlocks ships its engine as a separate program, `engine/formblocks-engine.exe` among the bundle's resources, which keeps running while the window is open and can outlive it for a moment. An installer that replaces its files while it runs stops with a "file in use" error. `windows/hooks.nsh` gives NSIS a pre-install and a pre-uninstall step that run `"$SYSDIR\taskkill.exe" /F /T /IM formblocks-engine.exe` (the system's own copy, by full path), drop its exit code (none running is fine) and wait 800 ms for the files to be let go, as formpdf does; `bundle.windows.nsis.installerHooks` names the file. Not run: no Windows installer is built here.
+
 ## macOS and Windows, read again for the first submission · 0.7.0 (tauri.conf.json, entitlements.plist, ../setup/, ../.github/workflows/ci.yml)
 
 Nothing of FormBlocks has been built on a Mac or on Windows, and no `.bat` file can run here. Read again on 27 November 2026 against formcompiler's `scripts/run_build.py` and `docs/REGISTRY.md`, FormCAD and FormVis:
