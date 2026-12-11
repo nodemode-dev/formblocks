@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The shell tab on Windows is the person's shell, started with no words · 0.12.0 (app/services/terminal.py)
+
+A shell tab on Windows started whatever `COMSPEC` said, or a bare `cmd.exe` when it was unset. It now starts `COMSPEC` only when that names a file that exists, else PowerShell (`powershell.exe -NoLogo`, found on the PATH), else `cmd.exe`. The shell gets no words of FormBlocks' own: the folder (the repository from source, the home folder in the desktop build, or `FORMBLOCKS_TERMINAL_DIR`), which may have spaces, is the pseudo-terminal's working folder, given to ConPTY as the process's folder, never a `cd` on a line the shell parses, so nothing in a folder name is read by cmd.exe. The same holds for the install tabs, which start `powershell.exe` with the maker's line as one `-Command` word. Not run on Windows.
+
 ## Every program start goes through finder 1.2.0, with files and typing where cmd.exe would refuse · 0.12.0 (app/services/agent_programs.py, chat.py; windows_start.py removed)
 
 `windows_start.py` was FormBlocks' own guard in front of cmd.exe from 0.5.0. It let a word with `&`, `|`, `<`, `>`, `(` or `)` through when the word also had a space, trusting the quotes, and it went through `call`, which reads the line twice. Finder 1.2.0 does the same job with the family's stricter rule (`cmd_safe`: no such character in any word, quoted or not) and the same npm, pnpm and bun shim reading, so the module is gone and every start, in the dock, in Chat and from the launcher, is `agent_lookup.start_argv`.
