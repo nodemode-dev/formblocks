@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## Interface size is the web view's own zoom · 0.12.0 (src/ui_scale.rs, src/main.rs, build.rs, capabilities/default.json)
+
+`ui_scale.rs` is the family's file: the scale (0.5 to 2) is kept in `ui-scale.json` in the config folder and applied with the web view's page zoom from the main window's `on_page_load`, before its other work, so a start or a reload draws at the kept size from the first frame and text stays sharp, with each monitor's own scaling still applied on top. `ui_scale_get` and `ui_scale_set` are app commands, so they are in `build.rs`'s manifest and allowed in the capability with `core:webview:allow-set-webview-zoom`. The minimum window size stays 720 by 480 logical pixels whatever the scale (the family's known limit).
+
 ## The AppImage adds itself to the applications menu · 0.12.0 (src/desktop_entry.rs, src/main.rs, build.rs, capabilities/default.json)
 
 A person who runs the AppImage had no menu entry: the deb and rpm install one, the AppImage cannot. `desktop_entry.rs` is the family's file: in `setup`, after the Wayland restart in `main()` has happened, `sync` writes `ai.nodemode.formblocks.desktop` into `$XDG_DATA_HOME/applications` (else `~/.local/share/applications`) pointing at `$APPIMAGE`, copies the AppImage's own hicolor icons beside it and asks `update-desktop-database` to refresh; a moved AppImage gets its entry rewritten on the next start, and outside an AppImage nothing happens. `desktop_entry_status` and `desktop_entry_set(on)` answer the window; off writes `desktop-entry-off` in the config folder and removes the entry and icons. On macOS and Windows the two commands answer "none" and change nothing. The window is a remote origin to Tauri here, so both commands are in `build.rs`'s app manifest and allowed in the capability like `app_ready`. The entry's comment is the catalogue summary's first clause, its categories Graphics, 3DGraphics and Education.

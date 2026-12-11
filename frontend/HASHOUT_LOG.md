@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Interface size: the family's scale module, booted first · 0.12.0 (src/ui/ui-scale.ts, boot-scale.ts, src/main.ts)
+
+`ui-scale.ts` is the family's module, unchanged. `boot-scale.ts` calls `bootScale()` and is the entry's first import, so in a browser the kept scale is set as CSS `zoom` on the root before any other module runs, while `#app` is still hidden; in the desktop app it does nothing, since the shell's page zoom is already on. FormBlocks had no size setting of its own, so there is nothing to carry over.
+
 ## The applications menu notice and switch · 0.12.0 (src/ui/desktop-entry.ts, notice.ts, status.ts, prefs.ts, strings.ts, src/io/dialog.ts, src/styles/status.css)
 
 At start the window asks the desktop shell `desktop_entry_status` once (`desktopCall`, which answers null in a browser). When the shell has just added FormBlocks to the applications menu (`added`), one notice says so in the status bar with a Remove button, which calls `desktop_entry_set(false)` and says the result. The status bar's notice was text only, so a notice may now carry one action: the message cell holds the text and a button that is hidden until a notice brings one, inside the cell's own grid column, so nothing else in the bar moves; a notice with an action stays until the next notice or the click, and the hover text that follows hides the button again. Preferences, General gets "Add to the applications menu (AppImage)", a switch whose row is in the page from the start, hidden unless the shell says it runs as an AppImage, and kept hidden by the page's search too. The status is kept once known, so opening Preferences draws the row in its final state.
