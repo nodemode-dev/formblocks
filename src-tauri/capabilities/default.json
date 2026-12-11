@@ -19,6 +19,8 @@
     "dialog:allow-open",
     "dialog:allow-save",
     "allow-app-ready",
-    "allow-set-window-title"
+    "allow-set-window-title",
+    "allow-desktop-entry-status",
+    "allow-desktop-entry-set"
   ]
 }

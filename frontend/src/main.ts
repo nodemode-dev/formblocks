@@ -5,6 +5,7 @@ import './ui/menu';
 import './ui/side-panel';
 import './ui/model-view';
 import './ui/status';
+import './ui/desktop-entry';
 import './ui/overlaps';
 import './dock-adapter';
 import { claimKey } from './io/api';

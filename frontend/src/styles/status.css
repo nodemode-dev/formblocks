@@ -41,7 +41,14 @@
 .ui-status-link[data-state="open"] .ui-status-dot { background: var(--ok); }
 .ui-status-link[data-state="connecting"] .ui-status-dot { background: var(--warn); }
 .ui-status-link[data-state="closed"] .ui-status-dot { background: var(--danger); }
-.ui-status-message { color: var(--text-secondary); }
+.ui-status-note { display: flex; align-items: center; column-gap: var(--space-2); }
+.ui-status-message { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary); }
+.ui-status-action {
+  flex: none; height: calc(var(--status-h) - var(--space-1)); padding: 0 var(--space-2); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-sm);
+  background: var(--surface-1); color: var(--text-primary); font: inherit; cursor: pointer;
+}
+.ui-status-action:hover { background: var(--bg-hover); }
+.ui-status-action[hidden] { display: none; }
 .ui-status-message[data-tone="error"] { color: var(--danger-text); }
 .ui-status-message[data-tone="ok"] { color: var(--ok); }
 .ui-status-rev, .ui-status-version { font-variant-numeric: tabular-nums; }

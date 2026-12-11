@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The applications menu notice and switch · 0.12.0 (src/ui/desktop-entry.ts, notice.ts, status.ts, prefs.ts, strings.ts, src/io/dialog.ts, src/styles/status.css)
+
+At start the window asks the desktop shell `desktop_entry_status` once (`desktopCall`, which answers null in a browser). When the shell has just added FormBlocks to the applications menu (`added`), one notice says so in the status bar with a Remove button, which calls `desktop_entry_set(false)` and says the result. The status bar's notice was text only, so a notice may now carry one action: the message cell holds the text and a button that is hidden until a notice brings one, inside the cell's own grid column, so nothing else in the bar moves; a notice with an action stays until the next notice or the click, and the hover text that follows hides the button again. Preferences, General gets "Add to the applications menu (AppImage)", a switch whose row is in the page from the start, hidden unless the shell says it runs as an AppImage, and kept hidden by the page's search too. The status is kept once known, so opening Preferences draws the row in its final state.
+
 ## Install buttons and Install commands · 0.12.0 (src/dock-adapter.ts, src/io/terminal-api.ts)
 
 The adapter gives the module `install(kind, {cols, rows})`, which posts to `/api/agents/install` and hands back the tab's record, so the dock shows an Install button on a missing program's More agents row and on Claude Code's not-installed note, runs the maker's line in a new tab and opens the program when the tab ends. The command palette gains Install Claude Code, Install Codex, Install Cursor, Install Antigravity and Install Grok (group Window), which open the dock without a new tab when it is hidden and call the module's own `install`, so the module's one-install-at-a-time rule holds for them too.

@@ -3,6 +3,7 @@ import { api, type GridStep, type ShadowStatus } from '../io/api';
 import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
 import { chordsOf, comboOf, commands, keyLabel, keySpoken, systemKey, type KeyMap, type WindowCommand } from './commands';
+import { entryNow, entryStatus, setEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
 import { arrowTurnKeys } from './edit-keys';
 import { el, isMac, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
@@ -128,6 +129,18 @@ class Preferences extends Dialog {
       row('overlap', T.overlap.label, T.overlap.note, overlap),
       row('overlap nested hollow', T.nested.label, T.nested.note, nested),
     );
+    const menuEntry = toggle(T.menuEntry.label);
+    const menuRow = row('applications menu desktop entry appimage launcher', T.menuEntry.label, T.menuEntry.note, menuEntry);
+    this.rows('general').append(menuRow);
+    const paintEntry = (): void => {
+      const s = entryNow();
+      menuRow.dataset.off = String(!s?.appimage);
+      setHidden(menuRow, !s?.appimage);
+      menuEntry.checked = !!s?.enabled;
+    };
+    menuEntry.addEventListener('change', () => { void setEntry(menuEntry.checked).then((ok) => { if (!ok) notice(S.desktopEntry.failed, 'error'); paintEntry(); }); });
+    paintEntry();
+    void entryStatus().then(paintEntry);
     const paint = (): void => {
       keep.checked = keepHolding();
       snap.checked = settings.value.snap;
@@ -421,7 +434,7 @@ class Preferences extends Dialog {
       const page = this.pages.get(p) as HTMLElement;
       let any = false;
       for (const r of Array.from(page.querySelectorAll<HTMLElement>('.ui-pref-row, .ui-pref-key'))) {
-        const hit = words.every((w) => (r.dataset.words ?? '').includes(w));
+        const hit = r.dataset.off !== 'true' && words.every((w) => (r.dataset.words ?? '').includes(w));
         setHidden(r, !hit);
         any ||= hit;
       }

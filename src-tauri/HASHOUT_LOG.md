@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The AppImage adds itself to the applications menu · 0.12.0 (src/desktop_entry.rs, src/main.rs, build.rs, capabilities/default.json)
+
+A person who runs the AppImage had no menu entry: the deb and rpm install one, the AppImage cannot. `desktop_entry.rs` is the family's file: in `setup`, after the Wayland restart in `main()` has happened, `sync` writes `ai.nodemode.formblocks.desktop` into `$XDG_DATA_HOME/applications` (else `~/.local/share/applications`) pointing at `$APPIMAGE`, copies the AppImage's own hicolor icons beside it and asks `update-desktop-database` to refresh; a moved AppImage gets its entry rewritten on the next start, and outside an AppImage nothing happens. `desktop_entry_status` and `desktop_entry_set(on)` answer the window; off writes `desktop-entry-off` in the config folder and removes the entry and icons. On macOS and Windows the two commands answer "none" and change nothing. The window is a remote origin to Tauri here, so both commands are in `build.rs`'s app manifest and allowed in the capability like `app_ready`. The entry's comment is the catalogue summary's first clause, its categories Graphics, 3DGraphics and Education.
+
 ## The AppImage uses the system's Wayland libraries · 0.12.0 (src/system_wayland.rs, src/main.rs)
 
 The Linux AppImage carries libwayland from the machine it was built on, and on a newer desktop the system's Mesa EGL driver, which loads libwayland-client on X11 too, then fails with "Could not create default EGL display: EGL_BAD_PARAMETER" before the window shows (FormVis issue #47). `system_wayland.rs` is FormVis 2.10.1's file with FormBlocks' names: inside an AppImage it finds the system's libwayland copies and starts the shell once more with them in `LD_PRELOAD`, which the web view's processes inherit; it is the first thing `main()` does on Linux, before the launch mark, so nothing runs twice. `FORMBLOCKS_BUNDLED_WAYLAND=1` keeps the AppImage's own copies. The deb and rpm use the system's libraries already and are not affected. Not run on a real Wayland desktop.

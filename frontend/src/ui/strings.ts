@@ -207,6 +207,7 @@ export const S = {
     keep: { label: 'Another copy waits after a drop', note: 'After a part is dropped, another of the same part stays under the pointer until Esc.' },
     snap: { label: 'Snap', note: 'Parts seat on each other\'s studs. Kept for new models.' },
     grid: { label: 'Grid step', note: 'How far a part moves when it does not seat: Stud 20 LDU, Plate 10, Fine 1.' },
+    menuEntry: { label: 'Add to the applications menu (AppImage)', note: 'Keeps FormBlocks in your applications menu, pointing at this AppImage, with its icon. Off removes the entry.' },
     overlap: { label: 'Overlap check', note: 'Keep parts from being put inside each other: a part may not cut more than 1 LDU into another. A guide, not a proof.' },
     nested: { label: 'Report nested pairs', note: 'Also report parts that sit in another part\'s hollow by design, such as a rim in its tyre. Off reports only real overlaps, the proposed default.' },
     theme: { label: 'Theme', note: 'The window\'s colours.', dark: 'Dark', light: 'Light' },
@@ -265,6 +266,12 @@ export const S = {
     library: 'Parts library update {update}, read from {folder}.',
     noLibrary: 'No parts library yet. The library card in the viewport finds or fetches one.',
     licence: 'FormBlocks is licensed under Apache-2.0.',
+  },
+  desktopEntry: {
+    added: 'FormBlocks was added to your applications menu. You can remove it now or turn this off at any time in Settings.',
+    remove: 'Remove',
+    removed: 'FormBlocks was removed from your applications menu. Preferences, General turns it back on.',
+    failed: 'The applications menu entry could not be changed.',
   },
   view: {
     fit: { title: 'Fit', summary: 'Move the camera so every visible part fills the view.' },
