@@ -331,6 +331,7 @@ export const S = {
     saved: 'Saved this view as {name}.',
   },
   start: {
+    by: 'by nodemode.ai',
     title: 'Start building',
     lead: 'Pick a part in the palette on the left, then click in the viewport to drop it. R turns it, Esc lets go.',
     newModel: 'New model',

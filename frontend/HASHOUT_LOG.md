@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The start card carries the family's brand line · 0.12.0 (src/ui/start-card.ts, strings.ts, src/styles/card.css)
+
+FormBlocks has no home screen with a side panel: a new window opens on the model view, with the start card in the viewport while the model is empty. The family's home header (FormDeck's `fd-home-brand`: the app's mark, its name, "by nodemode.ai") is therefore the start card's first line, written into the card's markup before it is shown, at the mark's token size, so the card is drawn once in its final size. About already showed the version from `version.ts` and is unchanged.
+
 ## 26 themes, FORM-DARK and an accent colour · 0.12.0 (index.html, src/styles/themes.css, tokens.css, controls.css, src/ui/theme-list.ts, themes.ts, prefs.ts, topbar.ts, strings.ts, src/view/index.ts, turn-wire.ts)
 
 The window had two themes, FormBlocks' own dark and light. It now offers the family's 26: its own dark (kept as "FormBlocks Dark", the one theme not in the family set), its light (the family's Light has the same colours, so the id `light` keeps FormBlocks' block) and 24 more from the family set, which drops only Cocoa to stay at 26; six are light. The family's variables are FormBlocks' own names (`--bg-*`, `--border-*`, `--text-*`), so `themes.css` is one `:root[data-theme]` block per theme, written from the family table with `--bg-node` as `--surface-2` and `--canvas-bg` as `--view-bg`; the family's `--grid-color` (often see-through) and `--node-shadow` are left out, since the model view samples its colours as opaque ones and would draw a see-through grid white. A light theme also sets `data-light`, which takes the light block's status colours, shadows and colour scheme. FORM-DARK and AMOLED Black are black on every surface: their secondary, tertiary, input, surface and view colours are all `#000000` (checked in Chrome: no visible element larger than 150 by 30 pixels has another background).

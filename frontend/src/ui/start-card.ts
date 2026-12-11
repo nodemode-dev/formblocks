@@ -14,6 +14,7 @@ const SHOWN = 5;
 
 onShellMounted(({ hosts }) => {
   const card = el(`<section class="ui-card ui-start-card" role="region" aria-labelledby="ui-start-title" hidden>
+<div class="ui-start-brand"><img class="ui-start-mark" src="/mark.png" width="24" height="24" alt="" decoding="sync">${S.app} <span translate="no">${T.by}</span></div>
 <h2 class="ui-card-title" id="ui-start-title">${T.title}</h2>
 <p class="ui-card-lead">${T.lead}</p>
 <div class="ui-card-row"><button class="ui-btn ui-start-new" type="button">${icon('fileNew')}<span>${T.newModel}</span></button><button class="ui-btn ui-start-open" type="button">${icon('open')}<span>${T.open}</span></button></div>
