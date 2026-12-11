@@ -1,6 +1,6 @@
 # The agent dock in FormBlocks
 
-FormBlocks carries the Form family's agent dock, the shared module in `frontend/src/dock/` (version 2.3.0, the same bytes in every app, checked against its `MANIFEST.json` by `./formblocks agents check`). The dock is a panel at the bottom or the right of the window with terminal tabs, Chat, and a tab for each of four agent programs: Claude Code (`claude`), Codex (`codex`), Cursor (`cursor-agent`) and Antigravity (`agy`). The module never talks to the engine itself; `frontend/src/dock-adapter.ts` turns its calls into the engine's routes, and the engine meets the module's `CONTRACT.md`. This page says what each program gets, clause by clause, and what was run in this build to show it. It was written for 0.4.0 and brought up to date on 27 November 2026 for 0.5.0 and again for 0.7.0.
+FormBlocks carries the Form family's agent dock, the shared module in `frontend/src/dock/` (version 2.3.0, the same bytes in every app, checked against its `MANIFEST.json` by `./formblocks agents check`). The dock is a panel at the bottom or the right of the window with terminal tabs, Chat, and a tab for each of five agent programs: Claude Code (`claude`), Codex (`codex`), Cursor (`cursor-agent`), Antigravity (`agy`) and Grok (`grok`). The module never talks to the engine itself; `frontend/src/dock-adapter.ts` turns its calls into the engine's routes, and the engine meets the module's `CONTRACT.md`. This page says what each program gets, clause by clause, and what was run in this build to show it. It was written for 0.4.0 and brought up to date on 27 November 2026 for 0.5.0 and again for 0.7.0.
 
 ## Each program
 
@@ -18,6 +18,8 @@ FormBlocks carries the Form family's agent dock, the shared module in `frontend/
 | For this user everywhere (`./formblocks agents install`) | `claude mcp add --scope user formblocks`, skill in `~/.claude/skills` | `[mcp_servers.formblocks]` in `~/.codex/config.toml`, skill in `~/.agents/skills` | `~/.cursor/mcp.json`, skill in `~/.agents/skills` | `~/.gemini/config/mcp_config.json`, skill in `~/.gemini/config/skills` |
 | Proven here on 27 November 2026 (0.5.0) | Real program, version 2.1.332, not signed in | Real program from the npm registry, version 0.172.0, in a scratch npm prefix, not signed in | Real program from Cursor's installer, version 2026.11.22-e9042b2, in a scratch home, not signed in | Real program from Antigravity's installer, version 1.5.18, in a scratch home, not signed in |
 
+Grok (since 0.12.0) is found the same way with `FORMBLOCKS_GROK_BIN`; its install line is `curl -fsSL https://x.ai/cli/install.sh | bash` (Windows: `irm https://x.ai/cli/install.ps1 | iex`) and signed in is null. Its dock tab works in `agent-tabs/grok` in the data folder (0700), whose `.mcp.json` (0600) holds `formblocks_tab` as `type` `http` with the address and the tab's token, every other entry kept and the entry taken out when the tab closes, beside the same `AGENTS.md` and packs as Cursor's folder. Outside the window `./formblocks grok` adds `formblocks` to `.mcp.json` of the current folder when missing; this checkout's `.mcp.json` already names it.
+
 `./formblocks agents status` prints the same per program for the computer it runs on: found or not, the path and version, where a `formblocks` server is registered (the repository's file and the user's own), where the driving skill is, which instruction files the repository gives it, and how it is started in the dock and outside it (`--json` for one object).
 
 A tab's token is made when the tab opens, is good only for `/mcp`, and is revoked when the tab closes. It is never an argument of the program and never accepted on the person's routes under `/api`. A plain shell tab gets no token and no MCP address, and the engine removes its own secrets (the window key, an inherited tab token and address, the keys of `backend/.env`) from every child's environment.
@@ -28,12 +30,12 @@ A tab's token is made when the tab opens, is good only for `/mcp`, and is revoke
 | --- | --- | --- |
 | 1. The caller | The holder of the window key; a tab's token is refused (403) on every dock route | `backend/app/core/guard.py` |
 | 2. Stream authentication | The window key as `?token=` on the websocket; no tickets | `frontend/src/io/api.ts`, `guard.py` |
-| 3. The record | `{id, title, alive, kind, tip}`; kinds `shell`, `claude`, `codex`, `cursor`, `antigravity` and `agent` | `backend/app/services/terminal.py` |
+| 3. The record | `{id, title, alive, kind, tip}`; kinds `shell`, `claude`, `codex`, `cursor`, `antigravity`, `grok` and `agent` | `backend/app/services/terminal.py` |
 | 4. Open | `POST /api/terminal` and `/api/terminal/agent`; sizes clamped; a prompt is typed into a running Claude Code tab, and on Windows, when the program is a `.cmd` or `.bat` file, into the new tab once the program has started, never onto the command interpreter's line; `resume` always makes a new tab | `backend/app/routers/terminal.py`, `agent_programs.py` |
 | 5. Restart | Same id, program started again, screen cleared; a Claude Code tab's first prompt is not sent again | `terminal.py`, `agent_programs.py` |
 | 6. Close | Kills the program, safe to repeat | `terminal.py` |
 | 7 to 9. The channel | Scrollback replayed on every attach, `exit` frame at once for an ended program, input and resize frames, a slow reader loses output | `routers/terminal.py` |
-| 10. Status | `GET /api/agents/status`: the four programs in one call, cached for a minute, `note` a short sentence for a missing or broken program | `agent_programs.py` |
+| 10. Status | `GET /api/agents/status`: the five programs in one call, cached for a minute, `note` a short sentence for a missing or broken program | `agent_programs.py` |
 | 11. Launching | See the table above | `agent_programs.py`, `terminal.py` |
 | 12. Chat | Claude Code in stream mode at `/api/agent/claude`; no `meter` and no `lead` | `backend/app/services/chat.py` |
 | 13. Refusals | 401 and 403 refused, 424 not installed, 409 busy, 503 no PTY library | `routers/terminal.py`, `frontend/src/dock-adapter.ts` |

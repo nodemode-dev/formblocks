@@ -13,9 +13,9 @@ sys.path.insert(0, HERE)
 import agents
 
 LOOKUP = os.path.join(ROOT, "backend", "app", "services", "agent_lookup.py")
-KINDS = ("claude", "codex", "cursor", "antigravity")
-OVERRIDES = {"claude": "FORMBLOCKS_CLAUDE_BIN", "codex": "FORMBLOCKS_CODEX_BIN", "cursor": "FORMBLOCKS_CURSOR_BIN", "antigravity": "FORMBLOCKS_ANTIGRAVITY_BIN"}
-FILES = {"cursor": (".cursor", "mcp.json"), "antigravity": (".agents", "mcp_config.json")}
+KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
+OVERRIDES = {"claude": "FORMBLOCKS_CLAUDE_BIN", "codex": "FORMBLOCKS_CODEX_BIN", "cursor": "FORMBLOCKS_CURSOR_BIN", "antigravity": "FORMBLOCKS_ANTIGRAVITY_BIN", "grok": "FORMBLOCKS_GROK_BIN"}
+FILES = {"cursor": (".cursor", "mcp.json"), "antigravity": (".agents", "mcp_config.json"), "grok": (".mcp.json",)}
 SKILL = agents.USE_SKILLS[0]
 WINDOWS_START = os.path.join(ROOT, "backend", "app", "services", "windows_start.py")
 MESSAGE_VARS = ("FORMBLOCKS_MESSAGE", "FORMBLOCKS_MESSAGE_FILE")
@@ -84,6 +84,9 @@ def first_message(rest: list[str]) -> tuple[list[str], str | None]:
 def placed(kind: str, options: list[str], message: str | None) -> list[str]:
     if message is None:
         return list(options)
+    if kind == "grok":
+        say("Grok is started without the first message; type it once Grok is ready.")
+        return list(options)
     if kind == "antigravity":
         return [*options, f"--prompt-interactive={message}"]
     if kind == "cursor":
@@ -124,12 +127,14 @@ def skill_hint(kind: str, folder: Path) -> str | None:
     places = [folder / (".claude" if kind == "claude" else ".agents") / "skills", agents.user_skills(kind, home)]
     if any((p / SKILL / "SKILL.md").is_file() for p in places):
         return None
+    if kind == "grok":
+        return f"the {SKILL} skill is not in this folder's .agents/skills; Grok's tab in the window's agent dock has it"
     return f"the {SKILL} skill is not installed where this program looks for skills; ./formblocks agents install {kind} copies it for this user"
 
 
 def main(argv: list[str]) -> int:
     if not argv or argv[0] not in KINDS:
-        say("usage: ./formblocks claude|codex|cursor|antigravity [--print-config] [arguments for the program]")
+        say("usage: ./formblocks claude|codex|cursor|antigravity|grok [--print-config] [arguments for the program]")
         return 2
     kind, rest = argv[0], argv[1:]
     dry = bool(rest) and rest[0] == "--print-config"

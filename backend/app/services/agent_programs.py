@@ -11,8 +11,8 @@ from app.core import config, guard
 from app.services import agent_lookup, terminal, windows_start
 
 CONTRACT = "2.3.0"
-KINDS = ("claude", "codex", "cursor", "antigravity")
-OVERRIDES = {"claude": ("FORMBLOCKS_CLAUDE_BIN",), "codex": ("FORMBLOCKS_CODEX_BIN",), "cursor": ("FORMBLOCKS_CURSOR_BIN",), "antigravity": ("FORMBLOCKS_ANTIGRAVITY_BIN",)}
+KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
+OVERRIDES = {"claude": ("FORMBLOCKS_CLAUDE_BIN",), "codex": ("FORMBLOCKS_CODEX_BIN",), "cursor": ("FORMBLOCKS_CURSOR_BIN",), "antigravity": ("FORMBLOCKS_ANTIGRAVITY_BIN",), "grok": ("FORMBLOCKS_GROK_BIN",)}
 SHELL_WAIT = 10.0
 CHECK_WAIT = 15.0
 CACHE_SECONDS = 60.0
@@ -21,11 +21,12 @@ TOKEN_VAR = "FORMBLOCKS_TAB_TOKEN"
 MCP_URL_VAR = "FORMBLOCKS_MCP_URL"
 HEADER = "X-FormBlocks-Token"
 SCOPE = ("/mcp",)
-OWN_FOLDER = ("cursor", "antigravity")
+OWN_FOLDER = ("cursor", "antigravity", "grok")
+TAB_FILES = {"antigravity": (".agents", "mcp_config.json"), "grok": (".mcp.json",)}
 SKILL = "formblocks-driving"
 SKILLS = (SKILL, "formblocks-manual")
 SKIP_FILES = {".DS_Store"}
-TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
+TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
 NOTE = ("You are running in a tab of the agent dock inside FormBlocks, the app open on this computer. "
         "The formblocks_tab MCP server is that window's engine: its formblocks_* and cmd_* tools act on the brick model shown there, and the person sees every change. "
         "Use the formblocks-driving skill when it is available.")
@@ -123,19 +124,25 @@ def _servers(path: Path) -> dict:
     return data
 
 
-def antigravity_file(folder: Path) -> Path:
-    return folder / ".agents" / "mcp_config.json"
+def tab_file(kind: str, folder: Path) -> Path:
+    return folder.joinpath(*TAB_FILES[kind])
 
 
-def write_antigravity(folder: Path, port: int, token: str) -> None:
-    path = antigravity_file(folder)
+def tab_entry(kind: str, port: int, token: str) -> dict:
+    if kind == "grok":
+        return {"type": "http", "url": mcp_url(port), "headers": {HEADER: token}}
+    return {"serverUrl": mcp_url(port), "headers": {HEADER: token}}
+
+
+def write_tab_file(kind: str, folder: Path, port: int, token: str) -> None:
+    path = tab_file(kind, folder)
     data = _servers(path)
-    data.setdefault("mcpServers", {})[SERVER] = {"serverUrl": mcp_url(port), "headers": {HEADER: token}}
+    data.setdefault("mcpServers", {})[SERVER] = tab_entry(kind, port, token)
     _write_private(path, data)
 
 
-def remove_antigravity(folder: Path, token: str) -> None:
-    path = antigravity_file(folder)
+def remove_tab_file(kind: str, folder: Path, token: str) -> None:
+    path = tab_file(kind, folder)
     try:
         data = _servers(path)
         entry = data.get("mcpServers", {}).get(SERVER)
@@ -261,7 +268,7 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
         folder = own or Path(terminal.workdir())
         token = guard.issue_run_token(SCOPE, kind)
         env = agent_lookup.child_env(found.path, base=terminal.base_env(), extra={TOKEN_VAR: token, MCP_URL_VAR: mcp_url(port)}, shell_timeout=SHELL_WAIT)
-        filed = kind == "antigravity"
+        filed = kind in TAB_FILES
         try:
             argv = start_words(found.path, extra, env)
             if own:
@@ -269,12 +276,12 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
             if kind == "cursor":
                 write_cursor(own)
             if filed:
-                write_antigravity(own, port, token)
+                write_tab_file(kind, own, port, token)
             session = terminal.open_session(str(folder), cols, rows, found.title, argv, env, kind)
         except BaseException:
             guard.revoke_run_token(token)
             if filed:
-                remove_antigravity(own, token)
+                remove_tab_file(kind, own, token)
             raise
         if kind == "claude" and prompt:
             session.argv = start_words(found.path, claude_args(port, None, resume), env)
@@ -282,5 +289,5 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
             type_when_ready(session, typed)
         session.on_close.append(lambda: guard.revoke_run_token(token))
         if filed:
-            session.on_close.append(lambda: remove_antigravity(own, token))
+            session.on_close.append(lambda: remove_tab_file(kind, own, token))
         return session.describe()

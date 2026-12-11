@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -e
+source "$(dirname "$0")/lib.sh"
+app_venv
+export FORMBLOCKS_CALLER_DIR="${FORMBLOCKS_CALLER_DIR:-$PWD}"
+cd "$FORMBLOCKS_ROOT"
+exec python setup/agent_launch.py grok "$@"

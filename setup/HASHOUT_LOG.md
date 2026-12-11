@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## Grok is the fifth arm · 0.12.0 (agent_launch.py, grok, grok.bat, ../formblocks, ../formblocks.bat, agents.py)
+
+`./formblocks grok` (and `formblocks.bat grok`) starts Grok Build (`grok`, `FORMBLOCKS_GROK_BIN`) in the caller's folder the way the Cursor and Antigravity arms start theirs: Grok reads a project's `.mcp.json` in Claude Code's format, so the arm adds `formblocks` there when it is missing and keeps every other entry; this checkout's own `.mcp.json` already names it. Grok's own documentation names no first-prompt option this arm could rely on, so a first message is not passed: the arm says to type it once Grok is ready. `agents check` now writes and removes a Grok tab's `.mcp.json` entry beside Antigravity's and holds both to mode 0600 and to taking out only their own entry. `agents install` and `agents status` stay with the four programs whose user-wide files are documented; Grok in this folder or in the dock needs neither.
+
 ## The check workflow runs the window authority and MCP tests · after 0.11.0 (.github/workflows/ci.yml)
 
 The backend job installs `backend/requirements-dev.txt` (pytest and httpx, tests only, never in a build) and runs `python -m pytest -q tests` in `backend/`: the window key's handoff, what the agent key opens, consent, the tools' hints and the granted folders.

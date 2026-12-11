@@ -7,6 +7,7 @@ if /i "%CMD%"=="claude" goto :agent
 if /i "%CMD%"=="codex" goto :agent
 if /i "%CMD%"=="cursor" goto :agent
 if /i "%CMD%"=="antigravity" goto :agent
+if /i "%CMD%"=="grok" goto :agent
 if /i "%CMD%"=="cli" goto :engine
 if /i "%CMD%"=="mcp" goto :engine
 set "ARG=%~2"
@@ -52,5 +53,5 @@ exit /b 0
 :usage
 echo formblocks.bat [command]
 echo   boot ^| install [--lite] ^| install-desktop ^| backend ^| frontend ^| build ^| serve ^| freeze
-echo   desktop dev ^| desktop build [--config file] ^| doctor ^| mcp ^| cli [command] ^| agents sync^|check^|status^|install [--dry-run] ^| claude^|codex^|cursor^|antigravity [--print-config] ^| clean [--all] ^| version ^| help
+echo   desktop dev ^| desktop build [--config file] ^| doctor ^| mcp ^| cli [command] ^| agents sync^|check^|status^|install [--dry-run] ^| claude^|codex^|cursor^|antigravity^|grok [--print-config] ^| clean [--all] ^| version ^| help
 exit /b 0
