@@ -1,6 +1,6 @@
 # The agent dock in FormBlocks
 
-FormBlocks carries the Form family's agent dock, the shared module in `frontend/src/dock/` (version 2.3.0, the same bytes in every app, checked against its `MANIFEST.json` by `./formblocks agents check`). The dock is a panel at the bottom or the right of the window with terminal tabs, Chat, and a tab for each of five agent programs: Claude Code (`claude`), Codex (`codex`), Cursor (`cursor-agent`), Antigravity (`agy`) and Grok (`grok`). The module never talks to the engine itself; `frontend/src/dock-adapter.ts` turns its calls into the engine's routes, and the engine meets the module's `CONTRACT.md`. This page says what each program gets, clause by clause, and what was run in this build to show it. It was written for 0.4.0 and brought up to date on 27 November 2026 for 0.5.0 and again for 0.7.0, and for 0.12.0 (Grok, the Install buttons and finder 1.2.0) on 11 December 2026.
+FormBlocks carries the Form family's agent dock, the shared module in `frontend/src/dock/` (version 2.3.1, the same bytes in every app, checked against its `MANIFEST.json` by `./formblocks agents check`). The dock is a panel at the bottom or the right of the window with terminal tabs, Chat, and a tab for each of five agent programs: Claude Code (`claude`), Codex (`codex`), Cursor (`cursor-agent`), Antigravity (`agy`) and Grok (`grok`). The module never talks to the engine itself; `frontend/src/dock-adapter.ts` turns its calls into the engine's routes, and the engine meets the module's `CONTRACT.md`. This page says what each program gets, clause by clause, and what was run in this build to show it. It was written for 0.4.0 and brought up to date on 27 November 2026 for 0.5.0 and again for 0.7.0, and for 0.12.0 (Grok, the Install buttons and finder 1.2.0) on 11 December 2026.
 
 ## Each program
 
@@ -41,7 +41,7 @@ A tab's token is made when the tab opens, is good only for `/mcp`, and is revoke
 | 13. Refusals | 401 and 403 refused, 424 not installed, 409 busy, 503 no PTY library | `routers/terminal.py`, `frontend/src/dock-adapter.ts` |
 | 14. Availability | The adapter reads `GET /api/terminal/contract` at mount: only Chat without a PTY library | `dock-adapter.ts` |
 | 15. Outside agents | The question in the window (deny, once, always), withdrawn on the live channel, listed again after a reload; the standing choice sealed in the data folder and set in the Outside agents dialog from the dock's menu | `backend/app/services/consent.py`, `frontend/src/io/outside-agents.ts`, `frontend/src/dock-outside.ts` |
-| 16. Versions | `2.3.0` in `/api/terminal`, `/api/terminal/contract` and `/api/agents/status`; an older engine offers fewer tabs | `agent_programs.py`, `dock-adapter.ts` |
+| 16. Versions | `2.3.1` in `/api/terminal`, `/api/terminal/contract` and `/api/agents/status`; an older engine offers fewer tabs | `agent_programs.py`, `dock-adapter.ts` |
 | 2.1.0 | The app's words, `openSettings`, the ask line on Claude Code | `dock-adapter.ts` |
 | 2.2.0 | Antigravity listed in `tabs()` and reported in status; part names used by the checks below | `dock-adapter.ts`, `agent_programs.py` |
 | 2.2.1 | The module's guide names the other three programs; nothing for the adapter to change | |
