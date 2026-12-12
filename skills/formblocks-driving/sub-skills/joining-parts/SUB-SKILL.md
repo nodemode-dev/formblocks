@@ -59,7 +59,9 @@ Seen in the engine: a 1 x 1 brick (3005) tipped 63 degrees about x, joined by it
 
 Kinds `ball` and `ball_socket` (joint-8, radius 8 LDU), found on 45 library parts: 14417 (ball on the side), 14418 and 14704 (sockets), 14419 (a ball and a socket), 3170, 22484, 63082 and more. They seat in `part.place` and `part.fit` like studs, in any rotation, since a ball turns every way: a second 14419 held 30 degrees turned about y near the first one's ball seated with its socket on the ball. `part.pivot` on a part hanging on one ball answers `kind` `ball` with the ball's centre, and a turn about it is refused at the ground rather than lifted off the ball. A socket's edge does not limit a turn; check with `overlap.check`.
 
-Tow balls (such as `3731`) are balls of the same size. The tow ball sockets `3183a`, `3183b`, `3183c`, `3730`, `3491` and `3613` have a `ball_socket` from the engine's measured corrections, so `part.place_joined` puts one onto a tow ball: seen in the engine, each joined a `3731`'s ball, way 0 of 24. Other tow ball sockets (`3779`, `30396`, `51482` and kin) answer that they have no connector that joins a ball; place them by position and say so.
+Tow balls (such as `3731`) are balls of the same size. The tow ball sockets `3183a`, `3183b`, `3183c`, `3730`, `3491` and `3613` have a `ball_socket` from the engine's measured corrections, so `part.place_joined` puts one onto a tow ball: seen in the engine, each joined a `3731`'s ball, way 0 of 24. The other tow ball sockets (`3779`, `30396`, `51482`, `6571`) answer that they have no connector that joins a ball, because their shapes have no place a tow ball fits. Place them by position and say so.
+
+To line up one connector of a copy with another part, which the person may call connecting one snap point to another: `part.duplicate` with no `delta` (Duplicate in Place, Ctrl+Shift+D in the window), then `part.join` with the copy's id and connector and the target's. The copy may start on top of its original even with the overlap check on.
 
 ## What the person sees
 

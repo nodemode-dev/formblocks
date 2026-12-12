@@ -133,6 +133,8 @@
       "cmd_view_display",
       "cmd_view_display_get",
       "cmd_view_display_reset",
+      "cmd_view_panel_widths",
+      "cmd_view_panel_widths_get",
       "cmd_views_delete",
       "cmd_views_goto",
       "cmd_views_list",
@@ -177,6 +179,7 @@
       "cmd_step_list",
       "cmd_submodel_list",
       "cmd_view_display_get",
+      "cmd_view_panel_widths_get",
       "cmd_views_list"
     ],
     "approval_gated": [

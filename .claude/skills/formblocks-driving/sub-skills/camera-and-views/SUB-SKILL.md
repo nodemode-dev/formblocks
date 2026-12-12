@@ -1,6 +1,6 @@
 ---
 name: camera-and-views
-description: Moves and reads the FormBlocks camera and keeps saved views of the open model with camera.get, camera.set, camera.view, camera.fit, camera.orbit, camera.pan, camera.zoom, camera.projection and the views.* commands. Use when asked to look at a model from the front, top or a corner, to frame a selection, to orbit, zoom or pan, to switch perspective and orthographic, or to save, list, go to, rename, move or delete a named view, or to draw a picture from one; also a step's own camera (step.camera_set, step.camera_clear) and how the viewport draws (view.display: wireframe, see-through, flat, background, highlight, lighting, grid).
+description: Moves and reads the FormBlocks camera and keeps saved views of the open model with camera.get, camera.set, camera.view, camera.fit, camera.orbit, camera.pan, camera.zoom, camera.projection and the views.* commands. Use when asked to look at a model from the front, top or a corner, to frame a selection, to orbit, zoom or pan, to switch perspective and orthographic, or to save, list, go to, rename, move or delete a named view, or to draw a picture from one; also a step's own camera (step.camera_set, step.camera_clear) and how the viewport draws (view.display: wireframe, see-through, flat, background, highlight, lighting, grid, smooth shading), and the widths of the side panels (view.panel_widths).
 ---
 
 # Camera and saved views
@@ -48,7 +48,9 @@ A step may carry its own camera. `step.camera_set` keeps the camera as it is for
 
 ## Display
 
-How the viewport draws is the person's setting, not the model's: `view.display` takes any of `style` (`edges`, `shaded`, `flat`, `wireframe`, `xray`), `background` (`theme`, `white`, `solid`, `gradient`) with `colour` `#rrggbb`, `highlight` (`tint`, `outline`, `off`), `lighting` (`studio`, `bright`, `dramatic`), `grid` and `axes`; `view.display_get` reads it and `view.display_reset` puts it back. They are view commands and never ask, but change only what the person asked for, and say what you changed: the setting outlives the conversation. Pictures follow the style, highlight and lighting.
+How the viewport draws is the person's setting, not the model's: `view.display` takes any of `style` (`edges`, `shaded`, `flat`, `wireframe`, `xray`), `background` (`theme`, `white`, `solid`, `gradient`) with `colour` `#rrggbb`, `highlight` (`tint`, `outline`, `off`), `lighting` (`studio`, `bright`, `dramatic`), `grid`, `axes` and `smooth` (smooth shading, on by default since 0.14.0: curved surfaces are shaded smoothly across their facets, while corners the parts mark with edge lines and any bend sharper than 60 degrees stay sharp; `false` shades every facet flat); `view.display_get` reads it and `view.display_reset` puts it back. They are view commands and never ask, but change only what the person asked for, and say what you changed: the setting outlives the conversation. Pictures follow the style, highlight and lighting.
+
+The side panels' widths are the person's setting too. The person drags the edge of the parts panel or of the right column, or uses Left and Right on that edge, and a double-click puts it back. `view.panel_widths` sets `parts` and `right` in pixels from 200 to 800 (0 puts a panel back to the window's own width), and `view.panel_widths_get` reads them (null is the window's own). A wider parts panel shows more part pictures in a row: 3 at 272 pixels and 5 at 432 in the 1400 pixel window. Ask before changing it, as for any kept setting.
 
 ## Traps
 
