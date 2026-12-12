@@ -17,6 +17,7 @@ import './view-keys';
 import './about';
 import './prefs';
 import './splits';
+import './side-widths';
 import './picture-agent';
 import './picture';
 import './camera-sync';

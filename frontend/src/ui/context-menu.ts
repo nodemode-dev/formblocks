@@ -62,6 +62,7 @@ function partActions(clicked: string, ids: string[]): RowAction[] {
     windowAction('edit.cut', '', 'delete'),
     windowAction('edit.paste', T.pasteHere, 'duplicate'),
     windowAction('edit.duplicate', '', 'duplicate'),
+    windowAction('edit.duplicateInPlace', '', 'duplicate'),
     engineAction('delete', titled('edit.delete', T.del), 'delete', commands.get('edit.delete')?.keys, T.delHint, () => runCommand('part.delete', { ids })),
     engineAction('hide', titled('edit.hide', T.hide), 'eyeOff', commands.get('edit.hide')?.keys, T.hideHint, () => runCommand('part.hide', { ids })),
     engineAction('hideOthers', titled('edit.hideOthers', T.hideOthers), 'eyeOff', commands.get('edit.hideOthers')?.keys, T.hideOthersHint, () => runCommand('part.hide_others', { ids })),

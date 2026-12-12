@@ -25,6 +25,7 @@ export interface Display {
   lighting: 'studio' | 'bright' | 'dramatic';
   grid: boolean;
   axes: boolean;
+  smooth: boolean;
 }
 
 export interface Viewport {

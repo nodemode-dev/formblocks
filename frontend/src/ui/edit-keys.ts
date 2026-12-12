@@ -115,6 +115,12 @@ function duplicate(): void {
   void runCommand('part.duplicate', { ids, delta: [GRID_LDU[settings.value.grid_step].across, 0, 0] });
 }
 
+function duplicateInPlace(): void {
+  const ids = selected();
+  if (!ids.length) return;
+  void runCommand('part.duplicate', { ids });
+}
+
 let copiedHere = '';
 
 const typingIn = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
@@ -313,6 +319,7 @@ commands.add(
   c('edit.escape', E.escape, sel, 'close', 'Escape', escape),
   c('edit.delete', E.del, ed, 'delete', 'Delete', () => { if (some()) void runCommand('part.delete', { ids: selected() }); }, ['Backspace'], some),
   c('edit.duplicate', E.duplicate, ed, 'duplicate', 'Mod+D', duplicate, undefined, some),
+  c('edit.duplicateInPlace', E.duplicateInPlace, ed, 'duplicate', 'Mod+Shift+D', duplicateInPlace, undefined, some),
   c('edit.copy', E.copy, ed, 'duplicate', 'Mod+C', () => { void copyOut(false); }, undefined, some),
   c('edit.cut', E.cut, ed, 'delete', 'Mod+X', () => { void copyOut(true); }, undefined, some),
   { ...c('edit.paste', E.paste, ed, 'duplicate', 'Mod+V', () => { void pasteFromMenu(); }), native: true },

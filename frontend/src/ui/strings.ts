@@ -20,6 +20,12 @@ export const S = {
     details: 'Height of the details panel',
     hint: 'Drag to resize, or use the Up and Down keys; double-click to restore',
   },
+  side: {
+    parts: 'Width of the parts panel',
+    right: 'Width of the right column',
+    hint: 'Drag to resize, or use the Left and Right keys; double-click to restore',
+    reset: { title: 'Reset Panel Widths', summary: 'Put the parts panel and the right column back to their first widths.' },
+  },
   column: {
     colours: 'Colours',
     tabs: 'Tabs',
@@ -44,6 +50,7 @@ export const S = {
     escape: { title: 'Step Back', summary: 'Drop the held part, then clear the selection, then leave the submodel being edited.' },
     del: { title: 'Delete', summary: 'Remove the selected parts from the model.' },
     duplicate: { title: 'Duplicate', summary: 'Hold copies of the selection under the pointer; a click or Space drops them and they become the selection, Esc stops.' },
+    duplicateInPlace: { title: 'Duplicate in Place', summary: 'Copy the selection exactly where it stands, overlapping it; the copies become the selection, ready to drag, move with the arrows, or join with the join tool. Moving them off the originals is allowed with the overlap check on.' },
     drop: { title: 'Drop', summary: 'Put the held part down where its ghost is.' },
     turn: { title: 'Turn', summary: 'Turn the selection or the held part a quarter turn clockwise, seen from above.' },
     turnBack: { title: 'Turn Back', summary: 'Turn the selection or the held part a quarter turn anticlockwise, seen from above.' },
@@ -306,12 +313,13 @@ export const S = {
     layouts: 'Views in the viewport',
   },
   display: {
-    panel: { title: 'Display', summary: 'Choose how the viewport draws the model: render style, background, selection highlight, lighting, grid and axes. Kept for the next start.' },
+    panel: { title: 'Display', summary: 'Choose how the viewport draws the model: render style, background, selection highlight, lighting, grid, axes and smooth shading. Kept for the next start.' },
     wireframe: { title: 'Wireframe', summary: 'Draw only the edges of the parts; again to go back to shaded with edges.' },
     xray: { title: 'See-Through', summary: 'Draw every part see-through, to look at what is inside or behind; again to go back.' },
     edges: { title: 'Edge Lines', summary: 'Hide or show the edge lines of the parts.' },
-    labels: { style: 'Style', background: 'Background', highlight: 'Selection', lighting: 'Lighting', colour: 'Colour', ground: 'Ground' } as Record<string, string>,
-    values: { edges: 'Edges', shaded: 'Shaded', flat: 'Flat', wireframe: 'Wireframe', xray: 'See-through', theme: 'Theme', white: 'White', solid: 'Solid', gradient: 'Gradient', tint: 'Tint', outline: 'Outline', off: 'Off', studio: 'Studio', bright: 'Bright', dramatic: 'Dramatic', grid: 'Grid', axes: 'Axes' } as Record<string, string>,
+    smooth: { title: 'Smooth Shading', summary: 'Shade curved surfaces smoothly across their facets, keeping the corners the parts mark with edge lines sharp; again to shade every facet flat.' },
+    labels: { style: 'Style', background: 'Background', highlight: 'Selection', lighting: 'Lighting', colour: 'Colour', ground: 'Ground', surfaces: 'Surfaces' } as Record<string, string>,
+    values: { edges: 'Edges', shaded: 'Shaded', flat: 'Flat', wireframe: 'Wireframe', xray: 'See-through', theme: 'Theme', white: 'White', solid: 'Solid', gradient: 'Gradient', tint: 'Tint', outline: 'Outline', off: 'Off', studio: 'Studio', bright: 'Bright', dramatic: 'Dramatic', grid: 'Grid', axes: 'Axes', smooth: 'Smooth' } as Record<string, string>,
     reset: 'Reset display',
   },
   cube: {
