@@ -1029,12 +1029,24 @@ When the selection hangs on one ball joint (every ball pair it has meets at one 
 
 ### Where it will be wrong
 
-- Tow balls and other spheres of radius 8 count as balls, since nothing in a sphere says which joint it belongs to; a few decorative spheres of that size are counted too (a parasol stand, a turntable base). A socket for a tow ball drawn without one of the socket primitives is not found.
+- Tow balls and other spheres of radius 8 count as balls, since nothing in a sphere says which joint it belongs to; a few decorative spheres of that size are counted too (a parasol stand, a turntable base). A socket for a tow ball drawn without one of the socket primitives is not found. Decided in 0.13.0 after trying: those sockets (3183a, 3730, 3491 and kin) are drawn from plain triangles, and a measurement of their socket centres from the shape alone gave different centres for three plates whose sockets are alike, so no override was written; a wrong centre would seat a ball in the wrong place, which is worse than not seating it. They need measuring by hand against the part, one by one.
 - The limits of a socket (how far a held ball may turn before the socket's edge stops it) are not modelled; every turn about the centre is allowed, and the overlap check is what stops a turn into the socket's own body.
 
 ### What the library gains
 
 In the release of [PART-4], 45 parts gain a ball or a socket found this way, 40 with a ball and 6 with a socket, among them 14417, 14418, 14419, 14704, 3170, 22484 and 63082.
+
+## Turntables
+
+Added in 0.13.0 (issue 17 asked for FormBlocks to match a full building program, and a turntable that does not turn was the last joint `SPEC.md` listed as later). A turntable is two parts that turn about the vertical axis through their middle. The library draws them without hinge primitives, but it also ships each pair assembled (`3403c01`, `3680c01`, `4508c01`, `30516c01`, `61485c01`), and those files say exactly where the two halves meet [PART-4]. Three families are added to the hinge module's data (`hinge.json`, version 2) and the joints are written into the overrides file, one entry per part, each naming the assembled file it was measured from:
+
+| Family | Base | Top | Joint in each part's own axes |
+| --- | --- | --- | --- |
+| `turntable_4` | `3403`, `30516` | `3404` (and `30658`, which draws `3404` at its origin) | origin for `3403` and `3404`; (0, -16, 0) for `30516` |
+| `turntable_2` | `3680`, `4508` | `3679` | origin |
+| `turntable_flat_4` | `61485` | the round plate `60474` | (0, -8, 0) for `61485`, origin for `60474` |
+
+Each joint's axis is y. The halves mate as hinge halves do (axes parallel, points together, freedom a turn about the axis), so a top held near its base seats on it, `part.pivot` on the top answers the axis with `joint` `turntable`, and the dial shows the one ring. Halves of different families never pair. The dimpled and round 4 x 4 tops (`3404c`, `3404e`) are shipped only on bases that are themselves assembled files, so they are left out; `27448` and `65146` have no assembled pair in the library and are left out too.
 
 ## The grid fallback
 
@@ -1183,6 +1195,7 @@ Decided in 0.5.0. Which kinds pair is declared by each module (`mates_with`) and
 | `axle_hole` | `axle` | as for `axle` | as seen from the axle | slide | whole |
 | `ball` | `ball_socket` | none | centre to centre, radii within 0.6 LDU | ball, a turn about the centre | whole |
 | `ball_socket` | `ball` | none | as seen from the ball | ball | whole |
+| `turntable_4_base`, `turntable_2_base`, `turntable_flat_4_base` | the top of the same family | parallel either way | point to point | hinge about y | whole |
 
 The `axle_hole` row and the three above it were added in 0.6.0 with the pin and axle modules; "Pins and axles", "Compatibility of pins and axles", gives their reasons and what they leave unpaired. No pair crosses between the stud, clip, hinge and shaft families: a pin does not go into an anti-stud or a stud tube, a bar of 8 LDU does not go into a pin hole of 12, and a clip does not grip a pin or an axle. The two ball rows were added in 0.13.0 ("Ball joints"); a ball pairs with nothing but a socket.
 
@@ -1297,7 +1310,7 @@ All read on 26 November 2026. Everything not marked with a key is FormBlocks' ow
   Primitives: `stud.dat`, `studa.dat`, `stud2.dat`, `stud3.dat`, `stud4.dat`, `stud4a.dat`, `stud4o.dat`, `stud6.dat`, `stud9.dat`, `stud10.dat`, `stud12.dat`, `stud13.dat`, `stud15.dat`, `stud16.dat`, `stud17.dat`, `stud17a.dat`, `stud23.dat`, `stud26.dat`, `studel.dat`, `studh.dat`, `studp01.dat`, `studx.dat`, `stud2s.dat`, `stud-logo.dat`, `stud2-logo.dat`, `ridge.dat`, `stug-1x2.dat`, `stug-2x2.dat`, `stug2-1x2.dat`, `box3u2p.dat`, `box3u4a.dat`, `box4.dat`, `box4-4a.dat`, `box4t.dat`, `box5.dat`, `4-4cyli.dat`, `4-4ring3.dat`, and the circle, disc and edge primitives these reference. All carry `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`.
 - [PRIM-M] Primitives Reference, ldraw.org wiki, read again on 27 November 2026 for its "Miscellaneous primitives" section: the entries under Arm, Click-lock, Clip, Handle and Hinge, and the cylinder entries (`n-fcyli`, `n-fcylo`, `n-fcylc`). https://wiki.ldraw.org/wiki/Primitives_Reference
 - [PART-2] Official library files of the 2026-10 release, read on 27 November 2026 from the complete library unpacked on a check machine (never committed). Primitives: `clip1.dat` to `clip16.dat`, `clh1.dat` to `clh15.dat`, `clh2c.dat`, `clh3q.dat`, `clh5s.dat`, `clh6c.dat`, `clh6d.dat`, `clh6u.dat`, `clh-base.dat`, `clh-finger.dat`, `h1.dat`, `h2.dat`, `arm1.dat`, `arm2.dat`, `arm3.dat`, `phandle1.dat`, `phandle2.dat`, `handle.dat`, `handle2.dat`, `4-4cyli.dat`, `4-4cylo.dat`, `4-4cylc.dat` and the part-circle cylinders, cones and discs these reference. Parts and sub-parts: the ones the clip, bar and hinge examples name. Every file carries `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`. The numbers were taken by a throwaway script kept outside the repository, which walked the files with the walk of this document.
-- [PART-4] Official library files of the release in `complete.zip` as fetched on 12 December 2026, read from the complete library unpacked on a check machine (never committed). Primitives: `joint8ball.dat`, `joint8socket1.dat`, `joint8socket2.dat`, `joint8socket3.dat`, `8-8sphe.dat`. Parts: 14417, 14418, 14419, 14704, 3170, 22484, 63082 and the other parts counted in "Ball joints", "What the library gains". Every file carries a CC BY 4.0 or CC BY 2.0 and CC BY 4.0 licence line. Counted by a throwaway script kept outside the repository that ran FormBlocks' own derivation over the parts that name these files.
+- [PART-4] Official library files of the release in `complete.zip` as fetched on 12 December 2026, read from the complete library unpacked on a check machine (never committed). Primitives: `joint8ball.dat`, `joint8socket1.dat`, `joint8socket2.dat`, `joint8socket3.dat`, `8-8sphe.dat`. Parts: 14417, 14418, 14419, 14704, 3170, 22484, 63082 and the other parts counted in "Ball joints", "What the library gains"; the turntable parts and assembled files named in "Turntables"; and the tow ball socket parts 3183a, 3183b, 3183c, 3730, 3491, 3779, 3613, 30396 and 51482, read and not used (see "Ball joints", "Where it will be wrong"). Every file carries a CC BY 4.0 or CC BY 2.0 and CC BY 4.0 licence line. Counted by a throwaway script kept outside the repository that ran FormBlocks' own derivation over the parts that name these files.
 - [ours] Hand arithmetic and a throwaway script, kept outside the repository and not part of FormBlocks, that walked the fetched files with the rules in this document; its output matched every number in the worked examples and the brick-on-brick snap table.
 
 No program other than that script, and no other program's data, documentation or connection format, was used.

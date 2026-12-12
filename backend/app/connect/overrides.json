@@ -44,6 +44,71 @@
       ]
     },
     {
+      "file": "30516.dat",
+      "description": "~Turntable  4 x  4 Locking Grooved Base",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "A turntable turns about the vertical axis through its middle and is drawn without any hinge primitive, so no joint is derived. Measured from the library's assembled 30516c01, which places this base at y 16 under the top 30658 at the origin: the joint is 16 LDU above this base's origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_base", "position": [0, -16, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3403.dat",
+      "description": "Turntable  4 x  4 Base",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "A turntable turns about the vertical axis through its middle and is drawn without any hinge primitive, so no joint is derived. Measured from the library's assembled 3403c01, which places this base and the top 3404 both at the origin: the joint is the origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_base", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3404.dat",
+      "description": "Turntable  4 x  4 Top",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The top of the 4 x 4 turntable; see 3403. Measured from 3403c01: the joint is the origin, turning about y. The locking top 30658 draws this file at its origin and so takes the same joint, which 30516c01 confirms.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_top", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3679.dat",
+      "description": "Turntable  2 x  2 Plate Top",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The top of the 2 x 2 turntable plates; see 3680 and 4508. Measured from 3680c01 and 4508c01: the joint is the origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_2_top", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3680.dat",
+      "description": "Turntable  2 x  2 Plate Base",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "Measured from 3680c01, which places this base and the top 3679 both at the origin: the joint is the origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_2_base", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
       "file": "3709b.dat",
       "description": "Technic Plate  2 x  4 with Holes",
       "checked_against": "2026-10",
@@ -82,6 +147,45 @@
       "mode": "patch",
       "add": [
         { "kind": "hinge_brick_top", "position": [0, 10, 0], "axis": [1, 0, 0], "ref": [0, -1, 0] }
+      ]
+    },
+    {
+      "file": "4508.dat",
+      "description": "Turntable  2 x  2 Plate Base with Hinge",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "Measured from 4508c01, which places this base and the top 3679 both at the origin: the joint is the origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_2_base", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "60474.dat",
+      "description": "Plate  4 x  4 Round with Hole and Snapstud",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The round plate is the top of the flat turntable 61485 in 61485c01, at the origin above the base: the joint is the origin, turning about y. It pairs with that base only.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_flat_4_top", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "61485.dat",
+      "description": "Turntable Flat Base  4 x  4",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "Measured from 61485c01, which places this base at y 8 under the round plate 60474 at the origin: the joint is 8 LDU above this base's origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_flat_4_base", "position": [0, -8, 0], "axis": [0, 1, 0] }
       ]
     }
   ]
