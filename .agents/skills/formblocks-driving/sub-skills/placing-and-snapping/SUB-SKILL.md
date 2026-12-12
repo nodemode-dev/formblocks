@@ -39,7 +39,7 @@ With snapping on (the person's setting, on at the first start; `snap: true` forc
 
 With snapping off (`snap: false`), the part goes exactly to the position, seated or not.
 
-Snapping never turns a part. To seat crosswise, give the turned `rotation`.
+Snapping never turns a part round. To seat crosswise, give the turned `rotation`. Since 0.13.0 it does square up a part that is a little off: when a `rotation` within 12 degrees of upright seats nothing as given, the engine stands it upright (keeping its turn about y), and squares it to the model's axes if that is needed, and the answer's `rotation` is the squared one. A 1 x 1 brick tipped 8 degrees about x over a stud answered `seated` true with the identity rotation; tipped 20 degrees it did not seat. To bring a part onto a chosen connector whatever its turn, use `part.join` (`sub-skills/joining-parts/SUB-SKILL.md`).
 
 Snapping, the grid step and the overlap check are the person's settings: `snap.set` (`on`), `grid.step` (`stud`, `plate` or `fine`) and `overlap.set` (`on`) change them for every later placement, in the window too. `snap.toggle`, `overlap.toggle` and `grid.next` flip or step the same settings from the engine's own state, which is what the window's keys use, so two quick presses end where they began; prefer the `set` forms, which say the end state. Pass `snap` on one call instead, and change a setting only when the person asks.
 
