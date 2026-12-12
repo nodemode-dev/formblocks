@@ -247,7 +247,7 @@ def _points(doc, part: str, matrix, position, depth: int = 0, exact: bool = True
         return np.concatenate(found) if found else np.zeros((0, 3))
     shape = picking.triangles(part) if exact else None
     if shape is not None and len(shape):
-        local = np.concatenate([shape.first, shape.first + shape.one, shape.first + shape.two])
+        local = from_scene(np.concatenate([shape.first, shape.first + shape.one, shape.first + shape.two]))
         return local @ np.asarray(matrix, dtype=np.float64).reshape(3, 3).T + np.asarray(position, dtype=np.float64)
     try:
         bounds = connect_host.service().info(part).shape.bounds
@@ -270,6 +270,40 @@ def pivot_box(doc, ids: list) -> tuple[list, list] | None:
         return None
     every = np.concatenate(found)
     return [float(v) for v in every.min(axis=0)], [float(v) for v in every.max(axis=0)]
+
+
+UPRIGHT = 0.999
+
+
+def footing_of(doc, ids: list):
+    from app.connect import footing
+
+    keys = {doc.model.where(pid)[0] for pid in ids}
+    if len(keys) != 1 or any(doc.model.find(doc.model.placement(pid)["part"]) is not None for pid in ids):
+        return None
+    key = keys.pop()
+    stamp = fitting.stamp_of(doc)
+    return footing(connect_host.hash_of(doc.model, key, stamp), ids, exclude=connect_host.hidden(doc.model, key, stamp))
+
+
+def seat_centre(doc, ids: list, box: tuple[list, list] | None) -> list | None:
+    found = footing_of(doc, ids)
+    upright = [] if found is None else [p for p, axis in found.seats if abs(axis[1]) >= UPRIGHT]
+    if box is None or not upright:
+        return None
+    xs = sorted({round(p[0], 3) for p in upright})
+    zs = sorted({round(p[2], 3) for p in upright})
+    return [(xs[0] + xs[-1]) / 2, (box[0][1] + box[1][1]) / 2, (zs[0] + zs[-1]) / 2]
+
+
+def ball_of(doc, ids: list) -> list | None:
+    found = footing_of(doc, ids)
+    if found is None or not found.balls:
+        return None
+    first = found.balls[0]
+    if any(math.dist(first, other) > 0.5 for other in found.balls[1:]):
+        return None
+    return [float(v) for v in first]
 
 
 def hinge_of(doc, ids: list) -> tuple[list, list] | None:
@@ -320,6 +354,9 @@ def turn(doc, ids: list, axis: list, degrees: float, about: list, stamp=None) ->
 
 
 def on_hinge(doc, ids: list, axis: list, about: list) -> bool:
+    ball = ball_of(doc, ids)
+    if ball is not None and math.dist(ball, about) < 0.5:
+        return True
     hinge = hinge_of(doc, ids)
     if hinge is None:
         return False
