@@ -2,6 +2,13 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Join tool, step lists in the status bar, and the turn keys by the angle step · 0.13.0 (src/ui/join-tool.ts, status.ts, row-menu.ts, edit-keys.ts, placing.ts, topbar.ts, icons.ts, prefs.ts, strings.ts)
+
+Issue 17. `join-tool.ts` keeps the tool's state (off, picking the connector to move, picking the one to join) and asks the engine `part.connector_at` for every ring it draws, one request in flight and the latest pointer queued, so a fast pointer never stacks requests. With a connector picked it passes its kind, so only connectors that join it are ringed and the nearest is the nearest that fits. The join is one `part.join`; after it the tool stays on for the next pair, as stamping does. Starting it runs the select tool first, which ends the other tools; Esc steps back one stage before it ends the tool.
+The grid and angle buttons in the status bar open a list (`row-menu.ts` gained `above`, so the list opens upward from the bar) instead of cycling; the keys still cycle and Shift+G and Shift+A go back one, and the buttons' tips name both keys. The list is the same row menu the view menu uses: shown, measured and placed in one task, so it never paints in the wrong place.
+The four "45 degree" turn commands now turn by the angle step through `turnByStep`, which the Alt+R family already used, and are titled that way; with the step at 90 at first start they turn a quarter turn, as the issue asked. Arrow Keys Turn Parts is now also a command; `arrowsTurn` and `toggleArrowTurns` write the same changed keys the preference switch writes, so the two always agree.
+The shadow library's folder field shows the folder in use when nothing is being typed in it, so the person can see where the library was found or fetched to.
+
 ## The start card carries the family's brand line · 0.12.0 (src/ui/start-card.ts, strings.ts, src/styles/card.css)
 
 FormBlocks has no home screen with a side panel: a new window opens on the model view, with the start card in the viewport while the model is empty. The family's home header (FormDeck's `fd-home-brand`: the app's mark, its name, "by nodemode.ai") is therefore the start card's first line, written into the card's markup before it is shown, at the mark's token size, so the card is drawn once in its final size. About already showed the version from `version.ts` and is unchanged.

@@ -41,7 +41,7 @@ export function closeRowMenu(refocus: boolean): void {
   back = null;
 }
 
-export function openRowMenu(list: RowAction[], at: { x: number; y: number }, from: HTMLElement, label: string): void {
+export function openRowMenu(list: RowAction[], at: { x: number; y: number; above?: boolean }, from: HTMLElement, label: string): void {
   const box = menu();
   actions = new Map(list.map((a) => [a.id, a]));
   box.setAttribute('aria-label', label);
@@ -66,6 +66,6 @@ export function openRowMenu(list: RowAction[], at: { x: number; y: number }, fro
   const w = box.offsetWidth;
   const h = box.offsetHeight;
   box.style.left = `${Math.max(0, Math.min(at.x, window.innerWidth - w))}px`;
-  box.style.top = `${Math.max(0, Math.min(at.y, window.innerHeight - h))}px`;
+  box.style.top = `${Math.max(0, Math.min(at.above ? at.y - h : at.y, window.innerHeight - h))}px`;
   box.querySelector<HTMLButtonElement>('.ui-menu-item:not(:disabled)')?.focus();
 }

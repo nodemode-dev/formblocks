@@ -6,6 +6,7 @@ import { handlesOn, onHandles } from '../view/move-hub';
 import { el, q, setAttr, setClass, setDisabled, setHidden, setHtml, setTitle } from './dom';
 import { icon } from './icons';
 import { hideToolOn, onHideTool } from './hide-tool';
+import { joining } from './join-tool';
 import { onNotice } from './notice';
 import { cancelPick, holding, pivotTool } from './placing';
 import { openRowMenu, type RowAction } from './row-menu';
@@ -73,6 +74,7 @@ const TOOLS: Tool[] = [
   { id: 'colours.sampler', icon: 'sampler', on: () => waiting === 'colours.sampler', end: 'edit.selectTool' },
   { id: 'edit.handles', icon: 'handles', on: handlesOn },
   { id: 'edit.pivotTool', icon: 'pivot', on: pivotTool },
+  { id: 'edit.joinTool', icon: 'join', on: joining },
   { id: 'edit.hideTool', icon: 'eyeOff', on: hideToolOn },
   { id: 'select.pickMode', icon: 'pick' },
 ];

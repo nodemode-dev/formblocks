@@ -4,7 +4,7 @@ import { setDropPort } from '../view/click-hub';
 import { handleAxes, handlesOn, onHandles, setMovePort } from '../view/move-hub';
 import { setDragPort, setHoldingCopies, showDragGhosts, type DragGhost } from '../view/drag-hub';
 import { PART_DRAG_TYPE } from './palette/tile';
-import { previewTurn, setDialState, setPointPick, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
+import { previewTurn, setDialState, setPivotMove, setPointPick, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
 import { currentColour, onCurrentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { store, stored } from './dom';
@@ -634,6 +634,26 @@ async function askPivotAt(ray: Ray): Promise<void> {
     if (token === pivotToken) void askPivot();
   }
 }
+
+async function askPivotTo(at: number[]): Promise<void> {
+  const ids = pivot?.ids ?? [];
+  const token = ++pivotToken;
+  try {
+    const answer = await api.run('part.pivot', { ids, at });
+    if (token !== pivotToken || turning) return;
+    pivot = answer.result as Pivot;
+    paintDial();
+    tell(fill(S.turn.moved, { x: at[0] ?? 0, y: at[1] ?? 0, z: at[2] ?? 0 }));
+  } catch {
+    if (token === pivotToken) void askPivot();
+  }
+}
+
+setPivotMove((point) => {
+  if (!pivot || turning || held || drag || pasting) return false;
+  if (point) void askPivotTo([point[0] ?? 0, -(point[1] ?? 0) + 0, -(point[2] ?? 0) + 0]);
+  return true;
+});
 
 setPointPick((ray) => {
   if (!tool || !pivot || turning || held || drag) return false;

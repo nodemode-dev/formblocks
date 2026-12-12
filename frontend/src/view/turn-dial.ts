@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
-import type { DialSpec, DialState } from './turn-hub';
+import { DIAL_CENTRE, type DialSpec, type DialState } from './turn-hub';
 import type { SceneInk } from './tokens';
 
 const SEGMENTS = 96;
@@ -15,6 +15,27 @@ const PAD = 8;
 const EDGE_ON = 0.2;
 const NUDGE = 1e-3;
 const Z = new THREE.Vector3(0, 0, 1);
+const DOT_PX = 12;
+const DOT_HOVER_PX = 16;
+const DOT_HIT_PX = 10;
+
+function dotTexture(): THREE.CanvasTexture {
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const g = canvas.getContext('2d');
+  if (g) {
+    g.fillStyle = '#000000';
+    g.beginPath();
+    g.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(size / 2, size / 2, size / 2 - 12, 0, Math.PI * 2);
+    g.fill();
+  }
+  return new THREE.CanvasTexture(canvas);
+}
 
 interface Ring {
   line: Line2;
@@ -58,10 +79,19 @@ export class TurnDial {
   private readonly centre = new THREE.Vector3();
   private radius = 0;
   private grip: Grip | null = null;
+  private readonly dot: THREE.Points;
+  private readonly dotMaterial: THREE.PointsMaterial;
 
   constructor(private ink: SceneInk, private readonly changed: () => void) {
     this.group.name = 'pivot-dial';
     this.group.visible = false;
+    const dotGeometry = new THREE.BufferGeometry();
+    dotGeometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
+    this.dotMaterial = new THREE.PointsMaterial({ size: DOT_PX, sizeAttenuation: false, map: dotTexture(), alphaTest: 0.5, depthTest: false, depthWrite: false, transparent: true });
+    this.dot = new THREE.Points(dotGeometry, this.dotMaterial);
+    this.dot.renderOrder = 31;
+    this.dot.frustumCulled = false;
+    this.group.add(this.dot);
     const geometry = new LineGeometry();
     geometry.setPositions(unit);
     for (let i = 0; i < 3; i++) {
@@ -106,8 +136,25 @@ export class TurnDial {
       r.line.position.copy(this.centre);
       r.line.scale.setScalar(this.radius);
     });
+    this.dot.position.copy(this.centre);
     this.group.visible = true;
     this.paint();
+  }
+
+  get point(): THREE.Vector3 {
+    return this.centre;
+  }
+
+  moveTo(point: THREE.Vector3): void {
+    this.centre.copy(point);
+    for (const r of this.rings) r.line.position.copy(point);
+    this.dot.position.copy(point);
+    this.changed();
+  }
+
+  centreHit(x: number, y: number, camera: THREE.Camera, width: number, height: number): boolean {
+    if (!this.group.visible) return false;
+    return this.screen(lifted.copy(this.centre).add(this.group.position), camera, width, height, spare).distanceTo(spare2.set(x, y)) <= DOT_HIT_PX;
   }
 
   setState(state: DialState): void {
@@ -125,6 +172,7 @@ export class TurnDial {
 
   hit(x: number, y: number, camera: THREE.Camera, width: number, height: number): number | null {
     if (!this.group.visible) return null;
+    if (this.centreHit(x, y, camera, width, height)) return DIAL_CENTRE;
     let best: number | null = null;
     let near = HIT_PX;
     this.rings.forEach((r, index) => {
@@ -192,6 +240,9 @@ export class TurnDial {
   dispose(): void {
     this.rings[0]?.line.geometry.dispose();
     for (const r of this.rings) r.material.dispose();
+    this.dot.geometry.dispose();
+    this.dotMaterial.map?.dispose();
+    this.dotMaterial.dispose();
   }
 
   private ringPoint(r: Ring, i: number, out: THREE.Vector3): THREE.Vector3 {
@@ -219,6 +270,10 @@ export class TurnDial {
       r.material.linewidth = lit ? HOVER_PX : LINE_PX;
       r.material.opacity = active !== null && active !== i ? DIMMED : 1;
     });
+    const lit = active === DIAL_CENTRE || (active === null && this.hovered === DIAL_CENTRE);
+    this.dotMaterial.color.copy(this.ink.select);
+    this.dotMaterial.size = lit ? DOT_HOVER_PX : DOT_PX;
+    this.dotMaterial.opacity = active !== null && active !== DIAL_CENTRE ? DIMMED : 1;
     this.changed();
   }
 }

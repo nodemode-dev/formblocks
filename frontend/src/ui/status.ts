@@ -2,7 +2,7 @@ import { onShellMounted } from './shell';
 import { library, type Progress } from '../io/library';
 import { live, type LinkState } from '../io/live';
 import { askPart, colourOf, onColours, partInfo } from '../io/lookup';
-import { settings } from '../io/settings';
+import { GRID_STEPS, settings } from '../io/settings';
 import { VERSION } from '../version';
 import { commands, keyLabel } from './commands';
 import { docStore } from './doc-store';
@@ -10,7 +10,8 @@ import { el, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { onViewportHover } from './model-view';
 import { onNotice, type NoticeAction, type Tone } from './notice';
-import { angleStep, onPointerPlace } from './placing';
+import { ANGLE_STEPS, angleStep, onPointerPlace } from './placing';
+import { openRowMenu, type RowAction } from './row-menu';
 import { runCommand } from './run';
 import { S, fill, plural } from './strings';
 
@@ -29,15 +30,33 @@ const BAR = `<span class="ui-status-link" data-state="idle"><span class="ui-stat
 commands.add(
   { id: 'snap.toggle', title: T.snap.title, summary: T.snap.summary, icon: 'snap', group: S.group.view, keys: 'S', run: () => { void runCommand('snap.toggle').then(() => settings.refresh()); } },
   { id: 'grid.next', title: T.grid.title, summary: T.grid.summary, icon: 'grid', group: S.group.view, keys: 'G', run: () => { void runCommand('grid.next').then(() => settings.refresh()); } },
+  { id: 'grid.prev', title: T.gridPrev.title, summary: T.gridPrev.summary, icon: 'grid', group: S.group.view, keys: 'Shift+G', run: () => { void runCommand('grid.step', { step: GRID_STEPS[(GRID_STEPS.indexOf(settings.value.grid_step) - 1 + GRID_STEPS.length) % GRID_STEPS.length] ?? 'stud' }).then(() => settings.refresh()); } },
   { id: 'overlap.toggle', title: T.overlap.title, summary: T.overlap.summary, icon: 'overlap', group: S.group.view, keys: 'O', run: () => { void runCommand('overlap.toggle').then(() => settings.refresh()); } },
 );
 
-function switchButton(id: string, cls: string): HTMLButtonElement {
+function switchButton(id: string, cls: string, menu = false): HTMLButtonElement {
   const c = commands.get(id);
-  const b = el<HTMLButtonElement>(`<button class="ui-status-switch ${cls}" type="button" data-cmd="${id}">${icon(c?.icon ?? 'info')}<span class="ui-status-switch-text"></span></button>`);
+  const b = el<HTMLButtonElement>(`<button class="ui-status-switch ${cls}" type="button" ${menu ? 'aria-haspopup="menu"' : `data-cmd="${id}"`}>${icon(c?.icon ?? 'info')}<span class="ui-status-switch-text"></span></button>`);
   b.setAttribute('aria-label', c?.title ?? id);
   return b;
 }
+
+function stepMenu(b: HTMLButtonElement, label: string, list: () => RowAction[]): void {
+  b.addEventListener('click', () => {
+    const r = b.getBoundingClientRect();
+    openRowMenu(list(), { x: r.left, y: r.top - 4, above: true }, b, label);
+  });
+}
+
+const gridItems = (): RowAction[] => GRID_STEPS.map((g) => ({
+  id: g, label: T.gridSteps[g] ?? g, icon: 'grid', hint: T.gridHints[g] ?? '', on: settings.value.grid_step === g,
+  run: () => { void runCommand('grid.step', { step: g }).then(() => settings.refresh()); },
+}));
+
+const angleItems = (): RowAction[] => ANGLE_STEPS.map((n) => ({
+  id: String(n), label: fill(S.turn.degrees, { n }), icon: 'rotate', on: angleStep() === n,
+  run: () => { void runCommand('angle.step', { step: n }).then(() => settings.refresh()); },
+}));
 
 function selectionText(): string {
   const ids = docStore.state.selection;
@@ -81,9 +100,11 @@ onShellMounted(({ hosts }) => {
   const progressText_ = q(bar, '.ui-status-progress-text');
   const progressFill = q(bar, '.ui-status-progress-fill');
   const snap = switchButton('snap.toggle', 'is-snap');
-  const grid = switchButton('grid.next', 'is-grid');
+  const grid = switchButton('grid.next', 'is-grid', true);
   const overlap = switchButton('overlap.toggle', 'is-overlap');
-  const angle = switchButton('angle.next', 'is-angle');
+  const angle = switchButton('angle.next', 'is-angle', true);
+  stepMenu(grid, T.grid.title, gridItems);
+  stepMenu(angle, S.turn.next.title, angleItems);
   q(bar, '.ui-status-switches').append(snap, grid, angle, overlap);
   setText(q(bar, '.ui-status-version'), `${S.app} ${VERSION}`);
 
@@ -95,7 +116,7 @@ onShellMounted(({ hosts }) => {
   paintLink(live.state);
   live.onState(paintLink);
 
-  const keyed = (text: string, id: string): string => [text, keyLabel(commands.get(id)?.keys)].filter(Boolean).join(' · ');
+  const keyed = (text: string, id: string, back?: string): string => [text, [keyLabel(commands.get(id)?.keys), back ? keyLabel(commands.get(back)?.keys) : ''].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   const paintSwitches = (): void => {
     const v = settings.value;
     setClass(snap, 'is-on', v.snap);
@@ -103,9 +124,9 @@ onShellMounted(({ hosts }) => {
     setText(q(snap, '.ui-status-switch-text'), v.snap ? T.snap.on : T.snap.off);
     setTitle(snap, keyed(T.snap.summary, 'snap.toggle'));
     setText(q(grid, '.ui-status-switch-text'), T.gridSteps[v.grid_step]);
-    setTitle(grid, keyed(T.grid.summary, 'grid.next'));
+    setTitle(grid, keyed(T.gridMenu, 'grid.next', 'grid.prev'));
     setText(q(angle, '.ui-status-switch-text'), fill(S.turn.degrees, { n: angleStep() }));
-    setTitle(angle, keyed(S.turn.next.summary, 'angle.next'));
+    setTitle(angle, keyed(T.angleMenu, 'angle.next', 'angle.prev'));
     setClass(overlap, 'is-on', v.overlap);
     setAttr(overlap, 'aria-pressed', String(v.overlap));
     setText(q(overlap, '.ui-status-switch-text'), v.overlap ? T.overlap.on : T.overlap.off);

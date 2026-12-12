@@ -434,6 +434,7 @@ class Preferences extends Dialog {
     const paint = (s: ShadowStatus): void => {
       status = s;
       setText(state, s.installed ? fill(W.inUse, { files: String(s.files), folder: s.folder ?? '' }) : s.fetch.running ? W.fetching : s.fetch.error ? fill(W.failed, { why: s.fetch.error }) : W.none);
+      if (document.activeElement !== shadowFolder && s.installed && s.folder && shadowFolder.value !== s.folder) shadowFolder.value = s.folder;
       setText(q(what, '.ui-pref-note'), s.card.what);
       setHidden(q(what, '.ui-pref-note'), false);
       setText(caution, `${s.card.caution} ${s.card.attribution}`);
