@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.13.0 · 2026-12-12
+
+The thirteenth version answers issue 17: turning sits where the part stands, connectors can be joined by two clicks, and ball joints connect.
+
+Added
+
+- Join tool: press L, or its button in the top bar, and point at a part to see its connectors ringed, green when free, grey when taken. Click the one to move, and pointing at a matching connector on another part shows the part, see-through, where it would go (in the warning colour when the overlap check would refuse it); click and the part, or the selection holding it, turns as little as it must and moves so the two meet. One undo step. Esc picks again, and Esc once more ends the tool. It is in the right-click menu too. `part.join`, `part.join_fit` and `part.connector_at` do the same from the command line and for agents, with a new joining-parts skill.
+- Show Connection Points (Shift+L, Search Commands, the right-click menu or the Building page of Preferences): ring the connectors of any part you point at, without the join tool. Kept as your setting.
+- Ways round: while the join tool previews, Left and Right go through the ways the pair can join (a brick on a stud four ways, a hinge either end round, a ball 24 ways), the clear and least-turned way first.
+- Placing joined: with the join tool on, pick a part in the palette and click connectors to place new copies straight onto them, Up and Down choosing which of its connectors joins; L while holding a part does the same. `part.place_joined` and `part.place_joined_fit` for the command line and agents.
+- Turntables: the tops `3404`, `30658` and `3679` and the round plate `60474` seat on their bases (`3403`, `30516`, `3680`, `4508`, `61485`) and turn on them about the middle, measured from the library's assembled turntables.
+- Engine commands for every new key and switch, so agents reach them as MCP tools: `grid.prev`, `angle.prev`, `view.connectors`, `view.connectors_toggle`, with the joining-parts, turning, placing, clips-and-hinges and window-keys skills brought up to date.
+- Ball joints: joint-8 balls and sockets connect, so 14419, 14417, 14418, 14704, 3170, 22484, 63082 and 38 more parts join one another. A part hanging on a ball turns about the ball's centre on all three rings. A shadow library's sphere snaps map to the same joints.
+- Tow ball sockets: the plates and arm drawn without the library's socket pieces, `3183a`, `3183b`, `3183c`, `3730`, `3491` and `3613`, seat on a tow ball such as `3731`, their socket centres measured by hand from each part's edge lines and surface.
+- The pivot dot: a dot in the middle of the pivot dial. Drag it with the left or middle button to move the point a turn goes about, in steps of 10 LDU across and 4 up, or single LDU with Shift. With the pivot tool on, a middle click on a part sets the pivot there.
+- The grid step and angle step in the status bar open a list to choose from. Shift+G and Shift+A go back one step; G and A still go forward.
+- Arrow Keys Turn Parts is now a command in the command palette as well as the switch on the Keys page.
+
+Changed
+
+- The pivot of parts that stand on studs is over those studs, so the rings sit on a 1 x 1 brick with a clip and a turn about the up axis keeps it on its stud. R, T and Y turn about the same point.
+- Ctrl+Shift with an arrow (Shift with an arrow when the arrows turn parts) turns by the angle step instead of a fixed 45 degrees: a quarter turn until you choose a finer step.
+- Snapping squares up a part that is up to 12 degrees off square when it would not seat as held, keeping any turn about the up axis.
+- The shadow library's folder field shows the folder in use.
+- The manual, the README and the agents' turning and placing skills describe all of the above.
+
+Fixed
+
+- A part tipped on the ground no longer jumps while the dial turns it: the lift that keeps a turn above the ground was measured on the part upside down, up to its whole height at half a turn.
+- A middle click in the viewport on Linux no longer pastes the selection clipboard and says there are no parts to paste.
+
+- Run for this version: the engine's tests, the type check, the window build, `./formblocks agents check`; the window in headless Chrome with the 2026 parts library: the dial on a 1 x 1 brick with a clip, the pivot dot dragged with the middle button, a round brick turned on the dial, the step lists and their keys, a tipped brick joined onto a stud with the join tool and its preview, rings on hover, both right-click menus, two 14419s joined ball to socket with the dial on the ball, two 3005s placed in a row onto a 2 x 4 from the palette with a way chosen by arrow, a 3404 seated and turned on a 3403, the Preferences row, the MCP server listing every new command as a tool and answering its read and settings calls, no console error, layout shift 0 under 4x CPU and a slow network; in the engine, 14418 joined to 14419's ball, turned bricks seated on a 1 x 1 plate, squared seats at 5, 8 and 11 degrees and none at 20, and the turn lift from 0 to 180 degrees.
+- Not run: Windows, macOS, the desktop app, a real shadow library (the sphere mapping was checked on a test file of our own), a real mouse's middle button outside headless Chrome, and an agent's changes through MCP against the running window, which need the person to allow them in the window.
+- Not built: the other tow ball sockets drawn without the library's socket pieces (3779, 30396, 51482 and kin; a wrong centre would seat a ball in the wrong place, so each waits for its own measurement), limits on how far a ball turns in its socket, and the dimpled and round 4 x 4 turntable tops.
+
 ## v0.12.1 · 2026-12-11
 
 Fixed
