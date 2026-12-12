@@ -209,10 +209,17 @@ def toml_text(value: str) -> str:
     return f"'{value}'" if "'" not in value and "\n" not in value else json.dumps(value)
 
 
-def codex_args(port: int) -> list[str]:
-    return ["-c", f"mcp_servers.{SERVER}.url={toml_text(mcp_url(port))}",
-            "-c", f"mcp_servers.{SERVER}.env_http_headers={{{toml_text(HEADER)}={toml_text(TOKEN_VAR)}}}",
-            "-c", f"developer_instructions={toml_text(NOTE)}"]
+def codex_args(port: int, note: bool = True) -> list[str]:
+    words = ["-c", f"mcp_servers.{SERVER}.url={toml_text(mcp_url(port))}",
+             "-c", f"mcp_servers.{SERVER}.env_http_headers={{{toml_text(HEADER)}={toml_text(TOKEN_VAR)}}}"]
+    return [*words, "-c", f"developer_instructions={toml_text(NOTE)}"] if note else words
+
+
+def codex_tab(path: str, port: int, env: dict) -> tuple[list[str], Path | None]:
+    try:
+        return start_words(path, codex_args(port), env), None
+    except agent_lookup.CommandLineRefused:
+        return start_words(path, codex_args(port, note=False), env), tab_folder("codex")
 
 
 def _new_private(path: Path, text: str) -> Path:
@@ -329,8 +336,11 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
             try:
                 if kind == "claude":
                     argv, again, typed = claude_tab(found.path, port, token, prompt, resume, folder, env)
+                elif kind == "codex":
+                    argv, own = codex_tab(found.path, port, env)
+                    again, folder = argv, own or folder
                 else:
-                    argv = again = start_words(found.path, codex_args(port) if kind == "codex" else [], env)
+                    argv = again = start_words(found.path, [], env)
             except agent_lookup.CommandLineRefused as exc:
                 raise ValueError(str(exc)) from None
             if own:
