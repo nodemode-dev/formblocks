@@ -1,21 +1,49 @@
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 
 from .grid import DEFAULT, GridStep, grid_snap, step_of
-from .held import FACE_COS, Held, Hit, raw_pose
+from .held import FACE_COS, Held, Hit, raw_pose, turning
 from .kinds import Registry, load
 from .overlap import Overlap, OverlapSettings, check
 from .shape import PartInfo, Placed
 from .snap import Seat, SnapSettings, neighbours, snap
 from .spatial import SpatialHash
 from .support import levels
-from .vec import UP, Mat3, Pose, Vec3, apply, distance, dot, sub
+from .vec import UP, Mat3, Pose, Vec3, apply, column, cross, distance, dot, length, matmul, normalise, sub
 
 
 SEAT_ON_TRIES = 16
 RESTING = OverlapSettings(enabled=True)
+SQUARE_DEGREES = 12.0
+SQUARE_COS = math.cos(math.radians(SQUARE_DEGREES))
+WORLD_AXES: tuple[Vec3, ...] = ((0.0, 1.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0))
+
+
+def _align(rotation: Mat3, world: Vec3) -> Mat3:
+    best = max(range(3), key=lambda i: abs(dot(column(rotation, i), world)))
+    found = column(rotation, best)
+    along = dot(found, world)
+    if abs(along) < SQUARE_COS or abs(along) > 1.0 - 1e-12:
+        return rotation
+    target = world if along > 0 else (-world[0], -world[1], -world[2])
+    axis = cross(found, target)
+    return matmul(turning(normalise(axis), math.degrees(math.atan2(length(axis), abs(along)))), rotation)
+
+
+def square_up(rotation: Mat3) -> list[Mat3]:
+    upright = _align(rotation, WORLD_AXES[0])
+    square = upright
+    for world in WORLD_AXES[1:]:
+        square = _align(square, world)
+    found: list[Mat3] = []
+    for candidate in (upright, square):
+        tidied = tuple(round(v, 9) + 0.0 for v in candidate)
+        if tidied != tuple(rotation) and tidied not in found:
+            found.append(tidied)  # type: ignore[arg-type]
+    return found
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,6 +100,10 @@ def settle(
         if snapping.slide_step <= 0:
             snapping = replace(snapping, slide_step=step_of(options.step).across)
         seat = snap(info, pose, near, registry=registry, under=under, current=current, settings=snapping)
+        for squared in ([] if seat is not None else square_up(pose.rotation)):
+            seat = snap(info, Pose(squared, pose.translation), near, registry=registry, under=under, current=current, settings=snapping)
+            if seat is not None:
+                break
     placed = seat.pose if seat is not None else grid_snap(info, pose, options.step)
     if not options.overlap.enabled:
         return Fit(placed, seat, held)

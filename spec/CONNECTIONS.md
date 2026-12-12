@@ -6,7 +6,7 @@ Version 0.1.0. Written for Phase 5 of the development plan. The code lives in `b
 
 ## Scope of this pass
 
-- Two connector kinds in 0.1.0: `stud` and `anti_stud`. 0.5.0 adds two modules: the clip module (`clip` and `bar`) and the hinge module (three pairs of hinge halves). 0.6.0 adds the pin module (`pin`, `pin_friction` and `pin_hole`) and the axle module (`axle` and `axle_hole`). Ball joints and flexible parts are later kinds, added as modules without changing the service (see "Adding a kind" and "Left for later").
+- Two connector kinds in 0.1.0: `stud` and `anti_stud`. 0.5.0 adds two modules: the clip module (`clip` and `bar`) and the hinge module (three pairs of hinge halves). 0.6.0 adds the pin module (`pin`, `pin_friction` and `pin_hole`) and the axle module (`axle` and `axle_hole`). 0.13.0 adds the ball module (`ball` and `ball_socket`, "Ball joints"). Flexible parts are later kinds, added as modules without changing the service (see "Adding a kind" and "Left for later").
 - Snapping while a part is dragged, a grid when nothing snaps, an overrides file for parts the derivation gets wrong, and the overlap check (the coarse check `spec/NAMES.md` names), which can be switched off.
 - All coordinates are LDraw coordinates in LDU, with -Y up [LDRAW]. The conversion to the window's scene happens only in the engine's mesh output [LDRAW]; nothing in this document is in scene coordinates.
 
@@ -623,6 +623,8 @@ Added in 0.5.0. The rule above applies unchanged to clips, bars and hinge halves
 
 The standing rule holds for every kind. A mate whose axes are not already lined up proposes nothing; the person turns the part first, a quarter turn or the fine angle at a time (`spec/SPEC.md` 5.2), and the snap then seats it by moving it only.
 
+Corrected in 0.13.0, squaring up (issue 17, `spec/SPEC.md` 7.3): when a part finds no seat as held and its rotation is within 12 degrees of upright (one of its own axes within 12 degrees of the up axis), the snap runs once more with that axis turned onto the up axis by the smallest turn, which keeps the part's turn about the up axis; if that seats nothing either and its other axes are also within 12 degrees of the model's X and Z, once more with them squared too. The first that seats wins, and the part lands in that squared rotation. Nothing else in this section changes: a part further off than 12 degrees, or one that seats as held, is never turned. `backend/app/connect/fit.py` holds the rule (`square_up`).
+
 How the rule reads for a clip on a bar, decided in 0.6.0. A clip on a bar is free to turn about the bar, so for a clip held the wrong way round (its body toward the bar's part, "The mate of a clip on a bar", step 2) a free seat often exists a half or a quarter turn away about the bar.
 Choosing that seat would be choosing among seats only if it moved the part; it does not, it turns it: the rotation the part lands in would differ from the one the person gave, and `SPEC.md` 7.3 says a part seats only in the rotation the person gave it. So the snap does not choose it.
 It offers only the seats that fit as held: the wrong-way clip pair is not proposed and not counted, and the part seats on whatever else fits as held (studs, another bar) or falls to the grid. To seat the clip the person turns the part. Held by its clip and not seated, a quarter turn is about the vertical through the clip ("Turning a seated half"), so on a horizontal handle two quarter turns bring the clip's body round to the open side and the snap then seats it; on a vertical bar every quarter turn is a turn about the bar, and the person turns until it fits. Nothing in this changes for any other kind.
@@ -1002,10 +1004,37 @@ Not paired, on purpose: a pin does not go into an axle hole (a round shaft in a 
 
 ### Still left for later
 
-- Ball joints and their sockets, whose freedom is a turn about a point, which the `Freedom` record does not describe.
+- Ball joints and their sockets were here until 0.13.0; "Ball joints" below models them.
 - Gears meshing: two gears' teeth turning one another, which is a relation between two turns, not a seat.
 - Flexible parts: hoses, strings, chains, and rubber bands round two pulleys.
 - The pins and holes of other systems of sizes (the Scala pin, the larger scale's pins), turning limits, friction as a held angle, and the click steps some axle connectors make.
+
+## Ball joints
+
+Added in 0.13.0 for issue 17 [S66 in `PROVENANCE.md`]: a 1 x 2 plate with a joint-8 ball and a socket (14419) would not join another. The library calls the joint joint-8, the ball its male half and the socket its female half [S68]. One module, `backend/app/connect/kinds/ball.py` with its data in `ball.json`, registers two kinds, `ball` and `ball_socket`, which mate with each other only.
+
+### Deriving balls and sockets
+
+- `ball`: `joint8ball.dat`, unscaled, gives a ball at its origin, the centre of its sphere of radius 8 LDU, with its axis along its bar (+Z) [PART-4]. Parts that draw their ball with the plain sphere `8-8sphe.dat` (14419 does) are caught too: a reference to `8-8sphe.dat` scaled evenly by 7.5 to 8.5 gives a ball at the sphere's centre with radius the scale. A sphere scaled unevenly, or to another size, gives nothing.
+- `ball_socket`: `joint8socket1.dat`, `joint8socket2.dat` and `joint8socket3.dat`, unscaled, each give a socket at their origin, where a ball's centre sits when held [PART-4], with radius 8. `joint8socket1.dat` holds `joint8socket3.dat`; the walk stops at the first claimed file, so it gives one socket, not two.
+- The length field of these connectors holds the radius. Both kinds count in the body box.
+
+### The mate of a ball in a socket
+
+A ball and a socket mate when their radii differ by no more than 0.6 LDU: the correction moves the ball's centre onto the socket's, whatever the two axes are, and the freedom left is `ball`, a turn about that point. Since a ball turns every way, no axis has to line up first, so a part held by a socket seats on a ball in any rotation the person gave it.
+
+### Turning a part on a ball
+
+When the selection hangs on one ball joint (every ball pair it has meets at one point), the pivot is that point with all three axes (`spec/SPEC.md` 5.2), and a turn about it is never lifted off the ground, as for a hinge: the ground stops it.
+
+### Where it will be wrong
+
+- Tow balls and other spheres of radius 8 count as balls, since nothing in a sphere says which joint it belongs to; a few decorative spheres of that size are counted too (a parasol stand, a turntable base). A socket for a tow ball drawn without one of the socket primitives is not found.
+- The limits of a socket (how far a held ball may turn before the socket's edge stops it) are not modelled; every turn about the centre is allowed, and the overlap check is what stops a turn into the socket's own body.
+
+### What the library gains
+
+In the release of [PART-4], 45 parts gain a ball or a socket found this way, 40 with a ball and 6 with a socket, among them 14417, 14418, 14419, 14704, 3170, 22484 and 63082.
 
 ## The grid fallback
 
@@ -1152,8 +1181,10 @@ Decided in 0.5.0. Which kinds pair is declared by each module (`mates_with`) and
 | `pin_hole` | `pin`, `pin_friction`, `axle` | parallel either way | as seen from the shaft | hinge | whole |
 | `axle` | `axle_hole`, `pin_hole` | parallel either way; crosses a whole number of quarter turns apart for `axle_hole` | onto the hole's line, at a grid step from the axle's middle | slide in an axle hole, hinge in a pin hole | by stretches |
 | `axle_hole` | `axle` | as for `axle` | as seen from the axle | slide | whole |
+| `ball` | `ball_socket` | none | centre to centre, radii within 0.6 LDU | ball, a turn about the centre | whole |
+| `ball_socket` | `ball` | none | as seen from the ball | ball | whole |
 
-The last four rows were added in 0.6.0 with the pin and axle modules; "Pins and axles", "Compatibility of pins and axles", gives their reasons and what they leave unpaired. No pair crosses between the stud, clip, hinge and shaft families: a pin does not go into an anti-stud or a stud tube, a bar of 8 LDU does not go into a pin hole of 12, and a clip does not grip a pin or an axle.
+The `axle_hole` row and the three above it were added in 0.6.0 with the pin and axle modules; "Pins and axles", "Compatibility of pins and axles", gives their reasons and what they leave unpaired. No pair crosses between the stud, clip, hinge and shaft families: a pin does not go into an anti-stud or a stud tube, a bar of 8 LDU does not go into a pin hole of 12, and a clip does not grip a pin or an axle. The two ball rows were added in 0.13.0 ("Ball joints"); a ball pairs with nothing but a socket.
 
 Not paired, on purpose:
 
@@ -1168,7 +1199,7 @@ A part may carry connectors of several kinds, and one drop may join pairs of sev
 
 What 0.6.0 does not model, each a later module registered with the service, written into this document first. Pins, pin holes, axles and axle holes, the first two items of this list until 0.5.0, are modelled since 0.6.0 ("Pins and axles"); its "Still left for later" lists what those kinds leave out.
 
-- Ball joints: the ball and socket primitives such as `joint8ball.dat`. Their freedom is a turn about a point, which the `Freedom` record does not yet describe.
+- Ball joints were here until 0.13.0; "Ball joints" models joint-8 balls and sockets, and the larger balls of other systems are still to come.
 - A bar into a hole made for it or into an open stud (see "Compatibility between kinds").
 - Hinge turning limits, the click positions of click hinges (the 22.5 degree steps of the dual finger read in "Deriving hinge halves"), and hinges of the larger scale.
 - Flexible parts: hoses, strings and chains.
@@ -1192,6 +1223,7 @@ Only when it is installed, and only for a part the shadow library has a file for
 | `SNAP_CYL` of `R` sections, male, radius 3.5 to 4.5 | `bar` |
 | `SNAP_CYL` of `R` sections, female, radius 5.5 to 6.5, at least 10 LDU | `pin_hole` |
 | `SNAP_CLP` of radius 3.5 to 4.5 | `clip`, no opening direction |
+| `SNAP_SPH` of radius 2 to 20, male; female | `ball`; `ball_socket`, at its position, the radius as its length (added in 0.13.0) |
 | `SNAP_INCL` | the snaps of the file it names, at its position, for each place of its grid |
 | `SNAP_CLEAR` | no snaps from the files below it, or only those of the `id` it names |
 | `SNAP_FGR`, `SNAP_GEN` and every other cylinder | nothing; counted as skipped |
@@ -1233,6 +1265,7 @@ A mate reports what motion the pair still allows, and the snapping rule uses it 
 - `spin(step)`: turning about the shared axis in steps (90 degrees for a stud on a grid of studs; 0 for free turning).
 - `slide(min, max)`: sliding along the shared axis, using `length`.
 - `hinge(axis, min, max)`: turning about a given axis within limits, using `ref`.
+- `ball`: turning every way about the shared point, added in 0.13.0 for ball joints.
 - `fixed`.
 
 ### How the service uses a module
@@ -1264,6 +1297,7 @@ All read on 26 November 2026. Everything not marked with a key is FormBlocks' ow
   Primitives: `stud.dat`, `studa.dat`, `stud2.dat`, `stud3.dat`, `stud4.dat`, `stud4a.dat`, `stud4o.dat`, `stud6.dat`, `stud9.dat`, `stud10.dat`, `stud12.dat`, `stud13.dat`, `stud15.dat`, `stud16.dat`, `stud17.dat`, `stud17a.dat`, `stud23.dat`, `stud26.dat`, `studel.dat`, `studh.dat`, `studp01.dat`, `studx.dat`, `stud2s.dat`, `stud-logo.dat`, `stud2-logo.dat`, `ridge.dat`, `stug-1x2.dat`, `stug-2x2.dat`, `stug2-1x2.dat`, `box3u2p.dat`, `box3u4a.dat`, `box4.dat`, `box4-4a.dat`, `box4t.dat`, `box5.dat`, `4-4cyli.dat`, `4-4ring3.dat`, and the circle, disc and edge primitives these reference. All carry `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`.
 - [PRIM-M] Primitives Reference, ldraw.org wiki, read again on 27 November 2026 for its "Miscellaneous primitives" section: the entries under Arm, Click-lock, Clip, Handle and Hinge, and the cylinder entries (`n-fcyli`, `n-fcylo`, `n-fcylc`). https://wiki.ldraw.org/wiki/Primitives_Reference
 - [PART-2] Official library files of the 2026-10 release, read on 27 November 2026 from the complete library unpacked on a check machine (never committed). Primitives: `clip1.dat` to `clip16.dat`, `clh1.dat` to `clh15.dat`, `clh2c.dat`, `clh3q.dat`, `clh5s.dat`, `clh6c.dat`, `clh6d.dat`, `clh6u.dat`, `clh-base.dat`, `clh-finger.dat`, `h1.dat`, `h2.dat`, `arm1.dat`, `arm2.dat`, `arm3.dat`, `phandle1.dat`, `phandle2.dat`, `handle.dat`, `handle2.dat`, `4-4cyli.dat`, `4-4cylo.dat`, `4-4cylc.dat` and the part-circle cylinders, cones and discs these reference. Parts and sub-parts: the ones the clip, bar and hinge examples name. Every file carries `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`. The numbers were taken by a throwaway script kept outside the repository, which walked the files with the walk of this document.
+- [PART-4] Official library files of the release in `complete.zip` as fetched on 12 December 2026, read from the complete library unpacked on a check machine (never committed). Primitives: `joint8ball.dat`, `joint8socket1.dat`, `joint8socket2.dat`, `joint8socket3.dat`, `8-8sphe.dat`. Parts: 14417, 14418, 14419, 14704, 3170, 22484, 63082 and the other parts counted in "Ball joints", "What the library gains". Every file carries a CC BY 4.0 or CC BY 2.0 and CC BY 4.0 licence line. Counted by a throwaway script kept outside the repository that ran FormBlocks' own derivation over the parts that name these files.
 - [ours] Hand arithmetic and a throwaway script, kept outside the repository and not part of FormBlocks, that walked the fetched files with the rules in this document; its output matched every number in the worked examples and the brick-on-brick snap table.
 
 No program other than that script, and no other program's data, documentation or connection format, was used.

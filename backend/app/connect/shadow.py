@@ -18,6 +18,7 @@ MAX_DEPTH = 32
 MAX_FILES = 200_000
 BAR_RADIUS = (3.5, 4.5)
 PIN_RADIUS = (5.5, 6.5)
+BALL_RADIUS = (2.0, 20.0)
 LEAST_HOLE = 10.0
 _FIELD = re.compile(r"\[\s*([A-Za-z]+)\s*=\s*([^\]]*)\]")
 
@@ -155,6 +156,16 @@ def _clip(snap: Snap, pose: Pose, source: str, tally: Tally) -> list[Connector]:
     return [make("clip", pose.point(centre), pose.direction((0.0, 1.0, 0.0)), length=size, source="shadow:" + source)]
 
 
+def _sphere(snap: Snap, pose: Pose, source: str, tally: Tally) -> list[Connector]:
+    radius = float((_numbers(snap.fields.get("radius"), 1) or [0.0])[0])
+    if not BALL_RADIUS[0] <= radius <= BALL_RADIUS[1]:
+        tally.add(tally.skipped, "SPH")
+        return []
+    tally.add(tally.used, "SPH")
+    kind = "ball" if snap.fields.get("gender", "M").upper().startswith("M") else "ball_socket"
+    return [make(kind, pose.point((0.0, 0.0, 0.0)), pose.direction((0.0, 1.0, 0.0)), length=radius, source="shadow:" + source)]
+
+
 class ShadowLibrary:
     def __init__(self, root: Path) -> None:
         self.root = Path(root)
@@ -234,6 +245,8 @@ class ShadowLibrary:
                 out.extend(_cylinder(snap, local, key, tally))
             elif snap.kind == "CLP":
                 out.extend(_clip(snap, local, key, tally))
+            elif snap.kind == "SPH":
+                out.extend(_sphere(snap, local, key, tally))
             elif snap.kind == "INCL":
                 ref = snap.fields.get("ref", "").strip()
                 if ref:

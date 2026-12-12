@@ -319,6 +319,50 @@ def _on_line(first: HingeAxis, other: HingeAxis) -> bool:
     return length(sub(d, scale(u, dot(d, u)))) <= MATE_DISTANCE
 
 
+FOOTING_MOST = 400
+
+
+@dataclass(frozen=True, slots=True)
+class Footing:
+    seats: tuple[tuple[Vec3, Vec3], ...]
+    balls: tuple[Vec3, ...]
+
+
+def footing(hash_: SpatialHash, keys: Iterable[str], *, exclude: Iterable[str] = (), registry: Registry | None = None) -> Footing:
+    registry = registry or load()
+    chosen = list(dict.fromkeys(keys))
+    if len(chosen) > FOOTING_MOST:
+        return Footing((), ())
+    skip = set(chosen) | set(exclude)
+    seats: list[tuple[Vec3, Vec3]] = []
+    balls: list[Vec3] = []
+    for key in chosen:
+        placed = hash_.get(key)
+        if placed is None:
+            continue
+        box = placed_box(placed.pose, placed.shape.bounds)
+        theirs = [] if box is None else [b for other in hash_.placements_near(box, MATE_DISTANCE) if other.key not in skip for b in other.model_connectors if not (b.length > 0 and registry.spans(b.kind))]
+        for a in placed.model_connectors:
+            if a.length > 0 and registry.spans(a.kind):
+                continue
+            for b in theirs:
+                if distance(a.position, b.position) > MATE_DISTANCE or not registry.pair(a.kind, b.kind):
+                    continue
+                found = registry.mate(a, b)
+                if found is None or found.residual > MATE_DISTANCE:
+                    continue
+                if found.freedom.motion == "spin":
+                    seats.append((a.position, a.axis))
+                elif found.freedom.motion == "ball":
+                    balls.append(b.position)
+            if registry.pair(a.kind, ground.KIND):
+                _lattice, g = ground.nearest(a.position)
+                found = registry.mate(a, g)
+                if found is not None and found.residual <= MATE_DISTANCE and found.freedom.motion == "spin":
+                    seats.append((a.position, a.axis))
+    return Footing(tuple(seats), tuple(balls))
+
+
 def turning(direction: Vec3, degrees: float) -> Mat3:
     x, y, z = normalise(direction)
     c = math.cos(math.radians(degrees))
