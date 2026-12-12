@@ -219,7 +219,7 @@ def _on_connector(doc, pid: str | None, point: list) -> list:
     return list(best) if best is not None and float(np.linalg.norm(np.subtract(best, point))) <= CONNECTOR_REACH else point
 
 
-JOINTS = (("pin", ("pin", "pin_friction")), ("axle", ("axle",)), ("bar", ("bar", "clip")))
+JOINTS = (("pin", ("pin", "pin_friction")), ("axle", ("axle",)), ("bar", ("bar", "clip")), ("turntable", ("turntable_4_top", "turntable_4_base", "turntable_2_top", "turntable_2_base", "turntable_flat_4_top", "turntable_flat_4_base")))
 
 
 def _joint(doc, ids: list) -> str:

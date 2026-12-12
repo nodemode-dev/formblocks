@@ -7,7 +7,7 @@ def _set(name: str, value, field: str) -> dict:
         now = settings.store().update({name: value})
     except settings.SettingsError as exc:
         raise CommandError(str(exc).replace(name, field, 1)) from None
-    return {"snap": now["snap"], "grid_step": now["grid_step"], "overlap": now["overlap"], "overlap_nested": now["overlap_nested"]}
+    return {"snap": now["snap"], "grid_step": now["grid_step"], "overlap": now["overlap"], "overlap_nested": now["overlap_nested"], "show_connectors": now["show_connectors"]}
 
 
 @command(
@@ -41,6 +41,17 @@ def grid_step(doc, step: str) -> dict:
 )
 def overlap_set(doc, on: bool) -> dict:
     return _set("overlap", on, "on")
+
+
+@command(
+    "view.connectors",
+    "Show Connection Points",
+    "Choose whether the window rings the connectors of the part under the pointer whenever the select tool points at one (the join tool always does). Kept as the person's setting; ask before changing it.",
+    params=(Param("on", "boolean", "true to ring connectors on hover, false to ring them in the join tool only."),),
+    kind="view",
+)
+def connectors_set(doc, on: bool) -> dict:
+    return _set("show_connectors", on, "on")
 
 
 @command(

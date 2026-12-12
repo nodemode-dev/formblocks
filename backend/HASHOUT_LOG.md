@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Ways round, new parts joined, and an engine command for every new window switch · 0.13.0 (app/cmd/commands/join.py, switches.py, view_switches.py, part.py)
+
+`ways` lists every distinct turn that makes the pair mate: for axis pairs, both ends round and the four squared spins about the axis; for a ball, the 24 square turns about the ball's centre, since its axes say nothing about how a socket must face. `plan` orders them by how deep the moved parts would cut into others or below the ground (always measured, with no joined-pair exemption, because a ball and a socket are joined however badly the plates overlap), then by the smallest turn, so way 0 is the one a person expects; `way` indexes that order modulo the count. The first try measured only clashes the overlap check reports, which exempt joined pairs, and put a 14704 exactly inside the 14417 whose ball it took.
+`part.place_joined` and `part.place_joined_fit` join a new library part through `_new_join`: the part's connectors at the given rotation and the origin, the one asked for or the fitting one nearest the footprint's middle, the same plan, then `part.put`, so placing joined is the same undo step and selection as `part.place`. `part.connector_at` takes `part` so the window can ring the connectors that fit any connector of a part about to be placed.
+`grid.prev`, `angle.prev`, `view.connectors` and `view.connectors_toggle` exist so every key and switch the window gained in 0.13.0 is a catalogue command, and so an MCP tool: `_next` takes a step of -1. `JOINTS` names `turntable` so `part.pivot` and the window say what a turntable turns about.
+
 ## A join can be previewed, and connection points are a kept setting · 0.13.0 (app/cmd/commands/join.py, app/core/settings.py)
 
 `part.join` and the new `part.join_fit` share `_joining`, which works out what moves, the turn, the shift and the overlap clashes without changing the model; `join` refuses on clashes and writes, `join_fit` answers the moves in both axes with `blocked` and the overlapping pairs, so the window's preview and the real join can never disagree. `show_connectors` is an ordinary switch setting (off by default), kept like snap and overlap, so the window remembers Show Connection Points between starts and an agent can read it but is told not to change it unasked.

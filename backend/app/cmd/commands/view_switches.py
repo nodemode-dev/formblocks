@@ -3,7 +3,7 @@ from app.core import settings
 
 
 def _answer(now: dict) -> dict:
-    return {name: now[name] for name in ("snap", "grid_step", "angle_step", "overlap", "overlap_nested")}
+    return {name: now[name] for name in ("snap", "grid_step", "angle_step", "overlap", "overlap_nested", "show_connectors")}
 
 
 def _flip(name: str) -> dict:
@@ -14,12 +14,12 @@ def _flip(name: str) -> dict:
         raise CommandError(str(exc)) from None
 
 
-def _next(name: str, order: tuple) -> dict:
+def _next(name: str, order: tuple, step: int = 1) -> dict:
     held = settings.store()
     now = held.get()[name]
-    at = order.index(now) if now in order else -1
+    at = order.index(now) if now in order else (-1 if step > 0 else 0)
     try:
-        return _answer(held.update({name: order[(at + 1) % len(order)]}))
+        return _answer(held.update({name: order[(at + step) % len(order)]}))
     except settings.SettingsError as exc:
         raise CommandError(str(exc)) from None
 
@@ -32,6 +32,21 @@ def snap_toggle(doc) -> dict:
 @command("overlap.toggle", "Overlap Check On or Off", "Turn the overlap check off when it is on and on when it is off, deciding from the engine's own setting, so two quick presses always end where they began. Kept as the person's setting.", kind="view")
 def overlap_toggle(doc) -> dict:
     return _flip("overlap")
+
+
+@command("grid.prev", "Previous Grid Step", "Go back to the grid step before the engine's own: fine, plate, stud, then fine again. Kept as the person's setting.", kind="view")
+def grid_prev(doc) -> dict:
+    return _next("grid_step", settings.GRID_STEPS, -1)
+
+
+@command("angle.prev", "Previous Angle Step", "Go back to the angle step before the engine's own: 1, 5, 15, 22.5, 45, 90 degrees, then 1 again. Kept as the person's setting.", kind="view")
+def angle_prev(doc) -> dict:
+    return _next("angle_step", settings.ANGLE_STEPS, -1)
+
+
+@command("view.connectors_toggle", "Connection Points On or Off", "Turn Show Connection Points off when it is on and on when it is off: whether the window rings the connectors of the part under the pointer with the select tool. Kept as the person's setting.", kind="view")
+def connectors_toggle(doc) -> dict:
+    return _flip("show_connectors")
 
 
 @command("overlap.nested_toggle", "Nested Pairs On or Off", "Turn the reporting of nested pairs off when it is on and on when it is off, deciding from the engine's own setting. Kept as the person's setting.", kind="view")
