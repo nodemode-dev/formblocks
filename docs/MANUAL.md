@@ -196,6 +196,10 @@ Hold a beam over a pin that stands upright, or a pin over a beam's hole, and the
 
 A beam seated on a pin turns about the pin: select it and turn it, and the turn is about the pin's line. The status bar says what a part turns about ("Turning 1 part 45° about the pin: ..."), the pin, the axle, the bar or the hinge, and so does the angle box. It turns all the way round, and the overlap check does not count a pin fitted in its holes as an overlap.
 
+### Turntables
+
+Since 0.13.0 a turntable's top seats on its base and turns on it: the 4 x 4 turntable (base `3403` or `30516`, top `3404` or `30658`), the 2 x 2 turntable plates (base `3680` or `4508`, top `3679`), and the flat 4 x 4 base `61485` with the round plate `60474`. Hold the top near its base and it seats with its middle on the base's; select it and the pivot dial shows one ring about the turntable's middle, and the angle box reads "the turntable". The joints were measured from the library's own assembled turntables (`3403c01` and the like), which you can still place whole.
+
 ### Ball joints
 
 Since 0.13.0 a ball seats in a socket: the joint-8 balls and sockets of plates such as `14419` (a plate 1 x 2 with a ball at one end and a socket at the other), `14417`, `14418`, `14704`, `3170` and the bar `22484`. Hold a part with a socket near a ball and the ghost jumps so the ball sits in the socket, whichever way the part is turned, since a ball turns every way; marks show the join. A part hanging on a ball turns about the ball's centre: select it and the pivot dial shows three rings around the ball, and the status bar and the angle box name the ring with the ball ("45° about Y, ball"). A turn that would push it into the ground stops there; it is never lifted off the ball. Tow balls of the same size count as balls too. A socket's edge does not limit the turn; the overlap check, when on, is what stops it.
@@ -242,7 +246,11 @@ Whenever parts are selected and nothing is held or dragged, a **pivot dial** sho
 
 Press **L**, click its button in the top bar, or choose **Join Tool** from the right-click menu, to bring one connector of a part to a connector of another. Point at a part: rings show its connectors, green where nothing joins them yet, grey where something does, and a larger ring on the one nearest the pointer. Click that one; the status bar names it ("Joining the anti-stud of p3"). Now only connectors of other parts that take it are ringed, and pointing at one shows the part, see-through, where the join would put it; in the warning colour when the overlap check would refuse it. Click to join: the part turns as little as it must (its connector's axis brought onto the other's, then squared to the other part) and moves so the two meet. If the part is in the selection, the whole selection moves with it. It is one undo step, "Join". The tool stays on for the next pair; **Esc** picks another connector, Esc again ends the tool, and **V** or any other tool ends it too. While it is on, dragging draws a selection box and never moves a part.
 
-To see the rings whenever you point at a part, without the tool, choose **Show Connection Points** (**Shift+L**, Search Commands, or the right-click menu over empty space). It is kept as your setting.
+**Choosing the way round.** Most pairs join more than one way: a brick on a stud four ways, a hinge either end round. While the preview shows, **Left** and **Right** go through the ways ("Way 2 of 4") and the click joins the one shown. The first way is the one that cuts into nothing and stays above the ground with the smallest turn, so it is usually right.
+
+**Placing new parts joined.** With the join tool on, pick a part in the parts palette: instead of a ghost under the pointer, the status bar says "Join tool with a new 3005". Point at a connector of a placed part and the new part shows, see-through, joined there by its connector nearest its middle; **Up** and **Down** join it by another of its connectors, **Left** and **Right** choose the way, and a click places it (one undo step). The tool keeps the part, so each click places another. Pressing **L** while you hold a part from the palette does the same with that part. On a 2 x 4 brick, picking a 1 x 1 brick and clicking stud after stud builds a row with no ghost to aim.
+
+To see the rings whenever you point at a part, without the tool, choose **Show Connection Points** (**Shift+L**, Search Commands, the right-click menu over empty space, or the row on the **Building** page of Preferences). It is kept as your setting.
 
 **Typing an angle.** A small box at the foot of the viewport shows the dial's angle (for example "0° Y") whenever parts are selected, in place from the first paint. With the pivot tool on (J), click the box, or just type digits: the status bar says "Type an angle in degrees about Y, Enter to turn, Esc to stop." Type a number, with a minus sign for the other way, and press **Enter** to turn the selection by exactly that angle about the ring you last used (the up axis when you have used none). The turn ignores the angle step, is one undo step, and follows the rules below: lifted off the ground, refused into another part with the overlap check on. **Esc**, or a value that is not a number, turns nothing. Without the pivot tool on, typed digits do nothing. Checked in the window: 30 and -30 degrees turned a plate and a brick, digits without the pivot tool turned nothing, and `abc` turned nothing.
 
@@ -532,6 +540,7 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | J | Pivot tool: three rings, and a click sets the pivot; J again goes back to one ring |
 | L | Join tool: click a connector, then the connector to join it to |
 | Shift+L | Show Connection Points: ring the connectors of the part under the pointer |
+| Left, Right; Up, Down (join tool, while it previews) | Another way round; join a new part by another of its connectors |
 | Left, Right | Nudge one grid step left or right |
 | Up, Down | Nudge one grid step away from you or towards you |
 | Shift+Up, Shift+Down | Nudge up or down (8 LDU at the Stud and Plate steps) |
@@ -657,7 +666,7 @@ Here is what FormBlocks does not do yet, and what is not proven.
 - Preferences for strict seating, edge lines, the ground, reduced motion, the thumbnail size, the field of view, the wheel's direction and how often a safety copy is made.
 - In the model tree, a small picture on each row (drawing them made the window stall for about 90 milliseconds at a time on the software renderer it was measured on, so they were left out), dragging a submodel's row into the viewport, and keeping which rows are open in the project file. In Details, a turn that differs between several selected parts cannot be typed.
 - Any limit on how far a hinge opens or a beam turns on a pin.
-- Limits on how far a ball turns in its socket, tow ball sockets drawn without the library's socket pieces, a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, a pin that holds its angle, and flexible parts such as hoses and strings. Pins and axles are described under "Pins and axles".
+- Limits on how far a ball turns in its socket; tow ball sockets drawn without the library's socket pieces (3183a, 3730 and kin: their centres could not be measured reliably from the shape, so they are left out rather than seated wrongly); the dimpled and round 4 x 4 turntable tops; a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, a pin that holds its angle, and flexible parts such as hoses and strings. Pins and axles are described under "Pins and axles".
 - Opening a submodel alone as if it were the main model, with its own steps panel: since 0.9.0 Shift+O shows it alone while you edit it in place, but the steps panel stays the submodel's place in the model.
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.

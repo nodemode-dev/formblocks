@@ -85,7 +85,9 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **pivot dial**: the ring about the up axis shown around a selection for turning it with the pointer; with the pivot tool, three rings, one for each axis; for a hinged part, one ring about the hinge.
 - **pivot dot**: the dot in the middle of the pivot dial, dragged with the left or middle button to move the pivot; added in 0.13.0.
 - **join tool**: the tool that joins a connector of one part to a connector of another by two clicks, turning and moving the first part to meet the second; added in 0.13.0.
-- **connector rings**: the small rings the join tool draws on the connectors of the part under the pointer: free, taken, nearest and picked.
+- **connector rings**: the small rings the join tool draws on the connectors of the part under the pointer: free, taken, nearest and picked; with **Show Connection Points** on, drawn on hover with the select tool too.
+- **way**: one of the ways a pair of connectors can join, a quarter turn about a stud or either end round for a hinge; the join tool's Left and Right go through them.
+- **turntable**: two parts, a base and a top, that turn about the vertical axis through their middle; a joint like a hinge.
 - **ball joint**: a ball and the socket that holds it, the `ball` and `ball_socket` connector kinds; a part on one turns about the ball's centre.
 - **square up**: what snapping does to a part a few degrees off square that will not seat as held: it stands it upright, and squares it to the model's axes if needed, before seating it.
 - **brush**: the tool that recolours each part it touches with the current colour.
