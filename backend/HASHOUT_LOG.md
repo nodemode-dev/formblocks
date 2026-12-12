@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A join can be previewed, and connection points are a kept setting · 0.13.0 (app/cmd/commands/join.py, app/core/settings.py)
+
+`part.join` and the new `part.join_fit` share `_joining`, which works out what moves, the turn, the shift and the overlap clashes without changing the model; `join` refuses on clashes and writes, `join_fit` answers the moves in both axes with `blocked` and the overlapping pairs, so the window's preview and the real join can never disagree. `show_connectors` is an ordinary switch setting (off by default), kept like snap and overlap, so the window remembers Show Connection Points between starts and an agent can read it but is told not to change it unasked.
+
 ## The pivot stands over its studs, a turn's lift reads the shape the right way up, and two connectors can be joined · 0.13.0 (app/cmd/placing.py, app/cmd/commands/part.py, app/cmd/commands/join.py)
 
 Issue 17 showed the dial's rings off a 1 x 1 brick with a clip, and a round brick that jumped while tipped. Two causes. `placing._points` took `picking.triangles`, which are in the window's scene axes (+Y up, Z flipped), and turned them with LDraw matrices, so `_lowest` measured the part upside down: tipped half a turn on the ground a 1 x 1 round brick was lifted 20 LDU, and at 15 to 45 degrees it was not lifted at all while its rim went into the ground. The points now go through `from_scene` first, as `held_at` already did (checked: lifts of 0, 1.6, 2.1, 1.6, 0, 0, 0.1 and 0 LDU at 0, 15, 30, 45, 60, 90, 135 and 180 degrees). `pivot_box` was never affected; it reads the connection service's bounds, which are in LDraw axes.

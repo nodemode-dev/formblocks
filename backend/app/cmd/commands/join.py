@@ -8,6 +8,7 @@ from app.connect.connector import MATE_DISTANCE
 from app.connect.held import turning
 from app.connect.vec import IDENTITY, apply, column, cross, distance, dot, matmul, normalise, sub
 from app.doc import transform
+from app.mesh import placement_to_scene
 from app.services import connect_host, picking
 
 QUARTERS = (0.0, 90.0, 180.0, 270.0)
@@ -160,6 +161,44 @@ def connector_at(doc, origin: list, direction: list, kind: str | None = None) ->
     ),
 )
 def join(doc, part: str, connector: int, to: str, to_connector: int, ids: list | None = None) -> dict:
+    moving, moves, change, shift, clashes = _joining(doc, part, connector, to, to_connector, ids)
+    if clashes:
+        raise CommandError("to: joining would overlap %s with the overlap check on, so nothing moved." % ", ".join("%s with %s by %s LDU" % (o.a, o.b, round(o.depth, 1)) for o in clashes))
+    for pid, (matrix, where) in moves.items():
+        p = doc.model.edit_placement(pid)
+        p["rotation"], p["position"] = matrix, where
+    doc.label = "Join %s to %s" % (args.count(len(moving)), to)
+    return _moved(doc, moving) | {"turned": round(change, 3), "moved": [round(float(v), 4) + 0.0 for v in shift], "joined": [part, connector, to, to_connector]}
+
+
+@command(
+    "part.join_fit",
+    "Join Preview",
+    "Answer what part.join would do without doing it: where each moved placement would go, in LDraw's axes and in the window's scene axes, how far it turns, and whether the overlap check would refuse it and against which parts. For the join tool's preview.",
+    params=(
+        Param("part", "string", "The placement id, such as p12, whose connector moves.", True, 40),
+        Param("connector", "integer", "That connector's index.", True),
+        Param("to", "string", "The placement id to join it to.", True, 40),
+        Param("to_connector", "integer", "The index of the connector on that placement.", True),
+        args.ids_param(),
+    ),
+    kind="read",
+)
+def join_fit(doc, part: str, connector: int, to: str, to_connector: int, ids: list | None = None) -> dict:
+    moving, moves, change, shift, clashes = _joining(doc, part, connector, to, to_connector, ids)
+    out = []
+    for pid, (matrix, where) in moves.items():
+        scene = placement_to_scene(tuple(where), tuple(matrix))
+        out.append({
+            "id": pid,
+            "position": [round(float(v), 4) + 0.0 for v in scene[:3, 3]],
+            "rotation": [round(float(v), 9) + 0.0 for v in scene[:3, :3].reshape(9)],
+            "ldraw": {"position": where, "rotation": matrix},
+        })
+    return {"moves": out, "turned": round(change, 3), "blocked": bool(clashes), "overlaps": [{"a": o.a, "b": o.b, "depth": round(o.depth, 3)} for o in clashes]}
+
+
+def _joining(doc, part: str, connector: int, to: str, to_connector: int, ids: list | None):
     hash_ = _hash(doc)
     mover = _placed(doc, hash_, part)
     fixed = _placed(doc, hash_, to)
@@ -188,11 +227,4 @@ def join(doc, part: str, connector: int, to: str, to_connector: int, ids: list |
         moves[pid] = (transform.settle(matrix), transform.settle_place(transform.add(where, list(shift))))
     for pid, (matrix, where) in moves.items():
         args.position(where, "to")
-    clashes = placing._turn_clashes(doc, moves, fitting.stamp_of(doc))
-    if clashes:
-        raise CommandError("to: joining would overlap %s with the overlap check on, so nothing moved." % ", ".join("%s with %s by %s LDU" % (o.a, o.b, round(o.depth, 1)) for o in clashes))
-    for pid, (matrix, where) in moves.items():
-        p = doc.model.edit_placement(pid)
-        p["rotation"], p["position"] = matrix, where
-    doc.label = "Join %s to %s" % (args.count(len(moving)), to)
-    return _moved(doc, moving) | {"turned": round(change, 3), "moved": [round(float(v), 4) + 0.0 for v in shift], "joined": [part, connector, to, to_connector]}
+    return moving, moves, change, shift, placing._turn_clashes(doc, moves, fitting.stamp_of(doc))
