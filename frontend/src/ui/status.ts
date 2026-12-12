@@ -30,7 +30,7 @@ const BAR = `<span class="ui-status-link" data-state="idle"><span class="ui-stat
 commands.add(
   { id: 'snap.toggle', title: T.snap.title, summary: T.snap.summary, icon: 'snap', group: S.group.view, keys: 'S', run: () => { void runCommand('snap.toggle').then(() => settings.refresh()); } },
   { id: 'grid.next', title: T.grid.title, summary: T.grid.summary, icon: 'grid', group: S.group.view, keys: 'G', run: () => { void runCommand('grid.next').then(() => settings.refresh()); } },
-  { id: 'grid.prev', title: T.gridPrev.title, summary: T.gridPrev.summary, icon: 'grid', group: S.group.view, keys: 'Shift+G', run: () => { void runCommand('grid.step', { step: GRID_STEPS[(GRID_STEPS.indexOf(settings.value.grid_step) - 1 + GRID_STEPS.length) % GRID_STEPS.length] ?? 'stud' }).then(() => settings.refresh()); } },
+  { id: 'grid.prev', title: T.gridPrev.title, summary: T.gridPrev.summary, icon: 'grid', group: S.group.view, keys: 'Shift+G', run: () => { void runCommand('grid.prev').then(() => settings.refresh()); } },
   { id: 'overlap.toggle', title: T.overlap.title, summary: T.overlap.summary, icon: 'overlap', group: S.group.view, keys: 'O', run: () => { void runCommand('overlap.toggle').then(() => settings.refresh()); } },
 );
 

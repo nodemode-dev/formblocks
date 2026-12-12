@@ -9,7 +9,7 @@ import { currentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { viewport } from './model-view';
 import { notice, noticeError, noticeOver } from './notice';
-import { ANGLE_STEPS, angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holdPaste, holding, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
+import { angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holdPaste, holding, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
 import { stepBackJoin, toggleConnectorRings, toggleJoinTool } from './join-tool';
 import { runCommand } from './run';
 import { S, fill } from './strings';
@@ -89,9 +89,7 @@ function nextAngle(): void {
 }
 
 function prevAngle(): void {
-  const at = ANGLE_STEPS.indexOf(angleStep());
-  const step = ANGLE_STEPS[(at - 1 + ANGLE_STEPS.length) % ANGLE_STEPS.length] ?? 90;
-  void runCommand('angle.step', { step }).then(() => settings.refresh());
+  void runCommand('angle.prev').then(() => settings.refresh());
 }
 
 export const arrowsTurn = (): boolean => {

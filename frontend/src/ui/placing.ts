@@ -106,7 +106,16 @@ function aim(ray: Ray): void {
   else void ask(ray);
 }
 
+let pickTaker: ((part: string, colour: number) => boolean) | null = null;
+
+export function setPickTaker(fn: ((part: string, colour: number) => boolean) | null): void {
+  pickTaker = fn;
+}
+
+export const heldPick = (): { part: string; colour: number } | null => (held ? { part: held.part, colour: held.colour } : null);
+
 export function pick(part: string, colour = currentColour()): void {
+  if (pickTaker?.(part, colour)) return;
   if (drag?.hold) endDrag(drag);
   if (pasting) endPaste(pasting);
   held = { part, colour, rotation: IDENTITY.slice(), token: ++serial };
