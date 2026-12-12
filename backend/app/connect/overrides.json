@@ -122,6 +122,58 @@
       ]
     },
     {
+      "file": "3404b.dat",
+      "description": "~Turntable  4 x  4 Dimpled Top",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The top of the dimpled 4 x 4 turntable, drawn without any hinge primitive. Measured from the library's assembled 3404cc01 and 3404cc02, which place 3404bc01 or 3404bc02 (this top at their origin) and the base 3404c both at the origin: the joint is the origin, turning about y. The tops with a connector, 3404bc01 and 3404bc02, draw this file at their origin and so take the same joint.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_top", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3404c.dat",
+      "description": "~Turntable  4 x  4 Dimpled Base",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The base of the dimpled 4 x 4 turntable; see 3404b. Measured from 3404cc01 and 3404cc02: the joint is the origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_base", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3404d.dat",
+      "description": "~Turntable  4 x  4 Round Top",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The top of the round 4 x 4 turntable, drawn without any hinge primitive. Measured from the library's assembled 3404ec01 and 3404ec02, which place 3404dc01 or 3404dc02 (this top at their origin) and the base 3404e both at the origin: the joint is the origin, turning about y. The tops with a connector draw this file at their origin and so take the same joint.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_top", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3404e.dat",
+      "description": "~Turntable  4 x  4 Round Base",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The base of the round 4 x 4 turntable; see 3404d. Measured from 3404ec01 and 3404ec02: the joint is the origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_base", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
       "file": "3491.dat",
       "description": "Plate  2 x  5 with Towball Socket",
       "checked_against": "2026-12",
