@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.14.0 · 2026-12-12
+
+The fourteenth version answers the follow-up to issue 17: wider side panels, smooth shading, a duplicate that stays on the original until moved, and the turntables 0.13.0 left out.
+
+Added
+
+- Side panel widths: drag the inner edge of the parts palette or the right column to make it wider or narrower (200 to 800 pixels), or use Left and Right on a focused edge; a double-click puts it back. A wider parts palette shows more part pictures in a row (3 at the first width, 5 at 432 pixels). Kept as your setting and in place before the window first draws. Reset Panel Widths in Search Commands; `view.panel_widths` and `view.panel_widths_get` for agents.
+- Smooth shading, on by default: curved surfaces (studs, round bricks, cones, arches, curved slopes) are shaded smoothly instead of showing their facets, while corners the parts mark with edge lines stay sharp. The Display panel's new Surfaces row, Smooth Shading in Search Commands, and `view.display` `smooth` switch it; the part pictures follow.
+- Duplicate in Place (Ctrl+Shift+D, and the right-click menu): copies the selection exactly where it stands and selects the copies, ready to drag, nudge, type a place for, or join with the join tool (L). `part.duplicate` with no `delta` for agents.
+- The dimpled and round 4 x 4 turntables seat and turn: bases `3404c` and `3404e`, tops `3404b` and `3404d` and their tops with a connector (`3404bc01`, `3404bc02`, `3404dc01`, `3404dc02`).
+
+Changed
+
+- With the overlap check on, a part that already overlaps another may move or turn so long as it cuts no deeper into it and into nothing new, so an in-place copy can be moved off its original; moving into any other part, or back onto the original once clear, is still refused.
+
+Fixed
+
+- The 0.13.0 notes named the dimpled and round turntable parts the wrong way round (`3404c` and `3404e` are the bases).
+
+- Run for this version: the engine's tests, the type check, the window build, `./formblocks agents check`; the MCP server listing 137 tools with `cmd_view_panel_widths`, `cmd_view_panel_widths_get` and `view.display` `smooth`, answering them against the running window; in headless Chrome with the 2026 parts library: six curved and square parts with smooth shading on and off, Ctrl+Shift+D making a copy on its original, the copy moved 20 LDU while still on it, refused into another brick and refused back onto the original once clear, Duplicate in Place in the right-click menu, both panel edges dragged, kept over a reload, set by `view.panel_widths`, reset by a double-click, a width of 50 refused, the Brick category going from 3 to 5 pictures a row, and a reload with stored widths under 4x CPU and a slow network showing the stored width from the first frame with layout shift 0; in the engine, `3404bc01` on `3404c`, `3404dc01` on `3404e` and `3404b` on `3404e` seated on the turntable joint.
+- Not run: Windows, macOS, the desktop app, and an agent's model changes through MCP against the running window, which need the person to allow them in the window.
+- Not built: the tow ball sockets of 3779, 30396, 51482 and 6571 (searched: their shapes have no place a tow ball fits), and limits on how far a ball turns in its socket (the library gives two example positions, not the limit's shape).
+
 ## v0.13.0 · 2026-12-12
 
 The thirteenth version answers issue 17: turning sits where the part stands, connectors can be joined by two clicks, and ball joints connect.
