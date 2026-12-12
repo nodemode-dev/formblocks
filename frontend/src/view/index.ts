@@ -16,6 +16,7 @@ import { ModelScene } from './model-scene';
 import { Pace } from './pace';
 import { aimOf } from './named-views';
 import { groundHit, pickBox, pickRay, type Hit, type ScreenRect } from './pick';
+import { setSmoothShading } from './part-shape';
 import { ShapeStore } from './shapes';
 import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
@@ -450,6 +451,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     lights.preset(display.style === 'flat' ? 'flat' : display.lighting);
     model.setHighlight(display.highlight === 'outline' && !edges ? 'tint' : display.highlight);
     ground.show(display.grid, display.axes);
+    setSmoothShading(display.smooth !== false);
     invalidate();
   };
 

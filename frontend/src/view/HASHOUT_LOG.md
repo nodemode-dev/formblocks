@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Smooth shading from the part's own edges · 0.14.0 (smooth-normals.ts, part-shape.ts, index.ts, doc-types.ts)
+
+The engine sends one flat normal per triangle (`spec/LDRAW.md`, `mesh/FORMAT.md`), so a stud or a curved slope showed its facets. The smooth normals are made in the window, not the engine, so switching needs no new mesh cache and no new file format. The cache key would otherwise have had to grow a smoothing flag, and every cached part would have been flattened again. `smoothNormals` welds corners on a 0.01 LDU grid. For each welded vertex it joins the triangles around it that share an edge through it, when that edge carries no edge line (type 2 lines are the library's own creases) and their faces bend by less than 60 degrees. Each joined group gets the area-weighted mean of its faces' normals. The edge lines do most of the work, so the angle is only a backstop for parts drawn without them. 30 degrees was tried in thought and rejected: a 33 degree slope's top would stay sharp either way, through its edge line, but a 16-sided stud bends 22.5 degrees and must smooth. `PartShape` keeps the engine's flat normals and copies one set or the other into one shared attribute, so every geometry built from the shape follows a switch through `needsUpdate` with nothing rebuilt. The smooth set is made once, the first time it is wanted. Every shape is in `LIVE`, which `ShapeStore` never empties since it keeps shapes for the session. Seen in headless Chrome: a 3062b, 6091, 4589, 3005, 15068 and 3941 shade smoothly with corners sharp, and flat when switched off. The palette's pictures follow, since they draw the same shapes.
+
 ## Rings on hover outside the join tool · 0.13.0 (join-marks.ts, index.ts)
 
 `JoinPort` gained `peeking()`; `ringPort()` answers the port when the tool is on or the person's Show Connection Points is on, and `index.ts` uses it for hover and leave only. Clicks and `partAt` still use `joinPort()`, so with only the setting on, clicking and dragging parts work as always.
