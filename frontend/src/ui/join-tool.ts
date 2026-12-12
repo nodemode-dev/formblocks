@@ -1,7 +1,10 @@
 import { api } from '../io/api';
+import { settings } from '../io/settings';
 import type { PointerRay } from '../view/doc-types';
+import { showDragGhosts, type DragGhost } from '../view/drag-hub';
 import { setJoinPort, showJoinMarks, type JoinMarksSpec } from '../view/join-marks';
 import { commands } from './commands';
+import { docStore } from './doc-store';
 import { notice, noticeOver } from './notice';
 import { runCommand } from './run';
 import { S, fill } from './strings';
@@ -18,6 +21,17 @@ let queued: PointerRay | null = null;
 let told = '';
 
 export const joining = (): boolean => on;
+
+export const peeking = (): boolean => settings.value['show_connectors'] === true;
+
+export function toggleConnectorRings(): void {
+  const next = !peeking();
+  void settings.set({ show_connectors: next }).then((ok) => {
+    if (!ok) return;
+    if (!next && !on) showJoinMarks(null);
+    notice(next ? J.ringsOn : J.ringsOff);
+  });
+}
 
 const kindWord = (kind: string): string => J.kinds[kind] ?? kind.replace(/_/g, ' ');
 
@@ -51,13 +65,49 @@ async function ask(ray: PointerRay): Promise<Answer | null> {
   }
 }
 
+interface FitMove { id: string; position: number[]; rotation: number[] }
+interface FitAnswer { moves: FitMove[]; blocked: boolean; overlaps: Array<{ a: string; b: string; depth: number }> }
+
+let previewKey = '';
+let previewToken = 0;
+
+function clearPreview(): void {
+  previewToken++;
+  if (!previewKey) return;
+  previewKey = '';
+  showDragGhosts(null);
+}
+
+async function preview(answer: Answer | null): Promise<void> {
+  const target = from && answer?.on && answer.on !== from.id ? answer.connectors.find((c) => c.index === answer.nearest && c.fits) : undefined;
+  if (!from || !answer?.on || !target) { clearPreview(); return; }
+  const key = `${from.id}:${from.index}>${answer.on}:${target.index}`;
+  if (key === previewKey) return;
+  previewKey = key;
+  const token = ++previewToken;
+  try {
+    const got = (await api.run('part.join_fit', { part: from.id, connector: from.index, to: answer.on, to_connector: target.index })).result as FitAnswer;
+    if (token !== previewToken || !on) return;
+    const ghosts: DragGhost[] = [];
+    for (const m of got.moves) {
+      const p = docStore.placements.get(m.id);
+      if (p) ghosts.push({ id: m.id, part: p.part, colour: p.colour, position: m.position, rotation: m.rotation, blocked: got.blocked, marks: [] });
+    }
+    showDragGhosts(ghosts.length ? ghosts : null);
+    if (got.blocked) say(fill(J.wouldOverlap, { with: got.overlaps.map((o) => o.b).join(', ') }));
+  } catch {
+    if (token === previewToken) { previewKey = ''; showDragGhosts(null); }
+  }
+}
+
 async function hover(ray: PointerRay): Promise<void> {
   if (asking) { queued = ray; return; }
   asking = true;
   const answer = await ask(ray);
   asking = false;
-  if (!on) return;
+  if (!on && !peeking()) return;
   showJoinMarks(marks(answer));
+  if (on) void preview(answer);
   const next = queued;
   queued = null;
   if (next) void hover(next);
@@ -79,6 +129,7 @@ async function click(ray: PointerRay): Promise<void> {
   if (!spot) { say(fill(J.noFit, { kind: kindWord(from.kind) })); return; }
   const was = from;
   from = null;
+  clearPreview();
   showJoinMarks(null);
   if (await runCommand('part.join', { part: was.id, connector: was.index, to: answer.on, to_connector: spot.index })) {
     if (told) noticeOver(told);
@@ -95,6 +146,7 @@ export function toggleJoinTool(next = !on): void {
   if (next) commands.run('edit.selectTool');
   on = next;
   from = null;
+  clearPreview();
   showJoinMarks(null);
   if (on) say(J.pickFrom);
   else if (told) { noticeOver(told); told = ''; }
@@ -104,6 +156,7 @@ export function stepBackJoin(): boolean {
   if (!on) return false;
   if (from) {
     from = null;
+    clearPreview();
     showJoinMarks(null);
     say(J.pickFrom);
     return true;
@@ -114,7 +167,8 @@ export function stepBackJoin(): boolean {
 
 setJoinPort({
   active: () => on,
+  peeking,
   hover: (ray) => { void hover(ray); },
   click: (ray) => { void click(ray); },
-  leave: () => showJoinMarks(marks(null)),
+  leave: () => { clearPreview(); showJoinMarks(on ? marks(null) : null); },
 });

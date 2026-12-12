@@ -5,6 +5,7 @@ import { anyDialogOpen } from './dialogs';
 import { docStore } from './doc-store';
 import { hiddenItems } from './hud';
 import { hideToolOn, setHideTool } from './hide-tool';
+import { peeking } from './join-tool';
 import { closeRowMenu, openRowMenu, type RowAction } from './row-menu';
 import { runCommand } from './run';
 import { onShellMounted, type ShellHosts } from './shell';
@@ -67,6 +68,8 @@ function partActions(clicked: string, ids: string[]): RowAction[] {
     engineAction('attached', titled('select.attached', T.attached), 'brick', undefined, T.attachedHint, () => runCommand('select.attached', { ids })),
     engineAction('partColour', titled('select.samePartColour', T.partColour), 'brick', undefined, T.partColourHint, () => runCommand('select.by_part_colour', { ids })),
     engineAction('takeColour', T.takeColour, 'palette', undefined, T.takeColourHint, () => runCommand('colours.current', { colour: one?.colour ?? 16 }), !!one),
+    windowAction('edit.pivotTool', '', 'pivot'),
+    windowAction('edit.joinTool', '', 'join'),
     { id: 'details', label: T.details, icon: 'info', hint: T.detailsHint, run: () => { void pending.then(showDetails); } },
   ];
   if (ids.length === 1 && one?.use) list.push(windowAction('submodel.enterSelected', T.enter, 'submodel'));
@@ -82,6 +85,7 @@ function emptyActions(): RowAction[] {
     windowAction('view.fit', '', 'fit'),
     ...VIEWS.map((v) => windowAction(`view.${v}`, '', 'brick')),
     { id: 'hideTool', label: hideToolOn() ? T.hideToolOff : T.hideTool, icon: 'eyeOff', keys: commands.get('edit.hideTool')?.keys, hint: commands.get('edit.hideTool')?.summary, run: () => setHideTool(!hideToolOn()) },
+    { ...windowAction('view.connectorRings', '', 'join'), on: peeking() },
   ];
   if (docStore.state.editing.length > 1) list.push(windowAction('submodel.leaveLevel', '', 'submodel'));
   return list;

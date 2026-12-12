@@ -21,7 +21,7 @@ import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
 import { attachDial } from './turn-wire';
 import { MoveHandles } from './move-handles';
-import { JoinMarks, joinPort } from './join-marks';
+import { JoinMarks, joinPort, ringPort } from './join-marks';
 import { othersOf, paneRects, passiveRig, ViewCube, type CubeWords, type Layout, type Pane, type Rect } from './panes';
 
 export type { CubeWords, Layout } from './panes';
@@ -290,7 +290,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     hoverFrame = 0;
     if (!hoverAt) return;
     setHovered(hitAt(hoverAt.x, hoverAt.y)?.id ?? null);
-    joinPort()?.hover(rayOf(hoverAt.x, hoverAt.y));
+    ringPort()?.hover(rayOf(hoverAt.x, hoverAt.y));
   };
 
   const showBox = (rect: ScreenRect | null, touch: boolean): void => {
@@ -376,7 +376,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     leave: () => {
       hoverAt = null;
       setHovered(null);
-      joinPort()?.leave();
+      ringPort()?.leave();
       ghost.setInside(false);
     },
     enter: () => ghost.setInside(true),

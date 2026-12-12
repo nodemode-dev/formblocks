@@ -10,7 +10,7 @@ import { docStore } from './doc-store';
 import { viewport } from './model-view';
 import { notice, noticeError, noticeOver } from './notice';
 import { ANGLE_STEPS, angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holdPaste, holding, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
-import { stepBackJoin, toggleJoinTool } from './join-tool';
+import { stepBackJoin, toggleConnectorRings, toggleJoinTool } from './join-tool';
 import { runCommand } from './run';
 import { S, fill } from './strings';
 
@@ -344,6 +344,7 @@ commands.add(
   c('edit.arrowsTurn', TS.arrows, S.group.view, 'rotate', undefined, toggleArrowTurns),
   c('edit.pivotTool', TS.pivot, ed, 'rotate', 'J', () => togglePivotTool()),
   c('edit.joinTool', S.join.tool, ed, 'join', 'L', () => toggleJoinTool()),
+  c('view.connectorRings', S.join.rings, S.group.view, 'join', 'Shift+L', toggleConnectorRings),
   c('edit.nudgeLeft', E.left, ed, 'prev', 'ArrowLeft', () => nudge(-1, 0, 0, false)),
   c('edit.nudgeRight', E.right, ed, 'next', 'ArrowRight', () => nudge(1, 0, 0, false)),
   c('edit.nudgeIn', E.in, ed, 'next', 'ArrowUp', () => nudge(0, 0, 1, false)),

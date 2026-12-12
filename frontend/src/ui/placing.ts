@@ -555,7 +555,7 @@ export function angleStep(): number {
   return ANGLE_STEPS.includes(v) ? v : 90;
 }
 
-interface PivotAxis { name: string; axis: number[]; scene: number[] }
+interface PivotAxis { name: string; axis: number[]; scene: number[]; joint?: string }
 interface Pivot { ids: string[]; kind: string; about: number[]; scene: number[]; axes: PivotAxis[]; reach: number }
 interface TurnAnswer { blocked: boolean; lifted: number; up: number[] }
 
@@ -582,6 +582,7 @@ const NO_LIFT = [0, 0, 0];
 export const pivotTool = (): boolean => tool;
 
 function dialAxes(p: Pivot): PivotAxis[] {
+  if (p.kind === 'ball') return p.axes.map((a) => ({ ...a, joint: `ball-${a.name}` }));
   if (p.kind !== 'centre' || tool || handlesOn()) return p.axes;
   return p.axes.filter((a) => a.name === 'y');
 }
@@ -774,7 +775,7 @@ setTurnPort({
         const degrees = Math.round(raw / step) * step + 0;
         if (degrees === t.shown) return;
         t.shown = degrees;
-        if (!settings.value.overlap && t.axis.name !== 'hinge') showTurn(t, degrees, t.up);
+        if (!settings.value.overlap && t.axis.name !== 'hinge' && t.up.every((v) => v === 0)) showTurn(t, degrees, t.up);
         if (t.asking !== null) t.queued = degrees;
         else void askTurn(t, degrees);
       },

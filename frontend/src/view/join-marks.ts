@@ -11,6 +11,7 @@ export interface JoinMarksSpec {
 
 export interface JoinPort {
   active(): boolean;
+  peeking(): boolean;
   hover(ray: PointerRay): void;
   click(ray: PointerRay): void;
   leave(): void;
@@ -33,6 +34,10 @@ export function setJoinPort(next: JoinPort | null): void {
 
 export function joinPort(): JoinPort | null {
   return port?.active() ? port : null;
+}
+
+export function ringPort(): JoinPort | null {
+  return port && (port.active() || port.peeking()) ? port : null;
 }
 
 export function showJoinMarks(spec: JoinMarksSpec | null): void {

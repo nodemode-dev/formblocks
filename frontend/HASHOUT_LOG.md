@@ -2,6 +2,11 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Join preview, connection points on hover, menus and the ball's readout · 0.13.0 (src/ui/join-tool.ts, context-menu.ts, placing.ts, edit-keys.ts, strings.ts)
+
+With a connector picked, the hover that rings connectors also asks `part.join_fit` for the target under the pointer, once per target (keyed by both placements and connector indexes, with a token so a late answer for an old target is dropped), and shows the moved parts through the drag ghost display, so the originals stay where they are and the ghosts take the warning colour when the overlap check would refuse; it clears on leaving, Esc, the join or the tool ending. Show Connection Points reuses the same hover and rings with no picked connector, behind the kept setting `show_connectors`; the view asks `ringPort()` (active tool or the setting) for hover and leave, and `joinPort()` (active tool only) for clicks, so with the setting on a click still selects. The right-click menu gained the pivot and join tools over a part and the setting, marked when on, over empty space.
+A ball pivot's rings carry `joint` "ball-x" and the like, so the status bar and the angle box say "Y, ball"; the box is about twelve characters wide, which a longer phrase overran. The dial's quick preview while dragging a ring now shows a step at once only when the last answer had no lift; when the part is resting on the ground it waits for the engine's answer for that step, so the stale lift of the step before no longer shows for a frame.
+
 ## Join tool, step lists in the status bar, and the turn keys by the angle step · 0.13.0 (src/ui/join-tool.ts, status.ts, row-menu.ts, edit-keys.ts, placing.ts, topbar.ts, icons.ts, prefs.ts, strings.ts)
 
 Issue 17. `join-tool.ts` keeps the tool's state (off, picking the connector to move, picking the one to join) and asks the engine `part.connector_at` for every ring it draws, one request in flight and the latest pointer queued, so a fast pointer never stacks requests. With a connector picked it passes its kind, so only connectors that join it are ringed and the nearest is the nearest that fits. The join is one `part.join`; after it the tool stays on for the next pair, as stamping does. Starting it runs the select tool first, which ends the other tools; Esc steps back one stage before it ends the tool.

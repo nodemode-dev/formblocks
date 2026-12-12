@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Rings on hover outside the join tool · 0.13.0 (join-marks.ts, index.ts)
+
+`JoinPort` gained `peeking()`; `ringPort()` answers the port when the tool is on or the person's Show Connection Points is on, and `index.ts` uses it for hover and leave only. Clicks and `partAt` still use `joinPort()`, so with only the setting on, clicking and dragging parts work as always.
+
 ## The pivot dot, connector rings and a middle button that does not paste · 0.13.0 (turn-dial.ts, turn-hub.ts, turn-wire.ts, gestures.ts, join-marks.ts, index.ts)
 
 Issue 17 asked to move the turning point with the middle button, as another program lets you. The dial now draws a dot at its centre (one `Points` with a canvas texture, a white disc in a black rim so the accent colour reads on any part), hit within 10 pixels before any ring, as ring index `DIAL_CENTRE` (3, after the three rings, in `turn-hub.ts` so `gestures.ts` need not import three.js). A middle press on the dot becomes a `ring` press instead of a pan; a middle press anywhere else still pans. `turn-wire` handles index 3 itself: it drags the dial on a level plane through the pivot when the view looks down on it (ray's up part over 0.3), keeping the height, else on an upright plane facing the camera, snapping across to 10 LDU and up to 4, Shift to 1, and moves only the dial while dragging; letting go hands the point to `movePivot`, which the window turns into `part.pivot` with `at`. Esc and lost capture put the dial back. A middle click with no drag asks the pivot tool first (`turn('point')`), so with the tool on it sets the pivot; otherwise it moves the focus point as before.
