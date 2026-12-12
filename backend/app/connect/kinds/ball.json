@@ -1,0 +1,16 @@
+{
+  "version": "1",
+  "unit_tolerance": 0.02,
+  "size_tolerance": 0.6,
+  "balls": {
+    "joint8ball.dat": {"centre": [0, 0, 0], "axis": [0, 0, 1], "radius": 8, "description": "Joint-8 Ball with Straight Bar"}
+  },
+  "spheres": {
+    "8-8sphe.dat": {"radius": [7.5, 8.5], "description": "Sphere, a whole ball, counted as a joint-8 ball when its scale is even and about 8 LDU"}
+  },
+  "sockets": {
+    "joint8socket1.dat": {"centre": [0, 0, 0], "axis": [0, 1, 0], "radius": 8, "description": "Joint-8 Socket with Friction"},
+    "joint8socket2.dat": {"centre": [0, 0, 0], "axis": [0, 1, 0], "radius": 8, "description": "Joint-8 Socket Free Square"},
+    "joint8socket3.dat": {"centre": [0, 0, 0], "axis": [0, 1, 0], "radius": 8, "description": "Joint-8 Socket with Friction without Backside"}
+  }
+}

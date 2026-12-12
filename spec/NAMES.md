@@ -65,8 +65,8 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **grid step**: the size of a move when not seating: **Stud**, **Plate** or **Fine**.
 - **nudge**: a move of one grid step by a key.
 - **turn, tip, roll**: rotation about the up axis, about the screen's left to right axis, and about the axis into the screen.
-- **angle step**: the step a turn on the pivot dial moves in and Alt with R, T or Y turns by: 90, 45, 22.5, 15, 5 or 1 degrees, shown in the status bar beside the grid step; it took the place of the fine angle in 0.5.0.
-- **pivot**: the point and axis a turn goes about: the centre of the selection's box, or the axis of the hinge a part is joined by.
+- **angle step**: the step a turn on the pivot dial moves in and Alt with R, T or Y turns by: 90, 45, 22.5, 15, 5 or 1 degrees, shown in the status bar beside the grid step; it took the place of the fine angle in 0.5.0. Since 0.13.0 Ctrl+Shift with an arrow also turns by it, and a click on it in the status bar opens the list of steps.
+- **pivot**: the point and axis a turn goes about: the centre of the selection's box, over the studs it stands on when it stands on any (since 0.13.0), the axis of the hinge a part is joined by, the centre of the ball it hangs on, or a point the person clicked or dragged the pivot dot to.
 - **move handles**: the three axis arrows shown on a selection for moving along one axis.
 - **overlap check**: the coarse check, with its switch, that keeps parts from being put inside each other.
 - **select tool**: the default tool for choosing parts.
@@ -83,6 +83,13 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **body slabs**: the stack of boxes, 4 LDU thick, that stands in for a part's body in the overlap check, following its outline up its height.
 - **pivot tool**: the tool that turns parts about a chosen point with a dial or a typed angle.
 - **pivot dial**: the ring about the up axis shown around a selection for turning it with the pointer; with the pivot tool, three rings, one for each axis; for a hinged part, one ring about the hinge.
+- **pivot dot**: the dot in the middle of the pivot dial, dragged with the left or middle button to move the pivot; added in 0.13.0.
+- **join tool**: the tool that joins a connector of one part to a connector of another by two clicks, turning and moving the first part to meet the second; added in 0.13.0.
+- **connector rings**: the small rings the join tool draws on the connectors of the part under the pointer: free, taken, nearest and picked; with **Show Connection Points** on, drawn on hover with the select tool too.
+- **way**: one of the ways a pair of connectors can join, a quarter turn about a stud or either end round for a hinge; the join tool's Left and Right go through them.
+- **turntable**: two parts, a base and a top, that turn about the vertical axis through their middle; a joint like a hinge.
+- **ball joint**: a ball and the socket that holds it, the `ball` and `ball_socket` connector kinds; a part on one turns about the ball's centre.
+- **square up**: what snapping does to a part a few degrees off square that will not seat as held: it stands it upright, and squares it to the model's axes if needed, before seating it.
 - **brush**: the tool that recolours each part it touches with the current colour.
 - **sampler**: the tool that makes a clicked part's colour the current colour.
 - **hide tool**: the tool that hides each part it touches.

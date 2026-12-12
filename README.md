@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.12.1" src="https://img.shields.io/badge/version-0.12.1-eef0f4?style=flat-square">
+  <img alt="version 0.14.0" src="https://img.shields.io/badge/version-0.14.0-eef0f4?style=flat-square">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python and FastAPI" src="https://img.shields.io/badge/Python-FastAPI-009688?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.12.1" src="https://img.shields.io/badge/status-Live%20--%20v0.12.1-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.14.0" src="https://img.shields.io/badge/status-Live%20--%20v0.14.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -59,8 +59,8 @@
 
 <table>
   <tr>
-    <td width="50%" valign="top"><h3>Placing and snapping</h3>Pick a part and its ghost rests on whatever is under its whole footprint, across a gap too, seating on studs as you move. Clips grip bars, hinge halves meet, pins seat in pin holes and axles slide through axle holes, each found from the part's own shape. Snapping never turns a part for you.</td>
-    <td width="50%" valign="top"><h3>Turning and editing</h3>The pivot tool turns a part on its pin, axle, bar or hinge in steps from 90 degrees down to 1, or to an angle you type. Move, copy, cut and paste, drag copies, use the stamp, brush and sampler, nudge with the keys, and select with the pointer, a box or by kind.</td>
+    <td width="50%" valign="top"><h3>Placing and snapping</h3>Pick a part and its ghost rests on whatever is under its whole footprint, across a gap too, seating on studs as you move. Clips grip bars, hinge halves meet, balls sit in sockets, turntables turn, pins seat in pin holes and axles slide through axle holes, each found from the part's own shape. A part a few degrees off square is squared up to seat. The join tool brings one connector to another in two clicks, with a preview and a choice of ways round, and places new parts from the palette straight onto the connector you point at.</td>
+    <td width="50%" valign="top"><h3>Turning and editing</h3>Parts turn over the studs they stand on, or on their pin, axle, bar, hinge or ball, in steps from 90 degrees down to 1, or to an angle you type; drag the pivot dot to turn about any point. Move, copy, cut and paste, drag copies, use the stamp, brush and sampler, nudge with the keys, and select with the pointer, a box or by kind.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><h3>Steps and submodels</h3>Build in steps with the earlier ones dimmed, walk them in a strip with a chip per step, read the model tree in step order, and pack parts into submodels you rename and unpack.</td>
@@ -68,7 +68,7 @@
   </tr>
   <tr>
     <td width="50%" valign="top"><h3>The 3D view</h3>Six preset views, fit, perspective or orthographic, and views you save, name and reorder, kept in the <code>.fblk</code> project. A right-click menu acts on the part under the pointer, the selection or empty space, and the hide tool hides what you click or box.</td>
-    <td width="50%" valign="top"><h3>Keys and Preferences</h3>Every command has a key, and the Keys page of Preferences changes any of them, asking Swap or Cancel when a key is in use. On a Mac, Command stands where Ctrl does. A row of tool buttons holds the stamp, brush, sampler, move handles, pivot, hide and pick mode.</td>
+    <td width="50%" valign="top"><h3>Keys and Preferences</h3>Every command has a key, and the Keys page of Preferences changes any of them, asking Swap or Cancel when a key is in use. On a Mac, Command stands where Ctrl does. A row of tool buttons holds the stamp, brush, sampler, move handles, pivot, join, hide and pick mode.</td>
   </tr>
 </table>
 
@@ -77,18 +77,18 @@ Every feature in detail, ending with what it does not do yet: [`docs/MANUAL.md`]
 ## Everything in the box
 
 - **Parts library:** choose a library folder you already have or fetch the official one after you agree; search as you type, favourites, Recent with pinned parts, your own order of categories, and a moved part number that follows to its new one.
-- **Placing:** the ghost and its stud marks, seating on studs including across a gap, clips on bars, hinge halves on each other, pins and axles in beams, plates with a clip, handle or hinge finger on studs, and an overlap check judged on the parts' real shapes that keeps apart parts that nest by design.
-- **Editing:** drag placed parts and copies of them, move handles, the pivot dial with a typed angle, copy, cut and paste, the stamp, brush and sampler on keys, nudge, hide and Show All, select by pointer, box or kind, and one undo step for each change.
+- **Placing:** the ghost and its stud marks, seating on studs including across a gap, clips on bars, hinge halves on each other, ball joints, turntables, pins and axles in beams, squaring up a part a few degrees off, the join tool with connection points and a preview, plates with a clip, handle or hinge finger on studs, and an overlap check judged on the parts' real shapes that keeps apart parts that nest by design.
+- **Editing:** drag placed parts and copies of them, duplicate in place (Ctrl+Shift+D) then move or join the copy, move handles, the pivot dial with a typed angle and a pivot dot you drag, grid and angle step lists with keys both ways, copy, cut and paste, the stamp, brush and sampler on keys, nudge, hide and Show All, select by pointer, box or kind, and one undo step for each change.
 - **Colours:** the library's own colour table, a colour per part, and a colour chosen from a list in Details.
 - **Model:** building steps with the earlier ones dimmed, submodels, the model tree, the details of a part with a typed turn about X, Y or Z, and an Info tab with the model's name, description, author and licence beside its counts and size.
 - **Parts tab:** counts by part and colour for the model, a submodel, up to the step shown or this step only, copied or saved as CSV, in the same order the command line and agents see.
 - **Pictures:** Save Picture at the view's size, 2x, 4x or a typed size, on white or transparent, and one picture per step into a folder.
-- **The window:** a right column whose three sections fold and resize, panels that fit short windows, the agent dock (Ctrl+J), Preferences with a Building page and a Keys page, 26 themes with FORM-DARK by default, an accent colour, and an interface size from 50% to 200%.
+- **The window:** side panels you drag wider (more part pictures in a row), a right column whose three sections fold and resize, smooth shading of curved parts, panels that fit short windows, the agent dock (Ctrl+J), Preferences with a Building page and a Keys page, 26 themes with FORM-DARK by default, an accent colour, and an interface size from 50% to 200%.
 - **Desktop:** a Tauri 2 shell that starts its frozen engine, says why in a dialog when a start fails, keeps its port from one start to the next, and ships the licence texts of what it carries. Built and released for macOS, Windows and Linux; the Linux AppImage adds itself to the applications menu, which you can turn off in Preferences.
 
 ### Not yet
 
-Ball joints, gears and flexible parts; a limit on how far a hinge or a beam turns; a small picture on each row of the model tree; and Preferences for strict seating, edge lines and the ground. [`docs/MANUAL.md`](docs/MANUAL.md#what-does-not-work-yet) keeps the full list.
+Gears and flexible parts; the tow ball sockets of 3779, 30396, 51482 and 6571, whose shapes have no place a tow ball fits; a limit on how far a hinge, a beam or a ball turns; a small picture on each row of the model tree; and Preferences for strict seating, edge lines and the ground. [`docs/MANUAL.md`](docs/MANUAL.md#what-does-not-work-yet) keeps the full list.
 
 ### Formats
 

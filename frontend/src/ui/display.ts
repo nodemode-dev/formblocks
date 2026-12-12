@@ -11,7 +11,11 @@ import { S } from './strings';
 
 const T = S.display;
 
-export const FIRST: Display = { background: 'theme', colour: '#2a2d33', style: 'edges', highlight: 'tint', lighting: 'studio', grid: true, axes: true };
+export const FIRST: Display = { background: 'theme', colour: '#2a2d33', style: 'edges', highlight: 'tint', lighting: 'studio', grid: true, axes: true, smooth: true };
+
+type Switch = 'grid' | 'axes' | 'smooth';
+const SWITCHES: Switch[] = ['grid', 'axes', 'smooth'];
+const asSwitch = (v: string | undefined): Switch | null => (SWITCHES as string[]).includes(v ?? '') ? (v as Switch) : null;
 
 type Choice = 'background' | 'style' | 'highlight' | 'lighting';
 
@@ -42,6 +46,7 @@ commands.add(
   { id: 'view.wireframe', title: T.wireframe.title, summary: T.wireframe.summary, group: S.group.view, icon: 'view', keys: 'W', run: () => flip('style', 'wireframe') },
   { id: 'view.xray', title: T.xray.title, summary: T.xray.summary, group: S.group.view, icon: 'view', keys: 'X', run: () => flip('style', 'xray') },
   { id: 'view.edges', title: T.edges.title, summary: T.edges.summary, group: S.group.view, icon: 'view', keys: 'E', run: () => setDisplay({ style: displayNow().style === 'shaded' ? 'edges' : 'shaded' }) },
+  { id: 'view.smooth', title: T.smooth.title, summary: T.smooth.summary, group: S.group.view, icon: 'view', run: () => setDisplay({ smooth: !displayNow().smooth }) },
 );
 
 settings.onChange(() => whenViewport((v) => v.setDisplay(displayNow())));
@@ -56,6 +61,7 @@ onShellMounted(({ hosts }) => {
 ${rows}
 <div class="ui-display-row"><span class="ui-display-label">${T.labels.colour}</span><input class="ui-display-colour" type="color" aria-label="${T.labels.colour}"></div>
 <div class="ui-display-row"><span class="ui-display-label">${T.labels.ground}</span><div class="ui-display-seg"><button type="button" role="switch" class="ui-display-opt" data-switch="grid">${T.values.grid}</button><button type="button" role="switch" class="ui-display-opt" data-switch="axes">${T.values.axes}</button></div></div>
+<div class="ui-display-row"><span class="ui-display-label">${T.labels.surfaces}</span><div class="ui-display-seg"><button type="button" role="switch" class="ui-display-opt" data-switch="smooth" title="${T.smooth.summary}">${T.values.smooth}</button></div></div>
 <div class="ui-display-foot"><button class="ui-btn ui-display-reset" type="button">${T.reset}</button></div>
 </section>`);
   const colour = q<HTMLInputElement>(panel, '.ui-display-colour');
@@ -70,7 +76,7 @@ ${rows}
       }
     }
     for (const b of panel.querySelectorAll<HTMLElement>('[data-switch]')) {
-      const on = d[b.dataset.switch === 'axes' ? 'axes' : 'grid'];
+      const on = d[asSwitch(b.dataset.switch) ?? 'grid'];
       setClass(b, 'is-on', on);
       setAttr(b, 'aria-checked', String(on));
     }
@@ -90,8 +96,8 @@ ${rows}
   button.addEventListener('click', () => show(closed()));
   panel.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('.ui-display-opt');
-    if (b?.dataset.switch) {
-      const key = b.dataset.switch as 'grid' | 'axes';
+    const key = asSwitch(b?.dataset.switch);
+    if (key) {
       setDisplay({ [key]: !displayNow()[key] });
     } else if (b?.dataset.value) {
       const key = b.closest<HTMLElement>('[data-key]')?.dataset.key as Choice | undefined;

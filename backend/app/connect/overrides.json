@@ -44,6 +44,188 @@
       ]
     },
     {
+      "file": "30516.dat",
+      "description": "~Turntable  4 x  4 Locking Grooved Base",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "A turntable turns about the vertical axis through its middle and is drawn without any hinge primitive, so no joint is derived. Measured from the library's assembled 30516c01, which places this base at y 16 under the top 30658 at the origin: the joint is 16 LDU above this base's origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_base", "position": [0, -16, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3183a.dat",
+      "description": "Plate  1 x  4 with Towball Socket Long with  2 Slots",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The tow ball socket is drawn from plain lines and triangles, not a socket primitive, so no socket is derived. Measured by hand from its edge lines: a bore of radius 7.75 about the line x 0, y 4 runs along z from -15 to -22 and narrows to a lip of radius 7.35 at z -25, the plate's open end being at -30. A tow ball of radius 8 held by that lip has its centre where 8 squared less 7.35 squared is the square of its distance in from the lip, 3.2 LDU: z -21.8, taken as -22.",
+      "mode": "patch",
+      "add": [
+        { "kind": "ball_socket", "position": [0, 4, -22], "axis": [0, 0, -1], "length": 8 }
+      ]
+    },
+    {
+      "file": "3183b.dat",
+      "description": "Plate  1 x  4 with Towball Socket Long with  4 Slots",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "Drawn as 3183a with two more slots; its socket's edge lines are the same, so the same centre: (0, 4, -22), opening toward -z.",
+      "mode": "patch",
+      "add": [
+        { "kind": "ball_socket", "position": [0, 4, -22], "axis": [0, 0, -1], "length": 8 }
+      ]
+    },
+    {
+      "file": "3183c.dat",
+      "description": "Plate  1 x  4 with Towball Socket Short",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "Its socket's edge lines are those of 3183a moved 4 LDU toward +z (bore from z -11 to -18, lip of radius 7.35 at -21), so its centre is 3183a's moved the same: (0, 4, -18), opening toward -z.",
+      "mode": "patch",
+      "add": [
+        { "kind": "ball_socket", "position": [0, 4, -18], "axis": [0, 0, -1], "length": 8 }
+      ]
+    },
+    {
+      "file": "3403.dat",
+      "description": "Turntable  4 x  4 Base",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "A turntable turns about the vertical axis through its middle and is drawn without any hinge primitive, so no joint is derived. Measured from the library's assembled 3403c01, which places this base and the top 3404 both at the origin: the joint is the origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_base", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3404.dat",
+      "description": "Turntable  4 x  4 Top",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The top of the 4 x 4 turntable; see 3403. Measured from 3403c01: the joint is the origin, turning about y. The locking top 30658 draws this file at its origin and so takes the same joint, which 30516c01 confirms.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_top", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3404b.dat",
+      "description": "~Turntable  4 x  4 Dimpled Top",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The top of the dimpled 4 x 4 turntable, drawn without any hinge primitive. Measured from the library's assembled 3404cc01 and 3404cc02, which place 3404bc01 or 3404bc02 (this top at their origin) and the base 3404c both at the origin: the joint is the origin, turning about y. The tops with a connector, 3404bc01 and 3404bc02, draw this file at their origin and so take the same joint.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_top", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3404c.dat",
+      "description": "~Turntable  4 x  4 Dimpled Base",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The base of the dimpled 4 x 4 turntable; see 3404b. Measured from 3404cc01 and 3404cc02: the joint is the origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_base", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3404d.dat",
+      "description": "~Turntable  4 x  4 Round Top",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The top of the round 4 x 4 turntable, drawn without any hinge primitive. Measured from the library's assembled 3404ec01 and 3404ec02, which place 3404dc01 or 3404dc02 (this top at their origin) and the base 3404e both at the origin: the joint is the origin, turning about y. The tops with a connector draw this file at their origin and so take the same joint.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_top", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3404e.dat",
+      "description": "~Turntable  4 x  4 Round Base",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The base of the round 4 x 4 turntable; see 3404d. Measured from 3404ec01 and 3404ec02: the joint is the origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_4_base", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3491.dat",
+      "description": "Plate  2 x  5 with Towball Socket",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The tow ball socket is drawn from plain lines and triangles, not a socket primitive, so no socket is derived. Its socket's surface was sampled about the point (-52, 13, 0): no surface comes nearer than 7.74 LDU, the same bore radius as 3183a, and surface within 10.5 LDU wraps 85 in 100 directions round it, so a tow ball of radius 8 sits there. Joined onto a tow ball in the see-through view, the ball is enclosed. It opens toward +y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "ball_socket", "position": [-52, 13, 0], "axis": [0, 1, 0], "length": 8 }
+      ]
+    },
+    {
+      "file": "3613.dat",
+      "description": "Arm Piece with Towball Socket",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The tow ball socket is drawn from plain lines and triangles, not a socket primitive, so no socket is derived. Its socket's surface was sampled about the point (0, 0, -22): no surface comes nearer than 7.85 LDU and surface within 10.5 LDU wraps 80 in 100 directions round it, so a tow ball of radius 8 sits there. Joined onto a tow ball in the see-through view, the ball is enclosed. It opens toward -z.",
+      "mode": "patch",
+      "add": [
+        { "kind": "ball_socket", "position": [0, 0, -22], "axis": [0, 0, -1], "length": 8 }
+      ]
+    },
+    {
+      "file": "3679.dat",
+      "description": "Turntable  2 x  2 Plate Top",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The top of the 2 x 2 turntable plates; see 3680 and 4508. Measured from 3680c01 and 4508c01: the joint is the origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_2_top", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3680.dat",
+      "description": "Turntable  2 x  2 Plate Base",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "Measured from 3680c01, which places this base and the top 3679 both at the origin: the joint is the origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_2_base", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
       "file": "3709b.dat",
       "description": "Technic Plate  2 x  4 with Holes",
       "checked_against": "2026-10",
@@ -56,6 +238,19 @@
         { "kind": "pin_hole", "position": [-20, 4, 0], "axis": [0, 1, 0], "length": 12 },
         { "kind": "pin_hole", "position": [0, 4, 0], "axis": [0, 1, 0], "length": 12 },
         { "kind": "pin_hole", "position": [20, 4, 0], "axis": [0, 1, 0], "length": 12 }
+      ]
+    },
+    {
+      "file": "3730.dat",
+      "description": "Plate  2 x  2 with Towball Socket",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The tow ball socket is drawn from plain lines and triangles, not a socket primitive, so no socket is derived. Measured by hand from its edge lines: two side fingers with inner faces at x -7.75 and 7.75 and two tabs with inner faces at y -3.75 and 11.75 (so the middle is x 0, y 4) run from z -28 to the open end at -37.5, the side fingers closing to a lip at x 6.93 from z -34.5. A tow ball of radius 8 held by that lip has its centre 4 LDU in from it: z -30.5.",
+      "mode": "patch",
+      "add": [
+        { "kind": "ball_socket", "position": [0, 4, -30.5], "axis": [0, 0, -1], "length": 8 }
       ]
     },
     {
@@ -82,6 +277,45 @@
       "mode": "patch",
       "add": [
         { "kind": "hinge_brick_top", "position": [0, 10, 0], "axis": [1, 0, 0], "ref": [0, -1, 0] }
+      ]
+    },
+    {
+      "file": "4508.dat",
+      "description": "Turntable  2 x  2 Plate Base with Hinge",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "Measured from 4508c01, which places this base and the top 3679 both at the origin: the joint is the origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_2_base", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "60474.dat",
+      "description": "Plate  4 x  4 Round with Hole and Snapstud",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The round plate is the top of the flat turntable 61485 in 61485c01, at the origin above the base: the joint is the origin, turning about y. It pairs with that base only.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_flat_4_top", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "61485.dat",
+      "description": "Turntable Flat Base  4 x  4",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "Measured from 61485c01, which places this base at y 8 under the round plate 60474 at the origin: the joint is 8 LDU above this base's origin, turning about y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "turntable_flat_4_base", "position": [0, -8, 0], "axis": [0, 1, 0] }
       ]
     }
   ]

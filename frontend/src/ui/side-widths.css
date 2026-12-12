@@ -1,0 +1,5 @@
+.ui-parts { position: relative; }
+.ui-side-grip { position: absolute; top: 0; bottom: 0; width: var(--split-h); z-index: var(--z-raised); cursor: col-resize; touch-action: none; }
+.ui-side-grip-parts { right: calc(var(--split-h) / -2 + var(--line-w)); }
+.ui-side-grip-right { left: calc(var(--split-h) / -2); }
+.ui-side-grip:hover, .ui-side-grip:focus-visible, .ui-side-grip.is-dragging { background: var(--accent-line); outline: none; }

@@ -75,6 +75,7 @@ export interface ViewDisplay {
   lighting: 'studio' | 'bright' | 'dramatic';
   grid: boolean;
   axes: boolean;
+  smooth: boolean;
 }
 
-export const DISPLAY: ViewDisplay = { background: 'theme', colour: '#2a2d33', style: 'edges', highlight: 'tint', lighting: 'studio', grid: true, axes: true };
+export const DISPLAY: ViewDisplay = { background: 'theme', colour: '#2a2d33', style: 'edges', highlight: 'tint', lighting: 'studio', grid: true, axes: true, smooth: true };

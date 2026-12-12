@@ -2,6 +2,7 @@ import type { PointerRay } from './doc-types';
 import { hidePort, paintPort } from './click-hub';
 import { dragPort, holdingCopies, setDragDisplay, showDragGhosts, type DragGhost, type DragSession } from './drag-hub';
 import type { ScreenRect } from './pick';
+import { DIAL_CENTRE } from './turn-hub';
 
 export interface Mods {
   shift: boolean;
@@ -79,6 +80,8 @@ export class Gestures {
     this.on('wheel', (e) => this.wheel(e as WheelEvent), { passive: false });
     this.on('contextmenu', (e) => e.preventDefault());
     this.on('auxclick', (e) => { if ((e as MouseEvent).button === 1) e.preventDefault(); });
+    this.on('mousedown', (e) => { if ((e as MouseEvent).button === 1) e.preventDefault(); });
+    this.on('mouseup', (e) => { if ((e as MouseEvent).button === 1) e.preventDefault(); });
     const key = (e: KeyboardEvent): void => this.key(e);
     const blur = (): void => this.cancel();
     window.addEventListener('keydown', key, true);
@@ -184,7 +187,8 @@ export class Gestures {
     const { x, y } = this.at(e);
     const mods: Mods = { shift: e.shiftKey, toggle: e.ctrlKey || e.metaKey };
     const handle = e.button === 0 && !this.placing() && !e.altKey && !mods.toggle ? this.h.handleAt?.(x, y) ?? null : null;
-    const ring = handle !== null ? handle : e.button === 0 && !this.placing() && !e.altKey && !mods.toggle ? this.h.ringAt?.(x, y) ?? null : null;
+    const middle = e.button === 1 && !this.placing() && !e.altKey && !mods.toggle && this.h.ringAt?.(x, y) === DIAL_CENTRE ? DIAL_CENTRE : null;
+    const ring = handle !== null ? handle : middle !== null ? middle : e.button === 0 && !this.placing() && !e.altKey && !mods.toggle ? this.h.ringAt?.(x, y) ?? null : null;
     const grab = ring === null && e.button === 0 && !this.placing() && !(e.altKey && e.shiftKey) ? this.h.partAt?.(x, y) ?? null : null;
     let kind: Drag;
     const plain = e.button === 0 && !this.placing() && !e.altKey && !mods.shift && !mods.toggle;
@@ -192,6 +196,7 @@ export class Gestures {
     if (painting) kind = 'paint';
     else if (plain && hidePort() !== null) kind = 'box';
     else if (e.button === 2) kind = e.shiftKey ? 'pan' : 'orbit';
+    else if (middle !== null) kind = 'ring';
     else if (e.button === 1) kind = 'pan';
     else if (handle !== null) kind = 'handle';
     else if (ring !== null) kind = 'ring';
@@ -277,7 +282,7 @@ export class Gestures {
       if (this.placing()) this.h.place(x, y, 'commit');
       else if (p.mods.shift || p.mods.toggle || !this.h.turn?.('point', -1, x, y, false)) this.h.click(x, y, p.mods);
     } else if (p.button === 1) {
-      this.h.focusAt(x, y);
+      if (!this.h.turn?.('point', -1, x, y, false)) this.h.focusAt(x, y);
     } else if (p.button === 2 && this.placing()) {
       this.h.place(x, y, 'cancel');
     } else if (p.button === 2) {

@@ -1,5 +1,7 @@
 import type { PointerRay } from './doc-types';
 
+export const DIAL_CENTRE = 3;
+
 export interface DialAxis {
   name: string;
   axis: number[];
@@ -85,6 +87,16 @@ export function setDialState(next: Partial<DialState> | null): void {
 
 export function previewTurn(turn: TurnPreview | null): void {
   view?.preview(turn);
+}
+
+let pivotMove: ((point: number[] | null) => boolean) | null = null;
+
+export function setPivotMove(next: ((point: number[] | null) => boolean) | null): void {
+  pivotMove = next;
+}
+
+export function movePivot(point: number[] | null): boolean {
+  return pivotMove?.(point) ?? false;
 }
 
 let pointPick: ((ray: PointerRay) => boolean) | null = null;

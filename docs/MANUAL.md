@@ -1,6 +1,6 @@
 # FormBlocks manual
 
-This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.12.1 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
+This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.14.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
 
 Contents: [Starting](#starting-and-the-parts-library) · [The window](#the-window) · [A first model](#a-first-model-a-little-car) · [Finding parts and colours](#finding-parts-and-colours) · [Placing, snapping and the grid](#placing-snapping-and-the-grid) · [Moving, turning and deleting](#moving-turning-and-deleting) · [Selecting](#selecting) · [Submodels](#submodels) · [Steps](#steps) · [The Parts tab](#the-parts-tab-and-its-csv) · [The Info tab](#the-info-tab) · [Save Picture](#save-picture) · [Files](#files) · [Preferences and themes](#preferences-and-themes) · [Keys and mouse](#keys-and-mouse) · [The agent dock](#the-agent-dock) · [What does not work yet](#what-does-not-work-yet)
 
@@ -60,6 +60,8 @@ Pressing one starts that tool or switches it off, and its tooltip says what it d
 The middle section is the one that grows: it takes all the height the other two leave, because the list you are working in is the one that needs rows. The Colours and Details sections keep the height you drag them to, between a least and a greatest height. A divider between sections is dragged, or moved one row at a time with Up and Down when it has the focus, and a double-click puts it back to its first height. Both sections grow and shrink in whole rows, so neither shows half a row (the Colours section starts 264 pixels high; Down on its divider made it 292, one row of swatches more; dragging the divider 60 pixels down from the start made it 320, two rows more; and a double-click made it 264 again).
 
 Click a section's header, or press Enter on it, to fold the section to its header. The Colours header says the current colour ("Red · 4") and the Details header names the selection, so a folded section still tells you what is in it. The tab bar is the middle section's header: the fold button at its right end folds the tabs down to the bar, and a click on any tab opens them again. A folded section gives its height to the sections still open, and the tabs take it first. When the window is too short for every open section, Details and then Colours are shown folded without losing your choice. The heights, the folded sections and the tab shown are kept from one start to the next and are in place before the window first draws, so nothing moves when it opens. **Reset Right Column** in Search Commands puts the heights and the folds back to their first values.
+
+**Widening the side panels.** Since 0.14.0 the inner edge of the parts palette and the inner edge of the right column can be dragged, so either can be made wider or narrower (from 200 to 800 pixels, always leaving the viewport room). The edge lights up under the pointer. When it has the focus, Left and Right move it 16 pixels at a time, and a double-click puts it back. A wider parts palette shows more part pictures in a row: in a 1400 pixel window the Brick category shows 3 a row at the first width and 5 at 432 pixels. The widths are kept from one start to the next and are in place before the window first draws. **Reset Panel Widths** in Search Commands puts both back.
 
 **Status bar.** From the left: a dot that is green while the window is connected to the engine and red when it is not; a summary of the selection ("2 parts selected in 2 colours"); notices such as "Holding 3001: click or Space to drop, R to turn, Esc to stop"; the step and submodel shown ("Step 2 of 3 · Main model"); the pointer's place in LDU while a part is held or dragged; and five switches you can click, **Snap**, the **grid step** (Stud, Plate or Fine), the **angle step** (90°, 45°, 22.5°, 15°, 5° or 1°), **Overlap** and **Nested**. The version is at the far right.
 
@@ -145,7 +147,7 @@ Snapping never turns a part: it seats only in the turn you gave it. To seat cros
 
 ### The three grid steps
 
-When a part does not seat, it moves in grid steps, and the same steps size the arrow key nudges. The status bar names the step in use; press **G** (or click the step in the status bar) to go through them.
+When a part does not seat, it moves in grid steps, and the same steps size the arrow key nudges. The status bar names the step in use; press **G** to go to the next step and **Shift+G** to go back one, or click the step in the status bar and pick one from the list that opens (the step in use is marked).
 
 | Step | Across (X and Z) | Up and down (Y) |
 | --- | --- | --- |
@@ -157,7 +159,9 @@ Stud is the step at the first start; the last one you chose is kept. Up and down
 
 ### Snap, grid and the overlap check
 
-The switches in the status bar are also keys: **S** turns snapping on and off, **G** goes to the next grid step, **O** turns the **overlap check** on and off. The overlap check is off at the first start. With it on, a place where the held part (or a dragged part) would go inside another part is not taken: the ghost stays at the last free place, its outline turns to the warning colour, and a click there says "That place overlaps another part." Holding Ctrl while you drag a part turns snapping off for that drag only.
+A part that is a few degrees off square, tipped by hand with a fine angle step or read from a file, still seats: when it would not seat as you hold it and it is within 12 degrees of upright, snapping stands it upright (and squares it to the model if it needs to) and seats it, keeping any turn you gave it about the vertical axis. A part further off than that, or one that seats as held, is never turned by snapping.
+
+The switches in the status bar are also keys: **S** turns snapping on and off, **G** goes to the next grid step and **Shift+G** back one, **O** turns the **overlap check** on and off. The overlap check is off at the first start. With it on, a place where the held part (or a dragged part) would go inside another part is not taken: the ghost stays at the last free place, its outline turns to the warning colour, and a click there says "That place overlaps another part." Holding Ctrl while you drag a part turns snapping off for that drag only.
 
 The check compares the parts' real shapes, studs included. Two parts overlap when they cut more than 1 LDU into each other; parts that only touch, parts joined through their connectors, and a stud standing in the hollow of the part above never count. A part resting in a hollow it fits with no connector holding it, such as a rim in its tyre or a pin in its hole, is a **nested pair**: it never blocks placing, dragging or turning, and it is counted apart so nothing is hidden. Two hinge halves or a clip on a bar, seated, are joined by their connectors and are neither. While the check is on, every part of a real overlap already in the model is drawn washed out with edges in the warning colour, and is drawn as before once the overlap is gone or the check is off. The check is still a guide and not a proof that a model can be built: a part whose surface is not closed, or a part the library lacks, can be reported wrongly.
 
@@ -182,7 +186,7 @@ Hold a part with a clip (a Plate 1 x 1 with Clip, `4085c`) with its clip at the 
 | Brick hinge | base, top | the 1 x 2 hinge brick, `3937` and `3938` |
 | Swivel plate | base, top | the 1 x 4 swivel hinge plates, `2429` and `2430` |
 
-Two halves of the same kind never seat (two three-finger halves would occupy the same places). Snapping never turns a part, so turn the half first until its pivot line runs the same way as its partner's, then bring it up: it moves so the two pivot lines meet, the middles of the fingers together, and small marks show where they join. A half whose pivot line runs the other way, or that would fold flat onto its partner, does not seat. A `44301a` held near a `44302a`, turned a half turn about the up axis, came to rest against it with one pair of joins and the two parts side by side, 60 LDU apart.
+Two halves of the same kind never seat (two three-finger halves would occupy the same places). Snapping does not turn a part round for you (it only squares up a part a few degrees off, see "Snap, grid and the overlap check"), so turn the half first until its pivot line runs the same way as its partner's, then bring it up: it moves so the two pivot lines meet, the middles of the fingers together, and small marks show where they join. A half whose pivot line runs the other way, or that would fold flat onto its partner, does not seat. A `44301a` held near a `44302a`, turned a half turn about the up axis, came to rest against it with one pair of joins and the two parts side by side, 60 LDU apart.
 
 Once seated, a hinge half turns about the hinge, not about the middle of its box: select the half and the pivot dial shows one ring about the hinge's own line, and dragging it opens or closes the hinge in angle steps (the status bar says "Turning 1 part 45° about the hinge: let go to put down, Shift for whole degrees, Esc to put back."). A hinge turns all the way round; the overlap check, when on, is what stops a half cutting into another part. Parts joined through a seated hinge are not reported as overlapping each other. The parts FormBlocks finds hinge halves and clips on are those drawn with the library's own hinge and clip pieces, together with a short list of corrections kept in FormBlocks for the 1 x 2 hinge brick, the swivel plates and the 1 x 1 tile with a clip; a hinge or clip drawn some other way is not found and simply does not snap.
 
@@ -194,7 +198,15 @@ Hold a beam over a pin that stands upright, or a pin over a beam's hole, and the
 
 A beam seated on a pin turns about the pin: select it and turn it, and the turn is about the pin's line. The status bar says what a part turns about ("Turning 1 part 45° about the pin: ..."), the pin, the axle, the bar or the hinge, and so does the angle box. It turns all the way round, and the overlap check does not count a pin fitted in its holes as an overlap.
 
-What is not here yet: ball joints, a bar into a hole made for it, limits on how far a hinge or a pin turns, a friction pin holding the angle it was turned to, click positions on a click hinge or an axle, gears turning one another, and flexible parts. Parts whose pins or holes are not drawn with the library's own round and cross pieces are not found; place them by position.
+### Turntables
+
+Since 0.13.0 a turntable's top seats on its base and turns on it: the 4 x 4 turntable (base `3403` or `30516`, top `3404` or `30658`; since 0.14.0 also the dimpled and round kinds, bases `3404c` and `3404e` with tops `3404b` and `3404d` and their tops with a connector, `3404bc01` and the like), the 2 x 2 turntable plates (base `3680` or `4508`, top `3679`), and the flat 4 x 4 base `61485` with the round plate `60474`. Hold the top near its base and it seats with its middle on the base's; select it and the pivot dial shows one ring about the turntable's middle, and the angle box reads "the turntable". The joints were measured from the library's own assembled turntables (`3403c01` and the like), which you can still place whole.
+
+### Ball joints
+
+Since 0.13.0 a ball seats in a socket: the joint-8 balls and sockets of plates such as `14419` (a plate 1 x 2 with a ball at one end and a socket at the other), `14417`, `14418`, `14704`, `3170` and the bar `22484`. Hold a part with a socket near a ball and the ghost jumps so the ball sits in the socket, whichever way the part is turned, since a ball turns every way; marks show the join. A part hanging on a ball turns about the ball's centre: select it and the pivot dial shows three rings around the ball, and the status bar and the angle box name the ring with the ball ("45° about Y, ball"). A turn that would push it into the ground stops there; it is never lifted off the ball. Tow balls of the same size count as balls too, and the tow ball sockets of `3183a`, `3183b`, `3183c`, `3730`, `3491` and `3613` take them: join one onto a tow ball such as `3731` with the join tool. A socket's edge does not limit the turn; the overlap check, when on, is what stops it.
+
+What is not here yet: a bar into a hole made for it, limits on how far a hinge or a pin turns, a friction pin holding the angle it was turned to, click positions on a click hinge or an axle, gears turning one another, and flexible parts. Parts whose pins or holes are not drawn with the library's own round and cross pieces are not found; place them by position.
 
 ## Moving, turning and deleting
 
@@ -220,15 +232,27 @@ A typed turn is one undo step, turns about the part's own origin, follows every 
 
 **R** turns a quarter turn about the vertical axis (clockwise seen from above), **Shift+R** the other way. **T** tips a quarter turn about the left to right axis, **Shift+T** back. **Y** rolls a quarter turn about the front to back axis, **Shift+Y** back. They work on a held part, on a dragged selection and on a selection that is standing still. Details shows a single part's turn as three angles, and "Several turns" when more than one part is selected.
 
-Those keys turn by the **angle step**, which starts at 90°, a quarter turn, because a quarter turn leaves a part where its studs can seat again. The step is one of 90°, 45°, 22.5°, 15°, 5° and 1°. Press **A**, or click the angle in the status bar, to go to the next one; it is your setting like the grid step and is kept from one start to the next. Hold **Alt** with R, T or Y (Alt+Shift reverses) to turn by the angle step instead of a quarter turn, on a part you hold, a selection you are dragging or a selection standing still. Each key press on a standing selection is one step you can undo.
+Those keys turn by the **angle step**, which starts at 90°, a quarter turn, because a quarter turn leaves a part where its studs can seat again. The step is one of 90°, 45°, 22.5°, 15°, 5° and 1°. Press **A** to go to the next one and **Shift+A** to go back one, or click the angle in the status bar and pick one from the list; it is your setting like the grid step and is kept from one start to the next. Hold **Alt** with R, T or Y (Alt+Shift reverses) to turn by the angle step instead of a quarter turn, on a part you hold, a selection you are dragging or a selection standing still. Each key press on a standing selection is one step you can undo.
 
-The arrow keys turn too, with **Ctrl** (Cmd on a Mac): **Ctrl+Left** and **Ctrl+Right** turn a quarter turn about the vertical axis, **Ctrl+Up** and **Ctrl+Down** tip a quarter turn about the left to right axis, and **Ctrl+Shift** with an arrow does the same by 45°. If you come from a program where the plain arrows turn the part, switch on **Arrow keys turn parts** on the Keys page of Preferences: then the arrows turn, Shift with an arrow turns by 45°, Ctrl with an arrow nudges and Ctrl+Shift+Up or Down nudges up or down. Switching it off puts those keys back.
+The arrow keys turn too, with **Ctrl** (Cmd on a Mac): **Ctrl+Left** and **Ctrl+Right** turn a quarter turn about the vertical axis, **Ctrl+Up** and **Ctrl+Down** tip a quarter turn about the left to right axis, and **Ctrl+Shift** with an arrow does the same by the angle step: a quarter turn at the first start, 45° once you press A. If you come from a program where the plain arrows turn the part, switch on **Arrow keys turn parts** on the Keys page of Preferences, or run **Arrow Keys Turn Parts** from Search Commands: then the arrows turn a quarter turn, Shift with an arrow turns by the angle step, Ctrl with an arrow nudges and Ctrl+Shift+Up or Down nudges up or down. Running it again, or switching it off, puts those keys back.
 
 ### Turning with the pointer
 
-Whenever parts are selected and nothing is held or dragged, a **pivot dial** shows in the viewport: one green ring lying flat about the vertical axis through the middle of the selection, a little wider than the selection. Press on the ring and drag along it to turn the selection about that axis in angle steps; hold **Shift** to turn in whole degrees. The parts turn in place as you drag, and the status bar says "Turning 1 part 45° about Y: let go to put down, Shift for whole degrees, Esc to put back." Letting go is one undo step, "Rotate"; Esc, or losing the pointer, puts the parts back and leaves no step.
+Whenever parts are selected and nothing is held or dragged, a **pivot dial** shows in the viewport: one green ring lying flat about the vertical axis through the middle of the selection, a little wider than the selection. When the selection stands on studs, the middle is taken over those studs rather than over the whole shape, so a 1 x 1 brick with a clip turns on its own stud and not about a point between the brick and the clip; R, T and Y turn about the same point. Press on the ring and drag along it to turn the selection about that axis in angle steps; hold **Shift** to turn in whole degrees. The parts turn in place as you drag, and the status bar says "Turning 1 part 45° about Y: let go to put down, Shift for whole degrees, Esc to put back." Letting go is one undo step, "Rotate"; Esc, or losing the pointer, puts the parts back and leaves no step.
 
 **J**, the pivot tool, shows three rings, about LDraw's X, Y and Z, each in its own colour, so a part can be tipped or rolled; J again, or Esc with no drag, goes back to the one ring. With the pivot tool on, a click on a part sets the pivot there: on the nearest connector, a stud for example, when there is one within 8 LDU of the click, else on the point itself. The rings move to that point and stay there for that selection; they go back to the middle of the parts when you select something else. A selection that is one part joined by a hinge turns about the hinge's own axis, see the next part.
+
+**Moving the pivot.** A small dot sits in the middle of the dial. Press on it with the left or the middle button and drag: the dial follows, 10 LDU at a time across (and 4 LDU up and down when you look at the dial from the side), or 1 LDU with **Shift**; the parts stay where they are. Let go and the status bar says where the pivot now is; turns of that selection go about it until you select something else. Esc while dragging puts the dot back. With the pivot tool on, a middle click on a part also sets the pivot there; with it off, a middle click still centres the view.
+
+### The join tool
+
+Press **L**, click its button in the top bar, or choose **Join Tool** from the right-click menu, to bring one connector of a part to a connector of another. Point at a part: rings show its connectors, green where nothing joins them yet, grey where something does, and a larger ring on the one nearest the pointer. Click that one; the status bar names it ("Joining the anti-stud of p3"). Now only connectors of other parts that take it are ringed, and pointing at one shows the part, see-through, where the join would put it; in the warning colour when the overlap check would refuse it. Click to join: the part turns as little as it must (its connector's axis brought onto the other's, then squared to the other part) and moves so the two meet. If the part is in the selection, the whole selection moves with it. It is one undo step, "Join". The tool stays on for the next pair; **Esc** picks another connector, Esc again ends the tool, and **V** or any other tool ends it too. While it is on, dragging draws a selection box and never moves a part.
+
+**Choosing the way round.** Most pairs join more than one way: a brick on a stud four ways, a hinge either end round. While the preview shows, **Left** and **Right** go through the ways ("Way 2 of 4") and the click joins the one shown. The first way is the one that cuts into nothing and stays above the ground with the smallest turn, so it is usually right.
+
+**Placing new parts joined.** With the join tool on, pick a part in the parts palette: instead of a ghost under the pointer, the status bar says "Join tool with a new 3005". Point at a connector of a placed part and the new part shows, see-through, joined there by its connector nearest its middle; **Up** and **Down** join it by another of its connectors, **Left** and **Right** choose the way, and a click places it (one undo step). The tool keeps the part, so each click places another. Pressing **L** while you hold a part from the palette does the same with that part. On a 2 x 4 brick, picking a 1 x 1 brick and clicking stud after stud builds a row with no ghost to aim.
+
+To see the rings whenever you point at a part, without the tool, choose **Show Connection Points** (**Shift+L**, Search Commands, the right-click menu over empty space, or the row on the **Building** page of Preferences). It is kept as your setting.
 
 **Typing an angle.** A small box at the foot of the viewport shows the dial's angle (for example "0° Y") whenever parts are selected, in place from the first paint. With the pivot tool on (J), click the box, or just type digits: the status bar says "Type an angle in degrees about Y, Enter to turn, Esc to stop." Type a number, with a minus sign for the other way, and press **Enter** to turn the selection by exactly that angle about the ring you last used (the up axis when you have used none). The turn ignores the angle step, is one undo step, and follows the rules below: lifted off the ground, refused into another part with the overlap check on. **Esc**, or a value that is not a number, turns nothing. Without the pivot tool on, typed digits do nothing. Checked in the window: 30 and -30 degrees turned a plate and a brick, digits without the pivot tool turned nothing, and `abc` turned nothing.
 
@@ -237,6 +261,7 @@ Two rules hold for every turn, by key, by pointer or from an agent. A turn never
 ### Copying, deleting and undoing
 
 - **Ctrl+D** holds copies of the selection under the pointer: a click or Space drops them (and they become the selection), Esc stops. Another set waits under the pointer after each drop until you press Esc.
+- **Ctrl+Shift+D**, or **Duplicate in Place** in the right-click menu (since 0.14.0), copies the selection exactly where it stands, on top of the originals, and selects the copies. Then put them where they belong: drag them, nudge them with the arrow keys, type a place in Details, or press **L** and join one of their connection points to another part with the join tool. This works with the overlap check on. A copy may move off its original a step at a time even while the two still overlap, but it is stopped from moving into any other part, and from moving back onto the original once it is clear.
 - **Ctrl+C**, **Ctrl+X** and **Ctrl+V** copy, cut and paste. A copy puts the selection on the clipboard as LDraw part lines, text that other LDraw programs paste too, and the status bar says "Copied 1 part to the clipboard."; if the page may not use the system clipboard it says so and Ctrl+V still pastes inside this window. Paste holds the parts under the pointer, seated like a drag of copies ("Holding copies of 1 part: click or Space to drop, R to turn, Esc to stop."), and a click or Space drops them in the step shown. Lines that are not part lines give "The clipboard holds no LDraw part lines to paste." Cut is a copy followed by removing the parts. Seen in the window: a brick copied and pasted, held under the pointer on its studs with the status bar words above; cut, pasting into another program and the "no part lines" refusal were not tried.
 - **Delete** or **Backspace** removes the selection.
 - **Ctrl+Z** undoes the last change, **Ctrl+Shift+Z** or **Ctrl+Y** redoes it. While a part is held, Ctrl+Z lets go of it instead. The Undo button's tooltip names the change it would undo ("Undo Place 3001.dat").
@@ -249,7 +274,7 @@ Two rules hold for every turn, by key, by pointer or from an agent. A turn never
 
 ### The right-click menu
 
-Click the right button on the viewport without dragging (a right drag still orbits) and a menu opens beside the pointer. Over a part it first selects that part, unless it is already in the selection, then offers **Copy**, **Cut**, **Paste Here**, **Duplicate**, **Delete**, **Hide**, **Hide Others**, **Select Attached**, **Select Same Part and Colour**, **Take Its Colour** and **Details** (which opens the Details panel), each with its key; a use of a submodel adds **Edit Submodel**. Over empty space it offers **Paste Here**, **Show All** with the number hidden, **Select All**, **Fit**, the **Corner View** and the six preset views (Front, Back, Left, Right, Top, Bottom), the **Hide Tool**, and **Leave Submodel** while you are inside one.
+Click the right button on the viewport without dragging (a right drag still orbits) and a menu opens beside the pointer. Over a part it first selects that part, unless it is already in the selection, then offers **Copy**, **Cut**, **Paste Here**, **Duplicate**, **Delete**, **Hide**, **Hide Others**, **Select Attached**, **Select Same Part and Colour**, **Take Its Colour**, the **Pivot Tool**, the **Join Tool** and **Details** (which opens the Details panel), each with its key; a use of a submodel adds **Edit Submodel**. Over empty space it offers **Paste Here**, **Show All** with the number hidden, **Select All**, **Fit**, the **Corner View** and the six preset views (Front, Back, Left, Right, Top, Bottom), the **Hide Tool**, **Show Connection Points** (marked when on), and **Leave Submodel** while you are inside one.
 The menu key or **Shift+F10** opens it from the keyboard, for the selection or for the view; the arrow keys, Home and End move through it and Enter chooses. Esc, a click elsewhere, the wheel or a camera move closes it, and it always fits inside the window. Hidden parts are passed through, so a right click over one answers for what is behind it. While a part is held, a right click lets go of it instead. Opened on a part and on empty space of the sample car, both menus held the items above.
 
 ## Selecting
@@ -284,6 +309,7 @@ The round half-filled button above the view menu button (or **D**) opens the **D
 - **Selection**: **Tint** washes selected parts in the accent colour, **Outline** draws only their edges in it, and **Off** marks nothing (and nothing lights up under the pointer). With the edges off, Outline falls back to Tint so a selection never disappears.
 - **Lighting**: **Studio**, **Bright** or **Dramatic**.
 - **Ground**: the **Grid** and the **Axes** lines, each on or off.
+- **Surfaces**: **Smooth**, on unless you switch it off (since 0.14.0). Curved surfaces such as studs, round bricks, cones, arches and curved slopes are shaded smoothly instead of showing their flat facets. Corners stay sharp where the part has an edge line, or where it bends more than 60 degrees. Switch it off to see every facet flat. **Smooth Shading** in Search Commands does the same, and the part pictures in the palette follow it.
 
 **Reset display** puts everything back. Your choice is kept for the next start and is the same for every model; pictures you save follow the style, the highlight and the lighting.
 
@@ -505,6 +531,7 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | Esc | Step back: drop the held part, then clear the selection, then leave the submodel |
 | Delete, Backspace | Delete the selection |
 | Ctrl+D | Hold copies of the selection under the pointer |
+| Ctrl+Shift+D | Duplicate in place: copies on top of the originals, selected |
 | Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut and paste parts as LDraw lines; paste holds the copies under the pointer |
 | Space | Drop the held part or copies |
 | R, Shift+R | Turn a quarter turn about the vertical axis, and back |
@@ -513,9 +540,12 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | Alt+R, Alt+T, Alt+Y (with Shift to reverse) | The same turns by the angle step instead of a quarter turn |
 | Ctrl+Left, Ctrl+Right | Turn a quarter turn about the vertical axis, anticlockwise or clockwise seen from above |
 | Ctrl+Up, Ctrl+Down | Tip a quarter turn about the left to right axis |
-| Ctrl+Shift with an arrow | The same turns and tips by 45° |
-| A | Next angle step: 90°, 45°, 22.5°, 15°, 5°, 1° |
+| Ctrl+Shift with an arrow | The same turns and tips by the angle step |
+| A, Shift+A | Next angle step, the step before: 90°, 45°, 22.5°, 15°, 5°, 1° |
 | J | Pivot tool: three rings, and a click sets the pivot; J again goes back to one ring |
+| L | Join tool: click a connector, then the connector to join it to |
+| Shift+L | Show Connection Points: ring the connectors of the part under the pointer |
+| Left, Right; Up, Down (join tool, while it previews) | Another way round; join a new part by another of its connectors |
 | Left, Right | Nudge one grid step left or right |
 | Up, Down | Nudge one grid step away from you or towards you |
 | Shift+Up, Shift+Down | Nudge up or down (8 LDU at the Stud and Plate steps) |
@@ -539,7 +569,7 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | F2, Delete (on a step in the Steps tab) | Name the step, delete it |
 | Alt+Up, Alt+Down (on a step or part in the Steps tab) | Move it earlier or later |
 | S | Snap on or off |
-| G | Next grid step (Stud, Plate, Fine) |
+| G, Shift+G | Next grid step (Stud, Plate, Fine), the step before |
 | O | Overlap check on or off |
 | F | Fit the camera to every visible part |
 | Shift+F | Fit the camera to the selection |
@@ -569,12 +599,15 @@ Keys that have no key of their own are reached through **Search Commands**: Swit
 | Press on a part and pull | Move it, or the selection it is in |
 | Alt+press on a part and pull | Drag copies |
 | Press on a ring of the pivot dial and drag along it | Turn the selection about that ring's axis in angle steps; Shift for whole degrees; Esc puts it back |
+| Press on the dot in the middle of the dial, with the left or middle button, and drag | Move the pivot; Shift for single LDU |
+| Middle click on a part with the pivot tool on | Set the pivot there |
+| Click with the join tool on | Pick a connector to move, then the connector to join it to |
 | Ctrl while dragging a part | No snapping for that drag |
 | Right button drag, or Alt+left drag | Orbit the camera |
 | Shift+right drag, Alt+Shift+left drag, or middle drag | Pan the camera |
 | Wheel | Zoom towards the pointer (Ctrl makes it faster) |
 | Two finger scroll on a trackpad | Orbit; with Shift, pan |
-| Middle click | Centre the view on the point |
+| Middle click | Centre the view on the point (with the pivot tool on, over a part: set the pivot) |
 | Right click while a part is held | Let go of it |
 | Right click, without dragging | Open the menu for the part under the pointer, or for the view over empty space |
 | Back and forward buttons | Previous step, next step |
@@ -638,7 +671,7 @@ Here is what FormBlocks does not do yet, and what is not proven.
 - Preferences for strict seating, edge lines, the ground, reduced motion, the thumbnail size, the field of view, the wheel's direction and how often a safety copy is made.
 - In the model tree, a small picture on each row (drawing them made the window stall for about 90 milliseconds at a time on the software renderer it was measured on, so they were left out), dragging a submodel's row into the viewport, and keeping which rows are open in the project file. In Details, a turn that differs between several selected parts cannot be typed.
 - Any limit on how far a hinge opens or a beam turns on a pin.
-- Ball joints, a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, a pin that holds its angle, and flexible parts such as hoses and strings. Pins and axles are described under "Pins and axles".
+- Limits on how far a ball turns in its socket (the library gives two example positions, not the shape of the limit, so the overlap check is what stops a turn); the tow ball sockets of 3779, 30396, 51482 and 6571 (searched in 0.14.0: none has a place in its shape where a tow ball fits, so they do not seat rather than seat wrongly); a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, a pin that holds its angle, and flexible parts such as hoses and strings. Pins and axles are described under "Pins and axles".
 - Opening a submodel alone as if it were the main model, with its own steps panel: since 0.9.0 Shift+O shows it alone while you edit it in place, but the steps panel stays the submodel's place in the model.
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.

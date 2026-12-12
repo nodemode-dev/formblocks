@@ -96,7 +96,7 @@ def _moved(doc, chosen: list[str]) -> dict:
 @command(
     "part.move",
     "Move",
-    "Move placements by an offset in LDU, exactly, with no snapping; with the overlap check on, a move into a part that does not move is refused.",
+    "Move placements by an offset in LDU, exactly, with no snapping; with the overlap check on, a move into a part that does not move is refused, except that a part already overlapping another may move so long as it cuts no deeper into it and into nothing new.",
     params=(args.ids_param(), args.vector_param("delta", "The offset in LDU along X, Y and Z (-Y is up).")),
 )
 def move(doc, delta: list, ids: list | None = None) -> dict:
@@ -168,7 +168,8 @@ def centre_of(doc, chosen: list) -> list:
     box = placing.pivot_box(doc, chosen)
     if box is None:
         return transform.centre(args.placement(doc, pid)["position"] for pid in chosen)
-    return transform.settle_place([(box[0][i] + box[1][i]) / 2 for i in range(3)])
+    seat = placing.seat_centre(doc, chosen, box)
+    return transform.settle_place(seat if seat is not None else [(box[0][i] + box[1][i]) / 2 for i in range(3)])
 
 
 @command(
@@ -193,7 +194,7 @@ def rotate(doc, axis: str | None = None, quarter_turns: int | None = None, ids: 
     found = placing.turn(doc, chosen, direction, degrees, pivot, fitting.stamp_of(doc))
     ground = next((o for o in found.clashes if o.b == "ground"), None)
     if ground is not None:
-        raise CommandError("ids: %s turns on its hinge and would go %s LDU into the ground, which a hinge cannot be lifted off, so nothing was turned." % (ground.a, round(ground.depth, 1)))
+        raise CommandError("ids: %s turns on its hinge or ball joint and would go %s LDU into the ground, which a joint cannot be lifted off, so nothing was turned." % (ground.a, round(ground.depth, 1)))
     if found.blocked:
         raise CommandError("ids: the turn would overlap %s with the overlap check on, so nothing was turned." % ", ".join("%s with %s by %s LDU" % (o.a, o.b, round(o.depth, 1)) for o in found.clashes))
     for pid, (matrix, where) in found.moves.items():
@@ -218,7 +219,7 @@ def _on_connector(doc, pid: str | None, point: list) -> list:
     return list(best) if best is not None and float(np.linalg.norm(np.subtract(best, point))) <= CONNECTOR_REACH else point
 
 
-JOINTS = (("pin", ("pin", "pin_friction")), ("axle", ("axle",)), ("bar", ("bar", "clip")))
+JOINTS = (("pin", ("pin", "pin_friction")), ("axle", ("axle",)), ("bar", ("bar", "clip")), ("turntable", ("turntable_4_top", "turntable_4_base", "turntable_2_top", "turntable_2_base", "turntable_flat_4_top", "turntable_flat_4_base")))
 
 
 def _joint(doc, ids: list) -> str:
@@ -237,30 +238,45 @@ def _scene(vector: list) -> list:
 @command(
     "part.pivot",
     "Pivot",
-    "Say what placements turn about when the pivot dial turns them: the centre of the box around their shapes with the X, Y and Z axes, or, for one part joined by a hinge, the hinge's point and axis alone, with what it turns about (joint: pin, axle, bar or hinge);"
-    " with a pointer ray, the point where it meets a part of the submodel being edited (or the connector within 8 LDU of it), with X, Y and Z, and as without a ray when it meets none. Each point and axis in LDraw's axes and in the window's scene axes, with how far the box reaches from the point.",
+    "Say what placements turn about when the pivot dial turns them: the centre of the box around their shapes with the X, Y and Z axes, its X and Z over the studs they stand on when they stand on any; for one part joined by a hinge, the hinge's point and axis alone, with what it turns about (joint: pin, axle, bar or hinge);"
+    " for parts hung on one ball joint, the ball's centre with X, Y and Z (kind: ball); with a pointer ray, the point where it meets a part of the submodel being edited (or the connector within 8 LDU of it), with X, Y and Z, and as without a ray when it meets none;"
+    " with at, that point itself, as when the dial's centre is dragged. Each point and axis in LDraw's axes and in the window's scene axes, with how far the box reaches from the point.",
     params=(
         args.ids_param(),
         args.vector_param("origin", "A pointer ray's start in the window's scene axes (+Y up, LDU), to turn about the point it meets on a part.", False),
         args.vector_param("direction", "That pointer ray's direction in the window's scene axes.", False),
+        args.vector_param("at", "A point in LDraw's axes (LDU, -Y up) to turn about, in place of a ray.", False),
     ),
     kind="read",
 )
-def pivot(doc, ids: list | None = None, origin: list | None = None, direction: list | None = None) -> dict:
+def pivot(doc, ids: list | None = None, origin: list | None = None, direction: list | None = None, at: list | None = None) -> dict:
     chosen = args.ids(doc, ids)
     box = placing.pivot_box(doc, chosen)
     reach = 0.0 if box is None else round(float(np.linalg.norm(np.subtract(box[1], box[0]))) / 2, 3)
     if (origin is None) != (direction is None):
         raise CommandError("origin: give a pointer ray as origin and direction, both or neither.")
+    if at is not None and origin is not None:
+        raise CommandError("at: give a point or a pointer ray, not both.")
     found = None if origin is None else picking.pick(doc.model, doc.editing, origin, direction, skip=connect_host.hidden(doc.model, doc.editing, fitting.stamp_of(doc)), stamp=fitting.stamp_of(doc), ground=False)
-    hinge = None if found is not None else placing.hinge_of(doc, chosen)
-    if found is not None:
-        point = transform.settle_place(_on_connector(doc, found.key, list(found.ldraw().point)))
+    hinge = None if found is not None or at is not None else placing.hinge_of(doc, chosen)
+    ball = None if found is not None or at is not None or hinge is not None else placing.ball_of(doc, chosen)
+    if found is not None or at is not None:
+        point = transform.settle_place(args.position(at, "at") if at is not None else _on_connector(doc, found.key, list(found.ldraw().point)))
         if box is not None:
             lo, hi = box
             reach = round(max(float(np.linalg.norm(np.subtract((x, y, z), point))) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])), 3)
         axes = [{"name": k, "axis": v, "scene": _scene(v)} for k, v in AXIS_VECTORS.items()]
-        return {"ids": chosen, "kind": "point", "about": point, "scene": _scene(point), "axes": axes, "reach": reach, "on": found.key}
+        out = {"ids": chosen, "kind": "point", "about": point, "scene": _scene(point), "axes": axes, "reach": reach}
+        if found is not None:
+            out["on"] = found.key
+        return out
+    if ball is not None:
+        point = transform.settle_place(ball)
+        if box is not None:
+            lo, hi = box
+            reach = round(max(float(np.linalg.norm(np.subtract((x, y, z), point))) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])), 3)
+        axes = [{"name": k, "axis": v, "scene": _scene(v)} for k, v in AXIS_VECTORS.items()]
+        return {"ids": chosen, "kind": "ball", "about": point, "scene": _scene(point), "axes": axes, "reach": reach}
     if hinge is not None:
         point, axis = transform.settle_place(hinge[0]), transform.unit(hinge[1])
         axes = [{"name": "hinge", "axis": axis, "joint": _joint(doc, chosen)}]
@@ -307,7 +323,7 @@ def recolour(doc, colour: int, ids: list | None = None) -> dict:
 @command(
     "part.duplicate",
     "Duplicate",
-    "Copy placements, keeping colours and relative places, offset by delta; the copies go into the step shown and become the selection.",
+    "Copy placements, keeping colours and relative places, offset by delta; with no delta the copies stand exactly on the originals, overlapping them even with the overlap check on (Duplicate in Place), and a later move or turn may take them off the originals since a part may always leave an overlap it is already in. The copies go into the step shown and become the selection.",
     params=(args.ids_param(), args.vector_param("delta", "The copies' offset from the originals in LDU; none when left out.", False)),
 )
 def duplicate(doc, ids: list | None = None, delta: list | None = None) -> dict:

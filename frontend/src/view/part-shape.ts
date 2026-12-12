@@ -1,10 +1,22 @@
 import * as THREE from 'three';
 import type { ColourTable } from './colours';
 import type { PartMeshData } from './mesh-format';
+import { smoothNormals } from './smooth-normals';
 
 const BUCKETS = 4;
+const LIVE = new Set<PartShape>();
+let smoothOn = true;
+
+export function setSmoothShading(on: boolean): boolean {
+  if (on === smoothOn) return false;
+  smoothOn = on;
+  for (const shape of LIVE) shape.shade(on);
+  return true;
+}
 
 export class PartShape {
+  private smoothed: Float32Array | null = null;
+  private shadedSmooth = false;
   readonly box: THREE.Box3;
   readonly positions: Float32Array;
   readonly triangles: number;
@@ -19,8 +31,18 @@ export class PartShape {
     this.positions = mesh.positions;
     this.triangles = mesh.triangles;
     this.position = new THREE.BufferAttribute(mesh.positions, 3);
-    this.normal = new THREE.BufferAttribute(mesh.normals, 3);
+    this.normal = new THREE.BufferAttribute(new Float32Array(mesh.normals), 3);
     this.edgePosition = new THREE.BufferAttribute(mesh.edges, 3);
+    LIVE.add(this);
+    this.shade(smoothOn);
+  }
+
+  shade(on: boolean): void {
+    if (on === this.shadedSmooth) return;
+    if (on) this.smoothed ??= smoothNormals(this.mesh.positions, this.mesh.normals, this.mesh.edges);
+    (this.normal.array as Float32Array).set(on && this.smoothed ? this.smoothed : this.mesh.normals);
+    this.normal.needsUpdate = true;
+    this.shadedSmooth = on;
   }
 
   faces(colour: number, table: ColourTable): THREE.BufferGeometry {

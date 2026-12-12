@@ -164,21 +164,25 @@ class Preferences extends Dialog {
     angle.addEventListener('change', () => { void runCommand('angle.step', { step: Number(angle.value) }).then(() => settings.refresh()); });
     const fade = toggle(T.fade.label);
     fade.addEventListener('change', () => setFade(fade.checked));
+    const rings = toggle(T.rings.label);
+    rings.addEventListener('change', () => { void runCommand('view.connectors', { on: rings.checked }).then(() => settings.refresh()); });
     this.rows('building').append(
       row('angle step turn rotate degrees', T.angle.label, T.angle.note, angle),
       row('fade dim earlier steps walk', T.fade.label, T.fade.note, fade),
+      row('connection points connectors rings hover join snap', T.rings.label, T.rings.note, rings),
     );
     const paint = (): void => {
       const v = String(settings.value['angle_step'] ?? 90);
       angle.value = ANGLES.find((a) => Number(a) === Number(v)) ?? '90';
       fade.checked = fadeOn();
+      rings.checked = settings.value['show_connectors'] === true;
     };
     settings.onChange(paint);
     onFade(paint);
     paint();
     this.reset('building', () => {
       setFade(true);
-      void runCommand('angle.step', { step: 90 }).then(() => settings.refresh());
+      void Promise.all([runCommand('angle.step', { step: 90 }), runCommand('view.connectors', { on: false })]).then(() => settings.refresh());
       paint();
     });
   }
@@ -434,6 +438,7 @@ class Preferences extends Dialog {
     const paint = (s: ShadowStatus): void => {
       status = s;
       setText(state, s.installed ? fill(W.inUse, { files: String(s.files), folder: s.folder ?? '' }) : s.fetch.running ? W.fetching : s.fetch.error ? fill(W.failed, { why: s.fetch.error }) : W.none);
+      if (document.activeElement !== shadowFolder && s.installed && s.folder && shadowFolder.value !== s.folder) shadowFolder.value = s.folder;
       setText(q(what, '.ui-pref-note'), s.card.what);
       setHidden(q(what, '.ui-pref-note'), false);
       setText(caution, `${s.card.caution} ${s.card.attribution}`);

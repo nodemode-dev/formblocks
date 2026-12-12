@@ -16,11 +16,13 @@ import { ModelScene } from './model-scene';
 import { Pace } from './pace';
 import { aimOf } from './named-views';
 import { groundHit, pickBox, pickRay, type Hit, type ScreenRect } from './pick';
+import { setSmoothShading } from './part-shape';
 import { ShapeStore } from './shapes';
 import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
 import { attachDial } from './turn-wire';
 import { MoveHandles } from './move-handles';
+import { JoinMarks, joinPort, ringPort } from './join-marks';
 import { othersOf, paneRects, passiveRig, ViewCube, type CubeWords, type Layout, type Pane, type Rect } from './panes';
 
 export type { CubeWords, Layout } from './panes';
@@ -289,6 +291,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     hoverFrame = 0;
     if (!hoverAt) return;
     setHovered(hitAt(hoverAt.x, hoverAt.y)?.id ?? null);
+    ringPort()?.hover(rayOf(hoverAt.x, hoverAt.y));
   };
 
   const showBox = (rect: ScreenRect | null, touch: boolean): void => {
@@ -304,9 +307,15 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   scene.add(drags.group);
   const dial = attachDial({ host, canvas, scene, rig, model, ink, size: () => ({ width, height }), invalidate });
   const handles = new MoveHandles({ scene, canvas, rig, model, ink, size: () => ({ width, height }), invalidate });
+  const joins = new JoinMarks(ink, invalidate);
+  scene.add(joins.group);
+  const rayOf = (x: number, y: number): PointerRay => {
+    rig.ray(x, y, ray);
+    return { origin: [ray.origin.x, ray.origin.y, ray.origin.z], dir: [ray.direction.x, ray.direction.y, ray.direction.z] };
+  };
 
   const gestures = new Gestures(canvas, {
-    partAt: (x, y) => (ghost.active ? null : hitAt(x, y)?.id ?? null),
+    partAt: (x, y) => (ghost.active || joinPort() ? null : hitAt(x, y)?.id ?? null),
     ringAt: (x, y) => (ghost.active ? null : dial.ringAt(x, y)),
     handleAt: (x, y) => (ghost.active ? null : handles.hit(x, y)),
     handle: (phase, index, x, y) => {
@@ -338,6 +347,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       if (point) rig.focusOn(point, true);
     },
     click: (x, y, mods: Mods) => {
+      const joining = !mods.shift && !mods.toggle ? joinPort() : null;
+      if (joining) { joining.click(rayOf(x, y)); return; }
       const hit = hitAt(x, y);
       if (hit && !mods.toggle && clickPart(hit.id, mods.shift)) return;
       if (hit) deps.onPick([hit.id], pickMode(mods));
@@ -366,6 +377,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     leave: () => {
       hoverAt = null;
       setHovered(null);
+      ringPort()?.leave();
       ghost.setInside(false);
     },
     enter: () => ghost.setInside(true),
@@ -439,6 +451,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     lights.preset(display.style === 'flat' ? 'flat' : display.lighting);
     model.setHighlight(display.highlight === 'outline' && !edges ? 'tint' : display.highlight);
     ground.show(display.grid, display.axes);
+    setSmoothShading(display.smooth !== false);
     invalidate();
   };
 
@@ -449,6 +462,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     model.setInk(ink);
     ghost.setInk(ink);
     handles.setInk(ink);
+    joins.setInk(ink);
     invalidate();
   });
   themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
@@ -571,6 +585,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       gestures.dispose();
       dial.dispose();
       handles.dispose();
+      joins.dispose();
       model.dispose();
       ghost.dispose();
       ground.dispose();

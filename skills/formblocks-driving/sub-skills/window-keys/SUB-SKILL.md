@@ -17,6 +17,12 @@ Every window command, such as Next Pick Mode, Hide Tool or Save Picture, has the
 
 Keys are written as the window writes them: `Mod` is Ctrl, or Cmd on a Mac, and `Alt` is Option on a Mac. Command ids are the window's own (`select.pickMode`, `edit.hideTool`), which `keys.list` shows; they are not the engine's catalogue ids.
 
+## Keys added in 0.13.0
+
+L starts the join tool and Shift+L switches Show Connection Points; Shift+G and Shift+A go back one grid step and one angle step; Ctrl+Shift with an arrow turns by the angle step. With the join tool previewing a join, Left and Right choose another way round and Up and Down another connector of a new part; those four are the join tool's own while it previews and are not in `keys.list`. Arrow Keys Turn Parts (window id `edit.arrowsTurn`) has no key of its own; give it one with `keys.set` if the person asks. Every one of these has an engine command too (`grid.prev`, `angle.prev`, `view.connectors`, `view.connectors_toggle`, `part.join`, `part.place_joined`), so an agent never needs a key to do what the key does.
+
+Since 0.14.0 Ctrl+Shift+D (window id `edit.duplicateInPlace`, also in the right-click menu over a part) copies the selection exactly where it stands; its engine command is `part.duplicate` with no `delta`. Ctrl+D still holds copies under the pointer. Smooth Shading (window id `view.smooth`, the Display panel's Surfaces row) has no key; it is `view.display` with `smooth`. Reset Panel Widths (window id `view.panelWidthsReset`) has no key; it is `view.panel_widths` with `parts` 0 and `right` 0.
+
 ## What to know
 
 - With no window open the engine knows only the keys the person changed: `keys.list` answers `known: false` and says to open the window once. A key that clashes with a first key of the window cannot be seen then, so open the window before you set keys. In that state a command id the window does not have is accepted too (setting `part.nothing` to F9 was); copy ids from `keys.list`.

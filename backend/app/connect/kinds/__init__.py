@@ -35,6 +35,10 @@ class Freedom:
         return cls("hinge", low=low, high=high, axis=axis)
 
     @classmethod
+    def ball(cls) -> Freedom:
+        return cls("ball", low=-180.0, high=180.0)
+
+    @classmethod
     def fixed(cls) -> Freedom:
         return cls("fixed")
 

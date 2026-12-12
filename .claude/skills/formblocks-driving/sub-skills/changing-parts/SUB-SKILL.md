@@ -41,6 +41,8 @@ Each command takes `ids`, a list of placement ids such as `["p3", "p4"]`. Left o
 
 `part.duplicate` with a `delta` is the quickest way to repeat: duplicate one brick with `delta` `[80, 0, 0]`, then duplicate the new one, and so on. A course of five bricks becomes one brick and four duplicates. Duplicates do not snap, so pick a delta on the grid.
 
+With no `delta` the copies stand exactly on the originals (the window's Duplicate in Place, Ctrl+Shift+D), overlapping them even with the overlap check on. Then move them: `part.move`, `part.move_at_ray`, or join one of their connectors to another part with `part.join`. Since 0.14.0 a part that already overlaps another may move or turn so long as the check measures it cutting no deeper into that part and into nothing new, so a copy can be walked off its original a grid step at a time; a move into a third part, or back onto the original once clear, is still refused. Seen in the engine with the check on: a 3001 copied in place moved 20 LDU along x while still on its original, was refused moving into a second 3001, and moved clear 60 LDU along z.
+
 ## Undo
 
 `formblocks_undo` (or `./formblocks cli undo`) takes back the newest change, `steps` for more; `formblocks_redo` puts it back. The history is shared with the person: undo counts every change, theirs too, so undo only right after your own change, and read `labels` in the answer to see what was taken back. Parts made by an undone change lose their ids until it is redone.

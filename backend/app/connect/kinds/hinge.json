@@ -1,5 +1,5 @@
 {
-  "version": "1",
+  "version": "2",
   "unit_tolerance": 0.01,
   "min_opening_degrees": 30,
   "families": {
@@ -7,7 +7,10 @@
     "plate": ["hinge_plate_2", "hinge_plate_3"],
     "arm": ["hinge_arm_2", "hinge_arm_3"],
     "brick": ["hinge_brick_top", "hinge_brick_base"],
-    "swivel": ["hinge_swivel_top", "hinge_swivel_base"]
+    "swivel": ["hinge_swivel_top", "hinge_swivel_base"],
+    "turntable_4": ["turntable_4_top", "turntable_4_base"],
+    "turntable_2": ["turntable_2_top", "turntable_2_base"],
+    "turntable_flat_4": ["turntable_flat_4_top", "turntable_flat_4_base"]
   },
   "halves": {
     "clh1.dat": {"kind": "hinge_click_1", "point": [0, 0, -10], "axis": [1, 0, 0], "ref": [0, 0, 1], "description": "Click Lock Hinge Single Finger for Bricks"},

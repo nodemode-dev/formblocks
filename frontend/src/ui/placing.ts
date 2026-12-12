@@ -4,7 +4,7 @@ import { setDropPort } from '../view/click-hub';
 import { handleAxes, handlesOn, onHandles, setMovePort } from '../view/move-hub';
 import { setDragPort, setHoldingCopies, showDragGhosts, type DragGhost } from '../view/drag-hub';
 import { PART_DRAG_TYPE } from './palette/tile';
-import { previewTurn, setDialState, setPointPick, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
+import { previewTurn, setDialState, setPivotMove, setPointPick, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
 import { currentColour, onCurrentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { store, stored } from './dom';
@@ -106,7 +106,16 @@ function aim(ray: Ray): void {
   else void ask(ray);
 }
 
+let pickTaker: ((part: string, colour: number) => boolean) | null = null;
+
+export function setPickTaker(fn: ((part: string, colour: number) => boolean) | null): void {
+  pickTaker = fn;
+}
+
+export const heldPick = (): { part: string; colour: number } | null => (held ? { part: held.part, colour: held.colour } : null);
+
 export function pick(part: string, colour = currentColour()): void {
+  if (pickTaker?.(part, colour)) return;
   if (drag?.hold) endDrag(drag);
   if (pasting) endPaste(pasting);
   held = { part, colour, rotation: IDENTITY.slice(), token: ++serial };
@@ -555,7 +564,7 @@ export function angleStep(): number {
   return ANGLE_STEPS.includes(v) ? v : 90;
 }
 
-interface PivotAxis { name: string; axis: number[]; scene: number[] }
+interface PivotAxis { name: string; axis: number[]; scene: number[]; joint?: string }
 interface Pivot { ids: string[]; kind: string; about: number[]; scene: number[]; axes: PivotAxis[]; reach: number }
 interface TurnAnswer { blocked: boolean; lifted: number; up: number[] }
 
@@ -582,6 +591,7 @@ const NO_LIFT = [0, 0, 0];
 export const pivotTool = (): boolean => tool;
 
 function dialAxes(p: Pivot): PivotAxis[] {
+  if (p.kind === 'ball') return p.axes.map((a) => ({ ...a, joint: `ball-${a.name}` }));
   if (p.kind !== 'centre' || tool || handlesOn()) return p.axes;
   return p.axes.filter((a) => a.name === 'y');
 }
@@ -634,6 +644,26 @@ async function askPivotAt(ray: Ray): Promise<void> {
     if (token === pivotToken) void askPivot();
   }
 }
+
+async function askPivotTo(at: number[]): Promise<void> {
+  const ids = pivot?.ids ?? [];
+  const token = ++pivotToken;
+  try {
+    const answer = await api.run('part.pivot', { ids, at });
+    if (token !== pivotToken || turning) return;
+    pivot = answer.result as Pivot;
+    paintDial();
+    tell(fill(S.turn.moved, { x: at[0] ?? 0, y: at[1] ?? 0, z: at[2] ?? 0 }));
+  } catch {
+    if (token === pivotToken) void askPivot();
+  }
+}
+
+setPivotMove((point) => {
+  if (!pivot || turning || held || drag || pasting) return false;
+  if (point) void askPivotTo([point[0] ?? 0, -(point[1] ?? 0) + 0, -(point[2] ?? 0) + 0]);
+  return true;
+});
 
 setPointPick((ray) => {
   if (!tool || !pivot || turning || held || drag) return false;
@@ -754,7 +784,7 @@ setTurnPort({
         const degrees = Math.round(raw / step) * step + 0;
         if (degrees === t.shown) return;
         t.shown = degrees;
-        if (!settings.value.overlap && t.axis.name !== 'hinge') showTurn(t, degrees, t.up);
+        if (!settings.value.overlap && t.axis.name !== 'hinge' && t.up.every((v) => v === 0)) showTurn(t, degrees, t.up);
         if (t.asking !== null) t.queued = degrees;
         else void askTurn(t, degrees);
       },

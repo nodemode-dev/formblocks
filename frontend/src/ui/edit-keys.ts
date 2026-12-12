@@ -3,13 +3,14 @@ import { GRID_LDU, settings } from '../io/settings';
 import { setClickPort, setEmptyDoubleClick, setPaintPort } from '../view/click-hub';
 import { viewExtras } from '../view/extras';
 import { handlesOn, setHandles } from '../view/move-hub';
-import { commands, type KeyMap, type WindowCommand } from './commands';
+import { commands, keyLabel, type KeyMap, type WindowCommand } from './commands';
 import { anyDialogOpen } from './dialogs';
 import { currentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { viewport } from './model-view';
 import { notice, noticeError, noticeOver } from './notice';
 import { angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holdPaste, holding, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
+import { stepBackJoin, toggleConnectorRings, toggleJoinTool } from './join-tool';
 import { runCommand } from './run';
 import { S, fill } from './strings';
 
@@ -63,16 +64,9 @@ function tipOrRoll(which: 'right' | 'forward', sign: number, byStep: boolean): v
   else turn(a.axis, sign * a.sign);
 }
 
-function turnHalf(axis: Axis, sign: number): void {
-  if (turnDrag(axis, sign / 2)) return;
-  if (holding()) { turnHeld(axis, sign / 2); return; }
-  if (!some()) return;
-  void runCommand('part.rotate', { ids: selected(), axis, angle: sign * 45 });
-}
-
-function tipHalf(sign: number): void {
+function tipByStep(sign: number): void {
   const a = along('right');
-  turnHalf(a.axis, sign * a.sign);
+  turnByStep(a.axis, sign * a.sign);
 }
 
 const ARROWS = ['Left', 'Right', 'Up', 'Down'] as const;
@@ -94,10 +88,37 @@ function nextAngle(): void {
   void runCommand('angle.next').then(() => settings.refresh());
 }
 
+function prevAngle(): void {
+  void runCommand('angle.prev').then(() => settings.refresh());
+}
+
+export const arrowsTurn = (): boolean => {
+  const now = commands.changedKeys();
+  return Object.entries(arrowTurnKeys()).every(([id, chords]) => JSON.stringify(now[id]) === JSON.stringify(chords));
+};
+
+function toggleArrowTurns(): void {
+  const preset = arrowTurnKeys();
+  const on = !arrowsTurn();
+  const next = { ...commands.changedKeys() };
+  for (const id of Object.keys(preset)) {
+    if (on) next[id] = preset[id] as string[];
+    else delete next[id];
+  }
+  const mod = keyLabel('Mod');
+  void settings.set({ keys: next }).then((ok) => { if (ok) notice(fill(on ? S.prefs.arrows.on : S.prefs.arrows.off, { mod })); });
+}
+
 function duplicate(): void {
   const ids = selected();
   if (!ids.length || holdCopies()) return;
   void runCommand('part.duplicate', { ids, delta: [GRID_LDU[settings.value.grid_step].across, 0, 0] });
+}
+
+function duplicateInPlace(): void {
+  const ids = selected();
+  if (!ids.length) return;
+  void runCommand('part.duplicate', { ids });
 }
 
 let copiedHere = '';
@@ -227,6 +248,7 @@ function selectTool(): void {
   const was = sampling ? E.sampling : stamping ? E.stamping : brushing ? E.brushing : '';
   sampling = stamping = brushing = false;
   togglePivotTool(false);
+  toggleJoinTool(false);
   if (was) noticeOver(was);
 }
 
@@ -240,7 +262,7 @@ setClickPort((id, add) => {
 });
 
 function escape(): void {
-  if (cancelTurn() || cancelDrag()) return;
+  if (cancelTurn() || cancelDrag() || stepBackJoin()) return;
   if (sampling) { sampling = false; noticeOver(E.sampling); return; }
   if (stamping) { stamping = false; noticeOver(E.stamping); return; }
   if (brushing) { brushing = false; noticeOver(E.brushing); return; }
@@ -297,6 +319,7 @@ commands.add(
   c('edit.escape', E.escape, sel, 'close', 'Escape', escape),
   c('edit.delete', E.del, ed, 'delete', 'Delete', () => { if (some()) void runCommand('part.delete', { ids: selected() }); }, ['Backspace'], some),
   c('edit.duplicate', E.duplicate, ed, 'duplicate', 'Mod+D', duplicate, undefined, some),
+  c('edit.duplicateInPlace', E.duplicateInPlace, ed, 'duplicate', 'Mod+Shift+D', duplicateInPlace, undefined, some),
   c('edit.copy', E.copy, ed, 'duplicate', 'Mod+C', () => { void copyOut(false); }, undefined, some),
   c('edit.cut', E.cut, ed, 'delete', 'Mod+X', () => { void copyOut(true); }, undefined, some),
   { ...c('edit.paste', E.paste, ed, 'duplicate', 'Mod+V', () => { void pasteFromMenu(); }), native: true },
@@ -317,12 +340,16 @@ commands.add(
   c('edit.turnRight', TS.right, ed, 'rotate', 'Mod+ArrowRight', () => turn('y', 1)),
   c('edit.turnUp', TS.up, ed, 'rotate', 'Mod+ArrowUp', () => tipOrRoll('right', -1, false)),
   c('edit.turnDown', TS.down, ed, 'rotate', 'Mod+ArrowDown', () => tipOrRoll('right', 1, false)),
-  c('edit.turnHalfLeft', TS.halfLeft, ed, 'rotate', 'Mod+Shift+ArrowLeft', () => turnHalf('y', -1)),
-  c('edit.turnHalfRight', TS.halfRight, ed, 'rotate', 'Mod+Shift+ArrowRight', () => turnHalf('y', 1)),
-  c('edit.turnHalfUp', TS.halfUp, ed, 'rotate', 'Mod+Shift+ArrowUp', () => tipHalf(-1)),
-  c('edit.turnHalfDown', TS.halfDown, ed, 'rotate', 'Mod+Shift+ArrowDown', () => tipHalf(1)),
+  c('edit.turnHalfLeft', TS.halfLeft, ed, 'rotate', 'Mod+Shift+ArrowLeft', () => turnByStep('y', -1)),
+  c('edit.turnHalfRight', TS.halfRight, ed, 'rotate', 'Mod+Shift+ArrowRight', () => turnByStep('y', 1)),
+  c('edit.turnHalfUp', TS.halfUp, ed, 'rotate', 'Mod+Shift+ArrowUp', () => tipByStep(-1)),
+  c('edit.turnHalfDown', TS.halfDown, ed, 'rotate', 'Mod+Shift+ArrowDown', () => tipByStep(1)),
   c('angle.next', TS.next, S.group.view, 'rotate', 'A', nextAngle),
+  c('angle.prev', TS.prev, S.group.view, 'rotate', 'Shift+A', prevAngle),
+  c('edit.arrowsTurn', TS.arrows, S.group.view, 'rotate', undefined, toggleArrowTurns),
   c('edit.pivotTool', TS.pivot, ed, 'rotate', 'J', () => togglePivotTool()),
+  c('edit.joinTool', S.join.tool, ed, 'join', 'L', () => toggleJoinTool()),
+  c('view.connectorRings', S.join.rings, S.group.view, 'join', 'Shift+L', toggleConnectorRings),
   c('edit.nudgeLeft', E.left, ed, 'prev', 'ArrowLeft', () => nudge(-1, 0, 0, false)),
   c('edit.nudgeRight', E.right, ed, 'next', 'ArrowRight', () => nudge(1, 0, 0, false)),
   c('edit.nudgeIn', E.in, ed, 'next', 'ArrowUp', () => nudge(0, 0, 1, false)),
