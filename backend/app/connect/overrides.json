@@ -57,6 +57,45 @@
       ]
     },
     {
+      "file": "3183a.dat",
+      "description": "Plate  1 x  4 with Towball Socket Long with  2 Slots",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The tow ball socket is drawn from plain lines and triangles, not a socket primitive, so no socket is derived. Measured by hand from its edge lines: a bore of radius 7.75 about the line x 0, y 4 runs along z from -15 to -22 and narrows to a lip of radius 7.35 at z -25, the plate's open end being at -30. A tow ball of radius 8 held by that lip has its centre where 8 squared less 7.35 squared is the square of its distance in from the lip, 3.2 LDU: z -21.8, taken as -22.",
+      "mode": "patch",
+      "add": [
+        { "kind": "ball_socket", "position": [0, 4, -22], "axis": [0, 0, -1], "length": 8 }
+      ]
+    },
+    {
+      "file": "3183b.dat",
+      "description": "Plate  1 x  4 with Towball Socket Long with  4 Slots",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "Drawn as 3183a with two more slots; its socket's edge lines are the same, so the same centre: (0, 4, -22), opening toward -z.",
+      "mode": "patch",
+      "add": [
+        { "kind": "ball_socket", "position": [0, 4, -22], "axis": [0, 0, -1], "length": 8 }
+      ]
+    },
+    {
+      "file": "3183c.dat",
+      "description": "Plate  1 x  4 with Towball Socket Short",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "Its socket's edge lines are those of 3183a moved 4 LDU toward +z (bore from z -11 to -18, lip of radius 7.35 at -21), so its centre is 3183a's moved the same: (0, 4, -18), opening toward -z.",
+      "mode": "patch",
+      "add": [
+        { "kind": "ball_socket", "position": [0, 4, -18], "axis": [0, 0, -1], "length": 8 }
+      ]
+    },
+    {
       "file": "3403.dat",
       "description": "Turntable  4 x  4 Base",
       "checked_against": "2026-12",
@@ -80,6 +119,32 @@
       "mode": "patch",
       "add": [
         { "kind": "turntable_4_top", "position": [0, 0, 0], "axis": [0, 1, 0] }
+      ]
+    },
+    {
+      "file": "3491.dat",
+      "description": "Plate  2 x  5 with Towball Socket",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The tow ball socket is drawn from plain lines and triangles, not a socket primitive, so no socket is derived. Its socket's surface was sampled about the point (-52, 13, 0): no surface comes nearer than 7.74 LDU, the same bore radius as 3183a, and surface within 10.5 LDU wraps 85 in 100 directions round it, so a tow ball of radius 8 sits there. Joined onto a tow ball in the see-through view, the ball is enclosed. It opens toward +y.",
+      "mode": "patch",
+      "add": [
+        { "kind": "ball_socket", "position": [-52, 13, 0], "axis": [0, 1, 0], "length": 8 }
+      ]
+    },
+    {
+      "file": "3613.dat",
+      "description": "Arm Piece with Towball Socket",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The tow ball socket is drawn from plain lines and triangles, not a socket primitive, so no socket is derived. Its socket's surface was sampled about the point (0, 0, -22): no surface comes nearer than 7.85 LDU and surface within 10.5 LDU wraps 80 in 100 directions round it, so a tow ball of radius 8 sits there. Joined onto a tow ball in the see-through view, the ball is enclosed. It opens toward -z.",
+      "mode": "patch",
+      "add": [
+        { "kind": "ball_socket", "position": [0, 0, -22], "axis": [0, 0, -1], "length": 8 }
       ]
     },
     {
@@ -121,6 +186,19 @@
         { "kind": "pin_hole", "position": [-20, 4, 0], "axis": [0, 1, 0], "length": 12 },
         { "kind": "pin_hole", "position": [0, 4, 0], "axis": [0, 1, 0], "length": 12 },
         { "kind": "pin_hole", "position": [20, 4, 0], "axis": [0, 1, 0], "length": 12 }
+      ]
+    },
+    {
+      "file": "3730.dat",
+      "description": "Plate  2 x  2 with Towball Socket",
+      "checked_against": "2026-12",
+      "author": "nodemode-ai",
+      "date": "2026-12-12",
+      "license": "Apache-2.0",
+      "reason": "The tow ball socket is drawn from plain lines and triangles, not a socket primitive, so no socket is derived. Measured by hand from its edge lines: two side fingers with inner faces at x -7.75 and 7.75 and two tabs with inner faces at y -3.75 and 11.75 (so the middle is x 0, y 4) run from z -28 to the open end at -37.5, the side fingers closing to a lip at x 6.93 from z -34.5. A tow ball of radius 8 held by that lip has its centre 4 LDU in from it: z -30.5.",
+      "mode": "patch",
+      "add": [
+        { "kind": "ball_socket", "position": [0, 4, -30.5], "axis": [0, 0, -1], "length": 8 }
       ]
     },
     {
