@@ -334,6 +334,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 5.6a Joining two connectors
 
 - Built in 0.13.0 (issue 17, [S66]): L, or its button in the top bar, starts the join tool. While it is on, pointing at a part rings its connectors in the viewport: free ones in the up axis colour, ones something already joins smaller and grey, and the one nearest the pointer larger in the selection colour. A click picks that connector as the one to move; the rings then show only the connectors of other parts that join its kind, and a click on one of them joins the two: the part moves, with the selection when the selection holds it, turned as little as joining needs, and is set down so the two connectors meet. One undo step ("Join"). Esc after the first click picks again; Esc with nothing picked, V or another tool ends it. A left drag in the tool draws a box selection and never moves a part. [S66; our own design]
+- With a connector picked, pointing at a connector that fits shows the moved parts as see-through ghosts where the join would put them, in the warning colour, with the parts named in the status bar, when the overlap check would refuse it (`part.join_fit`, reads only). The join tool is also in the viewport's right-click menu over a part, beside the pivot tool. [S66; our own design]
+- Show Connection Points (Shift+L, Search Commands, the right-click menu over empty space) rings the connectors of the part under the pointer whenever the select tool is pointing, not only in the join tool; it is the person's setting `show_connectors`, off at the first start. [S66; our own design]
 - How the turn is chosen: the moving connector's axis is brought onto the other connector's axis, the way round that kind of pair joins, by the smallest turn; then, about that axis, the part is squared to the other part, by the quarter of a turn nearest to where it already stood, and the pair's own mate sets the last small move (a clip's place along a bar, say). A ball joins a socket with no turn at all, only moved so the centres meet. With the overlap check on, a join that would put the moved parts into others is refused with a message naming them, and nothing moves. A pair of kinds that do not join is refused. [our own design]
 - `part.connector_at` answers the part a pointer ray meets with its connectors, where they are, whether each is free and which is nearest, and, given a kind, which of them join it; `part.join` makes the join from the command line and MCP tools by placement ids and connector indexes. [our own design]
 
@@ -348,7 +350,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `clipboard.copy`, `clipboard.cut`, `clipboard.paste` (to or on) | Ctrl+C, Ctrl+X, Ctrl+V | copy reads only; cut and paste change the model [S28; our own design] |
 | `placement.set` (placement, position, rotation, colour) | details panel | changes the model [S15; our own design] |
 | `part.join` (part, connector, to, to connector), since 0.13.0 | join tool, L | changes the model [S66; our own design] |
-| `part.connector_at` (pointer ray, kind), since 0.13.0 | join tool | reads only [our own design] |
+| `part.connector_at` (pointer ray, kind), since 0.13.0 | join tool, Show Connection Points | reads only [our own design] |
+| `part.join_fit` (as `part.join`), since 0.13.0 | join tool's preview | reads only [our own design] |
 
 - Agents usually move by naming targets rather than coordinates: `selection.move` and `selection.duplicate` take `on` (a placement whose free connectors to seat on) as well as plain offsets. [our own design]
 
@@ -955,6 +958,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | General | Snap, grid step and overlap check for new models | on, Stud, off | [S29, S34, S35; our own design] |
 | General | Safety copy interval | every 2 minutes; can be off | [S21; our own design] |
 | Building | Angle step, which took the place of the fine rotation angle in 0.5.0 (5.2); also the status bar button beside the grid step | 90 degrees; 45, 22.5, 15, 5 or 1 | [S21, S24, S25; our own design] |
+| Building | Show connection points on hover (`show_connectors`), since 0.13.0 (5.6a); set with Shift+L or Search Commands | off | [S66; our own design] |
 | Building | Strict seating: refuse a seat that would leave a stud standing under a wall (`CONNECTIONS.md`, "Choosing the seat") | on | [our own design] |
 | Building | Fade earlier steps while walking | on | [S37; our own design] |
 | Appearance | Theme | dark; light, or follow the system | [S21; our own design] |
@@ -1024,6 +1028,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | C | stamp tool | [S27] |
 | J | pivot tool | [our own design] |
 | L | join tool, built in 0.13.0 (5.6a) | [S66; our own design] |
+| Shift+L | Show Connection Points on or off, built in 0.13.0 (5.6a) | [S66; our own design] |
 | B | brush | [our own design] |
 | I | sampler | [our own design] |
 | K | hide tool, decided in 0.7.0 (9.1) | [S36; our own design] |
@@ -1166,7 +1171,7 @@ The ids the engine's catalogue holds in 0.2.0 are the authority. The command tab
 | Area | Commands in the catalogue (kind) | The sections' ids they answer | Section |
 | --- | --- | --- | --- |
 | `model` | `new` (file), `open` (file), `save` (file), `save_as` (file), `insert` (change), `recent` (read), `report` (read), `tree` (read), `info` (read), `set_info` (change) | `file.new`, `file.open`, `file.save`, `file.export_ldraw` (`save_as` with an `.ldr` or `.mpd` path), `file.insert_ldraw`, `file.recent`, the open report of 14.6, `model.tree`, `model.info`, `model.set_info` (title, author, licence; the name is `submodel.rename`) | 12, 13, 14 [our own design] |
-| `part` | `place` (change), `place_at_ray` (change), `fit` (read), `pick` (read), `connectors` (read), `pivot` (read, 0.5.0: what the pivot dial turns about; `at` since 0.13.0), `connector_at` (read, 0.13.0), `join` (change, 0.13.0), `move`, `move_at_ray`, `set_transform`, `rotate`, `recolour`, `duplicate`, `duplicate_at_ray`, `delete`, `hide`, `hide_others`, `show` (change), `hidden` (read, 0.7.0) | `part.place`, the drop of 4.3 from the pointer's ray in the window's scene axes, `part.fit`, picking the placement under the pointer, `selection.move`, putting a dragged selection down from the pointer's ray (5.1), `placement.set`, `selection.rotate`, `selection.recolour` and `placement.colour`, `selection.duplicate` (by an offset, or as a ghost dropped from the pointer's ray, 5.4), `selection.delete`, `hide.set`, `hide.others`, `hide.show_all` (`show` with no ids), `hide.list` | 3, 4, 5, 6, 9 [our own design] |
+| `part` | `place` (change), `place_at_ray` (change), `fit` (read), `pick` (read), `connectors` (read), `pivot` (read, 0.5.0: what the pivot dial turns about; `at` since 0.13.0), `connector_at` (read, 0.13.0), `join` (change, 0.13.0), `join_fit` (read, 0.13.0), `move`, `move_at_ray`, `set_transform`, `rotate`, `recolour`, `duplicate`, `duplicate_at_ray`, `delete`, `hide`, `hide_others`, `show` (change), `hidden` (read, 0.7.0) | `part.place`, the drop of 4.3 from the pointer's ray in the window's scene axes, `part.fit`, picking the placement under the pointer, `selection.move`, putting a dragged selection down from the pointer's ray (5.1), `placement.set`, `selection.rotate`, `selection.recolour` and `placement.colour`, `selection.duplicate` (by an offset, or as a ghost dropped from the pointer's ray, 5.4), `selection.delete`, `hide.set`, `hide.others`, `hide.show_all` (`show` with no ids), `hide.list` | 3, 4, 5, 6, 9 [our own design] |
 | `select` | `get` (read), `set`, `add`, `remove`, `all`, `clear`, `invert`, `by_colour`, `by_part` (view) | `selection.get`, `selection.set`, `selection.add`, `selection.remove`, `selection.all`, `selection.none`, `selection.invert`, `selection.by_colour`, `selection.by_part` | 6 [our own design] |
 | `step` | `list` (read), `goto` (view), `break_after`, `delete`, `move_parts`, `rename` (change) | `step.list`, `step.show`, `step.add`, `step.delete`, `step.move_parts`, `step.rename` | 11 [our own design] |
 | `submodel` | `list` (read), `enter`, `leave` (view), `create`, `dissolve`, `independent`, `rename`, `delete` (change) | `submodel.list`, `submodel.enter`, `submodel.leave`, `submodel.pack`, `submodel.unpack`, `submodel.independent`, `submodel.rename`, `submodel.delete` | 10 [our own design] |
