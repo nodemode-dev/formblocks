@@ -157,15 +157,35 @@ def _column(name: str, value) -> dict:
 DEFAULTS["right_column"] = {"colours": None, "details": None, "closed": [], "tab": None}
 CHECKS["right_column"] = _column
 
+SIDE_NAMES = ("parts", "right")
+SIDE_MIN = 200
+SIDE_MAX = 800
+
+
+def _sides(name: str, value) -> dict:
+    if not isinstance(value, dict) or set(value) - set(SIDE_NAMES):
+        raise SettingsError(f"{name} is an object with {' and '.join(SIDE_NAMES)}.")
+    kept = {side: None for side in SIDE_NAMES}
+    for side in SIDE_NAMES:
+        given = value.get(side)
+        if given is not None and (isinstance(given, bool) or not isinstance(given, int) or not SIDE_MIN <= given <= SIDE_MAX):
+            raise SettingsError(f"{name}.{side} is a width in pixels from {SIDE_MIN} to {SIDE_MAX}, or null for the window's own.")
+        kept[side] = given
+    return kept
+
+
+DEFAULTS["side_widths"] = {side: None for side in SIDE_NAMES}
+CHECKS["side_widths"] = _sides
+
 DISPLAY_CHOICES = {
     "background": ("theme", "white", "solid", "gradient"),
     "style": ("edges", "shaded", "flat", "wireframe", "xray"),
     "highlight": ("tint", "outline", "off"),
     "lighting": ("studio", "bright", "dramatic"),
 }
-DISPLAY_SWITCHES = ("grid", "axes")
+DISPLAY_SWITCHES = ("grid", "axes", "smooth")
 HEX_COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
-DISPLAY_DEFAULT = {"background": "theme", "colour": "#2a2d33", "style": "edges", "highlight": "tint", "lighting": "studio", "grid": True, "axes": True}
+DISPLAY_DEFAULT = {"background": "theme", "colour": "#2a2d33", "style": "edges", "highlight": "tint", "lighting": "studio", "grid": True, "axes": True, "smooth": True}
 
 
 def _display(name: str, value) -> dict:

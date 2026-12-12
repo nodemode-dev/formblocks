@@ -96,7 +96,7 @@ def _moved(doc, chosen: list[str]) -> dict:
 @command(
     "part.move",
     "Move",
-    "Move placements by an offset in LDU, exactly, with no snapping; with the overlap check on, a move into a part that does not move is refused.",
+    "Move placements by an offset in LDU, exactly, with no snapping; with the overlap check on, a move into a part that does not move is refused, except that a part already overlapping another may move so long as it cuts no deeper into it and into nothing new.",
     params=(args.ids_param(), args.vector_param("delta", "The offset in LDU along X, Y and Z (-Y is up).")),
 )
 def move(doc, delta: list, ids: list | None = None) -> dict:
@@ -323,7 +323,7 @@ def recolour(doc, colour: int, ids: list | None = None) -> dict:
 @command(
     "part.duplicate",
     "Duplicate",
-    "Copy placements, keeping colours and relative places, offset by delta; the copies go into the step shown and become the selection.",
+    "Copy placements, keeping colours and relative places, offset by delta; with no delta the copies stand exactly on the originals, overlapping them even with the overlap check on (Duplicate in Place), and a later move or turn may take them off the originals since a part may always leave an overlap it is already in. The copies go into the step shown and become the selection.",
     params=(args.ids_param(), args.vector_param("delta", "The copies' offset from the originals in LDU; none when left out.", False)),
 )
 def duplicate(doc, ids: list | None = None, delta: list | None = None) -> dict:

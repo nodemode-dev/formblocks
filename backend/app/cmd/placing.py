@@ -13,6 +13,8 @@ from app.doc import transform
 from app.mesh import from_scene, hit_placed, placement_from_scene, placement_to_scene, to_scene
 from app.services import connect_host, picking
 
+DEEPER = 0.05
+
 
 def ray_params() -> tuple[Param, ...]:
     return (
@@ -378,14 +380,24 @@ def _turn_clashes(doc, moves: dict, stamp) -> tuple:
         hash_ = connect_host.hash_of(doc.model, key, stamp)
         skip = list(moves) + connect_host.hidden(doc.model, key, stamp)
         for pid, (matrix, position) in moves.items():
-            part = doc.model.placement(pid)["part"]
+            now = doc.model.placement(pid)
+            part = now["part"]
             if doc.model.where(pid)[0] != key or doc.model.find(part) is not None:
                 continue
             info = held.info(part)
+            already = {}
+            start = Pose.from_ldraw(now["position"], now["rotation"])
+            near = neighbours(hash_, info, start, reach=0.0, exclude=skip)
+            for o in overlap_check(info, start, near, opts, [o.key for o in near if joined(Placed.of(pid, 0, start, info), o)]):
+                already[o.b] = max(already.get(o.b, 0.0), o.depth)
             pose = Pose.from_ldraw(position, matrix)
             placed = Placed.of(pid, 0, pose, info)
             around = neighbours(hash_, info, pose, reach=0.0, exclude=skip)
-            found.extend(Overlap(pid, o.b, o.depth) for o in overlap_check(info, pose, around, opts, [o.key for o in around if joined(placed, o)]))
+            found.extend(
+                Overlap(pid, o.b, o.depth)
+                for o in overlap_check(info, pose, around, opts, [o.key for o in around if joined(placed, o)])
+                if o.depth > already.get(o.b, -1.0) + DEEPER
+            )
     return tuple(found)
 
 
