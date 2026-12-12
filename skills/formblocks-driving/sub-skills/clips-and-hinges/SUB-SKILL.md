@@ -1,6 +1,6 @@
 ---
 name: clips-and-hinges
-description: Seats and turns clips on bars and hinge halves on each other in FormBlocks with part.place, part.fit, part.connectors and part.rotate about a hinge axis. Use when asked to build with clips, bars, handles, hinges, hinge plates, hinge bricks or swivel plates, to fold or open a hinge, to slide a clip along a bar, when a clip or hinge half will not seat, or to read which clip, bar or hinge kinds a part has.
+description: Seats and turns clips on bars, hinge halves on each other and turntable tops on their bases in FormBlocks with part.place, part.fit, part.connectors and part.rotate about a hinge axis. Use when asked to build with clips, bars, handles, hinges, hinge plates, hinge bricks, swivel plates or turntables, to fold or open a hinge, to slide a clip along a bar, when a clip or hinge half will not seat, or to read which clip, bar or hinge kinds a part has.
 ---
 
 # Clips, bars and hinges
@@ -18,6 +18,9 @@ Besides studs and anti-studs, the engine finds three more kinds of join from a p
 | `hinge_arm_2`, `hinge_arm_3` | each other | The hinge arm with discs. |
 | `hinge_brick_base`, `hinge_brick_top` | each other | The 1 x 2 hinge brick, `3937` and `3938`. |
 | `hinge_swivel_base`, `hinge_swivel_top` | each other | The 1 x 4 swivel hinge plates, `2429` and `2430`. |
+| `turntable_4_base`, `turntable_4_top` | each other | The 4 x 4 turntable: bases `3403` and `30516`, tops `3404` and `30658` (since 0.13.0). |
+| `turntable_2_base`, `turntable_2_top` | each other | The 2 x 2 turntable plates: bases `3680` and `4508`, top `3679`. |
+| `turntable_flat_4_base`, `turntable_flat_4_top` | each other | The flat 4 x 4 turntable `61485` and its round top plate `60474`. |
 
 A half pairs only with the other half of its own family. A clip does not take a stud, and a bar does not go into an anti-stud.
 
@@ -67,4 +70,4 @@ Two halves joined by a seated hinge answered `count` 0. A clip seated on a bar, 
 
 ## Not found, not built
 
-A hinge or clip drawn without the library's own pieces is found only where the engine's list of corrections names it (the 1 x 2 hinge brick, the swivel plates, the 1 x 1 tile with a clip); other parts do not snap, so place them by position and say so. Pins and axles are in their own sub-skill (`sub-skills/pins-and-axles/SUB-SKILL.md`). Ball joints, a bar into a hole, hinge turning limits, click positions and flexible parts are not built: do not promise them.
+A hinge or clip drawn without the library's own pieces is found only where the engine's list of corrections names it (the 1 x 2 hinge brick, the swivel plates, the 1 x 1 tile with a clip, and since 0.13.0 the turntables above, measured from the library's assembled turntables); other parts do not snap, so place them by position and say so. A turntable top seats on its base like a hinge half and turns about the vertical axis through the middle: `part.pivot` on the top answers `joint` `turntable`. Seen in the engine: a `3404` held 2 LDU off a `3403` at the origin seated on it, and turned 30 degrees about that axis. Pins and axles are in their own sub-skill (`sub-skills/pins-and-axles/SUB-SKILL.md`), and ball joints in `sub-skills/joining-parts/SUB-SKILL.md`. A bar into a hole, hinge turning limits, click positions, tow ball sockets drawn without the library's socket pieces, and flexible parts are not built: do not promise them.

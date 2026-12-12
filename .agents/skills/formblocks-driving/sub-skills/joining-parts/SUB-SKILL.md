@@ -1,6 +1,6 @@
 ---
 name: joining-parts
-description: Joins one connector of a placed part to a connector of another in FormBlocks with part.join, finds connector indexes with part.connector_at and part.connectors, previews a join with part.join_fit, and seats ball joints (joint-8 balls and sockets). Use when asked to attach, connect, join or plug one part onto a particular stud, ball, socket, pin, clip or hinge of another, to put a ball in a socket, when a part is turned the wrong way to seat, or when the person talks about the join tool, connection points or rings on connectors.
+description: Joins one connector of a placed part to a connector of another in FormBlocks with part.join, places a new part joined with part.place_joined, finds connector indexes with part.connector_at and part.connectors, previews with part.join_fit and part.place_joined_fit, chooses the way round, and seats ball joints (joint-8 balls and sockets). Use when asked to attach, connect, join or plug one part onto a particular stud, ball, socket, pin, clip or hinge of another, to put a ball in a socket, when a part is turned the wrong way to seat, or when the person talks about the join tool, connection points or rings on connectors.
 ---
 
 # Joining parts
@@ -28,7 +28,30 @@ How it turns: the moving connector's axis is brought onto the other's, whichever
 
 Refusals, each a sentence naming the parameter: kinds that do not join ("a stud does not join a ball"), `to` in what moves, a use of a submodel, and, with the person's overlap check on, a join that would cut into other parts (it names them; nothing moves).
 
-`part.join_fit` (read) takes the same parameters and answers where each part would go (`moves`, LDraw and scene axes), `turned`, `blocked` and `overlaps`, changing nothing. Use it to check before joining.
+`part.join_fit` (read) takes the same parameters and answers where each part would go (`moves`, LDraw and scene axes), `turned`, `way`, `ways`, `blocked` and `overlaps`, changing nothing. Use it to check before joining.
+
+### Ways round
+
+Most pairs can join more than one way: a stud in an anti-stud four ways (quarter turns about the stud), a hinge or pin both ends round, a ball any of 24 square ways. `way` (from 0) chooses one; the answers say how many there are (`ways`). Ways that cut into nothing and stay above the ground come first, then the smallest turn, so `way` 0 is usually what the person wants. To turn a joined part a quarter turn about its stud, join again with `way` 1, 2 or 3.
+
+## Placing a new part joined
+
+`part.place_joined` puts a new library part straight onto a connector of a placement, turned as little as joining needs from `rotation` (the identity when left out), in the step shown, and selects it:
+
+```bash
+./formblocks cli run part.place_joined part=14704 colour=4 to=p1 to_connector=4
+```
+
+| Parameter | Meaning |
+| --- | --- |
+| `part`, `colour` | The library part and its colour. |
+| `to`, `to_connector` | The placement and connector it joins. |
+| `connector` | The new part's connector to join by; left out, the one that joins and is nearest the middle of its footprint (an anti-stud in the middle of a brick). |
+| `way`, `rotation` | As above. |
+
+It answers the placement, the `connector` it joined by, `connectors` (every one of its connectors that could join there), `way` and `ways`. `part.place_joined_fit` answers the same without placing, with the `pose` in both axes. Refused when no connector of the part joins that kind, or with the overlap check on when it would cut into other parts. Seen in the engine: a `3001` placed joined to one stud of another `3001` sat on it by its middle anti-stud, 4 ways; a `14704` joined to the ball of a `14417` came out standing clear of the plate (way 0 of 24) rather than inside it.
+
+Prefer it to `part.place` with a position when the person names the connector ("on the third stud", "on that ball"): find the connector with `part.connectors` or `part.connector_at`, then join.
 
 Seen in the engine: a 1 x 1 brick (3005) tipped 63 degrees about x, joined by its anti-stud to the stud of a 60476 standing on a 3005, ended upright on that stud, `turned` 63.
 
@@ -38,4 +61,8 @@ Kinds `ball` and `ball_socket` (joint-8, radius 8 LDU), found on 45 library part
 
 ## What the person sees
 
-L starts the join tool: rings on the connectors of the part under the pointer, green free, grey taken; a click picks one, then only fitting connectors are ringed and pointing at one shows the part, see-through, where it would go. Shift+L, Show Connection Points, rings connectors on hover without the tool; it is the person's setting (`show_connectors`), so do not change it unasked. An agent's join shows in the window at once.
+L starts the join tool: rings on the connectors of the part under the pointer, green free, grey taken; a click picks one, then only fitting connectors are ringed and pointing at one shows the part, see-through, where it would go; Left and Right choose another way, and a click joins. Picking a part in the palette while the tool is on places new ones joined (`part.place_joined`), with Up and Down choosing which of its connectors. Shift+L, or the Building page of Preferences, is Show Connection Points: rings on hover without the tool. It is the person's setting (`show_connectors`, set with `view.connectors` or `view.connectors_toggle`), so do not change it unasked. An agent's join shows in the window at once.
+
+## Turntables
+
+A turntable top seats on its base and turns about the base's middle; they are joints like hinges and are described in `sub-skills/clips-and-hinges/SUB-SKILL.md`. `part.join` works on them too.

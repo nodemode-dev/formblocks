@@ -40,7 +40,9 @@ A turn of a whole number of full circles changes nothing and adds no undo step.
 
 ## The angle step, the person's setting
 
-`angle.step` (`step`: 90, 45, 22.5, 15, 5 or 1) sets the step the dial and Alt with R, T or Y turn by; it is the person's setting like the grid step, so ask before changing it. `part.rotate` does not use it: give the angle you want.
+`angle.step` (`step`: 90, 45, 22.5, 15, 5 or 1) sets the step the dial, Alt with R, T or Y, and Ctrl+Shift with an arrow turn by; `angle.next` and `angle.prev` (since 0.13.0) step it forward and back as A and Shift+A do. It is the person's setting like the grid step, so ask before changing it. `part.rotate` does not use it: give the angle you want.
+
+A part on a turntable (`3403`, `3404`, `3680`, `3679` and their kin) turns about the turntable's middle: `part.pivot` answers its axis with `joint` `turntable`.
 
 ## What the person sees
 
