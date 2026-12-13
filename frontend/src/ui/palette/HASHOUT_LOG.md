@@ -2,6 +2,10 @@
 
 Why the two palettes are the way they are. Newest entry first.
 
+## The chosen list tab looks like every other choice · 0.22.0 (list-tabs.css, colour-palette.css)
+
+The parts palette marked its chosen list with a raised grey chip, and the colour row's Recent, In this model and Starred with an accent tint in bolder type, while the Display panel, Build Tools and the step strip all use the accent tint with an accent line. Both now use that. Every tab carries a 1px transparent border that turns to the accent line when chosen, and its side padding is 1px less, so no tab is wider than before: Categories still fits a 272 pixel palette, and the colour row's height, which the column counts in whole rows, is unchanged. Walked headless under 4x CPU: switching both rows gave layout shift 0.
+
 ## A pin keeps a part at the top of Recent · 0.7.0 (prefs.ts, parts-palette.ts, tile.ts, tile.css, grid-keys.ts, strings.ts, ../icons.ts)
 
 `SPEC.md` 2.4, named in the manual as not built. Every Recent tile has a pin button under its star, and P pins or unpins the highlighted tile in any list. The engine keeps the pins in the settings as `pinned_parts`, newest first; Recent is the pinned names, then the rest of `recent_parts` without them, so placing another part puts it under the pins and a pinned part stays even after it falls off the last thirty. A search typed in Recent goes to the engine as before and is not reordered by the pins. P is also the window's projection key; the grid takes it first while it has the focus, as S for stars already does with snapping. The pin button sits in the tile over its picture like the star, hidden outside Recent, so showing it moves nothing.

@@ -119,21 +119,20 @@
 
 .cp-quick-tab {
   height: calc(var(--fs-11) * var(--lh) + var(--hair-gap) * 2);
-  padding: 0 var(--space-1);
-  border: 0;
-  border-radius: var(--radius-xs);
+  padding: 0 calc(var(--space-1) - var(--line-w));
+  border: var(--line-w) solid transparent;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font: inherit;
   font-size: var(--fs-11);
-  font-weight: var(--fw-medium);
   line-height: var(--lh);
   cursor: pointer;
 }
 
 .cp-quick-tab:first-child { margin-left: calc(var(--space-1) * -1); }
 .cp-quick-tab:hover { color: var(--text-primary); }
-.cp-quick-tab.is-on { background: var(--accent-soft); color: var(--text-primary); }
+.cp-quick-tab.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-color); }
 .cp-quick-tab:focus-visible { outline: var(--focus-w) solid var(--accent-line); outline-offset: 0; }
 
 .cp-quick-note {
