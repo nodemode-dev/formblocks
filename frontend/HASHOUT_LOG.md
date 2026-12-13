@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Bringing the building features together · 0.19.0 (src/ui/topbar.ts, step-strip.ts, start-card.ts, play-bar.ts, manual-dialog.ts, strings.ts, styles/card.css, styles/tree.css)
+
+Play Build and Make Building Manual joined the top bar's tool row (after Build Tools) and the step strip (after fade and step break), since both work from the steps. The tool row lit every button without an `on` test as if it were the pick mode, because the pick mode was the only such tool; the pick mode is now tested by id. Play Build's button lights from `onPlayOpen`: the bar opens after the click's pointerup, which is when the row used to repaint, so it stayed dark.
+The start card gained a row of four buttons (join, Build Tools, Play Build, Manual) with their keys, built once with the card, short names from `start.canNames` because "Make Building Manual" did not fit half the card. The manual dialog's Build video choice lists the kinds from `play.kinds` and passes `animation`.
+A layout shift of 0.00004 under 4x CPU came from the model tree: when its rows first needed a scroll bar, every row's count moved 10 pixels left. `.ui-vlist` and the submodel list now keep the scroll bar's room with `scrollbar-gutter: stable`, as the details and info panels already did; the same run then measured 0.
+
 ## Play Build · 0.18.0 (src/view/play.ts, player.ts, model-scene.ts, extras.ts, src/ui/play-bar.ts, play-bar.css, picture-agent.ts, picture-core.ts, icons.ts, strings.ts, features.ts)
 
 `ModelScene` gained one hook: `setPlay(map)` of placement key to a pose and tints, or null to hide. While it is set, `visible`, `poseOf` and `tints` read the map first, so the animation moves the same instanced batches the model is drawn with and no second scene is built. `playParts` hands out the leaf nodes in expansion order; `play.ts` sorts them by step. Each kind is a plan: start times and lengths per part and a function of time to a pose, with optional camera poses (macro, orbit) and a label. A plan owns one matrix per part and reuses its map, so a frame allocates nothing.

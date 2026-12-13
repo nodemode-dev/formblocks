@@ -1,5 +1,5 @@
 import { library } from '../io/library';
-import { commands } from './commands';
+import { commands, keyLabel } from './commands';
 import { baseName, recentFiles, type Recent } from '../io/recent';
 import { docStore } from './doc-store';
 import { el, patchList, q, setHidden, setText, setTitle } from './dom';
@@ -11,6 +11,7 @@ import { S } from './strings';
 
 const T = S.start;
 const SHOWN = 5;
+const CAN = ['edit.joinTool', 'build.panel', 'view.playBuild', 'file.manual'];
 
 onShellMounted(({ hosts }) => {
   const card = el(`<section class="ui-card ui-start-card" role="region" aria-labelledby="ui-start-title" hidden>
@@ -19,8 +20,20 @@ onShellMounted(({ hosts }) => {
 <p class="ui-card-lead">${T.lead}</p>
 <div class="ui-card-row"><button class="ui-btn ui-start-new" type="button">${icon('fileNew')}<span>${T.newModel}</span></button><button class="ui-btn ui-start-open" type="button">${icon('open')}<span>${T.open}</span></button></div>
 <div class="ui-card-part ui-start-recent-box"><h3 class="ui-card-head">${T.recent}</h3><div class="ui-path-recent ui-start-recent"></div></div>
+<div class="ui-card-part"><h3 class="ui-card-head">${T.can}</h3><div class="ui-start-can"></div></div>
 </section>`);
   hosts.hud.append(card);
+  const can = q(card, '.ui-start-can');
+  for (const id of CAN) {
+    const c = commands.get(id);
+    if (!c) continue;
+    const b = el<HTMLButtonElement>(`<button class="ui-start-can-row" type="button">${icon(c.icon ?? 'info')}<span class="ui-start-can-name"></span><kbd class="ui-start-can-key"></kbd></button>`);
+    setText(q(b, '.ui-start-can-name'), T.canNames[id] ?? c.title);
+    setText(q(b, '.ui-start-can-key'), keyLabel(c.keys));
+    setTitle(b, c.summary);
+    b.addEventListener('click', () => commands.run(id));
+    can.append(b);
+  }
   const recent = q(card, '.ui-start-recent');
   const recentBox = q(card, '.ui-start-recent-box');
   let holding = false;
