@@ -2,8 +2,10 @@ import { live } from '../io/live';
 import type { ViewName } from '../view/doc-types';
 import { docStore } from './doc-store';
 import { answerPicture, drawn, viewSize, type PictureSpec } from './picture-core';
+import { thumbnail } from './side-panel';
 
 const CATCH_UP_MS = 10000;
+const PART_PX = 256;
 const VIEWS: Record<string, ViewName | 'current'> = { current: 'current', corner: 'iso', front: 'front', back: 'back', left: 'left', right: 'right', top: 'top', bottom: 'bottom' };
 
 interface Asked {
@@ -19,6 +21,8 @@ interface Asked {
   step: number | 'all' | 'shown';
   revision: number;
   pose?: PictureSpec['pose'];
+  part?: string | null;
+  colour?: number | null;
 }
 
 function caughtUp(revision: number): Promise<void> {
@@ -41,6 +45,11 @@ function specOf(a: Asked): PictureSpec {
 
 async function serve(id: string, asked: Asked): Promise<void> {
   try {
+    if (asked.part) {
+      const url = await thumbnail(asked.part, asked.colour ?? 16, asked.width ?? PART_PX);
+      await answerPicture(id, await (await fetch(url)).blob(), null);
+      return;
+    }
     await caughtUp(asked.revision);
     const blob = await drawn(specOf(asked));
     await answerPicture(id, blob, null);

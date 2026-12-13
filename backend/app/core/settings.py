@@ -38,6 +38,7 @@ DEFAULTS: dict = {
     "angle_step": 90,
     "show_connectors": False,
     "ball_limits": True,
+    "formdesign_path": None,
 }
 
 ANGLE_STEPS = (90, 45, 22.5, 15, 5, 1)
@@ -129,6 +130,7 @@ CHECKS = {
     "angle_step": _angle,
     "show_connectors": _switch,
     "ball_limits": _switch,
+    "formdesign_path": _folder,
 }
 
 COLUMN_SECTIONS = ("colours", "tabs", "details")

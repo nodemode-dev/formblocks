@@ -2,6 +2,13 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Building manuals · 0.17.0 (app/manual/, app/cmd/commands/manual.py, app/core/settings.py)
+
+`app/manual` is split by job: `styles.py` holds the 13 styles as data (page, steps a page, callout side, number shape, palette roles, faces), `layout.py` lays a `Manual` out as pages of items in points, and `html.py` and `formdesign.py` each write one format from the same pages, so the HTML and the FormDesign document cannot drift apart. Items marked `html_only` (part pictures in callouts) and `fd_only` (a colour swatch in their place) are the one difference: FormDesign's `make` fills image slots from the files it is given and has no way to place a picture per row.
+Text frames are at least 1.55 times the type size high and widths are guessed at 0.6 of the size a character; with 1.2 and 0.55 FormDesign's template check found overset text in four styles. Every style now checks clean.
+FormDesign's intake calls a picture with transparency of 1600 pixels or less a logo and keeps it out of image slots, so the transparent styles got their cover and no steps. Manual pictures are drawn 1800 wide (`WIDE_PX`). Pictures are grouped by size, background, fade and view, so `all` draws each distinct shape once. Pictures are named `000-cover.png` then `NNN-step.png`, the order `make` fills hero then image1, image2. Part pictures go through the broker's lone-part mode (the window's `thumbnail`), keyed by part and colour code; a submodel row gets none.
+FormDesign is run as an outside program found from the `formdesign_path` setting, then `FORMBLOCKS_FORMDESIGN`, then the PATH; its failure is reported per manual and does not stop the HTML.
+
 ## Building in bulk · 0.16.0 (app/cmd/commands/build.py)
 
 One module holds array, stack, chain and wall, because they share the plan, check and place path: each builds a list of `Planned` copies, `_check` marks the blocked ones, and `_place` inserts them as one undo step or refuses. The first check compared copies by their boxes, shrunk by 1 LDU, and refused a stack and a running bond wall against themselves: a brick's box includes its studs, so stacked bricks' boxes overlap by 4. Copies are now checked with `overlap_check` against the copies already accepted, as against the model, so a copy seated on another's studs is joined and not blocking. `_touching` only narrows which earlier copies to check.

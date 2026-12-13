@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.17.0 · 2026-12-13
+
+The seventeenth version makes building manuals.
+
+Added
+
+- Make Building Manual (Ctrl+Shift+M, or File in the menu): step by step building instructions for the submodel you are editing, with a cover, one picture per step with the earlier steps faded and that step's parts beside it, and a parts list.
+  - 13 styles: Classic Booklet, Blueprint, Minimal, Playful, Technical Sheet, Night, Editorial, Retro Print, Widescreen, Pocket, Overview Sheet, High Contrast and Ink Saver. Choose one from a gallery, or make all 13 at once.
+  - Every manual is a page that any browser shows and prints. With FormDesign installed it is also laid out as a FormDesign document you can edit, and a PDF.
+  - Preferences, Building: the FormDesign folder.
+- For agents: `manual.styles`, `manual.make`, `manual.install_templates` (the 13 styles in FormDesign's template gallery), and a building-manuals skill.
+
+- Run for this version: the engine's tests, the type check, the window build, `./formblocks agents check`.
+  - FormDesign's template check on all 13 styles: every one passes with no text too long for its frame.
+  - In headless Chrome with a model of 4 steps and 7 parts: all 13 manuals made in 34 seconds, each as HTML, `.fdes` and PDF with the cover and every step picture placed; the PDFs and the HTML pages looked at.
+  - The dialog under 4x CPU: it kept its size when a style was picked, made the Blueprint manual and closed, with layout shift 0 and no console errors.
+- Not run: Windows, macOS, the desktop app, a model with submodels or more than 4 steps.
+
 ## v0.16.0 · 2026-12-13
 
 The sixteenth version builds many parts at once.

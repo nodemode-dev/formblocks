@@ -168,11 +168,19 @@ class Preferences extends Dialog {
     rings.addEventListener('change', () => { void runCommand('view.connectors', { on: rings.checked }).then(() => settings.refresh()); });
     const limits = toggle(T.limits.label);
     limits.addEventListener('change', () => { void runCommand('joint.ball_limits', { on: limits.checked }).then(() => settings.refresh()); });
+    const fdPath = el<HTMLInputElement>(`<input class="ui-input ui-pref-path" type="text" spellcheck="false" autocomplete="off" placeholder="${T.formdesign.placeholder}" aria-label="${T.formdesign.label}">`);
+    const fdUse = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.library.use}</button>`);
+    const fdBox = el('<div class="ui-card-row"></div>');
+    fdBox.append(fdPath, fdUse);
+    const fdSave = (): void => { void settings.set({ formdesign_path: fdPath.value.trim() || null }); };
+    fdUse.addEventListener('click', fdSave);
+    fdPath.addEventListener('keydown', (e) => { if (e.key === 'Enter') fdSave(); });
     this.rows('building').append(
       row('angle step turn rotate degrees', T.angle.label, T.angle.note, angle),
       row('fade dim earlier steps walk', T.fade.label, T.fade.note, fade),
       row('connection points connectors rings hover join snap', T.rings.label, T.rings.note, rings),
       row('ball socket joint limit swing slot turn', T.limits.label, T.limits.note, limits),
+      row('formdesign building manual instructions pdf layout', T.formdesign.label, T.formdesign.note, fdBox),
     );
     const paint = (): void => {
       const v = String(settings.value['angle_step'] ?? 90);
@@ -180,6 +188,7 @@ class Preferences extends Dialog {
       fade.checked = fadeOn();
       rings.checked = settings.value['show_connectors'] === true;
       limits.checked = settings.value['ball_limits'] !== false;
+      if (document.activeElement !== fdPath) fdPath.value = String(settings.value['formdesign_path'] ?? '');
     };
     settings.onChange(paint);
     onFade(paint);
