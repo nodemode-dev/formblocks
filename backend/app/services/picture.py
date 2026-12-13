@@ -1,3 +1,4 @@
+import json
 import secrets
 import struct
 import threading
@@ -69,6 +70,16 @@ class Broker:
         if slot["error"]:
             raise PictureProblem("The window could not draw the picture: %s" % slot["error"])
         return slot["data"]
+
+    def ask_json(self, spec: dict, wait: float = 20.0) -> dict:
+        data = self.ask({**spec, "info": True}, wait)
+        try:
+            found = json.loads(data.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            raise PictureProblem("The window's answer was not readable.") from None
+        if not isinstance(found, dict):
+            raise PictureProblem("The window's answer was not readable.")
+        return found
 
     def answer(self, rid: str, data: bytes | None, error: str | None) -> bool:
         with self.lock:

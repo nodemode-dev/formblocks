@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Play Build · 0.18.0 (app/cmd/commands/play.py, app/services/play.py, app/services/picture.py, app/routers/picture.py)
+
+The animations live in the window (`frontend/src/view/play.ts`); the engine only names the kinds, starts and stops the window's player with a `play` live message, and asks for frames through the picture broker with a `play` field in the spec. The kind list in `services/play.py` is what agents and the bar's names read, and the window refuses an id it does not know, so the two lists must be changed together.
+`play.frames` needs the animation's length before it can count frames, and only the window knows it, so the broker gained `ask_json` and `/api/picture/info/{rid}`: the same request and wait as a picture, answered with JSON instead of a PNG. Frames are drawn one by one through the broker, so a video is smooth at any frame rate whatever the machine; 73 frames at 640 by 360 took 5.4 seconds in headless Chrome. The MP4 is made by ffmpeg found on the PATH, run as an outside program (`-preset veryfast -crf 20 -pix_fmt yuv420p`, padded to even sides); without it the frames stay and the answer says so.
+`/api/picture/video` writes the window's own WebM recording, checked by its EBML signature and `.webm` ending, with the same body limit as pictures.
+
 ## Building manuals · 0.17.0 (app/manual/, app/cmd/commands/manual.py, app/core/settings.py)
 
 `app/manual` is split by job: `styles.py` holds the 13 styles as data (page, steps a page, callout side, number shape, palette roles, faces), `layout.py` lays a `Manual` out as pages of items in points, and `html.py` and `formdesign.py` each write one format from the same pages, so the HTML and the FormDesign document cannot drift apart. Items marked `html_only` (part pictures in callouts) and `fd_only` (a colour swatch in their place) are the one difference: FormDesign's `make` fills image slots from the files it is given and has no way to place a picture per row.
