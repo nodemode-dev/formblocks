@@ -9,8 +9,11 @@
     "8-8sphe.dat": {"radius": [7.5, 8.5], "description": "Sphere, a whole ball, counted as a joint-8 ball when its scale is even and about 8 LDU"}
   },
   "sockets": {
-    "joint8socket1.dat": {"centre": [0, 0, 0], "axis": [0, 1, 0], "radius": 8, "description": "Joint-8 Socket with Friction"},
+    "joint8socket1.dat": {"centre": [0, 0, 0], "axis": [0, 1, 0], "rest": [0, 0, -1], "limit": "slot", "radius": 8, "description": "Joint-8 Socket with Friction"},
     "joint8socket2.dat": {"centre": [0, 0, 0], "axis": [0, 1, 0], "radius": 8, "description": "Joint-8 Socket Free Square"},
-    "joint8socket3.dat": {"centre": [0, 0, 0], "axis": [0, 1, 0], "radius": 8, "description": "Joint-8 Socket with Friction without Backside"}
+    "joint8socket3.dat": {"centre": [0, 0, 0], "axis": [0, 1, 0], "rest": [0, 0, -1], "limit": "slot", "radius": 8, "description": "Joint-8 Socket with Friction without Backside"}
+  },
+  "limits": {
+    "slot": {"side": 35, "side_upright": 5, "rise": 90, "below": 90, "slack": 0.5, "description": "From the !HELP lines of joint8socket1 and joint8socket3: the stem swings 35 degrees either way in the socket's horizontal plane from its rest direction (the socket's -z), turns through the slot to upright (the example stands it at the socket's -y), and upright may lean 5 degrees to the side. Between level and upright the sideways allowance narrows in step with the rise. The notes do not say the slot runs one way only, so it is allowed both ways (below 90); turning past upright toward the socket's back is refused."}
   }
 }

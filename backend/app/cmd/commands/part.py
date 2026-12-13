@@ -195,6 +195,8 @@ def rotate(doc, axis: str | None = None, quarter_turns: int | None = None, ids: 
     ground = next((o for o in found.clashes if o.b == "ground"), None)
     if ground is not None:
         raise CommandError("ids: %s turns on its hinge or ball joint and would go %s LDU into the ground, which a joint cannot be lifted off, so nothing was turned." % (ground.a, round(ground.depth, 1)))
+    if found.limits:
+        raise CommandError("ids: %s Nothing was turned." % found.limits[0])
     if found.blocked:
         raise CommandError("ids: the turn would overlap %s with the overlap check on, so nothing was turned." % ", ".join("%s with %s by %s LDU" % (o.a, o.b, round(o.depth, 1)) for o in found.clashes))
     for pid, (matrix, where) in found.moves.items():

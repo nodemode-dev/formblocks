@@ -331,10 +331,11 @@ class Turned:
     moves: dict
     lifted: float
     clashes: tuple
+    limits: tuple = ()
 
     @property
     def blocked(self) -> bool:
-        return bool(self.clashes)
+        return bool(self.clashes or self.limits)
 
 
 def turn(doc, ids: list, axis: list, degrees: float, about: list, stamp=None) -> Turned:
@@ -352,7 +353,49 @@ def turn(doc, ids: list, axis: list, degrees: float, about: list, stamp=None) ->
         moves = {pid: (matrix, transform.settle_place(where)) for pid, (matrix, where) in after.items()}
         return Turned(list(ids), list(axis), float(degrees), list(about), moves, 0.0, (Overlap(ids[0], "ground", round(lifted, 3)),))
     moves = {pid: (matrix, transform.settle_place(transform.add(where, (0.0, -lifted, 0.0)))) for pid, (matrix, where) in after.items()}
-    return Turned(list(ids), list(axis), float(degrees), list(about), moves, round(lifted, 3) + 0.0, _turn_clashes(doc, moves, stamp))
+    return Turned(list(ids), list(axis), float(degrees), list(about), moves, round(lifted, 3) + 0.0, _turn_clashes(doc, moves, stamp), tuple(ball_leans(doc, moves, stamp)))
+
+
+def leans_of(doc, moves: dict, stamp=None) -> list:
+    from app.connect.kinds.ball import BALL, SOCKET, lean
+
+    service = connect_host.service()
+    found = []
+    for key in {doc.model.where(pid)[0] for pid in moves}:
+        hash_ = connect_host.hash_of(doc.model, key, stamp)
+        for pid, (matrix, position) in moves.items():
+            part = doc.model.placement(pid)["part"]
+            if doc.model.where(pid)[0] != key or doc.model.find(part) is not None:
+                continue
+            placed = Placed.of(pid, 0, Pose.from_ldraw(position, matrix), service.info(part))
+            for mine in placed.model_connectors:
+                if mine.kind not in (BALL, SOCKET):
+                    continue
+                for other in hash_.placements_near((mine.position, mine.position), 0.5):
+                    if other.key in moves:
+                        continue
+                    for theirs in other.model_connectors:
+                        if math.dist(theirs.position, mine.position) > 0.5:
+                            continue
+                        socket, ball, holder = (mine, theirs, pid) if mine.kind == SOCKET else (theirs, mine, other.key)
+                        seen = lean(socket, ball)
+                        if seen is not None:
+                            found.append((pid, other.key, holder, seen))
+    return found
+
+
+def ball_leans(doc, moves: dict, stamp=None) -> list:
+    from app.core import settings
+
+    if not settings.store().get().get("ball_limits", True):
+        return []
+    return [
+        "%s would hold the ball %s degrees to the side in the socket of %s, where at %s degrees of rise the socket allows %s; the library's socket limit stops it (joint.ball_limits switches the limits off)." % (pid, seen.side, holder, abs(seen.rise), seen.allowed)
+        if abs(seen.rise) <= 95.5
+        else "%s would turn the ball %s degrees past upright toward the back of the socket of %s, which the socket's slot does not allow (joint.ball_limits switches the limits off)." % (pid, round(abs(seen.rise) - 90, 1), holder)
+        for pid, other, holder, seen in leans_of(doc, moves, stamp)
+        if not seen.within
+    ]
 
 
 def on_hinge(doc, ids: list, axis: list, about: list) -> bool:
@@ -504,5 +547,5 @@ def turn_answer(found: Turned) -> dict:
     return {
         "ids": found.ids, "axis": found.axis, "angle": found.degrees, "about": found.about,
         "lifted": found.lifted, "up": _scene_point((0.0, -found.lifted, 0.0)),
-        "blocked": found.blocked, "overlaps": [item.as_dict() for item in found.clashes], "moves": moves,
+        "blocked": found.blocked, "overlaps": [item.as_dict() for item in found.clashes], "limits": list(found.limits), "moves": moves,
     }
