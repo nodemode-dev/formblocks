@@ -1,4 +1,5 @@
 import { onShellMounted } from './shell';
+import { LOOK_EVENT } from './app-look';
 import { CommandPalette } from './command-palette';
 import { commands, keyLabel } from './commands';
 import { docStore } from './doc-store';
@@ -145,13 +146,14 @@ function toolRow(fill_: HTMLElement): void {
   }
   const css = getComputedStyle(document.documentElement);
   const px = (name: string): number => parseFloat(css.getPropertyValue(name)) || 0;
-  const natural = buttons.length * px('--ctl-md') + Math.max(0, buttons.length - 1) * px('--space-1');
+  const natural = (): number => buttons.length * px('--ctl-md') + Math.max(0, buttons.length - 1) * px('--space-1');
   const place = (): void => {
-    const folded = fill_.clientWidth < natural;
+    const folded = fill_.clientWidth < natural();
     setHidden(row, folded);
     setHidden(fold, !folded);
   };
   new ResizeObserver(place).observe(fill_);
+  document.addEventListener(LOOK_EVENT, place);
   place();
   fold.addEventListener('click', () => {
     const r = fold.getBoundingClientRect();

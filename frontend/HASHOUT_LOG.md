@@ -2,6 +2,13 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Interface density · 0.23.0 (src/ui/app-look.ts, parts-list-scroller.ts, splits.ts, topbar.ts, prefs.ts, strings.ts, index.html, styles/tokens.css)
+
+- Compact and Roomy override the control heights, the bar heights (top bar, tab row, status bar, step strip, the right column's tab bar) and the list row heights in one rule each in the tokens file; Regular sets no attribute. The boot script sets `data-density` before the first paint, like the font and corners.
+- Roomy leaves `--ctl-sm` and `--ctl-md` alone: the details rows are 28px and hold small controls, so larger small controls would fill them edge to edge. The colour and details sections' least, greatest and first heights are fixed sums of their own rows (`--colours-min` and the rest), so density does not touch `--swatch-step`, `--details-row-h` or `--sec-head-h`; their sections keep their heights, and Roomy shows fewer swatches in the same room. `--plist-thumb` stays too, because the parts list draws its pictures at that size once.
+- Three things cached a size and now listen for `LOOK_EVENT`, which `app-look.ts` sends after every look change: the virtual lists (`RowScroller.remeasure` drops the row height and padding, recycles the scroll-snap marks, which keep their old offsets otherwise, and keeps the same top row in view); the right column (`apply`, which also re-reads `--tab-h`); and the tool row's fold, whose width test now reads `--ctl-md` each time instead of once at mount.
+- Walked headless under 4x CPU on the car: model tree rows measured 28, 24 and 32px at Regular, Compact and Roomy, spaced by exactly their height; the top bar 40, 36 and 44px; no button or tab overflowed; Roomy came back after a reload from the first frame.
+
 ## The 3D space page, the window's look and one look for chosen options · 0.22.0 (src/ui/prefs.ts, display.ts, app-look.ts, mounts.ts, build-panel.ts, display.css, strings.ts, index.html, styles/tokens.css, prefs.css)
 
 - Preferences gains a 3D space page between Building and Appearance. Its rows drive the same `view.display` setting as the Display panel, through `setDisplay`, so the panel, the page and agents can never disagree. Sliders and colour pickers call `previewDisplay` on input, which redraws the view from the setting plus the change without writing anything, and `setDisplay` on change, so dragging does not write the settings file on every step.

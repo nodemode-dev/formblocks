@@ -1,3 +1,4 @@
+import { LOOK_EVENT } from './app-look';
 import { el, setAttr, setClass, setHidden } from './dom';
 
 export interface RowScrollerOptions<T> {
@@ -42,6 +43,23 @@ export class RowScroller<T> {
       if (this.cur < 0 && this.items.length) this.setCurrent(0, true);
     });
     host.addEventListener('keydown', (e) => this.key(e));
+    document.addEventListener(LOOK_EVENT, () => this.remeasure());
+  }
+
+  private remeasure(): void {
+    const old = this.h;
+    const topRow = old > 0 ? Math.round(this.host.scrollTop / old) : 0;
+    this.h = 0;
+    this.pad = -1;
+    for (const mark of this.marks.values()) {
+      setHidden(mark, true);
+      this.spareMarks.push(mark);
+    }
+    this.marks.clear();
+    const h = this.rowH();
+    if (!h) return;
+    this.render(topRow * h);
+    if (this.host.scrollTop !== topRow * h) this.host.scrollTop = topRow * h;
   }
 
   get length(): number { return this.items.length; }

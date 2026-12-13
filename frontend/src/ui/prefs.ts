@@ -4,7 +4,7 @@ import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
 import { chordsOf, comboOf, commands, keyLabel, keySpoken, systemKey, type KeyMap, type WindowCommand } from './commands';
 import { entryNow, entryStatus, setEntry } from './desktop-entry';
-import { lookCorners, lookFont, lookReduced, onLook, setLook, type LookCorners, type LookFont } from './app-look';
+import { lookCorners, lookDensity, lookFont, lookReduced, onLook, setLook, type LookCorners, type LookDensity, type LookFont } from './app-look';
 import { Dialog } from './dialogs';
 import { displayNow, previewDisplay, setDisplay } from './display';
 import type { Display } from './mounts';
@@ -435,12 +435,15 @@ class Preferences extends Dialog {
     const font = choice<LookFont>(T.font.label, [['inter', T.font.inter], ['system', T.font.system], ['rounded', T.font.rounded]]);
     const corners = choice<LookCorners>(T.corners.label, [['square', T.corners.square], ['soft', T.corners.soft], ['round', T.corners.round]]);
     const motion = toggle(T.motion.label);
+    const density = choice<LookDensity>(T.density.label, [['compact', T.density.compact], ['regular', T.density.regular], ['roomy', T.density.roomy]]);
     this.rows('appearance').append(
+      row('density compact roomy spacing rows smaller larger', T.density.label, T.density.note, density),
       row('font type typeface text system rounded inter', T.font.label, T.font.note, font),
       row('corners radius round square rounded', T.corners.label, T.corners.note, corners),
       row('motion animation reduce fades slides', T.motion.label, T.motion.note, motion),
     );
-    const paintLook = (): void => { font.value = lookFont(); corners.value = lookCorners(); motion.checked = lookReduced(); };
+    const paintLook = (): void => { font.value = lookFont(); corners.value = lookCorners(); density.value = lookDensity(); motion.checked = lookReduced(); };
+    density.addEventListener('change', () => setLook({ density: density.value as LookDensity }));
     font.addEventListener('change', () => setLook({ font: font.value as LookFont }));
     corners.addEventListener('change', () => setLook({ corners: corners.value as LookCorners }));
     motion.addEventListener('change', () => setLook({ reduced: motion.checked }));
@@ -449,7 +452,7 @@ class Preferences extends Dialog {
     const paint = (t: Theme): void => { theme.value = t; };
     onTheme(paint);
     paint(currentTheme());
-    this.reset('appearance', () => { setTheme(DEFAULT_THEME); setAccent(DEFAULT_ACCENT); setLook({ font: 'inter', corners: 'soft', reduced: false }); void setScale(1).then(paintSize); });
+    this.reset('appearance', () => { setTheme(DEFAULT_THEME); setAccent(DEFAULT_ACCENT); setLook({ font: 'inter', corners: 'soft', density: 'regular', reduced: false }); void setScale(1).then(paintSize); });
   }
 
   private keys(): void {
