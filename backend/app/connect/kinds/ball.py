@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import math
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from ..connector import Connector, make
-from ..vec import IDENTITY, Pose, Vec3, apply, column, distance, length, sub
+from ..vec import IDENTITY, Pose, Vec3, apply, column, cross, distance, dot, length, normalise, scale, sub
 from . import Freedom, Kind, Mate, register
 
 DATA_FILE = Path(__file__).with_name("ball.json")
@@ -74,7 +76,8 @@ class BallHalf(Kind):
             if _even(transform, self.tolerance) is None or abs(_scales(transform)[0] - 1.0) > self.tolerance:
                 return []
             centre = transform.point(_vec(entry["centre"]))
-            return [make(self.name, centre, _direction(transform, _vec(entry["axis"])), length=float(entry["radius"]), source=file_name)]
+            rest = None if "rest" not in entry else _direction(transform, _vec(entry["rest"]))
+            return [make(self.name, centre, _direction(transform, _vec(entry["axis"])), ref=rest, length=float(entry["radius"]), source=file_name)]
         sphere = self.spheres.get(file_name)
         if sphere is None:
             return []
@@ -91,3 +94,36 @@ class BallHalf(Kind):
 
 
 HALVES = (register(BallHalf(BALL, SOCKET)), register(BallHalf(SOCKET, BALL)))
+
+LIMITS = {file.lower(): DATA["limits"][entry["limit"]] for file, entry in DATA["sockets"].items() if "limit" in entry}
+
+
+@dataclass(frozen=True, slots=True)
+class Lean:
+    rise: float
+    side: float
+    allowed: float
+    within: bool
+
+
+def _clamp(value: float) -> float:
+    return max(-1.0, min(1.0, value))
+
+
+def lean(socket: Connector, ball: Connector) -> Lean | None:
+    limit = LIMITS.get(socket.source.lower())
+    if limit is None or socket.ref is None or socket.kind != SOCKET or ball.kind != BALL:
+        return None
+    up = normalise(scale(socket.axis, -1.0))
+    rest = normalise(socket.ref)
+    across = normalise(cross(rest, up))
+    stem = normalise(ball.axis)
+    rise = math.degrees(math.asin(_clamp(dot(stem, up))))
+    if dot(stem, rest) < 0 and abs(rise) < 89.5:
+        rise = math.copysign(180.0 - abs(rise), rise if rise else 1.0)
+    side = abs(math.degrees(math.asin(_clamp(dot(stem, across)))))
+    level = max(0.0, min(1.0, abs(rise) / float(limit["rise"])))
+    allowed = float(limit["side"]) - (float(limit["side"]) - float(limit["side_upright"])) * level
+    slack = float(limit["slack"])
+    within = -float(limit["below"]) - slack <= rise <= float(limit["rise"]) + float(limit["side_upright"]) + slack and side <= allowed + slack
+    return Lean(round(rise, 2), round(side, 2), round(allowed, 2), within)

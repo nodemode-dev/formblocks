@@ -166,23 +166,27 @@ class Preferences extends Dialog {
     fade.addEventListener('change', () => setFade(fade.checked));
     const rings = toggle(T.rings.label);
     rings.addEventListener('change', () => { void runCommand('view.connectors', { on: rings.checked }).then(() => settings.refresh()); });
+    const limits = toggle(T.limits.label);
+    limits.addEventListener('change', () => { void runCommand('joint.ball_limits', { on: limits.checked }).then(() => settings.refresh()); });
     this.rows('building').append(
       row('angle step turn rotate degrees', T.angle.label, T.angle.note, angle),
       row('fade dim earlier steps walk', T.fade.label, T.fade.note, fade),
       row('connection points connectors rings hover join snap', T.rings.label, T.rings.note, rings),
+      row('ball socket joint limit swing slot turn', T.limits.label, T.limits.note, limits),
     );
     const paint = (): void => {
       const v = String(settings.value['angle_step'] ?? 90);
       angle.value = ANGLES.find((a) => Number(a) === Number(v)) ?? '90';
       fade.checked = fadeOn();
       rings.checked = settings.value['show_connectors'] === true;
+      limits.checked = settings.value['ball_limits'] !== false;
     };
     settings.onChange(paint);
     onFade(paint);
     paint();
     this.reset('building', () => {
       setFade(true);
-      void Promise.all([runCommand('angle.step', { step: 90 }), runCommand('view.connectors', { on: false })]).then(() => settings.refresh());
+      void Promise.all([runCommand('angle.step', { step: 90 }), runCommand('view.connectors', { on: false }), runCommand('joint.ball_limits', { on: true })]).then(() => settings.refresh());
       paint();
     });
   }

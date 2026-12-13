@@ -215,6 +215,7 @@ export const S = {
     pages: { general: 'General', building: 'Building', appearance: 'Appearance', keys: 'Keys', library: 'Library and agents' } as Record<string, string>,
     angle: { label: 'Angle step', note: 'How far the pivot dial, Alt with R, T or Y, and Ctrl+Shift with an arrow turn; also the status bar button beside the grid step, which opens a list. A moves to the next, Shift+A back.', value: '{n} degrees' },
     rings: { label: 'Show connection points', note: 'Ring the connectors of the part under the pointer whenever you point at one, not only in the join tool: green where something can still join, grey where something already does. Shift+L switches it too.' },
+    limits: { label: 'Ball socket limits', note: 'Hold a ball to what its socket allows: in a friction socket it swings 35 degrees either way while level, turns through the slot to upright, and upright leans at most 5 degrees. A turn past that is refused and says why. Off, a ball turns freely and only the overlap check stops it.' },
     fade: { label: 'Fade earlier steps while walking', note: 'Parts of earlier steps are drawn a little faded so the step shown stands out; the same switch is on the step strip.' },
     keep: { label: 'Another copy waits after a drop', note: 'After a part is dropped, another of the same part stays under the pointer until Esc.' },
     snap: { label: 'Snap', note: 'Parts seat on each other\'s studs. Kept for new models.' },

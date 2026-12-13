@@ -37,6 +37,7 @@ DEFAULTS: dict = {
     "overlap_nested": False,
     "angle_step": 90,
     "show_connectors": False,
+    "ball_limits": True,
 }
 
 ANGLE_STEPS = (90, 45, 22.5, 15, 5, 1)
@@ -127,6 +128,7 @@ CHECKS = {
     "overlap_nested": _switch,
     "angle_step": _angle,
     "show_connectors": _switch,
+    "ball_limits": _switch,
 }
 
 COLUMN_SECTIONS = ("colours", "tabs", "details")

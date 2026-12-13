@@ -1,3 +1,4 @@
+from app.cmd import args
 from app.cmd.registry import CommandError, Param, command
 from app.core import settings
 
@@ -7,7 +8,7 @@ def _set(name: str, value, field: str) -> dict:
         now = settings.store().update({name: value})
     except settings.SettingsError as exc:
         raise CommandError(str(exc).replace(name, field, 1)) from None
-    return {"snap": now["snap"], "grid_step": now["grid_step"], "overlap": now["overlap"], "overlap_nested": now["overlap_nested"], "show_connectors": now["show_connectors"]}
+    return {"snap": now["snap"], "grid_step": now["grid_step"], "overlap": now["overlap"], "overlap_nested": now["overlap_nested"], "show_connectors": now["show_connectors"], "ball_limits": now["ball_limits"]}
 
 
 @command(
@@ -52,6 +53,33 @@ def overlap_set(doc, on: bool) -> dict:
 )
 def connectors_set(doc, on: bool) -> dict:
     return _set("show_connectors", on, "on")
+
+
+@command(
+    "joint.ball_limits",
+    "Ball Socket Limits",
+    "Choose whether a ball turns only as far as its socket allows. On (the first value), a ball in a joint-8 friction socket (joint8socket1 or joint8socket3, as the library draws them) swings 35 degrees either way while level, turns through the socket's slot to upright, and upright leans at most 5 degrees to the side; a turn or join past that is refused with a sentence and the join tool tries allowed ways first. Free sockets and tow ball sockets have no limit. Off, every turn about the ball is allowed and only the overlap check stops one. Kept as the person's setting; ask before changing it.",
+    params=(Param("on", "boolean", "true to hold balls to their sockets' limits, false to let them turn freely."),),
+    kind="view",
+)
+def ball_limits_set(doc, on: bool) -> dict:
+    return _set("ball_limits", on, "on")
+
+
+@command(
+    "part.ball_leans",
+    "Ball Joint Angles",
+    "For each ball joint the placements sit in whose socket has a limit, answer the holder, the ball's rise from level and sideways lean in degrees, the lean the socket allows at that rise, and whether it is within the limit; an empty list when none has a limited socket.",
+    params=(args.ids_param(),),
+    kind="read",
+)
+def ball_leans(doc, ids: list | None = None) -> dict:
+    from app.cmd import fitting, placing
+
+    chosen = args.ids(doc, ids)
+    moves = {pid: (doc.model.placement(pid)["rotation"], doc.model.placement(pid)["position"]) for pid in chosen}
+    found = placing.leans_of(doc, moves, fitting.stamp_of(doc))
+    return {"joints": [{"part": pid, "with": other, "socket_of": holder, "rise": seen.rise, "side": seen.side, "allowed": seen.allowed, "within": seen.within} for pid, other, holder, seen in found], "limits_on": settings.store().get()["ball_limits"]}
 
 
 @command(

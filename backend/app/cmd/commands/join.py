@@ -38,6 +38,29 @@ SQUARE = 0.01
 BALL_KINDS = ("ball", "ball_socket")
 BELOW_GROUND = 0.5
 UNDERGROUND = 1000.0
+PAST_LIMIT = 500.0
+AWAY_FROM_REST = 0.01
+
+
+def _away_from_rest(mine, theirs) -> float:
+    from app.connect.kinds.ball import SOCKET, lean
+
+    socket, ball = (mine, theirs) if mine.kind == SOCKET else (theirs, mine)
+    seen = lean(socket, ball)
+    return 0.0 if seen is None else round(AWAY_FROM_REST * (abs(seen.rise) + seen.side), 3)
+
+
+def _past_limit(mine, theirs, who: str, holder: str) -> str | None:
+    from app.connect.kinds.ball import SOCKET, lean
+    from app.core import settings
+
+    if not settings.store().get().get("ball_limits", True):
+        return None
+    socket, ball = (mine, theirs) if mine.kind == SOCKET else (theirs, mine)
+    seen = lean(socket, ball)
+    if seen is None or seen.within:
+        return None
+    return "%s would sit %s degrees to the side in the socket of %s, where at %s degrees of rise the socket allows %s; the library's socket limit stops it. Try another way round, or switch the limits off with joint.ball_limits." % (who, seen.side, holder, abs(seen.rise), seen.allowed)
 
 
 def _a(kind: str) -> str:
@@ -228,7 +251,9 @@ def connector_at(doc, origin: list, direction: list, kind: str | None = None, pa
     ),
 )
 def join(doc, part: str, connector: int, to: str, to_connector: int, ids: list | None = None, way: int | None = None) -> dict:
-    moving, moves, change, shift, clashes, count = _joining(doc, part, connector, to, to_connector, ids, way or 0)
+    moving, moves, change, shift, clashes, count, limit = _joining(doc, part, connector, to, to_connector, ids, way or 0)
+    if limit:
+        raise CommandError("way: %s Nothing moved." % limit)
     if clashes:
         raise CommandError("to: joining would overlap %s with the overlap check on, so nothing moved." % ", ".join("%s with %s by %s LDU" % (o.a, o.b, round(o.depth, 1)) for o in clashes))
     for pid, (matrix, where) in moves.items():
@@ -253,9 +278,9 @@ def join(doc, part: str, connector: int, to: str, to_connector: int, ids: list |
     kind="read",
 )
 def join_fit(doc, part: str, connector: int, to: str, to_connector: int, ids: list | None = None, way: int | None = None) -> dict:
-    moving, moves, change, shift, clashes, count = _joining(doc, part, connector, to, to_connector, ids, way or 0)
+    moving, moves, change, shift, clashes, count, limit = _joining(doc, part, connector, to, to_connector, ids, way or 0)
     out = [_pose_json(pid, matrix, where) for pid, (matrix, where) in moves.items()]
-    return {"moves": out, "turned": round(change, 3), "way": (way or 0) % count, "ways": count, "blocked": bool(clashes), "overlaps": _overlaps_json(clashes)}
+    return {"moves": out, "turned": round(change, 3), "way": (way or 0) % count, "ways": count, "blocked": bool(clashes or limit), "overlaps": _overlaps_json(clashes), "limit": limit}
 
 
 def _pose_json(pid: str, matrix, where) -> dict:
@@ -296,9 +321,13 @@ def _new_join(doc, part: str, to: str, to_connector: int, connector: int | None,
     a = own[connector]
     skip = connect_host.hidden(doc.model, doc.editing, fitting.stamp_of(doc))
 
+    def past(matrix, where) -> str | None:
+        return _past_limit(info.connectors[connector].placed(Pose.from_ldraw(where, matrix)), b, "the new %s" % info.name, to)
+
     def cuts(turn, shift) -> bool:
         matrix, where = _moved_pose(start, [0.0, 0.0, 0.0], turn, a.position, shift)
-        return _cutting(doc, hash_, [("new", info, Pose.from_ldraw(where, matrix))], skip)
+        rest = _away_from_rest(info.connectors[connector].placed(Pose.from_ldraw(where, matrix)), b)
+        return _cutting(doc, hash_, [("new", info, Pose.from_ldraw(where, matrix))], skip) + (PAST_LIMIT if past(matrix, where) else 0.0) + rest
 
     found = plan(a, b, pose.rotation, fixed.pose.rotation, registry, way, cuts)
     if found is None:
@@ -306,13 +335,16 @@ def _new_join(doc, part: str, to: str, to_connector: int, connector: int | None,
     turn, shift, change, count = found
     matrix, where = _moved_pose(start, [0.0, 0.0, 0.0], turn, a.position, shift)
     args.position(where, "to")
+    limit = past(matrix, where)
+    if limit:
+        return name, matrix, where, change, connector, fitting_ones, way % count, count, [], limit
     clashes = []
     if connect_host.options().overlap.enabled:
         final = Pose.from_ldraw(where, matrix)
         around = neighbours(hash_, info, final, reach=0.0, exclude=skip)
         placed = Placed.of("new", 0, final, info)
         clashes = [Overlap("new", o.b, o.depth) for o in overlap_check(info, final, around, connect_host.options().overlap, [o.key for o in around if joined(placed, o)])]
-    return name, matrix, where, change, connector, fitting_ones, way % count, count, clashes
+    return name, matrix, where, change, connector, fitting_ones, way % count, count, clashes, None
 
 
 NEW_PARAMS = (
@@ -331,7 +363,9 @@ NEW_PARAMS = (
     params=(*NEW_PARAMS, Param("colour", "integer", "An LDraw colour code.", True), WAY),
 )
 def place_joined(doc, part: str, to: str, to_connector: int, colour: int, connector: int | None = None, rotation: list | None = None, way: int | None = None) -> dict:
-    name, matrix, where, change, used, fitting_ones, chosen, count, clashes = _new_join(doc, part, to, to_connector, connector, way or 0, rotation)
+    name, matrix, where, change, used, fitting_ones, chosen, count, clashes, limit = _new_join(doc, part, to, to_connector, connector, way or 0, rotation)
+    if limit:
+        raise CommandError("way: %s Nothing was placed." % limit)
     if clashes:
         raise CommandError("to: it would overlap %s with the overlap check on, so nothing was placed." % ", ".join("%s by %s LDU" % (o.b, round(o.depth, 1)) for o in clashes))
     pid = part_commands.put(doc, doc.editing, name, colour, where, matrix)
@@ -346,8 +380,8 @@ def place_joined(doc, part: str, to: str, to_connector: int, colour: int, connec
     kind="read",
 )
 def place_joined_fit(doc, part: str, to: str, to_connector: int, connector: int | None = None, rotation: list | None = None, way: int | None = None) -> dict:
-    name, matrix, where, change, used, fitting_ones, chosen, count, clashes = _new_join(doc, part, to, to_connector, connector, way or 0, rotation)
-    return {"part": name, "pose": _pose_json("new", matrix, where), "connector": used, "connectors": fitting_ones, "way": chosen, "ways": count, "turned": round(change, 3), "blocked": bool(clashes), "overlaps": _overlaps_json(clashes)}
+    name, matrix, where, change, used, fitting_ones, chosen, count, clashes, limit = _new_join(doc, part, to, to_connector, connector, way or 0, rotation)
+    return {"part": name, "pose": _pose_json("new", matrix, where), "connector": used, "connectors": fitting_ones, "way": chosen, "ways": count, "turned": round(change, 3), "blocked": bool(clashes or limit), "overlaps": _overlaps_json(clashes), "limit": limit}
 
 
 def _joining(doc, part: str, connector: int, to: str, to_connector: int, ids: list | None, way: int = 0):
@@ -371,13 +405,25 @@ def _joining(doc, part: str, connector: int, to: str, to_connector: int, ids: li
     skip = list(moving) + connect_host.hidden(doc.model, doc.editing, fitting.stamp_of(doc))
     infos = {pid: connect_host.service().info(doc.model.placement(pid)["part"]) for pid in moving if doc.model.find(doc.model.placement(pid)["part"]) is None}
 
+    def past(turn, shift) -> str | None:
+        if part not in infos:
+            return None
+        record = doc.model.placement(part)
+        matrix, where = _moved_pose(record["rotation"], record["position"], turn, a.position, shift)
+        return _past_limit(infos[part].connectors[connector].placed(Pose.from_ldraw(where, matrix)), b, part, to)
+
     def cuts(turn, shift) -> bool:
         pieces = []
         for pid, info in infos.items():
             record = doc.model.placement(pid)
             matrix, where = _moved_pose(record["rotation"], record["position"], turn, a.position, shift)
             pieces.append((pid, info, Pose.from_ldraw(where, matrix)))
-        return _cutting(doc, hash_, pieces, skip)
+        rest = 0.0
+        if part in infos:
+            record = doc.model.placement(part)
+            matrix, where = _moved_pose(record["rotation"], record["position"], turn, a.position, shift)
+            rest = _away_from_rest(infos[part].connectors[connector].placed(Pose.from_ldraw(where, matrix)), b)
+        return _cutting(doc, hash_, pieces, skip) + (PAST_LIMIT if past(turn, shift) else 0.0) + rest
 
     found = plan(a, b, mover.pose.rotation, fixed.pose.rotation, registry, way, cuts)
     if found is None:
@@ -389,4 +435,5 @@ def _joining(doc, part: str, connector: int, to: str, to_connector: int, ids: li
         moves[pid] = _moved_pose(record["rotation"], record["position"], turn, a.position, shift)
     for pid, (matrix, where) in moves.items():
         args.position(where, "to")
-    return moving, moves, change, shift, placing._turn_clashes(doc, moves, fitting.stamp_of(doc)), count
+    limit = past(turn, shift) or next(iter(placing.ball_leans(doc, moves, fitting.stamp_of(doc))), None)
+    return moving, moves, change, shift, placing._turn_clashes(doc, moves, fitting.stamp_of(doc)), count, limit
