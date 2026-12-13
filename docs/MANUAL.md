@@ -464,6 +464,16 @@ The window draws the picture off screen in tiles, so a large size works, but it 
 
 A picture is always drawn by the open window. A command line or an agent program that asks for a picture (`./formblocks cli run picture.save path=/home/you/car.png`) is refused when no window is open ("No FormBlocks window is open, and the engine cannot draw by itself"), and when a window is open it draws the picture for them.
 
+## Building Manuals
+
+Since 0.17.0, **Make Building Manual...** in the **File** group of the menu, or **Ctrl+Shift+M**, makes step by step building instructions for the submodel you are editing. Pick a style from the gallery; each card shows its page shape and colours, and resting the pointer on one says what it looks like. Tick **All 13 styles** to make every one, each in its own folder. Give a title (the submodel's title when empty), a view (Corner, Front, Top, each step's own camera, or as shown), and the folder to write into.
+
+A manual has a cover with the finished model, one picture per step with the earlier steps faded and the parts that step adds in a box beside it, and a parts list at the end. The folder gets `manual.html`, which any browser shows and prints (print it to PDF from the browser), with its pictures in `pictures` and `parts`.
+
+The styles are Classic Booklet, Blueprint, Minimal, Playful, Technical Sheet, Night, Editorial, Retro Print, Widescreen, Pocket (A5), Overview Sheet (four steps a page), High Contrast and Ink Saver.
+
+With FormDesign installed, tick **Also make manual.fdes and manual.pdf**: the manual is laid out by FormDesign too, so you can open `manual.fdes` there to move things, change the type or add pages. FormBlocks finds FormDesign on the PATH, or set its folder under **Preferences**, **Building**, **FormDesign folder**. The manual's FormDesign template is kept in FormDesign's own templates under `FormBlocks`.
+
 ## Files
 
 ### The three kinds of model file
@@ -545,6 +555,7 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | Ctrl+D | Hold copies of the selection under the pointer |
 | Ctrl+Shift+D | Duplicate in place: copies on top of the originals, selected |
 | Shift+B | Build Tools: array, stack, chain, wall, check |
+| Ctrl+Shift+M | Make Building Manual |
 | Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut and paste parts as LDraw lines; paste holds the copies under the pointer |
 | Space | Drop the held part or copies |
 | R, Shift+R | Turn a quarter turn about the vertical axis, and back |

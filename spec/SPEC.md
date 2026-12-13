@@ -1152,13 +1152,27 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Built in 0.4.0: `picture.save` takes `path`, `step` (`shown`, `all` or a number), `width` and `height` (both or neither), `scale` (1, 2 or 4 times the view), `background`, `ground`, `view` (`current` or a named view fitted to the model) and `fade`; `picture.steps` writes one picture per step as `name-01.png`, `name-02.png` and so on into an existing folder. Copy to the clipboard is a button of the window only, not a command. [our own design]
 - An agent can call `picture.save` to look at its own work, which is how an agent checks a build visually. [our own design]
 
+### 19.5 Building manuals (0.17.0)
+
+- Make Building Manual (Mod+Shift+M, the File group of the command palette) lays the steps of the submodel being edited out as printable instructions, the instruction pages of 20.1 for one submodel. The dialog shows the 13 styles as small pages in their own colours and shapes, a switch for all 13, a title, the view, the folder, and whether to lay the manual out with FormDesign; it is built once and kept, and its note line holds room for two lines. [our own design]
+- A manual is a cover with the finished model, one picture per step with the earlier steps faded and the step's parts in a callout (count, name, colour, and in the HTML each part drawn in its colour), and a parts list. The pictures are drawn by the window at the style's picture shape, 1800 pixels wide, once for every style that shares a shape and background; parts are drawn 256 pixels square. The engine lays the pages out in points and writes `manual.html`, positioned absolutely with `@page` set to the page size, to show and print in a browser. [our own design]
+- The 13 styles: Classic Booklet, Blueprint, Minimal, Playful, Technical Sheet, Night, Editorial, Retro Print, Widescreen, Pocket, Overview Sheet, High Contrast and Ink Saver. They differ in page size (Letter, A4, A5, square, landscape, 16:9), steps a page (1, 2 or 4), where the callout sits, how the step number is drawn, colours, type faces, rules, grids and the cover. [our own design]
+- With FormDesign found (the `formdesign_path` setting, the `FORMBLOCKS_FORMDESIGN` variable, or `formdesign` on the PATH) the engine also writes the manual as a FormDesign template in that program's `Templates/FormBlocks` folder and runs its `make` to write `manual.fdes` and `manual.pdf`. Without it only the HTML is written and the answer says so; asking for FormDesign then is refused. [S71]
+- `manual.install_templates` writes all 13 styles, filled with a short sample, as FormDesign templates, so they appear in its template gallery to start a manual by hand. Every template passes FormDesign's template check with no text too long for its frame. [S71]
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `manual.styles` | the dialog's style gallery | reads only [our own design] |
+| `manual.make` (folder, style or all, title, view, formats, part_pictures) | Make Building Manual, Make Manual | writes files; needs the window [our own design; S71] |
+| `manual.install_templates` | none | writes FormDesign templates [S71] |
+
 ## 20. Later, described but not in this plan
 
 These are outside FormBlocks 0.x. Each is described here so a later plan can pick it up from the same public sources; none of it is built in this pass. Each would be new commands in the same catalogue, reaching the window, the command line and the MCP tools together. [our own design]
 
 ### 20.1 Instruction pages
 
-- A builder of printable instructions lays the model's steps out as pages: each step drawn from a chosen camera, with the parts it adds pictured and counted beside it, submodels built on their own pages before the step that uses them, a parts list at the end, and page numbers; pages are saved as PDF or as a set of pictures. The steps of section 11 and the pictures of section 19 are what it would build on. [S13, S33, S37, S46]
+- A builder of printable instructions lays the model's steps out as pages: each step drawn from a chosen camera, with the parts it adds pictured and counted beside it, submodels built on their own pages before the step that uses them, a parts list at the end, and page numbers; pages are saved as PDF or as a set of pictures. The steps of section 11 and the pictures of section 19 are what it would build on. [S13, S33, S37, S46] Built for one submodel at a time in 0.17.0 (19.5); submodel pages within a manual remain later work.
 
 ### 20.2 Photoreal rendering
 
