@@ -3,14 +3,24 @@ import * as THREE from 'three';
 export const FACE_TINT = 'faceTint';
 export const LINE_TINT = 'lineTint';
 
+const edgeInk = { value: new THREE.Vector4(0, 0, 0, 0) };
+
+export function setEdgeInk(colour: string | null): void {
+  if (!colour) { edgeInk.value.w = 0; return; }
+  const c = new THREE.Color(colour);
+  edgeInk.value.set(c.r, c.g, c.b, 1);
+}
+
 function tinted<M extends THREE.Material>(material: M, attribute: string): M {
+  const edge = attribute === LINE_TINT;
   material.onBeforeCompile = (shader) => {
+    if (edge) shader.uniforms.fbEdge = edgeInk;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nattribute vec4 ${attribute};\nvarying vec4 vFbTint;`)
       .replace('#include <color_vertex>', `#include <color_vertex>\nvFbTint = ${attribute};`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vFbTint;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vFbTint.rgb, vFbTint.a);');
+      .replace('#include <common>', `#include <common>\nvarying vec4 vFbTint;${edge ? '\nuniform vec4 fbEdge;' : ''}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>${edge ? '\ndiffuseColor.rgb = mix(diffuseColor.rgb, fbEdge.rgb, fbEdge.a);' : ''}\ndiffuseColor.rgb = mix(diffuseColor.rgb, vFbTint.rgb, vFbTint.a);`);
   };
   material.customProgramCacheKey = () => `fb-${attribute}`;
   return material;
@@ -68,17 +78,18 @@ void main() {
 const optionalFragment = `
 #include <common>
 #include <color_pars_fragment>
+uniform vec4 fbEdge;
 varying vec4 vFbTint;
 varying float vKeep;
 void main() {
   if (vKeep < 0.5) discard;
-  gl_FragColor = vec4(mix(vColor.rgb, vFbTint.rgb, vFbTint.a), 1.0);
+  gl_FragColor = vec4(mix(mix(vColor.rgb, fbEdge.rgb, fbEdge.a), vFbTint.rgb, vFbTint.a), 1.0);
   #include <colorspace_fragment>
 }
 `;
 
 function optional(): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({ vertexShader: optionalVertex, fragmentShader: optionalFragment, vertexColors: true });
+  return new THREE.ShaderMaterial({ vertexShader: optionalVertex, fragmentShader: optionalFragment, vertexColors: true, uniforms: { fbEdge: edgeInk } });
 }
 
 export interface FaceSet {

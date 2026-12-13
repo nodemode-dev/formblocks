@@ -4,7 +4,10 @@ import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
 import { chordsOf, comboOf, commands, keyLabel, keySpoken, systemKey, type KeyMap, type WindowCommand } from './commands';
 import { entryNow, entryStatus, setEntry } from './desktop-entry';
+import { lookCorners, lookFont, lookReduced, onLook, setLook, type LookCorners, type LookFont } from './app-look';
 import { Dialog } from './dialogs';
+import { displayNow, previewDisplay, setDisplay } from './display';
+import type { Display } from './mounts';
 import { arrowTurnKeys } from './edit-keys';
 import { el, isMac, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
@@ -20,9 +23,9 @@ import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCA
 
 const T = S.prefs;
 
-type Page = 'general' | 'building' | 'appearance' | 'keys' | 'library';
-const PAGES: Page[] = ['general', 'building', 'appearance', 'keys', 'library'];
-const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', appearance: 'palette', keys: 'command', library: 'folder' };
+export type Page = 'general' | 'building' | 'space' | 'appearance' | 'keys' | 'library';
+const PAGES: Page[] = ['general', 'building', 'space', 'appearance', 'keys', 'library'];
+const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', space: 'cube', appearance: 'palette', keys: 'command', library: 'folder' };
 const ANGLES = ['90', '45', '22.5', '15', '5', '1'] as const;
 const WINDOW_KEYS = new Set(['Tab', 'Shift+Tab', 'Mod+J', 'Shift+F10', 'ContextMenu', 'Mod+R', 'Mod+Shift+R', 'F5', 'F12']);
 
@@ -61,6 +64,34 @@ function toggle(label: string): HTMLInputElement {
   return box;
 }
 
+function slider(label: string, min: number, max: number, step: number, say: string): { box: HTMLElement; input: HTMLInputElement; show(n: number): void } {
+  const box = el(`<div class="ui-pref-slider"><input class="ui-pref-range" type="range" min="${min}" max="${max}" step="${step}"><output class="ui-pref-range-value"></output></div>`);
+  const input = q<HTMLInputElement>(box, 'input');
+  const out = q(box, 'output');
+  input.setAttribute('aria-label', label);
+  const show = (n: number): void => {
+    if (input.value !== String(n) && document.activeElement !== input) input.value = String(n);
+    setText(out, fill(say, { n }));
+  };
+  input.addEventListener('input', () => setText(out, fill(say, { n: Number(input.value) })));
+  return { box, input, show };
+}
+
+function colourOr(label: string, word: string, options: Array<[string, string]>): { box: HTMLElement; pick: HTMLInputElement; sel: HTMLSelectElement; show(v: string, fallback: string): void } {
+  const sel = choice(label, options);
+  const pick = el<HTMLInputElement>('<input class="ui-pref-accent" type="color">');
+  pick.setAttribute('aria-label', label);
+  const box = el('<div class="ui-pref-size-box"></div>');
+  box.append(sel, pick);
+  const show = (v: string, fallback: string): void => {
+    const own = v !== word;
+    sel.value = own ? 'custom' : word;
+    pick.value = own ? v : fallback;
+    setClass(pick, 'is-quiet', !own);
+  };
+  return { box, pick, sel, show };
+}
+
 function choice<V extends string>(label: string, options: Array<[V, string]>): HTMLSelectElement {
   const sel = el<HTMLSelectElement>('<select class="ui-input ui-pref-select"></select>');
   sel.setAttribute('aria-label', label);
@@ -79,6 +110,7 @@ class Preferences extends Dialog {
   private readonly pages = new Map<Page, HTMLElement>();
   private readonly tabs = new Map<Page, HTMLButtonElement>();
   private page: Page = 'general';
+  private readonly onShowPage = new Map<Page, () => void>();
 
   private readonly rail = el('<div class="ui-pref-rail"></div>');
   private readonly wire = el('<svg class="ui-pref-wire" aria-hidden="true"><path class="ui-pref-wire-shade"></path><path class="ui-pref-wire-line"></path></svg>');
@@ -107,6 +139,7 @@ class Preferences extends Dialog {
     this.search.addEventListener('input', () => this.filter());
     this.general();
     this.building();
+    this.space();
     this.appearance();
     this.keys();
     this.library();
@@ -240,6 +273,130 @@ class Preferences extends Dialog {
     });
   }
 
+  private space(): void {
+    const P = T.space;
+    const V = S.display.values;
+    const opts = (list: string[], words: Record<string, string> = V): Array<[string, string]> => list.map((v): [string, string] => [v, words[v] ?? v]);
+    const rows = this.rows('space');
+    const background = choice(P.background.label, opts(['theme', 'white', 'solid', 'gradient']));
+    const top = el<HTMLInputElement>('<input class="ui-pref-accent" type="color">');
+    top.setAttribute('aria-label', P.top.label);
+    const bottom = colourOr(P.bottom.label, 'auto', [['auto', P.bottom.auto], ['custom', P.bottom.custom]]);
+    const style = choice(P.style.label, opts(['edges', 'shaded', 'flat', 'wireframe', 'xray']));
+    const edges = choice(P.edges.label, opts(['part', 'black', 'grey', 'white'], P.values));
+    const highlight = choice(P.highlight.label, opts(['tint', 'outline', 'off']));
+    const lighting = choice(P.lighting.label, opts(['studio', 'bright', 'dramatic']));
+    const bright = slider(P.brightness.label, 50, 200, 10, P.brightness.value);
+    const smooth = toggle(P.smooth.label);
+    const grid = toggle(P.grid.label);
+    const axes = toggle(P.axes.label);
+    const gridColour = colourOr(P.gridColour.label, 'theme', [['theme', P.gridColour.theme], ['custom', P.gridColour.custom]]);
+    const strength = slider(P.strength.label, 10, 100, 5, P.strength.value);
+    const major = choice(P.major.label, ['4', '8', '10', '16', '32', '48'].map((n): [string, string] => [n, fill(P.major.value, { n })]));
+    const ground = toggle(P.ground.label);
+    const groundColour = el<HTMLInputElement>('<input class="ui-pref-accent" type="color">');
+    groundColour.setAttribute('aria-label', P.groundColour);
+    const groundBox = el('<div class="ui-pref-size-box"></div>');
+    groundBox.append(ground, groundColour);
+    const cube = toggle(P.cube.label);
+    const projection = choice(P.projection.label, [['perspective', P.projection.perspective], ['orthographic', P.projection.orthographic]]);
+    const fov = slider(P.fov.label, 10, 100, 1, P.fov.value);
+    const fovRow = row('camera field of view fov angle wide lens', P.fov.label, P.fov.note, fov.box);
+    rows.append(
+      el(`<p class="ui-note ui-pref-lead">${P.lead}</p>`),
+      row('background backdrop sky colour', P.background.label, P.background.note, background),
+      row('background colour solid gradient top', P.top.label, P.top.note, top),
+      row('gradient bottom colour', P.bottom.label, P.bottom.note, bottom.box),
+      row('style render shaded flat wireframe xray see-through', P.style.label, P.style.note, style),
+      row('edge lines outline colour black white', P.edges.label, P.edges.note, edges),
+      row('selection highlight tint outline', P.highlight.label, P.highlight.note, highlight),
+      row('lighting light studio bright dramatic', P.lighting.label, P.lighting.note, lighting),
+      row('light strength brightness exposure', P.brightness.label, P.brightness.note, bright.box),
+      row('smooth shading curved facets', P.smooth.label, P.smooth.note, smooth),
+      row('ground grid lines studs', P.grid.label, P.grid.note, grid),
+      row('axis axes lines origin red blue', P.axes.label, P.axes.note, axes),
+      row('grid colour', P.gridColour.label, P.gridColour.note, gridColour.box),
+      row('grid strength opacity faint', P.strength.label, P.strength.note, strength.box),
+      row('grid major lines spacing baseplate', P.major.label, P.major.note, major),
+      row('solid ground floor plane colour', P.ground.label, P.ground.note, groundBox),
+      row('view cube navigation', P.cube.label, P.cube.note, cube),
+      row('camera projection perspective orthographic', P.projection.label, P.projection.note, projection),
+      fovRow,
+    );
+    const cam = { projection: 'perspective', fov: 35 };
+    const paintCamera = (): void => {
+      projection.value = cam.projection;
+      fov.show(Math.round(cam.fov));
+      fov.input.disabled = cam.projection !== 'perspective';
+      setClass(fovRow, 'is-off', cam.projection !== 'perspective');
+    };
+    const readCamera = (): void => {
+      void api.run('camera.get', {}).then((a) => {
+        const r = (a.result ?? {}) as { projection?: string; fov?: number };
+        if (r.projection) cam.projection = r.projection;
+        if (typeof r.fov === 'number') cam.fov = r.fov;
+        paintCamera();
+      }, () => undefined);
+    };
+    this.onShowPage.set('space', readCamera);
+    const paint = (): void => {
+      const d = displayNow();
+      background.value = d.background;
+      if (top.value !== d.colour) top.value = d.colour;
+      setClass(top, 'is-quiet', d.background !== 'solid' && d.background !== 'gradient');
+      bottom.show(d.colour2, '#0e0f11');
+      bottom.sel.disabled = d.background !== 'gradient';
+      style.value = d.style;
+      edges.value = d.edges;
+      edges.disabled = d.style === 'shaded';
+      highlight.value = d.highlight;
+      lighting.value = d.lighting;
+      lighting.disabled = d.style === 'flat';
+      bright.show(d.brightness);
+      smooth.checked = d.smooth;
+      grid.checked = d.grid;
+      axes.checked = d.axes;
+      gridColour.show(d.grid_colour, '#5a606a');
+      strength.show(d.grid_strength);
+      major.value = String(d.grid_major);
+      ground.checked = d.ground;
+      if (groundColour.value !== d.ground_colour) groundColour.value = d.ground_colour;
+      setClass(groundColour, 'is-quiet', !d.ground);
+      cube.checked = d.cube;
+    };
+    background.addEventListener('change', () => setDisplay({ background: background.value as Display['background'] }));
+    top.addEventListener('input', () => previewDisplay({ colour: top.value, background: displayNow().background === 'gradient' ? 'gradient' : 'solid' }));
+    top.addEventListener('change', () => setDisplay({ colour: top.value.toLowerCase(), background: displayNow().background === 'gradient' ? 'gradient' : 'solid' }));
+    bottom.sel.addEventListener('change', () => { if (bottom.sel.value === 'auto') setDisplay({ colour2: 'auto' }); else bottom.pick.click(); });
+    bottom.pick.addEventListener('input', () => previewDisplay({ colour2: bottom.pick.value, background: 'gradient' }));
+    bottom.pick.addEventListener('change', () => setDisplay({ colour2: bottom.pick.value.toLowerCase(), background: 'gradient' }));
+    style.addEventListener('change', () => setDisplay({ style: style.value as Display['style'] }));
+    edges.addEventListener('change', () => setDisplay({ edges: edges.value as Display['edges'] }));
+    highlight.addEventListener('change', () => setDisplay({ highlight: highlight.value as Display['highlight'] }));
+    lighting.addEventListener('change', () => setDisplay({ lighting: lighting.value as Display['lighting'] }));
+    bright.input.addEventListener('input', () => previewDisplay({ brightness: Number(bright.input.value) }));
+    bright.input.addEventListener('change', () => setDisplay({ brightness: Number(bright.input.value) }));
+    smooth.addEventListener('change', () => setDisplay({ smooth: smooth.checked }));
+    grid.addEventListener('change', () => setDisplay({ grid: grid.checked }));
+    axes.addEventListener('change', () => setDisplay({ axes: axes.checked }));
+    gridColour.sel.addEventListener('change', () => { if (gridColour.sel.value === 'theme') setDisplay({ grid_colour: 'theme' }); else gridColour.pick.click(); });
+    gridColour.pick.addEventListener('input', () => previewDisplay({ grid_colour: gridColour.pick.value }));
+    gridColour.pick.addEventListener('change', () => setDisplay({ grid_colour: gridColour.pick.value.toLowerCase() }));
+    strength.input.addEventListener('input', () => previewDisplay({ grid_strength: Number(strength.input.value) }));
+    strength.input.addEventListener('change', () => setDisplay({ grid_strength: Number(strength.input.value) }));
+    major.addEventListener('change', () => setDisplay({ grid_major: Number(major.value) }));
+    ground.addEventListener('change', () => setDisplay({ ground: ground.checked }));
+    groundColour.addEventListener('input', () => previewDisplay({ ground_colour: groundColour.value, ground: true }));
+    groundColour.addEventListener('change', () => setDisplay({ ground_colour: groundColour.value.toLowerCase(), ground: true }));
+    cube.addEventListener('change', () => setDisplay({ cube: cube.checked }));
+    projection.addEventListener('change', () => { cam.projection = projection.value; paintCamera(); void runCommand('camera.projection', { projection: projection.value }); });
+    fov.input.addEventListener('change', () => { cam.fov = Number(fov.input.value); paintCamera(); void runCommand('camera.set', { fov: cam.fov }); });
+    settings.onChange(paint);
+    paint();
+    paintCamera();
+    this.reset('space', () => { void runCommand('view.display_reset').then(() => settings.refresh()); });
+  }
+
   private appearance(): void {
     const theme = choice<Theme>(T.theme.label, THEMES.map((t): [string, string] => [t.id, t.label]));
     theme.addEventListener('change', () => setTheme(theme.value));
@@ -275,10 +432,24 @@ class Preferences extends Dialog {
     custom.addEventListener('change', () => { const n = Number(custom.value); if (Number.isFinite(n) && custom.value !== '') void setScale(n / 100).then(() => { custom.value = String(Math.round(readScale() * 100)); paintSize(); }); });
     document.addEventListener(UI_SCALE_EVENT, paintSize);
     paintSize();
+    const font = choice<LookFont>(T.font.label, [['inter', T.font.inter], ['system', T.font.system], ['rounded', T.font.rounded]]);
+    const corners = choice<LookCorners>(T.corners.label, [['square', T.corners.square], ['soft', T.corners.soft], ['round', T.corners.round]]);
+    const motion = toggle(T.motion.label);
+    this.rows('appearance').append(
+      row('font type typeface text system rounded inter', T.font.label, T.font.note, font),
+      row('corners radius round square rounded', T.corners.label, T.corners.note, corners),
+      row('motion animation reduce fades slides', T.motion.label, T.motion.note, motion),
+    );
+    const paintLook = (): void => { font.value = lookFont(); corners.value = lookCorners(); motion.checked = lookReduced(); };
+    font.addEventListener('change', () => setLook({ font: font.value as LookFont }));
+    corners.addEventListener('change', () => setLook({ corners: corners.value as LookCorners }));
+    motion.addEventListener('change', () => setLook({ reduced: motion.checked }));
+    onLook(paintLook);
+    paintLook();
     const paint = (t: Theme): void => { theme.value = t; };
     onTheme(paint);
     paint(currentTheme());
-    this.reset('appearance', () => { setTheme(DEFAULT_THEME); setAccent(DEFAULT_ACCENT); void setScale(1).then(paintSize); });
+    this.reset('appearance', () => { setTheme(DEFAULT_THEME); setAccent(DEFAULT_ACCENT); setLook({ font: 'inter', corners: 'soft', reduced: false }); void setScale(1).then(paintSize); });
   }
 
   private keys(): void {
@@ -536,18 +707,19 @@ class Preferences extends Dialog {
 
   show(p: Page): void {
     this.page = p;
+    if (this.isOpen) this.onShowPage.get(p)?.();
     for (const [name, tab] of this.tabs) tab.setAttribute('aria-selected', String(name === p));
     settleRoving([...this.tabs.values()], this.tabs.get(p));
     this.filter();
     this.queueWire();
   }
 
-  openAt(): void {
+  openAt(page?: Page): void {
     this.paintKeys();
     void library.refresh();
     this.search.value = '';
-    this.show(this.page);
     this.open(this.search);
+    this.show(page ?? this.page);
     this.queueWire();
   }
 }
@@ -562,4 +734,16 @@ commands.add({
   group: S.group.edit,
   keys: 'Mod+,',
   run: () => { prefs ??= new Preferences(); prefs.openAt(); },
+}, {
+  id: 'prefs.space',
+  title: T.space.cmd.title,
+  summary: T.space.cmd.summary,
+  icon: 'cube',
+  group: S.group.view,
+  run: () => openPreferences('space'),
 });
+
+export function openPreferences(page?: Page): void {
+  prefs ??= new Preferences();
+  prefs.openAt(page);
+}

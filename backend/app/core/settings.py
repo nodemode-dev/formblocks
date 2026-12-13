@@ -188,10 +188,18 @@ DISPLAY_CHOICES = {
     "style": ("edges", "shaded", "flat", "wireframe", "xray"),
     "highlight": ("tint", "outline", "off"),
     "lighting": ("studio", "bright", "dramatic"),
+    "edges": ("part", "black", "grey", "white"),
 }
-DISPLAY_SWITCHES = ("grid", "axes", "smooth")
+DISPLAY_SWITCHES = ("grid", "axes", "smooth", "ground", "cube")
+DISPLAY_NUMBERS = {"grid_strength": (10, 100), "brightness": (50, 200)}
+DISPLAY_STEPS = {"grid_major": (4, 8, 10, 16, 32, 48)}
+DISPLAY_OR_HEX = {"colour2": "auto", "grid_colour": "theme"}
 HEX_COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
-DISPLAY_DEFAULT = {"background": "theme", "colour": "#2a2d33", "style": "edges", "highlight": "tint", "lighting": "studio", "grid": True, "axes": True, "smooth": True}
+DISPLAY_DEFAULT = {
+    "background": "theme", "colour": "#2a2d33", "colour2": "auto", "style": "edges", "highlight": "tint", "lighting": "studio", "brightness": 100,
+    "edges": "part", "grid": True, "axes": True, "smooth": True, "grid_colour": "theme", "grid_strength": 100, "grid_major": 10,
+    "ground": False, "ground_colour": "#3a3f47", "cube": True,
+}
 
 
 def _display(name: str, value) -> dict:
@@ -208,10 +216,26 @@ def _display(name: str, value) -> dict:
             if not isinstance(value[key], bool):
                 raise SettingsError(f"{name}.{key} is true or false.")
             kept[key] = value[key]
-    if "colour" in value:
-        if not isinstance(value["colour"], str) or not HEX_COLOUR.match(value["colour"]):
-            raise SettingsError(f"{name}.colour is a colour written #rrggbb.")
-        kept["colour"] = value["colour"].lower()
+    for key in ("colour", "ground_colour"):
+        if key in value:
+            if not isinstance(value[key], str) or not HEX_COLOUR.match(value[key]):
+                raise SettingsError(f"{name}.{key} is a colour written #rrggbb.")
+            kept[key] = value[key].lower()
+    for key, word in DISPLAY_OR_HEX.items():
+        if key in value:
+            if value[key] != word and (not isinstance(value[key], str) or not HEX_COLOUR.match(value[key])):
+                raise SettingsError(f"{name}.{key} is {word} or a colour written #rrggbb.")
+            kept[key] = value[key].lower()
+    for key, (low, high) in DISPLAY_NUMBERS.items():
+        if key in value:
+            if isinstance(value[key], bool) or not isinstance(value[key], int) or not low <= value[key] <= high:
+                raise SettingsError(f"{name}.{key} is a whole number of percent from {low} to {high}.")
+            kept[key] = value[key]
+    for key, allowed in DISPLAY_STEPS.items():
+        if key in value:
+            if isinstance(value[key], bool) or value[key] not in allowed:
+                raise SettingsError(f"{name}.{key} is one of {', '.join(str(a) for a in allowed)} studs.")
+            kept[key] = value[key]
     return kept
 
 

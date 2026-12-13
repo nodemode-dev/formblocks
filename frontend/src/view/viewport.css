@@ -34,6 +34,7 @@
   cursor: pointer;
 }
 
+[data-cube="off"] .fb-cube { display: none; }
 .fb-cube {
   position: absolute;
   left: 0;

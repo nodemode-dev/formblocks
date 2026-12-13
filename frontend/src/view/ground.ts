@@ -23,6 +23,10 @@ uniform float reach;
 uniform float strength;
 uniform float showGrid;
 uniform float showAxes;
+uniform float majorStep;
+uniform float gridAlpha;
+uniform vec3 fillInk;
+uniform float fillAlpha;
 varying vec3 vWorld;
 float lineAt(float step, out float density) {
   vec2 c = vWorld.xz / step;
@@ -35,19 +39,21 @@ void main() {
   float dMinor;
   float dMajor;
   float minor = lineAt(${STUD.toFixed(1)}, dMinor) * (1.0 - smoothstep(0.15, 0.45, dMinor));
-  float major = lineAt(${TEN_STUDS.toFixed(1)}, dMajor) * (1.0 - smoothstep(0.3, 0.8, dMajor));
+  float major = lineAt(majorStep, dMajor) * (1.0 - smoothstep(0.3, 0.8, dMajor));
   float fade = 1.0 - smoothstep(reach * 0.35, reach, distance(vWorld.xz, centre.xz));
   vec2 axisW = max(fwidth(vWorld.xz) * 1.5, vec2(1e-6));
   float onX = 1.0 - min(abs(vWorld.z) / axisW.y, 1.0);
   float onZ = 1.0 - min(abs(vWorld.x) / axisW.x, 1.0);
   float axis = max(onX, onZ) * showAxes;
-  minor *= showGrid;
-  major *= showGrid;
+  minor *= showGrid * gridAlpha;
+  major *= showGrid * gridAlpha;
   float alpha = max(max(minor * 0.7, major), axis) * fade * strength;
-  if (alpha < 0.004) discard;
+  float under = fillAlpha * fade * strength;
+  float total = alpha + under * (1.0 - alpha);
+  if (total < 0.004) discard;
   vec3 ink = mix(minorInk, majorInk, major);
   ink = mix(ink, onX >= onZ ? axisXInk : axisZInk, axis);
-  gl_FragColor = vec4(ink, alpha);
+  gl_FragColor = vec4((ink * alpha + fillInk * under * (1.0 - alpha)) / total, total);
   #include <colorspace_fragment>
 }
 `;
@@ -64,12 +70,28 @@ export class Ground {
     strength: { value: 1 },
     showGrid: { value: 1 },
     showAxes: { value: 1 },
+    majorStep: { value: TEN_STUDS },
+    gridAlpha: { value: 1 },
+    fillInk: { value: new THREE.Color() },
+    fillAlpha: { value: 0 },
   };
+  private ink: SceneInk | null = null;
+  private gridColour: string | null = null;
 
   show(grid: boolean, axes: boolean): void {
     this.uniforms.showGrid.value = grid ? 1 : 0;
     this.uniforms.showAxes.value = axes ? 1 : 0;
-    this.mesh.visible = grid || axes;
+    this.mesh.visible = grid || axes || this.uniforms.fillAlpha.value > 0;
+  }
+
+  setLook(look: { colour: string | null; strength: number; majorStuds: number; fill: string | null }): void {
+    this.gridColour = look.colour;
+    this.uniforms.gridAlpha.value = look.strength;
+    this.uniforms.majorStep.value = look.majorStuds * STUD;
+    this.uniforms.fillAlpha.value = look.fill ? 1 : 0;
+    if (look.fill) this.uniforms.fillInk.value.set(look.fill);
+    if (this.ink) this.setInk(this.ink);
+    this.mesh.visible = this.uniforms.showGrid.value > 0 || this.uniforms.showAxes.value > 0 || this.uniforms.fillAlpha.value > 0;
   }
 
   constructor(ink: SceneInk) {
@@ -78,7 +100,10 @@ export class Ground {
       uniforms: this.uniforms,
       vertexShader: vertex,
       fragmentShader: fragment,
-      transparent: true,
+      transparent: false,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.SrcAlphaFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
       depthWrite: false,
       side: THREE.DoubleSide,
     });
@@ -90,8 +115,14 @@ export class Ground {
   }
 
   setInk(ink: SceneInk): void {
-    this.uniforms.minorInk.value.copy(ink.grid);
-    this.uniforms.majorInk.value.copy(ink.gridStrong);
+    this.ink = ink;
+    if (this.gridColour) {
+      this.uniforms.majorInk.value.set(this.gridColour);
+      this.uniforms.minorInk.value.set(this.gridColour).lerp(ink.background, 0.35);
+    } else {
+      this.uniforms.minorInk.value.copy(ink.grid);
+      this.uniforms.majorInk.value.copy(ink.gridStrong);
+    }
     this.uniforms.axisXInk.value.copy(ink.axisX);
     this.uniforms.axisZInk.value.copy(ink.axisZ);
   }

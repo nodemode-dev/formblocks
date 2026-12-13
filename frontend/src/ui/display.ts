@@ -4,6 +4,7 @@ import { commands, keyLabel } from './commands';
 import { el, q, setAttr, setClass, setHidden } from './dom';
 import { icon } from './icons';
 import { whenViewport } from './model-view';
+import { DISPLAY } from '../view/doc-types';
 import type { Display } from './mounts';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
@@ -11,7 +12,7 @@ import { S } from './strings';
 
 const T = S.display;
 
-export const FIRST: Display = { background: 'theme', colour: '#2a2d33', style: 'edges', highlight: 'tint', lighting: 'studio', grid: true, axes: true, smooth: true };
+export const FIRST: Display = { ...DISPLAY };
 
 type Switch = 'grid' | 'axes' | 'smooth';
 const SWITCHES: Switch[] = ['grid', 'axes', 'smooth'];
@@ -33,6 +34,10 @@ export function displayNow(): Display {
 
 export function setDisplay(change: Partial<Display>): void {
   void runCommand('view.display', change as Record<string, unknown>).then(() => settings.refresh());
+}
+
+export function previewDisplay(change: Partial<Display>): void {
+  whenViewport((v) => v.setDisplay({ ...displayNow(), ...change }));
 }
 
 const flip = (key: 'style', on: Display['style']): void => {
@@ -57,12 +62,12 @@ onShellMounted(({ hosts }) => {
   button.setAttribute('aria-label', T.panel.title);
   const rows = CHOICES.map(([key, values]) => `<div class="ui-display-row" data-key="${key}"><span class="ui-display-label">${T.labels[key]}</span><div class="ui-display-seg" role="radiogroup" aria-label="${T.labels[key]}">${values.map((v) => `<button type="button" role="radio" class="ui-display-opt" data-value="${v}">${T.values[v] ?? v}</button>`).join('')}</div></div>`).join('');
   const panel = el(`<section class="ui-display-panel" role="dialog" aria-label="${T.panel.title}" hidden>
-<h3 class="ui-display-title">${T.panel.title}</h3>
+<header class="ui-display-head"><h3 class="ui-display-title">${T.panel.title}</h3><button type="button" class="ui-icon-btn ui-display-close" aria-label="${S.close}" title="${S.close}">${icon('close')}</button></header>
 ${rows}
 <div class="ui-display-row"><span class="ui-display-label">${T.labels.colour}</span><input class="ui-display-colour" type="color" aria-label="${T.labels.colour}"></div>
 <div class="ui-display-row"><span class="ui-display-label">${T.labels.ground}</span><div class="ui-display-seg"><button type="button" role="switch" class="ui-display-opt" data-switch="grid">${T.values.grid}</button><button type="button" role="switch" class="ui-display-opt" data-switch="axes">${T.values.axes}</button></div></div>
 <div class="ui-display-row"><span class="ui-display-label">${T.labels.surfaces}</span><div class="ui-display-seg"><button type="button" role="switch" class="ui-display-opt" data-switch="smooth" title="${T.smooth.summary}">${T.values.smooth}</button></div></div>
-<div class="ui-display-foot"><button class="ui-btn ui-display-reset" type="button">${T.reset}</button></div>
+<div class="ui-display-foot"><button class="ui-btn ui-display-reset" type="button">${T.reset}</button><button class="ui-btn ui-display-more" type="button" data-cmd="prefs.space">${icon('gear')}${T.more}</button></div>
 </section>`);
   const colour = q<HTMLInputElement>(panel, '.ui-display-colour');
   hosts.hud.append(panel, button);
@@ -95,6 +100,8 @@ ${rows}
   panelOpen = () => show(closed());
   button.addEventListener('click', () => show(closed()));
   panel.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('.ui-display-more')) { show(false); return; }
+    if ((e.target as HTMLElement).closest('.ui-display-close')) { show(false); button.focus(); return; }
     const b = (e.target as HTMLElement).closest<HTMLElement>('.ui-display-opt');
     const key = asSwitch(b?.dataset.switch);
     if (key) {

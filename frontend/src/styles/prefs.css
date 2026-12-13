@@ -32,6 +32,11 @@
 .ui-pref-control { min-width: 0; }
 .ui-pref-select { min-width: calc(var(--cell-w) * 1.6); }
 .ui-pref-size-box { display: flex; align-items: center; gap: var(--space-2); }
+.ui-pref-accent.is-quiet { opacity: 0.45; }
+.ui-pref-row.is-off .ui-pref-text, .ui-pref-row.is-off .ui-pref-control { opacity: 0.5; }
+.ui-pref-slider { display: grid; grid-template-columns: var(--pref-slider-w) var(--pref-slider-out-w); align-items: center; column-gap: var(--space-2); }
+.ui-pref-range { width: 100%; margin: 0; accent-color: var(--accent-color); }
+.ui-pref-range-value { font-size: var(--fs-12); color: var(--text-secondary); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .ui-pref-size { width: calc(var(--cell-w) * 1.1); }
 .ui-pref-accent { width: var(--ctl-md); height: var(--ctl-md); padding: 0; border: var(--line-w) solid var(--border-light); border-radius: var(--radius-sm); background: var(--bg-input); cursor: pointer; }
 .ui-pref-switch { width: var(--icon); height: var(--icon); accent-color: var(--accent-color); cursor: pointer; }

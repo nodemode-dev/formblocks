@@ -206,7 +206,7 @@ export class CameraRig {
 
   private moveTo(to: Pose, animate: boolean): void {
     this.stop();
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduced';
     if (!animate || reduce) {
       this.target.copy(to.target);
       this.turn.copy(to.turn);

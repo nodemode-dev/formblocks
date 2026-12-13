@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.22.0 · 2026-12-13
+
+The twenty-second version lets you shape the 3D space and the window, and makes the window's controls look alike.
+
+Added
+
+- A **3D space** page in Preferences, also opened by **More settings** in the Display panel or **3D Space Settings** in the View menu. It holds every Display choice and adds:
+  - the gradient's bottom colour;
+  - the edge lines' colour (each part's own, black, grey or white);
+  - light strength from 50% to 200%;
+  - the grid's colour, strength, and its stronger lines every 4, 8, 10, 16, 32 or 48 studs;
+  - a solid ground in a colour of your choice;
+  - the view cube on or off;
+  - the open model's projection and field of view.
+  Sliders show the change as you drag.
+- On the Appearance page: **Interface font** (Inter, System or Rounded), **Corners** (Square, Soft or Round) and **Reduce motion**. They are in place before the window first draws.
+- For agents: `view.display` takes `colour2`, `brightness`, `edges`, `grid_colour`, `grid_strength`, `grid_major`, `ground`, `ground_colour` and `cube`.
+
+Changed
+
+- The chosen tab in the parts palette (Categories, Favourites and the rest) and in the colour row (Recent, In this model, Starred) now looks like every other choice in the window: the accent tint with an accent line.
+- The Display panel has a close button, and Build Tools' close button is the same icon as the other panels'.
+- The window follows the system's reduce-motion setting for its transitions, as the camera already did.
+
+- Run for this version: the engine's tests, the type check, the window build, `./formblocks agents check`.
+  - Engine: the new fields are kept, and wrong values are refused with a sentence (a 12 stud spacing, a colour word for the gradient).
+  - In headless Chrome under 4x CPU: the 3D space settings on the car example (gradient, white edges, a blue grid every 16 studs, a solid ground with the wheels still in view, the cube hidden); the page opened from More settings with the panel closing; orthographic and back from the page; font and corners kept through a reload; both palettes' tabs switched; no console errors and no layout shift.
+- Not run: the desktop app.
+
 ## v0.21.0 · 2026-12-13
 
 The twenty-first version opens several models at once in tabs and adds a home page like the other Form apps have.

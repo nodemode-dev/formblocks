@@ -1,4 +1,5 @@
 import type { Colour, DocChanges, ModelDoc, Ray } from '../io/api';
+import type { ViewDisplay } from '../view/doc-types';
 
 export type PointerPhase = 'move' | 'commit' | 'cancel';
 export type ViewName = 'iso' | 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom';
@@ -17,16 +18,7 @@ export interface ViewportDeps {
 
 export type Layout = 'single' | 'quad' | 'horizontal' | 'vertical';
 
-export interface Display {
-  background: 'theme' | 'white' | 'solid' | 'gradient';
-  colour: string;
-  style: 'edges' | 'shaded' | 'flat' | 'wireframe' | 'xray';
-  highlight: 'tint' | 'outline' | 'off';
-  lighting: 'studio' | 'bright' | 'dramatic';
-  grid: boolean;
-  axes: boolean;
-  smooth: boolean;
-}
+export type Display = ViewDisplay;
 
 export interface Viewport {
   setDoc(doc: ModelDoc): void;

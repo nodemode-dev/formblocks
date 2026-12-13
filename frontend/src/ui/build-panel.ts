@@ -5,6 +5,7 @@ import { commands } from './commands';
 import { currentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { el, q, setAttr, setClass, setHidden, setText } from './dom';
+import { icon } from './icons';
 import { heldPick } from './placing';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
@@ -81,7 +82,7 @@ onShellMounted(({ hosts }) => {
   const n = (f: string, label: string, value: number, min: number, max: number, step = 1): string => `<label class="ui-build-field"><span>${label}</span><input type="number" data-f="${f}" value="${value}" min="${min}" max="${max}" step="${step}"></label>`;
   const pick = (f: string, label: string, items: Array<[string, string]>): string => `<label class="ui-build-field"><span>${label}</span><select data-f="${f}">${items.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
   const panel = el(`<section class="ui-build-panel" role="dialog" aria-label="${B.title}" hidden>
-<header class="ui-build-head"><h3>${B.title}</h3><button type="button" class="ui-icon-btn ui-build-close" aria-label="${B.close}">&times;</button></header>
+<header class="ui-build-head"><h3>${B.title}</h3><button type="button" class="ui-icon-btn ui-build-close" aria-label="${B.close}" title="${B.close}">${icon('close')}</button></header>
 ${seg('tab', TABS.map((t) => [t, B.tabs[t]]))}
 <div class="ui-build-body" data-tab="array">
   ${seg('mode', [['line', B.modes.line], ['grid', B.modes.grid], ['ring', B.modes.ring]])}
