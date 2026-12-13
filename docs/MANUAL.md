@@ -260,6 +260,16 @@ To see the rings whenever you point at a part, without the tool, choose **Show C
 
 Two rules hold for every turn, by key, by pointer or from an agent. A turn never leaves a part below the ground: if it would, the whole turned selection is lifted straight up until it rests on the ground (a brick tipped a quarter turn on its side is raised by the difference). And with the overlap check on, a turn that would push a turning part into a part that does not turn is refused, and while you drag a ring the parts stay at the last free angle, drawn in the warning colour, until the pointer comes back to a free one. Snapping never turns a part and a turn never seats one: a turned part stays where the turn puts it.
 
+### Build Tools: rows, grids, rings, stacks, chains and walls
+
+Since 0.16.0, **Shift+B** or the **Build Tools** button in the top bar opens a panel at the top left of the viewport for building many parts at once. **Array...**, **Stack...** and **Chain...** in the right-click menu over a part open it on that tab. Every tool shows each copy it would make as a ghost while you change the numbers. A copy that would cut into a part is drawn in the warning colour, and the line under the fields counts them. **Build** (or Enter in a field) places them all as one undo step and selects them, so you can build again from them. With the overlap check on, a build with a blocked copy is refused unless you tick **Leave out blocked copies**. The panel stays open while you select other parts, and its ghosts follow the selection; Esc or the cross closes it.
+
+- **Array.** **Row**: so many copies, each a step apart, in studs along X and Z and in plates upward. **Grid**: columns and rows, the selection counted, with a step for each. **Ring**: so many items round an axis (Y, X or Z), the selection the first, on a ring of the radius you give, spread over the angle you give (360 spreads them evenly). Each copy is turned with the ring.
+- **Stack.** So many copies straight up (or down), each seated on the studs of the one below: bricks stack a brick apart, plates a plate apart.
+- **Chain.** Select one part. Its copies are joined one after another by a pair of its own connectors, each sitting on the one before exactly as the first sits on your part. **Joined by** lists the pairs, farthest apart first (Automatic takes that one). A stud and an anti-stud make a staircase; two hinge halves make a hinge chain, and **Bend** turns each link about its joint so the chain curls. **Way round** tries the other ways the pair can join.
+- **Wall.** A wall of one brick (the part you last picked, or type one), so many studs long and courses high, from a start point on the ground. **Running bond** shifts every other course half a brick, so the joints never line up and the wall holds together. Those courses come out half a brick short at each end. **Stacked** puts the bricks straight above each other.
+- **Check.** Counts the groups of parts that hold together and the joins between them, and names the floating parts: those not joined to the rest that do not stand on the ground. **Select floating parts** selects them so you can join or delete them.
+
 ### Copying, deleting and undoing
 
 - **Ctrl+D** holds copies of the selection under the pointer: a click or Space drops them (and they become the selection), Esc stops. Another set waits under the pointer after each drop until you press Esc.
@@ -534,6 +544,7 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | Delete, Backspace | Delete the selection |
 | Ctrl+D | Hold copies of the selection under the pointer |
 | Ctrl+Shift+D | Duplicate in place: copies on top of the originals, selected |
+| Shift+B | Build Tools: array, stack, chain, wall, check |
 | Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut and paste parts as LDraw lines; paste holds the copies under the pointer |
 | Space | Drop the held part or copies |
 | R, Shift+R | Turn a quarter turn about the vertical axis, and back |
