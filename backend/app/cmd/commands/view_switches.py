@@ -3,7 +3,7 @@ from app.core import settings
 
 
 def _answer(now: dict) -> dict:
-    return {name: now[name] for name in ("snap", "grid_step", "angle_step", "overlap", "overlap_nested", "show_connectors")}
+    return {name: now[name] for name in ("snap", "grid_step", "angle_step", "overlap", "overlap_nested", "overlap_marks", "show_connectors")}
 
 
 def _flip(name: str) -> dict:
@@ -52,6 +52,11 @@ def connectors_toggle(doc) -> dict:
 @command("overlap.nested_toggle", "Nested Pairs On or Off", "Turn the reporting of nested pairs off when it is on and on when it is off, deciding from the engine's own setting. Kept as the person's setting.", kind="view")
 def nested_toggle(doc) -> dict:
     return _flip("overlap_nested")
+
+
+@command("overlap.marks_toggle", "Overlap Marks On or Off", "Turn the overlap marks off when they are on and on when they are off: whether the window outlines parts that overlap another while the overlap check is on. The check itself, which refuses a move into another part, is not changed. Kept as the person's setting.", kind="view")
+def marks_toggle(doc) -> dict:
+    return _flip("overlap_marks")
 
 
 @command("grid.next", "Next Grid Step", "Go to the next grid step after the engine's own: stud, plate, fine, then stud again. Kept as the person's setting.", kind="view")

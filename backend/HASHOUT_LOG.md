@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Overlap marks · 0.20.0 (app/core/settings.py, app/cmd/commands/switches.py, view_switches.py)
+
+`overlap_marks` (on by default, a switch) is the person's choice of whether the window outlines overlapping parts while the overlap check is on; `overlap.marks` sets it and `overlap.marks_toggle` flips it from the engine's own value, as the other status bar switches do. Neither touches `overlap` or what `overlap.check` answers: the marks are drawn by the window, which reads the setting.
+
 ## A manual with its build video · 0.19.0 (app/cmd/commands/manual.py, play.py, app/manual/html.py)
 
 `play.frames`' frame drawing and ffmpeg join moved into `play.render_video` so `manual.make animation=<kind>` can make the same video into the manual's `video` folder, always 1280 by 720 at 30 frames a second and with the frames removed after. The video is made once, before the styles, and every style's `manual.html` points to it relatively, in a block above the first page that print hides. The view follows the manual's own, except `step`, which Play Build does not have, and which becomes `corner`. FormDesign's PDF does not get the video: a PDF cannot play it.
