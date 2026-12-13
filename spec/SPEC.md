@@ -276,6 +276,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 5.2 Rotating
 
+- Built in 0.15.0: a part on a ball in a friction socket turns only as far as the socket allows, from the library's own notes (`CONNECTIONS.md`, "Ball joints"). A turn past it, by key, dial or the Details turn boxes, is refused with a sentence in the status bar. The join tool offers allowed ways first. Preferences, Building, Ball socket limits switches the limits off. [S69; issue 17]
 - R turns the selection 90 degrees about the up axis, clockwise seen from above; Shift+R turns it the other way. [S24; our own design]
 - T tips the selection 90 degrees about the horizontal axis that runs most nearly left to right on the screen; Shift+T tips it back. [S24, S26; our own design]
 - Y rolls the selection 90 degrees about the horizontal axis that runs most nearly into the screen; Shift+Y rolls it back. [S24, S26; our own design]
@@ -361,6 +362,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `part.place_joined_fit` (as `part.place_joined` without colour), since 0.13.0 | its preview | reads only [our own design] |
 | `view.connectors` (on), `view.connectors_toggle`, since 0.13.0 | Show Connection Points, Shift+L, Preferences | settings [S66; our own design] |
 | `view.panel_widths` (parts, right), `view.panel_widths_get`, since 0.14.0 | the grips on the side panels' inner edges, Reset Panel Widths | settings [issue 17; our own design] |
+| `joint.ball_limits` (on), `part.ball_leans` (ids), since 0.15.0 | Preferences, Building, Ball socket limits; a refused turn's sentence in the status bar | settings; read [S69; issue 17] |
 | `view.display` `smooth`, since 0.14.0 | Display panel, Surfaces row; Smooth Shading in the command palette | settings [issue 17; our own design] |
 | `part.duplicate` with no `delta` | Ctrl+Shift+D, Duplicate in Place in the right-click menu (0.14.0) | changes the model [issue 17; our own design] |
 | `grid.prev`, `angle.prev`, since 0.13.0 | Shift+G, Shift+A | settings [S66; our own design] |
