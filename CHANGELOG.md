@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.23.0 · 2026-12-13
+
+The twenty-third version adds the density setting left out of 0.22.0.
+
+Added
+
+- **Density** in Preferences, Appearance: Compact, Regular or Roomy. Compact makes the bars, buttons and list rows smaller so more rows show; Roomy makes them larger and easier to hit. The lists, the right column and the top bar follow at once, and the choice is in place before the window first draws. The colour and details sections keep their heights.
+
+Fixed
+
+- The top bar's tool row now decides whether to fold from the button size in use, not the size when the window opened.
+
+- Run for this version: the engine's tests, the type check, the window build, `./formblocks agents check`.
+  - In headless Chrome under 4x CPU on the car example: model tree rows 28, 24 and 32 pixels at Regular, Compact and Roomy, each spaced by its own height; the top bar 40, 36 and 44 pixels; no button or tab overflowing; Roomy kept through a reload; no console errors.
+- Not run: the desktop app.
+
 ## v0.22.0 · 2026-12-13
 
 The twenty-second version lets you shape the 3D space and the window, and makes the window's controls look alike.

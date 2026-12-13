@@ -1,4 +1,5 @@
 import { settings } from '../io/settings';
+import { LOOK_EVENT } from './app-look';
 import { commands } from './commands';
 import { setAttr, setHidden, setTitle, store, stored } from './dom';
 import { onShellMounted } from './shell';
@@ -234,4 +235,5 @@ onShellMounted(({ hosts }) => {
     });
   }
   new ResizeObserver(() => apply()).observe(right);
+  document.addEventListener(LOOK_EVENT, () => apply());
 });

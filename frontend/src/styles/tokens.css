@@ -217,6 +217,9 @@
 :root[data-corners="square"] { --radius-xs: 0px; --radius-sm: 1px; --radius: 2px; --radius-md: 2px; --radius-lg: 3px; --radius-xl: 4px; }
 :root[data-corners="round"] { --radius-xs: 5px; --radius-sm: 7px; --radius: 9px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 20px; }
 
+:root[data-density="compact"] { --ctl-sm: 22px; --ctl-md: 24px; --ctl: 28px; --ctl-lg: 32px; --topbar-h: 36px; --doctabs-h: 28px; --status-h: 24px; --strip-h: 36px; --tab-h: 28px; --row-h: 30px; --tree-row-h: 24px; --plist-row-h: 34px; }
+:root[data-density="roomy"] { --ctl: 36px; --ctl-lg: 40px; --topbar-h: 44px; --doctabs-h: 36px; --status-h: 28px; --strip-h: 44px; --tab-h: 36px; --row-h: 40px; --tree-row-h: 32px; --plist-row-h: 46px; }
+
 :root[data-motion="reduced"] { --transition-fast: 0s; }
 @media (prefers-reduced-motion: reduce) { :root { --transition-fast: 0s; } }
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }

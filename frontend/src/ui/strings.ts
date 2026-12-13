@@ -271,6 +271,7 @@ export const S = {
       values: { part: 'Part colours', black: 'Black', grey: 'Grey', white: 'White' } as Record<string, string>,
     },
     font: { label: 'Interface font', note: 'The type of menus, panels and labels. Part numbers keep the monospaced type.', inter: 'Inter', system: 'System', rounded: 'Rounded system' },
+    density: { label: 'Density', note: 'How much fits: Compact makes the bars, buttons and list rows smaller so more rows show; Roomy makes them larger and easier to hit. The colour and details sections keep their heights, so Roomy shows fewer swatches; drag their dividers for more.', compact: 'Compact', regular: 'Regular', roomy: 'Roomy' },
     corners: { label: 'Corners', note: 'How round buttons, panels and dialogs are.', square: 'Square', soft: 'Soft', round: 'Round' },
     motion: { label: 'Reduce motion', note: 'Turn off the window\'s fades and slides; the camera jumps instead of sliding. The system\'s own reduce-motion setting is followed as well.' },
     angle: { label: 'Angle step', note: 'How far the pivot dial, Alt with R, T or Y, and Ctrl+Shift with an arrow turn; also the status bar button beside the grid step, which opens a list. A moves to the next, Shift+A back.', value: '{n} degrees' },

@@ -22,11 +22,12 @@
   var LIGHT = ['light', 'sand', 'paper', 'mist', 'sage', 'blossom'];
   var DARK = ['form-dark', 'dark', 'studio', 'nodemode-dark', 'github-dark', 'midnight', 'forest', 'ember', 'violet', 'slate', 'mono', 'ocean', 'rose', 'terminal', 'contrast', 'amoled', 'graphite', 'dusk', 'fjord', 'aurora'];
   var root = document.documentElement;
-  var theme = null, accent = null, before = false, font = null, corners = null, motion = null;
+  var theme = null, accent = null, before = false, font = null, corners = null, motion = null, density = null;
   try {
     font = localStorage.getItem('formblocks.font');
     corners = localStorage.getItem('formblocks.corners');
     motion = localStorage.getItem('formblocks.motion');
+    density = localStorage.getItem('formblocks.density');
     for (var i = 0; i < localStorage.length; i++) if ((localStorage.key(i) || '').indexOf('formblocks.') === 0) before = true;
     theme = localStorage.getItem('formblocks.theme');
     accent = localStorage.getItem('formblocks.accent');
@@ -44,6 +45,7 @@
   if (font === 'system' || font === 'rounded') root.setAttribute('data-font', font);
   if (corners === 'square' || corners === 'round') root.setAttribute('data-corners', corners);
   if (motion === 'reduced') root.setAttribute('data-motion', 'reduced');
+  if (density === 'compact' || density === 'roomy') root.setAttribute('data-density', density);
   if (light) root.setAttribute('data-light', 'true');
   if (accent !== 'classic') root.style.setProperty('--accent-color', hex);
   root.style.setProperty('--accent-contrast', (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#000000' : '#ffffff');
