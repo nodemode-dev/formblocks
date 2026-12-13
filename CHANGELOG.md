@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.21.0 · 2026-12-13
+
+The twenty-first version opens several models at once in tabs and adds a home page like the other Form apps have.
+
+Added
+
+- Tabs: a row under the top bar with one tab for each open model, up to 24, each with its own undo and unsaved state. **+** or Ctrl+T opens a new tab, Ctrl+Alt+Right and Left move between tabs, and Ctrl+Shift+W closes the one shown. Closing a tab with unsaved changes shows it and asks to save, discard or cancel. Open tabs come back when FormBlocks starts again.
+- Opening a file puts it in a new tab, unless the tab shown is empty, so nothing open is replaced.
+- A home page (the house button at the left of the tabs, or Ctrl+Shift+H): open a file, start a new model, your recent models with a picture of each, starters (an empty model, a 32 x 32 green baseplate, a 48 x 48 grey baseplate, a 16 x 16 plate), the example models that come with the parts library, and the models open now. It can open when FormBlocks starts (Show at launch). In the desktop app, model files dropped on the window open in tabs.
+- For agents: `tabs.list`, `tabs.new`, `tabs.switch`, `tabs.close`, `tabs.next`, `tabs.prev` and `model.examples`, described in the driving skill's files guide.
+
+Changed
+
+- An unsaved model is named after its tab (Untitled, Untitled 2) in the tab, the top bar, the window title and the unsaved prompt.
+- The recent files list belongs to the app, not to one model, so every tab shares it.
+
+- Run for this version: the engine's tests, the type check, the window build, `./formblocks agents check`.
+  - In headless Chrome under 4x CPU: the home page at launch, a starter baseplate, a new tab, switching tabs, Ctrl+Shift+H, an example opening in a new tab, its picture appearing in Recent models, Esc and the house button closing home, and closing an unsaved tab (Cancel and Discard); no console errors, and layout shift under 0.0001 across the run.
+- Not run: the desktop app, so dropping files on the window was not seen working.
+
 ## v0.20.0 · 2026-12-13
 
 The twentieth version gives FormBlocks the Form family's window: real menus, its own window buttons, and a Settings gear.
