@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Build Tools panel · 0.16.0 (src/ui/build-panel.ts, build-panel.css, icons.ts, topbar.ts, context-menu.ts, features.ts, strings.ts)
+
+The panel is built once on shell mount and kept; tab and mode changes toggle `hidden` on bodies and grids, and the status line has a three-line minimum height, so a long sentence does not move the Build button. It stays open while the person clicks in the viewport, unlike the Display panel, because picking the parts to repeat is part of using it. Its preview follows `docStore.onChange` with a 140 millisecond debounce and a token, so only the latest answer draws ghosts. Ghost ids are `__build_<n>`, never placement ids, so they do not hide the originals the way the drag ghosts of a move do. The chain's pair list comes from `build.chain_pairs`, not the window: a first version guessed pairs from kind names and offered pairs that do not join. The Chain tab's select was widening the panel and adding a sideways scroll bar; the fields' grid is now `minmax(0, 1fr)` with inputs at full width and ellipsised labels. Seen under 4x CPU: the panel stays 288 pixels on every tab with no sideways scrolling and layout shift 0. Shift+B was free (B is the brush). The row step starts at 4 studs because 2 overlapped a 2 x 4 brick in the first test.
+
 ## Ball socket limits row · 0.15.0 (src/ui/prefs.ts, strings.ts)
 
 The limits are the engine's; the window only switches them, in Preferences, Building, beside Show Connection Points. The window draws a refused turn's sentence in the status bar through the usual command error path, so the dial, the R keys and the Details turn boxes need no change. Reset Building turns the limits back on, the first value. Seen in headless Chrome: R on a 14419 in a 14418 at a 45 degree step was refused, with the sentence in the status bar, and the row is found by its label.

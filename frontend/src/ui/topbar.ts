@@ -6,6 +6,7 @@ import { handlesOn, onHandles } from '../view/move-hub';
 import { el, q, setAttr, setClass, setDisabled, setHidden, setHtml, setTitle } from './dom';
 import { icon } from './icons';
 import { hideToolOn, onHideTool } from './hide-tool';
+import { buildOpen } from './build-panel';
 import { joining } from './join-tool';
 import { onNotice } from './notice';
 import { cancelPick, holding, pivotTool } from './placing';
@@ -75,6 +76,7 @@ const TOOLS: Tool[] = [
   { id: 'edit.handles', icon: 'handles', on: handlesOn },
   { id: 'edit.pivotTool', icon: 'pivot', on: pivotTool },
   { id: 'edit.joinTool', icon: 'join', on: joining },
+  { id: 'build.panel', icon: 'build', on: buildOpen },
   { id: 'edit.hideTool', icon: 'eyeOff', on: hideToolOn },
   { id: 'select.pickMode', icon: 'pick' },
 ];

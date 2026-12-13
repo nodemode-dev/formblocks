@@ -18,6 +18,7 @@ import './about';
 import './prefs';
 import './splits';
 import './side-widths';
+import './build-panel';
 import './picture-agent';
 import './picture';
 import './camera-sync';
