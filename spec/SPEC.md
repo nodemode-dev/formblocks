@@ -64,7 +64,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Each side column can be collapsed to a narrow rail and opened again; one key hides both side columns at once for a clear view. [S15; our own design]
 - The layout (column widths, collapsed panels, which tab is open) is saved when the window closes and restored at the next start. [our own design]
 - The interface is dark by default, and its colours come from a theme that can be changed in preferences. [our own design]
-- One model is open per window in 0.x. Opening another model when the current one has unsaved changes asks to save, discard or cancel. [our own design]
+- One model is open per window in 0.x. Opening another model when the current one has unsaved changes asks to save, discard or cancel. [our own design] Changed in 0.21.0: up to 24 models are open at once, one per tab in a row under the top bar, each with its own file, undo history and unsaved state; the engine keeps each tab's working copy in its own store and the open tabs in `open-tabs.json`, so they come back after a restart. Opening a file goes into a new tab unless the tab shown is empty, so nothing open is replaced. Closing a tab with unsaved changes shows it and asks to save, discard or cancel; closing the last tab leaves one empty tab. The change feed carries the tab's id, so a window never applies one tab's changes to another. [our own design, after the Form apps]
+- Built in 0.21.0, the home page. The Home button at the left of the tab row (and Mod+Shift+H) covers the work area with a page laid out like the Form apps' home: a side list (Start, Recent models, Examples, the open models, Show at launch, Preferences) and a page with a greeting, Open file and New model, an open-a-model panel naming the formats (in the desktop app files dropped on the window open in tabs), recent models as cards with a picture of each, starters (an empty model, a 32 x 32 green baseplate, a 48 x 48 grey baseplate, a 16 x 16 plate) and the parts library's example models. A recent model's picture is taken in the window a moment after it is shown unchanged and kept in the window's storage (16 at most). With Show at launch on, the page opens at start when the tab shown is empty. Esc, Back to building, the Home button or any action closes it. The tab row and the status bar stay in view. [our own design, after the Form apps]
 - The window title shows the model's file name and a mark while there are unsaved changes. [our own design]
 
 ### 1.3 Empty and first-run states
@@ -90,6 +91,9 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `view.clear` (all side panels hidden or back) | View menu, key | settings [our own design] |
 | `view.layout_reset` | View menu, command palette: Reset Right Column, a window command since 0.5.0 that opens the right column's sections at their default heights; not yet an engine command | settings [our own design] |
 | `app.state` (what is open, library status, version) | none; status bar uses it | reads only [our own design] |
+| `tabs.list`, `tabs.new`, `tabs.switch` (id), `tabs.close` (id, discard), `tabs.next`, `tabs.prev` | tab row, Window menu, Mod+T, Mod+Shift+W, Mod+Alt+Right and Left; built in 0.21.0 | reads only, file [our own design] |
+| `model.examples` | home page Examples; built in 0.21.0 | reads only [our own design] |
+| `app.home` | Home button, Window menu, Mod+Shift+H; a window command since 0.21.0 | none [our own design] |
 
 - From the command line the panel commands change the layout the window will use at its next start or, when a window is running, the live layout. [our own design]
 

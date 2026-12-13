@@ -24,6 +24,7 @@ const SHELL = `<div class="ui-app">
 <div class="ui-topbar-tools" role="toolbar" aria-label="${S.region.editTools}"></div>
 <div class="ui-topbar-end"></div>
 </header>
+<nav class="ui-doctabs" aria-label="${S.region.doctabs}"></nav>
 <aside class="ui-panel ui-parts" aria-label="${S.region.parts}"></aside>
 <main class="ui-main" aria-label="${S.region.viewport}"><div class="ui-viewport"></div><p class="ui-no-webgl" role="status" hidden>${S.noWebgl}</p><div class="ui-hud"></div></main>
 <aside class="ui-right" aria-label="${S.region.right}">
@@ -33,6 +34,7 @@ ${head('details', S.region.details)}<div class="ui-sec-body ui-details" id="ui-s
 </aside>
 <nav class="ui-strip" aria-label="${S.region.strip}"></nav>
 <footer class="ui-status" aria-label="${S.region.status}"></footer>
+<section class="ui-home" aria-label="${S.region.home}" hidden></section>
 </div>`;
 
 export interface ShellHosts {
@@ -41,6 +43,8 @@ export interface ShellHosts {
   menubar: HTMLElement;
   menu: HTMLElement;
   end: HTMLElement;
+  doctabs: HTMLElement;
+  home: HTMLElement;
   docName: HTMLElement;
   fileTools: HTMLElement;
   tools: HTMLElement;
@@ -79,6 +83,8 @@ export function mountShell(appHost: HTMLElement): AppContext {
     menubar: q(root, '.ui-menubar'),
     menu: q(root, '.ui-menu'),
     end: q(root, '.ui-topbar-end'),
+    doctabs: q(root, '.ui-doctabs'),
+    home: q(root, '.ui-home'),
     docName: q(root, '.ui-docname'),
     fileTools: q(root, '.ui-file-tools'),
     tools: q(root, '.ui-topbar-tools'),

@@ -57,8 +57,8 @@ async def parts_csv(
 
 
 @router.get("/doc/changes")
-def changes(since: int = Query(..., ge=0)) -> dict:
-    return document().changes(since)
+def changes(since: int = Query(..., ge=0), tab: str | None = Query(None, max_length=16)) -> dict:
+    return document().changes(since, tab)
 
 
 @router.get("/history")

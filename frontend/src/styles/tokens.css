@@ -122,6 +122,17 @@
   --focus-offset: 1px;
 
   --topbar-h: 40px;
+  --doctabs-h: 32px;
+  --doctab-w: 200px;
+  --doctab-min-w: 112px;
+  --home-nav-w: 232px;
+  --home-main-w: 1080px;
+  --home-card-w: 208px;
+  --home-pic-ratio: 8 / 5;
+  --home-hero-icon: 56px;
+  --brick-green: #237841;
+  --brick-grey: #a0a5a9;
+  --fs-28: 28px;
   --status-h: 26px;
   --panel-w: 264px;
   --row-h: 36px;

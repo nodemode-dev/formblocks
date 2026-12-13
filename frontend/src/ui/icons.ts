@@ -10,6 +10,7 @@ export const ICONS: Record<string, string> = {
   delete: s('<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.5 11v5M13.5 11v5"/>'),
   clear: s('<path d="M4.4 14.6l9.9-9.9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L12.4 18.6 7 20l-2.6-2.6a2 2 0 0 1 0-2.8z"/><path d="M7 20h13"/><path d="M9.2 9.8l6 6"/>'),
   close: s('<path d="M6 6l12 12M18 6L6 18"/>'),
+  home: s('<path d="M4 11.5L12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/>'),
   minimize: s('<path d="M6 12h12"/>'),
   maximize: s('<rect x="6" y="6" width="12" height="12" rx="1"/>'),
   restore: s('<rect x="6" y="9" width="9" height="9" rx="1"/><path d="M9 9V6h9v9h-3"/>'),

@@ -11,10 +11,10 @@ export interface DocChange {
   before: DocState | null;
 }
 
-const EMPTY: DocState = { selection: [], step: 1, steps: 1, submodel: '', editing: [], path: null, kind: null, dirty: false, undo: null, redo: null, revision: -1 };
+const EMPTY: DocState = { selection: [], step: 1, steps: 1, submodel: '', editing: [], path: null, kind: null, dirty: false, undo: null, redo: null, revision: -1, tab: '' };
 
 function stateOf(d: DocState): DocState {
-  return { selection: d.selection, step: d.step, steps: d.steps, submodel: d.submodel, editing: d.editing, path: d.path, kind: d.kind, dirty: d.dirty, undo: d.undo, redo: d.redo, revision: d.revision };
+  return { selection: d.selection, step: d.step, steps: d.steps, submodel: d.submodel, editing: d.editing, path: d.path, kind: d.kind, dirty: d.dirty, undo: d.undo, redo: d.redo, revision: d.revision, tab: d.tab ?? '' };
 }
 
 function infoOf(s: SubmodelInfo): SubmodelInfo {
@@ -26,6 +26,8 @@ export class DocStore {
   private loaded = false;
   private loading = false;
   private again = false;
+  private againWhole = false;
+  private running: Promise<void> = Promise.resolve();
   readonly placements = new Map<string, Placement>();
   readonly submodels = new Map<string, SubmodelInfo>();
   private order: string[] = [];
@@ -47,7 +49,12 @@ export class DocStore {
   }
 
   start(): void {
-    live.onDoc((e) => { if (e.revision !== this.st.revision) void this.load(); });
+    live.onDoc((e) => {
+      const tab = (e as { tab?: string }).tab;
+      if (tab && tab !== this.st.tab) void this.load(true);
+      else if (e.revision !== this.st.revision) void this.load();
+    });
+    live.on('tabs', (m) => { if (m.active !== this.st.tab) void this.load(true); });
     live.onState((s) => { if (s === 'open') void this.load(true); });
     void this.load(true);
   }
@@ -85,17 +92,28 @@ export class DocStore {
     return { ...this.st, model: { main: full(main), submodels: this.allSubmodels().filter((s) => s.key !== this.mainKey).map(full) } };
   }
 
-  async load(full = false): Promise<void> {
-    if (this.loading) { this.again = true; return; }
+  load(full = false): Promise<void> {
+    if (this.loading) {
+      this.again = true;
+      if (full) this.againWhole = true;
+      return this.running;
+    }
+    this.running = this.loadNow(full);
+    return this.running;
+  }
+
+  private async loadNow(full: boolean): Promise<void> {
     this.loading = true;
     try {
       let whole = full || !this.loaded;
       do {
+        if (this.againWhole) whole = true;
         this.again = false;
+        this.againWhole = false;
         try {
           if (whole) this.reset(await api.doc());
           else {
-            const ch = await api.changes(this.st.revision);
+            const ch = await api.changes(this.st.revision, this.st.tab || undefined);
             if (ch.reset && ch.doc) this.reset(ch.doc);
             else if (ch.reset) this.reset(await api.doc());
             else this.patch(ch);

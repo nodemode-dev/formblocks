@@ -2,7 +2,7 @@ export interface Placement { id: string; part: string; colour: number; position:
 export interface StepInfo { number: number; name: string | null; placements: string[]; lines: number }
 export interface SubmodelInfo { key: string; name: string; title: string; main: boolean; uses: number; steps: StepInfo[] }
 export interface Submodel extends SubmodelInfo { placements: Placement[] }
-export interface DocState { selection: string[]; step: number; steps: number; submodel: string; editing: string[]; path: string | null; kind: string | null; dirty: boolean; undo: string | null; redo: string | null; revision: number }
+export interface DocState { selection: string[]; step: number; steps: number; submodel: string; editing: string[]; path: string | null; kind: string | null; dirty: boolean; undo: string | null; redo: string | null; revision: number; tab?: string }
 export interface ModelDoc extends DocState { model: { main: Submodel; submodels: Submodel[] } }
 export interface DocChanges extends DocState { since: number; reset: boolean; doc?: ModelDoc; added: Placement[]; changed: Placement[]; removed: string[]; submodels: SubmodelInfo[]; removedSubmodels: string[]; order?: string[]; mainKey?: string }
 export interface Health { ok: boolean; version?: string }
@@ -152,7 +152,7 @@ export const api = {
   health: (): Promise<Health> => call('GET', '/api/health'),
   commands: (): Promise<unknown> => call('GET', '/api/commands'),
   doc: (): Promise<ModelDoc> => call('GET', '/api/doc'),
-  changes: (since: number): Promise<DocChanges> => call('GET', `/api/doc/changes?since=${since}`),
+  changes: (since: number, tab?: string): Promise<DocChanges> => call('GET', `/api/doc/changes?since=${since}${tab ? `&tab=${encodeURIComponent(tab)}` : ''}`),
   run: (name: string, params: Record<string, unknown> = {}): Promise<RunAnswer> => call('POST', '/api/commands/run', { name, params }),
   runLong: (name: string, params: Record<string, unknown> = {}): Promise<RunAnswer> => call('POST', '/api/commands/run', { name, params }, LONG_MS),
   undo: (): Promise<unknown> => call('POST', '/api/undo'),
