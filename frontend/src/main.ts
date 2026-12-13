@@ -4,6 +4,8 @@ import './ui/themes';
 import './ui/topbar';
 import './ui/menu';
 import './ui/desktop';
+import './ui/doc-tabs';
+import './ui/home';
 import './ui/side-panel';
 import './ui/model-view';
 import './ui/status';

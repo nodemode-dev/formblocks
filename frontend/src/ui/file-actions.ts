@@ -19,6 +19,10 @@ const RECENT_WAIT_MS = 1500;
 
 const baseName = (path: string | null): string => (path ? fileName(path) : S.untitled);
 
+export const untitledFor = (tab: string | undefined): string => (!tab || tab === '1' ? S.untitled : fill(S.doctabs.untitledN, { n: tab }));
+
+export const docTitle = (): string => (docStore.state.path ? fileName(docStore.state.path) : untitledFor(docStore.state.tab));
+
 class PathDialog extends Dialog {
   private readonly input = el<HTMLInputElement>(`<input class="ui-input ui-path-input" type="text" spellcheck="false" autocomplete="off">`);
   private readonly note = el<HTMLParagraphElement>('<p class="ui-note"></p>');
@@ -170,24 +174,31 @@ export async function save(): Promise<boolean> {
   return saveAs();
 }
 
-async function settled(): Promise<boolean> {
+export async function settled(): Promise<boolean> {
   if (!docStore.state.dirty) return true;
   unsavedDialog ??= new UnsavedDialog();
-  const choice = await unsavedDialog.ask(baseName(docStore.state.path));
+  const choice = await unsavedDialog.ask(docTitle());
   if (choice === 'cancel') return false;
   if (choice === 'save') return save();
   return true;
 }
 
+export const blankTab = (): boolean => !docStore.state.dirty && !docStore.state.path && docStore.allSubmodels().every((s) => s.steps.every((st) => st.placements.length === 0));
+
+async function freshTab(): Promise<boolean> {
+  if (blankTab()) return true;
+  return runCommand('tabs.new');
+}
+
 export async function newModel(): Promise<void> {
-  if (!(await settled())) return;
-  await runCommand('model.new', { discard: true });
+  if (blankTab()) { await runCommand('model.new', { discard: true }); return; }
+  await runCommand('tabs.new');
 }
 
 export async function openModel(path?: string): Promise<void> {
   const chosen = path ?? (await choosePath('open', ''));
   if (!chosen) return;
-  if (!(await settled())) return;
+  if (!(await freshTab())) return;
   const answer = await openAsking(chosen);
   if (answer) notice(...openedSay(baseName(chosen), answer.result as Opened));
 }
@@ -285,7 +296,7 @@ onShellMounted(({ hosts }) => {
   let lastTitle = '';
   const paint = (): void => {
     const s = docStore.state;
-    const file = baseName(s.path);
+    const file = docTitle();
     setText(name, file);
     setTitle(hosts.docName, s.path ?? T.notSaved);
     setHidden(dot, !s.dirty);
