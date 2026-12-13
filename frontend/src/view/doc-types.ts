@@ -76,6 +76,19 @@ export interface ViewDisplay {
   grid: boolean;
   axes: boolean;
   smooth: boolean;
+  colour2: string;
+  brightness: number;
+  edges: 'part' | 'black' | 'grey' | 'white';
+  grid_colour: string;
+  grid_strength: number;
+  grid_major: number;
+  ground: boolean;
+  ground_colour: string;
+  cube: boolean;
 }
 
-export const DISPLAY: ViewDisplay = { background: 'theme', colour: '#2a2d33', style: 'edges', highlight: 'tint', lighting: 'studio', grid: true, axes: true, smooth: true };
+export const DISPLAY: ViewDisplay = {
+  background: 'theme', colour: '#2a2d33', colour2: 'auto', style: 'edges', highlight: 'tint', lighting: 'studio', brightness: 100,
+  edges: 'part', grid: true, axes: true, smooth: true, grid_colour: 'theme', grid_strength: 100, grid_major: 10,
+  ground: false, ground_colour: '#3a3f47', cube: true,
+};

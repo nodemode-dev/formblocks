@@ -11,7 +11,7 @@ import { Gestures, type Mods } from './gestures';
 import { Ghost } from './ghost';
 import { Ground } from './ground';
 import { makeLights } from './lights';
-import { Materials } from './materials';
+import { Materials, setEdgeInk } from './materials';
 import { ModelScene } from './model-scene';
 import { Pace } from './pace';
 import { aimOf } from './named-views';
@@ -28,6 +28,7 @@ import { othersOf, paneRects, passiveRig, ViewCube, type CubeWords, type Layout,
 export type { CubeWords, Layout } from './panes';
 export { LAYOUTS } from './panes';
 
+const EDGE_INK: Record<string, string | null> = { part: null, black: '#000000', grey: '#6b7077', white: '#ffffff' };
 const CUBE_WORDS: CubeWords = { label: 'View cube', look: 'Look from here', faces: { front: 'Front', back: 'Back', left: 'Left', right: 'Right', top: 'Top', bottom: 'Bottom' } };
 
 export type { GhostSpec, PointerPhase, PointerRay, ViewChanges, ViewColour, ViewDisplay, ViewDoc, ViewName } from './doc-types';
@@ -431,7 +432,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
         const fill = g.createLinearGradient(0, 0, 0, 256);
         const top = new THREE.Color(display.colour);
         fill.addColorStop(0, `#${top.getHexString()}`);
-        fill.addColorStop(1, `#${top.clone().lerp(new THREE.Color(0x000000), 0.65).getHexString()}`);
+        const bottom = display.colour2 && display.colour2 !== 'auto' ? new THREE.Color(display.colour2) : top.clone().lerp(new THREE.Color(0x000000), 0.65);
+        fill.addColorStop(1, `#${bottom.getHexString()}`);
         g.fillStyle = fill;
         g.fillRect(0, 0, 2, 256);
       }
@@ -448,9 +450,17 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     model.showLines(edges);
     materials.setLook(display.style !== 'wireframe', display.style === 'xray' ? 0.28 : 1);
     model.setWire(display.style === 'wireframe');
-    lights.preset(display.style === 'flat' ? 'flat' : display.lighting);
+    lights.preset(display.style === 'flat' ? 'flat' : display.lighting, (display.brightness ?? 100) / 100);
     model.setHighlight(display.highlight === 'outline' && !edges ? 'tint' : display.highlight);
+    setEdgeInk(EDGE_INK[display.edges] ?? null);
+    ground.setLook({
+      colour: display.grid_colour && display.grid_colour !== 'theme' ? display.grid_colour : null,
+      strength: (display.grid_strength ?? 100) / 100,
+      majorStuds: display.grid_major ?? 10,
+      fill: display.ground ? display.ground_colour : null,
+    });
     ground.show(display.grid, display.axes);
+    host.dataset.cube = display.cube === false ? 'off' : 'on';
     setSmoothShading(display.smooth !== false);
     invalidate();
   };

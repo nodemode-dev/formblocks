@@ -4,7 +4,7 @@ export interface Rig {
   group: THREE.Group;
   key: THREE.DirectionalLight;
   aim(camera: THREE.Camera, target: THREE.Vector3): void;
-  preset(name: LightPreset): void;
+  preset(name: LightPreset, strength?: number): void;
 }
 
 export type LightPreset = 'studio' | 'bright' | 'dramatic' | 'flat';
@@ -31,12 +31,12 @@ export function makeLights(): Rig {
   return {
     group,
     key,
-    preset(name) {
+    preset(name, strength = 1) {
       const p = PRESETS[name];
-      sky.intensity = p.sky;
+      sky.intensity = p.sky * strength;
       sky.groundColor.setHex(p.ground);
-      key.intensity = p.key;
-      fill.intensity = p.fill;
+      key.intensity = p.key * strength;
+      fill.intensity = p.fill * strength;
     },
     aim(camera, target) {
       offset.set(-0.35, 0.8, 0.45).applyQuaternion(camera.quaternion);

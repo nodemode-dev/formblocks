@@ -27,6 +27,12 @@
   display: none;
 }
 
+.ui-display-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .ui-display-title {
   margin: 0;
   color: var(--text-primary);
@@ -87,5 +93,15 @@
 
 .ui-display-foot {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.ui-display-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ui-display-more svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }

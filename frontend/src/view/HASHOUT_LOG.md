@@ -2,6 +2,16 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The 3D space settings · 0.22.0 (lights.ts, ground.ts, materials.ts, camera.ts, doc-types.ts, index.ts, viewport.css)
+
+- `ViewDisplay` is the one display type: the window's `Display` in `ui/mounts.ts` is now an alias of it, so the two copies can no longer drift as fields are added.
+- Light strength scales all three lights of the preset together, so a preset keeps its character at any strength.
+- The ground shader takes the stronger lines' spacing, a grid strength and a fill as uniforms; changing them rebuilds nothing. A custom grid colour is the stronger lines' colour, and the finer lines are that colour mixed 35% toward the background, as the theme's pair differ.
+- The ground was in the transparent pass, which draws after the model, so a solid ground hid the lower half of the car's wheels. It is now drawn in the opaque pass first (`transparent: false` with custom alpha blending, render order -1), behind everything: parts below the ground stay in view, and the grid lines no longer draw over them either.
+- Edge lines get one shared uniform, `fbEdge`, mixed in before the selection tint in both the line material and the optional-line shader, so a colour for every edge costs no rebuild and selected parts still show their tint.
+- The view cube is hidden with a `data-cube` attribute on the viewport host and one CSS rule, so turning it back on rebuilds nothing.
+- The camera's slide checks `data-motion="reduced"` on the root as well as the system's setting.
+
 ## Smooth shading from the part's own edges · 0.14.0 (smooth-normals.ts, part-shape.ts, index.ts, doc-types.ts)
 
 The engine sends one flat normal per triangle (`spec/LDRAW.md`, `mesh/FORMAT.md`), so a stud or a curved slope showed its facets. The smooth normals are made in the window, not the engine, so switching needs no new mesh cache and no new file format. The cache key would otherwise have had to grow a smoothing flag, and every cached part would have been flattened again. `smoothNormals` welds corners on a 0.01 LDU grid. For each welded vertex it joins the triangles around it that share an edge through it, when that edge carries no edge line (type 2 lines are the library's own creases) and their faces bend by less than 60 degrees. Each joined group gets the area-weighted mean of its faces' normals. The edge lines do most of the work, so the angle is only a backstop for parts drawn without them. 30 degrees was tried in thought and rejected: a 33 degree slope's top would stay sharp either way, through its edge line, but a 16-sided stud bends 22.5 degrees and must smooth. `PartShape` keeps the engine's flat normals and copies one set or the other into one shared attribute, so every geometry built from the shape follows a switch through `needsUpdate` with nothing rebuilt. The smooth set is made once, the first time it is wanted. Every shape is in `LIVE`, which `ShapeStore` never empties since it keeps shapes for the session. Seen in headless Chrome: a 3062b, 6091, 4589, 3005, 15068 and 3941 shade smoothly with corners sharp, and flat when switched off. The palette's pictures follow, since they draw the same shapes.
