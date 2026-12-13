@@ -327,7 +327,19 @@ The round half-filled button above the view menu button (or **D**) opens the **D
 - **Ground**: the **Grid** and the **Axes** lines, each on or off.
 - **Surfaces**: **Smooth**, on unless you switch it off (since 0.14.0). Curved surfaces such as studs, round bricks, cones, arches and curved slopes are shaded smoothly instead of showing their flat facets. Corners stay sharp where the part has an edge line, or where it bends more than 60 degrees. Switch it off to see every facet flat. **Smooth Shading** in Search Commands does the same, and the part pictures in the palette follow it.
 
-**Reset display** puts everything back. Your choice is kept for the next start and is the same for every model; pictures you save follow the style, the highlight and the lighting.
+**Reset display** puts everything back. Your choice is kept for the next start and is the same for every model; pictures you save follow the style, the highlight and the lighting. The cross at the top right closes the panel, as Esc does.
+
+**More settings** at the foot of the panel (or **3D Space Settings** in the View menu) opens Preferences at its **3D space** page, since 0.22.0. It has every choice of the panel and more:
+
+- **Background colour** and **Gradient bottom**: the gradient's lower colour, Auto (a darker shade of the top) or your own.
+- **Edge lines**: each part's own edge colour, or **Black**, **Grey** or **White** for every edge.
+- **Light strength**: from 50% to 200% of the lighting chosen.
+- **Grid colour** (the theme's or your own), **Grid strength** (how strongly the lines are drawn) and **Stronger lines every** 4, 8, 10, 16, 32 or 48 studs; 16, 32 and 48 match the baseplate sizes.
+- **Solid ground**: fills the ground under the grid with a colour that fades into the background. Parts below the ground stay in view.
+- **View cube**: shows or hides the cube at the top right.
+- **Projection** and **Field of view**: the open model's camera, perspective or orthographic, and how wide it sees, from 10 to 100 degrees.
+
+Sliders change the view as you drag and keep the value when you let go. **Reset this page** puts the whole display back.
 
 ### A camera for each step
 
@@ -526,12 +538,13 @@ The 25,001-line question and the answer with `large` true (25,001 placements ope
 
 ## Preferences and themes
 
-**Preferences** (Ctrl+, or the menu) is a box with a search field and five pages. Changes take effect at once, and **Reset this page** puts the page back to its first-start values.
+**Preferences** (Ctrl+, or the menu) is a box with a search field and six pages. Changes take effect at once, and **Reset this page** puts the page back to its first-start values.
 
 - **General**: **Another copy waits after a drop** (on at first start), **Snap**, **Grid step** (Stud, Plate or Fine) and **Overlap check**. Snap, grid step and overlap are the same switches as in the status bar, and the engine keeps them from one start to the next.
 - **Building**: the **Angle step** (90, 45, 22.5, 15, 5 or 1 degrees, the same setting as the status bar's and the A key) and **Dim earlier steps**, the same switch as the step strip's button.
 - **General** also has **Add to the applications menu (AppImage)** when FormBlocks runs as a Linux AppImage: on, the app keeps an entry with its icon in your applications menu; off removes it.
-- **Appearance**: **Theme** (26 themes, FORM-DARK first), **Accent colour** (FormBlocks orange, Classic violet, six more or Custom) and **Interface size** (75, 90, 100, 110, 125 or 150%, or Custom from 50 to 200%).
+- **3D space** (since 0.22.0): how the model view is drawn, from the background to the grid, the ground, the lights, the edge lines, the view cube and the camera; see "Display: styles, background, highlight and lighting" above.
+- **Appearance**: **Theme** (26 themes, FORM-DARK first), **Accent colour** (FormBlocks orange, Classic violet, six more or Custom) and **Interface size** (75, 90, 100, 110, 125 or 150%, or Custom from 50 to 200%). Since 0.22.0 also **Interface font** (Inter, the system's font, or a rounded system font), **Corners** (Square, Soft or Round, for buttons, panels and dialogs) and **Reduce motion** (no fades or slides, and the camera jumps instead of sliding; the system's own reduce-motion setting is followed too). These are kept in the window and in place before it first draws.
 - **Keys**: a list of every command and the key it answers to, and where you change a key. Click a command's key, press the new one (Esc leaves it as it is) and the command answers to it from then on, with no reload. If the key already belongs to another command the page says so, as in "E is already the key of Next Pick Mode. Swap gives Next Pick Mode C instead; Cancel leaves both as they are.", and waits for **Swap** or **Cancel**. A command with no key shows **No key** and can be given one the same way.
 The arrow beside a changed key puts its first key back, **Reset this page** puts every command back ("Every command is back to its first key."), and a key the window needs for itself (one that moves the focus, opens a menu, reloads the window or opens the agent dock) is refused with a sentence. Your keys are kept in `settings.json` in the data folder. The keys work when the cursor is not in a text field. In the window, giving Next Pick Mode the key E worked and showed the arrow, and then giving Stamp the same key brought up the Swap and Cancel question quoted above (with Stamp's key C); pressing Swap, the reset buttons and the refused keys were not tried.
 - **Library and agents**: **Library in use** (the update and the folder it is read from), **Whose work the parts are** (the library's credit and licence text), **Use another folder** (a folder holding `parts`, `p` and `LDConfig.ldr`), and **Check for an update**, which asks `library.ldraw.org` whether the archive has changed and downloads nothing. The choices about outside agent programs are not on this page; they are in the agent dock's menu (see below).
