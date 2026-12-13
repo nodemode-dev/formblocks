@@ -4,8 +4,8 @@ Written by `./formblocks agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 154 tools an agent sees, each with whether it only reads.
-- Commands: the 147 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 159 tools an agent sees, each with whether it only reads.
+- Commands: the 152 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -118,6 +118,11 @@ Written by `./formblocks agents sync` from the engine's command catalogue; never
 | `cmd_plan_clear` | no | Remove the model's building plan. One undo step. Changes the model; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_plan_get` | yes | Read the model's building plan: what is being built and for whom, its footprint and height, its colours, sections, sub-assemblies and step outline, notes, and whether the person agreed to it. Only reads. |
 | `cmd_plan_set` | no | Write or change the model's building plan, the agreement an agent builds against: only the fields given change. Kept in the project file. One undo step; ask the person to agree before setting agreed. Changes the model; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_play_frame` | no | Save one frame of a Play Build animation as a PNG: at 0 the start, at 1 the end, at 0.5 halfway. An agent can look at it to check how a kind looks on this model. Needs the window open, which draws it. Opens, starts or writes a model file; not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_play_frames` | no | Save a whole Play Build animation as numbered PNG frames, frame-0001.png and on, in a folder, and, when ffmpeg is on the PATH, as an MP4 video beside them. The window draws every frame at the size asked, so the video is smooth whatever the computer's speed. Needs the window open. Opens, starts or writes a model file; not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_play_kinds` | yes | List the Play Build animation kinds: each one's id, name and what it looks like. Only reads. |
+| `cmd_play_start` | yes | Play the model's build as an animation in the open window: every part of the submodel being edited arrives in building order in the kind chosen (rain down, exploded view closing, macro close-ups, the manual as a flipbook, and more; see play.kinds). The model is not changed; play.stop, Esc or any edit ends it and puts the view back. Only reads. |
+| `cmd_play_stop` | yes | Stop a Play Build animation in the window and show the model as it was. Only reads. |
 | `cmd_select_add` | no | Add placements to the selection. Changes only the view (the selection, the step shown or the submodel being edited); no undo step. |
 | `cmd_select_all` | no | Select every visible placement of the submodel being edited. Changes only the view (the selection, the step shown or the submodel being edited); no undo step. |
 | `cmd_select_attached` | no | Select the given placements, or the selection, and every visible placement joined to them through seated connectors, however far the chain goes; a use of a submodel joins nothing. Changes only the view (the selection, the step shown or the submodel being edited); no undo step. |
@@ -270,6 +275,11 @@ Written by `./formblocks agents sync` from the engine's command catalogue; never
 | `plan.clear` | Clear Plan | no | none | Remove the model's building plan. One undo step. |
 | `plan.get` | Plan | yes | none | Read the model's building plan: what is being built and for whom, its footprint and height, its colours, sections, sub-assemblies and step outline, notes, and whether the person agreed to it. |
 | `plan.set` | Set Plan | no | `title` (string, optional), `goal` (string, optional), `builder` (string, optional), `footprint` (array, optional), `height` (number, optional), `colours` (array, optional), `sections` (array, optional), `submodels` (array, optional), `steps` (array, optional), `notes` (string, optional), `agreed` (boolean, optional) | Write or change the model's building plan, the agreement an agent builds against: only the fields given change. Kept in the project file. One undo step; ask the person to agree before setting agreed. |
+| `play.frame` | Play Build Frame | no | `path` (string), `kind` (string, optional), `at` (number, optional), `width` (integer, optional), `height` (integer, optional), `background` (string, optional), `ground` (boolean, optional), `view` (string, optional) | Save one frame of a Play Build animation as a PNG: at 0 the start, at 1 the end, at 0.5 halfway. An agent can look at it to check how a kind looks on this model. Needs the window open, which draws it. |
+| `play.frames` | Save Play Build Video | no | `folder` (string), `kind` (string, optional), `speed` (number, optional), `fps` (integer, optional), `video` (string, optional), `keep_frames` (boolean, optional), `width` (integer, optional), `height` (integer, optional), `background` (string, optional), `ground` (boolean, optional), `view` (string, optional) | Save a whole Play Build animation as numbered PNG frames, frame-0001.png and on, in a folder, and, when ffmpeg is on the PATH, as an MP4 video beside them. The window draws every frame at the size asked, so the video is smooth whatever the computer's speed. Needs the window open. |
+| `play.kinds` | Play Build Kinds | yes | none | List the Play Build animation kinds: each one's id, name and what it looks like. |
+| `play.start` | Play Build | yes | `kind` (string, optional), `speed` (number, optional), `loop` (boolean, optional) | Play the model's build as an animation in the open window: every part of the submodel being edited arrives in building order in the kind chosen (rain down, exploded view closing, macro close-ups, the manual as a flipbook, and more; see play.kinds). The model is not changed; play.stop, Esc or any edit ends it and puts the view back. |
+| `play.stop` | Stop Play Build | yes | none | Stop a Play Build animation in the window and show the model as it was. |
 | `select.add` | Add to Selection | the view only | `ids` (array) | Add placements to the selection. |
 | `select.all` | Select All | the view only | none | Select every visible placement of the submodel being edited. |
 | `select.attached` | Select Attached | the view only | `ids` (array, optional), `add` (boolean, optional) | Select the given placements, or the selection, and every visible placement joined to them through seated connectors, however far the chain goes; a use of a submodel joins nothing. |

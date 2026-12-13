@@ -27,6 +27,8 @@ Since 0.16.0 Shift+B (window id `build.panel`, also the Build Tools button in th
 
 Since 0.17.0 Ctrl+Shift+M (window id `file.manual`) opens Make Building Manual; its engine commands are in the building-manuals sub-skill.
 
+Since 0.18.0 Shift+P (window id `view.playBuild`) opens and closes the Play Build bar; Esc closes it. Its engine commands are in the play-build sub-skill.
+
 ## What to know
 
 - With no window open the engine knows only the keys the person changed: `keys.list` answers `known: false` and says to open the window once. A key that clashes with a first key of the window cannot be seen then, so open the window before you set keys. In that state a command id the window does not have is accepted too (setting `part.nothing` to F9 was); copy ids from `keys.list`.
