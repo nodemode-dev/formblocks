@@ -1,0 +1,24 @@
+.ui-dialog-manual { width: min(calc(var(--card-w) * 1.5), calc(100vw - var(--space-8))); }
+.ui-dialog-manual .ui-dialog-body { gap: var(--space-2); }
+.ui-man-row { display: grid; grid-template-columns: calc(var(--cell-w) * 1.2) minmax(0, 1fr); align-items: center; column-gap: var(--space-3); min-height: var(--ctl-md); color: var(--text-primary); font-size: var(--fs-12); }
+.ui-man-label { color: var(--text-secondary); align-self: start; padding-top: var(--space-1); }
+.ui-man-field { min-width: 0; }
+.ui-man-field > .ui-input, .ui-man-field select { width: 100%; height: var(--ctl-sm); }
+.ui-man-gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
+.ui-man-gallery.ui-man-off { opacity: 0.45; pointer-events: none; }
+.ui-man-card { position: relative; display: block; cursor: pointer; }
+.ui-man-card input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ui-man-face { display: grid; gap: var(--space-1); padding: var(--space-1); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-sm); background: var(--surface-1); }
+.ui-man-card input:checked + .ui-man-face { border-color: var(--accent-color); background: var(--accent-soft); }
+.ui-man-card input:focus-visible + .ui-man-face { outline: var(--line-w) solid var(--accent-color); outline-offset: var(--hair-gap); }
+.ui-man-page { position: relative; display: block; height: calc(var(--ctl-md) * 1.6); max-width: 100%; aspect-ratio: var(--man-aspect, 3 / 4); justify-self: center; background: var(--man-paper); border: var(--line-w) solid var(--line-1); border-radius: var(--hair-gap); overflow: hidden; }
+.ui-man-num { position: absolute; left: 10%; top: 6%; color: var(--man-accent); font-size: var(--fs-11); font-weight: 700; line-height: 1; }
+.ui-man-box { position: absolute; left: 10%; top: 24%; width: 40%; height: 12%; background: var(--man-tint); border-radius: var(--hair-gap); }
+.ui-man-pic { position: absolute; left: 30%; top: 46%; width: 44%; height: 34%; background: var(--man-ink); opacity: 0.7; clip-path: polygon(0 40%, 55% 0, 100% 25%, 100% 65%, 45% 100%, 0 75%); }
+.ui-man-name { overflow: hidden; color: var(--text-secondary); font-size: var(--fs-11); text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.ui-man-switch { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.ui-man-check input:disabled + span { opacity: 0.6; }
+.ui-man-file { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1); }
+.ui-man-file .ui-input { height: var(--ctl-sm); }
+.ui-man-file .ui-icon-btn[hidden] { display: none; }
+.ui-man-note { min-height: calc(var(--fs-11) * var(--lh) * 2); margin: 0; }
