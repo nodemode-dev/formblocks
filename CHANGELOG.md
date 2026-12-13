@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.16.0 · 2026-12-13
+
+The sixteenth version builds many parts at once.
+
+Added
+
+- Build Tools (Shift+B, the top bar, or Array, Stack and Chain in a part's right-click menu): a panel that shows every copy as a ghost before you build, the blocked ones in the warning colour, and builds them as one undo step.
+  - Array repeats the selection in a row, a grid, or a ring round an axis.
+  - Stack seats copies on each other's studs.
+  - Chain joins copies one after another by a pair of the part's own connectors: staircases from studs, hinge chains from hinge halves, curled by Bend.
+  - Wall lays a running or stacked bond wall of one brick.
+  - Check counts the groups that hold together and selects the floating parts.
+- For agents: `build.array`, `build.stack`, `build.chain`, `build.wall`, each with a `_fit` preview, `build.chain_pairs`, `model.connections`, `part.free_connectors` and `select.floating`, and a building-in-bulk skill.
+
+- Run for this version: the engine's tests, the type check, the window build, `./formblocks agents check`.
+  - In the engine with the 2026 library: a line of 4, a grid refused and then built leaving 2 blocked copies out, a stack of 3, a ring of 6, a staircase chain of 3, a 12 by 4 running bond wall of 10 bricks standing on the ground, and a brick in the air found floating.
+  - In headless Chrome: every tab previewed, a ring built, the floating part selected from the Check tab, and Esc closing the panel; under 4x CPU the panel kept its width on every tab with layout shift 0.
+- Not run: Windows, macOS, the desktop app.
+
 ## v0.15.0 · 2026-12-12
 
 The fifteenth version closes issue 17: every tow ball socket in the library seats, and a ball in a friction socket turns only as far as the socket allows.

@@ -70,6 +70,7 @@ export const ICONS: Record<string, string> = {
   pivot: s('<path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M17.5 3.5v3.8h-3.8"/><circle cx="12" cy="12" r="1.6"/>'),
   pin: s('<path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/>'),
   join: s('<rect x="4" y="14" width="16" height="6" rx="1"/><path d="M9.5 14v-2h5v2"/><path d="M12 3v6.5M9.5 7L12 9.5 14.5 7"/>'),
+  build: s('<rect x="3.5" y="14" width="7" height="5" rx="1"/><rect x="13.5" y="14" width="7" height="5" rx="1"/><rect x="8.5" y="7" width="7" height="5" rx="1"/><path d="M10.5 7V5.5h3V7"/>'),
   pick: s('<path d="M6 4.5l12 6.2-5.2 1.6-2.3 5.2z"/><path d="M13 13l5 5"/>'),
   tools: s('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
 };

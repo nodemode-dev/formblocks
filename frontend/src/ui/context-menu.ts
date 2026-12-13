@@ -71,6 +71,9 @@ function partActions(clicked: string, ids: string[]): RowAction[] {
     engineAction('takeColour', T.takeColour, 'palette', undefined, T.takeColourHint, () => runCommand('colours.current', { colour: one?.colour ?? 16 }), !!one),
     windowAction('edit.pivotTool', '', 'pivot'),
     windowAction('edit.joinTool', '', 'join'),
+    windowAction('build.arrayTool', '', 'build'),
+    windowAction('build.stackTool', '', 'build'),
+    windowAction('build.chainTool', '', 'build'),
     { id: 'details', label: T.details, icon: 'info', hint: T.detailsHint, run: () => { void pending.then(showDetails); } },
   ];
   if (ids.length === 1 && one?.use) list.push(windowAction('submodel.enterSelected', T.enter, 'submodel'));

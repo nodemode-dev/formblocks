@@ -345,6 +345,15 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - How the turn is chosen: the moving connector's axis is brought onto the other connector's axis, the way round that kind of pair joins, by the smallest turn; then, about that axis, the part is squared to the other part, by the quarter of a turn nearest to where it already stood, and the pair's own mate sets the last small move (a clip's place along a bar, say). A ball joins a socket with no turn at all, only moved so the centres meet. With the overlap check on, a join that would put the moved parts into others is refused with a message naming them, and nothing moves. A pair of kinds that do not join is refused. [our own design]
 - `part.connector_at` answers the part a pointer ray meets with its connectors, where they are, whether each is free and which is nearest, and, given a kind, which of them join it; `part.join` makes the join from the command line and MCP tools by placement ids and connector indexes. [our own design]
 
+### 5.6b Building in bulk (0.16.0)
+
+- Build Tools (Shift+B, a top bar button, Array, Stack and Chain in a part's right-click menu) is a panel at the top left of the viewport with five tabs: Array (row, grid, ring), Stack, Chain, Wall and Check. It is built once and kept; its tabs and fields are shown and hidden in place. The status line holds room for three lines so its sentences do not move the footer. [our own design]
+- Every tool previews as ghosts through its engine `_fit` command, re-asked 140 milliseconds after the last change of a field or of the selection, with blocked copies in the warning colour. Build runs the command, one undo step, and the copies become the selection. [our own design]
+- With the overlap check on, a copy is blocked by an existing part, or by an earlier copy of the same build, that it cuts into; parts joined to it (a copy seated on another's studs) do not block it. A build with a blocked copy is refused unless the person asks to leave the blocked copies out. At most 500 copies go in one build. [our own design]
+- A chain repeats one relative pose: the first link is joined to the part as `part.place_joined` would join it, the optional bend turns it about the joint's axis through the joint, and every later link takes the same pose relative to the one before. The connector pair is the person's choice from `build.chain_pairs`, the farthest-apart pair when none is chosen. [our own design]
+- A wall's courses are a stud-to-anti-stud rise apart. Running bond shifts the odd courses half a brick and leaves them a brick shorter, so the ends are ragged rather than filled with other parts. The start point is the bottom of the lowest course. [our own design]
+- Check reports `model.connections`: joins between placements of the submodel being edited, the groups they make (largest first), and floating parts. A floating part is in a group none of whose parts stands on the ground, or, when nothing stands on the ground, in any group but the largest. A part stands on the ground when its box's bottom is within 0.6 LDU of y 0. [our own design]
+
 ### 5.7 Commands
 
 | Id | Window | Kind |
@@ -363,6 +372,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `view.connectors` (on), `view.connectors_toggle`, since 0.13.0 | Show Connection Points, Shift+L, Preferences | settings [S66; our own design] |
 | `view.panel_widths` (parts, right), `view.panel_widths_get`, since 0.14.0 | the grips on the side panels' inner edges, Reset Panel Widths | settings [issue 17; our own design] |
 | `joint.ball_limits` (on), `part.ball_leans` (ids), since 0.15.0 | Preferences, Building, Ball socket limits; a refused turn's sentence in the status bar | settings; read [S69; issue 17] |
+| `build.array`, `build.stack`, `build.chain`, `build.wall` and their `_fit` previews, `build.chain_pairs`, since 0.16.0 | Build Tools panel (Shift+B), its tabs, Array, Stack and Chain in the right-click menu | changes the model, one undo step; previews read [our own design] |
+| `model.connections`, `part.free_connectors`, `select.floating`, since 0.16.0 | Build Tools, Check tab | read; selection [our own design] |
 | `view.display` `smooth`, since 0.14.0 | Display panel, Surfaces row; Smooth Shading in the command palette | settings [issue 17; our own design] |
 | `part.duplicate` with no `delta` | Ctrl+Shift+D, Duplicate in Place in the right-click menu (0.14.0) | changes the model [issue 17; our own design] |
 | `grid.prev`, `angle.prev`, since 0.13.0 | Shift+G, Shift+A | settings [S66; our own design] |
@@ -1035,6 +1046,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Ctrl+X, Ctrl+C, Ctrl+V | cut, copy, paste as a ghost | [S28] |
 | Ctrl+D | duplicate as a ghost | [our own design] |
 | Ctrl+Shift+D | duplicate in place, overlapping the originals (0.14.0) | [issue 17; our own design] |
+| Shift+B | Build Tools panel (0.16.0) | [our own design] |
 | Delete (Backspace on macOS) | delete the selection | [S28] |
 | Ctrl+comma | preferences | [our own design] |
 | Ctrl+F | search parts | [S19] |
