@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The 3D space fields of the display setting · 0.22.0 (app/core/settings.py, app/cmd/commands/display.py)
+
+- `display` gains `colour2`, `brightness`, `edges`, `grid_colour`, `grid_strength`, `grid_major`, `ground`, `ground_colour` and `cube`. The checks are grouped by shape (choices, switches, whole-number percent ranges, a set of stud counts, a word or a colour) so a new field is one line in a table.
+- A settings file from before 0.22.0 has a `display` without them; `_display` starts from the defaults and keeps what the file gives, so it reads as before with the new fields at their first values.
+- `grid_major` is a short list rather than a range so the stronger lines always fall on stud counts people build to; 16, 32 and 48 are the baseplate sizes.
+
 ## Tabs · 0.21.0 (app/doc/tabs.py, app/doc/document.py, app/cmd/commands/tabs.py, model.py, app/routers/doc.py)
 
 - `Tabs` holds one `Document` per open tab, at most 24. Tab "1" keeps the old store, `data/open-model.json`, so a data folder from before 0.21.0 opens as one tab with its model; others live in `data/tabs/<id>/`. The order, the active id and the next id are in `open-tabs.json`, so tabs survive a restart. Closing a tab deletes its store; closing the last leaves a fresh tab.
