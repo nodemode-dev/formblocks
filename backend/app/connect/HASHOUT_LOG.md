@@ -1,6 +1,12 @@
 # Hashout log · backend/app/connect
 
-Reasons behind the connection service, newest first. The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
+Reasons behind the connection service, newest first.
+
+## Clip and cage tow ball sockets, and the friction socket's limit · 0.15.0 (overrides.json, kinds/ball.json, kinds/ball.py)
+
+The 0.14.0 search asked every socket to wrap a ball as a cup does: at least 80 in 100 directions within 10.5 LDU. Looking at 30396, 51482, 3779 and 6571 beside a 3731 showed why four parts failed it: their sockets are clips (two lips or two walls with holes the ball's poles sit in) and cages (6571's slotted ends), open by design. The second throwaway search kept points 6.3 to 8.6 LDU clear, wrapped at least 50 in 100, and took the mouth as the mean of the directions left open. Its four answers were then pinned on each part's plane of symmetry, where a socket of a symmetric part must lie. Each answer sits on the axis of the holes the library draws in the lips or walls, which is the independent check: a ball of radius 8 there touches both hole rims. 3779's axis is (0.37, -0.93, 0) as measured, not rounded to straight up, because the cradle is open toward +x as well as upward. The four reasons in `overrides.json` give those numbers.
+`lean` in `kinds/ball.py` reads the limit from `ball.json`'s `limits.slot`, not from constants, so the numbers stay beside the description of where they came from. A derived socket's connector carries the socket's rest direction in `ref`, which the connector already had for the second axis of hinges, so nothing in the cache format changed. The kind's version stays 1 because a connector's key is unchanged and old caches only lack `ref`. A cache built before 0.15.0 is rebuilt when its library stamp changes; until then its friction sockets have no `ref`, and `lean` answers None, so no limit is applied rather than a wrong one. Rise is measured toward the socket's -y, but its sign is not used for the allowance, because the notes give one upright pose without saying the slot runs only one way.
+ The rules themselves are in `spec/CONNECTIONS.md`; this log holds the choices made while writing the code and the places where the specification was silent or had to be read one way.
 
 ## Dimpled and round turntables, and the last tow ball sockets searched · 0.14.0 (overrides.json)
 
