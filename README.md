@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.14.0" src="https://img.shields.io/badge/version-0.14.0-eef0f4?style=flat-square">
+  <img alt="version 0.15.0" src="https://img.shields.io/badge/version-0.15.0-eef0f4?style=flat-square">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python and FastAPI" src="https://img.shields.io/badge/Python-FastAPI-009688?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.14.0" src="https://img.shields.io/badge/status-Live%20--%20v0.14.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.15.0" src="https://img.shields.io/badge/status-Live%20--%20v0.15.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -88,7 +88,7 @@ Every feature in detail, ending with what it does not do yet: [`docs/MANUAL.md`]
 
 ### Not yet
 
-Gears and flexible parts; the tow ball sockets of 3779, 30396, 51482 and 6571, whose shapes have no place a tow ball fits; a limit on how far a hinge, a beam or a ball turns; a small picture on each row of the model tree; and Preferences for strict seating, edge lines and the ground. [`docs/MANUAL.md`](docs/MANUAL.md#what-does-not-work-yet) keeps the full list.
+Gears and flexible parts; a limit on how far a hinge or a beam turns (a ball in a friction socket has one since 0.15.0); a small picture on each row of the model tree; and Preferences for strict seating, edge lines and the ground. [`docs/MANUAL.md`](docs/MANUAL.md#what-does-not-work-yet) keeps the full list.
 
 ### Formats
 

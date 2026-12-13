@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.15.0 · 2026-12-12
+
+The fifteenth version closes issue 17: every tow ball socket in the library seats, and a ball in a friction socket turns only as far as the socket allows.
+
+Added
+
+- The tow ball sockets of the locking hinges `30396` and `51482`, the plate `3779` and both ends of the steering arm `6571` seat on a tow ball. Their sockets are clips and cages rather than cups, which is why 0.14.0's search missed them; each centre sits on the axis of the holes the part's lips or walls are drawn with.
+- Ball socket limits: in a friction socket (the sockets of `14418`, `14419`, `14704` and the like) a ball swings 35 degrees either way while level, turns through the socket's slot to upright, and upright leans at most 5 degrees, as the library's socket notes give. A turn past that is refused with a sentence in the status bar. The join tool offers allowed ways first, with the ball level. Preferences, Building, Ball socket limits switches them off. `joint.ball_limits` and `part.ball_leans` for agents.
+
+- Run for this version: the engine's tests, the type check, the window build, `./formblocks agents check`; in the engine, a 3731 joined to every tow ball socket (30396, 51482, both ends of 6571, 3779, 3183a, 3730, 3491, 3613), a 14419 in a 14418 swinging 30 degrees and refused at 40, in a 14704 raised 40 degrees refused a 30 degree swing, and the same turns allowed with the limits off; in headless Chrome, the four new sockets seen holding their balls, R on a ball refused with the sentence in the status bar, and the Preferences row.
+- Not run: Windows, macOS, the desktop app.
+
 ## v0.14.0 · 2026-12-12
 
 The fourteenth version answers the follow-up to issue 17: wider side panels, smooth shading, a duplicate that stays on the original until moved, and the turntables 0.13.0 left out.
