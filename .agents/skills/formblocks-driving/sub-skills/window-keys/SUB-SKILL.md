@@ -25,6 +25,8 @@ Since 0.14.0 Ctrl+Shift+D (window id `edit.duplicateInPlace`, also in the right-
 
 Since 0.16.0 Shift+B (window id `build.panel`, also the Build Tools button in the top bar) opens the Build Tools panel, and Array, Stack and Chain in the right-click menu open it on that tab (`build.arrayTool`, `build.stackTool`, `build.chainTool`; `build.wallTool` and `build.checkTool` from Search Commands). The panel's engine commands are in the building-in-bulk sub-skill.
 
+Since 0.17.0 Ctrl+Shift+M (window id `file.manual`) opens Make Building Manual; its engine commands are in the building-manuals sub-skill.
+
 ## What to know
 
 - With no window open the engine knows only the keys the person changed: `keys.list` answers `known: false` and says to open the window once. A key that clashes with a first key of the window cannot be seen then, so open the window before you set keys. In that state a command id the window does not have is accepted too (setting `part.nothing` to F9 was); copy ids from `keys.list`.
