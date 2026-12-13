@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.19.0 · 2026-12-13
+
+The nineteenth version brings the building features of 0.13.0 to 0.18.0 together.
+
+Added
+
+- Play Build and Make Building Manual on the step strip, at its right end, and in the top bar's tools beside Build Tools; Play Build's button is lit while it plays.
+- The start card lists what to do once there are parts: Join parts (L), Build Tools (Shift+B), Play Build (Shift+P) and Manual (Ctrl+Shift+M).
+- A manual can carry its build video: the Make Building Manual dialog's Build video choice (or `animation` on `manual.make`) adds a Play Build video to the manual's folder, shown at the top of the manual page and left out when printing.
+- For agents: a presenting-a-build skill, from checking that a model holds together to its instructions and video.
+
+Fixed
+
+- The model tree's rows no longer move sideways when the list first needs a scroll bar.
+- The top bar no longer lit buttons other than the pick mode when the pick mode changed.
+
+- Run for this version: the engine's tests, the type check, the window build, `./formblocks agents check`.
+  - In headless Chrome: the start card's four buttons, Play Build from the step strip lighting its top bar button, and a Classic manual with a Pop In video of 128 frames shown at the top of its page; under 4x CPU while building a model, layout shift 0 and no console errors.
+- Not run: Windows, macOS, the desktop app.
+
 ## v0.18.0 · 2026-12-13
 
 The eighteenth version plays the build.
