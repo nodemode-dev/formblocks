@@ -41,7 +41,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 
 ### 1.1 What the person sees
 
-- A menu bar across the top holds file, edit, view, select, model, step and help actions; on macOS it is the system menu bar. [S13, S14]
+- A menu bar across the top holds file, edit, view, select, model, step and help actions; on macOS it is the system menu bar. [S13, S14] Built in 0.20.0 as the Form apps have it: in the macOS desktop app the window commands are the system menu bar's (an app menu with About, Settings, Services, Hide and Quit; Window with Minimize, Zoom, Full Screen; Help last), with each command's key as its accelerator and its enabled and checked state kept current, and the window draws no menu row; the title bar is overlaid and the top bar starts after the traffic lights. On Windows and Linux the window is frameless and draws its own menu row (File, Edit, View, Select, Model, Step, Window, Help, moving along the row while a menu is open) and its minimize, maximize and close buttons at the right end; the top bar is the drag region. In a browser the menu row is drawn and there are no window buttons. Every menu opens with a box that searches every command, the window's and the engine's, by name and summary. [our own design, after the Form apps]
+- The Settings gear at the right end of the top bar opens Preferences (Mod+comma), whose page list is a rail floating outside the dialog, joined to the dialog's header by a wire drawn from the page shown, as in the Form apps. [our own design, after the Form apps]
 - There is no toolbar row, decided in 0.3.0: the top bar holds the menu, the file tools and the edit and window tools, and the tools to come (select, stamp, pivot, hide, brush, sampler) take their place in it; the snap switch, the grid step and the overlap check switch are buttons in the status bar; the step controls are the step strip under the viewport, with a chip per step and the New Step button. This keeps the viewport as tall as it can be. [S13, S15; our own design]
 - The viewport fills the centre: the 3D view of the model on a ground grid. [S13, S14]
 - The parts palette runs down the left side. [S13, S14; our own design]
@@ -525,6 +526,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `overlap.set` (on or off) | overlap switch, O | settings [S35] |
 | `overlap.check` (parts, or the whole model; nested pairs listed or not) | Model menu, "Show Overlaps", which selects the parts of each pair listed and says the counts in the status bar (0.5.0) | reads only; lists overlapping pairs [our own design] |
 | `overlap.nested` (on or off) | "Report nested pairs" in the status bar and in preferences | settings, built in 0.5.0 [our own design] |
+| `overlap.marks` (on or off), `overlap.marks_toggle` | the Marks switch in the status bar, Overlap Marks in the View menu | settings, built in 0.20.0: whether overlapping parts are outlined while the check is on; the check and `overlap.check` are unchanged [our own design] |
 
 - `overlap.check` gives agents a way to confirm a build: it answers each overlapping pair of placement ids with the depth of the overlap in LDU and the volume shared in cubic LDU, and how many nested pairs there are. It lists the nested pairs, marked as their own kind, when its `nested` argument is true or, without the argument, when the setting is on. [our own design]
 
