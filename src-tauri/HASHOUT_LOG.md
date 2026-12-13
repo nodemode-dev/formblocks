@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## A frameless window on Windows and Linux · 0.20.0 (src/main.rs)
+
+The main window is built with `decorations(false)` everywhere but macOS, as FormWav's is: the page draws its own menu row and its minimize, maximize and close buttons (frontend/src/ui/desktop.ts) and drags the window from the top bar (`data-tauri-drag-region`). The capability already allowed minimize, toggle-maximize, is-maximized, close and start-dragging. On macOS the window stays overlaid with the traffic lights `traffic_lights.rs` places, and the page builds the system menu bar through `@tauri-apps/api/menu`, which `core:default` allows. `cargo check` passes on Linux; the window itself was not opened here.
+
 ## Interface size is the web view's own zoom · 0.12.0 (src/ui_scale.rs, src/main.rs, build.rs, capabilities/default.json)
 
 `ui_scale.rs` is the family's file: the scale (0.5 to 2) is kept in `ui-scale.json` in the config folder and applied with the web view's page zoom from the main window's `on_page_load`, before its other work, so a start or a reload draws at the kept size from the first frame and text stays sharp, with each monitor's own scaling still applied on top. `ui_scale_get` and `ui_scale_set` are app commands, so they are in `build.rs`'s manifest and allowed in the capability with `core:webview:allow-set-webview-zoom`. The minimum window size stays 720 by 480 logical pixels whatever the scale (the family's known limit).

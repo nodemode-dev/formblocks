@@ -143,12 +143,15 @@ function toolRow(fill_: HTMLElement): void {
     queued = true;
     requestAnimationFrame(() => { queued = false; paint(); });
   }
-  const narrow = matchMedia(`(max-width: ${getComputedStyle(document.documentElement).getPropertyValue('--topbar-fold-w').trim() || '1152px'})`);
+  const css = getComputedStyle(document.documentElement);
+  const px = (name: string): number => parseFloat(css.getPropertyValue(name)) || 0;
+  const natural = buttons.length * px('--ctl-md') + Math.max(0, buttons.length - 1) * px('--space-1');
   const place = (): void => {
-    setHidden(row, narrow.matches);
-    setHidden(fold, !narrow.matches);
+    const folded = fill_.clientWidth < natural;
+    setHidden(row, folded);
+    setHidden(fold, !folded);
   };
-  narrow.addEventListener('change', place);
+  new ResizeObserver(place).observe(fill_);
   place();
   fold.addEventListener('click', () => {
     const r = fold.getBoundingClientRect();

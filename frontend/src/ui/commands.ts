@@ -11,6 +11,7 @@ export interface WindowCommand {
   also?: string[];
   native?: boolean;
   enabled?(): boolean;
+  checked?(): boolean;
   run(): void;
 }
 
