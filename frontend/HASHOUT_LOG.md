@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Ball socket limits row · 0.15.0 (src/ui/prefs.ts, strings.ts)
+
+The limits are the engine's; the window only switches them, in Preferences, Building, beside Show Connection Points. The window draws a refused turn's sentence in the status bar through the usual command error path, so the dial, the R keys and the Details turn boxes need no change. Reset Building turns the limits back on, the first value. Seen in headless Chrome: R on a 14419 in a 14418 at a 45 degree step was refused, with the sentence in the status bar, and the row is found by its label.
+
 ## Side panel widths, Duplicate in Place and the Surfaces row · 0.14.0 (src/ui/side-widths.ts, side-widths.css, display.ts, edit-keys.ts, context-menu.ts, features.ts, mounts.ts, strings.ts)
 
 The side columns' widths were the tokens `--parts-w` and `--right-w`, read by `--ui-left-w` and `--ui-right-w` on `.ui-app`. `side-widths.ts` writes only `--parts-w` and `--right-w`, inline on `.ui-app`, one property per pointer move, so the grid relays itself and nothing is rebuilt. Clear View still wins, because its rule sets `--ui-left-w` itself. The grips are children of the panels themselves, so the `.ui-parts` panel became `position: relative`. They sit on the `--z-raised` layer like the right column's splits. The widths are mirrored in localStorage under `formblocks.sideWidths` and painted in `onShellMounted`, before the first frame. Seen under 4x CPU and a slow network: a reload with widths 400 and 360 showed only 400 from the first frame, with layout shift 0. The engine's `side_widths` is synced after the first settings answer, as `splits.ts` does for the right column: an engine still at defaults takes the mirror, and an engine with widths wins. The palette needed no change: `window-grid.ts` already fits as many columns as its width allows, 3 at 272 pixels and 5 at 432.
