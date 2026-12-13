@@ -472,6 +472,8 @@ A manual has a cover with the finished model, one picture per step with the earl
 
 The styles are Classic Booklet, Blueprint, Minimal, Playful, Technical Sheet, Night, Editorial, Retro Print, Widescreen, Pocket (A5), Overview Sheet (four steps a page), High Contrast and Ink Saver.
 
+Since 0.19.0, **Build video** adds a Play Build video of your model to the manual: pick an animation, and the folder also gets `video/build-<animation>.mp4` (when ffmpeg is installed), shown at the top of `manual.html` and left out when you print it.
+
 With FormDesign installed, tick **Also make manual.fdes and manual.pdf**: the manual is laid out by FormDesign too, so you can open `manual.fdes` there to move things, change the type or add pages. FormBlocks finds FormDesign on the PATH, or set its folder under **Preferences**, **Building**, **FormDesign folder**. The manual's FormDesign template is kept in FormDesign's own templates under `FormBlocks`.
 
 ## Play Build
@@ -479,6 +481,8 @@ With FormDesign installed, tick **Also make manual.fdes and manual.pdf**: the ma
 Since 0.18.0, **Shift+P**, or **Play Build** in the **View** group of the menu, plays your model's build as an animation: every part arrives in building order, step by step, without changing the model. A bar above the step strip lets you pick the animation, pause, start again, drag the scrubber to any moment, change the speed, and loop. **Esc** or the cross closes it and the view is as it was; changing the model closes it too.
 
 The 15 animations are Rain Down, Step by Step, Exploded View, Macro Assembly (the camera follows each part in close), Manual Flipbook (each step appears at once, like turning the manual's pages), Layer Sweep, Spiral In, Grow, Scatter and Gather, Wireframe to Solid, Orbit Cinematic (the camera turns once round the model), Colour Sort, Rewind (the model comes apart), Conveyor Slide and Pop In. The line under the controls says what the chosen one does.
+
+Since 0.19.0, Play Build and Make Building Manual also have buttons on the step strip, at its right end, and in the top bar's tools; the start card lists them with Build Tools and the join tool for when you have parts.
 
 The round button records one run as a WebM video. In the desktop app you choose where to save it; in a browser it is downloaded. For a smooth video at any size, an agent can use `play.frames`, which draws every frame and, with ffmpeg installed, makes an MP4.
 
