@@ -474,6 +474,14 @@ The styles are Classic Booklet, Blueprint, Minimal, Playful, Technical Sheet, Ni
 
 With FormDesign installed, tick **Also make manual.fdes and manual.pdf**: the manual is laid out by FormDesign too, so you can open `manual.fdes` there to move things, change the type or add pages. FormBlocks finds FormDesign on the PATH, or set its folder under **Preferences**, **Building**, **FormDesign folder**. The manual's FormDesign template is kept in FormDesign's own templates under `FormBlocks`.
 
+## Play Build
+
+Since 0.18.0, **Shift+P**, or **Play Build** in the **View** group of the menu, plays your model's build as an animation: every part arrives in building order, step by step, without changing the model. A bar above the step strip lets you pick the animation, pause, start again, drag the scrubber to any moment, change the speed, and loop. **Esc** or the cross closes it and the view is as it was; changing the model closes it too.
+
+The 15 animations are Rain Down, Step by Step, Exploded View, Macro Assembly (the camera follows each part in close), Manual Flipbook (each step appears at once, like turning the manual's pages), Layer Sweep, Spiral In, Grow, Scatter and Gather, Wireframe to Solid, Orbit Cinematic (the camera turns once round the model), Colour Sort, Rewind (the model comes apart), Conveyor Slide and Pop In. The line under the controls says what the chosen one does.
+
+The round button records one run as a WebM video. In the desktop app you choose where to save it; in a browser it is downloaded. For a smooth video at any size, an agent can use `play.frames`, which draws every frame and, with ffmpeg installed, makes an MP4.
+
 ## Files
 
 ### The three kinds of model file
@@ -556,6 +564,7 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | Ctrl+Shift+D | Duplicate in place: copies on top of the originals, selected |
 | Shift+B | Build Tools: array, stack, chain, wall, check |
 | Ctrl+Shift+M | Make Building Manual |
+| Shift+P | Play Build: open or close the animation bar |
 | Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut and paste parts as LDraw lines; paste holds the copies under the pointer |
 | Space | Drop the held part or copies |
 | R, Shift+R | Turn a quarter turn about the vertical axis, and back |
