@@ -42,6 +42,18 @@ Two other commands write files of their own and wait for the person like a save:
 
 `model.new` and `model.open` refuse while the open model has unsaved changes ("discard: the open model has unsaved changes"). `formblocks_status` answers `dirty`. Ask the person: save first with `model.save` or `model.save_as`, or pass `discard: true` only once they have said to drop the changes. Never discard to get past the refusal on your own.
 
+## Tabs: several models open
+
+Since 0.21.0 the window keeps up to 24 models open, one per tab, each with its own undo history. Every command works on the model in the active tab.
+
+- `tabs.list` answers `tabs` (each with `id`, `name`, `path`, `dirty`, `parts`, `active`) and `active`.
+- `tabs.new` opens a new tab with an empty model and makes it active; nothing open is touched. Prefer it to `model.new` with `discard` when the open model has work in it.
+- `tabs.switch` with `id` makes that tab active. `tabs.next` and `tabs.prev` step through them.
+- `tabs.close` with `id` refuses while that model has unsaved changes; pass `discard: true` only once the person has said to drop them. Closing the last tab leaves one empty tab.
+- `model.examples` lists the example models in the parts library's models folder, with each one's `path` for `model.open`.
+
+The window opens a file into a new tab unless the active tab is empty. `model.open` from an agent replaces the active tab's model, so call `tabs.new` first when the person wants both kept open.
+
 ## The person's approval
 
 File commands sent from outside the window wait for the person, like changes (`sub-skills/working-with-the-person/SUB-SKILL.md`). `model.save_as` to a path outside the folder of the model's own file asks every time, even when the person has allowed your program always; a model with no file yet has no folder, so its first `model.save_as` always asks. Say where you are about to write before you send it.
