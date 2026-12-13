@@ -15,13 +15,14 @@ const head = (sec: 'colours' | 'details', label: string): string => [
 
 const SHELL = `<div class="ui-app">
 <header class="ui-topbar">
-<div class="ui-menu-wrap"><button class="ui-icon-btn ui-menu-btn" type="button" title="${S.menu}" aria-label="${S.menu}" aria-haspopup="menu" aria-expanded="false">${icon('menu')}</button><div class="ui-menu" role="menu" aria-label="${S.menu}" hidden></div></div>
 <img class="ui-mark" src="/mark.png" width="24" height="24" alt="" decoding="sync">
 <span class="ui-brand">${S.app}</span>
+<div class="ui-menu-wrap"><nav class="ui-menubar" role="menubar" aria-label="${S.menu}"></nav><div class="ui-menu" role="menu" aria-label="${S.menu}" hidden></div></div>
 <span class="ui-docname"><span class="ui-docname-text">${S.untitled}</span><span class="ui-docname-dot" title="${S.unsaved}" aria-label="${S.unsaved}" hidden></span></span>
 <div class="ui-file-tools" role="toolbar" aria-label="${S.region.fileTools}"></div>
 <span class="ui-topbar-fill"></span>
 <div class="ui-topbar-tools" role="toolbar" aria-label="${S.region.editTools}"></div>
+<div class="ui-topbar-end"></div>
 </header>
 <aside class="ui-panel ui-parts" aria-label="${S.region.parts}"></aside>
 <main class="ui-main" aria-label="${S.region.viewport}"><div class="ui-viewport"></div><p class="ui-no-webgl" role="status" hidden>${S.noWebgl}</p><div class="ui-hud"></div></main>
@@ -37,8 +38,9 @@ ${head('details', S.region.details)}<div class="ui-sec-body ui-details" id="ui-s
 export interface ShellHosts {
   root: HTMLElement;
   topbar: HTMLElement;
-  menuButton: HTMLButtonElement;
+  menubar: HTMLElement;
   menu: HTMLElement;
+  end: HTMLElement;
   docName: HTMLElement;
   fileTools: HTMLElement;
   tools: HTMLElement;
@@ -74,8 +76,9 @@ export function mountShell(appHost: HTMLElement): AppContext {
   const hosts: ShellHosts = {
     root,
     topbar: q(root, '.ui-topbar'),
-    menuButton: q<HTMLButtonElement>(root, '.ui-menu-btn'),
+    menubar: q(root, '.ui-menubar'),
     menu: q(root, '.ui-menu'),
+    end: q(root, '.ui-topbar-end'),
     docName: q(root, '.ui-docname'),
     fileTools: q(root, '.ui-file-tools'),
     tools: q(root, '.ui-topbar-tools'),

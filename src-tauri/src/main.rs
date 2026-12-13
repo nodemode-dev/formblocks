@@ -253,6 +253,8 @@ fn open_main(handle: &tauri::AppHandle, port: u16, key: Option<String>) {
     let builder = if place.width > 0.0 { builder.position(place.x, place.y) } else { builder.center() };
     #[cfg(target_os = "macos")]
     let builder = builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
+    #[cfg(not(target_os = "macos"))]
+    let builder = builder.decorations(false);
     let builder = builder.on_page_load(|window, payload| {
         ui_scale::apply(window.as_ref());
         if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {

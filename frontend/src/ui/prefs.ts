@@ -22,6 +22,7 @@ const T = S.prefs;
 
 type Page = 'general' | 'building' | 'appearance' | 'keys' | 'library';
 const PAGES: Page[] = ['general', 'building', 'appearance', 'keys', 'library'];
+const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', appearance: 'palette', keys: 'command', library: 'folder' };
 const ANGLES = ['90', '45', '22.5', '15', '5', '1'] as const;
 const WINDOW_KEYS = new Set(['Tab', 'Shift+Tab', 'Mod+J', 'Shift+F10', 'ContextMenu', 'Mod+R', 'Mod+Shift+R', 'F5', 'F12']);
 
@@ -79,13 +80,20 @@ class Preferences extends Dialog {
   private readonly tabs = new Map<Page, HTMLButtonElement>();
   private page: Page = 'general';
 
+  private readonly rail = el('<div class="ui-pref-rail"></div>');
+  private readonly wire = el('<svg class="ui-pref-wire" aria-hidden="true"><path class="ui-pref-wire-shade"></path><path class="ui-pref-wire-line"></path></svg>');
+  private readonly port = el('<span class="ui-pref-port" aria-hidden="true"></span>');
+  private wireD = '';
+  private wireFrame = 0;
+
   constructor() {
     super(T.title, 'prefs');
     const layout = el('<div class="ui-pref-layout"><div class="ui-pref-pages"></div></div>');
-    layout.prepend(this.nav);
+    this.rail.append(this.nav);
+    this.frame.append(this.rail, this.wire, this.port);
     const holder = q(layout, '.ui-pref-pages');
     for (const p of PAGES) {
-      const tab = el<HTMLButtonElement>(`<button class="ui-pref-tab" type="button" role="tab" id="ui-pref-tab-${p}" aria-controls="ui-pref-page-${p}">${T.pages[p]}</button>`);
+      const tab = el<HTMLButtonElement>(`<button class="ui-pref-tab" type="button" role="tab" id="ui-pref-tab-${p}" aria-controls="ui-pref-page-${p}" title="${T.pages[p]}"><span class="ui-pref-tabicon">${icon(PAGE_ICONS[p])}</span><span class="ui-pref-tablabel">${T.pages[p]}</span></button>`);
       tab.addEventListener('click', () => this.show(p));
       this.nav.append(tab);
       this.tabs.set(p, tab);
@@ -103,6 +111,38 @@ class Preferences extends Dialog {
     this.keys();
     this.library();
     this.show('general');
+    window.addEventListener('resize', () => this.queueWire());
+    this.nav.addEventListener('scroll', () => this.queueWire(), { passive: true });
+  }
+
+  private queueWire(): void {
+    if (!this.wireFrame) this.wireFrame = requestAnimationFrame(() => { this.wireFrame = 0; this.drawWire(); });
+  }
+
+  private drawWire(): void {
+    if (!this.isOpen) return;
+    const F = this.frame.getBoundingClientRect();
+    const tab = this.tabs.get(this.page);
+    if (!F.width || !tab || tab.hidden) return;
+    const T0 = tab.getBoundingClientRect();
+    const R = this.rail.getBoundingClientRect();
+    const H = q(this.frame, '.ui-dialog-head').getBoundingClientRect();
+    const py = Math.round(H.bottom - F.top);
+    const sx = Math.round(T0.right - F.left);
+    const ty = Math.round(T0.top - F.top + T0.height / 2);
+    const trunk = Math.round((R.right - F.left) * 0.45);
+    const dy = py - ty;
+    const r = 10;
+    const dir = dy > 0 ? 1 : -1;
+    const d = Math.abs(dy) < 2 * r
+      ? `M ${sx} ${ty} H ${trunk} V ${py} H -7`
+      : `M ${sx} ${ty} H ${trunk - r} a ${r} ${r} 0 0 ${dir > 0 ? 1 : 0} ${r} ${dir * r} V ${py - dir * r} a ${r} ${r} 0 0 ${dir > 0 ? 0 : 1} ${r} ${dir * r} H -7`;
+    if (d !== this.wireD) {
+      this.wireD = d;
+      for (const p of Array.from(this.wire.querySelectorAll('path'))) p.setAttribute('d', d);
+    }
+    const shift = `translateY(${py}px)`;
+    if (this.port.style.transform !== shift) this.port.style.transform = shift;
   }
 
   private rows(p: Page): HTMLElement { return q(this.pages.get(p) as HTMLElement, '.ui-pref-rows'); }
@@ -499,6 +539,7 @@ class Preferences extends Dialog {
     for (const [name, tab] of this.tabs) tab.setAttribute('aria-selected', String(name === p));
     settleRoving([...this.tabs.values()], this.tabs.get(p));
     this.filter();
+    this.queueWire();
   }
 
   openAt(): void {
@@ -507,6 +548,7 @@ class Preferences extends Dialog {
     this.search.value = '';
     this.show(this.page);
     this.open(this.search);
+    this.queueWire();
   }
 }
 

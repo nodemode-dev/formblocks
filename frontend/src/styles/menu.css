@@ -1,5 +1,9 @@
 .ui-menu { position: absolute; top: calc(100% + var(--space-1)); left: 0; z-index: var(--z-menu); width: var(--menu-w); max-height: calc(100vh - var(--topbar-h) - var(--space-8)); overflow-y: auto; padding: var(--space-1); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-md); background: var(--surface-2); box-shadow: var(--shadow-md); }
 .ui-menu[hidden] { display: none; }
+.ui-menu-find { position: sticky; top: calc(var(--space-1) * -1); z-index: var(--z-raised); padding: var(--space-1) var(--space-1) var(--space-2); background: var(--surface-2); }
+.ui-menu-search { width: 100%; height: var(--ctl-sm); }
+.ui-menu-section[hidden], .ui-menu-none[hidden] { display: none; }
+.ui-menu-none { margin: 0; padding: var(--space-2); color: var(--text-muted); font-size: var(--fs-12); }
 .ui-menu-head { padding: var(--space-2) var(--space-2) var(--space-1); color: var(--text-muted); font-size: var(--fs-11); font-weight: var(--fw-bold); }
 .ui-menu-group { display: flex; flex-direction: column; }
 .ui-menu-sep { height: var(--line-w); margin: var(--space-1) 0; background: var(--line-1); }

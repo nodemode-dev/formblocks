@@ -8,7 +8,7 @@ def _set(name: str, value, field: str) -> dict:
         now = settings.store().update({name: value})
     except settings.SettingsError as exc:
         raise CommandError(str(exc).replace(name, field, 1)) from None
-    return {"snap": now["snap"], "grid_step": now["grid_step"], "overlap": now["overlap"], "overlap_nested": now["overlap_nested"], "show_connectors": now["show_connectors"], "ball_limits": now["ball_limits"]}
+    return {"snap": now["snap"], "grid_step": now["grid_step"], "overlap": now["overlap"], "overlap_nested": now["overlap_nested"], "overlap_marks": now["overlap_marks"], "show_connectors": now["show_connectors"], "ball_limits": now["ball_limits"]}
 
 
 @command(
@@ -92,3 +92,15 @@ def ball_leans(doc, ids: list | None = None) -> dict:
 )
 def overlap_nested(doc, on: bool) -> dict:
     return _set("overlap_nested", on, "on")
+
+
+@command(
+    "overlap.marks",
+    "Overlap Marks",
+    "Choose whether the window outlines parts that overlap another while the overlap check is on: true outlines them (the default), false leaves them unmarked."
+    " Moves into another part are still refused while the check is on; overlap.check still lists the pairs. Kept as the person's setting.",
+    params=(Param("on", "boolean", "true to outline overlapping parts, false to leave them unmarked."),),
+    kind="view",
+)
+def overlap_marks(doc, on: bool) -> dict:
+    return _set("overlap_marks", on, "on")
