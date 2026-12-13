@@ -23,8 +23,9 @@ def fresh_view(model: Model) -> dict:
 
 
 class Document:
-    def __init__(self, store: Path) -> None:
+    def __init__(self, store: Path, tab: str = "1") -> None:
         self.store = store
+        self.tab = tab
         self.lock = threading.RLock()
         self.revision = 0
         self.serial = 0
@@ -149,14 +150,14 @@ class Document:
             self.settle()
             self._bump(None)
             if file is not None:
-                recent.remember(self.store.parent, file, kind)
+                recent.remember(config.data_dir(), file, kind)
 
     def mark_saved(self, file: str | None, kind: str | None) -> None:
         with self.lock:
             if file is not None:
                 self.file, self.file_kind = file, kind
                 self.saved = self.serial
-                recent.remember(self.store.parent, file, kind)
+                recent.remember(config.data_dir(), file, kind)
             self._bump({})
 
     def show_state(self) -> dict:
@@ -214,15 +215,17 @@ class Document:
             "undo": self.history.undo[-1].label if self.history.undo else None,
             "redo": self.history.redo[-1].label if self.history.redo else None,
             "revision": self.revision,
+            "tab": self.tab,
         }
 
     def snapshot(self) -> dict:
         with self.lock:
             return {"model": views.model_json(self.model)} | self.state()
 
-    def changes(self, since: int) -> dict:
+    def changes(self, since: int, tab: str | None = None) -> dict:
         with self.lock:
-            first = None if since > self.revision else self.feed.since(since, self.revision)
+            other = tab is not None and tab != self.tab
+            first = None if other or since > self.revision else self.feed.since(since, self.revision)
             base = {"since": since} | self.state()
             if first is None:
                 return base | {"reset": True, "doc": self.snapshot()}
@@ -289,12 +292,7 @@ class Document:
             self.history = History.from_json(steps.get("history"))
 
 
-_doc: dict = {"value": None}
-_doc_lock = threading.Lock()
-
-
 def document() -> Document:
-    with _doc_lock:
-        if _doc["value"] is None:
-            _doc["value"] = Document(config.data_dir() / FILE_NAME)
-        return _doc["value"]
+    from app.doc.tabs import tabs
+
+    return tabs().active()

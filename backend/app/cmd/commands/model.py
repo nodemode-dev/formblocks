@@ -2,7 +2,7 @@ from app.cmd import args
 from app.cmd.registry import CommandError, Param, command, precheck
 from app.doc import convert, files, recent, views
 from app.doc.model import META, PLACE, SUB, key_of, new_placement
-from app.core import settings
+from app.core import config, settings
 from app.ldraw import Snap
 from app.services import library_host
 
@@ -186,7 +186,22 @@ def tree(doc, submodel: str | None = None) -> dict:
 
 @command("model.recent", "Open Recent", "Read the last ten files opened or saved, newest first, each with whether it still exists.", kind="read")
 def recent_files(doc) -> dict:
-    return {"files": recent.listing(doc.store.parent)}
+    return {"files": recent.listing(config.data_dir())}
+
+
+@command("model.examples", "Example Models", "List the example models that come with the LDraw parts library (its models folder): each one's name and full path, to open with model.open. Empty when the library is not set up.", kind="read")
+def examples(doc) -> dict:
+    found = library_host.service().library()
+    if found is None:
+        return {"examples": []}
+    folder = found.root / "models"
+    if not folder.is_dir():
+        return {"examples": []}
+    rows = []
+    for path in sorted(folder.iterdir(), key=lambda p: p.name.lower()):
+        if path.is_file() and path.suffix.lower() in (".ldr", ".mpd"):
+            rows.append({"name": path.stem, "path": str(path)})
+    return {"examples": rows}
 
 
 @command("model.report", "Open Report", "Read what opening the model reported: lines that could not be read, with their line numbers, and the text encoding.", kind="read")

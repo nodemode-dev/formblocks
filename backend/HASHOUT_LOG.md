@@ -2,6 +2,15 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Tabs · 0.21.0 (app/doc/tabs.py, app/doc/document.py, app/cmd/commands/tabs.py, model.py, app/routers/doc.py)
+
+- `Tabs` holds one `Document` per open tab, at most 24. Tab "1" keeps the old store, `data/open-model.json`, so a data folder from before 0.21.0 opens as one tab with its model; others live in `data/tabs/<id>/`. The order, the active id and the next id are in `open-tabs.json`, so tabs survive a restart. Closing a tab deletes its store; closing the last leaves a fresh tab.
+- `document()` answers the active tab's document, so every command works on the tab shown without knowing about tabs. The single `_doc` and its lock went away with this.
+- The state carries `tab`, and `/api/doc/changes` takes `tab`: a client asking for changes of a tab that is not the active one gets a reset rather than another tab's deltas.
+- `tabs.close` refuses a dirty tab without `discard`, like `model.new`; the window shows the tab and asks before it sends `discard`.
+- The recent-files list is the app's, not a tab's: it is read and written in the data folder (`config.data_dir()`), not beside the tab's store, which would have given each tab its own list.
+- `model.examples` lists `.ldr` and `.mpd` files in the library's `models` folder, for the home page.
+
 ## Overlap marks · 0.20.0 (app/core/settings.py, app/cmd/commands/switches.py, view_switches.py)
 
 `overlap_marks` (on by default, a switch) is the person's choice of whether the window outlines overlapping parts while the overlap check is on; `overlap.marks` sets it and `overlap.marks_toggle` flips it from the engine's own value, as the other status bar switches do. Neither touches `overlap` or what `overlap.check` answers: the marks are drawn by the window, which reads the setting.
