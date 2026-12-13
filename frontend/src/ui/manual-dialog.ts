@@ -15,9 +15,9 @@ const KEY = 'formblocks.manual';
 interface Style { id: string; name: string; description: string; page: number[]; steps_per_page: number; colours: Record<'paper' | 'ink' | 'accent' | 'tint', string> }
 interface Styles { styles: Style[]; formdesign: string | null }
 interface Made { manuals: Array<{ style: string; folder: string }>; folder: string; steps: number }
-interface Kept { style: string; view: string; formdesign: boolean; folder: string }
+interface Kept { style: string; view: string; formdesign: boolean; folder: string; animation?: string }
 
-const FIRST: Kept = { style: 'classic', view: 'corner', formdesign: true, folder: '' };
+const FIRST: Kept = { style: 'classic', view: 'corner', formdesign: true, folder: '', animation: '' };
 
 function kept(): Kept {
   try {
@@ -48,6 +48,7 @@ class ManualDialog extends Dialog {
   private readonly all = el<HTMLInputElement>('<input type="checkbox">');
   private readonly named = el<HTMLInputElement>(`<input class="ui-input" type="text" maxlength="120" spellcheck="false" placeholder="${T.titlePlaceholder}" aria-label="${T.titleLabel}">`);
   private readonly view = el<HTMLSelectElement>(`<select class="ui-input" aria-label="${T.view}"></select>`);
+  private readonly animation = el<HTMLSelectElement>(`<select class="ui-input" aria-label="${T.animation}" title="${T.animationNote}"><option value="">${T.animationNone}</option></select>`);
   private readonly folder = el<HTMLInputElement>(`<input class="ui-input ui-path-input" type="text" spellcheck="false" autocomplete="off" placeholder="${T.folderPlaceholder}" aria-label="${T.folder}">`);
   private readonly choose = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" title="${T.choose}" aria-label="${T.choose}">${icon('folder')}</button>`);
   private readonly fd = el<HTMLInputElement>('<input type="checkbox">');
@@ -77,7 +78,7 @@ class ManualDialog extends Dialog {
     const file = el('<div class="ui-man-file"></div>');
     file.append(this.folder, this.choose);
     setHidden(this.choose, !inDesktop());
-    this.body.append(row(T.style, this.gallery), allRow, row(T.titleLabel, this.named), row(T.view, this.view), row(T.folder, file), this.fdRow, this.note);
+    this.body.append(row(T.style, this.gallery), allRow, row(T.titleLabel, this.named), row(T.view, this.view), row(T.animation, this.animation), row(T.folder, file), this.fdRow, this.note);
     const cancel = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.cancel}</button>`);
     this.foot.append(cancel, this.make);
     cancel.addEventListener('click', () => this.close());
@@ -96,6 +97,17 @@ class ManualDialog extends Dialog {
         return;
       }
       for (const s of this.styles.styles) this.gallery.append(card(s));
+      try {
+        const kinds = ((await api.run('play.kinds', {})).result as { kinds: Array<{ id: string; name: string }> }).kinds;
+        for (const k of kinds) {
+          const o = document.createElement('option');
+          o.value = k.id;
+          o.textContent = k.name;
+          this.animation.append(o);
+        }
+      } catch {
+        this.animation.disabled = true;
+      }
     }
     const k = kept();
     const pickStyle = this.gallery.querySelector<HTMLInputElement>(`input[value="${k.style}"]`) ?? this.gallery.querySelector<HTMLInputElement>('input');
@@ -103,6 +115,7 @@ class ManualDialog extends Dialog {
     this.all.checked = k.style === 'all';
     this.view.value = k.view in T.views ? k.view : 'corner';
     this.fd.checked = k.formdesign;
+    this.animation.value = this.animation.querySelector(`option[value="${k.animation ?? ''}"]`) ? k.animation ?? '' : '';
     if (!this.folder.value) this.folder.value = k.folder;
     setText(this.note, '');
     this.open(this.make);
@@ -138,8 +151,9 @@ class ManualDialog extends Dialog {
     if (!folder) { setText(this.note, T.needFolder); this.folder.focus(); return; }
     const chosen = this.gallery.querySelector<HTMLInputElement>('input:checked')?.value ?? 'classic';
     const style = this.all.checked ? 'all' : chosen;
-    store(KEY, JSON.stringify({ style, view: this.view.value, formdesign: this.fd.checked, folder } satisfies Kept));
+    store(KEY, JSON.stringify({ style, view: this.view.value, formdesign: this.fd.checked, folder, animation: this.animation.value } satisfies Kept));
     const params: Record<string, unknown> = { folder, style, view: this.view.value, formats: this.fd.checked ? ['html', 'formdesign'] : ['html'] };
+    if (this.animation.value) params.animation = this.animation.value;
     const title = this.named.value.trim();
     if (title) params.title = title;
     this.busy = true;

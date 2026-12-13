@@ -1163,7 +1163,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Id | Window | Kind |
 | --- | --- | --- |
 | `manual.styles` | the dialog's style gallery | reads only [our own design] |
-| `manual.make` (folder, style or all, title, view, formats, part_pictures) | Make Building Manual, Make Manual | writes files; needs the window [our own design; S71] |
+| `manual.make` (folder, style or all, title, view, formats, part_pictures, animation since 0.19.0) | Make Building Manual, Make Manual, its Build video choice | writes files; needs the window [our own design; S71] |
 | `manual.install_templates` | none | writes FormDesign templates [S71] |
 
 ### 19.6 Play Build (0.18.0)
@@ -1179,6 +1179,13 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `play.start` (kind, speed, loop), `play.stop` | Play Build bar, Shift+P, Esc | the window only; the model is not changed [our own design] |
 | `play.frame` (path, kind, at, width, height, background, ground, view) | none | writes a PNG; needs the window [our own design] |
 | `play.frames` (folder, kind, speed, fps, video, keep_frames, size and look) | Record writes WebM instead | writes PNG frames and an MP4 with ffmpeg; needs the window [our own design] |
+
+### 19.7 One place to finish a build (0.19.0)
+
+- Play Build and Make Building Manual are in the top bar's tool row and on the step strip, beside the step tools they build on; Play Build's button is lit while its bar is open. [our own design]
+- The start card lists what to do once there are parts: join parts, Build Tools, Play Build and Manual, each with its keys, each running its command. [our own design]
+- `manual.make` takes `animation`, a Play Build kind: the manual's folder also gets a 1280 by 720 video of the build in `video`, shown above the first page of `manual.html` and left out when printing. In the window this is the dialog's Build video choice. [our own design]
+- Lists that scroll keep room for their scroll bar, so rows do not move when one appears. [our own design]
 
 ## 20. Later, described but not in this plan
 

@@ -382,6 +382,8 @@ export const S = {
     newModel: 'New model',
     open: 'Open...',
     recent: 'Recent files',
+    can: 'Once you have parts',
+    canNames: { 'edit.joinTool': 'Join parts', 'build.panel': 'Build Tools', 'view.playBuild': 'Play Build', 'file.manual': 'Manual' } as Record<string, string>,
   },
   hud: {
     path: 'Where you are editing',
@@ -529,6 +531,9 @@ export const S = {
     choose: 'Choose a folder',
     formdesign: 'FormDesign',
     formdesignOn: 'Also make manual.fdes and manual.pdf',
+    animation: 'Build video',
+    animationNone: 'None',
+    animationNote: 'A Play Build video of the model, shown at the top of manual.html.',
     formdesignMissing: 'FormDesign was not found, so only manual.html is made. Set its folder in Preferences to add .fdes and .pdf.',
     perPage: '{n} steps a page',
     onePage: 'One step a page',

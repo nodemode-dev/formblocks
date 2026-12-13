@@ -98,7 +98,7 @@ onShellMounted(({ hosts }) => {
   };
   fadeWatchers.add(paintFade);
   paintFade();
-  q(strip, '.ui-strip-tools').append(fade, brk);
+  q(strip, '.ui-strip-tools').append(fade, brk, button('view.playBuild'), button('file.manual'));
   setAttr(chips, 'aria-label', S.region.strip);
 
   chips.addEventListener('click', (e) => {

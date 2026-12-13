@@ -36,6 +36,16 @@ let kinds: Kind[] = [];
 let opened = false;
 let shownPlaying: boolean | null = null;
 
+export const playOpen = (): boolean => opened;
+const openWatchers = new Set<() => void>();
+export function onPlayOpen(fn: () => void): void {
+  openWatchers.add(fn);
+}
+function setOpened(on: boolean): void {
+  opened = on;
+  for (const fn of openWatchers) fn();
+}
+
 function els(): { kind: HTMLSelectElement; toggle: HTMLButtonElement; restart: HTMLButtonElement; scrub: HTMLInputElement; time: HTMLElement; speed: HTMLSelectElement; loop: HTMLInputElement; record: HTMLButtonElement; note: HTMLElement; label: HTMLElement } {
   const b = bar as HTMLElement;
   return {
@@ -117,13 +127,13 @@ export async function openPlay(kind?: PlayKind): Promise<void> {
   if (!bar) return;
   await loadKinds();
   setHidden(bar, false);
-  opened = true;
+  setOpened(true);
   startPlay(kind);
 }
 
 export function closePlay(): void {
   if (!bar || !opened) return;
-  opened = false;
+  setOpened(false);
   viewExtras()?.player.stop();
   setHidden(bar, true);
 }

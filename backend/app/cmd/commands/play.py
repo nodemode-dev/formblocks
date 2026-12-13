@@ -155,7 +155,14 @@ def frames(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_f
         raise CommandError(str(err)) from None
     if not where.parent.is_dir():
         raise CommandError("folder: %s does not exist, so the folder cannot be made in it." % where.parent)
+    name = (video or "build-%s.mp4" % chosen).strip()
+    if "/" in name or "\\" in name or not name.lower().endswith(".mp4"):
+        raise CommandError("video is a file name ending in .mp4, without a folder.")
     spec = _look(doc, width, height, background, ground, view)
+    return render_video(doc, where, chosen, pace, rate, spec, name, keep_frames)
+
+
+def render_video(doc, where: Path, chosen: str, pace: float, rate: int, spec: dict, name: str, keep_frames) -> dict:
     info = _info(doc, chosen)
     count = max(2, round(info["duration"] / pace * rate))
     if count > FRAMES_MAX:
@@ -170,9 +177,6 @@ def frames(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_f
     tool = shutil.which("ffmpeg")
     if tool is None:
         return {**out, "video": None, "note": "ffmpeg was not found, so only the frames were written; any video editor can join them."}
-    name = (video or "build-%s.mp4" % chosen).strip()
-    if "/" in name or "\\" in name or not name.lower().endswith(".mp4"):
-        raise CommandError("video is a file name ending in .mp4, without a folder.")
     movie = where / name
     run = subprocess.run([tool, "-y", "-loglevel", "error", "-framerate", str(rate), "-i", str(where / "frame-%04d.png"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", str(movie)], capture_output=True, text=True, timeout=600)
     if run.returncode != 0:

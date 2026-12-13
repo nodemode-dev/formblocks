@@ -44,10 +44,12 @@ def _item(style: dict, item: dict) -> str:
     return ""
 
 
-def render(book: dict, style: dict, title: str) -> str:
+def render(book: dict, style: dict, title: str, video: str | None = None) -> str:
     w, h = book["size"]
     paper = style["palette"]["paper"]
     pages = []
+    if video:
+        pages.append('<section class="watch"><video src="%s" controls preload="metadata" playsinline></video><p>Watch the build</p></section>' % escape(video, quote=True))
     for page in book["pages"]:
         body = "".join(_item(style, item) for item in page["items"])
         pages.append('<section class="page">%s</section>' % body)
@@ -66,7 +68,11 @@ body { margin: 0; padding: 16px 0; }
 .page .r, .page .t, .page img { position: absolute; box-sizing: border-box; }
 .page .t { white-space: nowrap; overflow: hidden; line-height: 1.2; }
 .page img { object-fit: contain; }
+.watch { width: %(w)spt; margin: 0 auto 16px; color: #ffffff; font: 13px system-ui, sans-serif; text-align: center; }
+.watch video { display: block; width: 100%%; border-radius: 4px; background: #000000; }
+.watch p { margin: 6px 0 0; }
 @media print {
+  .watch { display: none; }
   html { background: none; }
   body { padding: 0; }
   .page { margin: 0; box-shadow: none; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

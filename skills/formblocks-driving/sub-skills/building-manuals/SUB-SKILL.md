@@ -41,6 +41,7 @@ Read `manual.styles` for the exact sizes rather than relying on this table.
 | `view` | `corner`, `front`, `back`, `left`, `right`, `top`, `step` (each step's own camera) or `current` | `corner` |
 | `formats` | `html`, `formdesign`, or both | both, FormDesign only when found |
 | `part_pictures` | draw each part in its colour for the HTML callouts | true |
+| `animation` | a Play Build kind (`play.kinds`): also a 1280 by 720 build video in `video/`, shown at the top of `manual.html` (since 0.19.0) | none |
 
 It writes `manual.html` (open it in a browser; it prints at the page size), pictures under `pictures/` and part pictures under `parts/`; with FormDesign, also `manual.fdes` and `manual.pdf`, and the style's template in FormDesign's `Templates/FormBlocks` folder. The answer gives `steps`, `parts`, `kinds`, and for each manual its `style`, `folder`, `pages`, the files `written`, and `formdesign` (`filled` picture slots, `warnings`, or an `error`). When FormDesign was not found, `note` says so; tell the person and offer `formdesign_path` (`settings.set`) or the Preferences field.
 

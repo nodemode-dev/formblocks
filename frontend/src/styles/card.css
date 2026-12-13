@@ -30,6 +30,12 @@
 .ui-start-mark { width: var(--mark); height: var(--mark); flex: none; }
 .ui-start-card .ui-btn .ui-icon { color: var(--accent-color); }
 .ui-start-recent-box[hidden] { display: none; }
+.ui-start-can { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
+.ui-start-can-row { display: grid; grid-template-columns: var(--icon) minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); height: var(--ctl-md); padding: 0 var(--space-2); border: var(--line-w) solid var(--line-1); border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); font-size: var(--fs-12); text-align: left; cursor: pointer; }
+.ui-start-can-row:hover { background: var(--surface-1); }
+.ui-start-can-row svg { width: var(--icon); height: var(--icon); color: var(--accent-color); }
+.ui-start-can-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-start-can-key { color: var(--text-muted); font-family: inherit; font-size: var(--fs-11); white-space: nowrap; }
 
 .ui-hud-path { position: absolute; top: var(--hud-pad); left: var(--hud-pad); display: flex; align-items: center; max-width: calc(100% - var(--hud-pad) * 2 - var(--cell-w) * 2); padding: var(--hair-gap); border: var(--line-w) solid var(--line-2); border-radius: var(--radius); background: var(--hud-bg); }
 .ui-hud-path[hidden] { display: none; }

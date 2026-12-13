@@ -7,6 +7,7 @@ import { el, q, setAttr, setClass, setDisabled, setHidden, setHtml, setTitle } f
 import { icon } from './icons';
 import { hideToolOn, onHideTool } from './hide-tool';
 import { buildOpen } from './build-panel';
+import { onPlayOpen, playOpen } from './play-bar';
 import { joining } from './join-tool';
 import { onNotice } from './notice';
 import { cancelPick, holding, pivotTool } from './placing';
@@ -77,6 +78,8 @@ const TOOLS: Tool[] = [
   { id: 'edit.pivotTool', icon: 'pivot', on: pivotTool },
   { id: 'edit.joinTool', icon: 'join', on: joining },
   { id: 'build.panel', icon: 'build', on: buildOpen },
+  { id: 'view.playBuild', icon: 'playBuild', on: playOpen },
+  { id: 'file.manual', icon: 'book' },
   { id: 'edit.hideTool', icon: 'eyeOff', on: hideToolOn },
   { id: 'select.pickMode', icon: 'pick' },
 ];
@@ -128,7 +131,7 @@ function toolRow(fill_: HTMLElement): void {
         const on = t.on();
         setClass(b, 'is-on', on);
         setAttr(b, 'aria-pressed', String(on));
-      } else {
+      } else if (t.id === 'select.pickMode') {
         setClass(b, 'is-on', pickMode !== 'one');
         setAttr(b, 'aria-description', E.pickModes[pickMode] ?? pickMode);
       }
@@ -155,7 +158,7 @@ function toolRow(fill_: HTMLElement): void {
       icon: t.icon,
       keys: commands.get(t.id)?.keys,
       hint: toolTitle(t),
-      on: t.on ? t.on() : pickMode !== 'one',
+      on: t.on ? t.on() : t.id === 'select.pickMode' && pickMode !== 'one',
       run: () => { useTool(t); later(); },
     }));
     openRowMenu(list, { x: r.left, y: r.bottom }, fold, T.tools);
@@ -164,6 +167,7 @@ function toolRow(fill_: HTMLElement): void {
   commands.onKeys(later);
   onHandles(later);
   onHideTool(later);
+  onPlayOpen(later);
   docStore.onChange(later);
   for (const type of ['keyup', 'pointerup'] as const) document.addEventListener(type, later, true);
   paint();

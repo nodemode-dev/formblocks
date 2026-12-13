@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 from app.cmd.commands import picture as pictures
+from app.cmd.commands import play as play_commands
 from app.cmd.registry import CommandError, Param, command, precheck
 from app.core import settings
 from app.doc import files, views
@@ -92,11 +93,13 @@ def manual_styles(doc) -> dict:
         Param("view", "string", "corner (the default), front, back, left, right or top fitted to the model, step for each step's own camera, or current for the camera as the person left it.", False, 12),
         Param("formats", "array", "Which to make: html, formdesign, or both (the default; formdesign only when FormDesign is found).", False, 2, items="string", min_items=1),
         Param("part_pictures", "boolean", "Draw each part in its colour for the HTML callouts and parts list; true when left out.", False),
+        Param("animation", "string", "A Play Build kind from play.kinds, such as rain or exploded: also make a 1280 by 720 video of the build in the folder (MP4 with ffmpeg, else its frames) and show it at the top of manual.html; none when left out.", False, 20),
     ),
     kind="file",
 )
-def make(doc, folder: str, style=None, title=None, view=None, formats=None, part_pictures=None) -> dict:
+def make(doc, folder: str, style=None, title=None, view=None, formats=None, part_pictures=None, animation=None) -> dict:
     chosen = _style_list(style)
+    playing = play_commands._kind(animation) if animation else None
     where = _folder(folder)
     shown = (view or "corner").strip().lower()
     if shown not in VIEWS:
@@ -123,6 +126,10 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
                 thumbs[(row.part, row.code)] = target.relative_to(where).as_posix()
             except PictureProblem:
                 pass
+    film = None
+    if playing:
+        look = play_commands._look(doc, None, None, None, None, "corner" if shown == "step" else shown)
+        film = play_commands.render_video(doc, where / "video", playing, 1.0, 30, look, "build-%s.mp4" % playing, False)
     drawn: dict[str, list[Path]] = {}
     made = []
     for st in chosen:
@@ -152,7 +159,8 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
         record = {"style": st["id"], "folder": str(out), "pages": len(laid["pages"]), "written": []}
         if "html" in asked:
             page = out / "manual.html"
-            page.write_text(html.render(laid, st, book.title), encoding="utf-8")
+            movie = Path(os.path.relpath(film["video"], out)).as_posix() if film and film.get("video") else None
+            page.write_text(html.render(laid, st, book.title, movie), encoding="utf-8")
             record["written"].append(str(page))
         if "formdesign" in asked and tool is not None:
             tpl = formdesign.template(laid, st, book.title)
@@ -167,6 +175,7 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
     return {
         "title": book.title, "steps": len(book.steps), "parts": book.parts, "kinds": len(book.bom), "folder": str(where), "manuals": made,
         "formdesign": str(tool) if tool else None,
+        "animation": film,
         "note": None if tool else "FormDesign was not found, so only manual.html was written; print it from a browser for a PDF, or set formdesign_path for .fdes and .pdf.",
     }
 
@@ -178,9 +187,11 @@ def _thumbed(row: Row, thumbs: dict, root: Path, out: Path) -> Row:
 
 
 @precheck("manual.make")
-def make_first(doc, folder: str, style=None, title=None, view=None, formats=None, part_pictures=None) -> None:
+def make_first(doc, folder: str, style=None, title=None, view=None, formats=None, part_pictures=None, animation=None) -> None:
     _style_list(style)
     _folder(folder)
+    if animation:
+        play_commands._kind(animation)
     if not broker.window_open():
         raise CommandError(NO_WINDOW)
 
