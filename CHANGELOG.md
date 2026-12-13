@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.20.0 · 2026-12-13
+
+The twentieth version gives FormBlocks the Form family's window: real menus, its own window buttons, and a Settings gear.
+
+Added
+
+- A menu bar: File, Edit, View, Select, Model, Step, Window and Help, in place of the menu button. Every menu opens with a search box that finds any command, the window's and the engine's, and Enter runs the first match.
+- On a Mac, in the desktop app, the menus are in the system menu bar with their keys, and the window draws no menu row.
+- On Windows and Linux, the desktop app draws its own minimize, maximize and close buttons at the right of the top bar, and the window is dragged from the top bar, as the other Form apps do.
+- A Settings gear at the right end of the top bar opens Preferences. Its pages are on a rail beside the dialog, joined to it by a wire that follows the page you are on.
+- **Overlap marks** switch (Marks in the status bar, Overlap Marks in the View menu): hides the outlines on overlapping parts and keeps the overlap check.
+
+Fixed
+
+- On a Mac, the window's red, yellow and green buttons no longer cover the menu and the FormBlocks mark.
+- The overlap outlines no longer come back a moment after you edit the model, once their switch is off.
+- The top bar's tools no longer overlap one another when the window is narrow; they fold into the Tools button when they do not fit.
+
+- Run for this version: the engine's tests, the type check, the window build, `./formblocks agents check`, `cargo check` of the desktop shell.
+  - In headless Chrome under 4x CPU: the menu bar, moving between menus, the command search, the gear and the Preferences rail and wire, and the Marks switch; no console errors; the only layout shift was the search results reflowing as the box is filled by a script.
+  - The macOS layout checked by setting its classes in the browser.
+- Not run: the desktop app on any system, so the system menu bar on a Mac and the window buttons on Windows and Linux were not seen working.
+
 ## v0.19.0 · 2026-12-13
 
 The nineteenth version brings the building features of 0.13.0 to 0.18.0 together.
