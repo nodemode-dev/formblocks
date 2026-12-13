@@ -43,6 +43,17 @@ export async function writePicture(blob: Blob, path: string): Promise<Written> {
   return await res.json() as Written;
 }
 
+export async function writeVideo(blob: Blob, path: string): Promise<{ written: string; bytes: number }> {
+  const res = await send(`/api/picture/video?path=${encodeURIComponent(path)}`, blob);
+  if (!res.ok) throw new ApiError(res.status, await reason(res));
+  return await res.json() as { written: string; bytes: number };
+}
+
+export async function answerInfo(id: string, info: Record<string, unknown> | null, error: string | null): Promise<void> {
+  const query = error ? `?error=${encodeURIComponent(error.slice(0, 400))}` : '';
+  await send(`/api/picture/info/${encodeURIComponent(id)}${query}`, info ? new Blob([JSON.stringify(info)], { type: 'application/json' }) : null);
+}
+
 export async function answerPicture(id: string, blob: Blob | null, error: string | null): Promise<void> {
   const query = error ? `?error=${encodeURIComponent(error.slice(0, 400))}` : '';
   await send(`/api/picture/answer/${encodeURIComponent(id)}${query}`, blob);
