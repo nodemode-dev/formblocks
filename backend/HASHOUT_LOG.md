@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A manual with its build video · 0.19.0 (app/cmd/commands/manual.py, play.py, app/manual/html.py)
+
+`play.frames`' frame drawing and ffmpeg join moved into `play.render_video` so `manual.make animation=<kind>` can make the same video into the manual's `video` folder, always 1280 by 720 at 30 frames a second and with the frames removed after. The video is made once, before the styles, and every style's `manual.html` points to it relatively, in a block above the first page that print hides. The view follows the manual's own, except `step`, which Play Build does not have, and which becomes `corner`. FormDesign's PDF does not get the video: a PDF cannot play it.
+
 ## Play Build · 0.18.0 (app/cmd/commands/play.py, app/services/play.py, app/services/picture.py, app/routers/picture.py)
 
 The animations live in the window (`frontend/src/view/play.ts`); the engine only names the kinds, starts and stops the window's player with a `play` live message, and asks for frames through the picture broker with a `play` field in the spec. The kind list in `services/play.py` is what agents and the bar's names read, and the window refuses an id it does not know, so the two lists must be changed together.
