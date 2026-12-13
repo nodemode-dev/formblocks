@@ -1,6 +1,12 @@
 import * as THREE from 'three';
 import type { SceneStats } from './model-scene';
 import { drawPicture, type PictureHost, type PictureSpec } from './picture';
+import type { PlayKind } from './play';
+import { Player } from './player';
+
+export interface PlayFrameSpec extends PictureSpec {
+  play: { kind: PlayKind; at: number };
+}
 
 export interface ViewStats extends SceneStats {
   calls: number;
@@ -16,6 +22,8 @@ export interface ExtrasHost extends PictureHost {
 
 export interface ViewExtras {
   picture(spec: PictureSpec): Promise<Blob>;
+  playFrame(spec: PlayFrameSpec): Promise<Blob>;
+  player: Player;
   size(): { width: number; height: number };
   setFade(on: boolean): void;
   setLastStep(step: number | null): void;
@@ -53,8 +61,15 @@ export function whenExtras(fn: (x: ViewExtras) => void): void {
 }
 
 export function bindExtras(host: ExtrasHost): ViewExtras {
+  const player = new Player(host);
   const extras: ViewExtras = {
     picture: (spec) => drawPicture(host, spec),
+    player,
+    playFrame(spec) {
+      const view = spec.view ?? 'current';
+      const pose = player.framePose(spec.play.kind, spec.play.at, view, spec.width / spec.height);
+      return drawPicture(host, { ...spec, step: 'all', pose: pose ?? spec.pose ?? null }).finally(() => player.afterFrame());
+    },
     size: () => host.size(),
     setFade(on) {
       host.model.setFade(on);
