@@ -1,0 +1,93 @@
+.ui-hud > .ui-play-bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--hud-pad) + var(--ctl-md) + var(--space-2));
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: min(calc(var(--cell-w) * 9), calc(100% - var(--hud-pad) * 2 - var(--ctl-md) * 3));
+  padding: var(--space-2) var(--space-3);
+  border: var(--line-w) solid var(--line-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-md);
+  transform: translateX(-50%);
+}
+
+.ui-hud > .ui-play-bar[hidden] {
+  display: none;
+}
+
+.ui-play-row {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--cell-w) * 1.5)) auto auto minmax(calc(var(--cell-w) * 1.2), 1fr) auto auto auto auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--ctl-md);
+}
+
+.ui-play-kind, .ui-play-speed {
+  width: 100%;
+  height: var(--ctl-sm);
+  font-size: var(--fs-12);
+}
+
+.ui-play-bar .ui-play-speed {
+  width: auto;
+  min-width: 0;
+}
+
+.ui-play-scrub {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--accent-color);
+}
+
+.ui-play-time {
+  color: var(--text-secondary);
+  font-size: var(--fs-11);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+  min-width: 9ch;
+}
+
+.ui-play-loop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--fs-12);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ui-play-bar .ui-icon-btn.ui-on {
+  color: var(--accent-color);
+}
+
+.ui-play-bar .ui-icon-btn.ui-rec {
+  color: var(--danger-text);
+}
+
+.ui-play-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: calc(var(--fs-11) * var(--lh));
+}
+
+.ui-play-note, .ui-play-label {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--fs-11);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-play-label {
+  min-width: calc(var(--num-w) * 2.4);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

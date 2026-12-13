@@ -1166,6 +1166,20 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `manual.make` (folder, style or all, title, view, formats, part_pictures) | Make Building Manual, Make Manual | writes files; needs the window [our own design; S71] |
 | `manual.install_templates` | none | writes FormDesign templates [S71] |
 
+### 19.6 Play Build (0.18.0)
+
+- Play Build (Shift+P, the View group of the command palette) animates the build of the submodel being edited without changing it. Parts arrive in building order: by step, then in the order they were placed. A bar above the step strip holds the kind, play and pause, start again, a scrubber, the time, speed (0.25 to 4 times), loop, Record and close; it is built once, and its text changes in place within reserved widths. Esc, the close button, `play.stop` or any change to the model ends it and the view returns as it was. [our own design]
+- 15 kinds: rain down, step by step, exploded view, macro assembly (the camera close to each arriving part), manual flipbook (each step at once with earlier steps faded), layer sweep, spiral in, grow, scatter and gather, wireframe to solid, orbit cinematic (one turn of the camera), colour sort, rewind (disassembly in reverse order), conveyor slide and pop in. Each kind's length follows the number of parts, from about 4 to about 40 seconds at 1 times. [our own design]
+- The animation is drawn by the window from the same parts the view draws; nothing is copied. A frame is a pose and a tint for every part, a function of time, so any moment can be drawn again exactly. [our own design]
+- Record writes a WebM video of one run from the window's canvas, through the save dialog in the desktop app or as a download in a browser. `play.frames` draws every frame through the window at the size asked and, with ffmpeg on the PATH, joins them into an H.264 MP4, so a video is smooth whatever the computer. [our own design]
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `play.kinds` | the bar's kind list | reads only [our own design] |
+| `play.start` (kind, speed, loop), `play.stop` | Play Build bar, Shift+P, Esc | the window only; the model is not changed [our own design] |
+| `play.frame` (path, kind, at, width, height, background, ground, view) | none | writes a PNG; needs the window [our own design] |
+| `play.frames` (folder, kind, speed, fps, video, keep_frames, size and look) | Record writes WebM instead | writes PNG frames and an MP4 with ffmpeg; needs the window [our own design] |
+
 ## 20. Later, described but not in this plan
 
 These are outside FormBlocks 0.x. Each is described here so a later plan can pick it up from the same public sources; none of it is built in this pass. Each would be new commands in the same catalogue, reaching the window, the command line and the MCP tools together. [our own design]

@@ -1,7 +1,9 @@
 import { live } from '../io/live';
 import type { ViewName } from '../view/doc-types';
 import { docStore } from './doc-store';
-import { answerPicture, drawn, viewSize, type PictureSpec } from './picture-core';
+import { viewExtras } from '../view/extras';
+import { PLAY_KINDS, type PlayKind } from '../view/play';
+import { answerInfo, answerPicture, drawn, viewSize, type PictureSpec } from './picture-core';
 import { thumbnail } from './side-panel';
 
 const CATCH_UP_MS = 10000;
@@ -23,6 +25,27 @@ interface Asked {
   pose?: PictureSpec['pose'];
   part?: string | null;
   colour?: number | null;
+  play?: { kind: string; at: number } | null;
+  info?: boolean;
+}
+
+function playKind(kind: string): PlayKind {
+  if (!(PLAY_KINDS as readonly string[]).includes(kind)) throw new Error(`There is no Play Build kind called ${kind}.`);
+  return kind as PlayKind;
+}
+
+async function servePlay(id: string, asked: Asked, play: { kind: string; at: number }): Promise<void> {
+  const extras = viewExtras();
+  if (!extras) throw new Error('The 3D view is not open in this window.');
+  const kind = playKind(play.kind);
+  await caughtUp(asked.revision);
+  await extras.ready();
+  if (asked.info) {
+    await answerInfo(id, extras.player.info(kind), null);
+    return;
+  }
+  const blob = await extras.playFrame({ ...specOf(asked), play: { kind, at: play.at } });
+  await answerPicture(id, blob, null);
 }
 
 function caughtUp(revision: number): Promise<void> {
@@ -45,6 +68,10 @@ function specOf(a: Asked): PictureSpec {
 
 async function serve(id: string, asked: Asked): Promise<void> {
   try {
+    if (asked.play) {
+      await servePlay(id, asked, asked.play);
+      return;
+    }
     if (asked.part) {
       const url = await thumbnail(asked.part, asked.colour ?? 16, asked.width ?? PART_PX);
       await answerPicture(id, await (await fetch(url)).blob(), null);
@@ -54,7 +81,9 @@ async function serve(id: string, asked: Asked): Promise<void> {
     const blob = await drawn(specOf(asked));
     await answerPicture(id, blob, null);
   } catch (err) {
-    await answerPicture(id, null, err instanceof Error ? err.message : String(err)).catch(() => undefined);
+    const why = err instanceof Error ? err.message : String(err);
+    if (asked.info) await answerInfo(id, null, why).catch(() => undefined);
+    else await answerPicture(id, null, why).catch(() => undefined);
   }
 }
 

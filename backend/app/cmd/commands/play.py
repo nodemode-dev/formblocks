@@ -1,0 +1,191 @@
+import shutil
+import subprocess
+from pathlib import Path
+
+from app.cmd.commands import picture as pictures
+from app.cmd.registry import CommandError, Param, command, precheck
+from app.doc import events, files
+from app.services import play
+from app.services.picture import NO_WINDOW, PictureProblem, broker
+
+FPS_MIN = 6
+FPS_MAX = 60
+FRAMES_MAX = 3600
+DEFAULT_SIZE = (1280, 720)
+
+KIND = Param("kind", "string", "One of the kinds play.kinds lists, such as rain, exploded, macro or flipbook; rain when left out.", False, 20)
+SPEED = Param("speed", "number", "%g to %g times the kind's own pace; 1 when left out." % (play.SPEED_MIN, play.SPEED_MAX), False)
+FRAME_LOOK = (
+    Param("width", "integer", "Width in pixels, %d to %d; %d when left out." % (pictures.SIDE_MIN, pictures.SIDE_MAX, DEFAULT_SIZE[0]), False),
+    Param("height", "integer", "Height in pixels, %d to %d; %d when left out." % (pictures.SIDE_MIN, pictures.SIDE_MAX, DEFAULT_SIZE[1]), False),
+    Param("background", "string", "scene, white or transparent; scene when left out.", False, 12),
+    Param("ground", "boolean", "Draw the ground grid; true when left out.", False),
+    Param("view", "string", "current for the camera as the person left it, or front, back, left, right, top, bottom or corner fitted to the model; corner when left out. The macro and orbit kinds move the camera from there.", False, 12),
+)
+
+
+def _kind(value) -> str:
+    chosen = (value or "rain").strip().lower()
+    if chosen not in play.IDS:
+        raise CommandError("kind is one of %s." % ", ".join(play.IDS))
+    return chosen
+
+
+def _speed(value) -> float:
+    if value is None:
+        return 1.0
+    if not play.SPEED_MIN <= float(value) <= play.SPEED_MAX:
+        raise CommandError("speed is %g to %g, not %g." % (play.SPEED_MIN, play.SPEED_MAX, float(value)))
+    return float(value)
+
+
+def _look(doc, width, height, background, ground, view) -> dict:
+    if (width is None) != (height is None):
+        raise CommandError("width and height: give both, or neither for %d by %d." % DEFAULT_SIZE)
+    shown = (view or "corner").strip().lower()
+    if shown == "step":
+        raise CommandError("view is current, front, back, left, right, top, bottom or corner for Play Build.")
+    spec = pictures._spec(doc, width or DEFAULT_SIZE[0], height or DEFAULT_SIZE[1], None, background, ground, shown, None)
+    return spec
+
+
+def _ask(doc, spec: dict, kind: str, at: float) -> bytes:
+    asked = dict(spec, step="all", revision=doc.revision, play={"kind": kind, "at": at})
+    try:
+        with pictures._unlocked(doc):
+            return broker.ask(asked)
+    except PictureProblem as err:
+        raise CommandError(str(err)) from None
+
+
+def _info(doc, kind: str) -> dict:
+    try:
+        with pictures._unlocked(doc):
+            found = broker.ask_json({"play": {"kind": kind, "at": 0}, "revision": doc.revision})
+    except PictureProblem as err:
+        raise CommandError(str(err)) from None
+    duration = found.get("duration")
+    if not isinstance(duration, (int, float)) or duration <= 0:
+        raise CommandError("The window did not say how long the animation is.")
+    return {"duration": float(duration), "parts": int(found.get("parts") or 0)}
+
+
+def _window() -> None:
+    if not broker.window_open():
+        raise CommandError(NO_WINDOW)
+
+
+@command("play.kinds", "Play Build Kinds", "List the Play Build animation kinds: each one's id, name and what it looks like.", kind="read")
+def kinds(doc) -> dict:
+    return {"kinds": [{"id": k, "name": n, "description": d} for k, n, d in play.KINDS], "ffmpeg": shutil.which("ffmpeg") is not None}
+
+
+@command(
+    "play.start",
+    "Play Build",
+    "Play the model's build as an animation in the open window: every part of the submodel being edited arrives in building order in the kind chosen (rain down, exploded view closing, macro close-ups, the manual as a flipbook, and more; see play.kinds). The model is not changed; play.stop, Esc or any edit ends it and puts the view back.",
+    params=(KIND, SPEED, Param("loop", "boolean", "Start again at the end until stopped; false when left out.", False)),
+    kind="read",
+)
+def start(doc, kind=None, speed=None, loop=None) -> dict:
+    chosen = _kind(kind)
+    pace = _speed(speed)
+    events.to_windows({"type": "play", "action": "start", "kind": chosen, "speed": pace, "loop": bool(loop)})
+    return {"kind": chosen, "speed": pace, "loop": bool(loop), "parts": len(doc.model.ids(doc.editing))}
+
+
+@precheck("play.start")
+def start_first(doc, kind=None, speed=None, loop=None) -> None:
+    _kind(kind)
+    _speed(speed)
+    _window()
+
+
+@command("play.stop", "Stop Play Build", "Stop a Play Build animation in the window and show the model as it was.", kind="read")
+def stop(doc) -> dict:
+    events.to_windows({"type": "play", "action": "stop"})
+    return {"stopped": True}
+
+
+@command(
+    "play.frame",
+    "Play Build Frame",
+    "Save one frame of a Play Build animation as a PNG: at 0 the start, at 1 the end, at 0.5 halfway. An agent can look at it to check how a kind looks on this model. Needs the window open, which draws it.",
+    params=(Param("path", "string", "The full path of the PNG to write, in a folder that exists.", True, 4096), KIND, Param("at", "number", "How far through, 0 to 1; 0.5 when left out.", False)) + FRAME_LOOK,
+    kind="file",
+)
+def frame(doc, path: str, kind=None, at=None, width=None, height=None, background=None, ground=None, view=None) -> dict:
+    chosen = _kind(kind)
+    where = 0.5 if at is None else float(at)
+    if not 0 <= where <= 1:
+        raise CommandError("at is 0 to 1, not %g." % where)
+    data = _ask(doc, _look(doc, width, height, background, ground, view), chosen, where)
+    return {**pictures._write(path, data, "path"), "kind": chosen, "at": where}
+
+
+@precheck("play.frame")
+def frame_first(doc, path: str, kind=None, at=None, width=None, height=None, background=None, ground=None, view=None) -> None:
+    _kind(kind)
+    _window()
+
+
+@command(
+    "play.frames",
+    "Save Play Build Video",
+    "Save a whole Play Build animation as numbered PNG frames, frame-0001.png and on, in a folder, and, when ffmpeg is on the PATH, as an MP4 video beside them. The window draws every frame at the size asked, so the video is smooth whatever the computer's speed. Needs the window open.",
+    params=(
+        Param("folder", "string", "The full path of the folder to write; made when it does not exist, in a folder that does.", True, 4096),
+        KIND,
+        SPEED,
+        Param("fps", "integer", "Frames a second, %d to %d; 30 when left out." % (FPS_MIN, FPS_MAX), False),
+        Param("video", "string", "The MP4 file's name in the folder, such as build.mp4; build-<kind>.mp4 when left out. Written only when ffmpeg is found.", False, 200),
+        Param("keep_frames", "boolean", "Keep the PNG frames after the MP4 is made; true when left out, and always when there is no ffmpeg.", False),
+    ) + FRAME_LOOK,
+    kind="file",
+)
+def frames(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_frames=None, width=None, height=None, background=None, ground=None, view=None) -> dict:
+    chosen = _kind(kind)
+    pace = _speed(speed)
+    rate = 30 if fps is None else int(fps)
+    if not FPS_MIN <= rate <= FPS_MAX:
+        raise CommandError("fps is %d to %d, not %d." % (FPS_MIN, FPS_MAX, rate))
+    try:
+        where = files.resolve(folder, "folder")
+    except files.FileProblem as err:
+        raise CommandError(str(err)) from None
+    if not where.parent.is_dir():
+        raise CommandError("folder: %s does not exist, so the folder cannot be made in it." % where.parent)
+    spec = _look(doc, width, height, background, ground, view)
+    info = _info(doc, chosen)
+    count = max(2, round(info["duration"] / pace * rate))
+    if count > FRAMES_MAX:
+        raise CommandError("That is %d frames; at most %d are saved at once. Raise speed or lower fps." % (count, FRAMES_MAX))
+    where.mkdir(exist_ok=True)
+    written = []
+    for i in range(count):
+        target = where / ("frame-%04d.png" % (i + 1))
+        files.write(target, _ask(doc, spec, chosen, i / (count - 1)), "folder")
+        written.append(target)
+    out = {"kind": chosen, "folder": str(where), "frames": count, "fps": rate, "seconds": round(count / rate, 2), "parts": info["parts"]}
+    tool = shutil.which("ffmpeg")
+    if tool is None:
+        return {**out, "video": None, "note": "ffmpeg was not found, so only the frames were written; any video editor can join them."}
+    name = (video or "build-%s.mp4" % chosen).strip()
+    if "/" in name or "\\" in name or not name.lower().endswith(".mp4"):
+        raise CommandError("video is a file name ending in .mp4, without a folder.")
+    movie = where / name
+    run = subprocess.run([tool, "-y", "-loglevel", "error", "-framerate", str(rate), "-i", str(where / "frame-%04d.png"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", str(movie)], capture_output=True, text=True, timeout=600)
+    if run.returncode != 0:
+        return {**out, "video": None, "note": "ffmpeg could not make the video: %s" % (run.stderr.strip().splitlines() or ["no reason given"])[-1]}
+    if keep_frames is False:
+        for f in written:
+            f.unlink(missing_ok=True)
+        out["frames_kept"] = False
+    return {**out, "video": str(movie), "bytes": Path(movie).stat().st_size}
+
+
+@precheck("play.frames")
+def frames_first(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_frames=None, width=None, height=None, background=None, ground=None, view=None) -> None:
+    _kind(kind)
+    _speed(speed)
+    _window()

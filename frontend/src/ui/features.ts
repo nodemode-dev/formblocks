@@ -22,6 +22,7 @@ import './build-panel';
 import './picture-agent';
 import './picture';
 import './manual-dialog';
+import './play-bar';
 import './camera-sync';
 import './view-menu';
 import './display';

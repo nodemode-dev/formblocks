@@ -67,6 +67,21 @@ export interface SceneStats {
 const NONE: Tint = [0, 0, 0, 0];
 
 export type Highlight = 'tint' | 'outline' | 'off';
+
+export interface PlayPart {
+  key: string;
+  id: string;
+  part: string;
+  colour: number;
+  step: number;
+  world: THREE.Matrix4;
+}
+
+export interface PlayState {
+  matrix: THREE.Matrix4;
+  face?: Tint;
+  line?: Tint;
+}
 const lower = (s: string): string => s.toLowerCase();
 
 export class ModelScene {
@@ -100,6 +115,7 @@ export class ModelScene {
   private clashing = new Set<string>();
   private readonly turn = new THREE.Matrix4();
   private readonly posed = new THREE.Matrix4();
+  private play: Map<string, PlayState | null> | null = null;
 
   constructor(
     private readonly shapes: ShapeStore,
@@ -352,7 +368,27 @@ export class ModelScene {
     this.changed();
   }
 
+  playParts(): PlayPart[] {
+    const out: PlayPart[] = [];
+    for (const node of this.nodes.values()) {
+      if (node.use || node.hidden || this.leftOut(node)) continue;
+      out.push({ key: node.key, id: node.pick ?? node.id, part: node.part, colour: node.colour, step: node.step ?? 0, world: node.world.clone() });
+    }
+    return out;
+  }
+
+  get playing(): boolean {
+    return this.play !== null;
+  }
+
+  setPlay(states: Map<string, PlayState | null> | null): void {
+    this.play = states;
+    this.refreshAll();
+  }
+
   private poseOf(node: Node): THREE.Matrix4 {
+    const played = this.play?.get(node.key);
+    if (played) return played.matrix;
     return node.pick && this.turned.has(node.pick) ? this.posed.multiplyMatrices(this.turn, node.world) : node.world;
   }
 
@@ -586,6 +622,7 @@ export class ModelScene {
   private visible(node: Node): boolean {
     if (node.hidden) return false;
     if (this.leftOut(node)) return false;
+    if (this.play) return Boolean(this.play.get(node.key));
     if (this.step !== null && node.step !== null && node.step > this.step) return false;
     return true;
   }
@@ -594,6 +631,8 @@ export class ModelScene {
     const bg = this.fadeInk ?? this.ink.background;
     const current = this.step ?? this.lastStep;
     const faded = (this.edited !== this.top && node.pick === null) || (this.fade && current !== null && node.step !== null && node.step < current);
+    const played = this.play?.get(node.key);
+    if (played) return [played.face ?? NONE, played.line ?? NONE];
     if (node.pick && this.dragged.has(node.pick)) return [[bg.r, bg.g, bg.b, LEFT_BEHIND], [bg.r, bg.g, bg.b, LEFT_BEHIND]];
     if (this.plain) return [faded ? [bg.r, bg.g, bg.b, FADE] : NONE, faded ? [bg.r, bg.g, bg.b, FADE] : NONE];
     if (this.clashing.has(node.id)) {
