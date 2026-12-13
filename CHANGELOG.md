@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.18.0 · 2026-12-13
+
+The eighteenth version plays the build.
+
+Added
+
+- Play Build (Shift+P, or View in the menu): your model's build as an animation, every part arriving in building order without changing the model.
+  - 15 animations: Rain Down, Step by Step, Exploded View, Macro Assembly, Manual Flipbook, Layer Sweep, Spiral In, Grow, Scatter and Gather, Wireframe to Solid, Orbit Cinematic, Colour Sort, Rewind, Conveyor Slide and Pop In.
+  - A bar with play and pause, start again, a scrubber, speed from 0.25 to 4 times, and loop. Esc closes it and the view is as it was.
+  - Record saves one run as a WebM video.
+- For agents: `play.kinds`, `play.start`, `play.stop`, `play.frame` (one frame as a PNG) and `play.frames` (every frame and, with ffmpeg, an MP4), and a play-build skill.
+
+- Run for this version: the engine's tests, the type check, the window build, `./formblocks agents check`.
+  - In headless Chrome with a model of 13 parts in 3 steps: three frames of each of the 15 kinds looked at; `play.frames` made a 3 second MP4 from 73 frames in 5.4 seconds; `play.start` from the engine opened the bar; Record downloaded a WebM.
+  - The bar under 4x CPU: it kept its size while playing, changing kind, scrubbing and closing, with layout shift 0, no console errors, and no other button under it.
+- Not run: Windows, macOS, the desktop app's save dialog for Record, a model of hundreds of parts.
+
 ## v0.17.0 · 2026-12-13
 
 The seventeenth version makes building manuals.
