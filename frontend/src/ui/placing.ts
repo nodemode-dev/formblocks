@@ -1,5 +1,5 @@
 import { api, call, type Pose, type Ray } from '../io/api';
-import { GRID_LDU, settings } from '../io/settings';
+import { GRID_LDU, roundsTo, settings } from '../io/settings';
 import { setDropPort } from '../view/click-hub';
 import { handleAxes, handlesOn, onHandles, setMovePort } from '../view/move-hub';
 import { setDragPort, setHoldingCopies, showDragGhosts, type DragGhost } from '../view/drag-hub';
@@ -476,15 +476,25 @@ const HANDLE_AXES: Array<{ name: string; ldraw: number[] }> = [
   { name: 'Y', ldraw: [0, -1, 0] },
   { name: 'Z', ldraw: [0, 0, -1] },
 ];
+const HANDLE_SIGNS = [1, -1, -1];
+
+function handleLdraw(): number[][] {
+  const rel = settings.value['transform_space'] === 'relative';
+  return HANDLE_AXES.map((h, i) => {
+    const a = rel ? pivot?.axes.find((x) => x.name === h.name.toLowerCase())?.axis : undefined;
+    return a && a.length === 3 ? a.map((v) => v * (HANDLE_SIGNS[i] ?? 1) + 0) : h.ldraw;
+  });
+}
 
 setMovePort({
   begin(handle) {
     const p = pivot;
-    const axes = handleAxes(handle).map((i) => HANDLE_AXES[i]).filter((a) => a !== undefined);
+    const frame = handleLdraw();
+    const axes = handleAxes(handle).map((i) => (HANDLE_AXES[i] ? { name: HANDLE_AXES[i].name, ldraw: frame[i] ?? HANDLE_AXES[i].ldraw } : undefined)).filter((a) => a !== undefined);
     if (!p || !axes.length || turning || held || drag || pasting) return null;
     const ids = p.ids.slice();
     const grid = GRID_LDU[settings.value.grid_step];
-    const steps = handleAxes(handle).map((i) => (i === 1 ? grid.up : grid.across));
+    const steps = handleAxes(handle).map((i) => roundsTo(settings.value.grid_step, i === 1 ? grid.up : grid.across));
     let along = axes.map(() => 0);
     return {
       ids,
@@ -600,7 +610,8 @@ function paintDial(): void {
   const p = pivot;
   if (!p || held || drag || pasting) { showDial(null); return; }
   const axes: DialAxis[] = dialAxes(p).map((a) => ({ name: a.name, axis: a.scene }));
-  showDial({ point: p.scene, axes, reach: p.reach });
+  const frame = handleLdraw().map((v) => [v[0] ?? 0, -(v[1] ?? 0) + 0, -(v[2] ?? 0) + 0]);
+  showDial({ point: p.scene, axes, reach: p.reach, frame });
 }
 
 async function askPivot(): Promise<void> {
@@ -640,6 +651,7 @@ async function askPivotAt(ray: Ray): Promise<void> {
     if (token !== pivotToken || turning) return;
     pivot = answer.result as Pivot;
     paintDial();
+    await runCommand('part.pivot_set', { ids, at: pivot.about });
   } catch {
     if (token === pivotToken) void askPivot();
   }
@@ -647,16 +659,13 @@ async function askPivotAt(ray: Ray): Promise<void> {
 
 async function askPivotTo(at: number[]): Promise<void> {
   const ids = pivot?.ids ?? [];
-  const token = ++pivotToken;
-  try {
-    const answer = await api.run('part.pivot', { ids, at });
-    if (token !== pivotToken || turning) return;
-    pivot = answer.result as Pivot;
+  if (!ids.length) return;
+  if (pivot) {
+    pivot = { ...pivot, about: at, scene: [at[0] ?? 0, -(at[1] ?? 0) + 0, -(at[2] ?? 0) + 0] };
     paintDial();
-    tell(fill(S.turn.moved, { x: at[0] ?? 0, y: at[1] ?? 0, z: at[2] ?? 0 }));
-  } catch {
-    if (token === pivotToken) void askPivot();
   }
+  if (await runCommand('part.pivot_set', { ids, at })) tell(fill(S.turn.moved, { x: at[0] ?? 0, y: at[1] ?? 0, z: at[2] ?? 0 }));
+  else void askPivot();
 }
 
 setPivotMove((point) => {
@@ -676,12 +685,18 @@ docStore.onChange((c) => {
   const chosen = docStore.state.selection;
   const was = c.before?.selection ?? [];
   const same = chosen.length === was.length && chosen.every((id, i) => id === was[i]);
-  if (same && !c.reset && pivot?.kind === 'point' && !chosen.some((id) => c.removed.has(id))) return;
   const moved = chosen.some((id) => c.touched.has(id) || c.removed.has(id));
   if (c.reset || moved || !same) void askPivot();
 });
 
 onPick(() => paintDial());
+
+let spaceNow = settings.value['transform_space'];
+settings.onChange((v) => {
+  if (v['transform_space'] === spaceNow) return;
+  spaceNow = v['transform_space'];
+  if (!turning) void askPivot();
+});
 
 function showTurn(t: Turning, degrees: number, up: number[]): void {
   previewTurn({ ids: t.ids, axis: t.axis.scene, point: t.point, degrees, up });
@@ -745,8 +760,7 @@ function endTurn(t: Turning): void {
   setDialState(null);
   for (const fn of angleWatch) fn(null);
   noticeOver(told);
-  if (pivot?.kind === 'point') paintDial();
-  else void askPivot();
+  void askPivot();
 }
 
 async function putTurn(t: Turning): Promise<void> {

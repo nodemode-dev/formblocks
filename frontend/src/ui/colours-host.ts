@@ -5,9 +5,10 @@ import { currentColour, onCurrentColour, setCurrentColour } from './current-colo
 import { docStore } from './doc-store';
 import { q, setText } from './dom';
 import type { PaletteModule } from './mounts';
-import { noticeError } from './notice';
+import { notice, noticeError } from './notice';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
+import { S, fill } from './strings';
 
 const palettes = import.meta.glob<PaletteModule>('./palette/index.ts', { eager: true });
 const USED_PAUSE_MS = 300;
@@ -16,8 +17,13 @@ export function chooseColour(code: number): void {
   setCurrentColour(code);
   const ids = docStore.state.selection;
   if (!ids.length) return;
-  if (ids.every((id) => docStore.placements.get(id)?.colour === code)) return;
-  void runCommand('part.recolour', { ids, colour: code });
+  const uses = ids.some((id) => docStore.placements.get(id)?.use);
+  if (!uses && ids.every((id) => docStore.placements.get(id)?.colour === code)) return;
+  if (!uses) { void runCommand('part.recolour', { ids, colour: code }); return; }
+  void api.run('part.recolour', { ids, colour: code }).then((answer) => {
+    const r = answer.result as { groups?: string[]; others?: number };
+    if (r.groups?.length) notice(fill(S.edit.groupsRecoloured, { n: r.groups.length, others: r.others ?? 0 }), 'ok');
+  }, noticeError);
 }
 
 onShellMounted(({ hosts }) => {

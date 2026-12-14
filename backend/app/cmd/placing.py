@@ -354,6 +354,8 @@ def turn(doc, ids: list, axis: list, degrees: float, about: list, stamp=None) ->
     lifted = now - floor if now is not None and now > floor + 1e-6 else 0.0
     if lifted and on_hinge(doc, ids, axis, about):
         moves = {pid: (matrix, transform.settle_place(where)) for pid, (matrix, where) in after.items()}
+        if not connect_host.options().overlap.enabled:
+            return Turned(list(ids), list(axis), float(degrees), list(about), moves, 0.0, (), tuple(ball_leans(doc, moves, stamp)))
         return Turned(list(ids), list(axis), float(degrees), list(about), moves, 0.0, (Overlap(ids[0], "ground", round(lifted, 3)),))
     moves = {pid: (matrix, transform.settle_place(transform.add(where, (0.0, -lifted, 0.0)))) for pid, (matrix, where) in after.items()}
     return Turned(list(ids), list(axis), float(degrees), list(about), moves, round(lifted, 3) + 0.0, _turn_clashes(doc, moves, stamp), tuple(ball_leans(doc, moves, stamp)))

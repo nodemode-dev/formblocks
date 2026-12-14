@@ -11,6 +11,7 @@ export interface DialSpec {
   point: number[];
   axes: DialAxis[];
   reach: number;
+  frame?: number[][];
 }
 
 export interface DialState {

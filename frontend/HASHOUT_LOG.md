@@ -2,6 +2,15 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Editing decisions of issue 31 · 0.24.0 (src/ui/status.ts, placing.ts, steps-tab.ts, edit-keys.ts, context-menu.ts, colours-host.ts, strings.ts, src/io/settings.ts, api.ts, src/view/move-handles.ts, turn-hub.ts, model-scene.ts, play.ts, styles/status.css)
+
+- Three switches join the status bar: transform space (Absolute or Relative, Shift+M), Floor and the ground grid. They are built with the others when the shell mounts and painted from settings in place. Below 1440 px wide they show their icon only (the text column is 0 wide, not removed), so the bar keeps its columns; their state is still in the title and `aria-pressed`. The transform space key is Shift+M, not L as first written in the spec: L was already the join tool, and Shift+M sits beside M, which shows the handles. The ground grid switch is the display setting's `grid`, so the Display panel and the switch are one setting and a hidden grid stays hidden in Play Build and pictures without new code there.
+- Pivots are kept by the engine now, so moving the dial's dot or clicking with the pivot tool writes (`part.pivot_set`) instead of asking (`part.pivot` with `at`); the dot is moved at once in the window and the engine's answer follows. The old shortcut that skipped asking again while a point pivot was shown is gone: a kept point moves with its part, so after a move or a turn the window always asks.
+- In Relative space the move handles stand along the last part's axes. The arrows and squares sit in one `basis` group turned by the frame the dial spec carries (`frame`, the handles' X, up and Z in scene axes); hit tests, the planes and the drag use the turned axes, and `placing` builds the move's delta from the same frame. Signs follow the fixed handles (+Y is up, +Z toward the viewer), so in Absolute space nothing changes.
+- The Free grid step rounds a handle drag to a thousandth (`roundsTo`) and nudges by 1 LDU, as Fine does.
+- The Steps tab drops a part on a part row before it (`step.move_parts` with `before`), and Alt with the arrows moves a part row by row, crossing into the next or previous step at its ends. Play Build sorts by step and then by the step's order (`PlayPart.order`, from the submodel's placement list), so a part dragged to the top of a step arrives first.
+- Choosing a colour with a group selected sends `part.recolour` through `api.run` to read `groups` and `others` from the answer and say how many other uses changed. Mirror Copy (context menu and the command palette) says which parts had no counterpart.
+
 ## Interface density · 0.23.0 (src/ui/app-look.ts, parts-list-scroller.ts, splits.ts, topbar.ts, prefs.ts, strings.ts, index.html, styles/tokens.css)
 
 - Compact and Roomy override the control heights, the bar heights (top bar, tab row, status bar, step strip, the right column's tab bar) and the list row heights in one rule each in the tokens file; Regular sets no attribute. The boot script sets `data-density` before the first paint, like the font and corners.

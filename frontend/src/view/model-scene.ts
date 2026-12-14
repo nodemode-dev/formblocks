@@ -74,6 +74,7 @@ export interface PlayPart {
   part: string;
   colour: number;
   step: number;
+  order: number;
   world: THREE.Matrix4;
 }
 
@@ -370,9 +371,12 @@ export class ModelScene {
 
   playParts(): PlayPart[] {
     const out: PlayPart[] = [];
+    const order = new Map<string, number>();
+    for (const sub of this.subs.values()) sub.ids.forEach((id, at) => order.set(id, at));
     for (const node of this.nodes.values()) {
       if (node.use || node.hidden || this.leftOut(node)) continue;
-      out.push({ key: node.key, id: node.pick ?? node.id, part: node.part, colour: node.colour, step: node.step ?? 0, world: node.world.clone() });
+      const id = node.pick ?? node.id;
+      out.push({ key: node.key, id, part: node.part, colour: node.colour, step: node.step ?? 0, order: order.get(id) ?? 0, world: node.world.clone() });
     }
     return out;
   }

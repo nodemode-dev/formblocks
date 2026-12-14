@@ -234,12 +234,26 @@ tabHost('steps', (host) => {
     follow = `s${to}`;
     void runCommand('step.reorder', { step: n, to });
   };
-  const moveParts = (p: Placement, to: number): void => {
+  const moveParts = (p: Placement, to: number, before?: string): void => {
     const count = docStore.editing()?.steps.length ?? 0;
     if (to < 1 || to > count + 1) return;
+    const ids = partIds(p);
+    if (before !== undefined && ids.includes(before)) return;
     open.add(to);
     follow = `s${to}/${p.id}`;
-    void runCommand('step.move_parts', { ids: partIds(p), step: to });
+    void runCommand('step.move_parts', before === undefined ? { ids, step: to } : { ids, step: to, before });
+  };
+  const nudgePart = (p: Placement, by: number): void => {
+    const steps = docStore.editing()?.steps ?? [];
+    const n = p.step ?? 1;
+    const rows = steps.find((st) => st.number === n)?.placements ?? [];
+    const at = rows.indexOf(p.id);
+    if (by < 0 && at > 0) return moveParts(p, n, rows[at - 1]);
+    if (by > 0 && at >= 0 && at < rows.length - 2) return moveParts(p, n, rows[at + 2]);
+    if (by > 0 && at === rows.length - 2) return moveParts(p, n);
+    if (by < 0) return moveParts(p, n - 1);
+    const next = steps.find((st) => st.number === n + 1)?.placements[0];
+    moveParts(p, n + 1, next);
   };
 
   list.addEventListener('dragstart', (e) => {
@@ -266,7 +280,7 @@ tabHost('steps', (host) => {
     dragging = null;
     if (!from || !hit || hit.r.key === from.key) return;
     e.preventDefault();
-    if (from.kind === 'part') moveParts(from.p, stepOfRow(hit.r));
+    if (from.kind === 'part') moveParts(from.p, stepOfRow(hit.r), hit.r.kind === 'part' ? hit.r.p.id : undefined);
     else if (hit.r.kind === 'step') reorder(from.step.number, hit.r.step.number);
   });
   list.addEventListener('dragend', () => { mark(null); dragging = null; });
@@ -279,7 +293,7 @@ tabHost('steps', (host) => {
     e.stopPropagation();
     const by = e.key === 'ArrowUp' ? -1 : 1;
     if (r.kind === 'step') reorder(r.step.number, r.step.number + by);
-    else moveParts(r.p, stepOfRow(r) + by);
+    else nudgePart(r.p, by);
   });
 
   input.addEventListener('input', () => { words = input.value.toLowerCase().split(/\s+/).filter(Boolean); paint(); });
