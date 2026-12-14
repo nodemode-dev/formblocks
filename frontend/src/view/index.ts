@@ -510,6 +510,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     ink: () => ink,
     fullBox: () => model.hiddenBox(),
     redraw: touched,
+    relight: () => lights.preset(display.style === 'flat' ? 'flat' : display.lighting, (display.brightness ?? 100) / 100),
     size: () => ({ width, height }),
     frame: (box) => rig.frame(box, null, true),
   });

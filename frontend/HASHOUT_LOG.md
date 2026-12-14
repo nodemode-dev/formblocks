@@ -2,6 +2,14 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Manual pictures and Customise · 0.24.0 (src/view/picture.ts, model-scene.ts, named-views.ts, doc-types.ts, index.ts, src/ui/picture-agent.ts, manual-dialog.ts, strings.ts, styles/manual.css)
+
+- Orthographic pictures reuse the tiles: for an orthographic shot each tile gets its own slice of the parallel frustum (`aimTile`), since `setViewOffset` and `updateProjectionMatrix` would put perspective back. The frustum's half height is the camera distance times the tangent of half the field of view, the same rule the view's own orthographic mode uses, so framing matches.
+- The outline of new parts is a second pass of only the step's parts (`ModelScene.setShift` with `only`) on a clear background; its alpha is the mask, grown by a square of about width/450 pixels in two separable sweeps, and the grown ring outside the mask is painted in the highlight colour over the first pass. It is drawn over everything, as booklets do, so a new part behind another is still found.
+- Exploded parts are a translation per placement applied in `poseOf` and in the framing box, and cleared in `finally` with the look; arrows are drawn on the 2D canvas the PNG is encoded from, projected with the whole-picture frustum.
+- Flat pictures set the lights to the flat preset for the picture and `relight` puts the Display panel's lighting back.
+- Customise is a closed `details` in the dialog from construction, so opening it moves nothing that was not already laid out below it. The dialog body's rows are `max-content`: with the section open the body scrolls, and before that its auto rows shrank and the style gallery overlapped the section (seen in a headless screenshot). Saving or deleting replaces only the changed card nodes.
+
 ## Editing decisions of issue 31 · 0.24.0 (src/ui/status.ts, placing.ts, steps-tab.ts, edit-keys.ts, context-menu.ts, colours-host.ts, strings.ts, src/io/settings.ts, api.ts, src/view/move-handles.ts, turn-hub.ts, model-scene.ts, play.ts, styles/status.css)
 
 - Three switches join the status bar: transform space (Absolute or Relative, Shift+M), Floor and the ground grid. They are built with the others when the shell mounts and painted from settings in place. Below 1440 px wide they show their icon only (the text column is 0 wide, not removed), so the bar keeps its columns; their state is still in the title and `aria-pressed`. The transform space key is Shift+M, not L as first written in the spec: L was already the join tool, and Shift+M sits beside M, which shows the handles. The ground grid switch is the display setting's `grid`, so the Display panel and the switch are one setting and a hidden grid stays hidden in Play Build and pictures without new code there.

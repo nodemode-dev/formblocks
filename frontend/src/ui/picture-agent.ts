@@ -8,7 +8,7 @@ import { thumbnail } from './side-panel';
 
 const CATCH_UP_MS = 10000;
 const PART_PX = 256;
-const VIEWS: Record<string, ViewName | 'current'> = { current: 'current', corner: 'iso', front: 'front', back: 'back', left: 'left', right: 'right', top: 'top', bottom: 'bottom' };
+const VIEWS: Record<string, ViewName | 'current'> = { current: 'current', corner: 'iso', 'back-corner': 'isoBack', front: 'front', back: 'back', left: 'left', right: 'right', top: 'top', bottom: 'bottom' };
 
 interface Asked {
   width: number | null;
@@ -27,6 +27,7 @@ interface Asked {
   colour?: number | null;
   play?: { kind: string; at: number } | null;
   info?: boolean;
+  manual?: PictureSpec['manual'];
 }
 
 function playKind(kind: string): PlayKind {
@@ -63,7 +64,7 @@ function caughtUp(revision: number): Promise<void> {
 
 function specOf(a: Asked): PictureSpec {
   const size = a.width && a.height ? { width: a.width, height: a.height } : viewSize(a.scale || 1);
-  return { ...size, background: a.background, ground: a.ground, step: a.step, fade: a.fade, alone: a.alone ?? null, see: a.see ?? null, view: VIEWS[a.view] ?? 'current', pose: a.pose ?? null };
+  return { ...size, background: a.background, ground: a.ground, step: a.step, fade: a.fade, alone: a.alone ?? null, see: a.see ?? null, view: VIEWS[a.view] ?? 'current', pose: a.pose ?? null, manual: a.manual ?? null };
 }
 
 async function serve(id: string, asked: Asked): Promise<void> {

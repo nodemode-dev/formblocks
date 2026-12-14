@@ -12,12 +12,28 @@ import { S, fill } from './strings';
 const T = S.manual;
 const KEY = 'formblocks.manual';
 
-interface Style { id: string; name: string; description: string; page: number[]; steps_per_page: number; colours: Record<'paper' | 'ink' | 'accent' | 'tint', string> }
-interface Styles { styles: Style[]; formdesign: string | null }
+interface Style { id: string; name: string; description: string; page: number[]; steps_per_page: number; colours: Record<'paper' | 'ink' | 'accent' | 'tint', string>; custom?: boolean; values?: Record<string, unknown> }
+interface Styles { styles: Style[]; formdesign: string | null; default?: string }
 interface Made { manuals: Array<{ style: string; folder: string }>; folder: string; steps: number }
 interface Kept { style: string; view: string; formdesign: boolean; folder: string; animation?: string }
+interface Sources { found: boolean; brands: Array<{ name: string }>; templates: Array<{ id: string; name: string }> }
 
-const FIRST: Kept = { style: 'classic', view: 'corner', formdesign: true, folder: '', animation: '' };
+const FIRST: Kept = { style: 'instruction', view: 'corner', formdesign: true, folder: '', animation: '' };
+const COLOURS = ['paper', 'ink', 'accent', 'tint', 'light', 'highlight'] as const;
+const PAGE_SIZES: Record<string, number[]> = { letter: [612, 792], 'letter-wide': [792, 612], a4: [595, 842], 'a4-wide': [842, 595], a6: [298, 420], square: [612, 612], screen: [960, 540] };
+const SWITCHES = ['outline', 'fade', 'explode', 'final_views'] as const;
+const slug = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+
+function choice(values: Record<string, string>, label: string): HTMLSelectElement {
+  const s = el<HTMLSelectElement>(`<select class="ui-input" aria-label="${label}"></select>`);
+  for (const [v, words] of Object.entries(values)) {
+    const o = document.createElement('option');
+    o.value = v;
+    o.textContent = words;
+    s.append(o);
+  }
+  return s;
+}
 
 function kept(): Kept {
   try {
@@ -55,7 +71,24 @@ class ManualDialog extends Dialog {
   private readonly fdRow = el(`<label class="ui-man-row ui-man-check"><span class="ui-man-label">${T.formdesign}</span><span class="ui-man-switch"></span></label>`);
   private readonly note = el<HTMLParagraphElement>('<p class="ui-note ui-man-note"></p>');
   private readonly make = el<HTMLButtonElement>(`<button class="ui-btn ui-btn-primary" type="button">${T.make}</button>`);
+  private readonly custom = el<HTMLDetailsElement>(`<details class="ui-man-custom"><summary class="ui-man-sum">${T.customise}</summary><div class="ui-man-custom-body"></div></details>`);
+  private readonly styleName = el<HTMLInputElement>(`<input class="ui-input" type="text" maxlength="60" spellcheck="false" placeholder="${T.styleNamePlaceholder}" aria-label="${T.styleName}">`);
+  private readonly colours = new Map<string, HTMLInputElement>(COLOURS.map((k) => [k, el<HTMLInputElement>(`<input class="ui-man-colour" type="color" aria-label="${T.colourNames[k] ?? k}" title="${T.colourNames[k] ?? k}">`)]));
+  private readonly pageSize = choice(T.pages, T.pageSize);
+  private readonly perPage = el<HTMLInputElement>(`<input class="ui-input ui-man-num-input" type="number" min="1" max="6" step="1" aria-label="${T.perPageLabel}">`);
+  private readonly numberLook = choice(T.numbers, T.numberLabel);
+  private readonly calloutLook = choice(T.calloutLooks, T.calloutLabel);
+  private readonly calloutPlace = choice(T.calloutPlaces, T.calloutLabel);
+  private readonly projection = choice(T.projections, T.pictureLabel);
+  private readonly look = choice(T.looks, T.pictureLabel);
+  private readonly switches = new Map<string, HTMLInputElement>(SWITCHES.map((k) => [k, el<HTMLInputElement>('<input type="checkbox">')]));
+  private readonly from = el<HTMLSelectElement>(`<select class="ui-input" aria-label="${T.fromFormdesign}"><option value="">${T.fromPick}</option></select>`);
+  private readonly useFrom = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.useFrom}</button>`);
+  private readonly saveStyle = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.saveStyle}</button>`);
+  private readonly deleteStyle = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.deleteStyle}</button>`);
   private styles: Styles | null = null;
+  private sources: Sources | null = null;
+  private filled = '';
   private busy = false;
 
   constructor() {
@@ -78,7 +111,40 @@ class ManualDialog extends Dialog {
     const file = el('<div class="ui-man-file"></div>');
     file.append(this.folder, this.choose);
     setHidden(this.choose, !inDesktop());
-    this.body.append(row(T.style, this.gallery), allRow, row(T.titleLabel, this.named), row(T.view, this.view), row(T.animation, this.animation), row(T.folder, file), this.fdRow, this.note);
+    const swatches = el('<div class="ui-man-swatches"></div>');
+    for (const [k, input] of this.colours) {
+      const s = el(`<label class="ui-man-swatch"><span></span></label>`);
+      setText(q(s, 'span'), T.colourNames[k] ?? k);
+      s.prepend(input);
+      swatches.append(s);
+    }
+    const ticks = el('<div class="ui-man-ticks"></div>');
+    for (const [k, input] of this.switches) {
+      const t = el('<label class="ui-man-switch"><span></span></label>');
+      setText(q(t, 'span'), T.switches[k] ?? k);
+      t.prepend(input);
+      ticks.append(t);
+    }
+    const pair = (...kids: HTMLElement[]): HTMLElement => {
+      const p = el('<div class="ui-man-pair"></div>');
+      p.append(...kids);
+      return p;
+    };
+    const fromRow = pair(this.from, this.useFrom);
+    const actions = el('<div class="ui-man-actions"></div>');
+    actions.append(this.deleteStyle, this.saveStyle);
+    q(this.custom, '.ui-man-custom-body').append(
+      el(`<p class="ui-note ui-man-custom-note">${T.customiseNote}</p>`),
+      row(T.styleName, this.styleName), row(T.colours, swatches), row(T.pageSize, pair(this.pageSize, this.perPage)),
+      row(T.numberLabel, this.numberLook), row(T.calloutLabel, pair(this.calloutLook, this.calloutPlace)), row(T.pictureLabel, pair(this.projection, this.look)),
+      row('', ticks), row(T.fromFormdesign, fromRow), actions,
+    );
+    this.body.append(row(T.style, this.gallery), allRow, this.custom, row(T.titleLabel, this.named), row(T.view, this.view), row(T.animation, this.animation), row(T.folder, file), this.fdRow, this.note);
+    this.gallery.addEventListener('change', () => this.fillFrom(this.chosen()));
+    this.saveStyle.addEventListener('click', () => { void this.save(); });
+    this.deleteStyle.addEventListener('click', () => { void this.remove(); });
+    this.useFrom.addEventListener('click', () => { void this.fromFormdesign(); });
+    this.custom.addEventListener('toggle', () => { if (this.custom.open) void this.loadSources(); });
     const cancel = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.cancel}</button>`);
     this.foot.append(cancel, this.make);
     cancel.addEventListener('click', () => this.close());
@@ -118,8 +184,139 @@ class ManualDialog extends Dialog {
     this.animation.value = this.animation.querySelector(`option[value="${k.animation ?? ''}"]`) ? k.animation ?? '' : '';
     if (!this.folder.value) this.folder.value = k.folder;
     setText(this.note, '');
+    this.fillFrom(this.chosen());
     this.open(this.make);
     this.paint();
+  }
+
+  private chosen(): Style | null {
+    const id = this.gallery.querySelector<HTMLInputElement>('input:checked')?.value;
+    return this.styles?.styles.find((s) => s.id === id) ?? null;
+  }
+
+  private fillFrom(s: Style | null): void {
+    if (!s || this.filled === s.id) { this.paint(); return; }
+    this.filled = s.id;
+    const v = s.values ?? {};
+    const palette = (v['palette'] ?? {}) as Record<string, string>;
+    for (const [k, input] of this.colours) {
+      const value = k === 'highlight' ? String(v['highlight'] ?? '#e3000b') : palette[k];
+      if (value && /^#[0-9a-f]{6}$/i.test(value)) input.value = value.toLowerCase();
+    }
+    this.styleName.value = s.custom ? s.name : '';
+    const page = (v['page'] as number[] | undefined) ?? s.page;
+    this.pageSize.value = Object.entries(PAGE_SIZES).find(([, size]) => Math.abs((size[0] ?? 0) - (page[0] ?? 0)) < 1 && Math.abs((size[1] ?? 0) - (page[1] ?? 0)) < 1)?.[0] ?? 'letter';
+    this.perPage.value = String(s.steps_per_page);
+    this.numberLook.value = String(v['number'] ?? 'big');
+    this.calloutLook.value = String(v['callout_look'] ?? 'pictures');
+    this.calloutPlace.value = String(v['callout'] ?? 'top-left');
+    this.projection.value = String(v['projection'] ?? 'orthographic');
+    this.look.value = String(v['look'] ?? 'shaded');
+    for (const [k, input] of this.switches) input.checked = v[k] !== false;
+    this.paint();
+  }
+
+  private valuesOut(): Record<string, unknown> {
+    const palette: Record<string, string> = {};
+    for (const k of ['paper', 'ink', 'accent', 'tint', 'light']) {
+      const input = this.colours.get(k);
+      if (input) palette[k] = input.value;
+    }
+    const per = Math.min(6, Math.max(1, Math.round(Number(this.perPage.value) || 1)));
+    const out: Record<string, unknown> = {
+      palette, highlight: this.colours.get('highlight')?.value ?? '#e3000b', page: this.pageSize.value, per_page: per, columns: per >= 4 ? 2 : 1,
+      number: this.numberLook.value, callout_look: this.calloutLook.value, callout: this.calloutPlace.value, projection: this.projection.value, look: this.look.value,
+    };
+    for (const [k, input] of this.switches) out[k] = input.checked;
+    return out;
+  }
+
+  private async reloadStyles(pick: string): Promise<void> {
+    const next = (await api.run('manual.styles', {})).result as Styles;
+    this.styles = next;
+    const cards = new Map([...this.gallery.querySelectorAll<HTMLInputElement>('input')].map((i) => [i.value, i.closest<HTMLElement>('.ui-man-card')]));
+    for (const s of next.styles) {
+      const old = cards.get(s.id);
+      const fresh = card(s);
+      if (old) old.replaceWith(fresh);
+      else this.gallery.append(fresh);
+      cards.delete(s.id);
+    }
+    for (const gone of cards.values()) gone?.remove();
+    const input = this.gallery.querySelector<HTMLInputElement>(`input[value="${pick}"]`) ?? this.gallery.querySelector<HTMLInputElement>('input');
+    if (input) input.checked = true;
+    this.filled = '';
+    this.fillFrom(this.chosen());
+  }
+
+  private async save(): Promise<void> {
+    const name = this.styleName.value.trim();
+    if (!name) { setText(this.note, T.needName); this.styleName.focus(); return; }
+    const base = this.chosen();
+    const id = slug(name) || 'my-style';
+    try {
+      await api.run('manual.style_save', { id, name, based_on: base?.custom ? base.values?.['based_on'] ?? 'instruction' : base?.id ?? 'instruction', values: this.valuesOut() });
+      await this.reloadStyles(id);
+      notice(fill(T.saved, { name }), 'ok');
+    } catch (err) {
+      noticeError(err);
+    }
+  }
+
+  private async remove(): Promise<void> {
+    const s = this.chosen();
+    if (!s?.custom) return;
+    try {
+      await api.run('manual.style_delete', { id: s.id });
+      await this.reloadStyles(this.styles?.default ?? 'instruction');
+      notice(fill(T.deleted, { name: s.name }), 'ok');
+    } catch (err) {
+      noticeError(err);
+    }
+  }
+
+  private async loadSources(): Promise<void> {
+    if (this.sources) return;
+    try {
+      this.sources = (await api.run('manual.formdesign_sources', {})).result as Sources;
+    } catch {
+      this.sources = { found: false, brands: [], templates: [] };
+    }
+    const groups: Array<[string, Array<{ value: string; label: string }>]> = [
+      [T.brandGroup, this.sources.brands.map((b) => ({ value: `brand:${b.name}`, label: b.name }))],
+      [T.templateGroup, this.sources.templates.map((t) => ({ value: `template:${t.id}`, label: t.name }))],
+    ];
+    for (const [label, list] of groups) {
+      if (!list.length) continue;
+      const g = document.createElement('optgroup');
+      g.label = label;
+      for (const item of list) {
+        const o = document.createElement('option');
+        o.value = item.value;
+        o.textContent = item.label;
+        g.append(o);
+      }
+      this.from.append(g);
+    }
+    const none = this.from.options[0];
+    if (none && !this.sources.brands.length && !this.sources.templates.length) none.textContent = T.fromNone;
+    this.paint();
+  }
+
+  private async fromFormdesign(): Promise<void> {
+    const [kind, ...rest] = this.from.value.split(':');
+    const value = rest.join(':');
+    if (!value) return;
+    const name = this.styleName.value.trim() || value;
+    const id = slug(name) || 'formdesign-style';
+    const base = this.chosen();
+    try {
+      await api.run('manual.style_from_formdesign', { id, name, [kind === 'brand' ? 'brand' : 'template']: value, based_on: base?.custom ? 'instruction' : base?.id ?? 'instruction' });
+      await this.reloadStyles(id);
+      notice(fill(T.saved, { name }), 'ok');
+    } catch (err) {
+      noticeError(err);
+    }
   }
 
   override close(): void {
@@ -134,6 +331,9 @@ class ManualDialog extends Dialog {
     this.gallery.classList.toggle('ui-man-off', this.all.checked);
     if (!this.busy) setText(this.note, found ? (this.all.checked ? T.allNote : '') : T.formdesignMissing);
     setDisabled(this.make, this.busy || docStore.state.steps < 1);
+    setDisabled(this.deleteStyle, this.busy || !this.chosen()?.custom);
+    setDisabled(this.saveStyle, this.busy);
+    setDisabled(this.useFrom, this.busy || !this.from.value);
   }
 
   private async chooseFolder(): Promise<void> {
@@ -149,7 +349,7 @@ class ManualDialog extends Dialog {
       folder = this.folder.value.trim();
     }
     if (!folder) { setText(this.note, T.needFolder); this.folder.focus(); return; }
-    const chosen = this.gallery.querySelector<HTMLInputElement>('input:checked')?.value ?? 'classic';
+    const chosen = this.gallery.querySelector<HTMLInputElement>('input:checked')?.value ?? 'instruction';
     const style = this.all.checked ? 'all' : chosen;
     store(KEY, JSON.stringify({ style, view: this.view.value, formdesign: this.fd.checked, folder, animation: this.animation.value } satisfies Kept));
     const params: Record<string, unknown> = { folder, style, view: this.view.value, formats: this.fd.checked ? ['html', 'formdesign'] : ['html'] };
