@@ -301,6 +301,10 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
   - Snapping turns a part only to square it up (7.3, corrected in 0.13.0), and a turn does not seat a part: a turned part keeps the place the turn gives it. Rotation matrices of quarter turns stay exact: four quarter turns give back the same file, byte for byte (`LDRAW.md`, "Numbers FormBlocks writes").
   - With the pivot tool on, a plain click on a part sets the pivot there: on the connector (a stud, say) within 8 LDU of the point clicked, else on the point itself, with the three rings; the point stays for turns of the same selection, and a new selection, leaving the tool or a click on no part goes back to the centre. Shift and Ctrl clicks still change the selection. `part.pivot` takes the click's pointer ray for this.
   - Decided in 0.6.0, typing an angle: the dial's angle readout is a field at the bottom centre of the viewport, there from the first paint and shown while the dial is. It reads the angle turned and the axis a typed angle turns about, the axis of the ring last dragged, the up axis until one is. A click on it, or a digit, a minus or a point pressed while the pivot tool is on, starts typing; Enter turns the selection by exactly that many degrees about that axis through the pivot, with one `part.rotate` and one undo step, under the ground and overlap rules above; Esc leaves the field and nothing turns. `part.rotate` with `angle`, `about` and `axis_vector` turns by any angle about any point and axis from the command line and MCP tools.
+- Decided in 0.24.0 (issue 31), the transform space: a switch in the status bar, Absolute or Relative, and the key L, chooses the axes the dial's rings and the move handles' arrows and squares follow. Absolute is the model's X, up and Z, as before. Relative is the axes of the last selected part as it is turned, so a part tipped 30 degrees is turned and moved along its own length and across it; with no turn the two are the same. It is the person's setting (`transform_space`, `absolute` or `relative`), absolute at the first start. A hinge's one ring is the hinge's axis in both. [issue 31; our own design]
+- Decided in 0.24.0 (issue 31), the floor: a switch in the status bar, Floor on or off, decides whether the ground stops parts. On, the rules above hold: nothing moved or turned ends below the ground, a turn lifts the selection to rest on it, and a turn about a hinge or ball stops at the ground. Off, the ground is only a surface to set parts on: a turn is never lifted, so the pivot no longer rises and falls while a ring is dragged, a turn about a ball or hinge is never stopped by the ground, and dragged parts may go below it. The ground is never an overlap with the overlap check off, either way. It is the person's setting (`floor`), on at the first start. [issue 31; our own design]
+- Decided in 0.24.0 (issue 31), a pivot that is kept: a pivot the person moves, by dragging the dial's dot with the left or middle button or by a click with the pivot tool, belongs to the last selected part and is kept with it: in the model, through undo, in its file (`LDRAW.md`, "The project file"), in its copies, duplicates and pasted copies, and for a use of a submodel, the group's pivot. Selecting other parts and coming back finds it where it was left; the part's own row of the Details panel has Reset Pivot, which forgets it (`part.pivot_reset`). Setting it is one undo step ("Set Pivot"). [issue 31; our own design]
+- Decided in 0.24.0 (issue 31), several parts selected turn about the last selected one: its kept pivot when it has one, else its own pivot by the rules above, and the move handles stand there too. Before, they turned about the middle of the box around all of them. A selection made by a box or a kind (6.1, 6.2) counts the part nearest the box's last corner, or the first in the list, as last. [issue 31; our own design]
 
 ### 5.3 Nudging and exact values
 
@@ -326,6 +330,13 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Copy, cut and paste use the usual keys. Paste brings the copied parts in as a ghost under the pointer rather than on top of the originals. [S28; our own design]
 - The clipboard holds the copied parts as LDraw lines, so parts can be pasted between FormBlocks windows and into any text editor, and LDraw lines copied from elsewhere can be pasted in. [S1; our own design]
 - Duplicates keep the colours and relative positions of the originals; a duplicated use of a submodel is another use of the same submodel, not a new submodel. [S30; our own design]
+- Decided in 0.24.0 (issue 31), copies keep their pivots: a part or a use with a kept pivot (5.2) gives each copy, duplicate and pasted copy the same pivot in its own axes. [issue 31; our own design]
+
+### 5.4a Mirror copy (0.24.0)
+
+- Mirror Copy (Ctrl+Shift+M is taken by the manual; it is in the right-click menu, the Edit group of the command palette and the context row, `part.mirror`) copies the selection mirrored left to right across a plane through the last selected part's pivot: across X by default, so a left wing becomes its right wing beside it, or across Z. The copies become the selection, one undo step ("Mirror Copy"). [issue 31; our own design]
+- A part that has a mirror image in the library is swapped for it: two parts whose descriptions are the same but for Left and Right (or Right and Left) are each other's mirror image. Every other part is assumed to be its own mirror image across its own X axis and is copied turned, so a brick, a plate or a round part stays the same part. A part that has neither, one whose shape is handed but whose description names no side, is copied turned and listed in the answer as "not mirrored, no counterpart found", so the person can swap it by hand. No mirror data is taken from any other program or its files. [issue 31; our own design]
+- Mirrored placements stay proper turns (no mirrored matrix), so every copy seats, snaps and exports as a part placed by hand would. [our own design]
 - Decided in 0.6.0, the clipboard: copy writes one LDraw part line (type 1) per selected placement as a saved file writes it, and the engine also keeps the last text copied, so the command line and agents, which have no system clipboard, can paste without giving it. Paste reads only the part lines of any LDraw text, refuses a name that is neither in the library nor a submodel of the model, and holds the parts under the pointer as Ctrl+D holds copies (5.1, 5.4): the lowest of them seats by the snap and the rest keep their places relative to it, R, T and Y turn them, a click or Space drops them as one undo step ("Paste"), another set waits until Esc. Uses of submodels alone cannot be held, as for Ctrl+D, and are pasted where their lines put them, moved by an offset. [our own design]
 
 ### 5.5 Deleting
@@ -443,6 +454,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - Corrected in 0.13.0 (issue 17, [S66]): a click on the grid step control, or on the angle step beside it, opens a list of its steps, the one in use marked, to pick from; G and A still go to the next step, and Shift+G and Shift+A go back one. The controls' tips name the keys. [S66; our own design]
 - The status bar also shows the pointer's position on the grid. [S14, S15]
 - The ground: a plane at height zero with thin lines every stud and stronger lines every ten studs, fading with distance; it can be hidden from the View menu. [S28; our own design]
+- Decided in 0.24.0 (issue 31): a Grid switch in the status bar, beside Floor, shows or hides the ground grid in one click, the same setting as the Display panel's ground grid; a hidden grid stays hidden while Play Build plays and in its videos and pictures. [issue 31; our own design]
 
 ### 7.2 The grid steps
 
@@ -451,6 +463,9 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | Stud | 20 LDU, one stud | 8 LDU, one plate | [S1, S34; our own design] |
 | Plate | 10 LDU, half a stud | 8 LDU, one plate | [S1, S21, S34; our own design] |
 | Fine | 1 LDU | 1 LDU | [S34] |
+| Free (0.24.0) | none, 0 LDU | none, 0 LDU | [issue 31; our own design] |
+
+- Decided in 0.24.0 (issue 31): Free rounds nothing. A part dragged or moved with the handles goes exactly where the pointer puts it, to a thousandth of an LDU, for positioning that no step allows; a nudge by an arrow key at the Free step moves one LDU, as Alt with an arrow does at any step. Snapping (7.3) still seats parts on connectors when it is on. In a file the step is written `FREE`. [issue 31; our own design]
 
 - Up and down is one plate at both the Stud and the Plate step, because a brick is three plates high: bricks and plates stacked in any mix all land on an 8 LDU grid, and a 24 LDU step would leave a brick on a plate off the grid. [S1; our own design]
 - The grid steps move parts only; turns are always a quarter turn or the fine angle (section 5.2), whatever the step. [our own design]
@@ -613,6 +628,8 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - In an LDraw file each submodel is a `0 FILE` block whose name is the submodel's name with `.ldr` added; the main model is the first block. [S2, S12]
 - Renaming a submodel renames every reference to it. [our own design]
 - Parts inside a submodel drawn in colour 16 take the colour of each use. [S1]
+- Decided in 0.24.0 (issue 31), recolouring a group: a colour chosen while uses of submodels are selected recolours the parts inside them, every part of the submodel to any depth, as one undo step, since a group made from coloured bricks has no part in colour 16 and the use's own colour changed nothing that showed. The use itself becomes colour 16. Because uses are linked (10.2), every use of that submodel changes with it; the status bar says how many other uses changed, and Make Independent first keeps the others as they were. `part.recolour` takes `inside` (true unless given false) for this. [issue 31; S1; our own design]
+- Decided in 0.24.0 (issue 31), joining to groups: a use of a submodel offers the connectors of its parts to snapping and the join tool wherever it stands, however many submodels the model holds, and a part dragged next to a use seats on it as on a loose part. [issue 31; our own design]
 
 ### 10.5 Edge cases
 
@@ -659,13 +676,14 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - "Move to new step" puts the selected parts in a new step right after the step shown. [S21]
 - Part rows can be dragged from one step row to another. [S14]
 - Added in 0.6.0: a step row can be dragged onto another step row to give it that number, the steps between closing up, and Alt+Up and Alt+Down on a focused step or part row move it one step; the step shown stays the same step. This is `step.reorder` (step, to); "Move to new step" is `step.move_to_new` (parts), since `step.move_parts` starts a new step only at the end. [our own design]
+- Decided in 0.24.0 (issue 31), the order of parts within a step: a part row dropped on another part row goes just before it, in that row's step, so the person can put a step's parts in the order they are built; dropped on a step row it goes to the end of that step, as before. Alt+Up and Alt+Down on a part row move it one row up or down within its step, and past the first or last row into the step before or after. This is `step.move_parts` with `before`, a placement id. Before, a part dropped anywhere went to the end of the step. [issue 31; our own design]
 - Deleting a step moves its parts into the next step, or into the step before it when it is the last. [S33; our own design]
 - A step's name is typed on its row; it is kept in the file as one line of FormBlocks' own at the start of the step, as `LDRAW.md`, "Step names", sets out. [S33; our own design]
 - Each of these is one undoable change. [our own design]
 
 ### 11.4 Rules
 
-- Every placement is in exactly one step; the order of placements within a step is the order they were added and has no meaning for walking. [S1; our own design]
+- Every placement is in exactly one step; the order of placements within a step is the order they were added until the person changes it (11.3). Corrected in 0.24.0 (issue 31): that order is the building order. Play Build brings parts in step by step and, within a step, in this order, and a manual's callouts list them in it; before, Play Build used the order the parts were made in, so a part moved to an earlier step still arrived last. Walking (11.2) still shows a step's parts together. [S1; issue 31; our own design]
 - Each submodel has its own steps; a use of a submodel is one row of one step of its parent. [S30, S33]
 - In an LDraw file, steps are separated by `0 STEP` lines. [S1, S12]
 
@@ -1176,6 +1194,27 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `manual.styles` | the dialog's style gallery | reads only [our own design] |
 | `manual.make` (folder, style or all, title, view, formats, part_pictures, animation since 0.19.0) | Make Building Manual, Make Manual, its Build video choice | writes files; needs the window [our own design; S71] |
 | `manual.install_templates` | none | writes FormDesign templates [S71] |
+
+### 19.5a Manual pictures and custom styles (0.24.0, issue 30)
+
+- Orthographic pictures: every step picture, the cover and the finished model are drawn with parallel projection, so a stud far from the camera is the same size as one near it and a part looks as it does in its callout. A style may ask for perspective, and `manual.make` takes `projection` (orthographic or perspective) to override it for one manual. [issue 30; our own design]
+- New parts outlined: the parts a step adds are drawn with an outline around their outer edge in the style's highlight colour (red, `#e3000b`, unless the style says another), drawn over the picture, so they are found at a glance. Earlier steps are drawn in their own colours, not faded, in the styles that outline; a style may still fade them as well (`fade`). The outline is a style's `outline` (on in every style but Ink Saver) and `manual.make` takes `outline` to switch it. [issue 30; our own design]
+- Insertion and exploded views: when a step's new parts go in from the side or from below, which the engine reads from the joins they make with earlier parts (a pin in a hole, a stud into a side anti-stud, a ball into a socket), the picture shows them pulled back along that direction by about one and a half times their size with an arrow in the highlight colour from where they are drawn to where they go. Parts that go straight down onto studs are drawn in place, as before: an arrow there tells nothing. The view of such a step is turned, when needed, so that the direction of insertion is not straight at the camera: a step whose parts go in along the line of view is drawn from the corner on the other side. A style's `explode` and `manual.make`'s `explode` switch it. [issue 30; our own design]
+- Sub-assembly callouts: when a step's new parts join each other, other than by studs going straight down, they are built first in a callout box drawn beside the step picture in the style's panel colour: the new parts alone, pulled apart along the joins between them with arrows, then joined in the step picture with the insertion arrow. A step of one new part, or of parts that only stack, has none. [issue 30; our own design]
+- Compact parts callouts: the step's parts are shown as small pictures of each part in its colour with its count under it ("2x"), in a box sized to what it holds, at the top left beside the step number. The box grows across first and then down, and the pictures shrink when a step has many parts, so the callout never takes more than about a quarter of the step's area and the step picture keeps the rest. Styles that name parts in words (Technical Sheet, Minimal, Editorial, Ink Saver) keep their lists; a style's `callout_look` is `pictures` or `list`. [issue 30; our own design]
+- The finished model: after the last step, a page shows the completed model in its own colours, not faded, nothing outlined, from the front corner, large, and from the back corner and from above, smaller, beside it. A style's `final_views` and `manual.make`'s `final_views` switch it. [issue 30; our own design]
+- Flat pictures: a style's `look` is `shaded` (the viewport's light) or `flat` (even light with edge lines, the Display panel's Flat, 15.6b), which reads like printed instructions; Instruction and Classic Booklet are flat. [issue 30; our own design]
+- A 14th style, Instruction: white landscape pages, a large black step number, a light blue parts box with a black frame and the parts as pictures with their counts, new parts outlined in red, insertion arrows in red, sub-assembly callouts on a cream panel with a black frame, orthographic flat pictures and the finished model in colour from three sides. It is the default for new manuals. The 13 earlier styles keep their looks and gain the picture changes above. [issue 30; our own design]
+- Custom styles: the person can make styles of their own. Customise in the manual dialog starts from any style and sets its name, page size and shape, steps a page, colours (paper, ink, accent, panel, highlight), the step number's look, the callout's look and place, orthographic or perspective, flat or shaded, outline, fade, explode and the finished model page; Save Style keeps it (`manual.style_save`), and it is listed with the built-in styles, used by Make Manual and written into FormDesign's templates by `manual.install_templates`. Delete Style removes one (`manual.style_delete`). Custom styles are kept in the data folder, `manual_styles`, one file each, and never in a model. [issue 30; our own design]
+- From FormDesign: the colours, type faces and page size of a FormDesign Brand or template can start a custom style (`manual.style_from_formdesign`, the dialog's From FormDesign list): FormDesign's eight colour roles (paper, ink, accent, accent2, muted, tint, dark, light) are the same eight roles a manual style uses, and its display and text faces become the style's. The Brands and templates are read from FormDesign's own data folder (`FORMDESIGN_DATA_DIR`, else FormDesign in the home folder), read only. With FormDesign found, a manual in a custom style is laid out by FormDesign as any other (19.5). [issue 30; S71; our own design]
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `manual.make` (adds projection, outline, explode, final_views) | Make Building Manual | writes files; needs the window [issue 30] |
+| `manual.style_save` (id, name, based_on, values) | Customise, Save Style | writes a style to the data folder [issue 30] |
+| `manual.style_delete` (id) | Customise, Delete Style | removes a custom style [issue 30] |
+| `manual.style_from_formdesign` (brand or template, name) | Customise, From FormDesign | writes a style to the data folder [issue 30; S71] |
+| `manual.formdesign_sources` | the From FormDesign list | reads only [issue 30; S71] |
 
 ### 19.6 Play Build (0.18.0)
 
