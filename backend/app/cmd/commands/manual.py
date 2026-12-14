@@ -3,32 +3,65 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from app.cmd.commands import build as build_commands
 from app.cmd.commands import picture as pictures
 from app.cmd.commands import play as play_commands
 from app.cmd.registry import CommandError, Param, command, precheck
 from app.core import settings
 from app.doc import files, views
-from app.manual import formdesign, html, styles
+from app.manual import custom, explode, formdesign, html, styles
 from app.manual.layout import Manual, Row, Step, paginate
-from app.services import model_info
+from app.services import connect_host, model_info
 from app.services.picture import NO_WINDOW, PictureProblem, broker
 
 WIDE_PX = 1800
 PART_PX = 256
 STEPS_MAX = 400
-VIEWS = ("corner", "front", "back", "left", "right", "top", "step", "current")
+VIEWS = ("corner", "back-corner", "front", "back", "left", "right", "top", "step", "current")
 FORMATS = ("html", "formdesign")
 CREDIT = "Building instructions made with FormBlocks"
+DEFAULT_STYLE = "instruction"
+PROJECTIONS = ("orthographic", "perspective")
+FINAL_VIEWS = ("corner", "back-corner", "top")
 
 
 def _style_list(value: str) -> list[dict]:
-    text = (value or "classic").strip().lower()
+    text = (value or DEFAULT_STYLE).strip().lower()
     if text == "all":
-        return list(styles.STYLES)
-    found = styles.get(text)
+        return custom.every()
+    found = custom.get(text)
     if found is None:
-        raise CommandError("style is one of %s, or all." % ", ".join(styles.IDS))
+        raise CommandError("style is one of %s, or all." % ", ".join(s["id"] for s in custom.every()))
     return [found]
+
+
+def _switch(value, given, field: str):
+    if value is None:
+        return given
+    if not isinstance(value, bool):
+        raise CommandError("%s is true or false." % field)
+    return value
+
+
+def _plans(doc) -> dict:
+    edges, everyone = build_commands._joins(doc)
+    boxes = {pid: connect_host._box_of(p.shape.bounds, p.pose) for pid, p in everyone.items()}
+    out, earlier = {}, set()
+    for n, st in enumerate(doc.model.submodel(doc.editing)["steps"], 1):
+        items = [i for i in st["items"] if isinstance(i, str)]
+        out[n] = explode.plan_step(edges, everyone, boxes, [i for i in items if i in everyone], set(earlier))
+        earlier.update(items)
+    return out
+
+
+def _facing(shown: str, plan) -> str:
+    if shown != "corner" or plan is None or plan.along is None:
+        return shown
+    a = plan.along
+    scene = (a[0], -a[1], -a[2])
+    eye = (-1.0, 0.85, 1.0)
+    size = sum(c * c for c in eye) ** 0.5
+    return "back-corner" if abs(sum(scene[i] * eye[i] for i in range(3)) / size) > 0.9 else shown
 
 
 def _rows(model, key: str, first: int, last: int | None, labels_cache: dict) -> list[Row]:
@@ -71,34 +104,110 @@ def _gather(doc, title: str) -> Manual:
     return Manual(title, sub, "", steps, bom, total, CREDIT)
 
 
-@command("manual.styles", "Manual Styles", "List the building manual styles: each one's id, name, what it looks like, its page size in points and how many steps go on a page.", kind="read")
+def _style_card(s: dict) -> dict:
+    return {"id": s["id"], "name": s["name"], "description": s["description"], "page": list(s["page"]), "steps_per_page": s["per_page"],
+            "colours": {k: s["palette"][k] for k in ("paper", "ink", "accent", "tint")}, "custom": bool(s.get("custom")),
+            "values": {k: (list(v) if isinstance(v, tuple) else v) for k, v in s.items() if k not in ("id", "name", "description", "custom", "tone", "theme")}}
+
+
+@command("manual.styles", "Manual Styles", "List the building manual styles, the built-in ones first (Instruction is the default) and then the person's custom styles: each one's id, name, what it looks like, its page size in points, how many steps go on a page, whether it is custom, and every value Customise can change.", kind="read")
 def manual_styles(doc) -> dict:
     tool = formdesign.launcher(settings.store().get().get("formdesign_path"))
     return {
-        "styles": [{"id": s["id"], "name": s["name"], "description": s["description"], "page": list(s["page"]), "steps_per_page": s["per_page"],
-                    "colours": {k: s["palette"][k] for k in ("paper", "ink", "accent", "tint")}} for s in styles.STYLES],
+        "styles": [_style_card(s) for s in custom.every()],
+        "default": DEFAULT_STYLE,
         "formdesign": str(tool) if tool else None,
     }
 
 
 @command(
-    "manual.make",
-    "Make Building Manual",
-    "Make step by step building instructions for the submodel being edited: a cover with the finished model, every step's picture with the earlier steps faded and a callout of the parts that step adds (count, name, colour and, in the HTML, each part's picture), and a parts list at the end, in one of the 13 styles of manual.styles or in all of them."
-    " Writes a folder holding the pictures and manual.html, which any browser shows and prints. With FormDesign found (Preferences, the formdesign_path setting, the FORMBLOCKS_FORMDESIGN variable, or formdesign on the PATH), also writes the manual as a FormDesign template and lays it out as manual.fdes, to open and edit in FormDesign, and manual.pdf. Needs the FormBlocks window open, which draws the pictures.",
+    "manual.style_save",
+    "Save Manual Style",
+    "Save a custom building manual style in the data folder: a copy of based_on (a style id; instruction when left out) with values changed. values may set palette (paper, ink, accent, accent2, muted, tint, dark, light as #rrggbb), highlight, page (letter, letter-wide, a4, a4-wide, a6, square, screen or [width, height] in points), per_page, columns, callout (top-left, left, right, bottom), number (big, serif, circle, badge, label, small), callout_look (pictures, list), projection (orthographic, perspective), look (shaded, flat), cover, fade, outline, explode, final_views, rules, grid, frame, part_numbers, display and text (sans, sans3, serif, mono or [family, weight]), scale, background and description."
+    " Saving an id that exists replaces it. Changes nothing in the model.",
     params=(
-        Param("folder", "string", "The full path of the folder to write; made when it does not exist, in a folder that does.", True, 4096),
-        Param("style", "string", "A style id from manual.styles, or all for every style, each in its own folder; classic when left out.", False, 40),
-        Param("title", "string", "The manual's title; the submodel's title when left out.", False, 120),
-        Param("view", "string", "corner (the default), front, back, left, right or top fitted to the model, step for each step's own camera, or current for the camera as the person left it.", False, 12),
-        Param("formats", "array", "Which to make: html, formdesign, or both (the default; formdesign only when FormDesign is found).", False, 2, items="string", min_items=1),
-        Param("part_pictures", "boolean", "Draw each part in its colour for the HTML callouts and parts list; true when left out.", False),
-        Param("animation", "string", "A Play Build kind from play.kinds, such as rain or exploded: also make a 1280 by 720 video of the build in the folder (MP4 with ffmpeg, else its frames) and show it at the top of manual.html; none when left out.", False, 20),
+        Param("id", "string", "The style's id, letters, digits and dashes, such as my-booklet; not a built-in style's id.", True, 40),
+        Param("name", "string", "The style's name as lists show it; the id when left out.", False, custom.NAME_MAX),
+        Param("based_on", "string", "The style to start from; instruction when left out.", False, 40),
+        Param("values", "object", "The values to change, by name, as this command's description lists them.", False),
     ),
     kind="file",
 )
-def make(doc, folder: str, style=None, title=None, view=None, formats=None, part_pictures=None, animation=None) -> dict:
+def style_save(doc, id: str, name=None, based_on=None, values=None) -> dict:
+    try:
+        made = custom.build(id, name or id, based_on, values)
+    except custom.StyleProblem as err:
+        raise CommandError(str(err)) from None
+    path = custom.save(made)
+    return {"style": _style_card(made | {"custom": True}), "file": str(path)}
+
+
+@command("manual.style_delete", "Delete Manual Style", "Delete a custom building manual style from the data folder; built-in styles cannot be deleted. Changes nothing in the model.",
+         params=(Param("id", "string", "The custom style's id.", True, 40),), kind="file")
+def style_delete(doc, id: str) -> dict:
+    try:
+        gone = custom.delete(id)
+    except custom.StyleProblem as err:
+        raise CommandError(str(err)) from None
+    if not gone:
+        raise CommandError("id: there is no custom style %s." % id)
+    return {"deleted": custom.slug(id)}
+
+
+@command("manual.formdesign_sources", "FormDesign Brands and Templates", "List the Brands and templates in FormDesign's data folder (FORMDESIGN_DATA_DIR, else FormDesign in the home folder) that can start a custom manual style, each Brand with its colours. Reads only.", kind="read")
+def formdesign_sources(doc) -> dict:
+    return custom.sources()
+
+
+@command(
+    "manual.style_from_formdesign",
+    "Manual Style from FormDesign",
+    "Save a custom building manual style whose colours, type faces and page size come from a FormDesign Brand or template (manual.formdesign_sources lists them), on top of based_on (instruction when left out). FormDesign's eight colour roles are the manual's eight; its accent becomes the highlight of new parts and arrows. Reads FormDesign's files and writes only the style. Changes nothing in the model.",
+    params=(
+        Param("id", "string", "The new style's id.", True, 40),
+        Param("name", "string", "The style's name; the Brand's or template's name when left out.", False, custom.NAME_MAX),
+        Param("brand", "string", "A FormDesign Brand's name.", False, 80),
+        Param("template", "string", "A FormDesign template's id, when no brand is given.", False, 200),
+        Param("based_on", "string", "The style to start from; instruction when left out.", False, 40),
+    ),
+    kind="file",
+)
+def style_from_formdesign(doc, id: str, name=None, brand=None, template=None, based_on=None) -> dict:
+    try:
+        values = custom.from_formdesign(brand, template)
+        values["description"] = "A custom style with the colours and type of FormDesign's %s." % (brand or template)
+        made = custom.build(id, name or brand or template or id, based_on, values)
+    except custom.StyleProblem as err:
+        raise CommandError(str(err)) from None
+    path = custom.save(made)
+    return {"style": _style_card(made | {"custom": True}), "file": str(path), "from": {"brand": brand, "template": template}}
+
+
+@command(
+    "manual.make",
+    "Make Building Manual",
+    "Make step by step building instructions for the submodel being edited: a cover with the finished model, every step's picture (orthographic by default, the step's new parts outlined in the style's highlight colour, parts that go in from the side or below pulled out with an insertion arrow, sub-assemblies built first in a callout) with a callout of the parts that step adds (as pictures with counts, or as a list of count, name and colour, by style), a finished model page from three sides, and a parts list at the end, in one of the 14 built-in styles of manual.styles (Instruction when left out), in a custom style, or in all of them."
+    " Writes a folder holding the pictures and manual.html, which any browser shows and prints. With FormDesign found (Preferences, the formdesign_path setting, the FORMBLOCKS_FORMDESIGN variable, or formdesign on the PATH), also writes the manual as a FormDesign template and lays it out as manual.fdes, to open and edit in FormDesign, and manual.pdf. Needs the FormBlocks window open, which draws the pictures.",
+    params=(
+        Param("folder", "string", "The full path of the folder to write; made when it does not exist, in a folder that does.", True, 4096),
+        Param("style", "string", "A style id from manual.styles, or all for every style, each in its own folder; instruction when left out.", False, 40),
+        Param("title", "string", "The manual's title; the submodel's title when left out.", False, 120),
+        Param("view", "string", "corner (the default), back-corner, front, back, left, right or top fitted to the model, step for each step's own camera, or current for the camera as the person left it.", False, 12),
+        Param("formats", "array", "Which to make: html, formdesign, or both (the default; formdesign only when FormDesign is found).", False, 2, items="string", min_items=1),
+        Param("part_pictures", "boolean", "Draw each part in its colour for the HTML callouts and parts list; true when left out.", False),
+        Param("animation", "string", "A Play Build kind from play.kinds, such as rain or exploded: also make a 1280 by 720 video of the build in the folder (MP4 with ffmpeg, else its frames) and show it at the top of manual.html; none when left out.", False, 20),
+        Param("projection", "string", "orthographic or perspective for every picture; the style's own (orthographic in the built-in styles) when left out.", False, 12),
+        Param("outline", "boolean", "Outline each step's new parts in the style's highlight colour; the style's own choice when left out.", False),
+        Param("explode", "boolean", "Draw parts that go in from the side or below pulled out with an insertion arrow, and sub-assemblies in a callout; the style's own choice when left out.", False),
+        Param("final_views", "boolean", "Add the finished model page, from the front corner, the back corner and above; the style's own choice when left out.", False),
+    ),
+    kind="file",
+)
+def make(doc, folder: str, style=None, title=None, view=None, formats=None, part_pictures=None, animation=None, projection=None, outline=None, explode=None, final_views=None) -> dict:
     chosen = _style_list(style)
+    if projection is not None and projection not in PROJECTIONS:
+        raise CommandError("projection is orthographic or perspective.")
+    plans = _plans(doc) if any(_switch(explode, s.get("explode", True), "explode") for s in chosen) else {}
     playing = play_commands._kind(animation) if animation else None
     where = _folder(folder)
     shown = (view or "corner").strip().lower()
@@ -132,29 +241,61 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
         film = play_commands.render_video(doc, where / "video", playing, 1.0, 30, look, "build-%s.mp4" % playing, False)
     drawn: dict[str, list[Path]] = {}
     made = []
+    subs: dict[str, dict] = {}
+    finals: dict[str, list[Path]] = {}
     for st in chosen:
         aspect = paginate(book, st)["aspect"]
         width = WIDE_PX
         height = max(pictures.SIDE_MIN, min(pictures.SIDE_MAX, round(width / aspect)))
-        key = "%dx%d-%s-%s-%s" % (width, height, st["background"], st["fade"], shown)
+        ortho = (projection or st.get("projection", "orthographic")) == "orthographic"
+        lined = _switch(outline, st.get("outline", True), "outline")
+        pulled = _switch(explode, st.get("explode", True), "explode")
+        ending = _switch(final_views, st.get("final_views", True), "final_views")
+        look = {"orthographic": ortho, "flat": st.get("look") == "flat", "paper": st["palette"]["paper"]}
+        ink = st.get("highlight", "#e3000b")
+        key = "%dx%d-%s-%s-%s-%s-%s-%s-%s-%s" % (width, height, st["background"], st["fade"], shown, "o" if ortho else "p", st.get("look", "shaded"),
+                                                 ink.lstrip("#") if lined else "plain", "x" if pulled else "n", st["palette"]["paper"].lstrip("#"))
         if key not in drawn:
             box = where / "pictures" / key
             spec = pictures._spec(doc, width, height, None, st["background"], False, shown, st["fade"])
             files_drawn = []
             cover = box / "000-cover.png"
-            _write(cover, pictures._draw(doc, spec, "all"))
+            _write(cover, pictures._draw(doc, spec | {"manual": look}, "all"))
             files_drawn.append(cover)
+            sub_files: dict = {}
             for s in book.steps:
+                plan = plans.get(s.number) if pulled else None
+                facing = _facing(shown, plan)
+                base = pictures._spec(doc, width, height, None, st["background"], False, facing, st["fade"]) if facing != shown else spec
+                posed = pictures._step_pose(doc, base, s.number) if shown == "step" else base
+                manual = look | {"outline": ink if lined else None} | (plan.as_spec() if plan else {})
                 target = box / ("%03d-step.png" % s.number)
-                _write(target, pictures._draw(doc, pictures._step_pose(doc, spec, s.number) if shown == "step" else spec, s.number))
+                _write(target, pictures._draw(doc, posed | {"manual": manual}, s.number))
                 files_drawn.append(target)
+                if plan is not None and plan.sub:
+                    callout = box / ("%03d-sub.png" % s.number)
+                    side = pictures._spec(doc, 900, 900, None, st["background"], False, facing if facing != "step" else "corner", False)
+                    _write(callout, pictures._draw(doc, side | {"manual": look | {"only": plan.sub["only"], "offsets": plan.sub["offsets"], "arrows": plan.sub["arrows"], "outline": None}}, s.number))
+                    sub_files[s.number] = callout
             drawn[key] = files_drawn
+            subs[key] = sub_files
+            if ending:
+                ends = []
+                for n, name in enumerate(FINAL_VIEWS):
+                    target = box / ("%03d-final-%s.png" % (n + 1, name))
+                    side = pictures._spec(doc, width, height, None, st["background"], False, name, False)
+                    _write(target, pictures._draw(doc, side | {"manual": look}, "all"))
+                    ends.append(target)
+                finals[key] = ends
         out = where if len(chosen) == 1 else where / st["id"]
         out.mkdir(exist_ok=True)
         rel = lambda p: Path(os.path.relpath(p, out)).as_posix()
+        sub_files = subs.get(key, {})
+        end_files = finals.get(key, []) if ending else []
         per = Manual(book.title, book.subtitle, rel(drawn[key][0]),
-                     [Step(s.number, rel(drawn[key][i + 1]), [_thumbed(r, thumbs, where, out) for r in s.rows]) for i, s in enumerate(book.steps)],
-                     [_thumbed(r, thumbs, where, out) for r in book.bom], book.parts, book.credit)
+                     [Step(s.number, rel(drawn[key][i + 1]), [_thumbed(r, thumbs, where, out) for r in s.rows], rel(sub_files[s.number]) if s.number in sub_files else None) for i, s in enumerate(book.steps)],
+                     [_thumbed(r, thumbs, where, out) for r in book.bom], book.parts, book.credit, [rel(p) for p in end_files])
+        extra_pictures = [sub_files[s.number] for s in book.steps if s.number in sub_files] + list(end_files)
         laid = paginate(per, st)
         record = {"style": st["id"], "folder": str(out), "pages": len(laid["pages"]), "written": []}
         if "html" in asked:
@@ -166,7 +307,7 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
             tpl = formdesign.template(laid, st, book.title)
             record["template"] = str(formdesign.install(tpl))
             try:
-                done = formdesign.make(tool, tpl, drawn[key], book.title, [out / "manual.pdf", out / "manual.fdes"])
+                done = formdesign.make(tool, tpl, drawn[key] + extra_pictures, book.title, [out / "manual.pdf", out / "manual.fdes"])
                 record["written"] += [s["path"] for s in done.get("saved", [])]
                 record["formdesign"] = {"filled": len(done.get("filled", [])), "warnings": done.get("warnings", [])[:5]}
             except (RuntimeError, OSError) as err:
@@ -187,8 +328,10 @@ def _thumbed(row: Row, thumbs: dict, root: Path, out: Path) -> Row:
 
 
 @precheck("manual.make")
-def make_first(doc, folder: str, style=None, title=None, view=None, formats=None, part_pictures=None, animation=None) -> None:
+def make_first(doc, folder: str, style=None, title=None, view=None, formats=None, part_pictures=None, animation=None, projection=None, outline=None, explode=None, final_views=None) -> None:
     _style_list(style)
+    if projection is not None and projection not in PROJECTIONS:
+        raise CommandError("projection is orthographic or perspective.")
     _folder(folder)
     if animation:
         play_commands._kind(animation)
@@ -199,7 +342,7 @@ def make_first(doc, folder: str, style=None, title=None, view=None, formats=None
 @command(
     "manual.install_templates",
     "Install Manual Templates",
-    "Write the 13 building manual styles into FormDesign's own templates, in its Templates/FormBlocks folder (FORMDESIGN_DATA_DIR, or FormDesign in the home folder), each as a short sample manual, so they appear in FormDesign's template gallery to start a manual by hand. Changes nothing in the model.",
+    "Write the 14 built-in building manual styles and the person's custom styles into FormDesign's own templates, in its Templates/FormBlocks folder (FORMDESIGN_DATA_DIR, or FormDesign in the home folder), each as a short sample manual, so they appear in FormDesign's template gallery to start a manual by hand. Changes nothing in the model.",
     kind="file",
 )
 def install_templates(doc) -> dict:
@@ -209,7 +352,7 @@ def install_templates(doc) -> dict:
         Step(3, "", [Row(2, "3040.dat", "3040", "Slope 45 2 x 1", "White", "#ffffff")]),
     ], [Row(2, "3001.dat", "3001", "Brick 2 x 4", "Red", "#c91a09"), Row(1, "3003.dat", "3003", "Brick 2 x 2", "Blue", "#0055bf"), Row(4, "3023.dat", "3023", "Plate 1 x 2", "Yellow", "#f2cd37"), Row(2, "3040.dat", "3040", "Slope 45 2 x 1", "White", "#ffffff")], 9, CREDIT)
     written = []
-    for st in styles.STYLES:
+    for st in custom.every():
         tpl = formdesign.template(paginate(sample, st), st, "Sample build")
         tpl["id"] = "formblocks-manual-%s" % st["id"]
         tpl["name"] = "Building Manual, %s" % st["name"]

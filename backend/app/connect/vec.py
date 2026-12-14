@@ -48,7 +48,7 @@ def normalise(a: Vec3) -> Vec3:
 
 
 def round_to(value: float, step: float) -> float:
-    rounded = round(value / step) * step
+    rounded = round(value, 3) if step <= 0 else round(value / step) * step
     return 0.0 if rounded == 0 else rounded
 
 

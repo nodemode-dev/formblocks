@@ -2,6 +2,10 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Outlines that vanished until the file was reopened · 0.24.0 (batch.ts)
+
+- The edge lines of a batch are instanced `LineSegments` on an `InstancedBufferGeometry`. three.js remembers the instance count it first drew a geometry with (`_maxInstanceCount`, set once from the instanced attributes) and never reads it again, so when a batch grew past its first size and `rebind` set larger instance attributes, the lines kept drawing the old number: the outlines of the newest copies of a brick were missing, on screen and in pictures, and came back on reopening because the batch was then built at full size. `rebind` now deletes the remembered count after setting the attributes, so the next draw takes it from them again. Faces were never affected: they are an `InstancedMesh`, whose count is its own.
+
 ## The 3D space settings · 0.22.0 (lights.ts, ground.ts, materials.ts, camera.ts, doc-types.ts, index.ts, viewport.css)
 
 - `ViewDisplay` is the one display type: the window's `Display` in `ui/mounts.ts` is now an alias of it, so the two copies can no longer drift as fields are added.

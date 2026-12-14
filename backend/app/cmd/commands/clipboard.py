@@ -3,7 +3,7 @@ from app.cmd.commands.part import _check_use
 from app.cmd.registry import CommandError, Param, command
 from app.doc import transform, views
 from app.doc.model import new_placement
-from app.ldraw import SubfileRef, parse_text
+from app.ldraw import NextPlacement, SubfileRef, parse_text
 from app.ldraw.errors import LDrawError
 
 TEXT_MAX = 4_000_000
@@ -15,28 +15,40 @@ def _lines(doc, chosen: list[str]) -> str:
     out = []
     for pid in chosen:
         p = doc.model.placement(pid)
+        if p.get("pivot"):
+            out.append(NextPlacement(pivot=tuple(p["pivot"])).to_text())
         out.append(SubfileRef(colour=p["colour"], position=tuple(p["position"]), matrix=tuple(p["rotation"]), name=p["part"]).to_text())
+    if any(line.startswith("0 ") for line in out):
+        out.insert(0, "0 Parts copied from FormBlocks")
     return "\n".join(out) + "\n"
 
 
 def _copied(doc, text: str) -> list:
     try:
-        records = [r for r in parse_text(text) if isinstance(r, SubfileRef)]
+        read = parse_text(text)
     except LDrawError as exc:
         raise CommandError("text: %s" % exc) from None
+    records, pivots, pending = [], [], None
+    for r in read:
+        if isinstance(r, NextPlacement) and r.pivot is not None:
+            pending = list(r.pivot)
+        elif isinstance(r, SubfileRef):
+            records.append(r)
+            pivots.append(pending)
+            pending = None
     if not records:
         raise CommandError("text: there is no LDraw part line (a line starting with 1) to paste.")
     if len(records) > LINES_MAX:
         raise CommandError("text: at most %d part lines can be pasted at once." % LINES_MAX)
     items = []
-    for r in records:
+    for r, pivot in zip(records, pivots):
         name = args.part_name(doc, r.name, "text")
         use = doc.model.find(name) is not None
         if use:
             _check_use(doc, name, doc.editing)
         else:
             fitting.library_info(name, "text")
-        items.append(placing.Copied(name, args.colour(r.colour), args.position(list(r.position), "text"), args.rotation(list(r.matrix)), use))
+        items.append(placing.Copied(name, args.colour(r.colour), args.position(list(r.position), "text"), args.rotation(list(r.matrix)), use, pivot))
     return items
 
 
@@ -49,7 +61,10 @@ def _put(doc, items: list, poses: dict | None, delta: list) -> list[str]:
             where, turn = args.position([float(v) for v in pose.translation], "direction"), [float(v) for v in pose.rotation]
         else:
             where, turn = args.position(transform.add(item.position, delta), "delta"), list(item.rotation)
-        made.append(doc.model.insert(key, doc.target_step(key), new_placement(item.part, item.colour, where, turn)))
+        record = new_placement(item.part, item.colour, where, turn)
+        if item.pivot:
+            record["pivot"] = transform.vec(item.pivot)
+        made.append(doc.model.insert(key, doc.target_step(key), record))
     doc.view["selection"] = list(made)
     return made
 

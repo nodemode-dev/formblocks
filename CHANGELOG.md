@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.24.0 · 2026-12-14
+
+The twenty-fourth version makes building manuals look like printed instructions, lets you make manual styles of your own, and fixes the editing problems reported in issue 31.
+
+Added
+
+- **Manual pictures** (issue 30): orthographic by default, so a part in a step looks as it does in its callout; the parts a step adds outlined in red; parts that go in from the side or from below pulled out along their joins with a red insertion arrow; sub-assemblies whose parts join sideways built first in a callout panel; the step's parts as pictures with their counts in a box sized to them (at most about a quarter of the step); and a **finished model** page from the front corner, the back corner and above. Earlier steps fade toward the page's paper, not the window's dark background.
+- **Instruction**, a 14th manual style and the new default: white landscape pages, a large step number, a light blue parts box, flat pictures, red outlines and arrows.
+- **Customise** in Make Building Manual: start from any style, change its name, colours, page, steps a page, step number, parts callout, pictures and switches, and Save Style; **From FormDesign** starts a style from a FormDesign Brand or template, whose eight colour roles are the manual's. Custom styles are listed with the others and go into FormDesign's templates too. For agents: `manual.style_save`, `manual.style_delete`, `manual.style_from_formdesign`, `manual.formdesign_sources`, and `manual.make` gains `projection`, `outline`, `explode` and `final_views`.
+- **Kept pivots** (issue 31): a pivot you drag or set with the pivot tool stays with the last selected part through other selections, moves, turns, undo, saving and its copies, including copies of groups. Reset Pivot (Shift+J) forgets it. With several parts selected, turns are about the last one.
+- **Absolute or Relative** axes (Shift+M, in the status bar): Relative turns and moves along the last part's own axes, rings and move handles alike.
+- **Floor** switch in the status bar: off, a turn is never lifted onto the ground, so the pivot no longer bounces while you turn, and the ground never stops a hinge or ball turn.
+- **Grid** switch in the status bar to hide the ground grid, also in Play Build and pictures; and a **Free** grid step with no rounding, nudges of 1 LDU.
+- **Mirror Copy** in the part menu: copies mirrored across the last part's pivot, with Left parts swapped for their Right counterparts from the library's names; parts with no counterpart are named.
+- In the Steps tab, drop a part on another part's row to put it before it, and Alt with the arrows moves it row by row; Play Build and manuals follow this order.
+
+Fixed
+
+- Outlines of the newest copies of a part disappeared, in the view and in pictures, until the file was reopened.
+- Parts did not snap onto groups (uses of a submodel), so snapping seemed to stop after making groups.
+- Choosing a colour for a group changed nothing when its bricks had colours of their own; now the parts inside change, and the status bar says how many other uses changed with them.
+- A part moved to another step in the Steps tab went to the bottom of it, and Play Build ignored the order within a step.
+- With the overlap check off, the ground still stopped ball and hinge turns, turning the rings yellow.
+
+- Run for this version: the engine's selfcheck and tests (47 passed), the type check, the window build, `./formblocks agents sync --check`, the skill packs' format gate.
+  - In-process checks against stand-in parts of our own: kept pivots through turn, move, copy, paste, undo, save and reopen; a 2 by 2 seats with 8 joins on one, two and three groups; group recolour; the floor off gives no lift; Free keeps 13.37, -2.5, 4.123; parts reorder within a step; Mirror Copy swaps a Left wedge for its Right and every copy's turn has determinant 1; a side brick is planned out along its stud with one arrow; custom styles saved, refused, made from a FormDesign Brand, listed and deleted.
+  - In headless Chrome: no layout shift on load under 4x CPU and a slow network, after building, or with Customise open; twelve copies of a brick placed after loading all keep their outlines; a manual in Instruction with outlined new parts, a side part pulled out with its arrow, picture callouts and the finished model page.
+- Not run: the desktop app; the real LDraw library (never fetched by an agent); ball joints and Left and Right counterparts with real parts; FormDesign laying out a manual with the new pictures; the MCP smoke script's write step, which needs a running window and fails the same way on 0.23.0.
+
 ## v0.23.0 · 2026-12-13
 
 The twenty-third version adds the density setting left out of 0.22.0.

@@ -8,7 +8,29 @@ def _set(name: str, value, field: str) -> dict:
         now = settings.store().update({name: value})
     except settings.SettingsError as exc:
         raise CommandError(str(exc).replace(name, field, 1)) from None
-    return {"snap": now["snap"], "grid_step": now["grid_step"], "overlap": now["overlap"], "overlap_nested": now["overlap_nested"], "overlap_marks": now["overlap_marks"], "show_connectors": now["show_connectors"], "ball_limits": now["ball_limits"]}
+    return {"snap": now["snap"], "grid_step": now["grid_step"], "overlap": now["overlap"], "overlap_nested": now["overlap_nested"], "overlap_marks": now["overlap_marks"], "show_connectors": now["show_connectors"], "ball_limits": now["ball_limits"], "floor": now["floor"], "transform_space": now["transform_space"]}
+
+
+@command(
+    "floor.set",
+    "Floor",
+    "Choose whether the ground stops parts. On, nothing moved or turned ends below the ground, a turn is lifted to rest on it and a turn about a hinge or ball stops at it; off, the ground only holds parts set on it, a turn is never lifted or stopped by it (so the pivot no longer rises while a part turns) and dragged parts may go below it. Kept as the person's setting.",
+    params=(Param("on", "boolean", "true for the ground to stop parts, false to let them pass it."),),
+    kind="view",
+)
+def floor_set(doc, on: bool) -> dict:
+    return _set("floor", on, "on")
+
+
+@command(
+    "transform.space",
+    "Transform Space",
+    "Choose the axes the pivot dial's rings and the move handles follow: absolute, the model's X, up and Z, or relative, the last selected part's own axes as it is turned. part.pivot answers the axes in use. Kept as the person's setting.",
+    params=(Param("space", "string", "absolute or relative.", True, 10),),
+    kind="view",
+)
+def transform_space(doc, space: str) -> dict:
+    return _set("transform_space", space, "space")
 
 
 @command(
@@ -25,8 +47,8 @@ def snap_set(doc, on: bool) -> dict:
 @command(
     "grid.step",
     "Grid Step",
-    "Choose the grid step: stud (20 LDU across, 8 up), plate (10 across, 8 up) or fine (1 and 1). Kept as the person's setting.",
-    params=(Param("step", "string", "stud, plate or fine.", True, 10),),
+    "Choose the grid step: stud (20 LDU across, 8 up), plate (10 across, 8 up), fine (1 and 1) or free (no rounding: a dragged part goes exactly where the pointer puts it, and an arrow nudge moves 1 LDU). Kept as the person's setting.",
+    params=(Param("step", "string", "stud, plate, fine or free.", True, 10),),
     kind="view",
 )
 def grid_step(doc, step: str) -> dict:

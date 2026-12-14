@@ -84,6 +84,15 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **pivot tool**: the tool that turns parts about a chosen point with a dial or a typed angle.
 - **pivot dial**: the ring about the up axis shown around a selection for turning it with the pointer; with the pivot tool, three rings, one for each axis; for a hinged part, one ring about the hinge.
 - **pivot dot**: the dot in the middle of the pivot dial, dragged with the left or middle button to move the pivot; added in 0.13.0.
+- **kept pivot**: a pivot the person moved, kept with the last selected part in the model, its file and its copies; added in 0.24.0. **Reset Pivot** forgets it.
+- **transform space**: whether the rings and move handles follow the model's axes, **Absolute**, or the last selected part's own axes, **Relative**; the status bar's switch and L; added in 0.24.0.
+- **Floor**: the status bar's switch for whether the ground stops parts that are moved or turned; added in 0.24.0.
+- **Grid** (switch): the status bar's switch that shows or hides the ground grid; added in 0.24.0.
+- **Free**: the grid step that rounds nothing; added in 0.24.0.
+- **Mirror Copy**: copying the selection mirrored left to right, swapping each part for its Left or Right counterpart; added in 0.24.0.
+- **Instruction**: the 14th manual style, landscape pages with outlined new parts, insertion arrows and picture callouts; added in 0.24.0.
+- **custom style**: a manual style the person saved from Customise in the manual dialog, or started from a FormDesign Brand or template; added in 0.24.0.
+- **insertion arrow**, **sub-assembly callout**, **finished model page**: the parts of a manual picture and page added in 0.24.0 for parts that go in from the side, parts joined to each other before they go in, and the completed model shown from three sides.
 - **join tool**: the tool that joins a connector of one part to a connector of another by two clicks, turning and moving the first part to meet the second; added in 0.13.0.
 - **connector rings**: the small rings the join tool draws on the connectors of the part under the pointer: free, taken, nearest and picked; with **Show Connection Points** on, drawn on hover with the select tool too.
 - **way**: one of the ways a pair of connectors can join, a quarter turn about a stud or either end round for a hinge; the join tool's Left and Right go through them.

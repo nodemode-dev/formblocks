@@ -9,7 +9,7 @@ Added in 0.13.0. `part.join` moves a placed part so that one of its connectors m
 
 ## Finding the connectors
 
-- `part.connectors part=<file>` lists a library part's connectors with an `index` each, in the part's own axes. The index is the same on every placement of that part.
+- `part.connectors part=[file]` lists a library part's connectors with an `index` each, in the part's own axes. The index is the same on every placement of that part.
 - `part.connector_at origin=[...] direction=[...]` (read; a pointer ray in the window's scene axes, +Y up) answers the placement the ray meets (`on`), its connectors with `index`, `kind`, `position` (LDraw), `scene`, and `free` (nothing joins it yet), and `nearest`, the index nearest the point the ray met. With `kind=anti_stud` (any kind) each connector also says `fits`, and `nearest` is the nearest that fits.
 
 ## Joining

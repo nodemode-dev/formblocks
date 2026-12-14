@@ -16,6 +16,7 @@ const AIMS: Record<ViewName, ViewAim> = {
   top: { from: v(0, 1, 0), up: v(0, 0, -1) },
   bottom: { from: v(0, -1, 0), up: v(0, 0, -1) },
   iso: { from: v(-1, 0.85, 1), up: v(0, 1, 0) },
+  isoBack: { from: v(1, 0.85, -1), up: v(0, 1, 0) },
 };
 
 export function aimOf(name: ViewName): ViewAim {

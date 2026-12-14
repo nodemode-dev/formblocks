@@ -145,10 +145,13 @@ class Show(Record):
 class NextPlacement(Record):
     hidden: bool = False
     open: bool = False
+    pivot: Vec3 | None = None
 
     line_type = 0
 
     def to_text(self) -> str:
+        if self.pivot is not None and not (self.hidden or self.open):
+            return _line("NEXT", "PIVOT", *_vec(self.pivot))
         return _line("NEXT", "HIDDEN" if self.hidden else "", "OPEN" if self.open else "")
 
 
@@ -267,6 +270,10 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
         n = [parse_number(t, line_no) for t in (found[1], *found[3:])]
         return Light(kind=found[0], intensity=n[0], colour=found[2].upper(), position=(n[1], n[2], n[3]), target=(n[4], n[5], n[6]), angle=n[7], name=" ".join(name.split()), **common)
     if word == "NEXT":
+        if words[:1] == ["PIVOT"]:
+            if len(words) != 4:
+                raise _fail(line_no, "three numbers after NEXT PIVOT", after)
+            return NextPlacement(pivot=tuple(parse_number(t, line_no) for t in words[1:]), **common)
         if words not in (["HIDDEN"], ["OPEN"], ["HIDDEN", "OPEN"]):
             raise _fail(line_no, "HIDDEN, OPEN or HIDDEN OPEN after NEXT", after)
         return NextPlacement(hidden="HIDDEN" in words, open="OPEN" in words, **common)

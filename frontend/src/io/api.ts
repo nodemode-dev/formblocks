@@ -7,7 +7,7 @@ export interface ModelDoc extends DocState { model: { main: Submodel; submodels:
 export interface DocChanges extends DocState { since: number; reset: boolean; doc?: ModelDoc; added: Placement[]; changed: Placement[]; removed: string[]; submodels: SubmodelInfo[]; removedSubmodels: string[]; order?: string[]; mainKey?: string }
 export interface Health { ok: boolean; version?: string }
 
-export type GridStep = 'stud' | 'plate' | 'fine';
+export type GridStep = 'stud' | 'plate' | 'fine' | 'free';
 export interface Settings { grid_step: GridStep; snap: boolean; overlap: boolean; quality: string; favourite_colours: number[]; [key: string]: unknown }
 export interface SettingsAnswer { settings: Settings; defaults: Settings; notice: string }
 

@@ -55,6 +55,8 @@ const corners = [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2(), 
 
 export class MoveHandles {
   readonly group = new THREE.Group();
+  private readonly basis = new THREE.Group();
+  private readonly axes = AXES.map((v) => v.clone());
   private readonly lines: Line2[] = [];
   private readonly materials: LineMaterial[] = [];
   private readonly planeMaterials: LineMaterial[] = [];
@@ -80,7 +82,7 @@ export class MoveHandles {
       line.frustumCulled = false;
       line.quaternion.setFromUnitVectors(X, axis);
       line.onBeforeRender = (renderer) => { renderer.getViewport(drawn); material.resolution.set(drawn.z, drawn.w); };
-      this.group.add(line);
+      this.basis.add(line);
       this.lines.push(line);
       this.materials.push(material);
     });
@@ -97,12 +99,13 @@ export class MoveHandles {
       for (const part of [line, mesh]) {
         part.renderOrder = 30;
         part.frustumCulled = false;
-        this.group.add(part);
+        this.basis.add(part);
         this.planeParts.push(part);
       }
       this.planeMaterials.push(material);
       this.fills.push(fill);
     });
+    this.group.add(this.basis);
     h.scene.add(this.group);
     let hoverAt: { x: number; y: number } | null = null;
     let frame = 0;
@@ -133,7 +136,7 @@ export class MoveHandles {
     if (!this.group.visible || this.grip) return null;
     let best: number | null = null;
     let near = HIT_PX;
-    AXES.forEach((axis, i) => {
+    this.axes.forEach((axis, i) => {
       this.screen(a.copy(this.centre), sa);
       this.screen(b.copy(this.centre).addScaledVector(axis, this.length), sb);
       const d = segmentDistance(x, y, sa, sb);
@@ -142,7 +145,7 @@ export class MoveHandles {
     if (best !== null) return best;
     PLANES.forEach((plane, i) => {
       if (best !== null || this.edgeOn(plane)) return;
-      plane.corners.forEach((p, k) => this.screen(a.copy(p).multiplyScalar(this.length).add(this.centre), corners[k] as THREE.Vector2));
+      plane.corners.forEach((p, k) => this.screen(a.copy(p).applyQuaternion(this.basis.quaternion).multiplyScalar(this.length).add(this.centre), corners[k] as THREE.Vector2));
       if (inside(x, y, corners)) best = 3 + i;
     });
     return best;
@@ -150,7 +153,7 @@ export class MoveHandles {
 
   private edgeOn(plane: Plane): boolean {
     this.h.rig.camera.getWorldDirection(a);
-    return Math.abs(a.dot(AXES[plane.normal] as THREE.Vector3)) < EDGE_ON;
+    return Math.abs(a.dot(this.axes[plane.normal] as THREE.Vector3)) < EDGE_ON;
   }
 
   hover(index: number | null): void {
@@ -162,7 +165,7 @@ export class MoveHandles {
   begin(index: number, x: number, y: number): boolean {
     const plane = PLANES[index - 3];
     if (plane) return this.beginPlane(index, plane, x, y);
-    const axis = AXES[index];
+    const axis = this.axes[index];
     const session = axis ? movePort()?.begin(index) ?? null : null;
     if (!axis || !session) return false;
     this.screen(a.copy(this.centre), sa);
@@ -177,7 +180,7 @@ export class MoveHandles {
 
   private beginPlane(index: number, plane: Plane, x: number, y: number): boolean {
     if (this.edgeOn(plane)) return false;
-    const flat = new THREE.Plane().setFromNormalAndCoplanarPoint(AXES[plane.normal] as THREE.Vector3, this.centre);
+    const flat = new THREE.Plane().setFromNormalAndCoplanarPoint(this.axes[plane.normal] as THREE.Vector3, this.centre);
     const start = this.h.rig.ray(x, y, ray).intersectPlane(flat, new THREE.Vector3());
     const session = start ? movePort()?.begin(index) ?? null : null;
     if (!start || !session) return false;
@@ -194,10 +197,12 @@ export class MoveHandles {
     if (plane && g.plane) {
       if (!this.h.rig.ray(x, y, ray).intersectPlane(g.plane, met)) return;
       met.sub(g.start);
-      const [u, v] = g.session.move([met.dot(plane.u), met.dot(plane.v)]);
-      shift.copy(plane.u).multiplyScalar(u ?? 0).addScaledVector(plane.v, v ?? 0);
+      const pu = a.copy(plane.u).applyQuaternion(this.basis.quaternion);
+      const pv = b.copy(plane.v).applyQuaternion(this.basis.quaternion);
+      const [u, v] = g.session.move([met.dot(pu), met.dot(pv)]);
+      shift.copy(pu).multiplyScalar(u ?? 0).addScaledVector(pv, v ?? 0);
     } else {
-      const axis = AXES[g.index];
+      const axis = this.axes[g.index];
       if (!axis) return;
       const raw = ((x - g.x) * g.dir.x + (y - g.y) * g.dir.y) / g.perUnit;
       shift.copy(axis).multiplyScalar(g.session.move([raw])[0] ?? 0);
@@ -247,7 +252,12 @@ export class MoveHandles {
     if (show && spec) {
       this.centre.set(spec.point[0] ?? 0, spec.point[1] ?? 0, spec.point[2] ?? 0);
       this.length = Math.max(SHORTEST, spec.reach * LONGER);
-      for (const part of [...this.lines, ...this.planeParts]) { part.position.copy(this.centre); part.scale.setScalar(this.length); }
+      const f = spec.frame;
+      const cols = f && f.length === 3 ? f.map((v) => new THREE.Vector3(v[0] ?? 0, v[1] ?? 0, v[2] ?? 0)) : AXES;
+      this.basis.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(cols[0] as THREE.Vector3, cols[1] as THREE.Vector3, cols[2] as THREE.Vector3));
+      this.axes.forEach((axis, i) => axis.copy(AXES[i] as THREE.Vector3).applyQuaternion(this.basis.quaternion));
+      this.basis.position.copy(this.centre);
+      for (const part of [...this.lines, ...this.planeParts]) part.scale.setScalar(this.length);
     }
     this.h.invalidate();
   }

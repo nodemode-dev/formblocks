@@ -19,7 +19,7 @@ A finished model is shown three ways: the model file, building instructions, and
 
 ## 3. Instructions
 
-- `manual.styles`, then `manual.make folder=... style=classic` (building-manuals). Read the cover and one step picture before calling it done. `style=all` makes every style for the person to choose from.
+- `manual.styles`, then `manual.make folder=...` (Instruction, the default; building-manuals). Read the cover and one step picture before calling it done. `style=all` makes every style for the person to choose from.
 
 ## 4. The video
 
@@ -27,7 +27,7 @@ A finished model is shown three ways: the model file, building instructions, and
 
 ## In one call
 
-`manual.make folder=... style=classic animation=exploded` makes the manual and a 1280 by 720 build video in its `video` folder, shown at the top of `manual.html` (hidden when printed). The answer's `animation` has the video's path, frames and seconds.
+`manual.make folder=... animation=exploded` makes the manual and a 1280 by 720 build video in its `video` folder, shown at the top of `manual.html` (hidden when printed). The answer's `animation` has the video's path, frames and seconds.
 
 ## In the window
 

@@ -83,7 +83,7 @@ function lerpPose(a: CameraPose, b: CameraPose, k: number): CameraPose {
 }
 
 export function makePlan(kind: PlayKind, parts: PlayPart[], look: PlayLook): PlayPlan {
-  const ordered = [...parts].sort((a, b) => a.step - b.step);
+  const ordered = [...parts].sort((a, b) => a.step - b.step || a.order - b.order);
   const box = look.box.isEmpty() ? new THREE.Box3(new THREE.Vector3(-80, -80, -80), new THREE.Vector3(80, 0, 80)) : look.box;
   const centre = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());

@@ -7,7 +7,7 @@ from app.doc import camera, files
 from app.services.picture import NO_WINDOW, SIDE_MAX, SIDE_MIN, PictureProblem, broker, png_path, write_png
 
 BACKGROUNDS = ("scene", "white", "transparent")
-VIEWS = ("current", "front", "back", "left", "right", "top", "bottom", "corner", "step")
+VIEWS = ("current", "front", "back", "left", "right", "top", "bottom", "corner", "back-corner", "step")
 SCALES = (1, 2, 4)
 STEPS_MAX = 999
 
@@ -19,7 +19,7 @@ SIZE = (
 LOOK = (
     Param("background", "string", "scene for the view's own background, white, or transparent; scene when left out.", False, 12),
     Param("ground", "boolean", "Draw the ground grid and the axes; true when left out.", False),
-    Param("view", "string", "current for the camera as the person left it, front, back, left, right, top, bottom or corner fitted to the model, or step for the step's own camera (the camera as left when the step has none); current when left out.", False, 12),
+    Param("view", "string", "current for the camera as the person left it, front, back, left, right, top, bottom, corner or back-corner (the opposite corner) fitted to the model, or step for the step's own camera (the camera as left when the step has none); current when left out.", False, 12),
     Param("fade", "boolean", "Draw the parts of earlier steps faded so the step's own parts stand out; the window's own choice when left out.", False),
     Param("saved", "string", "A saved view's name, to draw from that view; not given together with view.", False, camera.NAME_MAX),
     Param("alone", "boolean", "While a submodel is being edited, draw it by itself without the rest of the model.", False),

@@ -1,9 +1,11 @@
 import threading
 
 from app.connect import ConnectService, FitOptions, OverlapSettings, Placed, Pose, SpatialHash, SnapSettings
+from app.connect.shape import PartInfo, PartShape
 from app.core import config, settings
 from app.services import library_host
 
+USE_DEPTH = 16
 _LOCK = threading.RLock()
 _HELD: dict = {"library": None, "service": None, "hashes": {}}
 _HIDDEN: dict = {}
@@ -57,15 +59,65 @@ def hash_of(model, key: str, stamp=None) -> SpatialHash:
         current: dict[str, tuple] = {}
         for order, pid in enumerate(model.ids(key)):
             record = model.placement(pid)
-            seen = (order, record["part"], tuple(record["position"]), tuple(record["rotation"]))
+            inner = model.find(record["part"])
+            seen = (order, record["part"], tuple(record["position"]), tuple(record["rotation"]), _signature(model, inner) if inner is not None else None)
             current[pid] = seen
             if tracked.seen.get(pid) != seen:
-                tracked.hash.put(Placed.of(pid, order, pose_of(record), held.info(record["part"])))
+                info = use_info(model, inner, held) if inner is not None else held.info(record["part"])
+                tracked.hash.put(Placed.of(pid, order, pose_of(record), info))
         for pid in [pid for pid in tracked.seen if pid not in current]:
             tracked.hash.remove(pid)
         tracked.seen = current
         tracked.stamp = stamp
         return tracked.hash
+
+
+def _signature(model, key: str, depth: int = 0) -> tuple:
+    out = []
+    for pid in model.ids(key):
+        record = model.placement(pid)
+        inner = model.find(record["part"])
+        nested = _signature(model, inner, depth + 1) if inner is not None and depth < USE_DEPTH else None
+        out.append((record["part"], tuple(record["position"]), tuple(record["rotation"]), record["hidden"], nested))
+    return tuple(out)
+
+
+def _box_of(box, pose: Pose):
+    if box is None:
+        return None
+    corners = [pose.point((x, y, z)) for x in (box[0][0], box[1][0]) for y in (box[0][1], box[1][1]) for z in (box[0][2], box[1][2])]
+    return (tuple(min(c[i] for c in corners) for i in range(3)), tuple(max(c[i] for c in corners) for i in range(3)))
+
+
+def _union(boxes: list):
+    boxes = [b for b in boxes if b is not None]
+    if not boxes:
+        return None
+    return (tuple(min(b[0][i] for b in boxes) for i in range(3)), tuple(max(b[1][i] for b in boxes) for i in range(3)))
+
+
+def use_info(model, key: str, held: ConnectService, depth: int = 0) -> PartInfo:
+    connectors: list = []
+    bounds: list = []
+    bodies: list = []
+    slabs: list = []
+    for pid in model.ids(key):
+        record = model.placement(pid)
+        if record["hidden"]:
+            continue
+        inner = model.find(record["part"])
+        if inner is not None and depth >= USE_DEPTH:
+            continue
+        info = use_info(model, inner, held, depth + 1) if inner is not None else held.info(record["part"])
+        if not info.found:
+            continue
+        pose = pose_of(record)
+        connectors.extend(c.placed(pose) for c in info.connectors)
+        bounds.append(_box_of(info.shape.bounds, pose))
+        bodies.append(_box_of(info.shape.body, pose))
+        slabs.extend(_box_of(s, pose) for s in info.shape.slabs)
+    shape = PartShape(bounds=_union(bounds), body=_union(bodies), footprint=None, cells=None, slabs=tuple(s for s in slabs if s is not None))
+    return PartInfo(name=model.name_of(key), connectors=tuple(connectors), shape=shape, description="submodel", found=bool(connectors or bounds))
 
 
 def hidden(model, key: str, stamp=None) -> list[str]:

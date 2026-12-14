@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .bfc import INVERTNEXT, Bfc
 from .formblocks import STATE_TYPES, NextPlacement, ProjectState, StepCamera, StepName, clean_name, read_state, scene_records, state_records
@@ -55,6 +55,8 @@ def split_steps(records: Sequence[Record]) -> list[Step]:
             current, pending = Step(), None
             continue
         if isinstance(record, NextPlacement):
+            if pending is not None and not passed_invert:
+                record = replace(pending, hidden=pending.hidden or record.hidden, open=pending.open or record.open, pivot=record.pivot if record.pivot is not None else pending.pivot)
             pending, passed_invert = record, False
             continue
         if isinstance(record, StepName):
@@ -94,12 +96,13 @@ def join_steps(steps: Sequence[Step], placement_state: bool = True) -> list[Reco
             out.append(step.camera)
         for index, record in enumerate(step.lines):
             flag = step.flags.get(index) if placement_state else None
-            if flag is not None and (flag.hidden or flag.open) and isinstance(record, SubfileRef):
-                line = NextPlacement(hidden=flag.hidden, open=flag.open)
-                if index > 0 and _is_invertnext(step.lines[index - 1]):
-                    out.insert(len(out) - 1, line)
-                else:
-                    out.append(line)
+            if flag is not None and (flag.hidden or flag.open or flag.pivot is not None) and isinstance(record, SubfileRef):
+                said = ([NextPlacement(hidden=flag.hidden, open=flag.open)] if flag.hidden or flag.open else []) + ([NextPlacement(pivot=flag.pivot)] if flag.pivot is not None else [])
+                for line in said:
+                    if index > 0 and _is_invertnext(step.lines[index - 1]):
+                        out.insert(len(out) - 1, line)
+                    else:
+                        out.append(line)
             out.append(record)
         if step.closed or number < last:
             out.append(StepBreak())

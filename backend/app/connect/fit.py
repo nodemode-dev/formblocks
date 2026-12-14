@@ -98,7 +98,7 @@ def settle(
     if options.snap and info.connectors:
         snapping = options.settings
         if snapping.slide_step <= 0:
-            snapping = replace(snapping, slide_step=step_of(options.step).across)
+            snapping = replace(snapping, slide_step=step_of(options.step).across or 1.0)
         seat = snap(info, pose, near, registry=registry, under=under, current=current, settings=snapping)
         for squared in ([] if seat is not None else square_up(pose.rotation)):
             seat = snap(info, Pose(squared, pose.translation), near, registry=registry, under=under, current=current, settings=snapping)

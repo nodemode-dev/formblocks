@@ -244,6 +244,18 @@ setPaintPort({
   },
 });
 
+async function mirror(across: 'x' | 'z'): Promise<void> {
+  if (!some()) return;
+  try {
+    const r = (await api.run('part.mirror', { ids: selected(), across })).result as { placements?: unknown[]; swapped?: unknown[]; not_mirrored?: Array<{ part: string }> };
+    const left = (r.not_mirrored ?? []).map((m) => m.part.replace(/\.dat$/i, ''));
+    if (left.length) notice(fill(E.notMirrored, { parts: left.join(', ') }), 'info');
+    else notice(fill(E.mirrored, { n: r.placements?.length ?? 0, swapped: r.swapped?.length ?? 0 }), 'ok');
+  } catch (err) {
+    noticeError(err);
+  }
+}
+
 function selectTool(): void {
   const was = sampling ? E.sampling : stamping ? E.stamping : brushing ? E.brushing : '';
   sampling = stamping = brushing = false;
@@ -348,6 +360,9 @@ commands.add(
   c('angle.prev', TS.prev, S.group.view, 'rotate', 'Shift+A', prevAngle),
   c('edit.arrowsTurn', TS.arrows, S.group.view, 'rotate', undefined, toggleArrowTurns),
   c('edit.pivotTool', TS.pivot, ed, 'rotate', 'J', () => togglePivotTool()),
+  c('edit.pivotReset', E.pivotReset, ed, 'pivot', 'Shift+J', () => { if (some()) void runCommand('part.pivot_reset', { ids: selected() }); }, undefined, some),
+  c('edit.mirror', E.mirror, ed, 'duplicate', undefined, () => { void mirror('x'); }, undefined, some),
+  c('edit.mirrorZ', E.mirrorZ, ed, 'duplicate', undefined, () => { void mirror('z'); }, undefined, some),
   c('edit.joinTool', S.join.tool, ed, 'join', 'L', () => toggleJoinTool()),
   c('view.connectorRings', S.join.rings, S.group.view, 'join', 'Shift+L', toggleConnectorRings),
   c('edit.nudgeLeft', E.left, ed, 'prev', 'ArrowLeft', () => nudge(-1, 0, 0, false)),

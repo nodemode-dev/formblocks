@@ -39,7 +39,7 @@ Play Build animates the submodel being edited without changing it: every part ar
 
 ## play.frames
 
-`cmd_play_frames` saves the whole animation as `frame-0001.png` and on in `folder`, drawn by the window at the size asked, so the result is smooth however slow the computer. With ffmpeg on the PATH it also writes an H.264 MP4 (`video`, `build-<kind>.mp4` when left out); `keep_frames` false removes the PNGs after. `fps` is 6 to 60 (30), `speed` shortens it. At most 3600 frames; a model of 100 parts at 30 fps is about 30 seconds and 900 frames. Each frame is one picture round trip, so allow about a tenth of a second a frame.
+`cmd_play_frames` saves the whole animation as `frame-0001.png` and on in `folder`, drawn by the window at the size asked, so the result is smooth however slow the computer. With ffmpeg on the PATH it also writes an H.264 MP4 (`video`, `build-[kind].mp4` when left out); `keep_frames` false removes the PNGs after. `fps` is 6 to 60 (30), `speed` shortens it. At most 3600 frames; a model of 100 parts at 30 fps is about 30 seconds and 900 frames. Each frame is one picture round trip, so allow about a tenth of a second a frame.
 
 The answer gives `frames`, `fps`, `seconds`, `parts`, and `video` (null with a `note` when ffmpeg is missing or failed).
 

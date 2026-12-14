@@ -11,15 +11,19 @@ SANS = ("Inter", "'Inter', 'Helvetica Neue', Arial, sans-serif")
 SANS3 = ("Source Sans 3", "'Source Sans 3', 'Segoe UI', Arial, sans-serif")
 SERIF = ("Source Serif 4", "'Source Serif 4', Georgia, 'Times New Roman', serif")
 MONO = ("JetBrains Mono", "'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace")
+LISTED = ("technical", "minimal", "editorial", "eco")
 
 
 def _style(sid, name, description, page, *, per_page=1, columns=1, callout="top-left", number="big", palette, display=SANS, text=SANS, theme="swiss",
-           tone=("minimal",), background="white", fade=True, rules=False, grid=False, cover="hero", scale=1.0, part_numbers=False, margin=36.0, corner=6.0, frame=False):
+           tone=("minimal",), background="white", fade=True, rules=False, grid=False, cover="hero", scale=1.0, part_numbers=False, margin=36.0, corner=6.0, frame=False,
+           projection="orthographic", outline=True, highlight="#e3000b", look="shaded", explode=True, final_views=True, callout_look=None):
     return {
         "id": sid, "name": name, "description": description, "page": page, "per_page": per_page, "columns": columns,
         "callout": callout, "number": number, "palette": palette, "display": display, "text": text, "theme": theme, "tone": list(tone),
         "background": background, "fade": fade, "rules": rules, "grid": grid, "cover": cover, "scale": scale,
         "part_numbers": part_numbers, "margin": margin, "corner": corner, "frame": frame,
+        "projection": projection, "outline": outline, "highlight": highlight, "look": look, "explode": explode, "final_views": final_views,
+        "callout_look": callout_look or ("list" if sid in LISTED else "pictures"),
     }
 
 
@@ -28,8 +32,11 @@ def _palette(paper, ink, accent, accent2, muted, tint, dark, light):
 
 
 STYLES = [
+    _style("instruction", "Instruction", "White landscape pages with a large black step number, the step's parts as pictures with their counts in a light blue box, new parts outlined in red, red insertion arrows, sub-assemblies built first on a cream panel, flat orthographic pictures and the finished model from three sides.",
+           LETTER_WIDE, palette=_palette("#ffffff", "#111111", "#e3000b", "#111111", "#5c6670", "#d9ecfb", "#111111", "#fff6dc"),
+           theme="classic", tone=("corporate",), fade=False, look="flat", frame=True, corner=3.0, scale=1.05, cover="hero"),
     _style("classic", "Classic Booklet", "One step a page with a large step number and the step's parts in a tinted box at the top left of the picture, the layout most building booklets use.",
-           LETTER, palette=_palette("#ffffff", "#1b1b1b", "#1f6feb", "#ffb000", "#6b6b6b", "#e8f1ff", "#1b1b1b", "#ffffff"), theme="classic", tone=("corporate",)),
+           LETTER, palette=_palette("#ffffff", "#1b1b1b", "#1f6feb", "#ffb000", "#6b6b6b", "#e8f1ff", "#1b1b1b", "#ffffff"), theme="classic", tone=("corporate",), look="flat"),
     _style("blueprint", "Blueprint", "Landscape sheets on blueprint blue with a drafting grid, white type in a monospace face and the parts listed down the right.",
            LETTER_WIDE, callout="right", number="label", palette=_palette("#0b3d91", "#e8f0ff", "#ffffff", "#9cc3ff", "#9cb6e6", "#164ea8", "#072a66", "#ffffff"),
            display=MONO, text=MONO, theme="tech", tone=("tech", "dark"), background="transparent", grid=True, rules=True, cover="framed", corner=0.0),
@@ -65,7 +72,7 @@ STYLES = [
            theme="bold-sans", tone=("bold",), scale=1.3, frame=True, corner=0.0),
     _style("eco", "Ink Saver", "Grey and black only, white pictures and two steps a page, to print a long build with little ink and paper.",
            A4, per_page=2, callout="right", number="label", palette=_palette("#ffffff", "#000000", "#555555", "#000000", "#777777", "#ffffff", "#000000", "#ffffff"),
-           theme="swiss", tone=("minimal",), fade=False, rules=True, cover="minimal", corner=0.0, scale=0.85),
+           theme="swiss", tone=("minimal",), fade=False, rules=True, cover="minimal", corner=0.0, scale=0.85, outline=False, highlight="#000000", final_views=False),
 ]
 
 BY_ID = {s["id"]: s for s in STYLES}

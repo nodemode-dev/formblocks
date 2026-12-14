@@ -37,6 +37,8 @@ It sits on top of `formblocks-driving`: the order of calls, the person's approva
 4. Compose: `scripts/compose_manual.py` turns the folder into `manual.html`, and into `manual.pdf` when a Chrome or Chromium is found.
 5. Check: `sub-skills/checking-the-manual/SUB-SKILL.md`. Read some step pictures back and look at them; a manual nobody looked at is a draft.
 
+When the person wants a quick manual in one of the app's own looks rather than this pack's pages, the engine makes one in a single call: `manual.make` in 14 styles (Instruction, the default since 0.24.0, has orthographic flat pictures, new parts outlined in red, insertion arrows, sub-assembly callouts and the finished model from three sides) or in a style of the person's own made with `manual.style_save` or from a FormDesign Brand with `manual.style_from_formdesign`. That path is `formblocks-driving`'s `building-manuals` sub-skill; the step order it draws in is the one `step-design` settles here.
+
 Every change to the model (renaming, moving or reordering steps, packing submodels, saving) waits for the person when you are an outside agent. Reading, walking steps, pictures into your own folder and camera moves do not change the model. Restore the step shown and the camera you found when you finish, so the person's window is as they left it.
 
 ## Rules that make it a real manual

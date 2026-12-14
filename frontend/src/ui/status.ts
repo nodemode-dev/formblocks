@@ -5,6 +5,7 @@ import { askPart, colourOf, onColours, partInfo } from '../io/lookup';
 import { GRID_STEPS, settings } from '../io/settings';
 import { VERSION } from '../version';
 import { commands, keyLabel } from './commands';
+import { displayNow, setDisplay } from './display';
 import { docStore } from './doc-store';
 import { el, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
@@ -32,6 +33,9 @@ commands.add(
   { id: 'grid.next', title: T.grid.title, summary: T.grid.summary, icon: 'grid', group: S.group.view, keys: 'G', run: () => { void runCommand('grid.next').then(() => settings.refresh()); } },
   { id: 'grid.prev', title: T.gridPrev.title, summary: T.gridPrev.summary, icon: 'grid', group: S.group.view, keys: 'Shift+G', run: () => { void runCommand('grid.prev').then(() => settings.refresh()); } },
   { id: 'overlap.toggle', title: T.overlap.title, summary: T.overlap.summary, icon: 'overlap', group: S.group.view, keys: 'O', run: () => { void runCommand('overlap.toggle').then(() => settings.refresh()); } },
+  { id: 'floor.toggle', title: T.floor.title, summary: T.floor.summary, icon: 'layoutHorizontal', group: S.group.view, run: () => { void runCommand('floor.toggle').then(() => settings.refresh()); } },
+  { id: 'transform.toggle', title: T.space.title, summary: T.space.summary, icon: 'handles', group: S.group.view, keys: 'Shift+M', run: () => { void runCommand('transform.toggle').then(() => settings.refresh()); } },
+  { id: 'view.groundGrid', title: T.groundGrid.title, summary: T.groundGrid.summary, icon: 'grid', group: S.group.view, run: () => setDisplay({ grid: !displayNow().grid }) },
 );
 
 function switchButton(id: string, cls: string, menu = false): HTMLButtonElement {
@@ -103,9 +107,12 @@ onShellMounted(({ hosts }) => {
   const grid = switchButton('grid.next', 'is-grid', true);
   const overlap = switchButton('overlap.toggle', 'is-overlap');
   const angle = switchButton('angle.next', 'is-angle', true);
+  const floor = switchButton('floor.toggle', 'is-floor');
+  const space = switchButton('transform.toggle', 'is-space');
+  const ground = switchButton('view.groundGrid', 'is-ground');
   stepMenu(grid, T.grid.title, gridItems);
   stepMenu(angle, S.turn.next.title, angleItems);
-  q(bar, '.ui-status-switches').append(snap, grid, angle, overlap);
+  q(bar, '.ui-status-switches').append(snap, grid, angle, space, overlap, floor, ground);
   setText(q(bar, '.ui-status-version'), `${S.app} ${VERSION}`);
 
   const paintLink = (s: LinkState): void => {
@@ -131,6 +138,21 @@ onShellMounted(({ hosts }) => {
     setAttr(overlap, 'aria-pressed', String(v.overlap));
     setText(q(overlap, '.ui-status-switch-text'), v.overlap ? T.overlap.on : T.overlap.off);
     setTitle(overlap, keyed(T.overlap.summary, 'overlap.toggle'));
+    const floorOn = v['floor'] !== false;
+    setClass(floor, 'is-on', floorOn);
+    setAttr(floor, 'aria-pressed', String(floorOn));
+    setText(q(floor, '.ui-status-switch-text'), floorOn ? T.floor.on : T.floor.off);
+    setTitle(floor, keyed(T.floor.summary, 'floor.toggle'));
+    const relative = v['transform_space'] === 'relative';
+    setClass(space, 'is-on', relative);
+    setAttr(space, 'aria-pressed', String(relative));
+    setText(q(space, '.ui-status-switch-text'), relative ? T.space.relative : T.space.absolute);
+    setTitle(space, keyed(T.space.summary, 'transform.toggle'));
+    const shown = displayNow().grid;
+    setClass(ground, 'is-on', shown);
+    setAttr(ground, 'aria-pressed', String(shown));
+    setText(q(ground, '.ui-status-switch-text'), shown ? T.groundGrid.on : T.groundGrid.off);
+    setTitle(ground, keyed(T.groundGrid.summary, 'view.groundGrid'));
   };
   paintSwitches();
   settings.onChange(paintSwitches);

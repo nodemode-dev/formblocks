@@ -11,6 +11,7 @@ class GridStep(StrEnum):
     STUD = "stud"
     PLATE = "plate"
     FINE = "fine"
+    FREE = "free"
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,6 +24,7 @@ STEPS: dict[GridStep, Step] = {
     GridStep.STUD: Step(20.0, 8.0),
     GridStep.PLATE: Step(10.0, 8.0),
     GridStep.FINE: Step(1.0, 1.0),
+    GridStep.FREE: Step(0.0, 0.0),
 }
 DEFAULT = GridStep.STUD
 HALF_PITCH = STEPS[GridStep.STUD].across / 2

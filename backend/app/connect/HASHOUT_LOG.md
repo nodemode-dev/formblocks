@@ -2,6 +2,11 @@
 
 Reasons behind the connection service, newest first.
 
+## The Free grid step · 0.24.0 (grid.py, vec.py, fit.py)
+
+- `GridStep.FREE` is a step of 0 across and up. `round_to` with a step of 0 keeps the value to 3 decimals (the precision files are written in) instead of dividing by it, so a free drag and a free nudge leave positions exactly where they land and nothing else changes. Snapping to connectors is untouched: Free is a step for the grid fallback and the arrow keys only.
+- `fit` slides by the step to clear a clash; with a step of 0 it slides by 1 LDU, the smallest move the window's nudge makes on Free.
+
 ## Clip and cage tow ball sockets, and the friction socket's limit · 0.15.0 (overrides.json, kinds/ball.json, kinds/ball.py)
 
 The 0.14.0 search asked every socket to wrap a ball as a cup does: at least 80 in 100 directions within 10.5 LDU. Looking at 30396, 51482, 3779 and 6571 beside a 3731 showed why four parts failed it: their sockets are clips (two lips or two walls with holes the ball's poles sit in) and cages (6571's slotted ends), open by design. The second throwaway search kept points 6.3 to 8.6 LDU clear, wrapped at least 50 in 100, and took the mouth as the mean of the directions left open. Its four answers were then pinned on each part's plane of symmetry, where a socket of a symmetric part must lie. Each answer sits on the axis of the holes the library draws in the lips or walls, which is the independent check: a ball of radius 8 there touches both hole rims. 3779's axis is (0.37, -0.93, 0) as measured, not rounded to straight up, because the cradle is open toward +x as well as upward. The four reasons in `overrides.json` give those numbers.

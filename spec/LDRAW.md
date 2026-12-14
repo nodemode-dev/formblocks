@@ -236,8 +236,11 @@ State of one placement, in the block that holds it, only for placements it appli
 | `0 !FORMBLOCKS NEXT HIDDEN` | The next placement is hidden. |
 | `0 !FORMBLOCKS NEXT OPEN` | The next placement, a use of a submodel, has its row open in the model tree. |
 | `0 !FORMBLOCKS NEXT HIDDEN OPEN` | Both. |
+| `0 !FORMBLOCKS NEXT PIVOT <x> <y> <z>` | The next placement's kept pivot (`SPEC.md` 5.2), in that placement's own axes and LDU, so it turns and moves with it. One line, before or after a `NEXT HIDDEN` or `NEXT OPEN` line for the same placement. Written by 0.24.0 [ours]. |
 
-- These ten forms and `STEPNAME` are every line FormBlocks writes of its own. "Export LDraw" writes only `STEPNAME` [ours].
+- Decided in 0.24.0: `SNAP` also takes `FREE` as its grid step (`SPEC.md` 7.2). A reader that does not know `FREE` reads the grid step as `STUD` [ours].
+
+- These eleven forms and `STEPNAME` are every line FormBlocks writes of its own. "Export LDraw" writes only `STEPNAME` [ours].
 - Layout 2 adds the `VIEW` line and changes nothing else, so a reader of layout 1 opens a layout 2 file whole: it keeps each `VIEW` line as a META line it does not know, in place, and a later save by it still holds them. A reader takes any layout number it finds and reads the lines it knows; a file of layout 1 opened and saved by 0.7.0 with no saved view added stays layout 1; the one line it may gain is `CAMERA`, which layout 1 always had and which FormBlocks before 0.7.0 kept but never knew to fill [ours].
 - A `VIEW` line that cannot be read is kept as it is, like any line that cannot be read, and that one saved view is not offered; a second `VIEW` line with a name already read (compared without regard to capitals) is not offered either. Characters that print nothing are left out of a name; a `VIEW` line past the hundredth, or whose name is then empty or longer than 80 characters (`SPEC.md` 15.5), is not offered and is not written back [ours, decided in 0.7.0].
 - Palette state that belongs to the person and not to a model (favourite and recent parts, parts hidden from the palette, favourite colours) is kept in FormBlocks' settings and never written into a file (`SPEC.md` sections 2.4 and 3.2) [ours].

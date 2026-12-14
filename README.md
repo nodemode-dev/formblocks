@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.23.0" src="https://img.shields.io/badge/version-0.23.0-eef0f4?style=flat-square">
+  <img alt="version 0.24.0" src="https://img.shields.io/badge/version-0.24.0-eef0f4?style=flat-square">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python and FastAPI" src="https://img.shields.io/badge/Python-FastAPI-009688?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.23.0" src="https://img.shields.io/badge/status-Live%20--%20v0.23.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.24.0" src="https://img.shields.io/badge/status-Live%20--%20v0.24.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -80,8 +80,8 @@ Every feature in detail, ending with what it does not do yet: [`docs/MANUAL.md`]
 - **Placing:** the ghost and its stud marks, seating on studs including across a gap, clips on bars, hinge halves on each other, ball joints, turntables, pins and axles in beams, squaring up a part a few degrees off, the join tool with connection points and a preview, plates with a clip, handle or hinge finger on studs, and an overlap check judged on the parts' real shapes that keeps apart parts that nest by design.
 - **Building in bulk:** Build Tools (Shift+B) repeats the selection in a row, a grid or a ring, stacks it, chains a part by its own connectors into staircases and curling hinge chains, lays running-bond walls, and finds floating parts, each previewed as ghosts first.
 - **Play Build:** Shift+P plays your build as an animation in 15 styles, from parts raining down and an exploded view closing up to macro close-ups and the manual as a flipbook, with a scrubber, speed and loop; record it as WebM, or have an agent save a smooth MP4.
-- **Building manuals:** Make Building Manual (Ctrl+Shift+M) turns your steps into printable instructions in 13 styles, with a cover, each step's parts and a parts list, as a page for any browser and, with FormDesign, as an editable FormDesign document and a PDF.
-- **Editing:** drag placed parts and copies of them, duplicate in place (Ctrl+Shift+D) then move or join the copy, move handles, the pivot dial with a typed angle and a pivot dot you drag, grid and angle step lists with keys both ways, copy, cut and paste, the stamp, brush and sampler on keys, nudge, hide and Show All, select by pointer, box or kind, and one undo step for each change.
+- **Building manuals:** Make Building Manual (Ctrl+Shift+M) turns your steps into printable instructions in 14 styles or styles of your own, with a cover, each step's parts as pictures with counts, new parts outlined, insertion arrows for parts that go in from the side, sub-assemblies built first in a callout, the finished model from three sides and a parts list, drawn orthographic, as a page for any browser and, with FormDesign, as an editable FormDesign document and a PDF. Customise starts a style of your own from any style or from a FormDesign Brand.
+- **Editing:** drag placed parts and copies of them, duplicate in place (Ctrl+Shift+D) then move or join the copy, move handles, the pivot dial with a typed angle and a pivot dot you drag that the part keeps (in its file and its copies), Absolute or Relative axes, the floor on or off, Mirror Copy with Left and Right parts swapped, a Free grid step, grid and angle step lists with keys both ways, copy, cut and paste, the stamp, brush and sampler on keys, nudge, hide and Show All, select by pointer, box or kind, and one undo step for each change.
 - **Colours:** the library's own colour table, a colour per part, and a colour chosen from a list in Details.
 - **Model:** building steps with the earlier ones dimmed, submodels, the model tree, the details of a part with a typed turn about X, Y or Z, and an Info tab with the model's name, description, author and licence beside its counts and size.
 - **Parts tab:** counts by part and colour for the model, a submodel, up to the step shown or this step only, copied or saved as CSV, in the same order the command line and agents see.

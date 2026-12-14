@@ -65,7 +65,7 @@ export interface PointerRay {
 
 export type PointerPhase = 'move' | 'commit' | 'cancel';
 
-export type ViewName = 'iso' | 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom';
+export type ViewName = 'iso' | 'isoBack' | 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom';
 
 export interface ViewDisplay {
   background: 'theme' | 'white' | 'solid' | 'gradient';
