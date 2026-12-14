@@ -174,6 +174,7 @@ export class Batch {
     for (const lines of this.lines) {
       lines.geometry.setAttribute('instanceMatrix', this.matrixAttr);
       lines.geometry.setAttribute(LINE_TINT, this.lineAttr);
+      Reflect.deleteProperty(lines.geometry, '_maxInstanceCount');
     }
     this.sync();
   }
