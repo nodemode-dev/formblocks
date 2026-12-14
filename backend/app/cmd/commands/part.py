@@ -190,7 +190,7 @@ def rotate(doc, axis: str | None = None, quarter_turns: int | None = None, ids: 
     chosen = args.ids(doc, ids)
     direction, named = _axis(axis, axis_vector)
     degrees = _angle(quarter_turns, angle)
-    pivot = args.position(about, "about") if about is not None else centre_of(doc, chosen)
+    pivot = args.position(about, "about") if about is not None else (kept_pivot(doc, chosen[-1]) or centre_of(doc, chosen[-1:]))
     found = placing.turn(doc, chosen, direction, degrees, pivot, fitting.stamp_of(doc))
     ground = next((o for o in found.clashes if o.b == "ground"), None)
     if ground is not None:
@@ -240,7 +240,8 @@ def _scene(vector: list) -> list:
 @command(
     "part.pivot",
     "Pivot",
-    "Say what placements turn about when the pivot dial turns them: the centre of the box around their shapes with the X, Y and Z axes, its X and Z over the studs they stand on when they stand on any; for one part joined by a hinge, the hinge's point and axis alone, with what it turns about (joint: pin, axle, bar or hinge);"
+    "Say what placements turn about when the pivot dial turns them, decided by the last of them: its kept pivot (part.pivot_set) when it has one (kind point, kept true); else the centre of the box around its shape with the X, Y and Z axes, its X and Z over the studs it stands on when it stands on any; for a part joined by a hinge, the hinge's point and axis alone, with what it turns about (joint: pin, axle, bar or hinge);"
+    " the X, Y and Z axes are the model's, or the last placement's own when transform.space is relative;"
     " for parts hung on one ball joint, the ball's centre with X, Y and Z (kind: ball); with a pointer ray, the point where it meets a part of the submodel being edited (or the connector within 8 LDU of it), with X, Y and Z, and as without a ray when it meets none;"
     " with at, that point itself, as when the dial's centre is dragged. Each point and axis in LDraw's axes and in the window's scene axes, with how far the box reaches from the point.",
     params=(
@@ -253,6 +254,7 @@ def _scene(vector: list) -> list:
 )
 def pivot(doc, ids: list | None = None, origin: list | None = None, direction: list | None = None, at: list | None = None) -> dict:
     chosen = args.ids(doc, ids)
+    lead = [chosen[-1]]
     box = placing.pivot_box(doc, chosen)
     reach = 0.0 if box is None else round(float(np.linalg.norm(np.subtract(box[1], box[0]))) / 2, 3)
     if (origin is None) != (direction is None):
@@ -260,33 +262,87 @@ def pivot(doc, ids: list | None = None, origin: list | None = None, direction: l
     if at is not None and origin is not None:
         raise CommandError("at: give a point or a pointer ray, not both.")
     found = None if origin is None else picking.pick(doc.model, doc.editing, origin, direction, skip=connect_host.hidden(doc.model, doc.editing, fitting.stamp_of(doc)), stamp=fitting.stamp_of(doc), ground=False)
-    hinge = None if found is not None or at is not None else placing.hinge_of(doc, chosen)
-    ball = None if found is not None or at is not None or hinge is not None else placing.ball_of(doc, chosen)
-    if found is not None or at is not None:
-        point = transform.settle_place(args.position(at, "at") if at is not None else _on_connector(doc, found.key, list(found.ldraw().point)))
-        if box is not None:
-            lo, hi = box
-            reach = round(max(float(np.linalg.norm(np.subtract((x, y, z), point))) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])), 3)
-        axes = [{"name": k, "axis": v, "scene": _scene(v)} for k, v in AXIS_VECTORS.items()]
-        out = {"ids": chosen, "kind": "point", "about": point, "scene": _scene(point), "axes": axes, "reach": reach}
+    kept = None if found is not None or at is not None else kept_pivot(doc, lead[0])
+    hinge = None if found is not None or at is not None or kept is not None else placing.hinge_of(doc, lead)
+    ball = None if found is not None or at is not None or kept is not None or hinge is not None else placing.ball_of(doc, lead)
+    free_axes = space_axes(doc, lead[0])
+    if found is not None or at is not None or kept is not None:
+        point = kept if kept is not None else transform.settle_place(args.position(at, "at") if at is not None else _on_connector(doc, found.key, list(found.ldraw().point)))
+        out = {"ids": chosen, "kind": "point", "about": point, "scene": _scene(point), "axes": free_axes, "reach": _reach(box, point, reach), "kept": kept is not None}
         if found is not None:
             out["on"] = found.key
         return out
     if ball is not None:
         point = transform.settle_place(ball)
-        if box is not None:
-            lo, hi = box
-            reach = round(max(float(np.linalg.norm(np.subtract((x, y, z), point))) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])), 3)
-        axes = [{"name": k, "axis": v, "scene": _scene(v)} for k, v in AXIS_VECTORS.items()]
-        return {"ids": chosen, "kind": "ball", "about": point, "scene": _scene(point), "axes": axes, "reach": reach}
+        return {"ids": chosen, "kind": "ball", "about": point, "scene": _scene(point), "axes": free_axes, "reach": _reach(box, point, reach)}
     if hinge is not None:
         point, axis = transform.settle_place(hinge[0]), transform.unit(hinge[1])
-        axes = [{"name": "hinge", "axis": axis, "joint": _joint(doc, chosen)}]
+        axes = [{"name": "hinge", "axis": axis, "joint": _joint(doc, lead), "scene": _scene(axis)}]
     else:
-        point, axes = centre_of(doc, chosen), [{"name": k, "axis": v} for k, v in AXIS_VECTORS.items()]
-    for entry in axes:
-        entry["scene"] = _scene(entry["axis"])
-    return {"ids": chosen, "kind": "hinge" if hinge is not None else "centre", "about": point, "scene": _scene(point), "axes": axes, "reach": reach}
+        point, axes = centre_of(doc, lead), free_axes
+    return {"ids": chosen, "kind": "hinge" if hinge is not None else "centre", "about": point, "scene": _scene(point), "axes": axes, "reach": _reach(box, point, reach) if len(chosen) > 1 else reach}
+
+
+def _reach(box, point: list, reach: float) -> float:
+    if box is None:
+        return reach
+    lo, hi = box
+    return round(max(float(np.linalg.norm(np.subtract((x, y, z), point))) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])), 3)
+
+
+def space_axes(doc, pid: str) -> list:
+    from app.core import settings
+
+    relative = settings.store().get().get("transform_space") == "relative"
+    r = args.placement(doc, pid)["rotation"] if relative else transform.IDENTITY
+    out = []
+    for i, name in enumerate(("x", "y", "z")):
+        axis = transform.unit([float(r[i]), float(r[3 + i]), float(r[6 + i])])
+        out.append({"name": name, "axis": axis, "scene": _scene(axis)})
+    return out
+
+
+def kept_pivot(doc, pid: str) -> list | None:
+    p = args.placement(doc, pid)
+    if not p.get("pivot"):
+        return None
+    r, local = p["rotation"], p["pivot"]
+    return transform.settle_place([p["position"][i] + sum(r[3 * i + k] * local[k] for k in range(3)) for i in range(3)])
+
+
+@command(
+    "part.pivot_set",
+    "Set Pivot",
+    "Keep a pivot with the last of the given placements: the point, in LDraw's axes (LDU, -Y up), that the pivot dial, R, T and Y and the move handles turn and move about whenever it is selected, alone or last of several. It is kept in the placement's own axes, so it turns and moves with it, and it goes into the file, its copies, duplicates and pasted copies. One undo step.",
+    params=(args.ids_param(), args.vector_param("at", "The point in LDraw's axes (LDU, -Y up).")),
+)
+def pivot_set(doc, at: list, ids: list | None = None) -> dict:
+    chosen = args.ids(doc, ids)
+    pid = chosen[-1]
+    p = args.placement(doc, pid)
+    point = args.position(at, "at")
+    r, offset = p["rotation"], [point[i] - p["position"][i] for i in range(3)]
+    local = transform.settle_place([sum(r[3 * k + i] * offset[k] for k in range(3)) for i in range(3)])
+    doc.model.edit_placement(pid)["pivot"] = local
+    doc.label = "Set Pivot"
+    return pivot(doc, chosen)
+
+
+@command(
+    "part.pivot_reset",
+    "Reset Pivot",
+    "Forget the kept pivot of placements, so they turn about their own pivot again (the hinge, the ball, or the middle of the studs they stand on). One undo step; nothing changes for a placement with no kept pivot.",
+    params=(args.ids_param(),),
+)
+def pivot_reset(doc, ids: list | None = None) -> dict:
+    chosen = args.ids(doc, ids)
+    cleared = [pid for pid in chosen if args.placement(doc, pid).get("pivot")]
+    if not cleared:
+        raise CommandError("ids: none of these placements has a kept pivot.")
+    for pid in cleared:
+        doc.model.edit_placement(pid).pop("pivot", None)
+    doc.label = "Reset Pivot"
+    return pivot(doc, chosen) | {"reset": cleared}
 
 
 @command(
@@ -309,17 +365,41 @@ def angle_step(doc, step: float) -> dict:
 @command(
     "part.recolour",
     "Recolour",
-    "Give placements a colour; a use of a submodel in colour 16 passes it to its parts in colour 16.",
-    params=(args.ids_param(), args.colour_param()),
+    "Give placements a colour. For a use of a submodel (a group), inside (true unless given false) gives the colour to every part inside the submodel, to any depth, and sets the use to colour 16, so a group of coloured bricks changes colour; uses are linked, so every other use of that submodel changes too (others answers how many; submodel.independent first keeps them). With inside false, a use's colour reaches only its parts in colour 16.",
+    params=(args.ids_param(), args.colour_param(), Param("inside", "boolean", "Recolour the parts inside the selected uses of submodels; true when left out.", False)),
 )
-def recolour(doc, colour: int, ids: list | None = None) -> dict:
+def recolour(doc, colour: int, ids: list | None = None, inside: bool | None = None) -> dict:
     chosen = args.ids(doc, ids)
     code = args.colour(colour)
+    groups: list[str] = []
     for pid in chosen:
-        if args.placement(doc, pid)["colour"] != code:
+        record = args.placement(doc, pid)
+        key = doc.model.find(record["part"])
+        if key is not None and inside is not False:
+            if record["colour"] != 16:
+                doc.model.edit_placement(pid)["colour"] = 16
+            groups.append(key)
+        elif record["colour"] != code:
             doc.model.edit_placement(pid)["colour"] = code
+    reached: set[str] = set()
+    while groups:
+        key = groups.pop()
+        if key in reached:
+            continue
+        reached.add(key)
+        for step in doc.model.submodel(key)["steps"]:
+            for item in step["items"]:
+                if not isinstance(item, str):
+                    continue
+                inner = doc.model.placement(item)
+                nested = doc.model.find(inner["part"])
+                if nested is not None:
+                    groups.append(nested)
+                elif inner["colour"] != code:
+                    doc.model.edit_placement(item)["colour"] = code
+    others = sum(1 for k in doc.model.keys() if k not in reached for s in doc.model.submodel(k)["steps"] for i in s["items"] if isinstance(i, str) and i not in chosen and doc.model.find(doc.model.placement(i)["part"]) in reached)
     doc.label = "Recolour %s" % args.count(len(chosen))
-    return _moved(doc, chosen)
+    return _moved(doc, chosen) | ({"groups": sorted(doc.model.name_of(k) for k in reached), "others": others} if reached else {})
 
 
 @command(
@@ -338,6 +418,8 @@ def duplicate(doc, ids: list | None = None, delta: list | None = None) -> dict:
         copy["position"] = args.position(transform.add(copy["position"], offset), "delta")
         copy["rotation"] = list(copy["rotation"])
         copy["hidden"] = False
+        if copy.get("pivot"):
+            copy["pivot"] = list(copy["pivot"])
         made.append(doc.model.insert(key, doc.target_step(key), copy))
     keys = {doc.model.where(pid)[0] for pid in made}
     if doc.editing in keys:

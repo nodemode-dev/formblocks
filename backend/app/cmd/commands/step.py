@@ -134,21 +134,27 @@ def rename(doc, step: int, name: str, submodel: str | None = None) -> dict:
 @command(
     "step.move_parts",
     "Move to Step",
-    "Move placements of one submodel into another of its steps; one past the last step starts a new step at the end.",
-    params=(args.ids_param(), Param("step", "integer", "The step to move them into, from 1.", True)),
+    "Move placements of one submodel into another of its steps, or to another place in their own step; one past the last step starts a new step at the end. With before, a placement of that step, they go just before it, in the order given; without it, to the end of the step. The order of placements in a step is the building order Play Build and manuals follow.",
+    params=(args.ids_param(), Param("step", "integer", "The step to move them into, from 1.", True), Param("before", "string", "A placement in that step to put them just before; the end of the step when left out.", False, 64)),
 )
-def move_parts(doc, step: int, ids: list | None = None) -> dict:
+def move_parts(doc, step: int, ids: list | None = None, before: str | None = None) -> dict:
     chosen = args.ids(doc, ids)
     key = args.one_submodel(doc, chosen)
     index = args.step_number(doc, key, step, new=True) - 1
     steps = doc.model.edit_submodel(key)["steps"]
+    if before is not None and (index >= len(steps) or before not in steps[index]["items"]):
+        raise CommandError("before: %s is not a placement of step %d." % (before, step))
+    if before in chosen:
+        raise CommandError("before: %s is one of the placements being moved." % before)
     if index == len(steps):
         steps[-1]["closed"] = True
         steps.append({"name": None, "closed": False, "items": []})
     moving = set(chosen)
     for s in steps:
         s["items"] = [item for item in s["items"] if not isinstance(item, str) or item not in moving]
-    steps[index]["items"].extend(chosen)
+    items = steps[index]["items"]
+    at = items.index(before) if before is not None else len(items)
+    items[at:at] = chosen
     doc.model.reindex()
     doc.label = "Move %s to step %d" % (args.count(len(chosen)), step)
     return _steps(doc, key)

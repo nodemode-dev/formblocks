@@ -168,7 +168,7 @@ def drag(doc, key: str, grab: str, origin: list, direction: list, rotation: list
         return Drag(grab, chosen, found, {}, lead=lead, held=held)
     rigid = pose.compose(before[lead].inverse())
     moved = {pid: pose if pid == lead else rigid.compose(before[pid]) for pid in chosen}
-    lowest = max((b for pid, p in moved.items() if (b := _bottom(doc, pid, p)) is not None), default=0.0)
+    lowest = max((b for pid, p in moved.items() if (b := _bottom(doc, pid, p)) is not None), default=0.0) if floor_on() else 0.0
     lifted = lowest if lowest > 1e-6 else 0.0
     moves = {pid: Pose(tuple(round(v, 9) + 0.0 for v in p.rotation), tuple(round(v, 3) + 0.0 for v in p.moved((0.0, -lifted, 0.0)).translation)) for pid, p in moved.items()}
     clashes = () if found.blocked else _clashes(doc, key, moves, "" if lifted else lead, stamp, () if copy else list(moves))
@@ -346,6 +346,9 @@ def turn(doc, ids: list, axis: list, degrees: float, about: list, stamp=None) ->
     for pid, (matrix, position) in before.items():
         turned, where = transform.turn_about(matrix, position, spin, about)
         after[pid] = (turned if exact else transform.settle(turned), where)
+    if not floor_on():
+        moves = {pid: (matrix, transform.settle_place(where)) for pid, (matrix, where) in after.items()}
+        return Turned(list(ids), list(axis), float(degrees), list(about), moves, 0.0, _turn_clashes(doc, moves, stamp), tuple(ball_leans(doc, moves, stamp)))
     was, now = _lowest(doc, before), _lowest(doc, after)
     floor = max(0.0, was if was is not None else 0.0)
     lifted = now - floor if now is not None and now > floor + 1e-6 else 0.0
@@ -354,6 +357,12 @@ def turn(doc, ids: list, axis: list, degrees: float, about: list, stamp=None) ->
         return Turned(list(ids), list(axis), float(degrees), list(about), moves, 0.0, (Overlap(ids[0], "ground", round(lifted, 3)),))
     moves = {pid: (matrix, transform.settle_place(transform.add(where, (0.0, -lifted, 0.0)))) for pid, (matrix, where) in after.items()}
     return Turned(list(ids), list(axis), float(degrees), list(about), moves, round(lifted, 3) + 0.0, _turn_clashes(doc, moves, stamp), tuple(ball_leans(doc, moves, stamp)))
+
+
+def floor_on() -> bool:
+    from app.core import settings
+
+    return bool(settings.store().get().get("floor", True))
 
 
 def leans_of(doc, moves: dict, stamp=None) -> list:
@@ -451,6 +460,7 @@ class Copied:
     position: list
     rotation: list
     use: bool
+    pivot: list | None = None
 
 
 def _part_bottom(part: str, pose: Pose) -> float | None:
@@ -476,7 +486,7 @@ def paste(doc, key: str, items: list, origin: list, direction: list, rotation: l
         return Drag(lead, list(names), found, {}, lead=lead, held=held)
     rigid = pose.compose(before[lead].inverse())
     moved = {cid: pose if cid == lead else rigid.compose(before[cid]) for cid in names}
-    lowest = max((b for cid in parts if (b := _part_bottom(names[cid].part, moved[cid])) is not None), default=0.0)
+    lowest = max((b for cid in parts if (b := _part_bottom(names[cid].part, moved[cid])) is not None), default=0.0) if floor_on() else 0.0
     lifted = lowest if lowest > 1e-6 else 0.0
     moves = {cid: Pose(tuple(round(v, 9) + 0.0 for v in p.rotation), tuple(round(v, 3) + 0.0 for v in p.moved((0.0, -lifted, 0.0)).translation)) for cid, p in moved.items()}
     clashes = () if found.blocked else _pasted_clashes(doc, key, {cid: moves[cid] for cid in parts}, names, "" if lifted else lead, stamp)

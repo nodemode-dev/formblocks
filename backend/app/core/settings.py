@@ -10,7 +10,8 @@ from app.core import config
 FILE_NAME = "settings.json"
 FORMAT = 1
 QUALITIES = ("standard", "low", "high")
-GRID_STEPS = ("stud", "plate", "fine")
+GRID_STEPS = ("stud", "plate", "fine", "free")
+TRANSFORM_SPACES = ("absolute", "relative")
 RECENT_LIMIT = 30
 RECENT_COLOURS = 12
 LIST_LIMIT = 2000
@@ -40,6 +41,8 @@ DEFAULTS: dict = {
     "show_connectors": False,
     "ball_limits": True,
     "formdesign_path": None,
+    "floor": True,
+    "transform_space": "absolute",
 }
 
 ANGLE_STEPS = (90, 45, 22.5, 15, 5, 1)
@@ -133,6 +136,8 @@ CHECKS = {
     "show_connectors": _switch,
     "ball_limits": _switch,
     "formdesign_path": _folder,
+    "floor": _switch,
+    "transform_space": lambda n, v: _choice(n, v, TRANSFORM_SPACES),
 }
 
 COLUMN_SECTIONS = ("colours", "tabs", "details")

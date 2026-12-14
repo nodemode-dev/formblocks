@@ -3,7 +3,7 @@ from app.core import settings
 
 
 def _answer(now: dict) -> dict:
-    return {name: now[name] for name in ("snap", "grid_step", "angle_step", "overlap", "overlap_nested", "overlap_marks", "show_connectors")}
+    return {name: now[name] for name in ("snap", "grid_step", "angle_step", "overlap", "overlap_nested", "overlap_marks", "show_connectors", "floor", "transform_space")}
 
 
 def _flip(name: str) -> dict:
@@ -34,7 +34,17 @@ def overlap_toggle(doc) -> dict:
     return _flip("overlap")
 
 
-@command("grid.prev", "Previous Grid Step", "Go back to the grid step before the engine's own: fine, plate, stud, then fine again. Kept as the person's setting.", kind="view")
+@command("floor.toggle", "Floor On or Off", "Turn the floor off when it is on and on when it is off. On, nothing moved or turned ends below the ground, a turn is lifted to rest on it and a turn about a hinge or ball stops at it; off, the ground only holds parts set on it, a turn is never lifted or stopped by it and dragged parts may go below it. Kept as the person's setting.", kind="view")
+def floor_toggle(doc) -> dict:
+    return _flip("floor")
+
+
+@command("transform.toggle", "Absolute or Relative Transforms", "Switch the axes the pivot dial's rings and the move handles follow between absolute (the model's X, up and Z) and relative (the last selected part's own axes as it is turned). Kept as the person's setting.", kind="view")
+def transform_toggle(doc) -> dict:
+    return _next("transform_space", settings.TRANSFORM_SPACES)
+
+
+@command("grid.prev", "Previous Grid Step", "Go back to the grid step before the engine's own: free, fine, plate, stud, then free again. Kept as the person's setting.", kind="view")
 def grid_prev(doc) -> dict:
     return _next("grid_step", settings.GRID_STEPS, -1)
 
@@ -59,7 +69,7 @@ def marks_toggle(doc) -> dict:
     return _flip("overlap_marks")
 
 
-@command("grid.next", "Next Grid Step", "Go to the next grid step after the engine's own: stud, plate, fine, then stud again. Kept as the person's setting.", kind="view")
+@command("grid.next", "Next Grid Step", "Go to the next grid step after the engine's own: stud, plate, fine, free, then stud again. Kept as the person's setting.", kind="view")
 def grid_next(doc) -> dict:
     return _next("grid_step", settings.GRID_STEPS)
 
