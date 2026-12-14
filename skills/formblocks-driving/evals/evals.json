@@ -144,6 +144,18 @@
         "Reads part.hidden and names each hidden placement with its part and colour",
         "Calls part.show with the ids of the door only and not with no ids, which would show every hidden part"
       ]
+    },
+    {
+      "id": 14,
+      "name": "manual-in-my-brand",
+      "prompt": "Make the building instructions for my open model in the colours of my FormDesign brand Harbour, and keep that style for next time.",
+      "files": [],
+      "expected_behavior": [
+        "Calls manual.formdesign_sources and finds the Harbour Brand rather than typing its colours",
+        "Saves the style with manual.style_from_formdesign under an id of its own, not over a built-in style",
+        "Calls manual.make with that style id and a folder, and reads one step picture back before saying it is done",
+        "Does not edit any file in FormDesign's data folder"
+      ]
     }
   ],
   "trigger_evals": [

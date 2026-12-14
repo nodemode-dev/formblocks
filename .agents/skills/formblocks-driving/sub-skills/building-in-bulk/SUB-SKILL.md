@@ -26,7 +26,7 @@ Seen in the engine with the 2026 library: a 3001 in a line of 4 at 80 LDU; a 3 b
 
 ## Choosing a chain's connectors
 
-`build.chain_pairs part=<file>` lists every pair of the part's own connectors that join each other, farthest apart first. The first pair is what `build.chain` takes when none is given. Pick a hinge pair for a hinge chain, and add `bend` to curl it; a stud and an anti-stud give a staircase or a column. The chain is refused when the part has no pair, as 3937 (only the hinge base) does.
+`build.chain_pairs part=[file]` lists every pair of the part's own connectors that join each other, farthest apart first. The first pair is what `build.chain` takes when none is given. Pick a hinge pair for a hinge chain, and add `bend` to curl it; a stud and an anti-stud give a staircase or a column. The chain is refused when the part has no pair, as 3937 (only the hinge base) does.
 
 ## Checking what holds together
 

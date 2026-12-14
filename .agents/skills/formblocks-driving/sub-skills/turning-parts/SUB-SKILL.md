@@ -44,6 +44,15 @@ A turn of a whole number of full circles changes nothing and adds no undo step.
 
 A part on a turntable (`3403`, `3404`, `3680`, `3679` and their kin) turns about the turntable's middle: `part.pivot` answers its axis with `joint` `turntable`.
 
+## Kept pivots, transform space, floor and mirror (0.24.0)
+
+- `part.pivot_set` `at` (LDraw point), `ids`: keeps the pivot with the last of the ids, in its own axes, so it moves and turns with the part, is saved in the file, and is kept by duplicates, pastes and Mirror Copy. `part.pivot` then answers `kind` `point` with `kept` true, and `part.rotate` with no `about` turns about it. `part.pivot_reset` forgets it. One undo step each.
+- With several parts, `part.pivot` and `part.rotate` use the last of the ids: put the part to turn about last.
+- `transform.space` `space` (`absolute` or `relative`) and `transform.toggle`: relative answers the last part's own axes as x, y and z, for turning a tipped part along itself. It is the person's setting; ask first.
+- `floor.set` `on` and `floor.toggle`: off, turns are never lifted onto the ground and the ground never stops a hinge or ball, which is what a person wants when a ball joint's rings turn yellow at the ground. The person's setting; ask first.
+- `grid.step` `free`: no rounding at all, for exact positions; nudges move 1 LDU.
+- `part.mirror` `ids`, `across` (`x` or `z`): copies mirrored across the last part's pivot, swapping Left and Right parts for their library counterparts; `not_mirrored` names handed parts with no counterpart, which were copied turned instead. Tell the person about each.
+
 ## What the person sees
 
 Selected parts show a green pivot ring lying flat about the up axis; pressing on it and dragging turns them in angle steps, Shift for whole degrees, Esc to put them back. J shows three rings and a click on a part sets the pivot on its nearest connector. A dot in the middle of the dial, dragged with the left or middle button, moves the pivot; with J on, a middle click on a part sets it. A key turn is Alt with R, T or Y; Ctrl+Shift with an arrow also turns by the angle step. A and Shift+A go to the next and previous angle step, and a click on the step in the status bar opens a list. With J on, the person can type an angle on the dial. An agent's turn shows in the window at once.
