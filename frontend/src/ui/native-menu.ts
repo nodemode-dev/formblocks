@@ -120,9 +120,6 @@ export class NativeMenus {
       this.textMode = textMode;
       this.shape = this.signature();
       document.documentElement.classList.add('has-native-menus');
-    } catch (err) {
-      if (!this.items.length) document.documentElement.classList.remove('has-native-menus');
-      throw err;
     } finally {
       this.building = false;
       if (this.again) { this.again = false; void this.build().catch(() => undefined); }

@@ -2,6 +2,13 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The titlebar decided before the first paint, resize edges and Use the Desktop's Titlebar · 0.25.0 (index.html, src/ui/desktop.ts, src/ui/native-menu.ts, src/styles/topbar.css)
+
+- The frame classes (`has-overlay-titlebar` with `has-native-menus` on macOS, `has-caption-buttons` for FormBlocks' own titlebar, `has-desktop-titlebar` for the desktop's) are set by the boot script in `index.html` from the platform and the shell's `__FORMBLOCKS_TITLEBAR__`, before any style or module loads. Before, `desktop.ts` set them when its module ran, so the class could arrive after the first paint; on macOS no own-titlebar class or caption button is ever made now.
+- macOS never shows the in-window menu bar: `has-native-menus` stays set even if building the system menu fails (it used to be taken off then, which would have drawn the menus in the window). The menus are only in the global menu bar (CONTRACTS C4).
+- On Linux and Windows the existing top bar is the titlebar: icon, the menu bar, the model's name, the tools, then minimise, maximise or restore and close at the far right, dragged by its empty space (double-click maximises, as Tauri's drag region does). The model's name stays beside the menus where FormBlocks has always shown it, since the centre of the bar holds the tool row. Resize grips sit on every edge and corner while the window is not maximised, and start Tauri's resize drag.
+- View, Use the Desktop's Titlebar (Linux only, a checked command so the menus and shortcuts list show its state) asks the shell to switch; the window's decorations change at once and the choice is kept for the next start. With it on, the top bar stays as the menu row under the desktop's titlebar and the caption buttons and edges hide.
+
 ## Preferences, Providers and the dock's Assistant tab · 0.25.0 (src/ui/providers-page.ts, src/ui/assistant.ts, src/io/providers.ts, src/ui/prefs.ts, src/dock-adapter.ts, src/styles/assistant.css, src/ui/icons.ts)
 
 - Providers is a seventh Preferences page built from the same rows as the others, so search and the rail's wire work on it unchanged; Edit, Providers... (`prefs.providers`) opens it. Every field writes the whole provider list back through `PUT /api/providers` and the answer repaints the page in place (the select's options are patched by id, inputs are set only when their value differs and they do not have the focus), so nothing is rebuilt.

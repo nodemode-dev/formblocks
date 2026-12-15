@@ -6,6 +6,10 @@ export const A = {
     newTab: { title: 'New Terminal Tab', summary: 'Open a new shell tab in the agent dock.' },
     install: { title: 'Install {name}', summary: 'Run the maker\'s install command for {name} in a new tab of the agent dock, where you see the command and its output. FormBlocks opens {name} when it is done.' },
   },
+  titlebar: {
+    title: 'Use the Desktop\'s Titlebar',
+    summary: 'Linux: frame the window with your desktop\'s own titlebar and buttons, with FormBlocks\' menus in their own row under it, instead of FormBlocks\' own titlebar. Kept for the next start too.',
+  },
   providers: {
     cmd: { title: 'Providers...', summary: 'Choose the language model the Assistant uses: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio or a provider of your own, with its address, model and key.' },
     lead: 'The Assistant asks the model you choose here to change your model through FormBlocks\' own commands. Keys stay in the system keychain, or encrypted in a file only you can read where there is none, and go only to the provider they belong to.',

@@ -2,6 +2,11 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The desktop's titlebar as a Linux setting, decided when the window is built · 0.25.0 (src/titlebar.rs, src/main.rs, build.rs, capabilities/default.json)
+
+- `titlebar.rs` keeps the choice in `titlebar.json` in the app's config folder and `open_main` reads it before it builds the window: on Linux with the desktop's titlebar chosen the window is built decorated, otherwise undecorated with FormBlocks' own titlebar; macOS is always decorated with the overlay traffic lights and never draws a menu bar in the window. The mode (`own`, `desktop` or `mac`) is handed to the page in the same initialization script as the window key (`window.__FORMBLOCKS_TITLEBAR__`), so the page's boot script sets its classes before the first paint and nothing moves after load.
+- `titlebar_set` writes the file and changes the live window's decorations at once; Windows and macOS answer with the current mode and change nothing. The capability allows the two commands and `start-resize-dragging`, which the page's resize edges use on an undecorated window (CONTRACTS C4: resize edges on all sides).
+
 ## A frameless window on Windows and Linux · 0.20.0 (src/main.rs)
 
 The main window is built with `decorations(false)` everywhere but macOS, as FormWav's is: the page draws its own menu row and its minimize, maximize and close buttons (frontend/src/ui/desktop.ts) and drags the window from the top bar (`data-tauri-drag-region`). The capability already allowed minimize, toggle-maximize, is-maximized, close and start-dragging. On macOS the window stays overlaid with the traffic lights `traffic_lights.rs` places, and the page builds the system menu bar through `@tauri-apps/api/menu`, which `core:default` allows. `cargo check` passes on Linux; the window itself was not opened here.
