@@ -385,6 +385,15 @@ class Store:
         with self.lock:
             return json.loads(json.dumps(self.values))
 
+    def own(self, name: str):
+        with self.lock:
+            return json.loads(json.dumps(self.extra.get(name)))
+
+    def set_own(self, changes: dict) -> None:
+        with self.lock:
+            self.extra.update(json.loads(json.dumps(changes)))
+            self.write()
+
     def update(self, changes: dict) -> dict:
         checked = clean(changes)
         with self.lock:
