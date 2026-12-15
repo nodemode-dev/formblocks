@@ -5,6 +5,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
+from app.core import config
 from app.services import agent_programs, terminal
 
 router = APIRouter(tags=["terminal"])
@@ -49,6 +50,8 @@ def _bind() -> None:
 
 
 def _no_pty() -> HTTPException:
+    if config.is_android():
+        return HTTPException(status_code=503, detail=config.not_on_android("Terminal tabs and agent programs in the dock"))
     return HTTPException(status_code=503, detail="This engine has no pseudo-terminal library, so the agent dock cannot open tabs.")
 
 

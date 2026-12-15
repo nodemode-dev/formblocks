@@ -7,7 +7,7 @@ from app.cmd.commands import build as build_commands
 from app.cmd.commands import picture as pictures
 from app.cmd.commands import play as play_commands
 from app.cmd.registry import CommandError, Param, command, precheck
-from app.core import settings
+from app.core import config, settings
 from app.doc import files, views
 from app.manual import custom, explode, formdesign, html, styles
 from app.manual.layout import Manual, Row, Step, paginate
@@ -217,6 +217,8 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
     if any(f not in FORMATS for f in asked):
         raise CommandError("formats are html and formdesign.")
     tool = formdesign.launcher(settings.store().get().get("formdesign_path"))
+    if formats and "formdesign" in asked and config.is_android():
+        raise CommandError(config.not_on_android("Laying out a manual with FormDesign") + " Ask for html only here.")
     if formats and "formdesign" in asked and tool is None:
         raise CommandError("formats: FormDesign was not found; set its folder in Preferences (formdesign_path), or ask for html only.")
     name = " ".join((title or views.title_of(doc.model.submodel(doc.editing)) or doc.model.name_of(doc.editing)).split())[:120] or "Untitled"

@@ -5,7 +5,7 @@ import threading
 import time
 from pathlib import Path
 
-from app.core import guard
+from app.core import config, guard
 from app.services import agent_lookup, agent_programs, terminal
 
 MODES = {"ask": "manual", "auto-edits": "acceptEdits", "plan": "plan"}
@@ -241,6 +241,8 @@ def _drop_token() -> None:
 def start(mode: str = "ask", fresh: bool = False, port: int | None = None) -> dict:
     if mode not in MODES:
         raise ValueError("The mode is ask, auto-edits or plan.")
+    if config.is_android():
+        raise LookupError(config.not_on_android("Chat with Claude Code"))
     found = agent_programs.usable("claude")
     if found.state != "runs" or not found.path:
         raise LookupError(agent_programs.said(found))

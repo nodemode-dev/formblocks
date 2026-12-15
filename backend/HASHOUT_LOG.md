@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The engine runs on Android · 0.25.0 (formblocks_android.py, requirements_android.txt, app/core/config.py, app/services/terminal.py, app/services/agent_programs.py, app/services/chat.py, app/routers/terminal.py, app/cmd/commands/export.py, app/cmd/commands/manual.py)
+
+- FormBlocks for Android runs this same engine inside the app with Chaquopy (CONTRACTS C5, group B). `formblocks_android.start(home, secret_key)` sets the data folder to `FormBlocks` in the app's own files, takes the engine's lock, configures the key store with the data key the app unwrapped from the Android Keystore (no key, no start: it never makes one), serves on a free loopback port in a thread with uvicorn's pure Python `h11` and `wsproto`, and answers the address and the window key on two lines. `stop()` and `wait()` let `Engine.kt` end it and know when it ended.
+- `config.is_android()` is true there (`FORMBLOCKS_PLATFORM=android`, or Python's own Android marker). What cannot run on Android says so in one sentence from `config.not_on_android`: terminal tabs and every agent program in the dock (no pseudo-terminals, and Android runs no program from the app's storage), Chat with Claude Code, Send to FormShot (no FormShot for Android to start) and laying out a manual with FormDesign (its `make` is a desktop program); the HTML manual still works. The build movie needs FFmpeg on the PATH and already falls back to its PNG frames when there is none, which is what Android gets. The agent report is empty there, so the dock shows the Android tabs instead.
+- The part meshes need numpy, which Chaquopy publishes for Python 3.13 on Android only up to 1.26.2, so Android pins that while the desktop stays on 2.5.4; the engine uses no numpy 2 only call. `requirements_android.txt` has no `keyring` (Android has no keychain; the shared store seals with the Keystore's key) and no `ptyprocess`.
+
 ## OpenCode and Ollama in the agent dock, Grok Build by name · 0.25.0 (app/services/agent_programs.py, app/services/terminal.py, app/routers/terminal.py)
 
 - The finder (`agent_lookup.py`) is the family's file and stays as it is; OpenCode and Ollama join its table through `agent_lookup.register` from `agent_programs.py`, and Grok's title becomes Grok Build there (CONTRACTS C3: Grok Build only, Grok Bot never). The kinds are listed in the contract's order: Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama.
