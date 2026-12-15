@@ -111,15 +111,27 @@ The window, the command line and the MCP server call the same catalogue of comma
 ```sh
 ./formblocks mcp                       # the MCP server on stdio
 ./formblocks cli help                  # the command line over the same catalogue
-./formblocks agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor and Antigravity
+./formblocks agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor, Antigravity and OpenCode
 ./formblocks agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ./formblocks agents status [--json]    # per program: found or not, version, where FormBlocks is registered
 ./formblocks claude | codex | cursor | antigravity | grok   # start that program here with FormBlocks attached
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)); Grok reads the same `.mcp.json` as Claude Code. Three skill packs live in [`skills/`](skills): `formblocks-harness`, for changing this code, `formblocks-manual`, for printable building instructions made from a model's steps, and `formblocks-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`.
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)); Grok Build reads the same `.mcp.json` as Claude Code. Three skill packs live in [`skills/`](skills): `formblocks-harness`, for changing this code, `formblocks-manual`, for printable building instructions made from a model's steps, and `formblocks-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`.
 
-The agent dock in the window (Ctrl+J) holds Chat for Claude Code, a terminal tab for each of Claude Code, Codex, Cursor, Antigravity and Grok, and a plain shell; each tab reaches this engine with a token of its own that is revoked when the tab closes. A program that is not installed gets an Install button, which runs its maker's own installer in a dock tab where you see the command, and opens the program when it is done; nothing is installed until you click. An agent program started outside the window reads the model freely, and the window asks you before it changes the model or a file: **Deny**, **Allow once** or **Always allow**, with a read-only Outside agents tab logging each call. Fetching the parts library is the one thing an agent is always refused, because only you can agree to that download. What each program gets: [`docs/AGENT_DOCK.md`](docs/AGENT_DOCK.md).
+The agent dock in the window (Ctrl+J) holds Chat for Claude Code, a terminal tab for each of Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity, an Ollama tab running the model you chose, the Assistant, and a plain shell; each agent tab reaches this engine with a token of its own that is revoked when the tab closes. A program that is not installed gets an Install button, which runs its maker's own installer in a dock tab where you see the command, and opens the program when it is done; nothing is installed until you click. An agent program started outside the window reads the model freely, and the window asks you before it changes the model or a file: **Deny**, **Allow once** or **Always allow**, with a read-only Outside agents tab logging each call. Fetching the parts library is the one thing an agent is always refused, because only you can agree to that download. What each program gets: [`docs/AGENT_DOCK.md`](docs/AGENT_DOCK.md).
+
+## Providers and the Assistant
+
+Preferences, Providers (also Edit, Providers...) chooses a language model for the Assistant: OpenCode (`https://opencode.ai/inference/openai/v1`, with the right endpoint picked per model), OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or a provider of your own with its address, key and model, typed or picked from its model list. The Assistant is off until you turn it on there; then the agent dock's Assistant tab (Window, Assistant) asks that model, which changes your model only through FormBlocks' own commands, each one an undo step. Keys stay in the system keychain, or where there is none in an encrypted file only you can read whose key is kept apart from it, and go only to the provider they belong to, over https or to this computer.
+
+## Menus and the titlebar
+
+One list of commands feeds the menus, the keys, the command palette and the Assistant. On Linux and Windows FormBlocks draws its own titlebar with the menu bar in it, the model's name, and minimise, maximise and close at the right, with resize edges all round; on Linux, View, Use the Desktop's Titlebar puts your desktop's own titlebar back with the menus in a row under it. On macOS the menus are only in the menu bar at the top of the screen, never in the window.
+
+## Android
+
+FormBlocks for Android (Android 14 or newer, 64-bit Arm) is the same window and engine for tablets, Samsung DeX, Chromebooks and phones: the desktop layout on a wide window with a mouse, touch-sized controls on tablets and phones, and every menu in one row that scrolls sideways when narrow. It opens `.fblk` and LDraw files shared from other apps, saves through Android's own save sheet, and fetches the parts library after your consent, as on a computer. The dock there has the Assistant, Ollama by its address, and Claude Code, Codex, OpenCode or Grok Build when Termux has them. Terminal tabs, Chat with Claude Code, Send to FormShot and FormDesign layout are not available on Android, and each says so. Building and what is inside: [`android/README.md`](android/README.md).
 
 ## The parts library
 
@@ -146,7 +158,7 @@ The fetch runs only with your consent, given on the library card in the window o
 - **Part meshes:** `backend/app/mesh/` flattens a part's files into one mesh with `numpy` and keeps it on disk, keyed by the library update, so a part is flattened once.
 - **Settings:** the library folder, quality, category order, favourites, grid step, snap, overlap and keys in `settings.json` in the data folder, at `/api/settings`.
 - **Desktop:** a Tauri 2 shell that starts the engine frozen by PyInstaller beside the window.
-- **Network:** nothing unless you ask. FormBlocks reaches `library.ldraw.org` to fetch the library after your consent, to show the archive's size on the library card, or when you choose Check for an update, and the optional shadow library's address only when you fetch it after its consent. It never checks for updates by itself.
+- **Network:** nothing unless you ask. FormBlocks reaches `library.ldraw.org` to fetch the library after your consent, to show the archive's size on the library card, or when you choose Check for an update, and the optional shadow library's address only when you fetch it after its consent. With the Assistant on, your question goes to the provider you chose. It never checks for updates by itself.
 
 ## Download
 
