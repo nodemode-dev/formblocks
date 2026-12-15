@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## FormShot found where FormPortal installed it · 0.25.0 (app/services/formportal_paths.py, app/services/formshot_link.py)
+
+- `formportal_paths.py` reads FormPortal's data root, apps folder and install records as `formportal/core/src/portal.rs` does (CONTRACTS C1): `FORMPORTAL_ROOT`, else the OS folder; on macOS the old `dev.formai.portal` folder is used while the new one is missing or empty, as `moved_root` decides; the folder for a product is `app_folders[product]`, else `apps_folder`, else `<root>/apps`; where an install really is comes from `installed.json`. Same names as every family app: `portal_root()`, `apps_folder(product)`, `install_path(product, channel)`.
+- Send to FormShot looks for FormShot's FormPortal install after the person's own path and `FORMSHOT_APP`, and before PATH and the usual install folders, so a FormShot kept in a custom apps folder is found. `program()` takes a macOS `.app`, an AppImage, or the named program inside the install, up to four folders deep.
+- FormDesign is not looked up through FormPortal: Make Manual runs `formdesign make`, which only the FormDesign checkout's launcher answers; the packaged app has no such command, so an install FormPortal made could not lay out a booklet.
+
 ## Manual pictures, the Instruction style and custom styles · 0.24.0 (issue 30: app/manual/explode.py, custom.py, styles.py, layout.py, app/cmd/commands/manual.py, picture.py, app/cmd/registry.py)
 
 - The two booklet looks in the issue's pictures differ in projection, light, outlines and callouts more than in layout, so rather than choose one we made every part of it a style value (`projection`, `look`, `outline`, `highlight`, `explode`, `final_views`, `callout_look`) and let the person make styles of their own. Instruction, the 14th style and the new default, carries the look the issue asks for; the 13 others keep their layouts and gain orthographic pictures, outlines and the finished model page. Ink Saver alone has no outline, being grey.
