@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## OpenCode, Ollama and Grok Build in the dock · 0.25.0 (src/dock-adapter.ts, src/io/terminal-api.ts, src/ui/suite-strings.ts)
+
+- The dock module is the family's and is checked against its `MANIFEST.json`, so it is not edited: OpenCode and Ollama are offered as built-in kinds from the adapter (the module lists a kind it does not know with the adapter's label and its own fallback icon), and the adapter's `strings` and `t` give the labels, Grok Build among them. The order is the contract's: Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama.
+- An engine older than 0.25.0 does not list `opencode` or `ollama` in `/api/terminal/contract`'s kinds, so the adapter offers them only when the engine does.
+- The text added for the sprint is in `suite-strings.ts` (`A`), the same kind of English table as `strings.ts` and `panel-strings.ts`; FormBlocks ships English only, so that table is the whole of its translation.
+
 ## Manual pictures and Customise · 0.24.0 (src/view/picture.ts, model-scene.ts, named-views.ts, doc-types.ts, index.ts, src/ui/picture-agent.ts, manual-dialog.ts, strings.ts, styles/manual.css)
 
 - Orthographic pictures reuse the tiles: for an orthographic shot each tile gets its own slice of the parallel frustum (`aimTile`), since `setViewOffset` and `updateProjectionMatrix` would put perspective back. The frustum's half height is the camera distance times the tangent of half the field of view, the same rule the view's own orthographic mode uses, so framing matches.

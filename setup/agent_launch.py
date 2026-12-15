@@ -113,7 +113,7 @@ def placed(kind: str, options: list[str], message: str | None) -> list[str]:
     if message is None:
         return list(options)
     if kind == "grok":
-        say("Grok is started without the first message; type it once Grok is ready.")
+        say("Grok Build is started without the first message; type it once Grok Build is ready.")
         return list(options)
     if kind == "antigravity":
         return [*options, f"--prompt-interactive={message}"]
@@ -156,7 +156,7 @@ def skill_hint(kind: str, folder: Path) -> str | None:
     if any((p / SKILL / "SKILL.md").is_file() for p in places):
         return None
     if kind == "grok":
-        return f"the {SKILL} skill is not in this folder's .agents/skills; Grok's tab in the window's agent dock has it"
+        return f"the {SKILL} skill is not in this folder's .agents/skills; Grok Build's tab in the window's agent dock has it"
     return f"the {SKILL} skill is not installed where this program looks for skills; ./formblocks agents install {kind} copies it for this user"
 
 

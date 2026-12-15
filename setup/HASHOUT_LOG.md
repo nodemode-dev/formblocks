@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## agents install sets up OpenCode; Grok Build by name · 0.25.0 (agents.py, agent_launch.py)
+
+`./formblocks agents install` gains `opencode`: the `formblocks` server goes under `mcp` in `$XDG_CONFIG_HOME/opencode/opencode.json` (else `~/.config/opencode/opencode.json`) as a local server, `{"type": "local", "command": [...], "enabled": true}`, with the file backed up first and any entry FormBlocks did not write left alone; the packs go to `~/.agents/skills`, where OpenCode reads them. `agents status` reports OpenCode with the others. `finder()` registers OpenCode with the shared finder and names Grok Build, as the engine does, because the finder file is the family's and is not edited here. The manifest's dock tabs list OpenCode, Ollama and the Assistant.
+
 ## FormBlocks moves to 5410, 5411 and 8410 · 0.12.0 (lib.sh, the .bat twins, ../formblocks, ../frontend/vite.config.ts, ../backend/app/core/config.py, ../backend/boot_backend, ci.yml, docs, skills)
 
 FormBlocks and FormCite both used the window on 5330 (preview 5331) and the engine on 8330, so the two could not run at once from source. FormCite keeps its ports and FormBlocks moves: the window to 5410, its preview to 5411 and the engine to 8410, everywhere they are written (the engine's defaults and `FORMBLOCKS_PORT`'s default, Vite's strict ports and its proxy, the boot, serve and doctor scripts and their twins, the check workflow's health probe, the harness pack's probe and pages, the README, CLAUDE.md, CONTRIBUTING.md, SECURITY.md, the manual and the wiki). The window's allowed origin follows `FRONTEND_PORT`. Nothing an agents install wrote holds a port: the `formblocks` server it registers is `./formblocks mcp` on stdio, which finds the running engine itself, and a dock tab is given the engine's address when it opens. The desktop app picks its engine port at start and is not affected. Older hashout entries keep the ports they were checked on.

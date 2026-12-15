@@ -10,18 +10,21 @@ import { terminalApi, termSocket } from './io/terminal-api';
 import { commands } from './ui/commands';
 import { el, isMac, setAttr, setClass } from './ui/dom';
 import { icon } from './ui/icons';
+import { fill } from './ui/strings';
+import { A } from './ui/suite-strings';
 import { onTheme } from './ui/themes';
 
-type Extra = 'antigravity' | 'grok';
+type Extra = 'antigravity' | 'grok' | 'opencode' | 'ollama';
 
 const WORDS = { app: 'FormBlocks', noun: 'model', start: './formblocks' } as const;
 const LEAD = "Ask Claude Code about your model. It works through FormBlocks's commands, and every change shows in the window.";
 
 const CODES: Record<string, DockErrorKind> = { refused: 'refused', unreachable: 'unreachable', not_installed: 'notInstalled', old_engine: 'oldEngine', busy: 'busy' };
-const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
+const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
 const AGENT_KINDS_FROM = [2, 2];
 const GROK_FROM = [2, 3];
-const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
+const LATER: Array<DockKind | Extra> = ['grok', 'opencode', 'ollama'];
+const INSTALLS = ['claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
 let offered: Array<DockKind | Extra> = [...ALL];
 
 const atLeast = (version: string, want: number[]): boolean => {
@@ -34,8 +37,8 @@ async function engineOffers(): Promise<Array<DockKind | Extra>> {
   try {
     const c = await terminalApi.contract();
     if (!c.available) return ['chat'];
-    if (atLeast(c.contract, GROK_FROM)) return [...ALL];
-    return atLeast(c.contract, AGENT_KINDS_FROM) ? ALL.filter((k) => k !== 'grok') : ALL.filter((k) => k !== 'antigravity' && k !== 'grok');
+    if (atLeast(c.contract, GROK_FROM)) return ALL.filter((k) => !LATER.includes(k) || k === 'grok' || c.kinds.includes(k));
+    return atLeast(c.contract, AGENT_KINDS_FROM) ? ALL.filter((k) => !LATER.includes(k)) : ALL.filter((k) => k !== 'antigravity' && !LATER.includes(k));
   } catch (err) {
     return errorKind(err) === 'oldEngine' ? ['chat', 'shell', 'claude'] : [...ALL];
   }
@@ -86,6 +89,7 @@ function errorKind(err: unknown): DockErrorKind | null {
 export function formblocksDock(): DockAdapter<Extra> {
   return {
     words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'place a red 2 x 4 brick on the ground', start: WORDS.start },
+    strings: { grok: A.programs.grok },
     placement: {
       mode: 'own',
       storage: { key: 'formblocks.agentDock' },
@@ -95,7 +99,7 @@ export function formblocksDock(): DockAdapter<Extra> {
     firstRun: () => ![...document.querySelectorAll('[aria-modal="true"]')].some((n) => n instanceof HTMLElement && n.checkVisibility()),
     tabs: () => ({ builtin: offered }),
     classes: { iconButton: 'ui-icon-btn', button: 'ui-btn', primaryButton: 'ui-btn ui-btn-primary', input: 'ui-input', select: 'ui-input', note: 'ui-note' },
-    t: (_key, english) => english.replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),
+    t: (key, english) => (A.programs[key] ?? english).replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),
     onTheme: (handler) => { onTheme(() => handler()); },
     keyHeaders,
     errors: {
@@ -160,29 +164,29 @@ onShellMounted(({ hosts }) => {
   commands.add(
     {
       id: 'dock.toggle',
-      title: 'Agent Dock',
-      summary: `Show or hide the agent dock (${isMac ? 'Cmd' : 'Ctrl'}+J): a terminal, Claude Code, Codex, Cursor, Antigravity and Grok with FormBlocks connected. Tabs keep running while it is hidden.`,
+      title: A.dock.title,
+      summary: fill(A.dock.summary, { chord: `${isMac ? 'Cmd' : 'Ctrl'}+J` }),
       icon: 'terminal',
       group: 'Window',
       run: () => { dock.toggle(); },
     },
     {
       id: 'dock.terminal',
-      title: 'New Terminal Tab',
-      summary: 'Open a new shell tab in the agent dock.',
+      title: A.dock.newTab.title,
+      summary: A.dock.newTab.summary,
       icon: 'terminal',
       group: 'Window',
       run: () => { void dock.newTerminal(); },
     },
-    ...INSTALLS.map(([kind, name]) => ({
+    ...INSTALLS.map((kind) => ({
       id: `dock.install.${kind}`,
-      title: `Install ${name}`,
-      summary: `Run the maker's install command for ${name} in a new tab of the agent dock, where you see the command and its output. FormBlocks opens ${name} when it is done.`,
+      title: fill(A.dock.install.title, { name: A.programs[kind] ?? kind }),
+      summary: fill(A.dock.install.summary, { name: A.programs[kind] ?? kind }),
       icon: 'terminal',
       group: 'Window',
       run: () => {
         if (!dock.isOpen()) dock.toggle(true, 'none');
-        void dock.install(kind);
+        void dock.install(kind as Extra);
       },
     })),
   );

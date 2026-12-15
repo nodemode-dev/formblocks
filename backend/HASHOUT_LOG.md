@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## OpenCode and Ollama in the agent dock, Grok Build by name · 0.25.0 (app/services/agent_programs.py, app/services/terminal.py, app/routers/terminal.py)
+
+- The finder (`agent_lookup.py`) is the family's file and stays as it is; OpenCode and Ollama join its table through `agent_lookup.register` from `agent_programs.py`, and Grok's title becomes Grok Build there (CONTRACTS C3: Grok Build only, Grok Bot never). The kinds are listed in the contract's order: Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama.
+- An OpenCode tab gets a folder of its own, like Cursor, Antigravity and Grok Build (the driving and manual packs and an `AGENTS.md` written there), and `OPENCODE_CONFIG` names a private 0600 file holding only the `formblocks_tab` remote server, its header read from `{env:FORMBLOCKS_TAB_TOKEN}`, so the token is never written to disk. The file goes with the token when the tab closes.
+- An Ollama tab runs `ollama run` with the model chosen for the Ollama provider in Preferences, Providers, else the first model `ollama list` shows; with none it says how to pull one. Ollama has no MCP, so it gets no token. When the `ollama` program is missing but a server answers at the Ollama provider's address, the dock's note says so and points to Providers.
+
 ## Language model providers and the Assistant's engine side · 0.25.0 (app/services/providers.py, app/routers/providers.py, app/core/settings.py, app/main.py)
 
 - The shape is CONTRACTS C2's: `providers` (`active`, `list` of presets and the person's own, each with `id`, `kind`, `name`, `base_url`, `model`, `key_ref`) and `assistant` (`enabled`, false at first) in `settings.json`. They live in the store's `extra` through `Store.own` and `Store.set_own`, not in `CHECKS`, so `/api/settings`, `settings.reset` and the commands an agent can run never change a provider's address or turn the Assistant on; only `/api/providers`, which needs the window's key, does. `normalised` puts back every preset that is missing, keeps a preset's own name and its fixed address (only Ollama, LM Studio and your own providers have an editable address), and drops anything it does not know.

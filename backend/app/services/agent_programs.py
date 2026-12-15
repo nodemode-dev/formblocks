@@ -9,11 +9,22 @@ import time
 from pathlib import Path
 
 from app.core import config, guard
-from app.services import agent_lookup, terminal
+from app.services import agent_lookup, providers, terminal
+
+agent_lookup.register("opencode", "OpenCode", ("opencode",), setting="opencodeBin", install="curl -fsSL https://opencode.ai/install | bash",
+                      install_windows="npm install -g opencode-ai", home=(".opencode/bin",), windows=("home:.opencode/bin",))
+agent_lookup.register("ollama", "Ollama", ("ollama",), setting="ollamaBin", install="curl -fsSL https://ollama.com/install.sh | sh",
+                      install_windows="irm https://ollama.com/install.ps1 | iex", windows=("local:Programs/Ollama",),
+                      mac_files=("Ollama.app/Contents/Resources/ollama",))
+agent_lookup.PROGRAMS["grok"]["title"] = "Grok Build"
 
 CONTRACT = "2.3.1"
-KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
-OVERRIDES = {"claude": ("FORMBLOCKS_CLAUDE_BIN",), "codex": ("FORMBLOCKS_CODEX_BIN",), "cursor": ("FORMBLOCKS_CURSOR_BIN",), "antigravity": ("FORMBLOCKS_ANTIGRAVITY_BIN",), "grok": ("FORMBLOCKS_GROK_BIN",)}
+KINDS = ("claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama")
+OVERRIDES = {"claude": ("FORMBLOCKS_CLAUDE_BIN",), "codex": ("FORMBLOCKS_CODEX_BIN",), "cursor": ("FORMBLOCKS_CURSOR_BIN",), "antigravity": ("FORMBLOCKS_ANTIGRAVITY_BIN",), "grok": ("FORMBLOCKS_GROK_BIN",),
+             "opencode": ("FORMBLOCKS_OPENCODE_BIN",), "ollama": ("FORMBLOCKS_OLLAMA_BIN",)}
+OPENCODE_VAR = "OPENCODE_CONFIG"
+OPENCODE_SCHEMA = "https://opencode.ai/config.json"
+OLLAMA_WAIT = 15.0
 SHELL_WAIT = 10.0
 CHECK_WAIT = 15.0
 CACHE_SECONDS = 60.0
@@ -22,12 +33,12 @@ TOKEN_VAR = "FORMBLOCKS_TAB_TOKEN"
 MCP_URL_VAR = "FORMBLOCKS_MCP_URL"
 HEADER = "X-FormBlocks-Token"
 SCOPE = ("/mcp",)
-OWN_FOLDER = ("cursor", "antigravity", "grok")
+OWN_FOLDER = ("cursor", "antigravity", "grok", "opencode")
 TAB_FILES = {"antigravity": (".agents", "mcp_config.json"), "grok": (".mcp.json",)}
 SKILL = "formblocks-driving"
 SKILLS = (SKILL, "formblocks-manual")
 SKIP_FILES = {".DS_Store"}
-TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
+TITLES = {"claude": "Claude Code", "codex": "Codex", "opencode": "OpenCode", "grok": "Grok Build", "cursor": "Cursor", "antigravity": "Antigravity", "ollama": "Ollama"}
 NOTE = ("You are running in a tab of the agent dock inside FormBlocks, the app open on this computer. "
         "The formblocks_tab MCP server is the engine of that window: its formblocks_* and cmd_* tools act on the brick model shown there, and the person sees every change. "
         "Use the formblocks-driving skill when it is available.")
@@ -98,11 +109,39 @@ def report(fresh: bool = False) -> dict:
         install = agent_lookup.install(kind)
         ask = {"claude": signed_in, "codex": codex_signed_in}.get(kind)
         signed = ask(found.path) if ask and found.state == "runs" and found.path else None
-        out[kind] = agent_lookup.answer(found, install, "") | {"signedIn": signed, "install": install, "title": found.title}
+        out[kind] = agent_lookup.answer(found, install, "") | {"signedIn": signed, "install": install, "title": found.title, "label": TITLES[kind]}
         if found.state != "runs":
             out[kind]["note"] = brief(found)
+    address = ollama_address()
+    if out["ollama"].get("note") and providers.answers(address):
+        out["ollama"]["server"] = address
+        out["ollama"]["note"] = f"An Ollama server answers at {address}. Choose Ollama in Preferences, Providers to use its models in the Assistant."
     _cache.update(at=time.time(), value=out)
     return out
+
+
+def ollama_address() -> str:
+    return (providers.find(providers.load(), "ollama") or {}).get("base_url") or providers.preset("ollama").base_url
+
+
+def opencode_config(token: str, port: int) -> Path:
+    entry = {"type": "remote", "url": mcp_url(port), "enabled": True, "headers": {HEADER: "{env:" + TOKEN_VAR + "}"}}
+    body = {"$schema": OPENCODE_SCHEMA, "mcp": {SERVER: entry}}
+    return Path(private_file(token, ".json", json.dumps(body, indent=2) + "\n"))
+
+
+def ollama_argv(path: str) -> list[str]:
+    model = str((providers.find(providers.load(), "ollama") or {}).get("model") or "")
+    if not model:
+        try:
+            listed = agent_lookup.run([path, "list"], child_env(path), OLLAMA_WAIT)
+            rows = [line.split()[0] for line in (listed.stdout or "").splitlines()[1:] if line.strip()]
+            model = rows[0] if rows else ""
+        except (OSError, subprocess.SubprocessError):
+            model = ""
+    if not model:
+        raise LookupError("Ollama has no model on this computer yet: run ollama pull and a model name in a terminal, then open Ollama again.")
+    return start_words(path, ["run", model])
 
 
 def tab_folder(kind: str) -> Path:
@@ -326,6 +365,12 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
         found = usable(kind)
         if found.state != "runs" or not found.path:
             raise LookupError(said(found))
+        if kind == "ollama":
+            try:
+                argv = ollama_argv(found.path)
+            except agent_lookup.CommandLineRefused as exc:
+                raise ValueError(str(exc)) from None
+            return terminal.open_session(terminal.workdir(), cols, rows, TITLES[kind], argv, child_env(found.path), kind).describe()
         own = tab_folder(kind) if kind in OWN_FOLDER else None
         folder = own or Path(terminal.workdir())
         token = guard.issue_run_token(SCOPE, kind)
@@ -343,6 +388,8 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
                     argv = again = start_words(found.path, [], env)
             except agent_lookup.CommandLineRefused as exc:
                 raise ValueError(str(exc)) from None
+            if kind == "opencode":
+                env[OPENCODE_VAR] = str(opencode_config(token, port))
             if own:
                 write_guide(kind, own)
             if kind == "cursor":

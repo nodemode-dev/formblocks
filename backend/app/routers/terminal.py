@@ -19,7 +19,7 @@ class OpenBody(BaseModel):
 
 
 class AgentBody(BaseModel):
-    kind: Literal["claude", "codex", "cursor", "antigravity", "grok"]
+    kind: Literal["claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama"]
     cols: int = Field(100, ge=1, le=10000)
     rows: int = Field(30, ge=1, le=10000)
     prompt: str | None = Field(None, max_length=100_000)
@@ -27,7 +27,7 @@ class AgentBody(BaseModel):
 
 
 class InstallBody(BaseModel):
-    kind: Literal["claude", "codex", "cursor", "antigravity", "grok"]
+    kind: Literal["claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama"]
     cols: int = Field(100, ge=1, le=10000)
     rows: int = Field(30, ge=1, le=10000)
 
