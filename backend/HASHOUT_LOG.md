@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Keys go through the family's shared key store · 0.25.0 (app/core/form_secrets.py, app/services/keys.py, app/main.py, app/core/config.py, requirements.txt, ../setup/freeze_backend)
+
+- FormBlocks kept no keys before; the provider keys of 0.25.0 are its first. `form_secrets.py` is the family's file, copied byte for byte from the sprint's shared folder and never edited here (CONTRACTS C5, key storage rule): the system keychain through `keyring` first; only where none answers, an AES-GCM file (0600) whose key lives in the user config folder, never beside the sealed file; on Android a data key the app unwraps with the Android Keystore, and no key at all means no key store, never a new one. A key that does not decrypt is an error the person sees, never "no key".
+- `keys.py` is the one door to it: `start()` configures the store once when the engine starts (with `formblocks` as the keychain service and the data folder), before any key is read; on Android `formblocks_android.py` calls it with the Keystore's data key and the lifespan does not. `kept()` says keychain or file for the Providers page.
+- `keyring` and `cryptography` are plain requirements on every system, never optional; the freeze collects keyring's backends and its metadata, since keyring finds its backends through entry points.
+
 ## FormShot found where FormPortal installed it · 0.25.0 (app/services/formportal_paths.py, app/services/formshot_link.py)
 
 - `formportal_paths.py` reads FormPortal's data root, apps folder and install records as `formportal/core/src/portal.rs` does (CONTRACTS C1): `FORMPORTAL_ROOT`, else the OS folder; on macOS the old `dev.formai.portal` folder is used while the new one is missing or empty, as `moved_root` decides; the folder for a product is `app_folders[product]`, else `apps_folder`, else `<root>/apps`; where an install really is comes from `installed.json`. Same names as every family app: `portal_root()`, `apps_folder(product)`, `install_path(product, channel)`.
