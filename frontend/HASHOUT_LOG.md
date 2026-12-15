@@ -2,6 +2,13 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Preferences, Providers and the dock's Assistant tab · 0.25.0 (src/ui/providers-page.ts, src/ui/assistant.ts, src/io/providers.ts, src/ui/prefs.ts, src/dock-adapter.ts, src/styles/assistant.css, src/ui/icons.ts)
+
+- Providers is a seventh Preferences page built from the same rows as the others, so search and the rail's wire work on it unchanged; Edit, Providers... (`prefs.providers`) opens it. Every field writes the whole provider list back through `PUT /api/providers` and the answer repaints the page in place (the select's options are patched by id, inputs are set only when their value differs and they do not have the focus), so nothing is rebuilt.
+- The address is read-only for presets other than Ollama and LM Studio, as the engine keeps those addresses fixed; the name row and Remove show only for your own providers. The key field is a password field that is cleared once the key is saved; what the page shows after that is where the key is kept and, for keys of eight characters or more, its last four, never the key.
+- The Assistant is an app tab of the shared dock (`tabs().own`), so the dock module is not edited; Window, Assistant (`dock.assistant`) opens the dock and selects it. While the Assistant is off the tab says so and offers Providers instead of the question box; both exist from the first paint and only their `hidden` flags change. Each question and answer is appended as one line to the log, never re-rendering it.
+- The Assistant's question can take minutes (up to 12 rounds of tool calls), so its request waits ten minutes instead of the default.
+
 ## OpenCode, Ollama and Grok Build in the dock · 0.25.0 (src/dock-adapter.ts, src/io/terminal-api.ts, src/ui/suite-strings.ts)
 
 - The dock module is the family's and is checked against its `MANIFEST.json`, so it is not edited: OpenCode and Ollama are offered as built-in kinds from the adapter (the module lists a kind it does not know with the adapter's label and its own fallback icon), and the adapter's `strings` and `t` give the labels, Grok Build among them. The order is the contract's: Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama.

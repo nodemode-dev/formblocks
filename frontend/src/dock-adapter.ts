@@ -7,6 +7,7 @@ import { chatApi, chatSocket } from './io/chat-api';
 import { live } from './io/live';
 import { outsideAgents } from './io/outside-agents';
 import { terminalApi, termSocket } from './io/terminal-api';
+import { mountAssistant } from './ui/assistant';
 import { commands } from './ui/commands';
 import { el, isMac, setAttr, setClass } from './ui/dom';
 import { icon } from './ui/icons';
@@ -86,6 +87,13 @@ function errorKind(err: unknown): DockErrorKind | null {
   return null;
 }
 
+const assistantTab = { id: 'assistant', label: A.assistant.tab, icon: icon('assistant'), mount: (host: HTMLElement) => mountAssistant(host, () => commands.run('prefs.providers')) };
+
+function showAssistant(dock: Dock<Extra>): void {
+  if (!dock.isOpen()) dock.toggle(true, 'none');
+  [...document.querySelectorAll<HTMLElement>('.ft-dock-tab.is-app')].find((tab) => tab.textContent?.trim() === A.assistant.tab)?.click();
+}
+
 export function formblocksDock(): DockAdapter<Extra> {
   return {
     words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'place a red 2 x 4 brick on the ground', start: WORDS.start },
@@ -97,7 +105,7 @@ export function formblocksDock(): DockAdapter<Extra> {
     },
     chordLabel: () => `${isMac ? 'Cmd' : 'Ctrl'}+J`,
     firstRun: () => ![...document.querySelectorAll('[aria-modal="true"]')].some((n) => n instanceof HTMLElement && n.checkVisibility()),
-    tabs: () => ({ builtin: offered }),
+    tabs: () => ({ builtin: offered, own: [assistantTab] }),
     classes: { iconButton: 'ui-icon-btn', button: 'ui-btn', primaryButton: 'ui-btn ui-btn-primary', input: 'ui-input', select: 'ui-input', note: 'ui-note' },
     t: (key, english) => (A.programs[key] ?? english).replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),
     onTheme: (handler) => { onTheme(() => handler()); },
@@ -169,6 +177,14 @@ onShellMounted(({ hosts }) => {
       icon: 'terminal',
       group: 'Window',
       run: () => { dock.toggle(); },
+    },
+    {
+      id: 'dock.assistant',
+      title: A.assistant.cmd.title,
+      summary: A.assistant.cmd.summary,
+      icon: 'assistant',
+      group: 'Window',
+      run: () => showAssistant(dock),
     },
     {
       id: 'dock.terminal',

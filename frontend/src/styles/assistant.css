@@ -1,0 +1,11 @@
+.ui-assist { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: var(--space-2); height: 100%; min-height: 0; padding: var(--space-3); box-sizing: border-box; }
+.ui-assist [hidden] { display: none; }
+.ui-assist-off { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.ui-assist-off .ui-note { margin: 0; }
+.ui-assist-now { margin: 0; min-height: var(--fs-12); }
+.ui-assist-log { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-2); }
+.ui-assist-line { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface-1); color: var(--text-primary); font-size: var(--fs-13); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-assist-line.is-you { align-self: flex-end; max-width: 85%; background: var(--surface-raised); }
+.ui-assist-line.is-error { color: var(--danger-text); }
+.ui-assist-ask { display: flex; gap: var(--space-2); min-width: 0; }
+.ui-assist-ask .ui-input { flex: 1 1 auto; }

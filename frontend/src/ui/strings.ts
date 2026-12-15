@@ -254,7 +254,7 @@ export const S = {
     title: 'Preferences',
     search: 'Search preferences',
     reset: 'Reset this page',
-    pages: { general: 'General', building: 'Building', space: '3D space', appearance: 'Appearance', keys: 'Keys', library: 'Library and agents' } as Record<string, string>,
+    pages: { general: 'General', building: 'Building', space: '3D space', appearance: 'Appearance', keys: 'Keys', library: 'Library and agents', providers: 'Providers' } as Record<string, string>,
     space: {
       cmd: { title: '3D Space Settings', summary: 'Open Preferences at the 3D space page: background, style, edges, lighting, grid, ground, view cube and camera.' },
       lead: 'How the model view is drawn. Changes show at once and are kept for the next start; saved pictures and manuals follow them. The D key opens the quick display panel over the view.',
