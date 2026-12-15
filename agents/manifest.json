@@ -368,6 +368,7 @@
         "add-dock-program",
         "add-pane",
         "add-router",
+        "android-providers-menus",
         "clean-room-and-spec",
         "freeze-and-ship",
         "install-and-boot",

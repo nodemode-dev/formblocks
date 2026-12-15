@@ -32,6 +32,7 @@ The pack never repeats what the code can tell you. Command names come from the c
 | Pictures: the window draws, the engine writes; the picture routes, the broker, the lock, tiles, and anything else the engine asks the window to compute | `sub-skills/picture-round-trip/SUB-SKILL.md` |
 | The parts list: how the engine counts rows, how the Parts tab and the other windowed lists patch rows in place by key, when the window asks again | `sub-skills/parts-list-rows/SUB-SKILL.md` |
 | Freezing the engine, desktop builds, data files the freeze carries, dependencies, versions and the release | `sub-skills/freeze-and-ship/SUB-SKILL.md` |
+| FormBlocks for Android, providers and the Assistant, the shared key store, the dock's programs per platform, the titlebar and menus on each system | `sub-skills/android-providers-menus/SUB-SKILL.md` |
 
 For any task that edits files, load `laws-and-logs` as well as the specialist. It is short and its rules are not negotiable.
 
