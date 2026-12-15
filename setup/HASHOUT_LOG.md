@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## build_android, android_wheels.py and notices_android.py · 0.25.0
+
+`setup/build_android [VERSION]` builds `release-dist/formblocks-VERSION-android-arm64.apk` in five steps: the window, the one wheel no index publishes (pydantic-core, built by `android_wheels.py` with maturin against Chaquopy's libpython), the engine and window staged for Chaquopy, the notices, and Gradle. `android_wheels.py` is FormCAD's builder with its list cut to pydantic-core. `notices_android.py` is FormBlocks' own, since FormBlocks has no notices module: it writes `THIRD-PARTY-NOTICES.txt` into the window's folder from the packages pip installs for Android, the Chaquopy runtime texts kept in `licence_texts/android/` (copied from FormCAD), and the window's npm licences as `collect_licenses.py` keeps them in `src-tauri/licenses/npm.txt`. The APK is not built in this workspace (only the group proofs are); formcompiler builds it. `release-dist/` is ignored.
+
 ## agents install sets up OpenCode; Grok Build by name · 0.25.0 (agents.py, agent_launch.py)
 
 `./formblocks agents install` gains `opencode`: the `formblocks` server goes under `mcp` in `$XDG_CONFIG_HOME/opencode/opencode.json` (else `~/.config/opencode/opencode.json`) as a local server, `{"type": "local", "command": [...], "enabled": true}`, with the file backed up first and any entry FormBlocks did not write left alone; the packs go to `~/.agents/skills`, where OpenCode reads them. `agents status` reports OpenCode with the others. `finder()` registers OpenCode with the shared finder and names Grok Build, as the engine does, because the finder file is the family's and is not edited here. The manifest's dock tabs list OpenCode, Ollama and the Assistant.

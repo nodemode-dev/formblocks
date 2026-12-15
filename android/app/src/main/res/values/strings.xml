@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FormBlocks</string>
+    <string name="engine_failed">FormBlocks could not start its engine: %1$s</string>
+    <string name="webview_old">FormBlocks needs a newer Android System WebView. Update it from the Play Store, then open FormBlocks again.</string>
+    <string name="save_failed">FormBlocks could not save %1$s where you chose.</string>
+    <string name="open_failed">FormBlocks could not read that file. It takes .fblk, .ldr, .mpd and .dat files up to 1 GiB.</string>
+</resources>
