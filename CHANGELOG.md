@@ -1,5 +1,32 @@
 # Changelog
 
+## v0.25.0 · 2026-12-15
+
+The twenty-fifth version brings FormBlocks to Android, adds language model providers and an Assistant that builds through FormBlocks' own commands, puts OpenCode, Grok Build and Ollama in the agent dock, and gives the window its own titlebar on Linux and Windows.
+
+Added
+
+- **FormBlocks for Android** (Android 14 or newer, 64-bit Arm): the same window and engine on tablets, Samsung DeX, Chromebooks and phones. The desktop layout on a wide window with a mouse, touch-sized menus and buttons on tablets and phones, and every menu in one row that scrolls sideways when narrow. Open `.fblk` and LDraw files shared from other apps, and open and save through Android's own sheets. The parts library is fetched in the app after your consent, as on a computer.
+- **Providers** in Preferences (also Edit, Providers...): OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or a provider of your own with its address, key and model, typed or loaded from its model list. OpenCode uses its current address and picks the right endpoint for each model.
+- **The Assistant**, a tab in the agent dock (Window, Assistant): the model you chose changes your model through FormBlocks' own commands, each one an undo step. It is off until you turn it on in Providers.
+- **OpenCode** and **Ollama** in the agent dock, its More agents menu and the Install commands; `./formblocks agents install opencode` registers FormBlocks with OpenCode. Ollama runs the model chosen for its provider, and the dock says when an Ollama server answers at that address.
+- **FormBlocks' own titlebar** on Linux and Windows, with the menus, the model's name, minimise, maximise or restore and close, and resize edges all round. On Linux, View, **Use the Desktop's Titlebar** puts your desktop's titlebar back, with the menus in a row under it.
+- On Android the dock has the Assistant, Ollama by its address, and Claude Code, Codex, OpenCode or Grok Build when Termux has them, or Termux's two setup steps when it is not ready.
+
+Changed
+
+- Grok is shown as **Grok Build**, xAI's coding agent, everywhere FormBlocks names it.
+- Send to FormShot also finds a FormShot that FormPortal installed, in a custom apps folder too.
+- Keys are kept by the Form family's shared key store: the system keychain, or where none answers an encrypted file only you can read with its key kept apart from it; on Android, sealed with a key from the Android Keystore.
+- On macOS the menus are only ever in the menu bar at the top of the screen, and the window's frame is chosen before it first draws on every system.
+
+Not on Android
+
+- Terminal tabs and agent programs in the dock, Chat with Claude Code, Send to FormShot and laying out a manual with FormDesign each say they are not available on Android. The build movie is saved as its PNG frames there.
+
+- Run for this version: the engine's selfcheck and tests (47 passed), the engine started on a port of its own and stopped, the provider and Assistant routes with and without the window key, a provider key saved where no keychain answers (sealed file, key in the config folder), the Android engine entry started and stopped on this computer with the Android answers checked, the MCP server's `initialize` and `tools/list` over stdio (179 tools), the type check and the window build, `cargo check` for the desktop shell, `./formblocks agents sync` and `agents check`, the skill packs' format gate, and the Android project's Gradle `help` and Kotlin compile.
+- Not run: the APK (built by formcompiler; this workspace builds only the family's proof APKs); the desktop app and its titlebar on Linux, Windows and macOS; the window on an Android device; a real provider or Termux; numpy 1.26.2 with the engine on Android (numpy 1.26 has no wheel for this computer's Python 3.13).
+
 ## v0.24.0 · 2026-12-14
 
 The twenty-fourth version makes building manuals look like printed instructions, lets you make manual styles of your own, and fixes the editing problems reported in issue 31.
