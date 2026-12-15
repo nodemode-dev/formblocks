@@ -7,7 +7,10 @@ import { chatApi, chatSocket } from './io/chat-api';
 import { live } from './io/live';
 import { outsideAgents } from './io/outside-agents';
 import { terminalApi, termSocket } from './io/terminal-api';
+import { onAndroid } from './ui/android';
 import { mountAssistant } from './ui/assistant';
+import { mountOllama } from './ui/ollama';
+import { mountTermux } from './ui/termux';
 import { commands } from './ui/commands';
 import { el, isMac, setAttr, setClass } from './ui/dom';
 import { icon } from './ui/icons';
@@ -88,6 +91,9 @@ function errorKind(err: unknown): DockErrorKind | null {
 }
 
 const assistantTab = { id: 'assistant', label: A.assistant.tab, icon: icon('assistant'), mount: (host: HTMLElement) => mountAssistant(host, () => commands.run('prefs.providers')) };
+const ollamaTab = { id: 'ollama', label: A.ollama.tab, icon: icon('assistant'), mount: mountOllama };
+const termuxTab = { id: 'termux', label: A.termux.tab, icon: icon('terminal'), mount: mountTermux };
+const desktopOnly = (): boolean => !onAndroid();
 
 function showAssistant(dock: Dock<Extra>): void {
   if (!dock.isOpen()) dock.toggle(true, 'none');
@@ -105,7 +111,7 @@ export function formblocksDock(): DockAdapter<Extra> {
     },
     chordLabel: () => `${isMac ? 'Cmd' : 'Ctrl'}+J`,
     firstRun: () => ![...document.querySelectorAll('[aria-modal="true"]')].some((n) => n instanceof HTMLElement && n.checkVisibility()),
-    tabs: () => ({ builtin: offered, own: [assistantTab] }),
+    tabs: () => (onAndroid() ? { builtin: [], own: [assistantTab, ollamaTab, termuxTab] } : { builtin: offered, own: [assistantTab] }),
     classes: { iconButton: 'ui-icon-btn', button: 'ui-btn', primaryButton: 'ui-btn ui-btn-primary', input: 'ui-input', select: 'ui-input', note: 'ui-note' },
     t: (key, english) => (A.programs[key] ?? english).replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),
     onTheme: (handler) => { onTheme(() => handler()); },
@@ -176,7 +182,7 @@ onShellMounted(({ hosts }) => {
       summary: fill(A.dock.summary, { chord: `${isMac ? 'Cmd' : 'Ctrl'}+J` }),
       icon: 'terminal',
       group: 'Window',
-      run: () => { dock.toggle(); },
+      run: () => { dock.toggle(!dock.isOpen(), onAndroid() ? 'none' : 'shell'); },
     },
     {
       id: 'dock.assistant',
@@ -192,6 +198,7 @@ onShellMounted(({ hosts }) => {
       summary: A.dock.newTab.summary,
       icon: 'terminal',
       group: 'Window',
+      enabled: desktopOnly,
       run: () => { void dock.newTerminal(); },
     },
     ...INSTALLS.map((kind) => ({
@@ -200,6 +207,7 @@ onShellMounted(({ hosts }) => {
       summary: fill(A.dock.install.summary, { name: A.programs[kind] ?? kind }),
       icon: 'terminal',
       group: 'Window',
+      enabled: desktopOnly,
       run: () => {
         if (!dock.isOpen()) dock.toggle(true, 'none');
         void dock.install(kind as Extra);

@@ -247,21 +247,22 @@ class MainActivity : AppCompatActivity() {
         web?.evaluateJavascript("(function f(n){if(window.__formblocksOpen)window.__formblocksOpen($list);else if(n<120)setTimeout(function(){f(n+1)},250)})(0)", null)
     }
 
-    /** Copies the file the engine writes at target to the place the person chose in Android's save sheet, once the
-     * engine has finished writing it (closed, or moved into place), then removes the staged copy. */
+    /** Copies the file the engine writes at target to the place the person chose in Android's save sheet each time the
+     * engine finishes writing it (closed, or moved into place), so a later Save of the same model reaches it too. A
+     * staging folder nothing was written to is removed after a while. */
     private fun watch(target: File, uri: Uri) {
         val folder = target.parentFile ?: return
+        runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
+        var written = false
         val mask = FileObserver.CLOSE_WRITE or FileObserver.MOVED_TO
         val observer = object : FileObserver(folder, mask) {
             override fun onEvent(event: Int, path: String?) {
                 if (path != target.name) return
-                stopWatching()
+                written = true
                 io.execute {
-                    val ok = Files.copyOut(this@MainActivity, target, uri)
-                    folder.deleteRecursively()
-                    runOnUiThread {
-                        watching.remove(this)
-                        if (!ok) Toast.makeText(this@MainActivity, getString(R.string.save_failed, Files.displayName(this@MainActivity, uri) ?: target.name), Toast.LENGTH_LONG).show()
+                    val ok = target.isFile && Files.copyOut(this@MainActivity, target, uri)
+                    if (!ok) runOnUiThread {
+                        Toast.makeText(this@MainActivity, getString(R.string.save_failed, Files.displayName(this@MainActivity, uri) ?: target.name), Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -269,7 +270,7 @@ class MainActivity : AppCompatActivity() {
         watching.add(observer)
         observer.startWatching()
         main.postDelayed({
-            if (watching.remove(observer)) {
+            if (!written && watching.remove(observer)) {
                 observer.stopWatching()
                 folder.deleteRecursively()
             }

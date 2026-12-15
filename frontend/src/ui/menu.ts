@@ -84,17 +84,19 @@ onShellMounted(({ hosts }) => {
   const open = (n: number, focusFirst = true): void => {
     const b = bar[n];
     if (!b) return;
+    b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     area = n;
     search.value = '';
     paint();
     for (const x of bar) setAttr(x, 'aria-expanded', String(x === b));
+    const left = `${b.offsetLeft - menubar.scrollLeft}px`;
     const show = (): void => {
       if (area !== n) return;
-      menu.style.left = `${b.offsetLeft}px`;
+      menu.style.left = left;
       setHidden(menu, false);
       if (focusFirst) buttons()[0]?.focus();
     };
-    if (menu.hidden || menu.style.left === `${b.offsetLeft}px`) show();
+    if (menu.hidden || menu.style.left === left) show();
     else {
       setHidden(menu, true);
       requestAnimationFrame(show);
