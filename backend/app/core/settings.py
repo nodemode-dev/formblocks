@@ -233,8 +233,10 @@ DISPLAY_CHOICES = {
     "highlight": ("tint", "outline", "off"),
     "lighting": ("studio", "bright", "dramatic"),
     "edges": ("part", "black", "grey", "white"),
+    "realistic_quality": ("low", "medium", "high"),
 }
-DISPLAY_SWITCHES = ("grid", "axes", "smooth", "ground", "cube")
+DISPLAY_SWITCHES = ("grid", "axes", "smooth", "ground", "cube", "realistic")
+DISPLAY_COUNTS = {"render_width": (16, 8192), "render_height": (16, 8192), "render_samples": (1, 4096)}
 DISPLAY_NUMBERS = {"grid_strength": (10, 100), "brightness": (50, 200)}
 DISPLAY_STEPS = {"grid_major": (4, 8, 10, 16, 32, 48)}
 DISPLAY_OR_HEX = {"colour2": "auto", "grid_colour": "theme"}
@@ -243,6 +245,7 @@ DISPLAY_DEFAULT = {
     "background": "theme", "colour": "#2a2d33", "colour2": "auto", "style": "edges", "highlight": "tint", "lighting": "studio", "brightness": 100,
     "edges": "part", "grid": True, "axes": True, "smooth": True, "grid_colour": "theme", "grid_strength": 100, "grid_major": 10,
     "ground": False, "ground_colour": "#3a3f47", "cube": True,
+    "realistic": False, "realistic_quality": "medium", "render_width": 1920, "render_height": 1080, "render_samples": 256,
 }
 
 
@@ -279,6 +282,11 @@ def _display(name: str, value) -> dict:
         if key in value:
             if isinstance(value[key], bool) or value[key] not in allowed:
                 raise SettingsError(f"{name}.{key} is one of {', '.join(str(a) for a in allowed)} studs.")
+            kept[key] = value[key]
+    for key, (low, high) in DISPLAY_COUNTS.items():
+        if key in value:
+            if isinstance(value[key], bool) or not isinstance(value[key], int) or not low <= value[key] <= high:
+                raise SettingsError(f"{name}.{key} is a whole number from {low} to {high}.")
             kept[key] = value[key]
     return kept
 

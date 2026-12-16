@@ -28,6 +28,9 @@ class Step:
     picture: str
     rows: list[Row] = field(default_factory=list)
     sub: str | None = None
+    group: str | None = None
+    brk: bool = False
+    per_page: int | None = None
 
 
 @dataclass
@@ -80,9 +83,12 @@ class Pager:
     def content(self) -> tuple[float, float, float, float]:
         return self.m, self.m, self.w - 2 * self.m, self.h - 2 * self.m - self.folio_h
 
-    def cells(self) -> list[tuple[float, float, float, float]]:
+    def cells(self, per: int | None = None) -> list[tuple[float, float, float, float]]:
         x, y, w, h = self.content()
         n, cols = int(self.s["per_page"]), int(self.s["columns"])
+        if per and per != n:
+            n = per
+            cols = (min(n, 3) if n <= 3 else math.ceil(n / 2)) if w > h else (1 if n <= 2 else 2)
         rows = math.ceil(n / cols)
         cw = (w - GAP * 2 * (cols - 1)) / cols
         ch = (h - GAP * 2 * (rows - 1)) / rows
@@ -248,18 +254,22 @@ class Pager:
         items.append(_rect(x, y, w, h, fill="light", stroke="ink", weight=1.0, corner=self.s["corner"]))
         items.append(_image(x + PAD, y + PAD, w - 2 * PAD, h - 2 * PAD, picture, slot=slot))
 
-    def step_page(self, steps: list[Step], title: str, page_no: int, first_slot: int, sub_slots: dict | None = None) -> dict:
+    def step_page(self, steps: list[Step], title: str, page_no: int, first_slot: int, sub_slots: dict | None = None, first_index: int = 0, per: int | None = None) -> dict:
         items: list = []
         self.decorate(items)
-        for n, (cell, step) in enumerate(zip(self.cells(), steps)):
+        for n, (cell, step) in enumerate(zip(self.cells(per), steps)):
             a = self.areas(cell)
             if self.s["frame"]:
                 items.append(_rect(cell[0] - 4, cell[1] - 4, cell[2] + 8, cell[3] + 8, stroke="ink", weight=2.5 if self.s["id"] == "contrast" else 1.0, corner=self.s["corner"]))
             ix, iy, iw, ih = a["image"]
             items.append(_image(ix, iy, iw, ih, step.picture, slot="image%d" % (first_slot + n)))
-            if step.sub and sub_slots and step.number in sub_slots:
-                self.sub_callout(items, a["image"], step.sub, sub_slots[step.number])
+            if step.sub and sub_slots and first_index + n in sub_slots:
+                self.sub_callout(items, a["image"], step.sub, sub_slots[first_index + n])
             self.number(items, a["header"], step.number)
+            if step.group:
+                hx, hy, hw, hh = a["header"]
+                size = 10.0 * self.k
+                items.append(_text(hx + hw * 0.4, hy + (hh - size * LINE) / 2, hw * 0.6, size * LINE, fit_text(step.group, hw * 0.6, size), size, role="sub", color="accent", bold=True, align="right"))
             if self.s.get("callout_look", "list") == "pictures":
                 cx, cy, cw, chh = a["callout"]
                 wide = cw if not a.get("overlay") else iw * 0.6
@@ -354,20 +364,39 @@ class Pager:
         return pages
 
 
+def chunks(steps: list[Step], per: int) -> list[tuple[int, list[Step], int]]:
+    out: list[tuple[int, list[Step], int]] = []
+    running: dict = {}
+    current: list[Step] = []
+    start, size = 0, per
+    for i, s in enumerate(steps):
+        if s.per_page:
+            running[s.group] = s.per_page
+        want = running.get(s.group, per)
+        if current and (len(current) >= size or s.brk or s.per_page or s.group != current[-1].group):
+            out.append((start, current, size))
+            current = []
+        if not current:
+            start, size = i, want
+        current.append(s)
+    if current:
+        out.append((start, current, size))
+    return out
+
+
 def paginate(m: Manual, style: dict) -> dict:
     pager = Pager(style)
     pages = [pager.cover_page(m)]
     per = int(style["per_page"])
     extra = len(m.steps) + 1
     sub_slots = {}
-    for s in m.steps:
+    for i, s in enumerate(m.steps):
         if s.sub:
-            sub_slots[s.number] = "image%d" % extra
+            sub_slots[i] = "image%d" % extra
             extra += 1
     slot = 1
-    for i in range(0, len(m.steps), per):
-        chunk = m.steps[i:i + per]
-        pages.append(pager.step_page(chunk, m.title, len(pages) + 1, slot, sub_slots))
+    for first, chunk, size in chunks(m.steps, per):
+        pages.append(pager.step_page(chunk, m.title, len(pages) + 1, slot, sub_slots, first, size))
         slot += len(chunk)
     if m.finals and style.get("final_views", True):
         pages.append(pager.final_page(m, len(pages) + 1, ["image%d" % (extra + i) for i in range(len(m.finals))]))

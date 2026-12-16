@@ -11,6 +11,11 @@ Reasons behind the LDraw reader and writer, newest first. The format itself is i
 
 A type 2 to 5 line had to have exactly its points, so a part another editor wrote with a `u v` pair per point after a triangle's nine coordinates (issue #35) lost every face: each line became a `BadLine`, the flattener skips those silently, and the part drew as its edges alone. `parse_drawing` now wants at least the points, takes the first 3 × points numbers as the points and keeps the rest in `extra`, which `to_text` writes back after the points, so a line read and written again is the line the person had. Every token must still be a number, so a short line, a word in place of a coordinate or a word after the points is still a line error. `extra` is left out of equality and repr, so records made in code compare as before. Type 1 needed nothing: its name is already the rest of the line. Checked on the issue's sample: 716 type 3 lines read where 0 did, 324 edges either way; a short line, `x` as a coordinate and `abc` after the points are refused.
 
+## MANUAL, one submodel's manual layout · 0.26.0 (formblocks.py)
+
+- `0 !FORMBLOCKS MANUAL <json>` is a state line like PLAN: one JSON object, one line per submodel that has a layout, kept as `ProjectState.manual` in the order read and written after the other state lines. A MANUAL line whose rest does not start with `{` is a line error and is kept as an unknown line, as every bad FormBlocks line is.
+- Unlike PLAN and BIN it is also in `scene_records`, so Save As `.ldr` or `.mpd` keeps it (issue 33: the reporter's files are LDraw files). Other programs ignore it as an unknown META line.
+
 ## NEXT PIVOT, and NEXT lines that stack · 0.24.0 (formblocks.py, steps.py)
 
 - A kept pivot is a `0 !FORMBLOCKS NEXT PIVOT x y z` line in the part's own axes, so a program that ignores it loses nothing but the point. It is a line of its own rather than a word on the HIDDEN line, because a part can be shown and still have a pivot, and a reader of 0.23.0 skips a NEXT line it does not know.
