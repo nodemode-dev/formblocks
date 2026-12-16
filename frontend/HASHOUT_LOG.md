@@ -14,6 +14,20 @@ Why the window is the way it is. Newest entry first.
 - The Details panel gains a Pivot row with X, Y and Z fields in LDraw LDU, filled from the pivot `placing.ts` holds (`pivotShown`, `onPivotShown`); Enter sends the point through `setPivotAt`, the same `part.pivot_set` as the dot's drop, so it is one "Set Pivot" undo step. The fields are empty and disabled until the engine has answered for the current selection, so the previous selection's pivot never shows.
 - The panel was sized to exactly five rows (`--details-h` and `--details-max` 177 px); both are 205 px now, one row more, so Step stays in view. The row is in the panel's HTML from the first paint, so selecting moves nothing.
 
+## Render Image and the realistic settings · 0.26.0 (src/ui/render-image.ts, src/ui/render-prefs.ts, src/ui/render-strings.ts, src/ui/prefs.ts, src/ui/display.ts, src/ui/picture-agent.ts, src/ui/features.ts, src/ui/icons.ts, src/styles/render.css)
+
+- Render Image is a dialog for size, samples, background, ground shadow and file; it closes when the render starts, and progress is a strip in the viewport HUD with Cancel, so building goes on while it renders. The strip is absolutely placed with a fixed text column and hidden by attribute, so it moves nothing when it shows or its text changes. The PNG is written through `writePicture`, the save path of Save Picture.
+- The engine's `picture.render` reaches the window as a picture request carrying `render`; `picture-agent.ts` hands that to `renderForAgent`, so an agent's render shows in the same strip and the person can cancel it.
+- Realistic Viewport, its quality and the Render Image size and samples are display settings in `settings.json`, like the rest of the view. Preferences shows them on the 3D space page; the Display panel's Surfaces row has a Realistic switch. The dialog writes back the size and samples it last used.
+- The strings live in `render-strings.ts`, as other features keep their own string files.
+
+## The Layout section of the manual dialog · 0.26.0 (src/ui/manual-layout.ts, src/ui/manual-dialog.ts, src/ui/strings.ts, src/ui/icons.ts, src/styles/manual.css)
+
+- `ManualLayoutPanel` is its own module that the dialog mounts after Customise; it renders `manual.layout` and sends the eight layout commands, each answer repainting it. Step rows are keyed by number and part chips by placement id, both patched with `patchList`, so a move changes only the rows involved. The "Goes in at step" select gains or loses options at its end and is never rebuilt.
+- No layout jump: the step list has a fixed height and scrolls inside, the empty note is inside it, and the status line under it keeps one line of room. Under 4x CPU and a slow network, opening the section and filling it recorded no layout shift.
+- Chips are chosen by click and dragged with their own data type, so a drop elsewhere in the window is ignored. Dragging a chosen chip moves every chosen part.
+- The panel's own request flag and the dialog's lock while a manual is made are separate, because the dialog repaints on every change event in its body, including the panel's own checkboxes.
+
 ## The window on Android · 0.25.0 (index.html, src/ui/android.ts, src/io/dialog.ts, src/ui/termux.ts, src/ui/ollama.ts, src/dock-adapter.ts, src/ui/menu.ts, src/main.ts, src/styles/android.css)
 
 - The app injects `window.__FORM_PLATFORM__ = {os: "android", form, keyboard}` at document start (desktop from 1024dp with a mouse or touchpad, tablet from 600dp, else phone); the boot script turns it into `data-platform` and `data-form` before the first paint, and `form-platform` events update `data-form` when the window changes. Desktop is the desktop layout; tablet and phone get touch-sized menus, top bar buttons and tabs from the same tokens. Phones already get one column: below 1024px the side columns fold behind Clear View, as on a narrow desktop window.

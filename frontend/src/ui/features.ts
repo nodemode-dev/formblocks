@@ -21,6 +21,7 @@ import './side-widths';
 import './build-panel';
 import './picture-agent';
 import './picture';
+import './render-image';
 import './manual-dialog';
 import './play-bar';
 import './camera-sync';

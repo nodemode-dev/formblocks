@@ -47,6 +47,7 @@ export interface ViewColour {
   value: string;
   edge: string;
   alpha: number;
+  finish?: string;
 }
 
 export interface GhostSpec {
@@ -85,10 +86,16 @@ export interface ViewDisplay {
   ground: boolean;
   ground_colour: string;
   cube: boolean;
+  realistic: boolean;
+  realistic_quality: 'low' | 'medium' | 'high';
+  render_width: number;
+  render_height: number;
+  render_samples: number;
 }
 
 export const DISPLAY: ViewDisplay = {
   background: 'theme', colour: '#2a2d33', colour2: 'auto', style: 'edges', highlight: 'tint', lighting: 'studio', brightness: 100,
   edges: 'part', grid: true, axes: true, smooth: true, grid_colour: 'theme', grid_strength: 100, grid_major: 10,
   ground: false, ground_colour: '#3a3f47', cube: true,
+  realistic: false, realistic_quality: 'medium', render_width: 1920, render_height: 1080, render_samples: 256,
 };

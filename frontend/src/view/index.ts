@@ -14,6 +14,7 @@ import { makeLights } from './lights';
 import { Materials, setEdgeInk } from './materials';
 import { ModelScene } from './model-scene';
 import { Pace } from './pace';
+import { Realism } from './realistic';
 import { aimOf } from './named-views';
 import { groundHit, pickBox, pickRay, type Hit, type ScreenRect } from './pick';
 import { setSmoothShading } from './part-shape';
@@ -112,6 +113,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const thumbs = new Thumbnails((part) => shapes.load(part), table, materials, tableReady);
   scene.add(lights.group, ground.mesh, model.root, ghost.group);
   const pace = new Pace(model, rig, invalidate);
+  const real = new Realism({ renderer, scene, materials, lights });
 
   function draw(): void {
     frame = 0;
@@ -121,6 +123,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       boundsDirty = false;
       const box = model.visibleBox();
       const bounds = box.isEmpty() ? EMPTY_PLATE : box;
+      real.setBounds(bounds);
       for (const p of panes) {
         p.rig.setBounds(bounds);
         if (p.auto && p.rig !== rig) {
@@ -147,7 +150,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       handles.group.visible = live && handlesShown;
       ground.follow(p.rig.target, p.rig.camera, p.rig.distance);
       lights.aim(p.rig.camera, p.rig.target);
-      renderer.render(scene, p.rig.camera);
+      if (real.on) real.render(p.rig.camera, r.x, fullHeight - r.y - r.h, r.w, r.h);
+      else renderer.render(scene, p.rig.camera);
       p.cube.turn(p.rig.camera);
     }
     dial.group.visible = dialShown;
@@ -462,6 +466,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     ground.show(display.grid, display.axes);
     host.dataset.cube = display.cube === false ? 'off' : 'on';
     setSmoothShading(display.smooth !== false);
+    real.set(display.realistic === true, display.realistic_quality ?? 'medium');
     invalidate();
   };
 
@@ -505,7 +510,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   };
 
   bindExtras({
-    renderer, scene, rig, model, ground, lights,
+    renderer, scene, rig, model, ground, lights, table,
+    smooth: () => display.smooth !== false,
     hide: [ghost.group, dial.group, handles.group],
     ink: () => ink,
     fullBox: () => model.hiddenBox(),
@@ -601,6 +607,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       ghost.dispose();
       ground.dispose();
       thumbs.dispose();
+      real.dispose();
       materials.dispose();
       renderer.dispose();
       for (const p of panes) { p.cover.remove(); p.cube.dispose(); if (p.rig !== rig) p.rig.stop(); }

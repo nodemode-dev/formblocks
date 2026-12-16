@@ -6,6 +6,7 @@ import { icon } from './icons';
 import { whenViewport } from './model-view';
 import { DISPLAY } from '../view/doc-types';
 import type { Display } from './mounts';
+import { R } from './render-strings';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
 import { S } from './strings';
@@ -14,8 +15,8 @@ const T = S.display;
 
 export const FIRST: Display = { ...DISPLAY };
 
-type Switch = 'grid' | 'axes' | 'smooth';
-const SWITCHES: Switch[] = ['grid', 'axes', 'smooth'];
+type Switch = 'grid' | 'axes' | 'smooth' | 'realistic';
+const SWITCHES: Switch[] = ['grid', 'axes', 'smooth', 'realistic'];
 const asSwitch = (v: string | undefined): Switch | null => (SWITCHES as string[]).includes(v ?? '') ? (v as Switch) : null;
 
 type Choice = 'background' | 'style' | 'highlight' | 'lighting';
@@ -66,7 +67,7 @@ onShellMounted(({ hosts }) => {
 ${rows}
 <div class="ui-display-row"><span class="ui-display-label">${T.labels.colour}</span><input class="ui-display-colour" type="color" aria-label="${T.labels.colour}"></div>
 <div class="ui-display-row"><span class="ui-display-label">${T.labels.ground}</span><div class="ui-display-seg"><button type="button" role="switch" class="ui-display-opt" data-switch="grid">${T.values.grid}</button><button type="button" role="switch" class="ui-display-opt" data-switch="axes">${T.values.axes}</button></div></div>
-<div class="ui-display-row"><span class="ui-display-label">${T.labels.surfaces}</span><div class="ui-display-seg"><button type="button" role="switch" class="ui-display-opt" data-switch="smooth" title="${T.smooth.summary}">${T.values.smooth}</button></div></div>
+<div class="ui-display-row"><span class="ui-display-label">${T.labels.surfaces}</span><div class="ui-display-seg"><button type="button" role="switch" class="ui-display-opt" data-switch="smooth" title="${T.smooth.summary}">${T.values.smooth}</button><button type="button" role="switch" class="ui-display-opt" data-switch="realistic" title="${R.realistic.summary}">${R.realistic.on}</button></div></div>
 <div class="ui-display-foot"><button class="ui-btn ui-display-reset" type="button">${T.reset}</button><button class="ui-btn ui-display-more" type="button" data-cmd="prefs.space">${icon('gear')}${T.more}</button></div>
 </section>`);
   const colour = q<HTMLInputElement>(panel, '.ui-display-colour');

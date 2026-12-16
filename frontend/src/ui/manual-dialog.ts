@@ -6,6 +6,7 @@ import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
 import { el, q, setDisabled, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
+import { ManualLayoutPanel } from './manual-layout';
 import { notice, noticeError } from './notice';
 import { S, fill } from './strings';
 
@@ -86,6 +87,7 @@ class ManualDialog extends Dialog {
   private readonly useFrom = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.useFrom}</button>`);
   private readonly saveStyle = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.saveStyle}</button>`);
   private readonly deleteStyle = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.deleteStyle}</button>`);
+  private readonly layout = new ManualLayoutPanel();
   private styles: Styles | null = null;
   private sources: Sources | null = null;
   private filled = '';
@@ -139,7 +141,7 @@ class ManualDialog extends Dialog {
       row(T.numberLabel, this.numberLook), row(T.calloutLabel, pair(this.calloutLook, this.calloutPlace)), row(T.pictureLabel, pair(this.projection, this.look)),
       row('', ticks), row(T.fromFormdesign, fromRow), actions,
     );
-    this.body.append(row(T.style, this.gallery), allRow, this.custom, row(T.titleLabel, this.named), row(T.view, this.view), row(T.animation, this.animation), row(T.folder, file), this.fdRow, this.note);
+    this.body.append(row(T.style, this.gallery), allRow, this.custom, this.layout.root, row(T.titleLabel, this.named), row(T.view, this.view), row(T.animation, this.animation), row(T.folder, file), this.fdRow, this.note);
     this.gallery.addEventListener('change', () => this.fillFrom(this.chosen()));
     this.saveStyle.addEventListener('click', () => { void this.save(); });
     this.deleteStyle.addEventListener('click', () => { void this.remove(); });
@@ -185,6 +187,7 @@ class ManualDialog extends Dialog {
     if (!this.folder.value) this.folder.value = k.folder;
     setText(this.note, '');
     this.fillFrom(this.chosen());
+    this.layout.attach();
     this.open(this.make);
     this.paint();
   }
@@ -321,6 +324,7 @@ class ManualDialog extends Dialog {
 
   override close(): void {
     if (this.busy) return;
+    this.layout.detach();
     super.close();
   }
 
@@ -329,6 +333,7 @@ class ManualDialog extends Dialog {
     setDisabled(this.fd, !found || this.busy);
     if (!found) this.fd.checked = false;
     this.gallery.classList.toggle('ui-man-off', this.all.checked);
+    this.layout.setBusy(this.busy);
     if (!this.busy) setText(this.note, found ? (this.all.checked ? T.allNote : '') : T.formdesignMissing);
     setDisabled(this.make, this.busy || docStore.state.steps < 1);
     setDisabled(this.deleteStyle, this.busy || !this.chosen()?.custom);

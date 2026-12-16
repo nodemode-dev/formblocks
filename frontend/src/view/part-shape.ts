@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { ColourTable } from './colours';
+import { FINISH, finishAttribute } from './finish';
 import type { PartMeshData } from './mesh-format';
 import { smoothNormals } from './smooth-normals';
 
@@ -76,6 +77,8 @@ export class PartShape {
     geometry.setAttribute('position', this.position);
     geometry.setAttribute('normal', this.normal);
     geometry.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+    const finish = finishAttribute(colours, triangles, colour, table);
+    if (finish) geometry.setAttribute(FINISH, finish);
     geometry.boundingBox = this.box.clone();
     geometry.boundingSphere = this.box.getBoundingSphere(new THREE.Sphere());
     return geometry;
