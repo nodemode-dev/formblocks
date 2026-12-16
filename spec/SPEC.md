@@ -1218,6 +1218,27 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `manual.style_from_formdesign` (brand or template, name) | Customise, From FormDesign | writes a style to the data folder [issue 30; S71] |
 | `manual.formdesign_sources` | the From FormDesign list | reads only [issue 30; S71] |
 
+### 19.5b The manual layout (decided for issue 33)
+
+- A manual is laid out automatically or by hand, per submodel. Automatic is 19.5 and 19.5a unchanged: the model's own steps, with insertion arrows and sub-assemblies found from the joins. Manual is a layout of the manual's own, kept in the model: it starts as a copy of the model's steps, and changing it never changes the model's steps. The Layout section of the manual dialog shows the mode, the steps with their parts, and the tools below; every change there is one undoable change and switches the layout to manual. [issue 33; our own design]
+- Moving parts: a part is dragged from one step to another, or chosen and moved to a step by number or into a new step after its own; a step left empty is removed. A step is moved up or down. Start Again copies the model's steps once more and clears the pulled out parts and page choices. A part added to the model later goes into the manual step that matches its own step. [issue 33; our own design]
+- Exploded parts: chosen parts or a use of a submodel are pulled out along an axis (up, down, plus or minus X or Z, in LDraw axes) by a distance in LDU, or by about one and a half times their size when none is given, and drawn there with an arrow and a dashed guide line in the highlight colour from where they are drawn to where they go in. A manual step with such marks shows only them; a manual step without them keeps the automatic arrows when the style has them. [issue 33; our own design]
+- Submodel pages: a submodel used in the one being laid out can have pages of its own, a callout. Its steps (its own manual layout when it has one, else its model steps) come first, each page marked with its title, and the step where it goes into the main assembly shows it finished beside the step picture, outlined as a new part. That step is chosen by number, which moves its first use there. [issue 33; our own design]
+- Page choices per step: a page break before it, how many steps share a page from it on (1 to 6, or the style's own), and whether its parts box is shown. A run of submodel pages always starts and ends a page. [issue 33; our own design]
+- Pictures of a manual layout are framed on the whole model, as automatic ones are, show the parts of every earlier manual step in their colours and outline the step's new parts; earlier steps are not faded. [issue 33; our own design]
+- The layout is kept as one `0 !FORMBLOCKS MANUAL` line per submodel (`LDRAW.md`), in `.fblk`, `.ldr` and `.mpd`, so it survives Save As LDraw; other programs ignore the line. [issue 33; our own design]
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `manual.layout` (submodel) | the Layout section | reads only [issue 33] |
+| `manual.layout_mode` (mode) | Automatic, Manual | changes the manual layout [issue 33] |
+| `manual.layout_reset` | Start Again | changes the manual layout [issue 33] |
+| `manual.layout_move` (ids, to, new) | dragging part chips, Move, New Step | changes the manual layout [issue 33] |
+| `manual.layout_reorder` (step, to) | a step's up and down buttons | changes the manual layout [issue 33] |
+| `manual.layout_explode` (ids, axis or vector, distance, off) | Pull Out, In Place | changes the manual layout [issue 33] |
+| `manual.layout_callout` (name, on, at) | Submodel pages | changes the manual layout [issue 33] |
+| `manual.layout_page` (step, break, per_page, parts_list) | a step's New page, Parts box and Steps a page | changes the manual layout [issue 33] |
+
 ### 19.6 Play Build (0.18.0)
 
 - Play Build (Shift+P, the View group of the command palette) animates the build of the submodel being edited without changing it. Parts arrive in building order: by step, then in the order they were placed. A bar above the step strip holds the kind, play and pause, start again, a scrubber, the time, speed (0.25 to 4 times), loop, Record and close; it is built once, and its text changes in place within reserved widths. Esc, the close button, `play.stop` or any change to the model ends it and the view returns as it was. [our own design]
@@ -1245,11 +1266,11 @@ These are outside FormBlocks 0.x. Each is described here so a later plan can pic
 
 ### 20.1 Instruction pages
 
-- A builder of printable instructions lays the model's steps out as pages: each step drawn from a chosen camera, with the parts it adds pictured and counted beside it, submodels built on their own pages before the step that uses them, a parts list at the end, and page numbers; pages are saved as PDF or as a set of pictures. The steps of section 11 and the pictures of section 19 are what it would build on. [S13, S33, S37, S46] Built for one submodel at a time in 0.17.0 (19.5); submodel pages within a manual remain later work.
+- A builder of printable instructions lays the model's steps out as pages: each step drawn from a chosen camera, with the parts it adds pictured and counted beside it, submodels built on their own pages before the step that uses them, a parts list at the end, and page numbers; pages are saved as PDF or as a set of pictures. The steps of section 11 and the pictures of section 19 are what it would build on. [S13, S33, S37, S46] Built for one submodel at a time in 0.17.0 (19.5); submodel pages within a manual are built in 0.26.0 with the manual layout (19.5b, issue 33), one level deep.
 
 ### 20.2 Photoreal rendering
 
-- A renderer that traces light to make a realistic picture: soft shadows on a ground, reflective and transparent materials from the colour finishes, a choice of lighting, a quality setting that trades time for noise, sizes and formats, and a queue of pictures that render in turn. It would run as a separate, cancellable job that never blocks building. [S3, S43, S46]
+- A renderer that traces light to make a realistic picture: soft shadows on a ground, reflective and transparent materials from the colour finishes, a choice of lighting, a quality setting that trades time for noise, sizes and formats, and a queue of pictures that render in turn. It would run as a separate, cancellable job that never blocks building. [S3, S43, S46] Built in 0.26.0 for issue 33, to this description: a Realistic Viewport setting (off by default; ambient occlusion, a generated studio environment, a soft key-light shadow on a shadow-catching ground, surfaces from the colour finishes, low, medium or high quality) and Render Image, a progressive path tracer on the GPU with bounce light and soft sun shadows, at the size and samples chosen, PNG only, queued and cancellable while building goes on. Commands: `view.realistic_toggle`, `picture.render`, and `realistic`, `realistic_quality`, `render_width`, `render_height` and `render_samples` in `view.display`. Other formats remain later work.
 
 ### 20.3 Stability analysis
 

@@ -228,6 +228,7 @@ State of the whole file: a run of lines in the main model's block, after its hea
 | `0 !FORMBLOCKS SNAP <ON or OFF> <STUD, PLATE or FINE>` | The snap switch and the grid step. |
 | `0 !FORMBLOCKS COLOUR <code>` | The current colour, by its `LDConfig.ldr` code. |
 | `0 !FORMBLOCKS SHOW <step> <submodel>` | The step shown and the name of the submodel it belongs to, as written after its `0 FILE`. |
+| `0 !FORMBLOCKS MANUAL <JSON object>` | One submodel's manual layout (`SPEC.md` 19.5b), one line per submodel that has one, after the other state lines. `submodel` names it as after its `0 FILE`; `mode` is `auto` or `manual`; `steps` lists the manual's steps, each with `parts` (a placement by its place among that submodel's type 1 lines in file order, from 0), and when set `explode` (groups of `parts` with a unit `axis` in LDraw axes and a `distance` in LDU, or null), `break`, `per_page` and `parts_list` false; `callouts` names the submodels built on pages of their own. Unlike the other state lines it is written into `.ldr` and `.mpd` too. Decided for issue 33 [ours]. |
 
 State of one placement, in the block that holds it, only for placements it applies to [ours]:
 
