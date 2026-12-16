@@ -2,6 +2,11 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Favourite folders, and favourites exported and imported · 0.26.0 (app/core/settings.py, app/cmd/commands/favourites.py, app/automation/granted.py, app/automation/mcp.py)
+
+- `favourite_folders` is a setting beside `favourite_parts`: at most 200 folders of `{id, name, open, parts}`, unique ids, names of 1 to 80 characters with their spaces tidied, and a part in two folders kept in the first. `favourite_parts` remains the flat list of every favourite, so an older settings file needs no migration and an older FormBlocks keeps the new key untouched in `extra`. A folder's part that is no longer a favourite is ignored when read (`favourites.tree`), never deleted behind the person's back.
+- `parts.favourites_export` writes `{format: "formblocks.favourites", version: 1, parts, folders}` (root favourites in order, then each folder with its name, open state and parts) to a .json path. `parts.favourites_import` reads that, a plain list of part numbers, or a FormBlocks `settings.json`, and merges: a folder joins the folder of the same name or is made, a part already a favourite stays where it is, nothing is removed. Both are in `granted.PATHS`, so an outside agent reads and writes them only in the agent folders.
+
 ## The engine runs on Android · 0.25.0 (formblocks_android.py, requirements_android.txt, app/core/config.py, app/services/terminal.py, app/services/agent_programs.py, app/services/chat.py, app/routers/terminal.py, app/cmd/commands/export.py, app/cmd/commands/manual.py)
 
 - FormBlocks for Android runs this same engine inside the app with Chaquopy (CONTRACTS C5, group B). `formblocks_android.start(home, secret_key)` sets the data folder to `FormBlocks` in the app's own files, takes the engine's lock, configures the key store with the data key the app unwrapped from the Android Keystore (no key, no start: it never makes one), serves on a free loopback port in a thread with uvicorn's pure Python `h11` and `wsproto`, and answers the address and the window key on two lines. `stop()` and `wait()` let `Engine.kt` end it and know when it ended.

@@ -3,6 +3,7 @@ import { library } from '../io/library';
 import { settings } from '../io/settings';
 import { buildBin } from './bin-store';
 import { commands } from './commands';
+import { exportFavourites, importFavourites } from './favourites-file';
 import { whenViewport } from './model-view';
 import type { PaletteModule, PartsPalette } from './mounts';
 import { noticeError } from './notice';
@@ -37,6 +38,8 @@ onShellMounted(({ hosts }) => {
       put: (path, body) => api.put(path, body),
       thumbnail,
       build: buildBin,
+      favourites: { exportFile: () => { void exportFavourites(); }, importFile: () => { void importFavourites(); } },
+      onSettings: (fn) => { settings.onChange((s) => fn(s)); },
       onChoose: (part) => {
         pick(part);
         const typing = document.activeElement;

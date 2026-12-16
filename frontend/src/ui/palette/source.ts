@@ -120,3 +120,30 @@ export class NameSource extends Base {
     }
   }
 }
+
+export class SectionSource implements Source {
+  constructor(private readonly slots: readonly number[], private readonly inner: NameSource) {}
+
+  state(): SourceState { return this.inner.state(); }
+  total(): number { return this.slots.length; }
+
+  at(index: number): Hit | null {
+    const slot = this.slots[index];
+    return slot === undefined || slot < 0 ? null : this.inner.at(slot);
+  }
+
+  ensure(from: number, to: number): void {
+    let low = Infinity;
+    let high = -1;
+    for (let i = Math.max(0, from); i < Math.min(to, this.slots.length); i += 1) {
+      const slot = this.slots[i] ?? -1;
+      if (slot < 0) continue;
+      low = Math.min(low, slot);
+      high = Math.max(high, slot);
+    }
+    if (high >= 0) this.inner.ensure(low, high + 1);
+  }
+
+  onChange(fn: () => void): void { this.inner.onChange(fn); }
+  dispose(): void { this.inner.dispose(); }
+}

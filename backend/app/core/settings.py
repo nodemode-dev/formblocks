@@ -165,6 +165,45 @@ def _column(name: str, value) -> dict:
     return kept
 
 
+FOLDER_LIMIT = 200
+FOLDER_NAME = 80
+FOLDER_ID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+
+
+def folder_name(name: str, value) -> str:
+    if not isinstance(value, str) or not value.strip() or len(value.strip()) > FOLDER_NAME:
+        raise SettingsError(f"{name} is a folder name of 1 to {FOLDER_NAME} characters.")
+    return " ".join(value.split())
+
+
+def _folders(name: str, value) -> list[dict]:
+    if not isinstance(value, list) or len(value) > FOLDER_LIMIT:
+        raise SettingsError(f"{name} is a list of at most {FOLDER_LIMIT} folders.")
+    kept: list[dict] = []
+    ids: set[str] = set()
+    placed: set[str] = set()
+    for at, folder in enumerate(value):
+        where = f"{name}[{at}]"
+        if not isinstance(folder, dict) or set(folder) - {"id", "name", "open", "parts"}:
+            raise SettingsError(f"{where} is an object with id, name, open and parts.")
+        fid = folder.get("id")
+        if not isinstance(fid, str) or not FOLDER_ID.match(fid) or fid in ids:
+            raise SettingsError(f"{where}.id is a new id of 1 to 40 letters, digits, - or _.")
+        is_open = folder.get("open", True)
+        if not isinstance(is_open, bool):
+            raise SettingsError(f"{where}.open is true or false.")
+        parts = [p for p in _texts(f"{where}.parts", folder.get("parts", [])) if p.lower() not in placed]
+        placed.update(p.lower() for p in parts)
+        if len(placed) > LIST_LIMIT:
+            raise SettingsError(f"{name} holds at most {LIST_LIMIT} parts in all.")
+        ids.add(fid)
+        kept.append({"id": fid, "name": folder_name(f"{where}.name", folder.get("name")), "open": is_open, "parts": parts})
+    return kept
+
+
+DEFAULTS["favourite_folders"] = []
+CHECKS["favourite_folders"] = _folders
+
 DEFAULTS["right_column"] = {"colours": None, "details": None, "closed": [], "tab": None}
 CHECKS["right_column"] = _column
 

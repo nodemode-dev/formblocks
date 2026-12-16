@@ -1,6 +1,9 @@
-import { noticeError } from '../notice';
-import { setAttr, setHidden } from '../dom';
+import { notice, noticeError } from '../notice';
+import { setAttr, setClass, setHidden } from '../dom';
+import { openRowMenu, type RowAction } from '../row-menu';
 import { CategoryList } from './category-list';
+import { createHead, fillHead, type Row } from './folder-head';
+import { askFolderName } from './folder-name';
 import { gridAction } from './grid-keys';
 import { debounce, Latest } from './latest';
 import { ListTabs, type ListName } from './list-tabs';
@@ -8,7 +11,7 @@ import { PartDetails } from './part-details';
 import { PartInfoLine } from './part-info';
 import { PaletteSettings, type PrefKey } from './prefs';
 import { SearchBox } from './search-box';
-import { NameSource, SearchSource, type Query, type Source } from './source';
+import { NameSource, SearchSource, SectionSource, type Query, type Source } from './source';
 import { StateBox, type StateWords } from './state-box';
 import { WORDS } from './strings';
 import { Thumbs } from './thumbs';
@@ -27,6 +30,11 @@ type Scroll = 'top' | 'restore' | 'stay';
 
 const LIST_PARAM: Record<ListName, Query['list']> = { categories: '', favourites: 'favourites', recent: 'recent', build: '', hidden: 'hidden' };
 const LIST_PREF: Record<ListName, PrefKey | null> = { categories: null, favourites: 'favourite_parts', recent: 'recent_parts', build: null, hidden: 'hidden_parts' };
+const FAVOURITE_DRAG_TYPE = 'application/x-formblocks-favourite';
+const FOLDER_DRAG_TYPE = 'application/x-formblocks-folder';
+const F = WORDS.folders;
+
+type Drop = { folder: string | null; before: string | null } | { beforeFolder: string | null };
 
 export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPalette {
   const root = document.createElement('section');
@@ -53,6 +61,11 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
   let thumbPx = 64;
   let timer = 0;
   let gone = false;
+  let rows: Row[] | null = null;
+  let headPx = 28;
+  let dropAt = -1;
+  let dragging: { part: string } | { folder: string } | null = null;
+  const sectionRows = new WeakMap<Source, Row[]>();
   const scrolls = new Map<string, number>();
 
   const search = new SearchBox({
@@ -68,6 +81,10 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
   const bar = new ViewBar({
     back: () => openCategory(''),
     restoreAll: () => prefs.restoreAll(),
+    favourites: (from) => {
+      const r = from.getBoundingClientRect();
+      openRowMenu(barActions(), { x: r.left, y: r.bottom }, from, F.menu);
+    },
     printed: (on) => {
       printed = on;
       void loadCategories();
@@ -102,13 +119,18 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
   probe.className = 'pp-probe';
   probe.setAttribute('aria-hidden', 'true');
   probe.innerHTML = '<div class="pp-probe-thumb"></div>';
+  const headProbe = document.createElement('div');
+  headProbe.className = 'pp-head-probe';
+  headProbe.setAttribute('aria-hidden', 'true');
 
-  root.append(head, stage, info.node, probe);
+  root.append(head, stage, info.node, probe, headProbe);
   host.appendChild(root);
 
   const thumbs = new Thumbs(deps.thumbnail, scroller);
   const grid = new WindowGrid(scroller, canvas, {
     key: (i) => {
+      const row = rows?.[i];
+      if (row && row.kind !== 'part') return row.kind === 'folder' ? `f:${row.folder.id}` : 'f:';
       const hit = source?.at(i);
       return hit ? `p:${hit.name.toLowerCase()}` : `#${i}`;
     },
@@ -117,7 +139,14 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
       thumbs.watch(node);
       return node;
     },
+    createHead,
     fill: (node, i) => {
+      const row = rows?.[i];
+      if (row && row.kind !== 'part') {
+        fillHead(node, row, i === active && document.activeElement === scroller, i === dropAt);
+        return;
+      }
+      setClass(node, 'is-drop', i === dropAt);
       const hit = source?.at(i) ?? null;
       fillTile(node, hit, {
         favourite: hit ? prefs.has('favourite_parts', hit.name) : false,
@@ -161,9 +190,40 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
       const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
       return new NameSource((deps.build?.names() ?? []).filter((n) => words.every((w) => n.toLowerCase().includes(w))), details);
     }
+    if (sectioned()) {
+      const made = buildRows();
+      const names: string[] = [];
+      const slots = made.map((r) => (r.kind === 'part' ? names.push(r.name) - 1 : -1));
+      const next = new SectionSource(slots, new NameSource(names, details));
+      sectionRows.set(next, made);
+      return next;
+    }
     const pref = LIST_PREF[list];
     if (pref && !text.trim()) return new NameSource(list === 'recent' ? prefs.recent() : [...prefs.list(pref)], details);
     return new SearchSource((p) => deps.get(p), query());
+  }
+
+  function sectioned(): boolean {
+    return list === 'favourites' && !text.trim() && prefs.folderList().length > 0;
+  }
+
+  function buildRows(): Row[] {
+    const out: Row[] = [];
+    for (const folder of prefs.folderList()) {
+      out.push({ kind: 'folder', folder, count: folder.parts.length });
+      if (folder.open) for (const name of folder.parts) out.push({ kind: 'part', name, folder: folder.id });
+    }
+    const loose = prefs.rootFavourites();
+    out.push({ kind: 'root', count: loose.length });
+    for (const name of loose) out.push({ kind: 'part', name, folder: null });
+    return out;
+  }
+
+  function headIndices(): number[] | null {
+    if (!rows) return null;
+    const heads: number[] = [];
+    rows.forEach((r, i) => { if (r.kind !== 'part') heads.push(i); });
+    return heads;
   }
 
   function keepScroll(): void {
@@ -193,6 +253,10 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
   function adopt(next: Source | null, scroll: Scroll): void {
     if (source !== next) source?.dispose();
     source = next;
+    rows = next ? sectionRows.get(next) ?? null : null;
+    grid.setHeads(headIndices(), headPx);
+    setHidden(cats.node, !showingCategories());
+    setHidden(scroller, showingCategories());
     if (scroll !== 'stay' || !next || active >= next.total()) active = 0;
     if (next) {
       next.onChange(() => {
@@ -246,6 +310,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
     if (showingCategories()) return categories ? WORDS.parts.categoryCount(categories.length) : '';
     const total = source && source.state() === 'ready' ? source.total() : null;
     if (total === null) return '';
+    if (rows) return WORDS.parts.count(rows.reduce((n, r) => n + (r.kind === 'part' ? 0 : r.count), 0));
     if (list === 'categories' && category) return WORDS.parts.inCategory(category, total);
     return WORDS.parts.count(total);
   }
@@ -257,6 +322,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
     state.show(words());
     bar.setBack(list === 'categories' && category !== '');
     bar.setRestore(list === 'hidden' && prefs.list('hidden_parts').length > 0);
+    bar.setFavourites(list === 'favourites');
     bar.setLabel(label());
     tabs.showHidden(prefs.list('hidden_parts').length > 0 || list === 'hidden');
     const node = grid.nodeAt(active);
@@ -313,7 +379,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
   }
 
   function indexOf(target: EventTarget | null): number {
-    const tile = (target as HTMLElement | null)?.closest<HTMLElement>('.pp-tile');
+    const tile = (target as HTMLElement | null)?.closest<HTMLElement>('.pp-tile, .pp-fold');
     const n = Number(tile?.dataset.index);
     return tile && Number.isFinite(n) ? n : -1;
   }
@@ -328,6 +394,8 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
     const thumb = probe.firstElementChild as HTMLElement;
     const gap = parseFloat(getComputedStyle(probe).marginRight) || 0;
     thumbPx = Math.round(thumb.offsetWidth * Math.min(2, window.devicePixelRatio || 1));
+    headPx = headProbe.offsetHeight || headPx;
+    grid.setHeads(headIndices(), headPx);
     grid.setBox({ minWidth: probe.offsetWidth, height: probe.offsetHeight, gap });
     grid.render();
     grid.refill();
@@ -404,15 +472,178 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
       if (changed.has('category_order') || changed.has('starred_categories')) void loadCategories();
       const searchedList = pref !== null && changed.has(pref) && text.trim() !== '';
       if (searchedList || (changed.has('hidden_parts') && list !== 'hidden')) requery('stay');
-    } else if (pref && (changed.has(pref) || (list === 'recent' && changed.has('pinned_parts'))) && !text.trim()) {
+    } else if (pref && (changed.has(pref) || (list === 'recent' && changed.has('pinned_parts')) || (list === 'favourites' && changed.has('favourite_folders'))) && !text.trim()) {
       requery('stay');
     }
+    paint();
+  });
+
+  deps.onSettings?.((values) => prefs.take(values));
+
+  function partAt(index: number): string | null {
+    const row = rows?.[index];
+    if (row) return row.kind === 'part' ? row.name : null;
+    const hit = source?.at(index);
+    return hit ? hit.name : null;
+  }
+
+  function folderRow(index: number): Extract<Row, { kind: 'folder' }> | null {
+    const row = rows?.[index];
+    return row && row.kind === 'folder' ? row : null;
+  }
+
+  async function newFolder(part?: string): Promise<void> {
+    const name = await askFolderName(false);
+    if (!name || gone) return;
+    prefs.addFolder(name, part);
+  }
+
+  async function renameFolder(id: string): Promise<void> {
+    const folder = prefs.folderList().find((f) => f.id === id);
+    if (!folder) return;
+    const name = await askFolderName(true, folder.name);
+    if (!name || gone || name === folder.name) return;
+    prefs.renameFolder(id, name);
+  }
+
+  function deleteFolder(id: string): void {
+    const folder = prefs.folderList().find((f) => f.id === id);
+    if (!folder) return;
+    prefs.deleteFolder(id);
+    notice(F.deleted(folder.name, folder.parts.length), 'ok');
+  }
+
+  function barActions(): RowAction[] {
+    const out: RowAction[] = [{ id: 'new', label: F.newFolder, icon: 'folder', hint: F.newFolderHint, run: () => { void newFolder(); } }];
+    if (deps.favourites) {
+      const io = deps.favourites;
+      out.push(
+        { id: 'export', label: F.exportItem, icon: 'save', hint: F.exportHint, run: () => io.exportFile() },
+        { id: 'import', label: F.importItem, icon: 'open', hint: F.importHint, run: () => io.importFile() },
+      );
+    }
+    return out;
+  }
+
+  function folderActions(id: string): RowAction[] {
+    const all = prefs.folderList();
+    const at = all.findIndex((f) => f.id === id);
+    return [
+      { id: 'rename', label: F.renameItem, icon: 'note', run: () => { void renameFolder(id); } },
+      { id: 'up', label: F.moveUp, icon: 'prev', enabled: at > 0, run: () => prefs.moveFolder(id, all[at - 1]?.id ?? null) },
+      { id: 'down', label: F.moveDown, icon: 'next', enabled: at >= 0 && at < all.length - 1, run: () => prefs.moveFolder(id, all[at + 2]?.id ?? null) },
+      { id: 'delete', label: F.deleteItem, icon: 'delete', hint: F.deleteHint, run: () => deleteFolder(id) },
+    ];
+  }
+
+  function partActions(name: string): RowAction[] {
+    const home = prefs.folderOf(name);
+    const out: RowAction[] = prefs.folderList()
+      .filter((f) => f.id !== home?.id)
+      .map((f) => ({ id: `to:${f.id}`, label: F.moveTo(f.name), icon: 'folder', run: () => prefs.placePart(name, f.id, null) }));
+    if (home) out.push({ id: 'out', label: F.takeOut(home.name), icon: 'folder', hint: F.takeOutHint, run: () => prefs.placePart(name, null, null) });
+    out.push(
+      { id: 'new', label: F.newWithPart, icon: 'add', run: () => { void newFolder(name); } },
+      { id: 'unstar', label: F.unstar, icon: 'star', run: () => prefs.toggleFavourite(name) },
+    );
+    return out;
+  }
+
+  function openMenuAt(index: number, at: { x: number; y: number }, from: HTMLElement): boolean {
+    const folder = folderRow(index);
+    if (folder) {
+      openRowMenu(folderActions(folder.folder.id), at, from, F.folderMenu(folder.folder.name));
+      return true;
+    }
+    const name = partAt(index);
+    if (!name || !prefs.has('favourite_parts', name)) return false;
+    openRowMenu(partActions(name), at, from, F.partMenu(name));
+    return true;
+  }
+
+  function dropFor(index: number): Drop | null {
+    if (!dragging || !rows || index < 0) return null;
+    const row = rows[index];
+    if (!row) return null;
+    if ('folder' in dragging) {
+      if (row.kind === 'folder') return row.folder.id === dragging.folder ? null : { beforeFolder: row.folder.id };
+      return row.kind === 'root' ? { beforeFolder: null } : null;
+    }
+    if (row.kind === 'folder') return { folder: row.folder.id, before: null };
+    if (row.kind === 'root') return { folder: null, before: null };
+    return row.name.toLowerCase() === dragging.part.toLowerCase() ? null : { folder: row.folder, before: row.name };
+  }
+
+  function showDrop(index: number): void {
+    if (index === dropAt) return;
+    dropAt = index;
+    grid.refill();
+  }
+
+  function endDrag(): void {
+    dragging = null;
+    for (const node of scroller.querySelectorAll('.is-dragging')) node.classList.remove('is-dragging');
+    showDrop(-1);
+  }
+
+  scroller.addEventListener('dragover', (event) => {
+    if (!dragging || !event.dataTransfer) return;
+    const index = indexOf(event.target);
+    if (!dropFor(index)) {
+      showDrop(-1);
+      return;
+    }
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    showDrop(index);
+  });
+
+  scroller.addEventListener('dragleave', (event) => {
+    if (!scroller.contains(event.relatedTarget as Node | null)) showDrop(-1);
+  });
+
+  scroller.addEventListener('drop', (event) => {
+    const drop = dropFor(indexOf(event.target));
+    const moving = dragging;
+    endDrag();
+    if (!drop || !moving) return;
+    event.preventDefault();
+    if ('beforeFolder' in drop) {
+      if ('folder' in moving) prefs.moveFolder(moving.folder, drop.beforeFolder);
+    } else if ('part' in moving) {
+      prefs.placePart(moving.part, drop.folder, drop.before);
+    }
+  });
+
+  scroller.addEventListener('dragend', () => endDrag());
+
+  scroller.addEventListener('contextmenu', (event) => {
+    const index = indexOf(event.target);
+    const node = index >= 0 ? grid.nodeAt(index) : null;
+    if (!node || !openMenuAt(index, { x: event.clientX, y: event.clientY }, scroller)) return;
+    event.preventDefault();
+    active = index;
+    grid.refill();
     paint();
   });
 
   scroller.addEventListener('click', (event) => {
     const index = indexOf(event.target);
     if (index < 0) return;
+    const row = rows?.[index];
+    if (row && row.kind !== 'part') {
+      active = index;
+      const btn = (event.target as HTMLElement).closest<HTMLElement>('.pp-fold-btn');
+      if (btn && row.kind === 'folder') {
+        const r = btn.getBoundingClientRect();
+        openRowMenu(folderActions(row.folder.id), { x: r.left, y: r.bottom }, scroller, F.folderMenu(row.folder.name));
+      } else if (row.kind === 'folder') {
+        prefs.setFolderOpen(row.folder.id, !row.folder.open);
+      }
+      grid.refill();
+      paint();
+      return;
+    }
     const hit = source?.at(index);
     if (!hit) return;
     active = index;
@@ -439,13 +670,28 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
 
   scroller.addEventListener('dragstart', (event) => {
     const index = indexOf(event.target);
+    const row = rows?.[index];
+    const node = index >= 0 ? grid.nodeAt(index) : null;
+    if (row && row.kind === 'folder' && event.dataTransfer) {
+      dragging = { folder: row.folder.id };
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData(FOLDER_DRAG_TYPE, row.folder.id);
+      node?.classList.add('is-dragging');
+      return;
+    }
     const hit = index >= 0 ? source?.at(index) : null;
     if (!hit || hit.missing || !event.dataTransfer) {
       event.preventDefault();
       return;
     }
+    const filing = row?.kind === 'part';
+    if (filing) {
+      dragging = { part: row.name };
+      event.dataTransfer.setData(FAVOURITE_DRAG_TYPE, row.name);
+      node?.classList.add('is-dragging');
+    }
     const part = hit.movedTo || hit.name;
-    event.dataTransfer.effectAllowed = 'copy';
+    event.dataTransfer.effectAllowed = filing ? 'copyMove' : 'copy';
     event.dataTransfer.setData(PART_DRAG_TYPE, part);
     event.dataTransfer.setData('text/plain', part);
   });
@@ -464,10 +710,26 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
 
   scroller.addEventListener('keydown', (event) => {
     if (!source) return;
+    if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+      const node = grid.nodeAt(active);
+      if (!node) return;
+      const r = node.getBoundingClientRect();
+      if (openMenuAt(active, { x: r.left, y: r.bottom }, scroller)) event.preventDefault();
+      return;
+    }
     const action = gridAction(event, active, source.total(), grid.columns(), grid.rowsInView());
     if (!action) return;
     event.preventDefault();
+    const rowsBy = { ArrowDown: 1, ArrowUp: -1, PageDown: grid.rowsInView(), PageUp: -grid.rowsInView() }[event.key];
+    if (rows && rowsBy !== undefined && 'move' in action) {
+      const to = grid.vertical(active, rowsBy);
+      if (to === active && event.key === 'ArrowUp') search.focus();
+      else moveTo(to < 0 ? action.move : to);
+      return;
+    }
+    const folder = folderRow(active);
     if ('move' in action) moveTo(action.move);
+    else if ('choose' in action && folder) prefs.setFolderOpen(folder.folder.id, !folder.folder.open);
     else if ('choose' in action) choose(active);
     else if ('search' in action) search.focus();
     else if ('star' in action) {
