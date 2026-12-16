@@ -165,6 +165,45 @@ def _column(name: str, value) -> dict:
     return kept
 
 
+FOLDER_LIMIT = 200
+FOLDER_NAME = 80
+FOLDER_ID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+
+
+def folder_name(name: str, value) -> str:
+    if not isinstance(value, str) or not value.strip() or len(value.strip()) > FOLDER_NAME:
+        raise SettingsError(f"{name} is a folder name of 1 to {FOLDER_NAME} characters.")
+    return " ".join(value.split())
+
+
+def _folders(name: str, value) -> list[dict]:
+    if not isinstance(value, list) or len(value) > FOLDER_LIMIT:
+        raise SettingsError(f"{name} is a list of at most {FOLDER_LIMIT} folders.")
+    kept: list[dict] = []
+    ids: set[str] = set()
+    placed: set[str] = set()
+    for at, folder in enumerate(value):
+        where = f"{name}[{at}]"
+        if not isinstance(folder, dict) or set(folder) - {"id", "name", "open", "parts"}:
+            raise SettingsError(f"{where} is an object with id, name, open and parts.")
+        fid = folder.get("id")
+        if not isinstance(fid, str) or not FOLDER_ID.match(fid) or fid in ids:
+            raise SettingsError(f"{where}.id is a new id of 1 to 40 letters, digits, - or _.")
+        is_open = folder.get("open", True)
+        if not isinstance(is_open, bool):
+            raise SettingsError(f"{where}.open is true or false.")
+        parts = [p for p in _texts(f"{where}.parts", folder.get("parts", [])) if p.lower() not in placed]
+        placed.update(p.lower() for p in parts)
+        if len(placed) > LIST_LIMIT:
+            raise SettingsError(f"{name} holds at most {LIST_LIMIT} parts in all.")
+        ids.add(fid)
+        kept.append({"id": fid, "name": folder_name(f"{where}.name", folder.get("name")), "open": is_open, "parts": parts})
+    return kept
+
+
+DEFAULTS["favourite_folders"] = []
+CHECKS["favourite_folders"] = _folders
+
 DEFAULTS["right_column"] = {"colours": None, "details": None, "closed": [], "tab": None}
 CHECKS["right_column"] = _column
 
@@ -194,8 +233,10 @@ DISPLAY_CHOICES = {
     "highlight": ("tint", "outline", "off"),
     "lighting": ("studio", "bright", "dramatic"),
     "edges": ("part", "black", "grey", "white"),
+    "realistic_quality": ("low", "medium", "high"),
 }
-DISPLAY_SWITCHES = ("grid", "axes", "smooth", "ground", "cube")
+DISPLAY_SWITCHES = ("grid", "axes", "smooth", "ground", "cube", "realistic")
+DISPLAY_COUNTS = {"render_width": (16, 8192), "render_height": (16, 8192), "render_samples": (1, 4096)}
 DISPLAY_NUMBERS = {"grid_strength": (10, 100), "brightness": (50, 200)}
 DISPLAY_STEPS = {"grid_major": (4, 8, 10, 16, 32, 48)}
 DISPLAY_OR_HEX = {"colour2": "auto", "grid_colour": "theme"}
@@ -204,6 +245,7 @@ DISPLAY_DEFAULT = {
     "background": "theme", "colour": "#2a2d33", "colour2": "auto", "style": "edges", "highlight": "tint", "lighting": "studio", "brightness": 100,
     "edges": "part", "grid": True, "axes": True, "smooth": True, "grid_colour": "theme", "grid_strength": 100, "grid_major": 10,
     "ground": False, "ground_colour": "#3a3f47", "cube": True,
+    "realistic": False, "realistic_quality": "medium", "render_width": 1920, "render_height": 1080, "render_samples": 256,
 }
 
 
@@ -240,6 +282,11 @@ def _display(name: str, value) -> dict:
         if key in value:
             if isinstance(value[key], bool) or value[key] not in allowed:
                 raise SettingsError(f"{name}.{key} is one of {', '.join(str(a) for a in allowed)} studs.")
+            kept[key] = value[key]
+    for key, (low, high) in DISPLAY_COUNTS.items():
+        if key in value:
+            if isinstance(value[key], bool) or not isinstance(value[key], int) or not low <= value[key] <= high:
+                raise SettingsError(f"{name}.{key} is a whole number from {low} to {high}.")
             kept[key] = value[key]
     return kept
 

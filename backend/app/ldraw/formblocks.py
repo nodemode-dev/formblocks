@@ -166,6 +166,16 @@ class PlanLine(Record):
 
 
 @dataclass(frozen=True)
+class ManualLine(Record):
+    text: str = "{}"
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("MANUAL", clean_name(self.text))
+
+
+@dataclass(frozen=True)
 class BinPart(Record):
     part: str = ""
     colour: int = 16
@@ -196,7 +206,7 @@ class Light(Record):
         return _line("LIGHT", self.kind, format_fixed(self.intensity), self.colour, *_vec(self.position), *_vec(self.target), format_fixed(self.angle), clean_name(self.name))
 
 
-STATE_TYPES = (FblkMark, LibraryRelease, Camera, SavedView, Snap, CurrentColour, Show, PlanLine, BinPart, Light)
+STATE_TYPES = (FblkMark, LibraryRelease, Camera, SavedView, Snap, CurrentColour, Show, PlanLine, BinPart, Light, ManualLine)
 OWN_TYPES = (StepName, StepCamera, NextPlacement, *STATE_TYPES)
 
 
@@ -255,6 +265,10 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
         if not after.strip():
             raise _fail(line_no, "the plan as one JSON object after PLAN", after)
         return PlanLine(text=after.strip(), **common)
+    if word == "MANUAL":
+        if not after.strip().startswith("{"):
+            raise _fail(line_no, "one submodel's manual layout as one JSON object after MANUAL", after)
+        return ManualLine(text=after.strip(), **common)
     if word == "BIN":
         found, part = split_fields(after, 2)
         if len(found) != 2 or not part:
@@ -292,6 +306,7 @@ class ProjectState:
     plan: PlanLine | None = None
     bin: list[BinPart] = field(default_factory=list)
     lights: list[Light] = field(default_factory=list)
+    manual: list[ManualLine] = field(default_factory=list)
 
     @property
     def is_project(self) -> bool:
@@ -321,12 +336,14 @@ def read_state(records: Iterable[Record]) -> ProjectState:
             state.bin.append(record)
         elif isinstance(record, Light) and all(v.name.casefold() != record.name.casefold() for v in state.lights):
             state.lights.append(record)
+        elif isinstance(record, ManualLine):
+            state.manual.append(record)
     return state
 
 
 def scene_records(state: ProjectState) -> list[Record]:
-    """The lines an LDraw export keeps of the project: saved views and lights, for other renderers."""
-    return [*state.views, *state.lights]
+    """The lines an LDraw export keeps of the project: saved views and lights for other renderers, and the manual layout."""
+    return [*state.views, *state.lights, *state.manual]
 
 
 def state_records(state: ProjectState) -> list[Record]:
@@ -345,4 +362,5 @@ def state_records(state: ProjectState) -> list[Record]:
         out.append(state.plan)
     out.extend(state.bin)
     out.extend(state.lights)
+    out.extend(state.manual)
     return out

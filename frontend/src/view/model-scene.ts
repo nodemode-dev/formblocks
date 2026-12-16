@@ -718,7 +718,7 @@ export class ModelScene {
     const batch = this.batchFor(node.part, node.colour, this.seeThrough(node));
     const [face, line] = this.tints(node);
     node.batch = batch;
-    node.slot = batch.add(node.key, node.world, face, line);
+    node.slot = batch.add(node.key, this.poseOf(node), face, line);
     this.changed();
   }
 

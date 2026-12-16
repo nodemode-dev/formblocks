@@ -1,5 +1,7 @@
 import * as THREE from 'three';
+import type { ColourTable } from './colours';
 import type { SceneStats } from './model-scene';
+import { pathTrace, type TraceProgress, type TraceSpec } from './path-trace';
 import { drawPicture, type PictureHost, type PictureSpec } from './picture';
 import type { PlayKind } from './play';
 import { Player } from './player';
@@ -16,6 +18,8 @@ export interface ViewStats extends SceneStats {
 }
 
 export interface ExtrasHost extends PictureHost {
+  table: ColourTable;
+  smooth(): boolean;
   size(): { width: number; height: number };
   frame(box: THREE.Box3): void;
 }
@@ -23,6 +27,7 @@ export interface ExtrasHost extends PictureHost {
 export interface ViewExtras {
   picture(spec: PictureSpec): Promise<Blob>;
   playFrame(spec: PlayFrameSpec): Promise<Blob>;
+  render(spec: TraceSpec, progress: (p: TraceProgress) => void, signal?: AbortSignal): Promise<Blob>;
   player: Player;
   size(): { width: number; height: number };
   setFade(on: boolean): void;
@@ -64,6 +69,7 @@ export function bindExtras(host: ExtrasHost): ViewExtras {
   const player = new Player(host);
   const extras: ViewExtras = {
     picture: (spec) => drawPicture(host, spec),
+    render: (spec, progress, signal) => pathTrace(host, spec, progress, signal),
     player,
     playFrame(spec) {
       const view = spec.view ?? 'current';

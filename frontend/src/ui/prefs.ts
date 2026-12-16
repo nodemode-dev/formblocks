@@ -15,6 +15,7 @@ import { notice, noticeError } from './notice';
 import { keepHolding, setKeepHolding } from './placing';
 import { roving, settleRoving } from './roving';
 import { providersPage } from './providers-page';
+import { realisticRows } from './render-prefs';
 import { runCommand } from './run';
 import { fadeOn, onFade, setFade } from './step-strip';
 import { S, fill } from './strings';
@@ -325,6 +326,7 @@ class Preferences extends Dialog {
       row('view cube navigation', P.cube.label, P.cube.note, cube),
       row('camera projection perspective orthographic', P.projection.label, P.projection.note, projection),
       fovRow,
+      ...realisticRows(row, toggle, choice),
     );
     const cam = { projection: 'perspective', fov: 35 };
     const paintCamera = (): void => {

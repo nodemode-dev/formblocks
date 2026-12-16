@@ -228,6 +228,7 @@ State of the whole file: a run of lines in the main model's block, after its hea
 | `0 !FORMBLOCKS SNAP <ON or OFF> <STUD, PLATE or FINE>` | The snap switch and the grid step. |
 | `0 !FORMBLOCKS COLOUR <code>` | The current colour, by its `LDConfig.ldr` code. |
 | `0 !FORMBLOCKS SHOW <step> <submodel>` | The step shown and the name of the submodel it belongs to, as written after its `0 FILE`. |
+| `0 !FORMBLOCKS MANUAL <JSON object>` | One submodel's manual layout (`SPEC.md` 19.5b), one line per submodel that has one, after the other state lines. `submodel` names it as after its `0 FILE`; `mode` is `auto` or `manual`; `steps` lists the manual's steps, each with `parts` (a placement by its place among that submodel's type 1 lines in file order, from 0), and when set `explode` (groups of `parts` with a unit `axis` in LDraw axes and a `distance` in LDU, or null), `break`, `per_page` and `parts_list` false; `callouts` names the submodels built on pages of their own. Unlike the other state lines it is written into `.ldr` and `.mpd` too. Decided for issue 33 [ours]. |
 
 State of one placement, in the block that holds it, only for placements it applies to [ours]:
 
@@ -241,6 +242,7 @@ State of one placement, in the block that holds it, only for placements it appli
 - Decided in 0.24.0: `SNAP` also takes `FREE` as its grid step (`SPEC.md` 7.2). A reader that does not know `FREE` reads the grid step as `STUD` [ours].
 
 - These eleven forms and `STEPNAME` are every line FormBlocks writes of its own. "Export LDraw" writes only `STEPNAME` [ours].
+- Corrected for issue 33: "Export LDraw" (a `.ldr` or `.mpd` save) also writes `NEXT PIVOT`, in every block whose placements keep one, so a pivot moved before saving to LDraw is there on reopening; `NEXT HIDDEN` and `NEXT OPEN` stay in the project file only. A file without the line opens as before, with each part turning about its own pivot [issue 33, ours].
 - Layout 2 adds the `VIEW` line and changes nothing else, so a reader of layout 1 opens a layout 2 file whole: it keeps each `VIEW` line as a META line it does not know, in place, and a later save by it still holds them. A reader takes any layout number it finds and reads the lines it knows; a file of layout 1 opened and saved by 0.7.0 with no saved view added stays layout 1; the one line it may gain is `CAMERA`, which layout 1 always had and which FormBlocks before 0.7.0 kept but never knew to fill [ours].
 - A `VIEW` line that cannot be read is kept as it is, like any line that cannot be read, and that one saved view is not offered; a second `VIEW` line with a name already read (compared without regard to capitals) is not offered either. Characters that print nothing are left out of a name; a `VIEW` line past the hundredth, or whose name is then empty or longer than 80 characters (`SPEC.md` 15.5), is not offered and is not written back [ours, decided in 0.7.0].
 - Palette state that belongs to the person and not to a model (favourite and recent parts, parts hidden from the palette, favourite colours) is kept in FormBlocks' settings and never written into a file (`SPEC.md` sections 2.4 and 3.2) [ours].

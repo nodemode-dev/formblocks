@@ -248,7 +248,9 @@ Whenever parts are selected and nothing is held or dragged, a **pivot dial** sho
 
 **J**, the pivot tool, shows three rings, about LDraw's X, Y and Z, each in its own colour, so a part can be tipped or rolled; J again, or Esc with no drag, goes back to the one ring. With the pivot tool on, a click on a part sets the pivot there: on the nearest connector, a stud for example, when there is one within 8 LDU of the click, else on the point itself. The rings move to that point and stay there for that selection; they go back to the middle of the parts when you select something else. A selection that is one part joined by a hinge turns about the hinge's own axis, see the next part.
 
-**Moving the pivot.** A small dot sits in the middle of the dial. Press on it with the left or the middle button and drag: the dial follows, 10 LDU at a time across (and 4 LDU up and down when you look at the dial from the side), or 1 LDU with **Shift**; the parts stay where they are. Let go and the status bar says where the pivot now is; turns of that selection go about it until you select something else. Esc while dragging puts the dot back. With the pivot tool on, a middle click on a part also sets the pivot there; with it off, a middle click still centres the view.
+**Moving the pivot.** A small dot sits in the middle of the dial. Press on it with the left or the middle button and drag: the dial follows in the grid step shown in the status bar (Stud 20 LDU across and 8 up, Plate 10 and 8, Fine 1), across when you look down on the dial and up and down too when you look from the side, or 1 LDU with **Shift**; the parts stay where they are. Let go and the status bar says where the pivot now is; the pivot stays with the last selected part, in the model and in its file, `.fblk`, `.ldr` or `.mpd`. Esc while dragging puts the dot back. With the pivot tool on, a middle click on a part also sets the pivot there; with it off, a middle click still centres the view.
+
+**Moving the pivot along one axis.** With the pivot tool on (J) and the move handles off, three short arrows stand at the dot, along X, up and Z in their axis colours. Drag one, with the left or the middle button, and the pivot moves along that axis only, in grid steps ("Pivot 40 LDU along X in steps of 10, to 40, -12, 0"); press **G** while dragging to change the grid step, and the drag snaps to the new step at once. For an exact place, type it in the **Pivot** row of the Details panel: X, Y and Z in LDU, as in the file, Enter to move the pivot there as one undo step.
 
 ### The join tool
 
@@ -517,7 +519,7 @@ A model never contains a library part's own lines: it refers to `3001.dat` by na
 - **New Model** (Ctrl+N) starts a model called Untitled with one empty step.
 - **Open...** (Ctrl+O) opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file. A small box asks for its full path and lists your **recent files** under it; the start card lists them too. A `.dat` file, which is a single part, opens as a new model holding one of that part.
 - **Save** (Ctrl+S) writes to the file the model came from when it is a `.fblk`. A model that was never saved, or that came from an LDraw file, asks where first.
-- **Save As...** (Ctrl+Shift+S) asks for a path. The box starts with the path of the file the model came from, already selected, so typing replaces it. Its text says: a path ending in `.fblk` is the project file; `.ldr` or `.mpd` exports LDraw without FormBlocks' own state. After saving, the status bar says "Saved house.ldr."
+- **Save As...** (Ctrl+Shift+S) asks for a path. The box starts with the path of the file the model came from, already selected, so typing replaces it. Its text says: a path ending in `.fblk` is the project file; `.ldr` or `.mpd` exports LDraw without FormBlocks' own state, keeping only step names and each part's kept pivot. After saving, the status bar says "Saved house.ldr."
 - A dot after the model's name in the top bar means unsaved changes. Starting a new model or opening another one with unsaved changes asks **Save**, **Discard** or **Cancel**.
 
 The engine keeps the open model, so reloading the window shows the same model and the same selection. That is not a save: nothing is written to your file until you save.
@@ -653,7 +655,8 @@ Keys that have no key of their own are reached through **Search Commands**: Swit
 | Press on a part and pull | Move it, or the selection it is in |
 | Alt+press on a part and pull | Drag copies |
 | Press on a ring of the pivot dial and drag along it | Turn the selection about that ring's axis in angle steps; Shift for whole degrees; Esc puts it back |
-| Press on the dot in the middle of the dial, with the left or middle button, and drag | Move the pivot; Shift for single LDU |
+| Press on the dot in the middle of the dial, with the left or middle button, and drag | Move the pivot in grid steps; Shift for single LDU |
+| Press on an arrow at the dot, pivot tool on, and drag | Move the pivot along that axis in grid steps; G changes the step while dragging; Shift for single LDU |
 | Middle click on a part with the pivot tool on | Set the pivot there |
 | Click with the join tool on | Pick a connector to move, then the connector to join it to |
 | Ctrl while dragging a part | No snapping for that drag |

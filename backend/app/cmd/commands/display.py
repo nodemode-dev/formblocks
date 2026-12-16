@@ -30,6 +30,11 @@ def _words(key: str) -> str:
         Param("ground", "boolean", "Fill the ground under the grid with ground_colour, fading out with distance.", False),
         Param("ground_colour", "string", "The ground's colour, written #rrggbb.", False, 7),
         Param("cube", "boolean", "Show the view cube at the viewport's top right.", False),
+        Param("realistic", "boolean", "Realistic viewport: ambient occlusion, light from a built-in studio environment, a soft shadow on the ground and plastic, transparent, chrome, metallic, pearl and rubber surfaces. Off by default, since it costs frame rate while building.", False),
+        Param("realistic_quality", "string", f"How much work the realistic viewport does: {_words('realistic_quality')}; low is fastest, high has the sharpest shadow and the most occlusion samples.", False, 8),
+        Param("render_width", "integer", "The width in pixels Render Image uses when none is given, 16 to 8192.", False),
+        Param("render_height", "integer", "The height in pixels Render Image uses when none is given, 16 to 8192.", False),
+        Param("render_samples", "integer", "How many path traced samples per pixel Render Image takes when none is given, 1 to 4096; more is smoother and slower.", False),
     ),
     kind="view",
 )

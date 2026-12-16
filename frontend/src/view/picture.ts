@@ -35,7 +35,10 @@ export interface ManualLook {
   outline?: string | null;
   offsets?: Record<string, number[]> | null;
   arrows?: Array<{ from: number[]; to: number[] }> | null;
+  guides?: Array<{ from: number[]; to: number[] }> | null;
   only?: string[] | null;
+  shown?: string[] | null;
+  fresh?: string[] | null;
 }
 
 interface Shot { camera: THREE.PerspectiveCamera; ortho: boolean; half: number }
@@ -192,6 +195,19 @@ function arrow(context: CanvasRenderingContext2D, from: [number, number], to: [n
   context.restore();
 }
 
+function guide(context: CanvasRenderingContext2D, from: [number, number], to: [number, number], colour: string, width: number): void {
+  context.save();
+  context.strokeStyle = colour;
+  context.lineWidth = width;
+  context.lineCap = 'round';
+  context.setLineDash([width * 3, width * 2.5]);
+  context.beginPath();
+  context.moveTo(from[0], from[1]);
+  context.lineTo(to[0], to[1]);
+  context.stroke();
+  context.restore();
+}
+
 function encode(pixels: Uint8ClampedArray<ArrayBuffer>, width: number, height: number, over?: (context: CanvasRenderingContext2D) => void): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -251,6 +267,10 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
     for (const o of host.hide) o.visible = false;
     ground.follow(focus, camera, camera.position.distanceTo(focus));
     lights.aim(camera, focus);
+    if (look?.shown) {
+      model.setShift(shifts, new Set(look.shown));
+      await model.ready();
+    }
 
     const tile = new Uint8Array(target.width * target.height * 4);
     const pass = (): Uint8ClampedArray<ArrayBuffer> => {
@@ -277,8 +297,8 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
     const pixels = pass();
     if (transparent) unpremultiply(pixels);
     const ink = new THREE.Color(look?.outline ?? '#e3000b');
-    if (look?.outline && typeof spec.step === 'number') {
-      const fresh = model.picksOfStep(spec.step);
+    const fresh = look?.fresh ?? (typeof spec.step === 'number' ? model.picksOfStep(spec.step) : []);
+    if (look?.outline) {
       if (fresh.length) {
         model.setShift(shifts, new Set(fresh));
         model.showLines(false);
@@ -298,7 +318,9 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
       }
     }
     const arrows = look?.arrows ?? [];
-    const over = arrows.length ? (context: CanvasRenderingContext2D): void => {
+    const guides = look?.guides ?? [];
+    const over = arrows.length || guides.length ? (context: CanvasRenderingContext2D): void => {
+      for (const g of guides) guide(context, toPixel(shot, width, height, g.from), toPixel(shot, width, height, g.to), `#${ink.getHexString()}`, Math.max(1.5, width / 700));
       for (const a of arrows) arrow(context, toPixel(shot, width, height, a.from), toPixel(shot, width, height, a.to), `#${ink.getHexString()}`, Math.max(3, width / 300));
     } : undefined;
     return await encode(pixels, width, height, over);

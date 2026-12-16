@@ -1,0 +1,80 @@
+.pp-root { --pp-head-h: var(--ctl-md); }
+
+.pp-head-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: var(--pp-head-h);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pp-fold {
+  display: grid;
+  grid-template-columns: var(--icon-sm) var(--icon) minmax(0, 1fr) var(--plist-count-w) var(--ctl-sm);
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--hair-gap) 0 var(--space-1);
+  border: var(--line-w) solid transparent;
+  border-bottom-color: var(--line-1);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pp-fold:hover { background: var(--bg-hover); }
+.pp-fold.is-active { background: var(--accent-soft); }
+.pp-grid:focus-visible .pp-fold.is-active { border-color: var(--accent-color); }
+.pp-fold.is-drop, .pp-tile.is-drop { border-color: var(--accent-color); }
+.pp-fold.is-root { color: var(--text-secondary); cursor: default; }
+.pp-fold.is-dragging, .pp-tile.is-dragging { opacity: 0.5; }
+
+.pp-fold-chev, .pp-fold-icon {
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+}
+
+.pp-fold-chev .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.pp-fold-icon .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
+
+.pp-fold-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pp-fold-count {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-regular);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.pp-fold-btn {
+  display: grid;
+  place-items: center;
+  width: var(--ctl-sm);
+  height: var(--ctl-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.pp-fold-btn[hidden] { display: grid; visibility: hidden; }
+.pp-fold-btn .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.pp-fold-btn:hover { color: var(--text-primary); }
+.pp-fold:hover .pp-fold-btn, .pp-fold.is-active .pp-fold-btn { opacity: 1; }

@@ -9,7 +9,7 @@ from pathlib import Path
 from .index import PartEntry, PartIndex, Progress, build_index
 from .locate import LibraryCheck
 
-FORMAT = 1
+FORMAT = 2
 FOLDER = ("library", "index")
 _FIELDS = ("number", "file", "description", "category", "keywords", "org_type", "qualifiers", "update", "author", "licence", "kind", "moved_to")
 

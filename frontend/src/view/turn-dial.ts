@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
-import { DIAL_CENTRE, type DialSpec, type DialState } from './turn-hub';
+import { DIAL_CENTRE, DIAL_SHIFT, type DialSpec, type DialState } from './turn-hub';
 import type { SceneInk } from './tokens';
 
 const SEGMENTS = 96;
@@ -18,6 +18,13 @@ const Z = new THREE.Vector3(0, 0, 1);
 const DOT_PX = 12;
 const DOT_HOVER_PX = 16;
 const DOT_HIT_PX = 10;
+const SHAFT = 0.55;
+const SHAFT_FROM = 0.12;
+const SHAFT_SHORTEST_PX = 14;
+const SHAFT_ARROW = [0, 0, 0, 1, 0, 0, 0.84, 0.07, 0, 1, 0, 0, 0.84, -0.07, 0];
+const X = new THREE.Vector3(1, 0, 0);
+const UNIT_AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
+const SHAFT_NAMES = ['x', 'y', 'z'];
 
 function dotTexture(): THREE.CanvasTexture {
   const size = 64;
@@ -81,6 +88,7 @@ export class TurnDial {
   private grip: Grip | null = null;
   private readonly dot: THREE.Points;
   private readonly dotMaterial: THREE.PointsMaterial;
+  private readonly shafts: Ring[] = [];
 
   constructor(private ink: SceneInk, private readonly changed: () => void) {
     this.group.name = 'pivot-dial';
@@ -104,6 +112,18 @@ export class TurnDial {
       this.group.add(line);
       this.rings.push({ line, material, axis: new THREE.Vector3(0, 1, 0), name: '' });
     }
+    const arrow = new LineGeometry();
+    arrow.setPositions(SHAFT_ARROW);
+    SHAFT_NAMES.forEach((name, i) => {
+      const material = new LineMaterial({ linewidth: LINE_PX, worldUnits: false, depthTest: false, depthWrite: false, transparent: true });
+      const line = new Line2(arrow, material);
+      line.renderOrder = 31;
+      line.frustumCulled = false;
+      line.visible = false;
+      line.onBeforeRender = (renderer) => { renderer.getViewport(drawn); material.resolution.set(drawn.z, drawn.w); };
+      this.group.add(line);
+      this.shafts.push({ line, material, axis: (UNIT_AXES[i] as THREE.Vector3).clone(), name });
+    });
   }
 
   get shown(): boolean {
@@ -136,6 +156,15 @@ export class TurnDial {
       r.line.position.copy(this.centre);
       r.line.scale.setScalar(this.radius);
     });
+    const f = spec.frame;
+    this.shafts.forEach((s, i) => {
+      s.line.visible = !!spec.shift;
+      const c = f && f.length === 3 ? f[i] : undefined;
+      s.axis.copy(c ? at.set(c[0] ?? 0, c[1] ?? 0, c[2] ?? 0) : (UNIT_AXES[i] as THREE.Vector3)).normalize();
+      s.line.quaternion.setFromUnitVectors(X, s.axis);
+      s.line.position.copy(this.centre);
+      s.line.scale.setScalar(this.radius * SHAFT);
+    });
     this.dot.position.copy(this.centre);
     this.group.visible = true;
     this.paint();
@@ -147,9 +176,30 @@ export class TurnDial {
 
   moveTo(point: THREE.Vector3): void {
     this.centre.copy(point);
-    for (const r of this.rings) r.line.position.copy(point);
+    for (const r of [...this.rings, ...this.shafts]) r.line.position.copy(point);
     this.dot.position.copy(point);
     this.changed();
+  }
+
+  shiftAxis(index: number): THREE.Vector3 | null {
+    const s = this.shafts[index];
+    return s && s.line.visible ? s.axis : null;
+  }
+
+  private shaftHit(x: number, y: number, camera: THREE.Camera, width: number, height: number): number | null {
+    let best: number | null = null;
+    let near = HIT_PX;
+    const base = lifted.copy(this.centre).add(this.group.position);
+    this.shafts.forEach((s, i) => {
+      if (!s.line.visible) return;
+      const length = this.radius * SHAFT;
+      const from = this.screen(next.copy(base).addScaledVector(s.axis, length * SHAFT_FROM), camera, width, height, spare).clone();
+      const to = this.screen(next.copy(base).addScaledVector(s.axis, length), camera, width, height, spare2);
+      if (from.distanceTo(to) < SHAFT_SHORTEST_PX) return;
+      const d = segmentDistance(x, y, from, to);
+      if (d < near) { near = d; best = DIAL_SHIFT + i; }
+    });
+    return best;
   }
 
   centreHit(x: number, y: number, camera: THREE.Camera, width: number, height: number): boolean {
@@ -173,6 +223,8 @@ export class TurnDial {
   hit(x: number, y: number, camera: THREE.Camera, width: number, height: number): number | null {
     if (!this.group.visible) return null;
     if (this.centreHit(x, y, camera, width, height)) return DIAL_CENTRE;
+    const shaft = this.shaftHit(x, y, camera, width, height);
+    if (shaft !== null) return shaft;
     let best: number | null = null;
     let near = HIT_PX;
     this.rings.forEach((r, index) => {
@@ -240,6 +292,8 @@ export class TurnDial {
   dispose(): void {
     this.rings[0]?.line.geometry.dispose();
     for (const r of this.rings) r.material.dispose();
+    this.shafts[0]?.line.geometry.dispose();
+    for (const s of this.shafts) s.material.dispose();
     this.dot.geometry.dispose();
     this.dotMaterial.map?.dispose();
     this.dotMaterial.dispose();
@@ -270,10 +324,17 @@ export class TurnDial {
       r.material.linewidth = lit ? HOVER_PX : LINE_PX;
       r.material.opacity = active !== null && active !== i ? DIMMED : 1;
     });
+    this.shafts.forEach((s, i) => {
+      const index = DIAL_SHIFT + i;
+      const on = active === index || (active === null && this.hovered === index);
+      s.material.color.copy(this.colourOf(s.name));
+      s.material.linewidth = on ? HOVER_PX : LINE_PX;
+      s.material.opacity = active !== null && active !== index && active !== DIAL_CENTRE ? DIMMED : 1;
+    });
     const lit = active === DIAL_CENTRE || (active === null && this.hovered === DIAL_CENTRE);
     this.dotMaterial.color.copy(this.ink.select);
     this.dotMaterial.size = lit ? DOT_HOVER_PX : DOT_PX;
-    this.dotMaterial.opacity = active !== null && active !== DIAL_CENTRE ? DIMMED : 1;
+    this.dotMaterial.opacity = active !== null && active < DIAL_CENTRE ? DIMMED : 1;
     this.changed();
   }
 }

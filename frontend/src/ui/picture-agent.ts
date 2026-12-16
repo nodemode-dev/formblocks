@@ -4,6 +4,7 @@ import { docStore } from './doc-store';
 import { viewExtras } from '../view/extras';
 import { PLAY_KINDS, type PlayKind } from '../view/play';
 import { answerInfo, answerPicture, drawn, viewSize, type PictureSpec } from './picture-core';
+import { renderForAgent } from './render-image';
 import { thumbnail } from './side-panel';
 
 const CATCH_UP_MS = 10000;
@@ -28,6 +29,7 @@ interface Asked {
   play?: { kind: string; at: number } | null;
   info?: boolean;
   manual?: PictureSpec['manual'];
+  render?: { samples: number } | null;
 }
 
 function playKind(kind: string): PlayKind {
@@ -79,7 +81,7 @@ async function serve(id: string, asked: Asked): Promise<void> {
       return;
     }
     await caughtUp(asked.revision);
-    const blob = await drawn(specOf(asked));
+    const blob = asked.render ? await renderForAgent(specOf(asked), asked.render.samples) : await drawn(specOf(asked));
     await answerPicture(id, blob, null);
   } catch (err) {
     const why = err instanceof Error ? err.message : String(err);

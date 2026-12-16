@@ -13,6 +13,8 @@ PATHS = {
     "model.save_as": ("path", "write"),
     "model.export": ("path", "write"),
     "parts.list_save": ("path", "write"),
+    "parts.favourites_export": ("path", "write"),
+    "parts.favourites_import": ("path", "read"),
     "picture.save": ("path", "write"),
     "picture.steps": ("folder", "write"),
 }

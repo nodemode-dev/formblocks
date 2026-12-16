@@ -54,6 +54,11 @@ def _reference_of(line: str) -> str:
     return parts[14].strip() if len(parts) == 15 else ""
 
 
+def _block_line(body: str) -> bool:
+    words = body.split(None, 1)
+    return (len(words) == 2 and words[0] == "FILE") or body == "NOFILE"
+
+
 def parse_header(text: str) -> Header:
     header = Header()
     text = text.removeprefix("﻿")
@@ -70,6 +75,8 @@ def parse_header(text: str) -> Header:
                 break
             continue
         body = line[1:].strip()
+        if not seen_title and _block_line(body):
+            continue
         if not seen_title:
             seen_title = True
             header.description = body

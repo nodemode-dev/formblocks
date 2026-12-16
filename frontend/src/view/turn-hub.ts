@@ -1,6 +1,9 @@
 import type { PointerRay } from './doc-types';
 
 export const DIAL_CENTRE = 3;
+export const DIAL_SHIFT = 4;
+
+export const shiftsPivot = (ring: number): boolean => ring >= DIAL_CENTRE && ring < DIAL_SHIFT + 3;
 
 export interface DialAxis {
   name: string;
@@ -12,6 +15,19 @@ export interface DialSpec {
   axes: DialAxis[];
   reach: number;
   frame?: number[][];
+  shift?: boolean;
+}
+
+export interface PivotStep {
+  across: number;
+  up: number;
+}
+
+export interface PivotShift {
+  point: number[];
+  axis: number | null;
+  along: number;
+  step: number;
 }
 
 export interface DialState {
@@ -98,6 +114,33 @@ export function setPivotMove(next: ((point: number[] | null) => boolean) | null)
 
 export function movePivot(point: number[] | null): boolean {
   return pivotMove?.(point) ?? false;
+}
+
+const FIXED_STEP: PivotStep = { across: 10, up: 4 };
+let pivotSteps: (() => PivotStep) | null = null;
+let pivotShown: ((shift: PivotShift) => void) | null = null;
+const stepWatch = new Set<() => void>();
+
+export function setPivotSteps(steps: (() => PivotStep) | null, shown: ((shift: PivotShift) => void) | null = null): void {
+  pivotSteps = steps;
+  pivotShown = shown;
+}
+
+export function pivotStep(): PivotStep {
+  return pivotSteps?.() ?? FIXED_STEP;
+}
+
+export function onPivotStep(fn: () => void): () => void {
+  stepWatch.add(fn);
+  return () => { stepWatch.delete(fn); };
+}
+
+export function pivotStepChanged(): void {
+  for (const fn of stepWatch) fn();
+}
+
+export function showPivotShift(shift: PivotShift): void {
+  pivotShown?.(shift);
 }
 
 let pointPick: ((ray: PointerRay) => boolean) | null = null;

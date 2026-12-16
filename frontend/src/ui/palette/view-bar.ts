@@ -9,6 +9,7 @@ export type ThumbSize = 'small' | 'medium' | 'large';
 export interface ViewBarHooks {
   back(): void;
   restoreAll(): void;
+  favourites(from: HTMLButtonElement): void;
   printed(on: boolean): void;
   size(size: ThumbSize): void;
 }
@@ -21,6 +22,7 @@ export class ViewBar {
   private readonly backBtn: HTMLButtonElement;
   private readonly label: HTMLElement;
   private readonly restoreBtn: HTMLButtonElement;
+  private readonly favBtn: HTMLButtonElement;
   private readonly printedBtn: HTMLButtonElement;
   private readonly sizeBtns = new Map<ThumbSize, HTMLButtonElement>();
 
@@ -33,6 +35,9 @@ export class ViewBar {
     this.label.className = 'pp-bar-label';
     this.restoreBtn = this.button(glyph('eye'), WORDS.parts.restoreAll, 'pp-bar-restore');
     this.restoreBtn.addEventListener('click', () => hooks.restoreAll());
+    this.favBtn = this.button(glyph('folder'), WORDS.folders.menu, 'pp-bar-fav');
+    this.favBtn.setAttribute('aria-haspopup', 'menu');
+    this.favBtn.addEventListener('click', () => hooks.favourites(this.favBtn));
     this.printedBtn = this.button(glyph('printed'), WORDS.parts.printed, 'pp-bar-printed');
     this.printedBtn.addEventListener('click', () => {
       const on = this.printedBtn.getAttribute('aria-pressed') !== 'true';
@@ -54,7 +59,13 @@ export class ViewBar {
       sizes.appendChild(btn);
     }
     roving(sizes, () => [...this.sizeBtns.values()], (btn) => btn.click(), false);
-    this.node.append(this.backBtn, this.label, this.restoreBtn, this.printedBtn, sizes);
+    this.node.append(this.backBtn, this.label, this.restoreBtn, this.favBtn, this.printedBtn, sizes);
+  }
+
+  setFavourites(on: boolean): void {
+    setClass(this.favBtn, 'is-absent', !on);
+    this.favBtn.tabIndex = on ? 0 : -1;
+    setAttr(this.favBtn, 'aria-hidden', on ? 'false' : 'true');
   }
 
   setBack(on: boolean): void {

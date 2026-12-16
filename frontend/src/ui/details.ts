@@ -4,6 +4,7 @@ import { docStore } from './doc-store';
 import { q, setHidden, setText, setTitle } from './dom';
 import { notice } from './notice';
 import { runCommand } from './run';
+import { onPivotShown, pivotShown, setPivotAt } from './placing';
 import { onShellMounted } from './shell';
 import { P } from './panel-strings';
 import { S, fill, plural } from './strings';
@@ -93,6 +94,7 @@ const VIEW = `<div class="ui-details-box">
 <div class="ui-details-row"><span class="ui-details-label">${T.height}</span><span class="ui-details-height"></span></div>
 <div class="ui-details-row"><span class="ui-details-label">${T.rotation}</span>
 <span class="ui-details-turn"><span class="ui-details-fields">${AXES.map((a) => `<label class="ui-details-field"><span>${a.toUpperCase()}</span><input class="ui-input" type="number" step="any" data-turn="${a}" aria-label="${fill(T.turnAxis, { axis: a.toUpperCase() })}"></label>`).join('')}</span><span class="ui-details-rot"></span></span></div>
+<div class="ui-details-row"><span class="ui-details-label">${T.pivot}</span><span class="ui-details-fields">${AXES.map((a) => `<label class="ui-details-field"><span>${a.toUpperCase()}</span><input class="ui-input" type="number" step="any" data-pivot="${a}" aria-label="${fill(T.pivotAxis, { axis: a.toUpperCase() })}"></label>`).join('')}</span></div>
 <div class="ui-details-row"><span class="ui-details-label">${T.step}</span><span class="ui-details-step"></span></div>
 </div>
 </div>`;
@@ -115,6 +117,8 @@ onShellMounted(({ hosts }) => {
   const turnInputs = AXES.map((a) => q<HTMLInputElement>(box, `input[data-turn="${a}"]`));
   const rot = q(box, '.ui-details-rot');
   const step = q(box, '.ui-details-step');
+  const pivotInputs = AXES.map((a) => q<HTMLInputElement>(box, `input[data-pivot="${a}"]`));
+  let shownPivot: number[] | null = null;
   let shownAt: number[] = [0, 0, 0];
   let shownTurn: number[] | null = null;
   let turnAngles: number[] = [0, 0, 0];
@@ -197,6 +201,14 @@ onShellMounted(({ hosts }) => {
       const v = String(angles[k] ?? 0);
       if (input.value !== v) input.value = v;
     });
+    const kept = pivotShown();
+    shownPivot = kept ? kept.about.map((v) => round(v, 3)) : null;
+    pivotInputs.forEach((input, k) => {
+      if (input.disabled !== !shownPivot) input.disabled = !shownPivot;
+      if (document.activeElement === input) return;
+      const v = shownPivot ? String(shownPivot[k] ?? 0) : '';
+      if (input.value !== v) input.value = v;
+    });
     const steps = new Set(list.map((p) => p.step ?? 1));
     setText(step, steps.size === 1 ? String(list[0]?.step ?? 1) : Array.from(steps).sort((a, b) => a - b).join(', '));
   };
@@ -229,6 +241,15 @@ onShellMounted(({ hosts }) => {
     void runCommand('part.rotate', params).then((done) => { if (!done) paint(); });
   };
 
+  const commitPivot = (): void => {
+    const from = shownPivot;
+    if (!from) return;
+    const next = pivotInputs.map((input, k) => (input.value.trim() === '' ? (from[k] ?? 0) : Number(input.value)));
+    if (next.some((v) => !Number.isFinite(v) || Math.abs(v) > LIMIT)) { notice(T.tooFar, 'error'); paint(); return; }
+    if (next.every((v, k) => Math.abs(v - (from[k] ?? 0)) < 1e-9)) return;
+    if (!setPivotAt(next)) paint();
+  };
+
   const recolour = (): void => {
     const list = selection();
     const code = Number(pick.value);
@@ -250,6 +271,7 @@ onShellMounted(({ hosts }) => {
   };
   for (const input of inputs) fieldKeys(input, commit);
   for (const input of turnInputs) fieldKeys(input, commitTurn);
+  for (const input of pivotInputs) fieldKeys(input, commitPivot);
   pick.addEventListener('keydown', (e) => {
     e.stopPropagation();
     if (e.key === 'Tab' || e.altKey) return;
@@ -263,6 +285,7 @@ onShellMounted(({ hosts }) => {
   pick.addEventListener('focus', fillColours);
   pick.addEventListener('change', recolour);
   docStore.onChange(paint);
+  onPivotShown(paint);
   onColours(() => { fillColours(); paint(); });
   fillColours();
   paint();

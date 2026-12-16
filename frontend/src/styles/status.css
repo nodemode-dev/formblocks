@@ -18,9 +18,9 @@
   background: transparent; color: var(--text-muted); font-size: var(--fs-11); text-align: left; cursor: pointer;
 }
 .ui-status-switch.is-grid, .ui-status-switch.is-angle { grid-template-columns: var(--icon-sm) calc(var(--cell-w) * 0.5); }
-.ui-status-switch.is-snap, .ui-status-switch.is-nested, .ui-status-switch.is-floor, .ui-status-switch.is-space, .ui-status-switch.is-ground { grid-template-columns: var(--icon-sm) calc(var(--cell-w) * 0.8); }
+.ui-status-switch.is-snap, .ui-status-switch.is-nested, .ui-status-switch.is-floor, .ui-status-switch.is-limits, .ui-status-switch.is-space, .ui-status-switch.is-ground { grid-template-columns: var(--icon-sm) calc(var(--cell-w) * 0.8); }
 @media (max-width: 1439px) {
-  .ui-status-switch.is-floor, .ui-status-switch.is-space, .ui-status-switch.is-ground { grid-template-columns: var(--icon-sm) 0; column-gap: 0; }
+  .ui-status-switch.is-floor, .ui-status-switch.is-limits, .ui-status-switch.is-space, .ui-status-switch.is-ground { grid-template-columns: var(--icon-sm) 0; column-gap: 0; }
 }
 .ui-status-switch .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .ui-status-switch:hover { background: var(--bg-hover); color: var(--text-primary); }

@@ -96,7 +96,7 @@ def save(doc) -> dict:
 @command(
     "model.save_as",
     "Save As",
-    "Write the model to a new path: .fblk saves the project file and makes it the model's file; .ldr or .mpd exports LDraw without FormBlocks' own state.",
+    "Write the model to a new path: .fblk saves the project file and makes it the model's file; .ldr or .mpd exports LDraw without FormBlocks' own state, keeping only step names and each part's kept pivot.",
     params=(Param("path", "string", "The full path to write, ending in .fblk, .ldr or .mpd.", True, PATH),),
     kind="file",
 )

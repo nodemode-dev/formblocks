@@ -11,6 +11,7 @@ export interface Rgba {
 const MAIN = 16;
 const EDGE = 24;
 const DIRECT = 0x2000000;
+export const FINISH_CODES: Record<string, number> = { CHROME: 1, METAL: 2, MATTE_METALLIC: 3, PEARLESCENT: 4, RUBBER: 5 };
 
 function rgba(hex: string, alpha = 1): Rgba {
   const c = new THREE.Color();
@@ -31,6 +32,7 @@ function direct(code: number): Rgba | null {
 export class ColourTable {
   private readonly face = new Map<number, Rgba>();
   private readonly edge = new Map<number, Rgba>();
+  private readonly finishes = new Map<number, number>();
   private fallback: Rgba = rgba('#ffff80');
   private fallbackEdge: Rgba = rgba('#7f7f7f');
 
@@ -40,6 +42,8 @@ export class ColourTable {
     for (const row of rows) {
       this.face.set(row.code, rgba(row.value, Math.max(0, Math.min(255, row.alpha)) / 255));
       this.edge.set(row.code, rgba(row.edge));
+      const finish = FINISH_CODES[(row.finish ?? '').toUpperCase()];
+      if (finish) this.finishes.set(row.code, finish);
     }
     this.fallback = this.face.get(MAIN) ?? this.fallback;
     this.fallbackEdge = this.face.get(EDGE) ?? this.fallbackEdge;
@@ -67,6 +71,10 @@ export class ColourTable {
 
   edgeOf(code: number): Rgba {
     return this.edge.get(code) ?? this.fallbackEdge;
+  }
+
+  finishOf(code: number, placement: number): number {
+    return this.finishes.get(code === MAIN || code === EDGE ? placement : code) ?? 0;
   }
 
   clear(code: number): boolean {

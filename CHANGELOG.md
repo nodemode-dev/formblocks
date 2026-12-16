@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.26.0 · 2026-12-16
+
+The twenty-sixth version answers the 0.24 reports (issue 33) and the .dat file report (issue 35): custom parts with texture numbers draw their faces, the centre point moves along one axis and is kept in every file, ball joints turn freely with their limits off, outlines stay steady in Play Build, Favourites get folders and travel between computers, building manuals can be laid out by hand, and a realistic viewport and Render Image bring global illumination.
+
+Added
+
+- **Manual layout** in Make Building Manual: a Layout section switches a submodel's manual between Automatic (the model's own steps, as before) and Manual. Manual starts from the model's steps and never changes them. Drag parts between the manual's steps, move them to a step or a new step, and move steps up and down; Start Again goes back to the model's steps (issue 33).
+- **Pull Out** draws chosen parts, or a whole submodel, out of place along a direction and distance you choose, with an arrow and a dashed guide line to where they go in; In Place puts them back (issue 33).
+- **Submodel pages**: a submodel can get its own run of pages, labelled with its name, before the step where it goes into the main model, and that step shows the finished submodel ready to put in (issue 33).
+- **Page choices** for each step: start a new page, how many steps share a page from it on, and whether its parts box shows. The manual layout is saved in the model (`.fblk`, `.ldr` and `.mpd`) and opens again as you left it; other LDraw programs ignore it.
+- **Realistic Viewport** (View menu, the Display panel and Preferences, 3D space): soft contact shadows, light from a built-in studio environment, a soft shadow on the ground and plastic, transparent, chrome, metallic, pearl and rubber surfaces, in low, medium or high quality; off by default for building speed (issue 33).
+- **Render Image** (File menu and top bar): a path traced PNG with light bouncing between parts and soft shadows, at the size and samples you choose; it renders in the background with progress and Cancel, and further renders wait their turn (issue 33).
+- **Pivot along one axis**: with the pivot tool on, three arrows at the pivot dot move it along X, up or Z alone, in the grid step; press G while dragging to change the step. A Pivot row in Details takes the pivot's X, Y and Z in LDU (issue 33).
+- **Limits** switch in the status bar beside Floor, so a ball joint can be turned freely with Floor, Overlap and Limits off; a stopped turn says which switch stopped it (issue 33).
+- **Favourite folders**: make, rename, reorder, open and close folders, and move a favourite into one by its right-click menu or by dragging. Export Favourites and Import Favourites take your favourites and folders to another computer without listing a part twice (issue 33).
+- For agents and the command line: `manual.layout` and seven `manual.layout_*` commands, `picture.render`, `view.realistic_toggle`, `parts.favourites_export` and `parts.favourites_import`, and `realistic`, `realistic_quality`, `render_width`, `render_height` and `render_samples` in `view.display`.
+
+Fixed
+
+- Custom parts from other LDraw editors whose triangle or quad lines carry texture coordinates after the points show their faces instead of only their edges, and keep those numbers when written back (issue 35).
+- Custom parts whose file starts with a `0 FILE` line are no longer filed under a "FILE" category; they take the title on the next line, and the parts index is rebuilt once to move them (issue 35).
+- A pivot you moved is kept when you save as `.ldr` or `.mpd` and reopen, not only in `.fblk`; the pivot dot moves in the grid step shown in the status bar (issue 33).
+- Outlines no longer flicker or vanish during Play Build, including in orthographic view and in kinds that move the camera, and a part appearing no longer flashes at its finished place for one frame (issue 33).
+- The parts palette no longer draws one frame of squeezed tiles the first time a list of parts is shown.
+
+Not checked
+
+- Render Image and the realistic viewport were run on a software renderer only; a real graphics card, the desktop apps and Android are not checked yet. Transparent parts stay noisy at 256 samples.
+- Callouts in a manual layout go one level deep, and earlier steps are not faded in manual layout pictures.
+
 ## v0.25.0 · 2026-12-15
 
 The twenty-fifth version brings FormBlocks to Android, adds language model providers and an Assistant that builds through FormBlocks' own commands, puts OpenCode, Grok Build and Ollama in the agent dock, and gives the window its own titlebar on Linux and Windows.

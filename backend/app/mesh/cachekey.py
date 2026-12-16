@@ -8,7 +8,7 @@ from app.library import LibraryCheck, LibraryService
 
 from .codec import VERSION
 
-FLATTENER = 1
+FLATTENER = 2
 
 _keys: dict[str, tuple[LibraryCheck, str]] = {}
 _lock = threading.Lock()

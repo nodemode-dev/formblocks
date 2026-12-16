@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## Flattener version 2 · 0.26.0 (cachekey.py)
+
+The reader now keeps type 3 and 4 lines with numbers after their points, which it used to drop, so a mesh cached from such a part held no faces. Its `.sources` list cannot see that, since the part file itself did not change, so `FLATTENER` is 2: the first use of the new key prunes every mesh made by version 1 and each part is walked again once. Checked with one data folder: the issue's sample meshed by the old engine gave 0 triangles, the new engine gave 716 under a new key with the old folder removed, and its next call was a hit.
+
 ## A ray against a part's real triangles · 0.3.0 (ray.py, __init__.py)
 
 The connection lane's `first_hit` meets placement boxes, so a pointer over a slope's empty wedge or between a wheel's spokes hit air. `Triangles.of(mesh)` keeps a part's triangles as a first corner and two edge vectors in float64, with unit normals and the mesh's box, made once per part and reused for every placement of it; `hit` is the Moller and Trumbore test run over all of them at once with numpy, both faces counted, since picking is about what the eye sees and a back face seen through a gap still stops the pointer. The box test first turns away a ray that misses the part. `hit_placed` turns the ray into the part's own scene axes with `placement_to_scene`, so the window's ray and the answer stay in scene axes and the one conversion is still this package's; the normal goes back with the inverse transpose and is turned to face the ray.

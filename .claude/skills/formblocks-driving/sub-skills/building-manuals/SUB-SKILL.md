@@ -62,10 +62,21 @@ The person may want a different look from every built-in style; ask rather than 
 - `manual.formdesign_sources` lists FormDesign's Brands (with colours) and templates; `manual.style_from_formdesign` `id`, `brand` or `template` makes a style with its colours, faces and page size. FormDesign's eight colour roles are the manual's eight.
 - `manual.style_delete` `id` removes a custom style. Custom styles live in the data folder's `manual_styles`, never in a model, and are listed after the built-in ones.
 
+## The manual layout
+
+Automatic steps suit a simple top-down build. When parts go in from the side, need an exploded view, or a submodel is built first, lay the manual out by hand; it is kept in the model as a `0 !FORMBLOCKS MANUAL` line and never changes the model's own steps. Every command below acts on the submodel being edited (or `submodel`), is one undo step, and switches the layout to manual, starting from the model's steps.
+
+- `manual.layout` reads it: `mode`, the manual `steps` with each part's `id` and `exploded` mark, each step's `break`, `per_page` and `parts_list`, and `callouts` (each submodel used here, `on`, and `at`, its manual step).
+- `manual.layout_move` `ids`, `to` (and `new` for a new step at that number) moves parts between manual steps; an emptied step goes. `manual.layout_reorder` `step`, `to` moves a step.
+- `manual.layout_explode` `ids`, `axis` (`x`, `-x`, `up`, `down`, `z`, `-z`, LDraw axes) or `vector`, `distance` in LDU (left out: about one and a half times their size) draws them pulled out with an arrow and a dashed guide line; `off` puts them back.
+- `manual.layout_callout` `name`, `on`, `at` gives a submodel used here pages of its own before the step `at` where it goes in.
+- `manual.layout_page` `step` with `break`, `per_page` (0 for the style's) or `parts_list`.
+- `manual.layout_mode` `auto` or `manual`; `manual.layout_reset` starts again from the model's steps. Then `manual.make` follows the layout.
+
 ## manual.install_templates
 
 `cmd_manual_install_templates` writes the 14 built-in styles and the custom ones, filled with a three step sample, as FormDesign templates (`formblocks-manual-[id]`), so the person can start a manual by hand in FormDesign's gallery. It changes nothing in the model.
 
 ## The window
 
-Make Building Manual (Ctrl+Shift+M, window id `file.manual`) opens a dialog with the style gallery, All styles, Customise (name, colours, page, steps a page, step number, parts callout, pictures, the four switches, From FormDesign, Save Style, Delete Style), title, view, folder, and the FormDesign switch; FormDesign's folder is under Preferences, Building.
+Make Building Manual (Ctrl+Shift+M, window id `file.manual`) opens a dialog with the style gallery, All styles, Customise (name, colours, page, steps a page, step number, parts callout, pictures, the four switches, From FormDesign, Save Style, Delete Style), Layout (Automatic or Manual, the steps with draggable part chips, Move, New Step, Pull Out, In Place, Submodel pages), title, view, folder, and the FormDesign switch; FormDesign's folder is under Preferences, Building.

@@ -7,6 +7,11 @@ const FIRST = 8;
 
 export type Tint = readonly [number, number, number, number];
 
+function same(kept: Float32Array, at: number, next: ArrayLike<number>): boolean {
+  for (let i = 0; i < next.length; i++) if (kept[at + i] !== Math.fround(next[i] ?? 0)) return false;
+  return true;
+}
+
 export class Batch {
   shape: PartShape | null = null;
   count = 0;
@@ -57,12 +62,14 @@ export class Batch {
   }
 
   setMatrix(slot: number, matrix: THREE.Matrix4): void {
+    if (same(this.matrices, slot * 16, matrix.elements)) return;
     matrix.toArray(this.matrices, slot * 16);
     this.matrixAttr?.addUpdateRange(slot * 16, 16);
     if (this.matrixAttr) this.matrixAttr.needsUpdate = true;
   }
 
   setTint(slot: number, face: Tint, line: Tint): void {
+    if (same(this.faceTints, slot * 4, face) && same(this.lineTints, slot * 4, line)) return;
     this.faceTints.set(face, slot * 4);
     this.lineTints.set(line, slot * 4);
     for (const [attr, size] of [[this.faceAttr, 4], [this.lineAttr, 4]] as const) {
