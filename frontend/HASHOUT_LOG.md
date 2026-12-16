@@ -2,6 +2,18 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Ball socket limits in the status bar, and a stopped turn says which switch stopped it · 0.26.0 (issue 33: src/ui/status.ts, src/ui/placing.ts, src/ui/strings.ts, src/styles/status.css)
+
+- Issue 33: with Floor off a ball joint still stopped with the dial's ring in the warning colour. The engine has three separate stops for a turn: the floor, the overlap check and the socket limits of joint-8 friction sockets (`ball_limits`, on since 0.15.0). Floor and Overlap were in the status bar; the limits were only in Preferences, Building, and the dial blamed every stop on an overlap. Headless on a stand-in socket and ball with Floor and Overlap off, 11, 19 and 25 of 25 angles about the three ball axes were refused by the limit alone; with the new switch off, none.
+- `joint.limits.toggle` runs the engine's existing `joint.ball_limits` with the opposite of the setting, so no new engine command was needed; its switch sits after Floor and shares Floor's widths.
+- `/api/place/turn` already answered `limits` and `overlaps`; the dial now names the stop (`S.turn.stopped`: limit, ground when every overlap is with the ground, else overlap) and the switch that lets the turn through. Hinges and axles have no limit of their own: with Floor and Overlap off they already turned freely.
+
+## The pivot follows the grid, and a Pivot row in Details · 0.26.0 (src/ui/placing.ts, src/ui/details.ts, src/ui/strings.ts, src/styles/tokens.css; issue 33)
+
+- `placing.ts` gives the view the pivot's steps from `GRID_LDU` and `roundsTo` (stud 20 and 8, plate 10 and 8, fine 1, free 0.001) and tells it when `grid_step` changes, and writes the drag's status text in LDraw axes with the key of `grid.next`.
+- The Details panel gains a Pivot row with X, Y and Z fields in LDraw LDU, filled from the pivot `placing.ts` holds (`pivotShown`, `onPivotShown`); Enter sends the point through `setPivotAt`, the same `part.pivot_set` as the dot's drop, so it is one "Set Pivot" undo step. The fields are empty and disabled until the engine has answered for the current selection, so the previous selection's pivot never shows.
+- The panel was sized to exactly five rows (`--details-h` and `--details-max` 177 px); both are 205 px now, one row more, so Step stays in view. The row is in the panel's HTML from the first paint, so selecting moves nothing.
+
 ## The window on Android · 0.25.0 (index.html, src/ui/android.ts, src/io/dialog.ts, src/ui/termux.ts, src/ui/ollama.ts, src/dock-adapter.ts, src/ui/menu.ts, src/main.ts, src/styles/android.css)
 
 - The app injects `window.__FORM_PLATFORM__ = {os: "android", form, keyboard}` at document start (desktop from 1024dp with a mouse or touchpad, tablet from 600dp, else phone); the boot script turns it into `data-platform` and `data-form` before the first paint, and `form-platform` events update `data-form` when the window changes. Desktop is the desktop layout; tablet and phone get touch-sized menus, top bar buttons and tabs from the same tokens. Phones already get one column: below 1024px the side columns fold behind Clear View, as on a narrow desktop window.

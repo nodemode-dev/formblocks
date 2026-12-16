@@ -4,7 +4,8 @@ import { setDropPort } from '../view/click-hub';
 import { handleAxes, handlesOn, onHandles, setMovePort } from '../view/move-hub';
 import { setDragPort, setHoldingCopies, showDragGhosts, type DragGhost } from '../view/drag-hub';
 import { PART_DRAG_TYPE } from './palette/tile';
-import { previewTurn, setDialState, setPivotMove, setPointPick, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
+import { pivotStepChanged, previewTurn, setDialState, setPivotMove, setPivotSteps, setPointPick, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
+import { commands, keyLabel } from './commands';
 import { currentColour, onCurrentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { store, stored } from './dom';
@@ -576,7 +577,10 @@ export function angleStep(): number {
 
 interface PivotAxis { name: string; axis: number[]; scene: number[]; joint?: string }
 interface Pivot { ids: string[]; kind: string; about: number[]; scene: number[]; axes: PivotAxis[]; reach: number }
-interface TurnAnswer { blocked: boolean; lifted: number; up: number[] }
+interface TurnAnswer { blocked: boolean; lifted: number; up: number[]; limits?: string[]; overlaps?: Array<{ b: string }> }
+type TurnStop = 'overlap' | 'ground' | 'limit';
+
+const stopOf = (a: TurnAnswer): TurnStop => (a.limits?.length ? 'limit' : a.overlaps?.length && a.overlaps.every((o) => o.b === 'ground') ? 'ground' : 'overlap');
 
 interface Turning {
   ids: string[];
@@ -587,6 +591,7 @@ interface Turning {
   good: number;
   up: number[];
   blocked: boolean;
+  stop?: TurnStop;
   asking: number | null;
   queued: number | null;
   token: number;
@@ -608,11 +613,44 @@ function dialAxes(p: Pivot): PivotAxis[] {
 
 function paintDial(): void {
   const p = pivot;
-  if (!p || held || drag || pasting) { showDial(null); return; }
+  if (!p || held || drag || pasting) {
+    showDial(null);
+    for (const fn of pivotWatch) fn();
+    return;
+  }
   const axes: DialAxis[] = dialAxes(p).map((a) => ({ name: a.name, axis: a.scene }));
   const frame = handleLdraw().map((v) => [v[0] ?? 0, -(v[1] ?? 0) + 0, -(v[2] ?? 0) + 0]);
-  showDial({ point: p.scene, axes, reach: p.reach, frame });
+  showDial({ point: p.scene, axes, reach: p.reach, frame, shift: tool && !handlesOn() });
+  for (const fn of pivotWatch) fn();
 }
+
+const pivotWatch = new Set<() => void>();
+
+export function onPivotShown(fn: () => void): void { pivotWatch.add(fn); }
+
+export function pivotShown(): { ids: string[]; about: number[] } | null {
+  const last = pivot?.ids[pivot.ids.length - 1];
+  return pivot && last && docStore.state.selection.includes(last) && !held && !drag && !pasting ? { ids: pivot.ids, about: pivot.about } : null;
+}
+
+export function setPivotAt(at: number[]): boolean {
+  if (!pivot || turning || held || drag || pasting) return false;
+  void askPivotTo(at);
+  return true;
+}
+
+const toLdraw = (p: number[]): number[] => [Math.round((p[0] ?? 0) * 1000) / 1000 + 0, -Math.round((p[1] ?? 0) * 1000) / 1000 + 0, -Math.round((p[2] ?? 0) * 1000) / 1000 + 0];
+
+setPivotSteps(() => {
+  const g = settings.value.grid_step;
+  const ldu = GRID_LDU[g];
+  return { across: roundsTo(g, ldu.across), up: roundsTo(g, ldu.up) };
+}, (s) => {
+  const [x, y, z] = toLdraw(s.point);
+  const grid = keyLabel(commands.get('grid.next')?.keys);
+  const name = s.axis === null ? '' : (HANDLE_AXES[s.axis]?.name ?? '');
+  tell(s.axis === null ? fill(S.turn.shiftFree, { x: x ?? 0, y: y ?? 0, z: z ?? 0, step: s.step, grid }) : fill(S.turn.shiftAlong, { n: Math.round(s.along * 1000) / 1000 + 0, axis: name, step: s.step, x: x ?? 0, y: y ?? 0, z: z ?? 0, grid }));
+});
 
 async function askPivot(): Promise<void> {
   const ids = docStore.state.selection.filter((id) => docStore.placements.get(id)?.hidden === false);
@@ -692,7 +730,12 @@ docStore.onChange((c) => {
 onPick(() => paintDial());
 
 let spaceNow = settings.value['transform_space'];
+let gridNow = settings.value.grid_step;
 settings.onChange((v) => {
+  if (v.grid_step !== gridNow) {
+    gridNow = v.grid_step;
+    pivotStepChanged();
+  }
   if (v['transform_space'] === spaceNow) return;
   spaceNow = v['transform_space'];
   if (!turning) void askPivot();
@@ -703,7 +746,7 @@ function showTurn(t: Turning, degrees: number, up: number[]): void {
   setDialState({ up, blocked: t.blocked });
   for (const fn of angleWatch) fn(degrees);
   const words = { count: countOf(t.ids.length), angle: Math.round(degrees * 100) / 100, axis: S.turn.word(t.axis) };
-  tell(fill(t.blocked ? S.turn.blocked : S.turn.turning, words));
+  tell(fill(t.blocked ? S.turn.stopped[t.stop ?? 'overlap'] : S.turn.turning, words));
 }
 
 let lastRing: number | null = null;
@@ -741,6 +784,7 @@ async function askTurn(t: Turning, degrees: number): Promise<void> {
       t.up = answer.up;
     }
     t.blocked = answer.blocked;
+    if (answer.blocked) t.stop = stopOf(answer);
     showTurn(t, t.good, t.up);
   } catch (err) {
     if (turning === t) { noticeError(err); endTurn(t); }
@@ -768,7 +812,7 @@ async function putTurn(t: Turning): Promise<void> {
   if (turning !== t) return;
   const angle = t.good;
   if (Math.abs(angle % 360) < 1e-9) { endTurn(t); return; }
-  if (t.blocked && t.shown !== t.good) notice(fill(S.turn.blocked, { count: countOf(t.ids.length), angle }), 'error');
+  if (t.blocked && t.shown !== t.good) notice(fill(S.turn.stopped[t.stop ?? 'overlap'], { count: countOf(t.ids.length), angle }), 'error');
   const changed = settled();
   if (await runCommand('part.rotate', { ids: t.ids, axis_vector: t.axis.axis, angle, about: t.about })) await changed;
   endTurn(t);

@@ -34,6 +34,7 @@ commands.add(
   { id: 'grid.prev', title: T.gridPrev.title, summary: T.gridPrev.summary, icon: 'grid', group: S.group.view, keys: 'Shift+G', run: () => { void runCommand('grid.prev').then(() => settings.refresh()); } },
   { id: 'overlap.toggle', title: T.overlap.title, summary: T.overlap.summary, icon: 'overlap', group: S.group.view, keys: 'O', run: () => { void runCommand('overlap.toggle').then(() => settings.refresh()); } },
   { id: 'floor.toggle', title: T.floor.title, summary: T.floor.summary, icon: 'layoutHorizontal', group: S.group.view, run: () => { void runCommand('floor.toggle').then(() => settings.refresh()); } },
+  { id: 'joint.limits.toggle', title: T.limits.title, summary: T.limits.summary, icon: 'rotate', group: S.group.view, run: () => { void runCommand('joint.ball_limits', { on: settings.value['ball_limits'] === false }).then(() => settings.refresh()); } },
   { id: 'transform.toggle', title: T.space.title, summary: T.space.summary, icon: 'handles', group: S.group.view, keys: 'Shift+M', run: () => { void runCommand('transform.toggle').then(() => settings.refresh()); } },
   { id: 'view.groundGrid', title: T.groundGrid.title, summary: T.groundGrid.summary, icon: 'grid', group: S.group.view, run: () => setDisplay({ grid: !displayNow().grid }) },
 );
@@ -108,11 +109,12 @@ onShellMounted(({ hosts }) => {
   const overlap = switchButton('overlap.toggle', 'is-overlap');
   const angle = switchButton('angle.next', 'is-angle', true);
   const floor = switchButton('floor.toggle', 'is-floor');
+  const limits = switchButton('joint.limits.toggle', 'is-limits');
   const space = switchButton('transform.toggle', 'is-space');
   const ground = switchButton('view.groundGrid', 'is-ground');
   stepMenu(grid, T.grid.title, gridItems);
   stepMenu(angle, S.turn.next.title, angleItems);
-  q(bar, '.ui-status-switches').append(snap, grid, angle, space, overlap, floor, ground);
+  q(bar, '.ui-status-switches').append(snap, grid, angle, space, overlap, floor, limits, ground);
   setText(q(bar, '.ui-status-version'), `${S.app} ${VERSION}`);
 
   const paintLink = (s: LinkState): void => {
@@ -143,6 +145,11 @@ onShellMounted(({ hosts }) => {
     setAttr(floor, 'aria-pressed', String(floorOn));
     setText(q(floor, '.ui-status-switch-text'), floorOn ? T.floor.on : T.floor.off);
     setTitle(floor, keyed(T.floor.summary, 'floor.toggle'));
+    const limitsOn = v['ball_limits'] !== false;
+    setClass(limits, 'is-on', limitsOn);
+    setAttr(limits, 'aria-pressed', String(limitsOn));
+    setText(q(limits, '.ui-status-switch-text'), limitsOn ? T.limits.on : T.limits.off);
+    setTitle(limits, keyed(T.limits.summary, 'joint.limits.toggle'));
     const relative = v['transform_space'] === 'relative';
     setClass(space, 'is-on', relative);
     setAttr(space, 'aria-pressed', String(relative));

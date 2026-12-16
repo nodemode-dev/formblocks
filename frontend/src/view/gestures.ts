@@ -2,7 +2,7 @@ import type { PointerRay } from './doc-types';
 import { hidePort, paintPort } from './click-hub';
 import { dragPort, holdingCopies, setDragDisplay, showDragGhosts, type DragGhost, type DragSession } from './drag-hub';
 import type { ScreenRect } from './pick';
-import { DIAL_CENTRE } from './turn-hub';
+import { shiftsPivot } from './turn-hub';
 
 export interface Mods {
   shift: boolean;
@@ -187,7 +187,8 @@ export class Gestures {
     const { x, y } = this.at(e);
     const mods: Mods = { shift: e.shiftKey, toggle: e.ctrlKey || e.metaKey };
     const handle = e.button === 0 && !this.placing() && !e.altKey && !mods.toggle ? this.h.handleAt?.(x, y) ?? null : null;
-    const middle = e.button === 1 && !this.placing() && !e.altKey && !mods.toggle && this.h.ringAt?.(x, y) === DIAL_CENTRE ? DIAL_CENTRE : null;
+    const onDial = e.button === 1 && !this.placing() && !e.altKey && !mods.toggle ? this.h.ringAt?.(x, y) ?? null : null;
+    const middle = onDial !== null && shiftsPivot(onDial) ? onDial : null;
     const ring = handle !== null ? handle : middle !== null ? middle : e.button === 0 && !this.placing() && !e.altKey && !mods.toggle ? this.h.ringAt?.(x, y) ?? null : null;
     const grab = ring === null && e.button === 0 && !this.placing() && !(e.altKey && e.shiftKey) ? this.h.partAt?.(x, y) ?? null : null;
     let kind: Drag;

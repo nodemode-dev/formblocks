@@ -111,7 +111,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const ghost = new Ghost(shapes, table, materials, ink, invalidate, tableReady);
   const thumbs = new Thumbnails((part) => shapes.load(part), table, materials, tableReady);
   scene.add(lights.group, ground.mesh, model.root, ghost.group);
-  const pace = new Pace(model, rig.camera, invalidate);
+  const pace = new Pace(model, rig, invalidate);
 
   function draw(): void {
     frame = 0;

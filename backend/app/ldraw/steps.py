@@ -95,9 +95,10 @@ def join_steps(steps: Sequence[Step], placement_state: bool = True) -> list[Reco
         if step.camera is not None:
             out.append(step.camera)
         for index, record in enumerate(step.lines):
-            flag = step.flags.get(index) if placement_state else None
-            if flag is not None and (flag.hidden or flag.open or flag.pivot is not None) and isinstance(record, SubfileRef):
-                said = ([NextPlacement(hidden=flag.hidden, open=flag.open)] if flag.hidden or flag.open else []) + ([NextPlacement(pivot=flag.pivot)] if flag.pivot is not None else [])
+            flag = step.flags.get(index)
+            hidden, opened = (flag.hidden, flag.open) if flag is not None and placement_state else (False, False)
+            if flag is not None and (hidden or opened or flag.pivot is not None) and isinstance(record, SubfileRef):
+                said = ([NextPlacement(hidden=hidden, open=opened)] if hidden or opened else []) + ([NextPlacement(pivot=flag.pivot)] if flag.pivot is not None else [])
                 for line in said:
                     if index > 0 and _is_invertnext(step.lines[index - 1]):
                         out.insert(len(out) - 1, line)
