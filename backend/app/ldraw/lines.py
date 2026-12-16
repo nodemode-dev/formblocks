@@ -107,44 +107,48 @@ class SubfileRef(Record):
 class EdgeLine(Record):
     colour: int = EDGE_COLOUR
     points: tuple[Vec3, Vec3] = ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0))
+    extra: tuple[float, ...] = field(default=(), compare=False, repr=False, kw_only=True)
 
     line_type = 2
 
     def to_text(self) -> str:
-        return _write(2, self.colour, [n for p in self.points for n in p])
+        return _write(2, self.colour, [*(n for p in self.points for n in p), *self.extra])
 
 
 @dataclass(frozen=True)
 class Triangle(Record):
     colour: int = 16
     points: tuple[Vec3, Vec3, Vec3] = ((0.0, 0.0, 0.0),) * 3
+    extra: tuple[float, ...] = field(default=(), compare=False, repr=False, kw_only=True)
 
     line_type = 3
 
     def to_text(self) -> str:
-        return _write(3, self.colour, [n for p in self.points for n in p])
+        return _write(3, self.colour, [*(n for p in self.points for n in p), *self.extra])
 
 
 @dataclass(frozen=True)
 class Quad(Record):
     colour: int = 16
     points: tuple[Vec3, Vec3, Vec3, Vec3] = ((0.0, 0.0, 0.0),) * 4
+    extra: tuple[float, ...] = field(default=(), compare=False, repr=False, kw_only=True)
 
     line_type = 4
 
     def to_text(self) -> str:
-        return _write(4, self.colour, [n for p in self.points for n in p])
+        return _write(4, self.colour, [*(n for p in self.points for n in p), *self.extra])
 
 
 @dataclass(frozen=True)
 class OptionalLine(Record):
     colour: int = EDGE_COLOUR
     points: tuple[Vec3, Vec3, Vec3, Vec3] = ((0.0, 0.0, 0.0),) * 4
+    extra: tuple[float, ...] = field(default=(), compare=False, repr=False, kw_only=True)
 
     line_type = 5
 
     def to_text(self) -> str:
-        return _write(5, self.colour, [n for p in self.points for n in p])
+        return _write(5, self.colour, [*(n for p in self.points for n in p), *self.extra])
 
 
 _SHAPES = {2: (EdgeLine, 2), 3: (Triangle, 3), 4: (Quad, 4), 5: (OptionalLine, 4)}
@@ -211,9 +215,9 @@ def parse_drawing(text: str, line_no: int | None = None) -> Record:
         kind, count = _SHAPES[int(line_type)]
         found = tokens(text)
         wanted = 2 + count * 3
-        if len(found) != wanted:
-            raise LineError(line_no, f"{wanted - 1} fields after the type on a type {line_type} line", f"{len(found) - 1} fields")
+        if len(found) < wanted:
+            raise LineError(line_no, f"at least {wanted - 1} fields after the type on a type {line_type} line", f"{len(found) - 1} fields")
         colour = parse_colour_code(found[1], line_no)
         values = [parse_number(t, line_no) for t in found[2:]]
-        return kind(colour=colour, points=_points(values, count), line_no=line_no, source=text)
+        return kind(colour=colour, points=_points(values, count), extra=tuple(values[count * 3:]), line_no=line_no, source=text)
     raise LineError(line_no, "a line type from 0 to 5", line_type)

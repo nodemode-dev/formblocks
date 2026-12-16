@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## A leading 0 FILE line is not the description · 0.26.0 (headers.py, indexstore.py)
+
+The index's header scan took the first type 0 line as the description, so a part another editor wrote with `0 FILE <name>` as its first line (issue #35) was described as "FILE <name>" and, having no `!CATEGORY`, was filed under a category called FILE, with every such part of the person's beside it. The LDraw reader already reads the line after `0 FILE` as the title; `parse_header` now skips a `0 FILE <name>` or `0 NOFILE` line until it has a title, matched as the reader matches them (the keyword in capitals, a name after FILE, nothing after NOFILE), so the two agree, and every other header line is read as before. The saved index's `FORMAT` is 2, which changes its fingerprint and makes a format 1 file unreadable, so an index built before this is rebuilt once and the parts leave FILE without the person doing anything; the palette is empty on that first start until the rebuild finishes, as on a first start. Favourites are matched by the part number, which comes from the file name, so they are untouched. Checked on a folder with the issue's sample: category FILE and description "FILE RIPO_joinyC_.dat" before, RIPO_joinyC_ for both after; the format 1 file was replaced by a format 2 file on the first start and reused on the next.
+
 ## The card names a size before the server is asked · 0.4.0 (notice.py)
 
 The library card and the consent read "about an unknown size" until the person pressed Ask the server, although the archive's size is well known and changes slowly. `LAST_SIZE` holds the size `complete.zip` had at the last check, 146,853,687 bytes, and when the server has not been asked the card says "147 MB at the last check" and the consent "about 147 MB at the last check"; once the server answers, its own figure is shown and the button goes, as before. The consent itself is checked by address and licence only, so the words around the size can change without changing what a person agrees to. Checked in process: the card without a size and with 150,000,000 bytes.
