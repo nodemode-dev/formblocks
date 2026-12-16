@@ -13,6 +13,7 @@ mod packaged;
 mod reveal;
 #[cfg(target_os = "linux")]
 mod system_wayland;
+mod titlebar;
 mod traffic_lights;
 mod ui_scale;
 #[cfg(windows)]
@@ -235,9 +236,13 @@ fn open_main(handle: &tauri::AppHandle, port: u16, key: Option<String>) {
         .inner_size(width, height)
         .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
         .disable_drag_drop_handler()
-        .initialization_script(match &key {
-            Some(value) => format!("if (window.location.origin === {url:?}) {{ window.__FORMBLOCKS_TOKEN = {value:?}; }}"),
-            None => String::new(),
+        .decorations(titlebar::decorated(handle))
+        .initialization_script({
+            let frame = titlebar::mode(handle);
+            match &key {
+                Some(value) => format!("if (window.location.origin === {url:?}) {{ window.__FORMBLOCKS_TITLEBAR__ = {frame:?}; window.__FORMBLOCKS_TOKEN = {value:?}; }}"),
+                None => format!("if (window.location.origin === {url:?}) {{ window.__FORMBLOCKS_TITLEBAR__ = {frame:?}; }}"),
+            }
         })
         .on_navigation({
             let handle = handle.clone();
@@ -253,8 +258,6 @@ fn open_main(handle: &tauri::AppHandle, port: u16, key: Option<String>) {
     let builder = if place.width > 0.0 { builder.position(place.x, place.y) } else { builder.center() };
     #[cfg(target_os = "macos")]
     let builder = builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
-    #[cfg(not(target_os = "macos"))]
-    let builder = builder.decorations(false);
     let builder = builder.on_page_load(|window, payload| {
         ui_scale::apply(window.as_ref());
         if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
@@ -292,7 +295,7 @@ fn main() {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set])
+        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(Backend(Mutex::new(None)))

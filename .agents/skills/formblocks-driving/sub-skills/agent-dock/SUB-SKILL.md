@@ -1,11 +1,11 @@
 ---
 name: agent-dock
-description: Explains how Claude Code, Codex, Cursor and Antigravity reach FormBlocks, from a tab of the window's agent dock or from outside the window, what each program is given, and the person's question that an agent must never answer. Use when an agent was started from the dock or with ./formblocks claude, codex, cursor or antigravity, when deciding whether a change will wait for the person, when a call is refused for want of approval, or when asked to approve a change or fetch the parts library.
+description: Explains how Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity reach FormBlocks, from a tab of the window's agent dock or from outside the window, what each program is given, the Assistant and Ollama tabs, the dock on Android, and the person's question that an agent must never answer. Use when an agent was started from the dock or with ./formblocks and a program name, when deciding whether a change will wait for the person, when a call is refused for want of approval, or when asked to approve a change or fetch the parts library.
 ---
 
-# The agent dock and the four programs
+# The agent dock and its programs
 
-FormBlocks' window has an agent dock: a panel at the bottom or the right with terminal tabs, Chat, and a tab for each of four agent programs, Claude Code (`claude`), Codex (`codex`), Cursor (`cursor-agent`) and Antigravity (`agy`). The same four can run outside the window, in the person's own terminal. Where your program runs decides how it reaches the engine and whether a change waits for the person.
+FormBlocks' window has an agent dock: a panel at the bottom or the right with terminal tabs, Chat, the Assistant, and a tab for each agent program: Claude Code (`claude`), Codex (`codex`), OpenCode (`opencode`), Grok Build (`grok`), Cursor (`cursor-agent`), Antigravity (`agy`) and Ollama (`ollama`). Claude Code, Codex, Cursor, Antigravity and Grok Build can also run outside the window, in the person's own terminal. Where your program runs decides how it reaches the engine and whether a change waits for the person.
 
 ## Inside a dock tab, or outside
 
@@ -27,6 +27,10 @@ The tools are the same either way: the six `formblocks_*` tools and one `cmd_*` 
 | Codex | `-c mcp_servers.formblocks_tab.url=...` with `env_http_headers` naming the token's variable | The tab's note by `-c developer_instructions`; `AGENTS.md` and `.agents/skills` in the repository | The terminal folder |
 | Cursor | The folder's `.cursor/mcp.json`, which names the address and token only as `${env:...}` | `AGENTS.md`, `.cursor/rules/formblocks.mdc` and `.agents/skills/formblocks-driving`, written at each open | `agent-tabs/cursor` in the data folder |
 | Antigravity | The folder's `.agents/mcp_config.json`, holding `formblocks_tab` with `serverUrl` and the token, removed when the tab closes | `AGENTS.md` and `.agents/skills/formblocks-driving` | `agent-tabs/antigravity` in the data folder |
+| Grok Build | The folder's `.mcp.json`, holding `formblocks_tab` as `http` with the token, removed when the tab closes | `AGENTS.md` and `.agents/skills/formblocks-driving` | `agent-tabs/grok` in the data folder |
+| OpenCode | `OPENCODE_CONFIG` names a private file holding `formblocks_tab` as a remote server whose header reads the token's variable | `AGENTS.md` and `.agents/skills/formblocks-driving` | `agent-tabs/opencode` in the data folder |
+
+The Ollama tab runs `ollama run` with the model chosen for the Ollama provider; it has no MCP and cannot change the model. The Assistant tab is FormBlocks' own: the model chosen in Preferences, Providers runs FormBlocks' tools as a tab named Assistant, off until the person turns it on. On Android the dock has no terminals: it offers the Assistant, Ollama by address, and Claude Code, Codex, OpenCode or Grok Build only when Termux has them; Cursor and Antigravity never appear there.
 
 Every tab has `FORMBLOCKS_MCP_URL` and `FORMBLOCKS_TAB_TOKEN` in its environment and never in its arguments. The token opens `/mcp` and nothing else: any other route of the engine refuses it (403), and it stops working (401) when the tab closes. Do not try other routes with it; a refusal there is the design, so report it. A plain shell tab has no token and no MCP address.
 

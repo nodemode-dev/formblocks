@@ -14,18 +14,20 @@ import { icon } from './icons';
 import { notice, noticeError } from './notice';
 import { keepHolding, setKeepHolding } from './placing';
 import { roving, settleRoving } from './roving';
+import { providersPage } from './providers-page';
 import { runCommand } from './run';
 import { fadeOn, onFade, setFade } from './step-strip';
 import { S, fill } from './strings';
+import { A } from './suite-strings';
 import { ACCENTS, accentHex, DEFAULT_ACCENT, DEFAULT_THEME, THEMES } from './theme-list';
 import { currentAccent, currentTheme, onTheme, setAccent, setTheme, type Theme } from './themes';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
 const T = S.prefs;
 
-export type Page = 'general' | 'building' | 'space' | 'appearance' | 'keys' | 'library';
-const PAGES: Page[] = ['general', 'building', 'space', 'appearance', 'keys', 'library'];
-const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', space: 'cube', appearance: 'palette', keys: 'command', library: 'folder' };
+export type Page = 'general' | 'building' | 'space' | 'appearance' | 'keys' | 'library' | 'providers';
+const PAGES: Page[] = ['general', 'building', 'space', 'appearance', 'keys', 'library', 'providers'];
+const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', space: 'cube', appearance: 'palette', keys: 'command', library: 'folder', providers: 'assistant' };
 const ANGLES = ['90', '45', '22.5', '15', '5', '1'] as const;
 const WINDOW_KEYS = new Set(['Tab', 'Shift+Tab', 'Mod+J', 'Shift+F10', 'ContextMenu', 'Mod+R', 'Mod+Shift+R', 'F5', 'F12']);
 
@@ -143,6 +145,7 @@ class Preferences extends Dialog {
     this.appearance();
     this.keys();
     this.library();
+    providersPage(this.rows('providers'), row, toggle);
     this.show('general');
     window.addEventListener('resize', () => this.queueWire());
     this.nav.addEventListener('scroll', () => this.queueWire(), { passive: true });
@@ -744,6 +747,15 @@ commands.add({
   icon: 'cube',
   group: S.group.view,
   run: () => openPreferences('space'),
+});
+
+commands.add({
+  id: 'prefs.providers',
+  title: A.providers.cmd.title,
+  summary: A.providers.cmd.summary,
+  icon: 'assistant',
+  group: S.group.edit,
+  run: () => openPreferences('providers'),
 });
 
 export function openPreferences(page?: Page): void {

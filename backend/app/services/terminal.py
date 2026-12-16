@@ -20,7 +20,7 @@ except ImportError:
 SCROLLBACK = 256 * 1024
 MIN_COLS, MIN_ROWS = 10, 4
 MAX_SESSIONS = 16
-RESTARTABLE = ("shell", "claude", "codex", "cursor", "antigravity", "grok")
+RESTARTABLE = ("shell", "claude", "codex", "cursor", "antigravity", "grok", "opencode", "ollama")
 ENGINE_SECRETS = ("FORMBLOCKS_TOKEN", "FORMBLOCKS_WINDOW_KEY_STDOUT", "FORMBLOCKS_WINDOW_CLAIM", "FORMBLOCKS_TAB_TOKEN", "FORMBLOCKS_MCP_URL")
 
 
@@ -67,7 +67,7 @@ _port = {"value": config.BACKEND_PORT}
 
 
 def available() -> bool:
-    return PtyProcess is not None
+    return PtyProcess is not None and not config.is_android()
 
 
 def bind(loop: asyncio.AbstractEventLoop) -> None:
@@ -151,6 +151,8 @@ def _pump(session: Session, proc, gen: int) -> None:
 
 
 def _spawn(cwd: str, cols: int, rows: int, argv: list[str] | None = None, env: dict | None = None):
+    if config.is_android():
+        raise OSError(config.not_on_android("The terminal"))
     if PtyProcess is None:
         raise OSError("the terminal needs ptyprocess (pywinpty on Windows); run ./formblocks install")
     return PtyProcess.spawn(argv or login_shell(), cwd=cwd, env=env or base_env(), dimensions=(max(MIN_ROWS, rows), max(MIN_COLS, cols)))

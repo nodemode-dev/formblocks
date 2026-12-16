@@ -15,6 +15,7 @@ from pathlib import Path
 
 from app import __version__
 from app.core import settings
+from app.services import formportal_paths
 
 log = logging.getLogger("formblocks.formshot")
 MANIFEST = "gof.json"
@@ -40,6 +41,9 @@ def app_candidates() -> list[list[str]]:
         found.append([chosen])
     if os.environ.get("FORMSHOT_APP"):
         found.append([os.environ["FORMSHOT_APP"]])
+    portal = formportal_paths.program("formshot", ("formshot", "FormShot"))
+    if portal is not None:
+        found.append(["open", "-a", str(portal)] if sys.platform == "darwin" and portal.suffix == ".app" else [str(portal)])
     for name in ("formshot", "FormShot"):
         where = shutil.which(name)
         if where:

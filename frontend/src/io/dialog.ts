@@ -1,3 +1,5 @@
+import { ask as askBridge, bridge, mimeOf, onAndroid } from '../ui/android';
+
 export interface FileFilter { name: string; extensions: string[] }
 
 export const inDesktop = (): boolean => '__TAURI_INTERNALS__' in window;
@@ -36,7 +38,25 @@ async function ask(cmd: 'open' | 'save', options: Record<string, unknown>): Prom
   }
 }
 
+async function androidOpen(): Promise<Asked> {
+  const b = bridge();
+  if (!b) return { kind: 'unavailable' };
+  const path = await askBridge((token) => b.pickOpen(token));
+  return path ? { kind: 'path', path } : { kind: 'cancelled' };
+}
+
+async function androidSave(filters: FileFilter[], defaultPath?: string): Promise<Asked> {
+  const b = bridge();
+  if (!b) return { kind: 'unavailable' };
+  const given = (defaultPath ?? '').split(/[\\/]/).pop() ?? '';
+  const ext = filters[0]?.extensions[0] ?? 'fblk';
+  const name = given.includes('.') ? given : `${given || 'FormBlocks'}.${ext}`;
+  const path = await askBridge((token) => b.pickSave(token, name, mimeOf(name)));
+  return path ? { kind: 'path', path } : { kind: 'cancelled' };
+}
+
 export function askOpen(title: string, filters: FileFilter[], defaultPath?: string): Promise<Asked> {
+  if (onAndroid()) return androidOpen();
   return ask('open', { title, filters, multiple: false, directory: false, ...(defaultPath ? { defaultPath } : {}) });
 }
 
@@ -45,6 +65,7 @@ export function askFolder(title: string): Promise<Asked> {
 }
 
 export function askSave(title: string, filters: FileFilter[], defaultPath?: string): Promise<Asked> {
+  if (onAndroid()) return androidSave(filters, defaultPath);
   return ask('save', { title, filters, ...(defaultPath ? { defaultPath } : {}) });
 }
 

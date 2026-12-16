@@ -14,5 +14,13 @@ import './ui/interface-size';
 import './ui/overlaps';
 import './dock-adapter';
 import { claimKey } from './io/api';
+import { onShellMounted } from './ui/shell';
+import { onAndroid, startAndroid } from './ui/android';
+import { q, setText } from './ui/dom';
+import { openModel } from './ui/file-actions';
+import { A } from './ui/suite-strings';
+
+startAndroid((path) => { void openModel(path); });
+onShellMounted(({ hosts }) => { if (onAndroid()) setText(q(hosts.main, '.ui-no-webgl'), A.android.noView); });
 
 void claimKey().finally(startApp);

@@ -19,7 +19,20 @@
   </style>
   <script>
 (function () {
-  var LIGHT = ['light', 'sand', 'paper', 'mist', 'sage', 'blossom'];
+  var r = document.documentElement;
+  if ('__TAURI_INTERNALS__' in window) {
+    if (/Mac/.test(navigator.platform)) r.classList.add('has-overlay-titlebar', 'has-native-menus');
+    else if (window.__FORMBLOCKS_TITLEBAR__ === 'desktop') r.classList.add('has-desktop-titlebar');
+    else r.classList.add('has-caption-buttons');
+  }
+  var p = window.__FORM_PLATFORM__;
+  if (p && p.os === 'android') {
+    r.setAttribute('data-platform', 'android');
+    r.setAttribute('data-form', p.form === 'desktop' || p.form === 'tablet' ? p.form : 'phone');
+  }
+})();
+(function () {
+  var LIGHT =['light', 'sand', 'paper', 'mist', 'sage', 'blossom'];
   var DARK = ['form-dark', 'dark', 'studio', 'nodemode-dark', 'github-dark', 'midnight', 'forest', 'ember', 'violet', 'slate', 'mono', 'ocean', 'rose', 'terminal', 'contrast', 'amoled', 'graphite', 'dusk', 'fjord', 'aurora'];
   var root = document.documentElement;
   var theme = null, accent = null, before = false, font = null, corners = null, motion = null, density = null;
@@ -69,6 +82,8 @@
   <link rel="stylesheet" href="/src/styles/scrollbars.css">
   <link rel="stylesheet" href="/src/dock/dock.css">
   <link rel="stylesheet" href="/src/styles/dock-tokens.css">
+  <link rel="stylesheet" href="/src/styles/assistant.css">
+  <link rel="stylesheet" href="/src/styles/android.css">
   <link rel="stylesheet" href="/src/styles/controls.css">
   <link rel="stylesheet" href="/src/styles/dialogs.css">
   <link rel="stylesheet" href="/src/styles/palette.css">

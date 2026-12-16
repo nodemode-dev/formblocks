@@ -33,7 +33,8 @@ REFERENCE = os.path.join(ROOT, *REFERENCE_REL.split("/"))
 DOCK_DIR = os.path.join(ROOT, "frontend", "src", "dock")
 DOCK_DIR_REL = "frontend/src/dock"
 DOCK_MANIFEST = os.path.join(DOCK_DIR, "MANIFEST.json")
-DOCK = {"positions": ["bottom", "right"], "tabs": ["terminal", "chat", "claude-code", "codex", "cursor", "antigravity", "grok", "outside-agents"]}
+DOCK = {"positions": ["bottom", "right"], "tabs": ["terminal", "chat", "claude-code", "codex", "opencode", "grok", "cursor", "antigravity", "ollama", "assistant", "outside-agents"]}
+OPENCODE_SCHEMA = "https://opencode.ai/config.json"
 EXTENSIONS = None
 if os.name == "nt":
     LAUNCH = os.path.join(ROOT, "backend", "venv", "Scripts", "python.exe")
@@ -453,7 +454,7 @@ def check_tab_files(problems):
         return
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
-        for kind, title, key in (("antigravity", "an Antigravity", "serverUrl"), ("grok", "a Grok", "url")):
+        for kind, title, key in (("antigravity", "an Antigravity", "serverUrl"), ("grok", "a Grok Build", "url")):
             path = tabs.tab_file(kind, root)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
@@ -641,18 +642,65 @@ def install_antigravity(home, dry, said):
     copy_skills(user_skills("antigravity", home), dry, said)
 
 
+def opencode_config(home):
+    base = Path(os.environ["XDG_CONFIG_HOME"]) if os.environ.get("XDG_CONFIG_HOME") else home / ".config"
+    return base / "opencode" / "opencode.json"
+
+
+def opencode_server(path):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8") or "{}")
+    except (OSError, ValueError):
+        return None
+    servers = data.get("mcp") if isinstance(data, dict) else None
+    return servers.get(SERVER) if isinstance(servers, dict) else None
+
+
+def install_opencode(home, dry, said):
+    said.append("OpenCode:")
+    cfg = opencode_config(home)
+    try:
+        data = json.loads(cfg.read_text(encoding="utf-8") or "{}") if cfg.exists() else {}
+    except ValueError:
+        data = None
+    if not isinstance(data, dict) or not isinstance(data.get("mcp", {}), dict):
+        said.append(f"  {cfg} is not an OpenCode settings file {DISPLAY} can read; left alone")
+        return
+    entry = {"type": "local", "command": [LAUNCH, *ARGS], "enabled": True}
+    have = data.get("mcp", {}).get(SERVER)
+    if have == entry:
+        said.append(f"  MCP server {SERVER} already in {cfg}")
+    elif have is not None and not (isinstance(have, dict) and isinstance(have.get("command"), list) and have["command"][1:] == ARGS
+                                   and Path(str(have["command"][0] if have["command"] else "")).name == Path(LAUNCH).name):
+        said.append(f"  {cfg} has a server named {SERVER} that {DISPLAY} did not write; left alone")
+    else:
+        said.append(f"  MCP server {SERVER} -> {cfg}")
+        if not dry:
+            backup(cfg, dry)
+            data.setdefault("$schema", OPENCODE_SCHEMA)
+            data.setdefault("mcp", {})[SERVER] = entry
+            cfg.parent.mkdir(parents=True, exist_ok=True)
+            part = cfg.with_name(cfg.name + f".part-{os.getpid()}")
+            part.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+            os.replace(part, cfg)
+    copy_skills(home / ".agents" / "skills", dry, said)
+
+
+CLIENTS = ["claude", "codex", "cursor", "antigravity", "opencode"]
+
+
 def install(clients, dry):
     home = Path(os.environ.get("HOME", str(Path.home())))
     said = []
-    for client in clients or ["claude", "codex", "cursor", "antigravity"]:
-        {"claude": install_claude, "codex": install_codex, "cursor": install_cursor, "antigravity": install_antigravity}[client](home, dry, said)
+    for client in clients or CLIENTS:
+        {"claude": install_claude, "codex": install_codex, "cursor": install_cursor, "antigravity": install_antigravity, "opencode": install_opencode}[client](home, dry, said)
     print(("Would do (dry run):\n" if dry else "") + "\n".join(said))
     if not dry:
         print(f"\nRestart the clients so they start {DISPLAY}'s MCP server.")
     return 0
 
 
-PROGRAM_TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
+PROGRAM_TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "opencode": "OpenCode"}
 
 
 def finder():
@@ -662,6 +710,9 @@ def finder():
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
+    module.register("opencode", "OpenCode", ("opencode",), setting="opencodeBin", install="curl -fsSL https://opencode.ai/install | bash",
+                    install_windows="npm install -g opencode-ai", home=(".opencode/bin",), windows=("home:.opencode/bin",))
+    module.PROGRAMS["grok"]["title"] = "Grok Build"
     return module
 
 
@@ -687,11 +738,12 @@ def toml_server(path):
 def where_registered(kind, home):
     codex_home = Path(os.environ.get("CODEX_HOME", home / ".codex"))
     user = {"claude": (json_server, home / ".claude.json"), "codex": (toml_server, codex_home / "config.toml"),
-            "cursor": (json_server, home / ".cursor" / "mcp.json"), "antigravity": (json_server, home / ".gemini" / "config" / "mcp_config.json")}[kind]
+            "cursor": (json_server, home / ".cursor" / "mcp.json"), "antigravity": (json_server, home / ".gemini" / "config" / "mcp_config.json"),
+            "opencode": (opencode_server, opencode_config(home))}[kind]
     repo = {"claude": (json_server, ".mcp.json"), "codex": (toml_server, ".codex/config.toml"), "cursor": (json_server, ".cursor/mcp.json"),
-            "antigravity": (json_server, ".agents/mcp_config.json")}[kind]
+            "antigravity": (json_server, ".agents/mcp_config.json"), "opencode": None}[kind]
     out = []
-    if repo[0](Path(ROOT, *repo[1].split("/"))) is not None:
+    if repo is not None and repo[0](Path(ROOT, *repo[1].split("/"))) is not None:
         out.append({"scope": "repository", "file": repo[1]})
     entry = user[0](user[1])
     if entry is not None:
@@ -714,7 +766,7 @@ def user_skills(kind, home):
 
 
 def instructions_of(kind):
-    files = {"claude": ["CLAUDE.md"], "codex": ["AGENTS.md"], "cursor": [".cursor/rules/formblocks.mdc", "AGENTS.md"], "antigravity": ["AGENTS.md"]}[kind]
+    files = {"claude": ["CLAUDE.md"], "codex": ["AGENTS.md"], "cursor": [".cursor/rules/formblocks.mdc", "AGENTS.md"], "antigravity": ["AGENTS.md"], "opencode": ["AGENTS.md"]}[kind]
     return [f for f in files if os.path.isfile(os.path.join(ROOT, *f.split("/")))]
 
 
@@ -756,8 +808,8 @@ def main():
     sync_parser = sub.add_parser("sync", help="write agents/manifest.json and the command reference, and mirror skills into .claude/skills and .agents/skills")
     sync_parser.add_argument("--check", action="store_true", help="only check, as agents check does")
     sub.add_parser("check", help="check the mirrors, the packs, the MCP configs, the manifest, the command reference and the dock module")
-    inst = sub.add_parser("install", help=f"register {DISPLAY}'s MCP server with Claude Code, Codex, Cursor and Antigravity for this user")
-    inst.add_argument("clients", nargs="*", choices=["claude", "codex", "cursor", "antigravity"], help="which clients (default all four)")
+    inst = sub.add_parser("install", help=f"register {DISPLAY}'s MCP server with Claude Code, Codex, Cursor, Antigravity and OpenCode for this user")
+    inst.add_argument("clients", nargs="*", choices=CLIENTS, help="which clients (default all five)")
     inst.add_argument("--dry-run", action="store_true", help="say what would change and change nothing")
     stat = sub.add_parser("status", help="for each agent program: found or not, its version, and where FormBlocks' server, skills and instructions are for it")
     stat.add_argument("--json", action="store_true", help="print one JSON object")

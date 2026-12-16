@@ -3,3 +3,5 @@ uvicorn[standard]==0.53.0   # the server and its websocket support; BSD-3-Clause
 numpy==2.5.4   # the part flattener's mesh arrays; BSD-3-Clause, its Linux wheel carries OpenBLAS, libgfortran and libquadmath as separate unmodified libraries in numpy.libs
 ptyprocess==0.7.0; sys_platform != "win32"   # the agent dock's pseudo-terminals on macOS and Linux; ISC, pure Python
 pywinpty==3.0.5; sys_platform == "win32"   # the agent dock's pseudo-terminals on Windows (ConPTY); MIT
+keyring==25.7.0   # provider keys in the system keychain (the family's shared key store); MIT
+cryptography==51.0.1   # the shared key store's AES-GCM file where no keychain answers, required on every system; Apache-2.0 OR BSD-3-Clause

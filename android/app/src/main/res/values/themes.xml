@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="formblocks_background">#000000</color>
+
+    <style name="Theme.Formblocks" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/formblocks_background</item>
+        <item name="android:statusBarColor">@color/formblocks_background</item>
+        <item name="android:navigationBarColor">@color/formblocks_background</item>
+        <item name="colorPrimary">@color/formblocks_background</item>
+        <item name="colorAccent">#FFA040</item>
+    </style>
+</resources>

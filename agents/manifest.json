@@ -368,6 +368,7 @@
         "add-dock-program",
         "add-pane",
         "add-router",
+        "android-providers-menus",
         "clean-room-and-spec",
         "freeze-and-ship",
         "install-and-boot",
@@ -406,9 +407,12 @@
       "chat",
       "claude-code",
       "codex",
+      "opencode",
+      "grok",
       "cursor",
       "antigravity",
-      "grok",
+      "ollama",
+      "assistant",
       "outside-agents"
     ]
   },
