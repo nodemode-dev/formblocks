@@ -691,12 +691,17 @@ class Preferences extends Dialog {
     const remove = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${W.remove}</button>`);
     const useBox = el('<div class="ui-card-row"></div>');
     useBox.append(shadowFolder, shadowUse);
+    const zipPick = el<HTMLInputElement>('<input type="file" accept=".zip" hidden>');
+    const zipBtn = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${W.zip}</button>`);
+    const zipBox = el('<div class="ui-card-row"></div>');
+    zipBox.append(zipBtn, zipPick);
     const what = row('shadow library optional connections third party', W.label, '', state);
     const fetchRow = row('shadow library fetch download consent', W.fetchLabel, '', fetchBtn);
     this.rows('library').append(
       what,
       row('shadow library lags third party warranty', W.cautionLabel, '', caution),
       row('shadow library folder', W.folderLabel, W.folderNote, useBox),
+      row('shadow library zip archive android import', W.zipLabel, W.zipNote, zipBox),
       fetchRow,
       row('shadow library remove', W.removeLabel, W.removeNote, remove),
     );
@@ -723,6 +728,14 @@ class Preferences extends Dialog {
       void api.shadowUse(path).then((s) => { notice(W.found, 'ok'); paint(s); }, noticeError);
     });
     shadowFolder.addEventListener('keydown', (e) => { if (e.key === 'Enter') shadowUse.click(); });
+    zipBtn.addEventListener('click', () => zipPick.click());
+    zipPick.addEventListener('change', () => {
+      const file = zipPick.files?.[0];
+      zipPick.value = '';
+      if (!file) return;
+      zipBtn.disabled = true;
+      void api.shadowArchive(file).then((s) => { notice(W.zipAdded, 'ok'); paint(s); void library.refresh(); }, noticeError).finally(() => { zipBtn.disabled = false; });
+    });
     fetchBtn.addEventListener('click', () => {
       const s = status;
       if (!s) return;
