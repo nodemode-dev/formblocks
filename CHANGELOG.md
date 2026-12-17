@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.27.0 · 2026-12-17
+
+The twenty-seventh version answers issue 37: FormBlocks on a tablet or phone, parts of your own on Android, a grid for Nanoblock, and the interface in 30 languages.
+
+Added
+
+- **Languages:** Preferences, General, Language sets the interface language at the next start: English, Spanish (Spain and Mexico), Portuguese (Brazil), French (France and Canada), German, Italian, Dutch, Danish, Finnish, Norwegian, Swedish, Russian, Polish, Czech, Hungarian, Ukrainian, Turkish, Greek, Serbian (Latin), Simplified Chinese, Traditional Chinese, Japanese, Korean, Indonesian, Thai, Vietnamese, Arabic (right to left) and Hindi. With no choice, FormBlocks uses your device's language when it has it (issue 37).
+- **Touch:** pinch with two fingers to zoom and drag with two fingers to pan the 3D view. On a touch screen an on-screen stick at the lower left turns the view, and round touch keys at the lower right run Turn, Tip Up, Duplicate, Delete and Step Back, so you can build without a keyboard (issue 37).
+- **Parts of your own:** Preferences, Library, Add Parts takes .dat, .ldr or .zip files through the system file picker and files each part where its header says. They show in the Parts panel beside the library's and are kept with your settings, so they work on Android, where the library folder cannot be reached without root. Remove Parts takes them out again (issue 37).
+- **Shadow library from a zip:** Choose Zip adds a shadow library you downloaded, the way to add one on Android (issue 37).
+- **Quarter grid step:** 5 LDU across and 4 up, a quarter of a stud, for Nanoblock building (issue 37).
+
+Fixed
+
+- A model saved on the Free grid step read its snap line back as an error; it now reads back as Free.
+- The interface's development tools move to Vite 8.3.8, so the dependency check reports no known vulnerabilities again.
+
 ## v0.26.0 · 2026-12-16
 
 The twenty-sixth version answers the 0.24 reports (issue 33) and the .dat file report (issue 35): custom parts with texture numbers draw their faces, the centre point moves along one axis and is kept in every file, ball joints turn freely with their limits off, outlines stay steady in Play Build, Favourites get folders and travel between computers, building manuals can be laid out by hand, and a realistic viewport and Render Image bring global illumination.
