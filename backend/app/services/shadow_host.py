@@ -67,7 +67,7 @@ def publish(message: dict) -> None:
 
 
 def fetched_folder() -> Path:
-    return Path(config.data_dir()).joinpath(*FETCHED)
+    return Path(config.library_dir()).joinpath(*FETCHED)
 
 
 def find_root(folder: Path) -> Path | None:
@@ -170,7 +170,7 @@ def add_archive(data: bytes) -> dict:
     with _LOCK:
         if _JOB["running"]:
             raise Busy("A fetch of the shadow library is running; cancel it first.")
-    archive = Path(config.data_dir()).joinpath(*ARCHIVE)
+    archive = Path(config.library_dir()).joinpath(*ARCHIVE)
     target = fetched_folder()
     archive.parent.mkdir(parents=True, exist_ok=True)
     archive.write_bytes(data)
@@ -208,7 +208,7 @@ def _stage(name: str):
 
 def _fetch_run() -> None:
     outcome, error = "done", ""
-    data = Path(config.data_dir())
+    data = Path(config.library_dir())
     archive = data.joinpath(*ARCHIVE)
     target = fetched_folder()
     try:

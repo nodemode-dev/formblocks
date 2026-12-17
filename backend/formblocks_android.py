@@ -36,9 +36,10 @@ def _environment(home: str, here: Path) -> Path:
     return data
 
 
-def start(home: str, secret_key=None) -> str:
+def start(home: str, secret_key=None, documents: str = "", access: bool = False) -> str:
     """secret_key: the data key FormSecretKey.load unwrapped with the Android Keystore. It stays in this process; it is
-    never put in os.environ or handed to another program."""
+    never put in os.environ or handed to another program. documents is Documents/FormBlocks on shared storage and
+    access whether Android has given the app All files access; together they say where the library is kept."""
     if _HELD.get("address"):
         return _HELD["address"]
     if secret_key is None:
@@ -51,9 +52,10 @@ def start(home: str, secret_key=None) -> str:
     import uvicorn
 
     from app.core import guard, runtime
-    from app.services import keys
+    from app.services import keys, library_place
 
     runtime.claim(data)
+    library_place.choose(data, str(documents or ""), bool(access))
     keys.start(android_key=bytes(secret_key))
     log = logging.getLogger("formblocks")
     from app.main import app

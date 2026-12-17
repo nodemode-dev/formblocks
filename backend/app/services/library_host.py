@@ -33,12 +33,12 @@ def _key(folder: Path) -> str:
 
 
 def service() -> LibraryService:
-    data = config.data_dir()
+    data = config.library_dir()
     key = _key(data)
     with _LOCK:
         if _HELD["key"] != key:
             values = settings.store().get()
-            _HELD.update(key=key, service=LibraryService(data, folder=values["library_folder"], quality=values["quality"]), size=None)
+            _HELD.update(key=key, service=LibraryService(data, folder=values["library_folder"], quality=values["quality"], cache_dir=config.data_dir()), size=None)
         return _HELD["service"]
 
 

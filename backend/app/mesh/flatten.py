@@ -64,7 +64,7 @@ def part_mesh(service: LibraryService, name: str, quality: Quality | str = "stan
     chosen = _checked(name, quality)
     check = service.require()
     key = library_key(service, check)
-    cache = MeshCache(service.data_dir)
+    cache = MeshCache(service.cache_dir)
     _prune_once(cache, key)
     path = cache.path(key, part_file(name), chosen.value)
     found = cache.read(path)

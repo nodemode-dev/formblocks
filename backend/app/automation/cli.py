@@ -363,7 +363,7 @@ def mesh_cached(held, name: str, quality: str) -> bool | None:
         from app.mesh.cachekey import library_key
         from app.mesh.sources import part_file
 
-        return MeshCache(held.data_dir).path(library_key(held, held.require()), part_file(name), quality).is_file()
+        return MeshCache(held.cache_dir).path(library_key(held, held.require()), part_file(name), quality).is_file()
     except Exception:
         return None
 

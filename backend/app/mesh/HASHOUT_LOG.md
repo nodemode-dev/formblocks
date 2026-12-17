@@ -2,6 +2,10 @@
 
 Reasons behind the part flattener and its cache, newest first. The rules it follows are in `spec/LDRAW.md` ("Back-face culling", "What the flattener does", "The one conversion to a +Y-up scene"); this log holds only the choices made while writing the code.
 
+## The mesh cache stays private · 0.28.0 (flatten.py, ../automation/cli.py)
+
+`MeshCache` is opened on `service.cache_dir`, not `service.data_dir`: when FormBlocks for Android keeps its library in Documents/FormBlocks, the cache stays in the app's private data folder, out of the person's way and off the slower shared storage. On the desktop both are the data folder, as before.
+
 ## Flattener version 2 · 0.26.0 (cachekey.py)
 
 The reader now keeps type 3 and 4 lines with numbers after their points, which it used to drop, so a mesh cached from such a part held no faces. Its `.sources` list cannot see that, since the part file itself did not change, so `FLATTENER` is 2: the first use of the new key prunes every mesh made by version 1 and each part is walked again once. Checked with one data folder: the issue's sample meshed by the old engine gave 0 triangles, the new engine gave 716 under a new key with the old folder removed, and its next call was a hit.

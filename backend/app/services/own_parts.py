@@ -21,7 +21,7 @@ class ImportError_(ValueError):
 
 
 def folder() -> Path:
-    return own_folder(config.data_dir())
+    return own_folder(config.library_dir())
 
 
 def _safe_name(name: str) -> str:
@@ -78,6 +78,7 @@ def _from_zip(data: bytes) -> list[tuple[str, str, bytes]]:
 def add(files: list[tuple[str, bytes]]) -> dict:
     """Files the person picked: .dat and .ldr parts, or .zip archives of them, kept in the my-parts folder beside the
     library, each in parts, parts/s, p, p/8 or p/48 as its header or its place in the zip says."""
+    _not_moving()
     items: list[tuple[str, str, bytes]] = []
     for name, data in files:
         if name.lower().endswith(".zip"):
@@ -110,7 +111,15 @@ def status() -> dict:
     return {"folder": str(root), **counts}
 
 
+def _not_moving() -> None:
+    from app.services import library_place
+
+    if library_place.busy():
+        raise ImportError_("The library is being copied to its new place; add or remove parts when that is done.")
+
+
 def remove() -> dict:
+    _not_moving()
     with _LOCK:
         shutil.rmtree(folder(), ignore_errors=True)
     _forget()
