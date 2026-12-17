@@ -10,7 +10,7 @@ from app.core import config
 FILE_NAME = "settings.json"
 FORMAT = 1
 QUALITIES = ("standard", "low", "high")
-GRID_STEPS = ("stud", "plate", "fine", "free")
+GRID_STEPS = ("stud", "plate", "quarter", "fine", "free")
 TRANSFORM_SPACES = ("absolute", "relative")
 RECENT_LIMIT = 30
 RECENT_COLOURS = 12

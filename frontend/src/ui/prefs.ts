@@ -1,5 +1,5 @@
 import { openOutsideAgents } from '../dock-outside';
-import { api, type GridStep, type ShadowStatus } from '../io/api';
+import { api, type GridStep, type OwnParts, type ShadowStatus } from '../io/api';
 import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
 import { chordsOf, comboOf, commands, keyLabel, keySpoken, systemKey, type KeyMap, type WindowCommand } from './commands';
@@ -18,6 +18,8 @@ import { providersPage } from './providers-page';
 import { realisticRows } from './render-prefs';
 import { runCommand } from './run';
 import { fadeOn, onFade, setFade } from './step-strip';
+import { chosenLanguage, languages, saveLanguage } from './i18n';
+import { isLang } from './i18n/langs';
 import { S, fill } from './strings';
 import { A } from './suite-strings';
 import { ACCENTS, accentHex, DEFAULT_ACCENT, DEFAULT_THEME, THEMES } from './theme-list';
@@ -201,7 +203,12 @@ class Preferences extends Dialog {
     overlap.addEventListener('change', () => { void runCommand('overlap.set', { on: overlap.checked }).then(() => settings.refresh()); });
     const nested = toggle(T.nested.label);
     nested.addEventListener('change', () => { void runCommand('overlap.nested', { on: nested.checked }).then(() => settings.refresh()); });
+    const lang = choice(T.language.label, languages().map(([code, name]) => [code, name]));
+    lang.dataset.noI18n = '';
+    lang.value = chosenLanguage();
+    lang.addEventListener('change', () => { if (isLang(lang.value)) { saveLanguage(lang.value); notice(T.language.saved, 'ok'); } });
     this.rows('general').append(
+      row('language translation chinese interface locale', T.language.label, T.language.note, lang),
       row('drop', T.keep.label, T.keep.note, keep),
       row('snap', T.snap.label, T.snap.note, snap),
       row('grid', T.grid.label, T.grid.note, grid),
@@ -643,7 +650,42 @@ class Preferences extends Dialog {
     };
     library.onChange(paint);
     paint();
+    this.own();
     this.shadow();
+  }
+
+  /** Parts of the person's own, picked as files (the system's picker on Android), copied beside the library. */
+  private own(): void {
+    const O = T.own;
+    const state = el('<div class="ui-pref-value"></div>');
+    const pick = el<HTMLInputElement>('<input type="file" multiple accept=".dat,.ldr,.zip" hidden>');
+    const add = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${O.add}</button>`);
+    const remove = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${O.remove}</button>`);
+    const addBox = el('<div class="ui-card-row"></div>');
+    addBox.append(add, pick);
+    this.rows('library').append(
+      row('own parts custom nanoblock unofficial add import android', O.label, O.note, addBox),
+      row('own parts remove custom', O.removeLabel, O.removeNote, remove),
+    );
+    const paint = (s: OwnParts): void => {
+      const any = s.parts + s.subparts + s.primitives > 0;
+      setText(state, any ? fill(O.count, { parts: String(s.parts), subparts: String(s.subparts), primitives: String(s.primitives), folder: s.folder }) : O.none);
+      remove.disabled = !any;
+    };
+    addBox.append(state);
+    add.addEventListener('click', () => pick.click());
+    pick.addEventListener('change', () => {
+      const files = Array.from(pick.files ?? []);
+      pick.value = '';
+      if (!files.length) return;
+      add.disabled = true;
+      let added = 0;
+      void files.reduce<Promise<void>>((chain, f) => chain.then(() => api.ownAdd(f.name, f).then((s) => { added += s.added; paint(s); })), Promise.resolve())
+        .then(() => { notice(fill(O.added, { n: String(added) }), 'ok'); void library.refresh(); }, noticeError)
+        .finally(() => { add.disabled = false; });
+    });
+    remove.addEventListener('click', () => { void api.ownRemove().then((s) => { paint(s); notice(O.removed, 'ok'); void library.refresh(); }, noticeError); });
+    void api.ownParts().then(paint, () => undefined);
   }
 
   private shadow(): void {
@@ -656,12 +698,17 @@ class Preferences extends Dialog {
     const remove = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${W.remove}</button>`);
     const useBox = el('<div class="ui-card-row"></div>');
     useBox.append(shadowFolder, shadowUse);
+    const zipPick = el<HTMLInputElement>('<input type="file" accept=".zip" hidden>');
+    const zipBtn = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${W.zip}</button>`);
+    const zipBox = el('<div class="ui-card-row"></div>');
+    zipBox.append(zipBtn, zipPick);
     const what = row('shadow library optional connections third party', W.label, '', state);
     const fetchRow = row('shadow library fetch download consent', W.fetchLabel, '', fetchBtn);
     this.rows('library').append(
       what,
       row('shadow library lags third party warranty', W.cautionLabel, '', caution),
       row('shadow library folder', W.folderLabel, W.folderNote, useBox),
+      row('shadow library zip archive android import', W.zipLabel, W.zipNote, zipBox),
       fetchRow,
       row('shadow library remove', W.removeLabel, W.removeNote, remove),
     );
@@ -688,6 +735,14 @@ class Preferences extends Dialog {
       void api.shadowUse(path).then((s) => { notice(W.found, 'ok'); paint(s); }, noticeError);
     });
     shadowFolder.addEventListener('keydown', (e) => { if (e.key === 'Enter') shadowUse.click(); });
+    zipBtn.addEventListener('click', () => zipPick.click());
+    zipPick.addEventListener('change', () => {
+      const file = zipPick.files?.[0];
+      zipPick.value = '';
+      if (!file) return;
+      zipBtn.disabled = true;
+      void api.shadowArchive(file).then((s) => { notice(W.zipAdded, 'ok'); paint(s); void library.refresh(); }, noticeError).finally(() => { zipBtn.disabled = false; });
+    });
     fetchBtn.addEventListener('click', () => {
       const s = status;
       if (!s) return;

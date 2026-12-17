@@ -164,6 +164,32 @@ def remove() -> dict:
     return status()
 
 
+def add_archive(data: bytes) -> dict:
+    """A zip of the shadow library the person picked (on Android a folder cannot be chosen): unpacked where a fetch
+    puts it, and used in place of any folder chosen before."""
+    with _LOCK:
+        if _JOB["running"]:
+            raise Busy("A fetch of the shadow library is running; cancel it first.")
+    archive = Path(config.data_dir()).joinpath(*ARCHIVE)
+    target = fetched_folder()
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    archive.write_bytes(data)
+    try:
+        shutil.rmtree(target, ignore_errors=True)
+        unpack(archive, target, strip_top=None)
+        if find_root(target) is None:
+            shutil.rmtree(target, ignore_errors=True)
+            raise UseError("The zip holds no shadow library: no parts or p folder with .dat files was found in it.")
+    except FetchError as exc:
+        raise UseError(f"The zip cannot be used: {exc}.") from exc
+    finally:
+        archive.unlink(missing_ok=True)
+    settings.store().update({"shadow_folder": None})
+    _apply()
+    publish({"type": "shadow", "stage": "located"})
+    return status()
+
+
 def require_consent(address: str | None, licence: str | None) -> None:
     if address != ADDRESS:
         raise ConsentRequired(f"the consent names {address!r}, not {ADDRESS!r}")

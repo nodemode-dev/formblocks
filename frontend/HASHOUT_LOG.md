@@ -2,6 +2,27 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The interface in 30 languages · 0.27.0 (issue 37: src/main.ts, src/start.ts, src/ui/i18n.ts, src/ui/i18n/langs.ts, src/ui/i18n/<code>.ts, src/ui/prefs.ts)
+
+- Every interface string lives in the string objects (`S`, `A`, `FS`, `HS`, `I`, `P`, `R`, `SM`, the palette's `WORDS` and the dock's `STRINGS`), and most modules read them while they build their part of the window. So the translation runs once, before any of those modules loads: `main.ts` loads the chosen language's table, replaces each string of those objects in place by its translation (`translateStrings`), then imports `start.ts`, which is the old `main.ts` moved with `git mv`. Nothing is built in English first, so nothing flashes.
+- Tables are keyed by the English text, one file per language, loaded on demand through `import.meta.glob`, so English loads none. Mexican Spanish and Canadian French hold only the words that differ and fall back to Spanish and French. `{placeholders}` are translated inside the sentence and filled after, as `fill` always did. A trailing "..." or ":" is set aside before the lookup.
+- Text not taken from the string objects (labels written into markup, `title`, `aria-label` and `placeholder`) is caught by a page translator: a MutationObserver that swaps an exact English match before the browser paints. It never touches inputs, text areas, editable text, the canvas, the terminal or anything inside `[data-no-i18n]` (the language picker marks itself so the names stay in their own scripts).
+- The dock's `dock/strings.ts` is hash-locked to FormVis, so its file is never edited; its `STRINGS` object is translated at run time like the others.
+- The choice is in Preferences, General, Language, kept in `localStorage` and applied at the next start: a reload could lose an unsaved model. With no choice the device's language is used when there is a table for it (`matchLang`: zh-Hant, zh-TW and zh-HK go to Traditional Chinese, other Chinese to Simplified, any Norwegian to bokmal, any Serbian to Latin script, any Portuguese to Brazilian). Arabic sets `dir="rtl"` on the page.
+
+## Touch: pinch, two-finger pan, the orbit stick and touch keys · 0.27.0 (issue 37: src/view/gestures.ts, src/view/joystick.ts, src/view/index.ts, src/view/viewport.css, src/ui/touch-keys.ts)
+
+- Two fingers on the view pinch to zoom about their middle and move together to pan. A second finger cancels whatever the first one started (a drag, a box, a turn), so a pinch never also moves a part. Mouse and pen are unchanged.
+- On a coarse pointer (`(pointer: coarse)`: tablets, phones, Android) a stick at the lower left turns the view while held, faster the further it is pushed, and a column of touch keys at the lower right runs Turn, Tip Up, Duplicate, Delete and Step Back, the same commands as their keys. Both stop their pointer events from reaching the view.
+
+## Parts of your own and the shadow library from a zip · 0.27.0 (issue 37: src/ui/prefs.ts, src/io/api.ts, src/ui/strings.ts)
+
+- Android keeps the library in the app's private folder, which a person cannot reach without root, so files are now added through the system picker: Preferences, Library, Add Parts takes .dat, .ldr or a .zip and the engine files each part by its header; Choose Zip for the shadow library unpacks a downloaded shadow library. Both work on every platform. See ../backend/app/library/HASHOUT_LOG.md.
+
+## The Quarter grid step · 0.27.0 (issue 37: src/io/settings.ts, src/io/api.ts, src/ui/strings.ts)
+
+- 5 LDU across and 4 up, a quarter of a stud, for Nanoblock building. It sits between Plate and Fine in the status bar and in Preferences.
+
 ## Ball socket limits in the status bar, and a stopped turn says which switch stopped it · 0.26.0 (issue 33: src/ui/status.ts, src/ui/placing.ts, src/ui/strings.ts, src/styles/status.css)
 
 - Issue 33: with Floor off a ball joint still stopped with the dial's ring in the warning colour. The engine has three separate stops for a turn: the floor, the overlap check and the socket limits of joint-8 friction sockets (`ball_limits`, on since 0.15.0). Floor and Overlap were in the status bar; the limits were only in Preferences, Building, and the dial blamed every stop on an overlap. Headless on a stand-in socket and ball with Floor and Overlap off, 11, 19 and 25 of 25 angles about the three ball axes were refused by the limit alone; with the new switch off, none.

@@ -1,7 +1,7 @@
 {
   "name": "formblocks",
   "private": true,
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "FormBlocks · an open brick building app on the LDraw parts library",
   "license": "Apache-2.0",
   "type": "module",
@@ -27,6 +27,6 @@
     "@tauri-apps/cli": "2.12.5",
     "@types/three": "0.186.0",
     "typescript": "7.0.2",
-    "vite": "8.3.5"
+    "vite": "8.3.8"
   }
 }

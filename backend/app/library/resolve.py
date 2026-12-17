@@ -107,6 +107,12 @@ class Resolver:
         found = self.cache.find(self.library.models, parts)
         if found is not None:
             return Resolved(reference, "models", found)
+        found = self.cache.find(self.library.own_parts, parts)
+        if found is not None:
+            return Resolved(reference, "own", found)
+        found = self.cache.find(self.library.own_primitives, parts)
+        if found is not None:
+            return Resolved(reference, "own", found)
         return None
 
     def resolve(

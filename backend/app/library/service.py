@@ -9,7 +9,7 @@ from .download import FetchError, probe
 from .fetch import FetchConsent, StageProgress, fetch_library
 from .index import PartEntry, PartIndex, Progress
 from .indexstore import fingerprint, latest_saved, open_index
-from .locate import LibraryCheck, LocateResult, check_folder_or_inner, locate
+from .locate import LibraryCheck, LocateResult, add_own, check_folder_or_inner, locate
 from .manifest import Manifest, read_manifest
 from .notice import ATTRIBUTION, LIBRARY_URL, library_card
 from .resolve import Quality, Resolved, Resolver
@@ -72,7 +72,11 @@ class LibraryService:
             if found is not None and not found.root.is_dir():
                 self.locate()
                 found = self._located.found
-            return found
+            return add_own(found, self.data_dir) if found is not None else None
+
+    def own_changed(self) -> None:
+        with self._lock:
+            self._forget()
 
     def require(self) -> LibraryCheck:
         found = self.library()

@@ -120,6 +120,60 @@
   cursor: crosshair;
 }
 
+.fb-touchkeys {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-hud);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.fb-touchkey {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border-light);
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  color: var(--text-primary);
+  touch-action: manipulation;
+}
+
+.fb-touchkey:active {
+  background: var(--accent-color-dim);
+}
+
+.fb-stick {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+  border: 1px solid var(--border-light);
+  z-index: var(--z-hud);
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  opacity: 0.7;
+}
+
+.fb-stick.is-held {
+  opacity: 1;
+}
+
+.fb-stick-knob {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  pointer-events: none;
+}
+
 .ui-hud-show {
   min-width: calc(var(--cell-w) * 2);
   justify-content: flex-start;

@@ -2,6 +2,11 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The Quarter grid step, and FREE reads back · 0.27.0 (app/connect/grid.py, app/core/settings.py, app/ldraw/formblocks.py, app/cmd/commands/switches.py, app/cmd/commands/view_switches.py; issue #37)
+
+- `GridStep.QUARTER` is `Step(5.0, 4.0)`: a quarter of a stud across and half a plate up, for Nanoblock. `GRID_STEPS` lists it between plate and fine, and the command catalogue was regenerated with `setup/agents.py sync`.
+- `0 !FORMBLOCKS SNAP` wrote FREE but the reader's `GRIDS` did not list it, so a model saved on the free grid came back with its snap line refused. `GRIDS` is now STUD, PLATE, QUARTER, FINE, FREE (spec/LDRAW.md updated).
+
 ## Favourite folders, and favourites exported and imported · 0.26.0 (app/core/settings.py, app/cmd/commands/favourites.py, app/automation/granted.py, app/automation/mcp.py)
 
 - `favourite_folders` is a setting beside `favourite_parts`: at most 200 folders of `{id, name, open, parts}`, unique ids, names of 1 to 80 characters with their spaces tidied, and a part in two folders kept in the first. `favourite_parts` remains the flat list of every favourite, so an older settings file needs no migration and an older FormBlocks keeps the new key untouched in `extra`. A folder's part that is no longer a favourite is ignored when read (`favourites.tree`), never deleted behind the person's back.

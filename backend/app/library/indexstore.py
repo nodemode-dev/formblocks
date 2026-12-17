@@ -29,9 +29,11 @@ def fingerprint(check: LibraryCheck) -> str:
     digest.update(f"{FORMAT}\n{check.root.resolve()}\n".encode())
     for folder in (check.config, check.subparts, check.primitives, check.low_res, check.high_res):
         digest.update(f"{_stat_line(folder)}\n".encode())
-    if check.parts is not None:
+    for parts in (check.parts, check.own_parts):
+        if parts is None:
+            continue
         rows = []
-        with os.scandir(check.parts) as entries:
+        with os.scandir(parts) as entries:
             for entry in entries:
                 if entry.is_file():
                     info = entry.stat()

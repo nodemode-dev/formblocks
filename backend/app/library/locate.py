@@ -8,6 +8,7 @@ from pathlib import Path
 ENV_VAR = "FORMBLOCKS_LDRAW_DIR"
 CONFIG_FILE = "ldconfig.ldr"
 MANAGED_FOLDER = ("library", "ldraw")
+OWN_FOLDER = "my-parts"
 EXPLICIT = frozenset({"setting", "environment"})
 
 
@@ -36,6 +37,8 @@ class LibraryCheck:
     low_res: Path | None = None
     high_res: Path | None = None
     models: Path | None = None
+    own_parts: Path | None = None
+    own_primitives: Path | None = None
 
     @property
     def complete(self) -> bool:
@@ -55,6 +58,7 @@ class LibraryCheck:
             "low_res": self.low_res is not None,
             "high_res": self.high_res is not None,
             "models": self.models is not None,
+            "own_parts": self.own_parts is not None,
         }
 
 
@@ -95,6 +99,17 @@ def check_folder_or_inner(folder: Path | str) -> LibraryCheck:
 
 def managed_folder(data_dir: Path) -> Path:
     return Path(data_dir).joinpath(*MANAGED_FOLDER)
+
+
+def own_folder(data_dir: Path) -> Path:
+    return Path(data_dir) / OWN_FOLDER
+
+
+def add_own(check: LibraryCheck, data_dir: Path) -> LibraryCheck:
+    own = own_folder(data_dir)
+    check.own_parts = _dir(own, "parts")
+    check.own_primitives = _dir(own, "p")
+    return check
 
 
 def usual_places() -> list[Path]:

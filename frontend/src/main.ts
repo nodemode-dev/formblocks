@@ -1,26 +1,16 @@
-import './ui/boot-scale';
-import { startApp } from './app';
-import './ui/themes';
-import './ui/topbar';
-import './ui/menu';
-import './ui/desktop';
-import './ui/doc-tabs';
-import './ui/home';
-import './ui/side-panel';
-import './ui/model-view';
-import './ui/status';
-import './ui/desktop-entry';
-import './ui/interface-size';
-import './ui/overlaps';
-import './dock-adapter';
-import { claimKey } from './io/api';
-import { onShellMounted } from './ui/shell';
-import { onAndroid, startAndroid } from './ui/android';
-import { q, setText } from './ui/dom';
-import { openModel } from './ui/file-actions';
+import { startLanguage, startPageTranslator, translateStrings } from './ui/i18n';
+import { S } from './ui/strings';
 import { A } from './ui/suite-strings';
+import { FS } from './ui/favourites-strings';
+import { HS } from './ui/hide-strings';
+import { I } from './ui/model-info-strings';
+import { P } from './ui/panel-strings';
+import { R } from './ui/render-strings';
+import { SM } from './ui/submodel-strings';
+import { WORDS } from './ui/palette/strings';
+import { STRINGS } from './dock/strings';
 
-startAndroid((path) => { void openModel(path); });
-onShellMounted(({ hosts }) => { if (onAndroid()) setText(q(hosts.main, '.ui-no-webgl'), A.android.noView); });
-
-void claimKey().finally(startApp);
+void startLanguage()
+  .then(() => { for (const s of [S, A, FS, HS, I, P, R, SM, WORDS, STRINGS]) translateStrings(s); })
+  .then(() => import('./start'))
+  .then(startPageTranslator);

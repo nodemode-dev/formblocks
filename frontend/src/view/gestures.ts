@@ -62,6 +62,8 @@ const WHEEL = 0.0015;
 
 export class Gestures {
   private press: Press | null = null;
+  private readonly fingers = new Map<number, { x: number; y: number }>();
+  private pinch: { d: number; mx: number; my: number } | null = null;
   private lastX = 0;
   private lastY = 0;
   private readonly off: Array<() => void> = [];
@@ -182,7 +184,47 @@ export class Gestures {
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
 
+  /** Two fingers on the view: spread or close them to zoom about their middle, move them together to pan. A second
+   *  finger ends whatever the first one started, so a pinch never also moves or picks a part. */
+  private pinchPoint(): { d: number; mx: number; my: number } {
+    const [a, b] = [...this.fingers.values()];
+    return { d: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+  }
+
+  private touchDown(e: PointerEvent): boolean {
+    if (e.pointerType !== 'touch') return false;
+    this.fingers.set(e.pointerId, this.at(e));
+    if (this.fingers.size !== 2) return this.pinch !== null;
+    if (this.press) {
+      this.drop();
+      if (this.el.hasPointerCapture(this.press.id)) this.el.releasePointerCapture(this.press.id);
+      this.press = null;
+    }
+    this.pinch = this.pinchPoint();
+    return true;
+  }
+
+  private touchMove(e: PointerEvent): boolean {
+    if (e.pointerType !== 'touch' || !this.fingers.has(e.pointerId)) return false;
+    this.fingers.set(e.pointerId, this.at(e));
+    const was = this.pinch;
+    if (!was || this.fingers.size < 2) return was !== null;
+    const now = this.pinchPoint();
+    if (Math.abs(now.d - was.d) > 0.5) this.h.zoomAt(was.d / now.d, now.mx, now.my);
+    if (now.mx !== was.mx || now.my !== was.my) this.h.pan(now.mx - was.mx, now.my - was.my);
+    this.pinch = now;
+    return true;
+  }
+
+  private touchUp(e: PointerEvent): boolean {
+    if (e.pointerType !== 'touch' || !this.fingers.delete(e.pointerId)) return false;
+    if (!this.pinch) return false;
+    if (this.fingers.size === 0) this.pinch = null;
+    return true;
+  }
+
   private down(e: PointerEvent): void {
+    if (this.touchDown(e)) return;
     if (this.press) return;
     const { x, y } = this.at(e);
     const mods: Mods = { shift: e.shiftKey, toggle: e.ctrlKey || e.metaKey };
@@ -211,6 +253,7 @@ export class Gestures {
   }
 
   private move(e: PointerEvent): void {
+    if (this.touchMove(e)) return;
     const { x, y } = this.at(e);
     this.lastX = x;
     this.lastY = y;
@@ -250,6 +293,7 @@ export class Gestures {
   }
 
   private up(e: PointerEvent): void {
+    if (this.touchUp(e)) return;
     const p = this.press;
     if (!p || p.id !== e.pointerId) return;
     this.press = null;
@@ -294,6 +338,8 @@ export class Gestures {
   private cancel(): void {
     this.drop();
     this.press = null;
+    this.fingers.clear();
+    this.pinch = null;
   }
 
   private wheel(e: WheelEvent): void {
