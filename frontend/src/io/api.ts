@@ -7,13 +7,14 @@ export interface ModelDoc extends DocState { model: { main: Submodel; submodels:
 export interface DocChanges extends DocState { since: number; reset: boolean; doc?: ModelDoc; added: Placement[]; changed: Placement[]; removed: string[]; submodels: SubmodelInfo[]; removedSubmodels: string[]; order?: string[]; mainKey?: string }
 export interface Health { ok: boolean; version?: string }
 
-export type GridStep = 'stud' | 'plate' | 'fine' | 'free';
+export type GridStep = 'stud' | 'plate' | 'quarter' | 'fine' | 'free';
 export interface Settings { grid_step: GridStep; snap: boolean; overlap: boolean; quality: string; favourite_colours: number[]; [key: string]: unknown }
 export interface SettingsAnswer { settings: Settings; defaults: Settings; notice: string }
 
 export interface LibraryFetch { running: boolean; stage: string; done: number; total: number | null; outcome: string; error: string }
 export interface LibraryCard { address: string; size: number | null; size_text: string; licence: string; licence_urls: string[]; consent: string; attribution: string }
 export interface ShadowCard { address: string; licence: string; what: string; caution: string; consent: string; attribution: string }
+export interface OwnParts { folder: string; parts: number; subparts: number; primitives: number }
 export interface ShadowStatus { installed: boolean; folder: string | null; source: string | null; files: number; fetch: LibraryFetch; card: ShadowCard }
 export interface LibraryStatus { found: boolean; folder: string | null; update: string; index_ready: boolean; indexing: boolean; parts: number | null; fetch: LibraryFetch; card: LibraryCard; consent: string; attribution: string }
 
@@ -133,6 +134,18 @@ export async function call<T>(method: string, path: string, body?: unknown, wait
   return await res.json() as T;
 }
 
+/** Sends a file the person picked as the request's body, for the routes that take one file at a time. */
+export async function upload<T>(path: string, file: Blob): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, { method: 'POST', headers: { ...keyHeaders(), 'Content-Type': 'application/octet-stream' }, body: file });
+  } catch {
+    throw new ApiError(0, 'The engine is not reachable');
+  }
+  if (!res.ok) throw await failure(res);
+  return await res.json() as T;
+}
+
 export async function bytes(path: string): Promise<ArrayBuffer> {
   let res: Response;
   try {
@@ -169,6 +182,10 @@ export const api = {
   shadowFetch: (address: string, licence: string): Promise<unknown> => call('POST', '/api/shadow/fetch', { consent: { address, licence } }),
   shadowUse: (path: string | null): Promise<ShadowStatus> => call('POST', '/api/shadow/use', { path }),
   shadowRemove: (): Promise<ShadowStatus> => call('POST', '/api/shadow/remove'),
+  shadowArchive: (file: Blob): Promise<ShadowStatus> => upload('/api/shadow/archive', file),
+  ownParts: (): Promise<OwnParts> => call('GET', '/api/library/own'),
+  ownAdd: (name: string, file: Blob): Promise<OwnParts & { added: number }> => upload(`/api/library/own?name=${encodeURIComponent(name)}`, file),
+  ownRemove: (): Promise<OwnParts> => call('POST', '/api/library/own/remove'),
   preview,
   colours: (): Promise<ColourTable> => call('GET', '/api/colours'),
   part: (name: string): Promise<PartInfo> => call('GET', `/api/parts/${part(name)}`),

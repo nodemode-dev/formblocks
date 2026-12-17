@@ -62,6 +62,24 @@ async def use(request: Request, body: UseBody) -> dict:
         raise HTTPException(status_code=422, detail=str(exc))
 
 
+ARCHIVE_MAX = 512 * 1024 * 1024
+
+
+@router.post("/archive")
+async def archive(request: Request) -> dict:
+    if asked_by(request) == "agent":
+        raise HTTPException(status_code=403, detail="Only the person can add the shadow library, from a zip they pick.")
+    if int(request.headers.get("content-length") or 0) > ARCHIVE_MAX:
+        raise HTTPException(status_code=413, detail="That zip is larger than 512 MB.")
+    data = await request.body()
+    try:
+        return await run_in_threadpool(shadow_host.add_archive, data)
+    except shadow_host.UseError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except shadow_host.Busy as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+
+
 @router.post("/remove")
 async def remove(request: Request) -> dict:
     if asked_by(request) == "agent":

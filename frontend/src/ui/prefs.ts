@@ -1,5 +1,5 @@
 import { openOutsideAgents } from '../dock-outside';
-import { api, type GridStep, type ShadowStatus } from '../io/api';
+import { api, type GridStep, type OwnParts, type ShadowStatus } from '../io/api';
 import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
 import { chordsOf, comboOf, commands, keyLabel, keySpoken, systemKey, type KeyMap, type WindowCommand } from './commands';
@@ -643,7 +643,42 @@ class Preferences extends Dialog {
     };
     library.onChange(paint);
     paint();
+    this.own();
     this.shadow();
+  }
+
+  /** Parts of the person's own, picked as files (the system's picker on Android), copied beside the library. */
+  private own(): void {
+    const O = T.own;
+    const state = el('<div class="ui-pref-value"></div>');
+    const pick = el<HTMLInputElement>('<input type="file" multiple accept=".dat,.ldr,.zip" hidden>');
+    const add = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${O.add}</button>`);
+    const remove = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${O.remove}</button>`);
+    const addBox = el('<div class="ui-card-row"></div>');
+    addBox.append(add, pick);
+    this.rows('library').append(
+      row('own parts custom nanoblock unofficial add import android', O.label, O.note, addBox),
+      row('own parts remove custom', O.removeLabel, O.removeNote, remove),
+    );
+    const paint = (s: OwnParts): void => {
+      const any = s.parts + s.subparts + s.primitives > 0;
+      setText(state, any ? fill(O.count, { parts: String(s.parts), subparts: String(s.subparts), primitives: String(s.primitives), folder: s.folder }) : O.none);
+      remove.disabled = !any;
+    };
+    addBox.append(state);
+    add.addEventListener('click', () => pick.click());
+    pick.addEventListener('change', () => {
+      const files = Array.from(pick.files ?? []);
+      pick.value = '';
+      if (!files.length) return;
+      add.disabled = true;
+      let added = 0;
+      void files.reduce<Promise<void>>((chain, f) => chain.then(() => api.ownAdd(f.name, f).then((s) => { added += s.added; paint(s); })), Promise.resolve())
+        .then(() => { notice(fill(O.added, { n: String(added) }), 'ok'); void library.refresh(); }, noticeError)
+        .finally(() => { add.disabled = false; });
+    });
+    remove.addEventListener('click', () => { void api.ownRemove().then((s) => { paint(s); notice(O.removed, 'ok'); void library.refresh(); }, noticeError); });
+    void api.ownParts().then(paint, () => undefined);
   }
 
   private shadow(): void {

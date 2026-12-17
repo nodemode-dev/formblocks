@@ -230,14 +230,21 @@ class PartIndex:
         return sorted(chosen, key=lambda entry: (natural_key(entry.description), natural_key(entry.number)))
 
 
-def _top_level_parts(check: LibraryCheck) -> list[Path]:
-    if check.parts is None:
+def _dat_files(folder: Path | None) -> list[Path]:
+    if folder is None:
         return []
-    with os.scandir(check.parts) as entries:
-        return sorted(
-            (Path(entry.path) for entry in entries if entry.is_file() and entry.name.lower().endswith(".dat")),
-            key=lambda path: path.name.lower(),
-        )
+    try:
+        with os.scandir(folder) as entries:
+            return [Path(entry.path) for entry in entries if entry.is_file() and entry.name.lower().endswith(".dat")]
+    except OSError:
+        return []
+
+
+def _top_level_parts(check: LibraryCheck) -> list[Path]:
+    official = _dat_files(check.parts)
+    taken = {path.name.lower() for path in official}
+    own = [path for path in _dat_files(check.own_parts) if path.name.lower() not in taken]
+    return sorted([*official, *own], key=lambda path: path.name.lower())
 
 
 def build_index(check: LibraryCheck, progress: Progress | None = None, workers: int = 8, fingerprint: str = "") -> PartIndex:

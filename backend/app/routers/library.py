@@ -1,10 +1,10 @@
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from app.core import guard
 from app.library import ConsentRequired, FetchConsent, FetchError
-from app.services import library_host
+from app.services import library_host, own_parts
 
 router = APIRouter(tags=["library"])
 AGENT_HEADER = "x-formblocks-agent"
@@ -77,6 +77,36 @@ async def use(body: UseBody) -> dict:
         return await run_in_threadpool(library_host.use, body.path)
     except library_host.UseError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+
+
+OWN_MAX = 512 * 1024 * 1024
+
+
+@router.get("/own")
+async def own_status() -> dict:
+    return await run_in_threadpool(own_parts.status)
+
+
+@router.post("/own")
+async def own_add(request: Request, name: str = Query(max_length=300)) -> dict:
+    if asked_by(request) == "agent":
+        raise HTTPException(status_code=403, detail="Only the person can add parts of their own, from files they pick.")
+    if int(request.headers.get("content-length") or 0) > OWN_MAX:
+        raise HTTPException(status_code=413, detail="That file is larger than 512 MB.")
+    data = await request.body()
+    if len(data) > OWN_MAX:
+        raise HTTPException(status_code=413, detail="That file is larger than 512 MB.")
+    try:
+        return await run_in_threadpool(own_parts.add, [(name, data)])
+    except own_parts.ImportError_ as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.post("/own/remove")
+async def own_remove(request: Request) -> dict:
+    if asked_by(request) == "agent":
+        raise HTTPException(status_code=403, detail="Only the person can remove their own parts.")
+    return await run_in_threadpool(own_parts.remove)
 
 
 @router.get("/status")

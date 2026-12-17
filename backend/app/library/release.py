@@ -17,7 +17,7 @@ def newest(updates: Iterable[str]) -> str:
 
 
 def library_files(check: LibraryCheck) -> list[Path]:
-    folders = [check.parts, check.subparts, check.primitives, check.low_res, check.high_res]
+    folders = [check.parts, check.subparts, check.primitives, check.low_res, check.high_res, check.own_parts, check.own_primitives]
     files: list[Path] = []
     for folder in folders:
         if folder is None:
