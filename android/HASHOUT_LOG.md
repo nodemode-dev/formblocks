@@ -2,6 +2,13 @@
 
 Living record of decisions for FormBlocks for Android, newest first. Read before editing.
 
+## All files access and the library in Documents/FormBlocks · 0.28.0 (AndroidManifest.xml, Engine.kt, Files.kt, MainActivity.kt; issue #37 follow-up)
+
+- The manifest declares `MANAGE_EXTERNAL_STORAGE` (with `tools:ignore="ScopedStorage"`, the lint note about Google Play's policy; these APKs are sideloaded). Declaring it grants nothing: the person turns on All files access for FormBlocks in Android's settings, and until then the app behaves exactly as 0.27.0.
+- `Files.documents()` is `Documents/FormBlocks` on the primary shared storage, from `Environment.getExternalStoragePublicDirectory`, deprecated for writing through MediaStore but still the path of that folder; `Files.allFiles()` is `Environment.isExternalStorageManager()`. `Engine.kt` passes both to `formblocks_android.start`, which decides where the library is for that run (see `../backend/HASHOUT_LOG.md`).
+- The bridge gains `filesAccess` (whether access is held) and `filesAllow`, which opens `Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION` with `package:ai.nodemode.formblocks`, the page for FormBlocks alone, and falls back to the list page `ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION` where a device has no per-app page. The answer is read with `isExternalStorageManager()` when the person comes back, since that page returns no result code worth trusting.
+- Saving is unchanged: every save still goes through `ACTION_CREATE_DOCUMENT`. This changes only where the library is read from.
+
 ## FormBlocks for Android · 0.25.0 (the whole folder, ../setup/build_android, ../setup/android_wheels.py, ../setup/notices_android.py, ../backend/formblocks_android.py)
 
 - The shell is FormPDF's frame as CONTRACTS C5 lays it out (Kotlin, Chaquopy 17.2.0 with Python 3.13, a WebView on the engine's own loopback address; AGP 8.13.2, Kotlin 2.2.21, Gradle 8.14.3, Java 17, minSdk 34, target and compile SDK 35, arm64-v8a), with FormBlocks' names, engine entry and file types. The application id is `ai.nodemode.formblocks`, formcompiler's `catalog.identifier`.

@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.FileObserver
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.view.InputDevice
 import android.view.View
 import android.view.ViewGroup
@@ -64,6 +65,13 @@ class MainActivity : AppCompatActivity() {
     private val allow = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         asking?.let { done(it, if (granted) "yes" else "") }
         asking = null
+    }
+
+    private var granting: String? = null
+
+    private val filesAccess = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        granting?.let { done(it, if (Files.allFiles()) "yes" else "") }
+        granting = null
     }
 
     private val devices = object : InputManager.InputDeviceListener {
@@ -417,6 +425,32 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun termuxStart(token: String, id: String) = onOurs(token) {
             done(token, if (Termux.start(this@MainActivity, id)) "ok" else "")
+        }
+
+        @JavascriptInterface
+        fun filesAccess(token: String) = onOurs(token) {
+            done(token, if (Files.allFiles()) "yes" else "")
+        }
+
+        @JavascriptInterface
+        fun filesAllow(token: String) = onOurs(token) {
+            if (Files.allFiles()) {
+                done(token, "yes")
+                return@onOurs
+            }
+            granting?.let { done(it, "") }
+            granting = token
+            val mine = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", packageName, null))
+            try {
+                filesAccess.launch(mine)
+            } catch (_: ActivityNotFoundException) {
+                try {
+                    filesAccess.launch(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                } catch (_: ActivityNotFoundException) {
+                    granting = null
+                    done(token, "")
+                }
+            }
         }
     }
 }
