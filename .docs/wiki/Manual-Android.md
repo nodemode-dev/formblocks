@@ -14,7 +14,15 @@ The 3D view needs WebGL 2; without it the rest of the window works and the view 
 
 ## Touch in the 3D view
 
-The view's camera controls are the mouse and trackpad ones in [[Manual-Shortcuts]]. There are no touch gestures of their own yet (two-finger pinch and pan, a virtual joystick, on-screen keys); issue 37 asks for them. A mouse, touchpad or keyboard on DeX or a Chromebook gives the full set of controls.
+Up to v0.26.0 the view's camera controls are the mouse and trackpad ones in [[Manual-Shortcuts]]. From v0.27.0:
+
+- Pinch with two fingers to zoom, and drag with two fingers to pan.
+- Hold the round stick at the lower left and push it to turn the view; the further you push, the faster it turns.
+- The round keys at the lower right are Turn, Tip Up, Duplicate, Delete and Step Back, the same as their keyboard keys.
+- To add parts of your own, use Preferences, Library, **Add Parts...** and pick .dat, .ldr or .zip files; for the shadow library, **Choose Zip...**. Android keeps the library in the app's private folder, so these are the way in.
+- Preferences, General, **Language** sets the interface language at the next start, including Simplified and Traditional Chinese.
+
+A mouse, touchpad or keyboard on DeX or a Chromebook gives the full set of controls.
 
 ## The parts library
 

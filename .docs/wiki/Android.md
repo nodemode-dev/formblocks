@@ -27,7 +27,9 @@ FormBlocks for Android (since v0.25.0) is the same window and engine as the desk
 | Opening files | `.fblk` and LDraw files from other apps (View, Send) or the open sheet, copied in from `content:` addresses only, at most 1 GiB, into an Inbox folder |
 | Saving and exporting | Every save goes through `ACTION_CREATE_DOCUMENT`, Android's save sheet; the engine writes into a staging folder and the app copies the finished file to the place chosen |
 | Layouts | `window.__FORM_PLATFORM__`: desktop (1024 dp or wider with a mouse), tablet (600 dp), phone; touch-sized controls on tablet and phone; the menu row scrolls sideways |
-| Touch in the 3D view | The view's camera controls are the mouse and trackpad ones; there are no touch-specific orbit, pinch or joystick gestures in the code yet (issue 37 asks for them) |
+| Touch in the 3D view | Up to v0.26.0 the camera controls are the mouse and trackpad ones. From v0.27.0 (issue 37): two-finger pinch zooms and two-finger drag pans (`frontend/src/view/gestures.ts`); on a coarse pointer an orbit stick turns the view (joystick.ts beside gestures.ts) and touch keys run Turn, Tip Up, Duplicate, Delete and Step Back (touch-keys.ts in frontend/src/ui) |
+| Files you add | From v0.27.0 (issue 37): Preferences, Library, Add Parts and the shadow library's Choose Zip take files through the system picker, because the library sits in the app's private folder, which needs root to reach |
+| Language | From v0.27.0: Preferences, General, Language, 30 languages, or the device's language when there is a table for it |
 | Agents | Claude Code, Codex, OpenCode and Grok Build in Termux (Run commands permission and `allow-external-apps=true`); Ollama by its address; the Assistant |
 | Not available, each saying so | Terminal tabs and agent programs in the dock, Chat with Claude Code, Send to FormShot, laying out a manual with FormDesign; the build movie is saved as PNG frames |
 
