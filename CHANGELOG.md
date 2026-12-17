@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.28.0 · 2026-12-17
+
+The twenty-eighth version follows up issue 37: on Android the library can live in a folder a file manager can reach.
+
+Added
+
+- **Library in Documents/FormBlocks (Android):** Preferences, Library, Keep the library in Documents/FormBlocks copies the parts library, your own parts and the shadow library to Documents/FormBlocks, where a file manager can open, add and change files, and FormBlocks uses that folder from its next start. Android first asks you to allow All files access for FormBlocks, which it needs to read files a file manager put there; without it nothing changes and Add Parts and Choose Zip keep working. Turning it off copies everything back to FormBlocks' own folder and leaves Documents/FormBlocks for you to keep or delete. Settings, keys and caches always stay private, and saving still goes through Android's save sheet (issue 37).
+
 ## v0.27.0 · 2026-12-17
 
 The twenty-seventh version answers issue 37: FormBlocks on a tablet or phone, parts of your own on Android, a grid for Nanoblock, and the interface in 30 languages.
