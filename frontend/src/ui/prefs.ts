@@ -18,6 +18,8 @@ import { providersPage } from './providers-page';
 import { realisticRows } from './render-prefs';
 import { runCommand } from './run';
 import { fadeOn, onFade, setFade } from './step-strip';
+import { chosenLanguage, languages, saveLanguage } from './i18n';
+import { isLang } from './i18n/langs';
 import { S, fill } from './strings';
 import { A } from './suite-strings';
 import { ACCENTS, accentHex, DEFAULT_ACCENT, DEFAULT_THEME, THEMES } from './theme-list';
@@ -201,7 +203,12 @@ class Preferences extends Dialog {
     overlap.addEventListener('change', () => { void runCommand('overlap.set', { on: overlap.checked }).then(() => settings.refresh()); });
     const nested = toggle(T.nested.label);
     nested.addEventListener('change', () => { void runCommand('overlap.nested', { on: nested.checked }).then(() => settings.refresh()); });
+    const lang = choice(T.language.label, languages().map(([code, name]) => [code, name]));
+    lang.dataset.noI18n = '';
+    lang.value = chosenLanguage();
+    lang.addEventListener('change', () => { if (isLang(lang.value)) { saveLanguage(lang.value); notice(T.language.saved, 'ok'); } });
     this.rows('general').append(
+      row('language translation chinese interface locale', T.language.label, T.language.note, lang),
       row('drop', T.keep.label, T.keep.note, keep),
       row('snap', T.snap.label, T.snap.note, snap),
       row('grid', T.grid.label, T.grid.note, grid),
