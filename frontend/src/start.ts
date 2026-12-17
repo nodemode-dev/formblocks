@@ -8,6 +8,7 @@ import './ui/doc-tabs';
 import './ui/home';
 import './ui/side-panel';
 import './ui/model-view';
+import './ui/touch-keys';
 import './ui/status';
 import './ui/desktop-entry';
 import './ui/interface-size';

@@ -413,6 +413,10 @@ export const S = {
     reset: 'Reset display',
     more: 'More settings',
   },
+  touch: {
+    bar: 'Touch keys',
+    turnUp: 'Tip Up',
+  },
   cube: {
     label: 'View cube',
     look: 'Look from here: a face, an edge or a corner',

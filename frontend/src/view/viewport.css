@@ -120,6 +120,32 @@
   cursor: crosshair;
 }
 
+.fb-touchkeys {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-hud);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.fb-touchkey {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border-light);
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  color: var(--text-primary);
+  touch-action: manipulation;
+}
+
+.fb-touchkey:active {
+  background: var(--accent-color-dim);
+}
+
 .fb-stick {
   position: absolute;
   left: var(--space-4);
