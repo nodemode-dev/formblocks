@@ -10,6 +10,8 @@ The full walk through is `docs/MANUAL.md` in the repository. This page is the ma
 
 ## Tools, hiding and menus
 
+- **Menu bar (since 0.20.0):** File, Edit, View, Select, Model, Step, Window and Help, each opening with a search box that finds any command, the window's and the engine's. On macOS in the desktop app the menus are in the system menu bar; on Linux and Windows FormBlocks draws its own titlebar with the menus and window buttons.
+- **Tabs and Home (since 0.21.0):** a tab per open model (Ctrl+T, up to 24), each with its own undo; the house button or Ctrl+Shift+H opens Home with recent models, starters and examples.
 - **Top bar:** beside the file buttons sits a row of tool buttons: Stamp (C), Brush (B), Sampler (I), Move Handles (M), Pivot Tool (J), Hide Tool (K) and Next Pick Mode (Q). Below 1152 pixels wide the row folds into one Tools button with the same list.
 - **Hide tool:** press K, then click parts or drag a box to hide what it touches; K, V or Esc stops. **Show all (n)** at the viewport's top right brings them all back. A `.fblk` file keeps what is hidden; `.ldr` and `.mpd` do not.
 - **Right-click menu:** a right click without a drag opens actions for the part (copy, cut, paste here, duplicate, delete, hide, hide others, select attached, select same part and colour, take its colour, details) or, over empty space, for the view. Shift+F10 or the menu key opens it from the keyboard.
@@ -36,3 +38,7 @@ The overlap check compares the parts' real shapes: parts overlap when they cut m
 ## The Info tab
 
 The model's name, description, author and licence (editable, each change one undo step), its counts and size, its file, and the parts the library lacks.
+
+## Later additions
+
+Build Tools (Shift+B), Play Build (Shift+P), Make Building Manual (Ctrl+Shift+M) with its manual layout, the Realistic Viewport, Render Image, the Floor, Grid, Limits and Absolute or Relative switches in the status bar, Mirror Copy and Favourite folders came after the walk above; the manual pages ([[User-Manual]]) cover them.

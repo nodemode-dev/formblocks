@@ -4,7 +4,7 @@ FormBlocks builds with the LDraw Parts Library, the open collection of brick sha
 
 ## What is fetched, and from where
 
-One archive, about 147 MB, from `https://library.ldraw.org/library/updates/complete.zip`. It holds the `parts` and `p` folders, the colour file `LDConfig.ldr` and the library's `CAreadme.txt`. FormBlocks contacts `library.ldraw.org` for three things only: to fetch that archive, to ask the server how big it is (a request that downloads nothing), and, when you choose **Check for an update**, to ask whether a newer archive is offered. It never checks for an update by itself, and the engine has no account and no telemetry.
+One archive, about 147 MB, from `https://library.ldraw.org/library/updates/complete.zip`. It holds the `parts` and `p` folders, the colour file `LDConfig.ldr` and the library's CAreadme.txt. FormBlocks contacts `library.ldraw.org` for three things only: to fetch that archive, to ask the server how big it is (a request that downloads nothing), and, when you choose **Check for an update**, to ask whether a newer archive is offered. It never checks for an update by itself, and the engine has no account and no telemetry.
 
 ## Licence
 
@@ -20,7 +20,15 @@ Give FormBlocks a folder that holds `parts`, `p` and `LDConfig.ldr`, on the card
 
 ## Where a fetched library goes
 
-Into `library/` inside the data folder: the downloaded archive, the unpacked `ldraw` folder, a manifest naming the release, and an index of the library's roughly 20,000 listed parts that the engine builds once and searches on every keystroke. Part meshes (the triangles and edge lines of a part, with its sub-files flattened) are kept in `meshes/`, keyed by the library update, so each part is flattened once.
+Into a library folder inside the data folder: the downloaded archive, the unpacked `ldraw` folder, a manifest naming the release, and an index of the library's roughly 20,000 listed parts that the engine builds once and searches on every keystroke. Part meshes (the triangles and edge lines of a part, with its sub-files flattened) are kept in a meshes folder there, keyed by the library update, so each part is flattened once.
+
+## Custom parts
+
+Parts made in other LDraw editors are read as library parts: their `.dat` files are indexed with the rest when they sit in the library folder in use. Since 0.26.0 a custom part whose triangle or quad lines carry texture numbers after the points draws its faces and keeps those numbers when written back, and a file that starts with a `0 FILE` line takes its category from the title on the next line (the index is rebuilt once to move such parts). On Android the data folder, and a library fetched there, live in the app's private storage, where a person cannot add files by hand on a device that is not rooted (issue 37 asks for a way); whether a library folder elsewhere on the device can be used has not been checked.
+
+## The shadow library
+
+Preferences, Library and agents has an optional **Shadow library**: community-made connection data for parts. Nothing is read until you fetch it after its own consent, or choose a folder of yours. The engine side is `backend/app/routers/shadow.py`, `backend/app/services/shadow_host.py` and `backend/app/connect/shadow.py`. `docs/MANUAL.md` notes that its data was mapped from the line syntax and checked against test files only; the real library has not been read here.
 
 ## Commands
 
