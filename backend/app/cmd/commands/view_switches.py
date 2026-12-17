@@ -69,7 +69,7 @@ def marks_toggle(doc) -> dict:
     return _flip("overlap_marks")
 
 
-@command("grid.next", "Next Grid Step", "Go to the next grid step after the engine's own: stud, plate, fine, free, then stud again. Kept as the person's setting.", kind="view")
+@command("grid.next", "Next Grid Step", "Go to the next grid step after the engine's own: stud, plate, quarter, fine, free, then stud again. Kept as the person's setting.", kind="view")
 def grid_next(doc) -> dict:
     return _next("grid_step", settings.GRID_STEPS)
 

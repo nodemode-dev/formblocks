@@ -1,8 +1,8 @@
 import { api, type GridStep, type Settings } from './api';
 import { live } from './live';
 
-export const GRID_STEPS: GridStep[] = ['stud', 'plate', 'fine', 'free'];
-export const GRID_LDU: Record<GridStep, { across: number; up: number }> = { stud: { across: 20, up: 8 }, plate: { across: 10, up: 8 }, fine: { across: 1, up: 1 }, free: { across: 1, up: 1 } };
+export const GRID_STEPS: GridStep[] = ['stud', 'plate', 'quarter', 'fine', 'free'];
+export const GRID_LDU: Record<GridStep, { across: number; up: number }> = { stud: { across: 20, up: 8 }, plate: { across: 10, up: 8 }, quarter: { across: 5, up: 4 }, fine: { across: 1, up: 1 }, free: { across: 1, up: 1 } };
 export const roundsTo = (step: GridStep, ldu: number): number => (step === 'free' ? 0.001 : ldu);
 
 const FIRST: Settings = { grid_step: 'stud', snap: true, overlap: false, quality: 'standard', favourite_colours: [] };

@@ -10,6 +10,7 @@ from .vec import Pose, Vec3, apply, round_to, tidy
 class GridStep(StrEnum):
     STUD = "stud"
     PLATE = "plate"
+    QUARTER = "quarter"
     FINE = "fine"
     FREE = "free"
 
@@ -23,6 +24,7 @@ class Step:
 STEPS: dict[GridStep, Step] = {
     GridStep.STUD: Step(20.0, 8.0),
     GridStep.PLATE: Step(10.0, 8.0),
+    GridStep.QUARTER: Step(5.0, 4.0),
     GridStep.FINE: Step(1.0, 1.0),
     GridStep.FREE: Step(0.0, 0.0),
 }

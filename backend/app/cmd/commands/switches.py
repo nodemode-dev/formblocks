@@ -48,7 +48,7 @@ def snap_set(doc, on: bool) -> dict:
     "grid.step",
     "Grid Step",
     "Choose the grid step: stud (20 LDU across, 8 up), plate (10 across, 8 up), fine (1 and 1) or free (no rounding: a dragged part goes exactly where the pointer puts it, and an arrow nudge moves 1 LDU). Kept as the person's setting.",
-    params=(Param("step", "string", "stud, plate, fine or free.", True, 10),),
+    params=(Param("step", "string", "stud, plate, quarter, fine or free.", True, 10),),
     kind="view",
 )
 def grid_step(doc, step: str) -> dict:

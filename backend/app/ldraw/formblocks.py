@@ -16,7 +16,7 @@ VIEWS_LAYOUT = 2
 PERSPECTIVE = "PERSPECTIVE"
 ORTHOGRAPHIC = "ORTHOGRAPHIC"
 PROJECTIONS = (PERSPECTIVE, ORTHOGRAPHIC)
-GRIDS = ("STUD", "PLATE", "FINE")
+GRIDS = ("STUD", "PLATE", "QUARTER", "FINE", "FREE")
 UNKNOWN_RELEASE = "unknown"
 
 _RELEASE = re.compile(r"\d{4}-\d{2}")
@@ -247,7 +247,7 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
         return SavedView(projection=found[0], fov=n[0], position=(n[1], n[2], n[3]), focus=(n[4], n[5], n[6]), up=(n[7], n[8], n[9]), name=" ".join(name.split()), **common)
     if word == "SNAP":
         if len(words) != 2 or words[0] not in ("ON", "OFF") or words[1] not in GRIDS:
-            raise _fail(line_no, "ON or OFF, then STUD, PLATE or FINE after SNAP", after)
+            raise _fail(line_no, "ON or OFF, then STUD, PLATE, QUARTER, FINE or FREE after SNAP", after)
         return Snap(on=words[0] == "ON", grid=words[1], **common)
     if word == "COLOUR":
         if len(words) != 1:
