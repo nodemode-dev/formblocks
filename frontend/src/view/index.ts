@@ -23,6 +23,7 @@ import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
 import { attachDial } from './turn-wire';
 import { MoveHandles } from './move-handles';
+import { attachJoystick, wantsStick } from './joystick';
 import { JoinMarks, joinPort, ringPort } from './join-marks';
 import { othersOf, paneRects, passiveRig, ViewCube, type CubeWords, type Layout, type Pane, type Rect } from './panes';
 
@@ -312,6 +313,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   scene.add(drags.group);
   const dial = attachDial({ host, canvas, scene, rig, model, ink, size: () => ({ width, height }), invalidate });
   const handles = new MoveHandles({ scene, canvas, rig, model, ink, size: () => ({ width, height }), invalidate });
+  const stick = wantsStick() ? attachJoystick(host, { orbit: (dx, dy) => rig.orbit(dx, dy), invalidate }, 'Turn the view') : null;
   const joins = new JoinMarks(ink, invalidate);
   scene.add(joins.group);
   const rayOf = (x: number, y: number): PointerRay => {
@@ -601,6 +603,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       themeWatch.disconnect();
       gestures.dispose();
       dial.dispose();
+      stick?.dispose();
       handles.dispose();
       joins.dispose();
       model.dispose();
