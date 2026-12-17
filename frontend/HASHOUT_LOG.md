@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Keep the library in Documents/FormBlocks · 0.28.0 (issue 37 follow-up: src/ui/prefs.ts, src/ui/android.ts, src/io/api.ts, src/ui/strings.ts, src/ui/i18n/<code>.ts)
+
+- Preferences, Library gains one row on Android only (`onAndroid()`, the same check the Termux tab uses; the desktop builds no row): a switch with a one-sentence note and a line that says where the files are. Turning it on asks the bridge whether All files access is held, opens Android's page for it when not, and only with access asks the engine to copy; turning it off copies back. The line shows the copy's progress, then that the move happens at the next start, or that access was withdrawn, then the folder in use. The row is built with the rest of the page and its text is patched in place, so nothing jumps.
+- The switch follows the engine's recorded choice, not the click, so a refused permission or a failed copy puts it back by itself.
+- 11 new strings, in all 27 full tables; Mexican Spanish and Canadian French say the same as Spanish and French and inherit them.
+
 ## The interface in 30 languages · 0.27.0 (issue 37: src/main.ts, src/start.ts, src/ui/i18n.ts, src/ui/i18n/langs.ts, src/ui/i18n/<code>.ts, src/ui/prefs.ts)
 
 - Every interface string lives in the string objects (`S`, `A`, `FS`, `HS`, `I`, `P`, `R`, `SM`, the palette's `WORDS` and the dock's `STRINGS`), and most modules read them while they build their part of the window. So the translation runs once, before any of those modules loads: `main.ts` loads the chosen language's table, replaces each string of those objects in place by its translation (`translateStrings`), then imports `start.ts`, which is the old `main.ts` moved with `git mv`. Nothing is built in English first, so nothing flashes.

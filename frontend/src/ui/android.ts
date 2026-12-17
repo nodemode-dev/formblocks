@@ -7,6 +7,8 @@ export interface AndroidBridge {
   termuxProbe(token: string): void;
   termuxAllow(token: string): void;
   termuxStart(token: string, id: string): void;
+  filesAccess(token: string): void;
+  filesAllow(token: string): void;
 }
 
 type Holder = Window & {
