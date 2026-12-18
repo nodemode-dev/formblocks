@@ -2,6 +2,10 @@
 
 Reasons for the parts library service, newest first.
 
+## The library home apart from the data folder · 0.28.0 (service.py; issue #37 follow-up)
+
+`LibraryService` takes `cache_dir` beside `data_dir`. `data_dir` is now the library home (`config.library_dir()`: the fetched library, its manifest and saved index, `my-parts`), which on Android can be Documents/FormBlocks; the mesh cache is a cache, rebuilt at will and slow on shared storage, so it stays in the private data folder through `cache_dir`. Left out, `cache_dir` is `data_dir`, so every other caller and every test behaves as before.
+
 ## Parts of your own beside the library, and the shadow library from a zip · 0.27.0 (locate.py, service.py, resolve.py, index.py, release.py, indexstore.py, ../services/own_parts.py, ../services/shadow_host.py, ../routers/library.py, ../routers/shadow.py; issue #37)
 
 On Android the library sits in the app's private folder, which a person cannot open without root, so custom parts could not be added and the shadow library could not be edited. Own parts now live in a `my-parts` folder in the data folder, with the library's own layout (`parts`, `parts/s`, `p`, `p/8`, `p/48`), and are added only through the engine: `POST /api/library/own?name=` takes one .dat or .ldr file or a .zip as the raw body, which the window sends from the system picker. A part goes where its header says (`!LDRAW_ORG` type, `Name:` with `s\`, `8\` or `48\`) or, in a zip, where its path inside the zip says. Limits: 16 MB a file, 20,000 files and 512 MB a zip, names that cannot escape the folder.

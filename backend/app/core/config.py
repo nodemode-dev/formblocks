@@ -64,6 +64,11 @@ def data_dir() -> Path:
     return _ensure(platform_data_dir())
 
 
+def library_dir() -> Path:
+    raw = os.environ.get("FORMBLOCKS_LIBRARY_HOME")
+    return _ensure(Path(raw).expanduser()) if raw else data_dir()
+
+
 def data_dir_source() -> str:
     if os.environ.get("FORMBLOCKS_DATA_DIR"):
         return "override"

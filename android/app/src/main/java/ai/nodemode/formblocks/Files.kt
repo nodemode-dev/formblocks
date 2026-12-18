@@ -3,6 +3,7 @@ package ai.nodemode.formblocks
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
+import android.os.Environment
 import android.provider.OpenableColumns
 import java.io.File
 import java.io.FileInputStream
@@ -25,6 +26,11 @@ object Files {
     fun home(context: Context): File = context.filesDir.canonicalFile
 
     fun data(context: Context): File = File(home(context), "FormBlocks").canonicalFile
+
+    @Suppress("DEPRECATION")
+    fun documents(): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "FormBlocks")
+
+    fun allFiles(): Boolean = Environment.isExternalStorageManager()
 
     fun inside(context: Context, path: String): File? {
         val file = runCatching { File(path).canonicalFile }.getOrNull() ?: return null

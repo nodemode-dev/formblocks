@@ -32,7 +32,7 @@ class Engine(private val context: Context) {
                 val key = FormSecretKey.load(context, SECRET_ALIAS)
                 val said = try {
                     if (!Python.isStarted()) Python.start(AndroidPlatform(context))
-                    Python.getInstance().getModule(MODULE).callAttr("start", Files.home(context).absolutePath, key).toString()
+                    Python.getInstance().getModule(MODULE).callAttr("start", Files.home(context).absolutePath, key, Files.documents().absolutePath, Files.allFiles()).toString()
                 } finally {
                     key.fill(0)
                 }

@@ -15,6 +15,9 @@ export interface LibraryFetch { running: boolean; stage: string; done: number; t
 export interface LibraryCard { address: string; size: number | null; size_text: string; licence: string; licence_urls: string[]; consent: string; attribution: string }
 export interface ShadowCard { address: string; licence: string; what: string; caution: string; consent: string; attribution: string }
 export interface OwnParts { folder: string; parts: number; subparts: number; primitives: number }
+export type LibraryPlaceName = 'app' | 'documents';
+export interface LibraryPlaceJob { running: boolean; to: string; done: number; total: number; skipped: number; outcome: string; error: string }
+export interface LibraryPlace { available: boolean; chosen: LibraryPlaceName; in_use: LibraryPlaceName; folder: string; documents: string; access_at_start: boolean; job: LibraryPlaceJob }
 export interface ShadowStatus { installed: boolean; folder: string | null; source: string | null; files: number; fetch: LibraryFetch; card: ShadowCard }
 export interface LibraryStatus { found: boolean; folder: string | null; update: string; index_ready: boolean; indexing: boolean; parts: number | null; fetch: LibraryFetch; card: LibraryCard; consent: string; attribution: string }
 
@@ -186,6 +189,8 @@ export const api = {
   ownParts: (): Promise<OwnParts> => call('GET', '/api/library/own'),
   ownAdd: (name: string, file: Blob): Promise<OwnParts & { added: number }> => upload(`/api/library/own?name=${encodeURIComponent(name)}`, file),
   ownRemove: (): Promise<OwnParts> => call('POST', '/api/library/own/remove'),
+  libraryPlace: (): Promise<LibraryPlace> => call('GET', '/api/library/place'),
+  libraryPlaceSet: (place: LibraryPlaceName, access: boolean): Promise<LibraryPlace> => call('POST', '/api/library/place', { place, access }),
   preview,
   colours: (): Promise<ColourTable> => call('GET', '/api/colours'),
   part: (name: string): Promise<PartInfo> => call('GET', `/api/parts/${part(name)}`),

@@ -29,8 +29,10 @@ class LibraryService:
         folder: Path | str | None = None,
         quality: Quality | str = Quality.STANDARD,
         environ: Mapping[str, str] | None = None,
+        cache_dir: Path | str | None = None,
     ) -> None:
         self.data_dir = Path(data_dir)
+        self.cache_dir = Path(cache_dir) if cache_dir is not None else self.data_dir
         self.folder_setting = folder
         self.quality = Quality(quality)
         self._environ = dict(environ) if environ is not None else None

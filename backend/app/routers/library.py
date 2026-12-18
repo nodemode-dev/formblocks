@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 
 from app.core import guard
 from app.library import ConsentRequired, FetchConsent, FetchError
-from app.services import library_host, own_parts
+from app.services import library_host, library_place, own_parts
 
 router = APIRouter(tags=["library"])
 AGENT_HEADER = "x-formblocks-agent"
@@ -106,7 +106,32 @@ async def own_add(request: Request, name: str = Query(max_length=300)) -> dict:
 async def own_remove(request: Request) -> dict:
     if asked_by(request) == "agent":
         raise HTTPException(status_code=403, detail="Only the person can remove their own parts.")
-    return await run_in_threadpool(own_parts.remove)
+    try:
+        return await run_in_threadpool(own_parts.remove)
+    except own_parts.ImportError_ as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+
+
+class PlaceBody(BaseModel):
+    place: str = Field(max_length=20)
+    access: bool = False
+
+
+@router.get("/place")
+async def place_status() -> dict:
+    return await run_in_threadpool(library_place.status)
+
+
+@router.post("/place")
+async def place_move(request: Request, body: PlaceBody) -> dict:
+    if asked_by(request) != "window":
+        raise HTTPException(status_code=403, detail="Only the person can choose where the library is kept, in Preferences.")
+    try:
+        return await run_in_threadpool(library_place.move, body.place, body.access)
+    except library_place.PlaceError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except library_place.Busy as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
 
 
 @router.get("/status")

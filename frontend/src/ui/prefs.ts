@@ -1,5 +1,6 @@
 import { openOutsideAgents } from '../dock-outside';
-import { api, type GridStep, type OwnParts, type ShadowStatus } from '../io/api';
+import { api, type GridStep, type LibraryPlace, type LibraryPlaceName, type OwnParts, type ShadowStatus } from '../io/api';
+import { ask, bridge, onAndroid } from './android';
 import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
 import { chordsOf, comboOf, commands, keyLabel, keySpoken, systemKey, type KeyMap, type WindowCommand } from './commands';
@@ -652,6 +653,58 @@ class Preferences extends Dialog {
     paint();
     this.own();
     this.shadow();
+    this.place();
+  }
+
+  /** Android only: the library, own parts and shadow library kept in Documents/FormBlocks, with All files access. */
+  private place(): void {
+    if (!onAndroid()) return;
+    const P = T.place;
+    const sw = toggle(P.label);
+    const where = el('<div class="ui-pref-value"></div>');
+    const box = el('<div class="ui-card-row"></div>');
+    box.append(sw, where);
+    this.rows('library').append(row('library documents folder file manager all files access android move', P.label, P.note, box));
+    let timer = 0;
+    let asking = false;
+    const paint = (s: LibraryPlace): void => {
+      const j = s.job;
+      const on = s.chosen === 'documents';
+      if (!asking && sw.checked !== on) sw.checked = on;
+      sw.disabled = asking || !s.available || j.running;
+      const movedNow = j.outcome === 'done' && j.to === s.chosen;
+      let text = on ? fill(P.inDocuments, { folder: s.folder }) : fill(P.inApp, { folder: s.folder });
+      if (j.running) text = fill(P.copying, { done: String(j.done), total: String(j.total) });
+      else if (j.outcome === 'failed') text = fill(P.failed, { why: j.error });
+      else if (s.chosen !== s.in_use && on) text = movedNow ? fill(P.next, { folder: s.documents }) : P.lost;
+      else if (s.chosen !== s.in_use) text = fill(P.back, { folder: s.documents });
+      if (!j.running && j.skipped > 0) text = `${text} ${fill(P.skipped, { n: String(j.skipped) })}`;
+      setText(where, text);
+      window.clearTimeout(timer);
+      if (j.running) timer = window.setTimeout(refresh, 1000);
+    };
+    const refresh = (): void => { void api.libraryPlace().then(paint, () => undefined); };
+    const access = (want: LibraryPlaceName): Promise<boolean> => {
+      const b = bridge();
+      if (!b) return Promise.resolve(false);
+      return ask((t) => b.filesAccess(t), 20000).then((has) => {
+        if (has === 'yes' || want !== 'documents') return has === 'yes';
+        return ask((t) => b.filesAllow(t)).then((now) => now === 'yes');
+      });
+    };
+    sw.addEventListener('change', () => {
+      const want: LibraryPlaceName = sw.checked ? 'documents' : 'app';
+      asking = true;
+      sw.disabled = true;
+      void access(want)
+        .then((has) => {
+          if (want === 'documents' && !has) { notice(P.noAccess, 'info'); return; }
+          return api.libraryPlaceSet(want, has).then(paint);
+        })
+        .catch(noticeError)
+        .finally(() => { asking = false; refresh(); });
+    });
+    refresh();
   }
 
   /** Parts of the person's own, picked as files (the system's picker on Android), copied beside the library. */
