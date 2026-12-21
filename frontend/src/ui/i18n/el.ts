@@ -1,5 +1,12 @@
 /** Greek, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Απόκρυψη πλαϊνού πλαισίου',
+  'Resize the side panel': 'Αλλαγή μεγέθους πλαϊνού πλαισίου',
+  'Show the side panel': 'Εμφάνιση πλαϊνού πλαισίου',
+  'Agent dock tour':'Ξενάγηση στο πλαίσιο πράκτορα',
+  'Show agent dock tour again': 'Εμφάνιση της ξενάγησης στο πλαίσιο πράκτορα ξανά',
+  'The tour starts the next time you open the agent dock.': 'Η ξενάγηση ξεκινά την επόμενη φορά που θα ανοίξετε το πλαίσιο πράκτορα.',
+  'More looks': 'Περισσότερες εμφανίσεις',
   ' {n} parts were not in the library and were left out.': ' {n} τμήματα δεν υπήρχαν στη βιβλιοθήκη και παραλείφθηκαν.',
   ' · starred': ' · με αστέρι',
   '/full/path/picture.png': '/full/path/picture.png',

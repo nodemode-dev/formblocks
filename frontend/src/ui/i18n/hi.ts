@@ -1,5 +1,12 @@
 /** Hindi, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'साइड पैनल छिपाएँ',
+  'Resize the side panel': 'साइड पैनल का आकार बदलें',
+  'Show the side panel': 'साइड पैनल दिखाएँ',
+  'Agent dock tour':'एजेंट डॉक का परिचय',
+  'Show agent dock tour again': 'एजेंट डॉक का परिचय फिर दिखाएँ',
+  'The tour starts the next time you open the agent dock.': 'अगली बार एजेंट डॉक खोलने पर परिचय शुरू होगा।',
+  'More looks': 'और रूप',
   ' {n} parts were not in the library and were left out.': ' {n} पार्ट लाइब्रेरी में नहीं थे और छोड़ दिए गए।',
   ' · starred': ' · तारांकित',
   '/full/path/picture.png': '/full/path/picture.png',

@@ -1,4 +1,5 @@
 import { openOutsideAgents } from '../dock-outside';
+import { dockView } from '../dock-tour';
 import { api, type GridStep, type LibraryPlace, type LibraryPlaceName, type OwnParts, type ShadowStatus } from '../io/api';
 import { ask, bridge, onAndroid } from './android';
 import { library } from '../io/library';
@@ -10,7 +11,7 @@ import { Dialog } from './dialogs';
 import { displayNow, previewDisplay, setDisplay } from './display';
 import type { Display } from './mounts';
 import { arrowTurnKeys } from './edit-keys';
-import { el, isMac, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
+import { el, isMac, patchList, q, setAttr, setClass, setHidden, setText, setTitle, store, stored } from './dom';
 import { icon } from './icons';
 import { notice, noticeError } from './notice';
 import { keepHolding, setKeepHolding } from './placing';
@@ -23,7 +24,7 @@ import { chosenLanguage, languages, saveLanguage } from './i18n';
 import { isLang } from './i18n/langs';
 import { S, fill } from './strings';
 import { A } from './suite-strings';
-import { ACCENTS, accentHex, DEFAULT_ACCENT, DEFAULT_THEME, THEMES } from './theme-list';
+import { ACCENTS, accentHex, DEFAULT_ACCENT, DEFAULT_THEME, FAMILY_THEMES, MORE_LOOKS, THEMES } from './theme-list';
 import { currentAccent, currentTheme, onTheme, setAccent, setTheme, type Theme } from './themes';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
@@ -32,6 +33,7 @@ const T = S.prefs;
 export type Page = 'general' | 'building' | 'space' | 'appearance' | 'keys' | 'library' | 'providers';
 const PAGES: Page[] = ['general', 'building', 'space', 'appearance', 'keys', 'library', 'providers'];
 const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', space: 'cube', appearance: 'palette', keys: 'command', library: 'folder', providers: 'assistant' };
+const SPOT_KEY = 'formblocks.dialogSpots';
 const ANGLES = ['90', '45', '22.5', '15', '5', '1'] as const;
 const WINDOW_KEYS = new Set(['Tab', 'Shift+Tab', 'Mod+J', 'Shift+F10', 'ContextMenu', 'Mod+R', 'Mod+Shift+R', 'F5', 'F12']);
 
@@ -123,6 +125,7 @@ class Preferences extends Dialog {
   private readonly port = el('<span class="ui-pref-port" aria-hidden="true"></span>');
   private wireD = '';
   private wireFrame = 0;
+  private offset = { x: 0, y: 0 };
 
   constructor() {
     super(T.title, 'prefs');
@@ -151,8 +154,63 @@ class Preferences extends Dialog {
     this.library();
     providersPage(this.rows('providers'), row, toggle);
     this.show('general');
-    window.addEventListener('resize', () => this.queueWire());
+    window.addEventListener('resize', () => { if (this.isOpen) this.toSpot(); this.queueWire(); });
     this.nav.addEventListener('scroll', () => this.queueWire(), { passive: true });
+    const done = el<HTMLButtonElement>(`<button class="ui-btn ui-btn-primary" type="button">${T.done}</button>`);
+    done.addEventListener('click', () => this.close());
+    this.foot.append(done);
+    this.bindMove();
+    this.scrim.addEventListener('keydown', (e) => this.keepInside(e));
+  }
+
+  private bindMove(): void {
+    const head = q(this.frame, '.ui-dialog-head');
+    head.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || (e.target instanceof Element && e.target.closest('button, input, label'))) return;
+      const at = { ...this.offset };
+      head.setPointerCapture(e.pointerId);
+      const move = (ev: PointerEvent): void => this.moveTo(at.x + ev.clientX - e.clientX, at.y + ev.clientY - e.clientY);
+      const up = (): void => {
+        head.removeEventListener('pointermove', move);
+        head.removeEventListener('pointerup', up);
+        head.removeEventListener('pointercancel', up);
+        store(SPOT_KEY, JSON.stringify(this.offset));
+      };
+      head.addEventListener('pointermove', move);
+      head.addEventListener('pointerup', up);
+      head.addEventListener('pointercancel', up);
+    });
+  }
+
+  private moveTo(x: number, y: number): void {
+    const r = this.frame.getBoundingClientRect();
+    if (!r.width) return;
+    const left = r.left - this.offset.x;
+    const top = r.top - this.offset.y;
+    const nx = Math.min(Math.max(x, 48 - r.width - left), window.innerWidth - 48 - left);
+    const ny = Math.min(Math.max(y, -top), window.innerHeight - 44 - top);
+    this.offset = { x: nx, y: ny };
+    this.frame.style.translate = nx || ny ? `${nx}px ${ny}px` : '';
+  }
+
+  private toSpot(): void {
+    let kept: { x?: unknown; y?: unknown } = {};
+    try { kept = JSON.parse(stored(SPOT_KEY) ?? '{}') as typeof kept; } catch { kept = {}; }
+    this.offset = { x: 0, y: 0 };
+    this.frame.style.translate = '';
+    if (typeof kept.x === 'number' && typeof kept.y === 'number') this.moveTo(kept.x, kept.y);
+  }
+
+  private keepInside(e: KeyboardEvent): void {
+    if (e.defaultPrevented) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key === ',') { e.preventDefault(); this.close(); return; }
+    if (e.key !== 'Tab') return;
+    const stops = Array.from(this.frame.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href], [tabindex]'))
+      .filter((n) => n.tabIndex >= 0 && !(n as HTMLButtonElement).disabled && n.offsetParent !== null);
+    const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+    if (!edge || (document.activeElement !== edge && document.activeElement !== this.frame)) return;
+    e.preventDefault();
+    (e.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
   }
 
   private queueWire(): void {
@@ -216,6 +274,20 @@ class Preferences extends Dialog {
       row('overlap', T.overlap.label, T.overlap.note, overlap),
       row('overlap nested hollow', T.nested.label, T.nested.note, nested),
     );
+    if (!onAndroid()) {
+      const again = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.dockTour.again}</button>`);
+      const tour = row('agent dock tour guide help', T.dockTour.label, T.dockTour.later, again);
+      const note = q(tour, '.ui-pref-note');
+      note.style.visibility = 'hidden';
+      note.setAttribute('role', 'status');
+      again.addEventListener('click', () => {
+        const open = dockView.open();
+        note.style.visibility = open ? 'hidden' : 'visible';
+        if (open) this.close();
+        commands.run('dock.tour');
+      });
+      this.rows('general').append(tour);
+    }
     const menuEntry = toggle(T.menuEntry.label);
     const menuRow = row('applications menu desktop entry appimage launcher', T.menuEntry.label, T.menuEntry.note, menuEntry);
     this.rows('general').append(menuRow);
@@ -411,7 +483,11 @@ class Preferences extends Dialog {
   }
 
   private appearance(): void {
-    const theme = choice<Theme>(T.theme.label, THEMES.map((t): [string, string] => [t.id, t.label]));
+    const theme = choice<Theme>(T.theme.label, FAMILY_THEMES.map((t): [string, string] => [t.id, t.label]));
+    const more = document.createElement('optgroup');
+    more.label = T.theme.more;
+    more.append(...MORE_LOOKS.map((t) => new Option(t.label, t.id)));
+    theme.append(more);
     theme.addEventListener('change', () => setTheme(theme.value));
     this.rows('appearance').append(row(`theme colours dark light amoled ${THEMES.map((t) => t.label).join(' ')}`, T.theme.label, T.theme.note, theme));
     const accent = choice<string>(T.accent.label, [...ACCENTS, ['custom', T.accent.custom]]);
@@ -835,6 +911,7 @@ class Preferences extends Dialog {
     void library.refresh();
     this.search.value = '';
     this.open(this.search);
+    this.toSpot();
     this.show(page ?? this.page);
     this.queueWire();
   }

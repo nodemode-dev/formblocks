@@ -1,5 +1,12 @@
 /** Indonesian, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Sembunyikan panel samping',
+  'Resize the side panel': 'Ubah ukuran panel samping',
+  'Show the side panel': 'Tampilkan panel samping',
+  'Agent dock tour':'Tur dock agen',
+  'Show agent dock tour again': 'Tampilkan lagi tur dock agen',
+  'The tour starts the next time you open the agent dock.': 'Tur dimulai saat Anda membuka dock agen berikutnya.',
+  'More looks': 'Tampilan lainnya',
   ' {n} parts were not in the library and were left out.': ' {n} part tidak ada di pustaka dan dilewati.',
   ' · starred': ' · berbintang',
   '/full/path/picture.png': '/full/path/picture.png',

@@ -1,16 +1,18 @@
-.ui-menu { position: absolute; top: calc(100% + var(--space-1)); left: 0; z-index: var(--z-menu); width: var(--menu-w); max-height: calc(100vh - var(--topbar-h) - var(--space-8)); overflow-y: auto; padding: var(--space-1); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-md); background: var(--surface-2); box-shadow: var(--shadow-md); }
+.ui-menu { position: absolute; top: calc(100% + var(--space-1)); left: 0; z-index: var(--z-menu); width: var(--menu-w); box-sizing: border-box; padding: 6px; border: var(--line-w) solid var(--line-2); border-radius: var(--radius-xl); background: var(--glass-bg); box-shadow: var(--shadow-window); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); }
+.ui-menu:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
 .ui-menu[hidden] { display: none; }
-.ui-menu-find { position: sticky; top: calc(var(--space-1) * -1); z-index: var(--z-raised); padding: var(--space-1) var(--space-1) var(--space-2); background: var(--surface-2); }
-.ui-menu-search { width: 100%; height: var(--ctl-sm); }
-.ui-menu-section[hidden], .ui-menu-none[hidden] { display: none; }
-.ui-menu-none { margin: 0; padding: var(--space-2); color: var(--text-muted); font-size: var(--fs-12); }
-.ui-menu-head { padding: var(--space-2) var(--space-2) var(--space-1); color: var(--text-muted); font-size: var(--fs-11); font-weight: var(--fw-bold); }
-.ui-menu-group { display: flex; flex-direction: column; }
-.ui-menu-sep { height: var(--line-w); margin: var(--space-1) 0; background: var(--line-1); }
-.ui-menu-empty { margin: 0; padding: var(--space-1) var(--space-2) var(--space-2); color: var(--text-muted); font-size: var(--fs-12); }
-.ui-menu-empty[hidden] { display: none; }
-.ui-menu-item { display: grid; grid-template-columns: var(--icon-lg) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); height: var(--ctl-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); font-size: var(--fs-13); text-align: left; cursor: pointer; }
-.ui-menu-item:hover, .ui-menu-item:focus-visible { outline: none; background: var(--accent-color-dim); }
+@property --menu-more { syntax: '<number>'; inherits: false; initial-value: 0; }
+.ui-menu-list { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; --menu-more: 0; -webkit-mask-image: linear-gradient(to bottom, #000000 calc(100% - min(88px, 40%)), color-mix(in srgb, #000000 calc((1 - var(--menu-more)) * 100%), transparent) calc(100% - min(22px, 10%))); mask-image: linear-gradient(to bottom, #000000 calc(100% - min(88px, 40%)), color-mix(in srgb, #000000 calc((1 - var(--menu-more)) * 100%), transparent) calc(100% - min(22px, 10%))); transition: --menu-more 160ms ease-out; }
+.ui-menu-list::-webkit-scrollbar { display: none; }
+.ui-menu-more { position: absolute; left: 50%; bottom: 6px; width: 56px; height: 12px; margin-left: -28px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: var(--line-w) solid var(--line-2); border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-secondary); pointer-events: none; opacity: 0; transition: opacity 160ms ease-out; }
+.ui-menu-more svg { width: 12px; height: 8px; }
+.ui-menu.has-more > .ui-menu-list { --menu-more: 1; scroll-padding-block-end: min(88px, 40%); transition-duration: 490ms; }
+.ui-menu.has-more > .ui-menu-more { opacity: 1; transition-duration: 490ms; }
+.ui-menu.no-fade > .ui-menu-list, .ui-menu.no-fade > .ui-menu-more { transition: none; }
+@media (prefers-reduced-motion: reduce) { .ui-menu-list, .ui-menu-more { transition: none; } }
+.ui-menu-sep { flex: none; height: var(--line-w); margin: 6px 10px; background: var(--line-2); }
+.ui-menu-item { display: grid; grid-template-columns: var(--icon-lg) minmax(0, 1fr) auto; align-items: center; flex: none; column-gap: 10px; height: 30px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-primary); font-size: var(--fs-13); text-align: left; cursor: pointer; }
+.ui-menu-item:hover, .ui-menu-item:focus-visible { outline: none; background: color-mix(in srgb, var(--text-primary) 10%, transparent); }
 .ui-menu-item:disabled { opacity: 0.45; cursor: default; }
 .ui-menu-icon { display: inline-flex; color: var(--text-muted); }
 .ui-menu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

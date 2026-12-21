@@ -1,8 +1,7 @@
 export interface ThemeEntry { id: string; label: string; light?: boolean }
 
-export const THEMES: ThemeEntry[] = [
+export const FAMILY_THEMES: ThemeEntry[] = [
   { id: 'form-dark', label: 'FORM-DARK' },
-  { id: 'dark', label: 'FormBlocks Dark' },
   { id: 'studio', label: 'Studio Dark' },
   { id: 'nodemode-dark', label: 'NodeMode Dark' },
   { id: 'light', label: 'Light', light: true },
@@ -27,7 +26,14 @@ export const THEMES: ThemeEntry[] = [
   { id: 'dusk', label: 'Dusk' },
   { id: 'fjord', label: 'Fjord' },
   { id: 'aurora', label: 'Aurora' },
+  { id: 'cocoa', label: 'Cocoa' },
 ];
+
+export const MORE_LOOKS: ThemeEntry[] = [
+  { id: 'dark', label: 'FormBlocks Dark' },
+];
+
+export const THEMES: ThemeEntry[] = [...FAMILY_THEMES, ...MORE_LOOKS];
 
 export const DEFAULT_THEME = 'form-dark';
 export const DEFAULT_ACCENT = '#ffa040';

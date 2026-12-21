@@ -9,7 +9,7 @@ import { docStore } from './doc-store';
 import { el, setAttr } from './dom';
 import { icon } from './icons';
 import { notice } from './notice';
-import { closeRowMenu, openRowMenu, type RowAction } from './row-menu';
+import { closeRowMenu, openRowMenu, rule, type RowAction } from './row-menu';
 import { invoke, runCommand } from './run';
 import { onShellMounted } from './shell';
 import { fadeOn } from './step-strip';
@@ -75,15 +75,20 @@ function items(): RowAction[] {
   const value = settings.value;
   return [
     ...PRESETS.map((id) => windowItem(id, 'cube')),
+    rule('fit'),
     windowItem('view.fit', 'fit'),
     windowItem('view.fitSelection', 'fit'),
+    rule('projection'),
     projection(false, T.perspective),
     projection(true, T.orthographic),
+    rule('layout'),
     ...LAYOUT_COMMANDS.map(([layout, id]) => windowItem(id, 'blank', undefined, viewport()?.layout() === layout)),
+    rule('saved'),
     ...saved.map((v): RowAction => ({ id: `saved:${v.name}`, label: v.name, icon: 'view', hint: T.goHint, run: () => { void runCommand('views.goto', { name: v.name }); } })),
     { id: 'saved.new', label: T.save, icon: 'add', hint: T.saveHint, enabled: docStore.ready, run: () => { void saveView(); } },
     form('views.rename', T.rename, 'blank'),
     form('views.delete', T.remove, 'blank'),
+    rule('snap'),
     windowItem('snap.toggle', 'snap', T.snap, value.snap),
     windowItem('overlap.toggle', 'overlap', T.overlap, value.overlap),
     windowItem('step.fade', 'fade', T.fade, fadeOn()),
@@ -103,12 +108,10 @@ onShellMounted(({ hosts }) => {
   };
 
   const show = (): void => {
-    openRowMenu(items(), { x: 0, y: 0 }, button, T.label);
+    const r = button.getBoundingClientRect();
+    openRowMenu(items(), { x: r.right, y: r.top - GAP, above: true, end: true }, button, T.label);
     const box = document.querySelector<HTMLElement>('.ui-row-menu');
     if (!box) return;
-    const r = button.getBoundingClientRect();
-    box.style.left = `${Math.max(0, Math.min(r.right - box.offsetWidth, window.innerWidth - box.offsetWidth))}px`;
-    box.style.top = `${Math.max(0, r.top - box.offsetHeight - GAP)}px`;
     open = true;
     setAttr(button, 'aria-expanded', 'true');
     const watch = new MutationObserver(() => {

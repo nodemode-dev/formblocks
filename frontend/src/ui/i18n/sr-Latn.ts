@@ -1,5 +1,12 @@
 /** Serbian (Latin script), keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Sakrij bočni panel',
+  'Resize the side panel': 'Promeni veličinu bočnog panela',
+  'Show the side panel': 'Prikaži bočni panel',
+  'Agent dock tour':'Obilazak doka agenata',
+  'Show agent dock tour again': 'Ponovo prikaži obilazak doka agenata',
+  'The tour starts the next time you open the agent dock.': 'Obilazak počinje kada sledeći put otvorite dok agenata.',
+  'More looks': 'Još izgleda',
   ' {n} parts were not in the library and were left out.': ' {n} delova nije bilo u biblioteci i izostavljeni su.',
   ' · starred': ' · sa zvezdicom',
   '/full/path/picture.png': '/full/path/picture.png',

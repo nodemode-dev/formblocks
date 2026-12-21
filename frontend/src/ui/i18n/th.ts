@@ -1,5 +1,12 @@
 /** Thai, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'ซ่อนแผงด้านข้าง',
+  'Resize the side panel': 'ปรับขนาดแผงด้านข้าง',
+  'Show the side panel': 'แสดงแผงด้านข้าง',
+  'Agent dock tour':'ทัวร์ด็อกเอเจนต์',
+  'Show agent dock tour again': 'แสดงทัวร์ด็อกเอเจนต์อีกครั้ง',
+  'The tour starts the next time you open the agent dock.': 'ทัวร์จะเริ่มในครั้งถัดไปที่คุณเปิดด็อกเอเจนต์',
+  'More looks': 'รูปลักษณ์เพิ่มเติม',
   ' {n} parts were not in the library and were left out.': ' ชิ้นส่วน {n} ชิ้นไม่อยู่ในไลบรารีและถูกตัดออก',
   ' · starred': ' · ติดดาว',
   '/full/path/picture.png': '/full/path/picture.png',

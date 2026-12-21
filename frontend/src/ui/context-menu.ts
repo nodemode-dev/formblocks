@@ -6,7 +6,7 @@ import { docStore } from './doc-store';
 import { hiddenItems } from './hud';
 import { hideToolOn, setHideTool } from './hide-tool';
 import { peeking } from './join-tool';
-import { closeRowMenu, openRowMenu, type RowAction } from './row-menu';
+import { closeRowMenu, openRowMenu, rule, type RowAction } from './row-menu';
 import { runCommand } from './run';
 import { onShellMounted, type ShellHosts } from './shell';
 import { openSection } from './splits';
@@ -64,18 +64,22 @@ function partActions(clicked: string, ids: string[]): RowAction[] {
     windowAction('edit.duplicate', '', 'duplicate'),
     windowAction('edit.duplicateInPlace', '', 'duplicate'),
     windowAction('edit.mirror', '', 'duplicate'),
+    rule('hide'),
     engineAction('delete', titled('edit.delete', T.del), 'delete', commands.get('edit.delete')?.keys, T.delHint, () => runCommand('part.delete', { ids })),
     engineAction('hide', titled('edit.hide', T.hide), 'eyeOff', commands.get('edit.hide')?.keys, T.hideHint, () => runCommand('part.hide', { ids })),
     engineAction('hideOthers', titled('edit.hideOthers', T.hideOthers), 'eyeOff', commands.get('edit.hideOthers')?.keys, T.hideOthersHint, () => runCommand('part.hide_others', { ids })),
+    rule('select'),
     engineAction('attached', titled('select.attached', T.attached), 'brick', undefined, T.attachedHint, () => runCommand('select.attached', { ids })),
     engineAction('partColour', titled('select.samePartColour', T.partColour), 'brick', undefined, T.partColourHint, () => runCommand('select.by_part_colour', { ids })),
     engineAction('takeColour', T.takeColour, 'palette', undefined, T.takeColourHint, () => runCommand('colours.current', { colour: one?.colour ?? 16 }), !!one),
+    rule('tools'),
     windowAction('edit.pivotTool', '', 'pivot'),
     windowAction('edit.pivotReset', '', 'pivot'),
     windowAction('edit.joinTool', '', 'join'),
     windowAction('build.arrayTool', '', 'build'),
     windowAction('build.stackTool', '', 'build'),
     windowAction('build.chainTool', '', 'build'),
+    rule('details'),
     { id: 'details', label: T.details, icon: 'info', hint: T.detailsHint, run: () => { void pending.then(showDetails); } },
   ];
   if (ids.length === 1 && one?.use) list.push(windowAction('submodel.enterSelected', T.enter, 'submodel'));
@@ -88,8 +92,10 @@ function emptyActions(): RowAction[] {
     windowAction('edit.paste', T.pasteHere, 'duplicate'),
     engineAction('showAll', hidden ? fill(T.showAll, { n: hidden }) : titled('edit.showAll', T.showAllHint), 'eye', commands.get('edit.showAll')?.keys, T.showAllHint, () => runCommand('part.show'), hidden > 0),
     windowAction('select.all', '', 'brick'),
+    rule('views'),
     windowAction('view.fit', '', 'fit'),
     ...VIEWS.map((v) => windowAction(`view.${v}`, '', 'brick')),
+    rule('show'),
     { id: 'hideTool', label: hideToolOn() ? T.hideToolOff : T.hideTool, icon: 'eyeOff', keys: commands.get('edit.hideTool')?.keys, hint: commands.get('edit.hideTool')?.summary, run: () => setHideTool(!hideToolOn()) },
     { ...windowAction('view.connectorRings', '', 'join'), on: peeking() },
   ];

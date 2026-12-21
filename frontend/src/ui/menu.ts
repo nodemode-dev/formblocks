@@ -1,25 +1,41 @@
 import { onShellMounted } from '../app';
-import { catalogue, type CatalogueCommand } from '../io/catalogue';
-import { commands, keyLabel, type WindowCommand } from './commands';
-import { el, patchList, q, setAttr, setHidden, setHtml, setText, setTitle } from './dom';
+import { chordsOf, commands, keyLabel, type WindowCommand } from './commands';
+import { anyDialogOpen } from './dialogs';
+import { el, isMac, patchList, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from './dom';
 import { icon } from './icons';
-import { invoke } from './run';
+import { MENU_PAD, menuCap, MORE_PILL, moreHint, typeAhead } from './menu-fit';
 import { S } from './strings';
 
-interface Item { key: string; label: string; meta: string; icon: string; why: string; enabled: boolean; run: () => void }
+interface Item { key: string; label: string; meta: string; icon: string; why: string; enabled: boolean; on?: boolean; rule?: boolean; run: () => void }
 
 const ITEM = '<button class="ui-menu-item" type="button" role="menuitem"><span class="ui-menu-icon"></span><span class="ui-menu-label"></span><span class="ui-menu-meta"></span></button>';
+const RULE = '<div class="ui-menu-sep" role="separator"></div>';
 
 function fill(node: HTMLElement, item: Item): void {
-  setHtml(q(node, '.ui-menu-icon'), icon(item.icon), item.icon);
+  const glyph = item.on ? 'check' : item.icon;
+  setHtml(q(node, '.ui-menu-icon'), icon(glyph), glyph);
   setText(q(node, '.ui-menu-label'), item.label);
   setText(q(node, '.ui-menu-meta'), item.meta);
   setTitle(node, item.why);
+  setClass(node, 'is-on', item.on === true);
+  setAttr(node, 'role', item.on === undefined ? 'menuitem' : 'menuitemcheckbox');
+  if (item.on !== undefined) setAttr(node, 'aria-checked', String(item.on));
   (node as HTMLButtonElement).disabled = !item.enabled;
 }
 
-const fromEngine = (c: CatalogueCommand): Item => ({ key: c.name, label: c.params.length ? `${c.title}...` : c.title, meta: '', icon: 'command', why: c.summary, enabled: true, run: () => invoke(c) });
-const fromWindow = (c: WindowCommand): Item => ({ key: c.id, label: c.title, meta: keyLabel(c.keys), icon: c.icon, why: c.summary, enabled: commands.enabled(c), run: () => { commands.run(c.id); } });
+const fromWindow = (c: WindowCommand): Item => ({ key: c.id, label: c.title, meta: keyLabel(c.keys), icon: c.icon, why: c.summary, enabled: commands.enabled(c), on: c.checked?.(), run: () => { commands.run(c.id); } });
+
+function grouped(list: WindowCommand[]): Item[] {
+  const families = new Map<string, WindowCommand[]>();
+  for (const c of list) {
+    const family = c.id.split('.')[0] ?? '';
+    families.set(family, [...families.get(family) ?? [], c]);
+  }
+  return [...families].flatMap(([family, own], i) => [
+    ...(i ? [{ key: `rule:${family}`, label: '', meta: '', icon: '', why: '', enabled: false, rule: true, run: () => undefined }] : []),
+    ...own.map(fromWindow),
+  ]);
+}
 
 export const menuAreas = (): string[] => Object.values(S.group);
 
@@ -33,98 +49,65 @@ onShellMounted(({ hosts }) => {
   const areas = menuAreas();
   menubar.innerHTML = areas.map((g, i) => `<button class="ui-menubar-item" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-area="${i}">${g}</button>`).join('');
   const bar = areas.map((_g, i) => q<HTMLButtonElement>(menubar, `[data-area="${i}"]`));
-  menu.innerHTML = `<div class="ui-menu-find"><input class="ui-input ui-menu-search" type="search" spellcheck="false" autocomplete="off" placeholder="${S.menuWords.search}" aria-label="${S.menuWords.search}"></div>`
-    + areas.map((g, i) => `<section class="ui-menu-section" data-area="${i}"><div class="ui-menu-head">${g}</div><div class="ui-menu-group"></div><div class="ui-menu-sep"></div></section>`).join('')
-    + `<section class="ui-menu-section" data-area="engine"><div class="ui-menu-head">${S.menuWords.engine}</div><div class="ui-menu-group" data-group="engine"></div><p class="ui-menu-empty">${S.menuWords.waiting}</p></section><p class="ui-menu-none" hidden>${S.menuWords.none}</p>`;
-  const sections = areas.map((_g, i) => q(menu, `.ui-menu-section[data-area="${i}"]`));
-  const engineSection = q(menu, '.ui-menu-section[data-area="engine"]');
-  const engineGroup = q(menu, '[data-group="engine"]');
-  const empty = q(menu, '.ui-menu-empty');
-  const none = q(menu, '.ui-menu-none');
-  const search = q<HTMLInputElement>(menu, '.ui-menu-search');
+  menu.innerHTML = `<div class="ui-menu-list" role="none"></div>${MORE_PILL}`;
+  const list = q(menu, '.ui-menu-list');
   const items = new Map<string, Item>();
   let area = -1;
-
-  const paint = (): void => {
-    const engine = catalogue.all().map(fromEngine);
-    items.clear();
-    for (const i of engine) items.set(`engine:${i.key}`, i);
-    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const hit = (i: Item): boolean => words.every((w) => `${i.label} ${i.why} ${i.meta}`.toLowerCase().includes(w));
-    let shown = 0;
-    areas.forEach((g, n) => {
-      const section = sections[n];
-      if (!section) return;
-      const own = areaCommands(g).map(fromWindow).filter((i) => !words.length || hit(i));
-      for (const i of own) items.set(`window:${i.key}`, i);
-      patchList(q(section, '.ui-menu-group'), own, { key: (i) => `window:${i.key}`, create: () => el(ITEM), update: fill });
-      const on = own.length > 0 && (words.length > 0 || n === area);
-      setHidden(section, !on);
-      if (on) shown += own.length;
-    });
-    const found = engine.filter((i) => words.length > 0 && hit(i));
-    patchList(engineGroup, found, { key: (i) => `engine:${i.key}`, create: () => el(ITEM), update: fill });
-    setHidden(engineSection, found.length === 0);
-    setHidden(empty, true);
-    shown += found.length;
-    setHidden(none, shown > 0);
+  let back: HTMLElement | null = null;
+  const hold = (): void => {
+    const at = document.activeElement;
+    if (at instanceof HTMLElement && at !== document.body && !menubar.contains(at) && !menu.contains(at)) back = at;
   };
 
-  const buttons = (): HTMLButtonElement[] => Array.from(menu.querySelectorAll<HTMLButtonElement>('.ui-menu-section:not([hidden]) .ui-menu-item:not(:disabled)'));
+  const paint = (): void => {
+    const own = grouped(areaCommands(areas[area] ?? ''));
+    items.clear();
+    for (const i of own) if (!i.rule) items.set(i.key, i);
+    patchList(list, own, { key: (i) => i.key, create: (i) => el(i.rule ? RULE : ITEM), update: (node, i) => { if (!i.rule) fill(node, i); } });
+  };
+
+  const buttons = (): HTMLButtonElement[] => Array.from(list.querySelectorAll<HTMLButtonElement>('.ui-menu-item:not(:disabled)'));
 
   const close = (refocus: boolean): void => {
     if (menu.hidden) return;
-    const was = bar[area];
     setHidden(menu, true);
     for (const b of bar) setAttr(b, 'aria-expanded', 'false');
     area = -1;
-    if (refocus) was?.focus();
+    if (refocus && back?.isConnected) back.focus();
+    back = null;
   };
 
   const open = (n: number, focusFirst = true): void => {
     const b = bar[n];
     if (!b) return;
+    hold();
     b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     area = n;
-    search.value = '';
     paint();
     for (const x of bar) setAttr(x, 'aria-expanded', String(x === b));
-    const left = `${b.offsetLeft - menubar.scrollLeft}px`;
-    const show = (): void => {
-      if (area !== n) return;
-      menu.style.left = left;
-      setHidden(menu, false);
-      if (focusFirst) buttons()[0]?.focus();
-    };
-    if (menu.hidden || menu.style.left === left) show();
-    else {
-      setHidden(menu, true);
-      requestAnimationFrame(show);
-    }
-    void catalogue.refresh();
+    menu.style.visibility = 'hidden';
+    setHidden(menu, false);
+    const wrap = menubar.getBoundingClientRect().left;
+    const at = b.getBoundingClientRect();
+    menu.style.left = `${Math.max(MENU_PAD, Math.min(at.left, window.innerWidth - menu.offsetWidth - MENU_PAD)) - wrap}px`;
+    menu.style.maxHeight = `${menuCap(at.bottom + MENU_PAD)}px`;
+    list.scrollTop = 0;
+    moreHint(menu, list, true);
+    menu.style.visibility = '';
+    if (focusFirst) buttons()[0]?.focus({ preventScroll: true });
   };
 
-  menubar.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.ui-menubar-item');
-    if (!b) return;
-    const n = Number(b.dataset.area);
-    if (!menu.hidden && area === n) close(true);
-    else open(n);
+  bar.forEach((b, n) => {
+    const flip = (keyboard: boolean): void => { if (!menu.hidden && area === n) close(keyboard); else open(n, keyboard); };
+    b.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.pointerType === 'touch') return;
+      e.preventDefault();
+      flip(false);
+    });
+    b.addEventListener('click', (e) => { if (e.detail === 0 || (e as PointerEvent).pointerType === 'touch') flip(e.detail === 0); });
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && !menu.hidden && area !== n) open(n, false); });
   });
-  menubar.addEventListener('pointerover', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.ui-menubar-item');
-    if (!b || menu.hidden) return;
-    const n = Number(b.dataset.area);
-    if (n !== area) open(n, false);
-  });
-  search.addEventListener('input', paint);
-  search.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); buttons()[0]?.focus(); }
-    if (e.key === 'Enter') {
-      const first = buttons()[0];
-      if (first) { e.preventDefault(); first.click(); }
-    }
-  });
+  list.addEventListener('scroll', () => moreHint(menu, list), { passive: true });
   menu.addEventListener('click', (e) => {
     const node = (e.target as HTMLElement).closest<HTMLElement>('.ui-menu-item');
     const item = node?.dataset.key ? items.get(node.dataset.key) : undefined;
@@ -132,24 +115,77 @@ onShellMounted(({ hosts }) => {
     close(false);
     item.run();
   });
-  menu.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); return; }
-    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target !== search) {
-      e.preventDefault();
-      open((area + (e.key === 'ArrowRight' ? 1 : -1) + areas.length) % areas.length);
+  let altLone = false;
+  const jump = typeAhead();
+  const initial = (b: HTMLElement): string => (b.textContent ?? '').trim().charAt(0).toLowerCase();
+  const shownBar = (): boolean => bar[0]?.offsetParent !== null;
+  const step = (rows: HTMLElement[], from: number, by: number): void => rows[(from + by + rows.length) % rows.length]?.focus();
+  const openFor = (letter: string): boolean => {
+    const n = bar.findIndex((b) => initial(b) === letter);
+    if (n >= 0) open(n);
+    return n >= 0;
+  };
+  const taken = (letter: string): boolean => commands.all().some((c) => chordsOf(c).includes(`Alt+${letter}`));
+  const barKey = (e: KeyboardEvent): boolean => {
+    if (anyDialogOpen() || e.ctrlKey || e.metaKey || !shownBar()) return false;
+    const at = bar.indexOf(document.activeElement as HTMLButtonElement);
+    if (at >= 0 && !e.altKey && !e.shiftKey) {
+      if (e.key === 'ArrowRight') step(bar, at, 1);
+      else if (e.key === 'ArrowLeft') step(bar, at, -1);
+      else if (e.key === 'Home') step(bar, 0, 0);
+      else if (e.key === 'End') step(bar, -1, 0);
+      else if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) open(at);
+      else if (e.key === 'Escape') { if (back?.isConnected) back.focus(); else bar[at]?.blur(); back = null; }
+      else return e.key.length === 1 && /\S/.test(e.key) && openFor(e.key.toLowerCase());
+      return true;
+    }
+    if (e.key === 'F10' && !e.altKey && !e.shiftKey) { open(0); return true; }
+    const letter = /^Key([A-Z])$/.exec(e.code)?.[1];
+    return e.altKey && !e.shiftKey && !isMac && !!letter && !taken(letter) && openFor(letter.toLowerCase());
+  };
+  const menuKey = (e: KeyboardEvent): boolean => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
+    const rows = buttons();
+    const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'Escape' || e.key === 'Tab') close(true);
+    else if (e.key === 'ArrowDown') step(rows, at, 1);
+    else if (e.key === 'ArrowUp') step(rows, at < 0 ? 0 : at, -1);
+    else if (e.key === 'Home') step(rows, 0, 0);
+    else if (e.key === 'End') step(rows, -1, 0);
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') open((area + (e.key === 'ArrowRight' ? 1 : areas.length - 1)) % areas.length);
+    else if ((e.key === 'Enter' || e.key === ' ') && at >= 0) rows[at]?.click();
+    else if (e.key.length === 1 && /\S/.test(e.key) && !e.shiftKey) jump(rows, at, e.key);
+    else return false;
+    return true;
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Alt') {
+      altLone = !e.repeat && !isMac && menu.hidden && !anyDialogOpen() && !e.ctrlKey && !e.metaKey && !e.shiftKey && shownBar();
+      setClass(document.documentElement, 'is-menu-mnemonics', altLone);
       return;
     }
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    if (e.target === search) return;
+    altLone = false;
+    if (!(menu.hidden ? barKey(e) : menuKey(e))) return;
     e.preventDefault();
-    const list = buttons();
-    const at = list.indexOf(document.activeElement as HTMLButtonElement);
-    if (e.key === 'ArrowUp' && at === 0) { search.focus(); return; }
-    list[(at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus();
-  });
+    e.stopImmediatePropagation();
+  }, true);
+  document.addEventListener('keyup', (e) => {
+    if (e.key !== 'Alt') return;
+    setClass(document.documentElement, 'is-menu-mnemonics', false);
+    if (!altLone || !menu.hidden || anyDialogOpen()) return;
+    altLone = false;
+    e.preventDefault();
+    hold();
+    bar[0]?.focus();
+  }, true);
   document.addEventListener('pointerdown', (e) => {
+    altLone = false;
     if (!menu.hidden && !menu.contains(e.target as Node) && !menubar.contains(e.target as Node)) close(false);
+  }, true);
+  window.addEventListener('resize', () => close(false));
+  window.addEventListener('blur', () => {
+    close(false);
+    altLone = false;
+    setClass(document.documentElement, 'is-menu-mnemonics', false);
   });
-  catalogue.onChange(() => { if (!menu.hidden) paint(); });
-  paint();
 });

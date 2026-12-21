@@ -297,7 +297,9 @@ export const S = {
     overlap: { label: 'Overlap check', note: 'Keep parts from being put inside each other: a part may not cut more than 1 LDU into another. A guide, not a proof.' },
     nested: { label: 'Report nested pairs', note: 'Also report parts that sit in another part\'s hollow by design, such as a rim in its tyre. Off reports only real overlaps, the proposed default.' },
     size: { label: 'Interface size', note: 'How large the whole window draws, from 50% to 200%. The View menu and the command palette have Interface Zoom In, Interface Zoom Out and Actual Size; Ctrl with plus and minus stay with the model view.', value: '{n}%', custom: 'Custom', customLabel: 'Interface size in percent' },
-    theme: { label: 'Theme', note: 'The window\'s colours: 26 themes, six of them light. FORM-DARK is the family\'s black theme; AMOLED Black is black on every surface.' },
+    done: 'Done',
+    dockTour: { label: 'Agent dock tour', again: 'Show agent dock tour again', later: 'The tour starts the next time you open the agent dock.' },
+    theme: { label: 'Theme', more: 'More looks', note: 'The window\'s colours: 26 themes, six of them light. FORM-DARK is the family\'s black theme; AMOLED Black is black on every surface.' },
     accent: { label: 'Accent colour', note: 'The colour of buttons, selections and marks. Text on it turns black or white, whichever reads better.', custom: 'Custom', customLabel: 'Choose an accent colour' },
     keysLead: 'The keys every command answers to. They work when the cursor is not in a text field. Click a key, then press the new one; the arrow beside a changed key puts its first key back.',
     keyEdit: {
@@ -809,6 +811,7 @@ export const S = {
   },
   home: {
     cmd: { title: 'Home', summary: 'Show the home page: start a model, open a recent one or an example, and see every model open in a tab. Press it again, or Esc, to go back to building.' },
+    hideSide: 'Hide the side panel', showSide: 'Show the side panel', resizeSide: 'Resize the side panel',
     nav: 'Home', by: 'by nodemode', start: 'Start', recent: 'Recent models', examples: 'Examples', openModels: 'Open models', prefs: 'Preferences', atLaunch: 'Show at launch',
     back: 'Back to building', morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening',
     sub: 'Pick up a model, start a new one, or ask your agent to build it.',
@@ -825,7 +828,6 @@ export const S = {
     },
   },
   native: { about: 'About', window: 'Window controls', minimize: 'Minimize', maximize: 'Maximize', settings: 'Settings' },
-  menuWords: { engine: 'All engine commands', waiting: 'The engine has not sent its commands yet.', search: 'Search all commands', none: 'No command matches.', engineShort: 'Engine' },
   close: 'Close',
   cancel: 'Cancel',
   waiting: 'Waiting for the engine.',

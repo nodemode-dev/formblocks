@@ -1,5 +1,12 @@
 /** Korean, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': '사이드 패널 숨기기',
+  'Resize the side panel': '사이드 패널 크기 조정',
+  'Show the side panel': '사이드 패널 표시',
+  'Agent dock tour':'에이전트 도크 둘러보기',
+  'Show agent dock tour again': '에이전트 도크 둘러보기 다시 보기',
+  'The tour starts the next time you open the agent dock.': '다음에 에이전트 도크를 열면 둘러보기가 시작됩니다.',
+  'More looks': '다른 모양',
   ' {n} parts were not in the library and were left out.': ' {n}개 부품이 라이브러리에 없어서 제외되었습니다.',
   ' · starred': ' · 별표',
   '/full/path/picture.png': '/full/path/picture.png',

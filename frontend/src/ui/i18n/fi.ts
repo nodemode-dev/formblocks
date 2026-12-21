@@ -1,5 +1,12 @@
 /** Finnish, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Piilota sivupaneeli',
+  'Resize the side panel': 'Muuta sivupaneelin kokoa',
+  'Show the side panel': 'Näytä sivupaneeli',
+  'Agent dock tour':'Agenttitelakan esittely',
+  'Show agent dock tour again': 'Näytä agenttitelakan esittely uudelleen',
+  'The tour starts the next time you open the agent dock.': 'Esittely alkaa, kun seuraavan kerran avaat agenttitelakan.',
+  'More looks': 'Lisää ulkoasuja',
   ' {n} parts were not in the library and were left out.': ' {n} osaa puuttui kirjastosta, ja ne jätettiin pois.',
   ' · starred': ' · tähdellä merkitty',
   '/full/path/picture.png': '/full/path/picture.png',
