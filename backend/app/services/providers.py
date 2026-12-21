@@ -155,14 +155,15 @@ def _key(p: dict) -> str | None:
 
 
 def key_views(data: dict) -> list[dict]:
+    try:
+        keys.adopt()
+        kept, error = keys.kept(), None
+    except keys.SecretsError as exc:
+        kept, error = None, str(exc)
     out = []
     for p in data["list"]:
-        try:
-            key, error = keys.get(key_ref(p["id"])), None
-            kept = keys.kept() if key else None
-        except keys.SecretsError as exc:
-            key, kept, error = None, None, str(exc)
-        out.append({"id": p["id"], "present": bool(key), "last4": key[-4:] if key and len(key) >= 8 else None, "kept": kept, "error": error})
+        present, last4 = keys.summary(key_ref(p["id"]))
+        out.append({"id": p["id"], "present": present, "last4": last4 or None, "kept": kept if present else None, "error": error})
     return out
 
 
