@@ -162,7 +162,10 @@ def key_views(data: dict) -> list[dict]:
         kept, error = None, str(exc)
     out = []
     for p in data["list"]:
-        present, last4 = keys.summary(key_ref(p["id"]))
+        try:
+            present, last4 = keys.summary(key_ref(p["id"]))
+        except keys.SecretsError as exc:
+            present, last4, error = False, "", str(exc)
         out.append({"id": p["id"], "present": present, "last4": last4 or None, "kept": kept if present else None, "error": error})
     return out
 
