@@ -109,7 +109,7 @@ Gears and flexible parts; a limit on how far a hinge or a beam turns (a ball in 
 The window, the command line and the MCP server call the same catalogue of commands, so an agent builds in the model you have open. Every `cli` subcommand prints JSON, so an agent can read the library's status, search parts, read a part's mesh counts and place, move, colour and count parts.
 
 ```sh
-./formblocks mcp                       # the MCP server on stdio
+./formblocks run mcp                   # the MCP server on stdio (--check lists its tools and ends)
 ./formblocks cli help                  # the command line over the same catalogue
 ./formblocks agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor, Antigravity and OpenCode
 ./formblocks agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors

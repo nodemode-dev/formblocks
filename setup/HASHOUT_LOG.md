@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## One MCP command in every Form app · 0.29.0 (agents.py, ../formblocks, ../formblocks.bat, ../backend/engine_start.py)
+
+The family's apps each had their own word for the server. `run mcp` is now the one that is written everywhere (the four checked-in configurations, `agents install`, the docs), and `mcp` and `--mcp` keep working, since a registration made by an older version names them. `agents install` takes an entry with either form as FormBlocks' own and rewrites the old one (`OLD_ARGS`); in Claude Code, whose settings it only reads through `claude mcp get`, an old registration is left as it is and works. `--check` starts the server, lists its tools, prints one line of JSON and ends. The manifest's `mcp.launch` names the packaged program and its arguments, read from the Tauri configuration, and `agents check` fails when they drift.
+
 ## pip and cargo are cached in the checks · 0.29.0 (../.github/workflows/ci.yml)
 
 Every check downloaded the engine's packages again, and the three desktop checks compiled the whole shell from nothing. pip is cached in the three jobs that install the engine, keyed by its requirement files, and cargo in the desktop job. Only `main` writes the cargo cache, so branches read it and never fill the repository's cache space. No job here installs system packages, so the family's mirror step has nothing to do.

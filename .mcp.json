@@ -3,7 +3,7 @@
     "formblocks": {
       "type": "stdio",
       "command": "${CLAUDE_PROJECT_DIR:-.}/formblocks",
-      "args": ["mcp"]
+      "args": ["run", "mcp"]
     }
   }
 }

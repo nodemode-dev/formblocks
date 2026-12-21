@@ -7,7 +7,7 @@ FormBlocks is built to be driven by agent programs as well as by a person. The w
 | Path | What lives there |
 |---|---|
 | `backend/app/automation/mcp.py`, `backend/app/routers/mcp.py` | The MCP server over Streamable HTTP on the engine (`/mcp`) |
-| `backend/app/automation/stdio.py`, `setup/mcp` | `./formblocks mcp`: the stdio bridge |
+| `backend/app/automation/stdio.py`, `setup/mcp` | `./formblocks run mcp`: the stdio bridge, the same command in every Form app (`mcp` and `--mcp` still work); `--check` starts it, counts its tools, prints one line and ends |
 | `backend/app/automation/cli.py`, `setup/cli` | `./formblocks cli`: the JSON command line |
 | `backend/app/services/consent.py`, `agent_feed.py` | The Deny, Allow once, Always allow question and the Outside agents log |
 | `backend/app/services/agent_programs.py`, `agent_lookup.py`, `terminal.py`, `chat.py` | The agent programs, the family's shared finder, terminal tabs, Chat for Claude Code |
@@ -39,7 +39,7 @@ Each tab is given the window's MCP address and a token of its own in its environ
 
 ## Outside agents
 
-A program started in your own terminal (`./formblocks claude`, `codex`, `cursor`, `antigravity` or `grok`, or by its own configuration) reaches the engine through `./formblocks mcp`, a stdio bridge that uses the agent key from `agent.token` in the data folder (or `FORMBLOCKS_TOKEN`), which opens `/mcp` only. Reading the model needs no answer. A call that changes it waits for you: the window shows **Deny**, **Allow once** and **Always allow any agent named X**. The dock's More agents menu has an **Outside agents** entry for the standing choice (ask each time, allow every outside agent, block every agent) and the agents allowed by name. Every call is written to a read-only Outside agents tab.
+A program started in your own terminal (`./formblocks claude`, `codex`, `cursor`, `antigravity` or `grok`, or by its own configuration) reaches the engine through `./formblocks run mcp`, a stdio bridge that uses the agent key from `agent.token` in the data folder (or `FORMBLOCKS_TOKEN`), which opens `/mcp` only. Reading the model needs no answer. A call that changes it waits for you: the window shows **Deny**, **Allow once** and **Always allow any agent named X**. The dock's More agents menu has an **Outside agents** entry for the standing choice (ask each time, allow every outside agent, block every agent) and the agents allowed by name. Every call is written to a read-only Outside agents tab.
 
 The arms write nothing unless they must: `claude` and `codex` pass the server on the command line, `cursor`, `antigravity` and `grok` add a `formblocks` entry to `.cursor/mcp.json`, `.agents/mcp_config.json` or `.mcp.json` of the folder you are in, keeping every other entry. `--print-config` shows how a program would be started and starts nothing. `./formblocks agents install [--dry-run]` registers FormBlocks with Claude Code, Codex, Cursor and Antigravity for your user, and `./formblocks agents install opencode` with OpenCode. Grok Build reads the same `.mcp.json` as Claude Code.
 

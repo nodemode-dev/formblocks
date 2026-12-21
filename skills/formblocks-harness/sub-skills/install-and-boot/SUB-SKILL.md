@@ -29,7 +29,7 @@ Windows uses the `.bat` twins: `formblocks_oc_install.bat`, `formblocks.bat`, `b
 | `./formblocks frontend` | The window only; it proxies `/api` to the engine's port. |
 | `./formblocks build` then `./formblocks serve` | The window built into `frontend/dist`, served by the engine on 8410. |
 | `./formblocks desktop dev` | The Tauri shell with the frozen engine beside it (freezes once if there is none). |
-| `./formblocks mcp` | The MCP server on stdio (the formblocks-driving pack). |
+| `./formblocks run mcp` | The MCP server on stdio (the formblocks-driving pack); `--check` counts its tools and ends. |
 | `./formblocks cli [subcommand] [args]` | One catalogue command (`cli run [id] name=value`) or a subcommand of its own (`cli --help` lists them) from the shell. |
 | `./formblocks claude`, `codex`, `cursor`, `antigravity` | That agent program in the current folder with the MCP server attached; `--print-config` first shows what it would do. |
 | `./formblocks agents sync`, `check`, `status`, `install` | The skills mirrors and manifest, the kit's checks, what each agent program has been given, and registering FormBlocks for the person everywhere. |
