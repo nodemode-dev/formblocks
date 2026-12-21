@@ -19,6 +19,7 @@ mod ui_scale;
 #[cfg(windows)]
 mod win_job;
 mod window_state;
+mod window_store;
 
 struct Backend(Mutex<Option<CommandChild>>);
 
@@ -237,6 +238,7 @@ fn open_main(handle: &tauri::AppHandle, port: u16, key: Option<String>) {
         .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
         .disable_drag_drop_handler()
         .decorations(titlebar::decorated(handle))
+        .initialization_script(window_store::script(handle, &url))
         .initialization_script({
             let frame = titlebar::mode(handle);
             match &key {
@@ -295,7 +297,7 @@ fn main() {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set])
+        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set, window_store::window_store_set])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(Backend(Mutex::new(None)))

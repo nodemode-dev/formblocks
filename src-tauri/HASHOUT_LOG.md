@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The window's settings are kept by the shell, and a splash in the family's look · 0.29.0 (src/window_store.rs, src/main.rs, build.rs, capabilities/default.json, ../frontend/public/splash.html)
+
+- `window_store.rs` is FormPath's module. Web storage belongs to an address with its port, and the engine takes another port when the kept one is busy, so the theme, the panel sizes and the dock tour's mark started empty then. An initialization script puts the saved entries back before any page script and sends changes to `window-store.json` in the config folder. It holds no key or token.
+- The splash follows FormVis's: the mark at 72 px on near-black, "Starting FormBlocks" and a thin bar in the mark's own colours. How long it stays is as it was.
+- The shell already gave up on a silent engine after 90 seconds, so that part is unchanged.
+
 ## The desktop's titlebar as a Linux setting, decided when the window is built · 0.25.0 (src/titlebar.rs, src/main.rs, build.rs, capabilities/default.json)
 
 - `titlebar.rs` keeps the choice in `titlebar.json` in the app's config folder and `open_main` reads it before it builds the window: on Linux with the desktop's titlebar chosen the window is built decorated, otherwise undecorated with FormBlocks' own titlebar; macOS is always decorated with the overlay traffic lights and never draws a menu bar in the window. The mode (`own`, `desktop` or `mac`) is handed to the page in the same initialization script as the window key (`window.__FORMBLOCKS_TITLEBAR__`), so the page's boot script sets its classes before the first paint and nothing moves after load.
