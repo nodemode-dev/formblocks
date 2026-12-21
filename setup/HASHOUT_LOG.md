@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## pip and cargo are cached in the checks · 0.29.0 (../.github/workflows/ci.yml)
+
+Every check downloaded the engine's packages again, and the three desktop checks compiled the whole shell from nothing. pip is cached in the three jobs that install the engine, keyed by its requirement files, and cargo in the desktop job. Only `main` writes the cargo cache, so branches read it and never fill the repository's cache space. No job here installs system packages, so the family's mirror step has nothing to do.
+
 ## build_android, android_wheels.py and notices_android.py · 0.25.0
 
 `setup/build_android [VERSION]` builds `release-dist/formblocks-VERSION-android-arm64.apk` in five steps: the window, the one wheel no index publishes (pydantic-core, built by `android_wheels.py` with maturin against Chaquopy's libpython), the engine and window staged for Chaquopy, the notices, and Gradle. `android_wheels.py` is FormCAD's builder with its list cut to pydantic-core. `notices_android.py` is FormBlocks' own, since FormBlocks has no notices module: it writes `THIRD-PARTY-NOTICES.txt` into the window's folder from the packages pip installs for Android, the Chaquopy runtime texts kept in `licence_texts/android/` (copied from FormCAD), and the window's npm licences as `collect_licenses.py` keeps them in `src-tauri/licenses/npm.txt`. The APK is not built in this workspace (only the group proofs are); formcompiler builds it. `release-dist/` is ignored.
