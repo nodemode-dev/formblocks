@@ -2,6 +2,18 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A status check never opens a saved key · 0.29.0 (app/core/key_index.py, app/services/keys.py, app/services/providers.py)
+
+Preferences, Providers read every provider's key from the system keychain only to show its last four characters, so macOS could ask for a password for each. `key_index.py` is the family's module over `form_secrets.py`: `keys.json` (0600, in the data folder) lists which keys are saved and their last four, never a key, and answers every status check; a key is read when a request uses it and held for the session. A refusal raises, changes nothing and is asked again at the next use.
+
+Keys saved by 0.25.0 to 0.28.0 are not in `keys.json`. The first status check of a run lists their names from the keychain's index, never the keys, and the `.adopted` mark in the file says it was done. The mark, not the file's existence, decides, because using one key first creates the file and the others would then have looked lost. Such a key shows as kept without its last four until it is first used.
+
+## A start that cannot hang in silence · 0.29.0 (engine_start.py, formblocks_engine.py, app/core/runtime.py)
+
+**The pipe from the window (2026-12-21).** `own_stdin()`, called by `prepare()`, moves stdin to a private descriptor and gives 0 the null device before anything loads. On Windows the C runtime locks descriptor 0 while a read waits; NumPy's OpenBLAS (its Fortran runtime looks at stdin as it loads), or a program that inherits the pipe, then waits for ever. This, not WMI, is what stopped FormWav 2.48.5: no report has shown the WMI hang described below, so that part is a precaution. GFORTRAN_STDIN_UNIT=-1 is set with `os.putenv`, so programs given a copy of `os.environ` do not get it. Checked on Linux with a shim that adds Windows' lock; not run on Windows.
+
+`engine_start.py` is the family's module, copied whole, and `prepare()` runs before anything else in `main`. On Windows Python 3.12 and later asks WMI about the machine, and a stuck WMI service can hold the engine for ever before its first line; `prepare()` makes Python answer without WMI. The log now opens as soon as the data folder is claimed, and `watch_start` writes every thread's stack to it when the server is not up in time, so a stuck start leaves a cause. `starting.set()` ends that watch just before the server runs. `runtime.py` no longer repeats the "engine started" line when the log is opened a second time.
+
 ## The library in Documents/FormBlocks on Android · 0.28.0 (app/services/library_place.py, app/core/config.py, app/services/library_host.py, app/services/own_parts.py, app/services/shadow_host.py, app/routers/library.py, formblocks_android.py; issue #37 follow-up)
 
 - The tester asked for the library under /storage/emulated/0/Documents so a file manager can reach it. FormBlocks for Android keeps its data in `Context.filesDir`, internal storage no other app can open, so 0.27.0 added the picker for own parts and a zip for the shadow library. This adds the folder the tester asked for, as a choice.

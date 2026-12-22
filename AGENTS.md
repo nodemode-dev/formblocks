@@ -14,7 +14,7 @@ Read `CLAUDE.md` first; its laws apply to every agent, whichever program it runs
 
 ## Using the running app
 
-`./formblocks mcp` is the MCP server on stdio; `.mcp.json`, `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` already name it for Claude Code, Codex, Cursor and Antigravity, and Grok Build reads `.mcp.json` as Claude Code does; `./formblocks agents install opencode` registers it for OpenCode. `./formblocks claude`, `codex`, `cursor`, `antigravity` or `grok` starts that program in the current folder with the server attached, and `./formblocks agents status` says, per program, whether it is found and where FormBlocks' server and skills are installed for it.
+`./formblocks run mcp` is the MCP server on stdio (`--check` counts its tools and ends); `.mcp.json`, `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` already name it for Claude Code, Codex, Cursor and Antigravity, and Grok Build reads `.mcp.json` as Claude Code does; `./formblocks agents install opencode` registers it for OpenCode. `./formblocks claude`, `codex`, `cursor`, `antigravity` or `grok` starts that program in the current folder with the server attached, and `./formblocks agents status` says, per program, whether it is found and where FormBlocks' server and skills are installed for it.
 
 Where the skill packs are:
 

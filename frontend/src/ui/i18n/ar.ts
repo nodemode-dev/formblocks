@@ -1,5 +1,12 @@
 /** Arabic, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'إخفاء الجزء الجانبي',
+  'Resize the side panel': 'تغيير حجم الجزء الجانبي',
+  'Show the side panel': 'إظهار الجزء الجانبي',
+  'Agent dock tour':'جولة رصيف الوكلاء',
+  'Show agent dock tour again': 'عرض جولة رصيف الوكلاء مرة أخرى',
+  'The tour starts the next time you open the agent dock.': 'تبدأ الجولة في المرة التالية التي تفتح فيها رصيف الوكلاء.',
+  'More looks': 'مظاهر أخرى',
   ' {n} parts were not in the library and were left out.': ' لم تكن {n} قطع في المكتبة فتم استبعادها.',
   ' · starred': ' · مميّز بنجمة',
   '/full/path/picture.png': '/full/path/picture.png',

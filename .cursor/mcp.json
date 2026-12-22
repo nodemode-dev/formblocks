@@ -2,7 +2,7 @@
   "mcpServers": {
     "formblocks": {
       "command": "${workspaceFolder}/formblocks",
-      "args": ["mcp"]
+      "args": ["run", "mcp"]
     }
   }
 }

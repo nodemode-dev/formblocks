@@ -2,6 +2,7 @@ import { onShellMounted } from './app';
 import type { DockAdapter, DockAgentStatus, DockChannel, DockChatEvent, DockErrorKind, DockKind, DockTerminal } from './dock/adapter';
 import { Dock } from './dock/dock';
 import { openOutsideAgents } from './dock-outside';
+import { DOCK_KEY, dockView, setDockTourSeen } from './dock-tour';
 import { ApiError, keyHeaders } from './io/api';
 import { chatApi, chatSocket } from './io/chat-api';
 import { live } from './io/live';
@@ -14,7 +15,7 @@ import { mountTermux } from './ui/termux';
 import { commands } from './ui/commands';
 import { el, isMac, setAttr, setClass } from './ui/dom';
 import { icon } from './ui/icons';
-import { fill } from './ui/strings';
+import { fill, S } from './ui/strings';
 import { A } from './ui/suite-strings';
 import { onTheme } from './ui/themes';
 
@@ -103,14 +104,18 @@ function showAssistant(dock: Dock<Extra>): void {
 export function formblocksDock(): DockAdapter<Extra> {
   return {
     words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'place a red 2 x 4 brick on the ground', start: WORDS.start },
-    strings: { grok: A.programs.grok },
+    strings: { grok: A.programs.grok, tourClose: 'Skip' },
     placement: {
       mode: 'own',
-      storage: { key: 'formblocks.agentDock' },
+      storage: { key: DOCK_KEY },
       sizes: { minHeight: 120, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 520, maxWidthShare: 0.6, defaultWidth: 560, keepWidth: 800 },
     },
     chordLabel: () => `${isMac ? 'Cmd' : 'Ctrl'}+J`,
-    firstRun: () => ![...document.querySelectorAll('[aria-modal="true"]')].some((n) => n instanceof HTMLElement && n.checkVisibility()),
+    firstRun: () => {
+      if ([...document.querySelectorAll('[aria-modal="true"]')].some((n) => n instanceof HTMLElement && n.checkVisibility())) return false;
+      setDockTourSeen(true);
+      return true;
+    },
     tabs: () => (onAndroid() ? { builtin: [], own: [assistantTab, ollamaTab, termuxTab] } : { builtin: offered, own: [assistantTab] }),
     classes: { iconButton: 'ui-icon-btn', button: 'ui-btn', primaryButton: 'ui-btn ui-btn-primary', input: 'ui-input', select: 'ui-input', note: 'ui-note' },
     t: (key, english) => (A.programs[key] ?? english).replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),
@@ -167,6 +172,7 @@ export const theAgentDock = (): Dock<Extra> | null => agentDock;
 onShellMounted(({ hosts }) => {
   const dock = new Dock(formblocksDock());
   agentDock = dock;
+  dockView.open = () => dock.isOpen();
   dock.mount(hosts.root, hosts.status);
   void engineOffers().then((kinds) => {
     if (kinds.join() === offered.join()) return;
@@ -200,6 +206,18 @@ onShellMounted(({ hosts }) => {
       group: 'Window',
       enabled: desktopOnly,
       run: () => { void dock.newTerminal(); },
+    },
+    {
+      id: 'dock.tour',
+      title: S.prefs.dockTour.again,
+      summary: S.prefs.dockTour.again,
+      icon: 'terminal',
+      group: 'Window',
+      enabled: desktopOnly,
+      run: () => {
+        setDockTourSeen(dock.isOpen());
+        if (dock.isOpen()) void dock.guide();
+      },
     },
     ...INSTALLS.map((kind) => ({
       id: `dock.install.${kind}`,

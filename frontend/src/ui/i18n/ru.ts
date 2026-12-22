@@ -1,5 +1,12 @@
 /** Russian, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Скрыть боковую панель',
+  'Resize the side panel': 'Изменить размер боковой панели',
+  'Show the side panel': 'Показать боковую панель',
+  'Agent dock tour':'Обзор дока агентов',
+  'Show agent dock tour again': 'Показать обзор дока агентов ещё раз',
+  'The tour starts the next time you open the agent dock.': 'Обзор начнётся при следующем открытии дока агентов.',
+  'More looks': 'Другие оформления',
   ' {n} parts were not in the library and were left out.': ' {n} деталей не было в библиотеке, и они пропущены.',
   ' · starred': ' · отмечено',
   '/full/path/picture.png': '/full/path/picture.png',

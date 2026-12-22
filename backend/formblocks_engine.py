@@ -2,6 +2,8 @@ import json
 import os
 import sys
 
+import engine_start
+
 PORT_NAME = "engine.port"
 
 
@@ -144,6 +146,8 @@ def announce_port(server, data) -> None:
 
 
 def main() -> int:
+    if engine_start.prepare():
+        return run_cli(sys.argv[1:])
     if len(sys.argv) > 1 and not sys.argv[1].startswith("-"):
         return run_cli(sys.argv[1:])
     if len(sys.argv) > 1 and sys.argv[1] in ("--help", "-h", "--version"):
@@ -169,6 +173,8 @@ def main() -> int:
         return start_error(f"{err} Close that copy first, or start this one with --user-data-dir naming another folder.", 2)
     except OSError as err:
         return start_error(unwritable.format(data, err.strerror or err), 4)
+    runtime.start_logging(data)
+    starting = engine_start.watch_start("formblocks")
     watch_parent()
     bundled = os.path.join(resource_dir(), "frontend_dist")
     if os.path.isdir(bundled):
@@ -195,6 +201,7 @@ def main() -> int:
         print(guard.KEY_LINE + guard.WINDOW_KEY, flush=True)
     server = uvicorn.Server(uvicorn.Config(fastapi_app, host=host, port=port, log_level="info"))
     announce_port(server, data)
+    starting.set()
     try:
         server.run()
     finally:

@@ -1,5 +1,12 @@
 /** Polish, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Ukryj panel boczny',
+  'Resize the side panel': 'Zmień rozmiar panelu bocznego',
+  'Show the side panel': 'Pokaż panel boczny',
+  'Agent dock tour':'Przewodnik po doku agentów',
+  'Show agent dock tour again': 'Pokaż ponownie przewodnik po doku agentów',
+  'The tour starts the next time you open the agent dock.': 'Przewodnik uruchomi się przy następnym otwarciu doku agentów.',
+  'More looks': 'Więcej wyglądów',
   ' {n} parts were not in the library and were left out.': ' {n} części nie było w bibliotece i zostały pominięte.',
   ' · starred': ' · z gwiazdką',
   '/full/path/picture.png': '/full/path/picture.png',

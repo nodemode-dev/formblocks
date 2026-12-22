@@ -1,5 +1,12 @@
 /** Italian, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Nascondi il pannello laterale',
+  'Resize the side panel': 'Ridimensiona il pannello laterale',
+  'Show the side panel': 'Mostra il pannello laterale',
+  'Agent dock tour':'Presentazione del dock agenti',
+  'Show agent dock tour again': 'Mostra di nuovo la presentazione del dock agenti',
+  'The tour starts the next time you open the agent dock.': 'La presentazione inizia alla prossima apertura del dock agenti.',
+  'More looks': 'Altri aspetti',
   ' {n} parts were not in the library and were left out.': ' {n} pezzi non erano nella libreria e sono stati esclusi.',
   ' · starred': ' · preferito',
   '/full/path/picture.png': '/full/path/picture.png',

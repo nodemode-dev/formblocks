@@ -1,5 +1,12 @@
 /** Japanese, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'サイドパネルを非表示',
+  'Resize the side panel': 'サイドパネルのサイズ変更',
+  'Show the side panel': 'サイドパネルを表示',
+  'Agent dock tour':'エージェントドックのツアー',
+  'Show agent dock tour again': 'エージェントドックのツアーをもう一度表示',
+  'The tour starts the next time you open the agent dock.': '次にエージェントドックを開いたときにツアーが始まります。',
+  'More looks': 'その他の外観',
   ' {n} parts were not in the library and were left out.': ' {n} 個のパーツがライブラリになかったため除外されました。',
   ' · starred': ' · スター付き',
   '/full/path/picture.png': '/full/path/picture.png',

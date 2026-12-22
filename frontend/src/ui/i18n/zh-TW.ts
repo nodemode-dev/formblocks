@@ -1,5 +1,12 @@
 /** Traditional Chinese (Taiwan), keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': '隱藏側邊面板',
+  'Resize the side panel': '調整側邊面板大小',
+  'Show the side panel': '顯示側邊面板',
+  'Agent dock tour':'代理程式停駐列導覽',
+  'Show agent dock tour again': '再次顯示代理程式停駐列導覽',
+  'The tour starts the next time you open the agent dock.': '下次開啟代理程式停駐列時會開始導覽。',
+  'More looks': '更多外觀',
   ' {n} parts were not in the library and were left out.': ' {n} 個零件不在零件庫中，已略過。',
   ' · starred': ' · 已加星號',
   '/full/path/picture.png': '/full/path/picture.png',

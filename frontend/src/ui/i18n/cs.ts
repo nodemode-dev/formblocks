@@ -1,5 +1,12 @@
 /** Czech, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Skrýt boční panel',
+  'Resize the side panel': 'Změnit velikost bočního panelu',
+  'Show the side panel': 'Zobrazit boční panel',
+  'Agent dock tour':'Prohlídka doku agentů',
+  'Show agent dock tour again': 'Znovu zobrazit prohlídku doku agentů',
+  'The tour starts the next time you open the agent dock.': 'Prohlídka se spustí, až příště otevřete dok agentů.',
+  'More looks': 'Další vzhledy',
   ' {n} parts were not in the library and were left out.': ' {n} dílů nebylo v knihovně a byly vynechány.',
   ' · starred': ' · s hvězdičkou',
   '/full/path/picture.png': '/full/path/picture.png',

@@ -1,8 +1,11 @@
 import { keyLabel } from './commands';
 import { el, patchList, q, setText, setTitle } from './dom';
 import { icon } from './icons';
+import { barFloor, MENU_PAD, menuCap, MORE_PILL, moreHint, typeAhead } from './menu-fit';
 
-export interface RowAction { id: string; label: string; icon: string; keys?: string; hint?: string; enabled?: boolean; on?: boolean; run(): void }
+export interface RowAction { id: string; label: string; icon: string; keys?: string; hint?: string; enabled?: boolean; on?: boolean; rule?: boolean; run(): void }
+
+export const rule = (id: string): RowAction => ({ id: `rule:${id}`, label: '', icon: '', enabled: false, rule: true, run: () => undefined });
 
 const ITEM = '<button class="ui-menu-item" type="button" role="menuitem"><span class="ui-menu-icon"></span><span class="ui-menu-label"></span><span class="ui-menu-meta"></span></button>';
 
@@ -12,7 +15,8 @@ let actions = new Map<string, RowAction>();
 
 function menu(): HTMLElement {
   if (node) return node;
-  node = el('<div class="ui-menu ui-row-menu" role="menu" hidden></div>');
+  const jump = typeAhead();
+  node = el(`<div class="ui-menu ui-row-menu" role="menu" hidden><div class="ui-menu-list" role="none"></div>${MORE_PILL}</div>`);
   node.addEventListener('click', (e) => {
     const id = (e.target as HTMLElement).closest<HTMLElement>('.ui-menu-item')?.dataset.key;
     const a = id ? actions.get(id) : undefined;
@@ -27,8 +31,14 @@ function menu(): HTMLElement {
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (step !== undefined) { e.preventDefault(); items[(at + step + items.length) % items.length]?.focus(); return; }
     if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); items[e.key === 'Home' ? 0 : items.length - 1]?.focus(); return; }
-    if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeRowMenu(true); }
+    if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeRowMenu(true); return; }
+    if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); jump(items, at, e.key); }
   });
+  const rows = q(node, '.ui-menu-list');
+  rows.addEventListener('scroll', () => { if (node) moreHint(node, rows); }, { passive: true });
+  node.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('blur', () => closeRowMenu(false));
+  window.addEventListener('resize', () => closeRowMenu(false));
   node.addEventListener('focusout', (e) => { if (node && !node.contains(e.relatedTarget as Node | null)) closeRowMenu(false); });
   (document.getElementById('overlay-root') ?? document.body).appendChild(node);
   return node;
@@ -41,14 +51,16 @@ export function closeRowMenu(refocus: boolean): void {
   back = null;
 }
 
-export function openRowMenu(list: RowAction[], at: { x: number; y: number; above?: boolean }, from: HTMLElement, label: string): void {
+export function openRowMenu(list: RowAction[], at: { x: number; y: number; above?: boolean; end?: boolean }, from: HTMLElement, label: string): void {
   const box = menu();
+  const rows = q(box, '.ui-menu-list');
   actions = new Map(list.map((a) => [a.id, a]));
   box.setAttribute('aria-label', label);
-  patchList(box, list, {
+  patchList(rows, list, {
     key: (a) => a.id,
-    create: () => el(ITEM),
+    create: (a) => el(a.rule ? '<div class="ui-menu-sep" role="separator"></div>' : ITEM),
     update: (item, a) => {
+      if (a.rule) return;
       const ic = q(item, '.ui-menu-icon');
       if (ic.dataset.icon !== a.icon) { ic.dataset.icon = a.icon; ic.innerHTML = icon(a.icon); }
       setText(q(item, '.ui-menu-label'), a.label);
@@ -62,10 +74,19 @@ export function openRowMenu(list: RowAction[], at: { x: number; y: number; above
     },
   });
   back = from;
+  const floor = barFloor();
+  box.style.visibility = 'hidden';
   box.hidden = false;
+  box.style.maxHeight = `${menuCap(floor)}px`;
+  rows.scrollTop = 0;
   const w = box.offsetWidth;
   const h = box.offsetHeight;
-  box.style.left = `${Math.max(0, Math.min(at.x, window.innerWidth - w))}px`;
-  box.style.top = `${Math.max(0, Math.min(at.above ? at.y - h : at.y, window.innerHeight - h))}px`;
-  box.querySelector<HTMLButtonElement>('.ui-menu-item:not(:disabled)')?.focus();
+  const clamp = (v: number, low: number, high: number): number => Math.max(low, Math.min(v, high));
+  const left = at.end || at.x + w > window.innerWidth - MENU_PAD ? at.x - w : at.x;
+  const flip = !at.above && at.y + h > window.innerHeight - MENU_PAD && at.y - h >= floor;
+  box.style.left = `${clamp(left, MENU_PAD, window.innerWidth - w - MENU_PAD)}px`;
+  box.style.top = `${clamp(at.above || flip ? at.y - h : at.y, floor, window.innerHeight - h - MENU_PAD)}px`;
+  moreHint(box, rows, true);
+  box.style.visibility = '';
+  box.querySelector<HTMLButtonElement>('.ui-menu-item:not(:disabled)')?.focus({ preventScroll: true });
 }

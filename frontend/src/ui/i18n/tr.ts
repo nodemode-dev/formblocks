@@ -1,5 +1,12 @@
 /** Turkish, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Yan paneli gizle',
+  'Resize the side panel': 'Yan paneli yeniden boyutlandır',
+  'Show the side panel': 'Yan paneli göster',
+  'Agent dock tour':'Ajan doku turu',
+  'Show agent dock tour again': 'Ajan doku turunu yeniden göster',
+  'The tour starts the next time you open the agent dock.': 'Tur, ajan dokunu bir sonraki açışınızda başlar.',
+  'More looks': 'Diğer görünümler',
   ' {n} parts were not in the library and were left out.': ' {n} parça kütüphanede yoktu ve dışarıda bırakıldı.',
   ' · starred': ' · yıldızlı',
   '/full/path/picture.png': '/full/path/picture.png',

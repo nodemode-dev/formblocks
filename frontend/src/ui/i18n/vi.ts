@@ -1,5 +1,12 @@
 /** Vietnamese, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Ẩn bảng bên',
+  'Resize the side panel': 'Thay đổi kích thước bảng bên',
+  'Show the side panel': 'Hiện bảng bên',
+  'Agent dock tour':'Giới thiệu dock tác nhân',
+  'Show agent dock tour again': 'Hiện lại phần giới thiệu dock tác nhân',
+  'The tour starts the next time you open the agent dock.': 'Phần giới thiệu bắt đầu vào lần tới bạn mở dock tác nhân.',
+  'More looks': 'Giao diện khác',
   ' {n} parts were not in the library and were left out.': ' {n} chi tiết không có trong thư viện và đã bị bỏ qua.',
   ' · starred': ' · đã gắn sao',
   '/full/path/picture.png': '/full/path/picture.png',

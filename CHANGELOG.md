@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.29.0 · 2026-12-21
+
+The twenty-ninth version makes FormBlocks look and work like the rest of the Form family: the same menus, Preferences, themes, Home and splash, and one command that starts its MCP server.
+
+Added
+
+- **Menus from the keyboard:** on Linux and Windows, Alt goes to the menu bar, F10 opens the first menu, Alt with a menu's first letter opens that menu (Alt+H still hides parts), and typing in an open menu jumps to a row.
+- **Cocoa:** all 26 of the family's themes are in Preferences, Appearance. FormBlocks Dark follows under More looks, and the theme you chose stays chosen.
+- **Home's side panel:** an arrow on its edge hides and shows it. Drag the edge to resize it, or double-click it for the first width.
+- **Show agent dock tour again:** in Preferences, General. The tour now shows by itself only once, even if you skip it.
+- **One MCP command:** `./formblocks run mcp` starts the MCP server, as in every Form app, and `--check` starts it, counts its tools and ends. `mcp` still works, and `./formblocks agents install` moves an older registration to the new command.
+
+Changed
+
+- Menus are grouped, scroll inside three quarters of the window with a small arrow when there is more below, and never open off the window or under the pointer.
+- The search box at the top of every menu is gone. Search Commands (Ctrl+K) finds the same commands.
+- Preferences can be moved by its heading and stays where you put it.
+- The Settings gear and the splash are the family's.
+
+Fixed
+
+- Opening Preferences no longer makes your system ask for a password for each saved provider key. Keys saved before this version stay saved; their last four characters show once they are used.
+- Your theme, panel sizes and other window settings are kept even when FormBlocks has to start on another port.
+- On Windows, two ways a start could hang are closed. The engine no longer asks a system service (WMI) that may never answer, and nothing it loads or starts can wait on the pipe to its window, which stopped FormWav on one PC. Neither was reported for FormBlocks. A slow start writes what it was waiting for to the log.
+
 ## v0.28.0 · 2026-12-17
 
 The twenty-eighth version follows up issue 37: on Android the library can live in a folder a file manager can reach.

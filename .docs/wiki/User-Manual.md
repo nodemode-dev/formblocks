@@ -22,7 +22,7 @@ This manual is for the person building with FormBlocks. The full walk through, w
 
 | Region | What it holds |
 |---|---|
-| Top bar | The menus **File**, **Edit**, **View**, **Select**, **Model**, **Step**, **Window**, **Help** (each with a search box for every command), the tool buttons, Clear View, Undo and Redo, the Settings gear |
+| Top bar | The menus **File**, **Edit**, **View**, **Select**, **Model**, **Step**, **Window**, **Help**, the tool buttons, Clear View, Undo and Redo, the Settings gear |
 | Tabs | One tab per open model, **+** for a new one, the house button for Home |
 | Left | The parts palette |
 | Middle | The 3D view, the step strip under it, the status bar with its switches |

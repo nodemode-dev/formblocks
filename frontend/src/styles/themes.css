@@ -323,3 +323,17 @@
   --view-bg: #0d1b1a;
   --bg-input: color-mix(in srgb, var(--bg-secondary) 60%, var(--bg-tertiary));
 }
+
+:root[data-theme="cocoa"] {
+  --bg-primary: #1a1411;
+  --bg-secondary: #221a16;
+  --bg-tertiary: #2e241f;
+  --surface-2: #281f1b;
+  --border-color: #3d3029;
+  --border-light: #4d3d34;
+  --text-primary: #f4ece7;
+  --text-secondary: #b9a89e;
+  --text-muted: #87766c;
+  --view-bg: #1e1714;
+  --bg-input: color-mix(in srgb, var(--bg-secondary) 60%, var(--bg-tertiary));
+}

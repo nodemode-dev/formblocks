@@ -16,6 +16,11 @@ const T = S.home;
 const THUMBS = 'formblocks.thumbs';
 const AT_LAUNCH = 'formblocks.homeAtLaunch';
 const THUMBS_MAX = 16;
+const NAV_W = 'formblocks.homeNav';
+const NAV_HIDDEN = 'formblocks.homeNavHidden';
+const NAV_MIN = 180;
+const NAV_MAX = 420;
+const NAV_DEFAULT = 232;
 
 interface Starter { id: string; part: string | null; colour: number }
 const STARTERS: Starter[] = [
@@ -184,7 +189,55 @@ function shoot(): void {
   }, 1500);
 }
 
-const MODEL_FILE = /\.(ldr|mpd|dat|fblk)$/i;
+function sidePanel(host: HTMLElement): void {
+  const bar = q(host, '.ui-home-resizer');
+  const hide = q<HTMLButtonElement>(host, '.ui-home-nav-hide');
+  const show = q<HTMLButtonElement>(host, '.ui-home-nav-show');
+  let width = Number(stored(NAV_W)) || NAV_DEFAULT;
+  const paint = (px: number): void => {
+    width = Math.round(Math.max(NAV_MIN, Math.min(NAV_MAX, px)));
+    host.style.setProperty('--home-nav-w', `${width}px`);
+    setAttr(bar, 'aria-valuenow', String(width));
+  };
+  const size = (px: number): void => { paint(px); store(NAV_W, String(width)); };
+  const fold = (on: boolean): void => {
+    setClass(host, 'is-nav-hidden', on);
+    store(NAV_HIDDEN, on ? '1' : '0');
+  };
+  paint(width);
+  setClass(host, 'is-nav-hidden', stored(NAV_HIDDEN) === '1');
+  hide.addEventListener('click', () => { fold(true); show.focus(); });
+  show.addEventListener('click', () => { fold(false); hide.focus(); });
+  bar.addEventListener('dblclick', () => size(NAV_DEFAULT));
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    bar.setPointerCapture(e.pointerId);
+    const from = width;
+    setClass(bar, 'is-dragging', true);
+    const move = (ev: PointerEvent): void => paint(from + ev.clientX - e.clientX);
+    const up = (): void => {
+      setClass(bar, 'is-dragging', false);
+      bar.removeEventListener('pointermove', move);
+      bar.removeEventListener('pointerup', up);
+      bar.removeEventListener('pointercancel', up);
+      size(width);
+    };
+    bar.addEventListener('pointermove', move);
+    bar.addEventListener('pointerup', up);
+    bar.addEventListener('pointercancel', up);
+  });
+  bar.addEventListener('keydown', (e) => {
+    const step = e.shiftKey ? 32 : 8;
+    const to = e.key === 'ArrowRight' ? width + step : e.key === 'ArrowLeft' ? width - step : e.key === 'Home' ? NAV_MIN : e.key === 'End' ? NAV_MAX : e.key === 'Enter' ? NAV_DEFAULT : NaN;
+    if (Number.isNaN(to)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    size(to);
+  });
+}
+
+const MODEL_FILE =/\.(ldr|mpd|dat|fblk)$/i;
 
 async function takeDrops(): Promise<void> {
   const { getCurrentWebview } = await import('@tauri-apps/api/webview');
@@ -214,6 +267,9 @@ onShellMounted(({ hosts }) => {
 <div class="ui-home-nav-sep"></div><div class="ui-home-nav-title">${T.openModels}</div><div class="ui-home-open-list"></div>
 <div class="ui-home-nav-foot"><label class="ui-home-launch"><input type="checkbox" data-a="launch"><span>${T.atLaunch}</span></label><button class="ui-home-nav-item" type="button" data-cmd="prefs.open">${icon('gear')}<span>${T.prefs}</span></button></div>
 </nav>
+<div class="ui-home-resizer" role="separator" aria-orientation="vertical" aria-label="${T.resizeSide}" tabindex="0" aria-valuemin="${NAV_MIN}" aria-valuemax="${NAV_MAX}" title="${S.side.hint}"></div>
+<button class="ui-home-nav-hide" type="button" title="${T.hideSide}" aria-label="${T.hideSide}">${icon('chevronLeft')}</button>
+<button class="ui-home-nav-show" type="button" title="${T.showSide}" aria-label="${T.showSide}">${icon('chevronRight')}</button>
 <div class="ui-home-main">
 <div class="ui-home-backrow"><button class="ui-btn ui-home-back" type="button" data-a="back">${icon('prev')}<span>${T.back}</span></button></div>
 <div data-page="start">
@@ -226,6 +282,7 @@ onShellMounted(({ hosts }) => {
 <div data-page="recent" hidden><div class="ui-home-head"><div><h1 class="ui-home-page-title">${T.recent}</h1><p class="ui-home-sub">${T.recentSub}</p></div></div><div class="ui-home-grid" data-grid="recent-all"></div><p class="ui-note" data-empty="recent-all">${T.noRecent}</p></div>
 <div data-page="examples" hidden><div class="ui-home-head"><div><h1 class="ui-home-page-title">${T.examples}</h1><p class="ui-home-sub">${T.examplesNote}</p></div></div><div class="ui-home-grid" data-grid="examples-all"></div><p class="ui-note" data-empty="examples-all">${T.noExamples}</p></div>
 </div>`;
+  sidePanel(home);
   const launch = q<HTMLInputElement>(home, '[data-a="launch"]');
   launch.checked = stored(AT_LAUNCH) !== '0';
   launch.addEventListener('change', () => store(AT_LAUNCH, launch.checked ? '1' : '0'));

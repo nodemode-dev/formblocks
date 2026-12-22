@@ -1,5 +1,12 @@
 /** Dutch, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Zijpaneel verbergen',
+  'Resize the side panel': 'Formaat van zijpaneel aanpassen',
+  'Show the side panel': 'Zijpaneel tonen',
+  'Agent dock tour':'Rondleiding door het agentdock',
+  'Show agent dock tour again': 'Rondleiding door het agentdock opnieuw tonen',
+  'The tour starts the next time you open the agent dock.': 'De rondleiding start de volgende keer dat je het agentdock opent.',
+  'More looks': 'Meer uiterlijken',
   ' {n} parts were not in the library and were left out.': ' {n} onderdelen stonden niet in de bibliotheek en zijn weggelaten.',
   ' · starred': ' · met ster',
   '/full/path/picture.png': '/full/path/picture.png',

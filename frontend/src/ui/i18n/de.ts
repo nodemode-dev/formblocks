@@ -1,5 +1,12 @@
 /** German, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Seitenleiste ausblenden',
+  'Resize the side panel': 'Größe der Seitenleiste ändern',
+  'Show the side panel': 'Seitenleiste anzeigen',
+  'Agent dock tour':'Tour durch das Agenten-Dock',
+  'Show agent dock tour again': 'Tour durch das Agenten-Dock erneut zeigen',
+  'The tour starts the next time you open the agent dock.': 'Die Tour startet, wenn Sie das Agenten-Dock das nächste Mal öffnen.',
+  'More looks': 'Weitere Designs',
   ' {n} parts were not in the library and were left out.': ' {n} Teile waren nicht in der Bibliothek und wurden weggelassen.',
   ' · starred': ' · markiert',
   '/full/path/picture.png': '/full/path/picture.png',

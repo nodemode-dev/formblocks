@@ -1,5 +1,12 @@
 /** Swedish, keyed by the English interface text. */
 export const table: Record<string, string> = {
+  'Hide the side panel': 'Dölj sidopanelen',
+  'Resize the side panel': 'Ändra storlek på sidopanelen',
+  'Show the side panel': 'Visa sidopanelen',
+  'Agent dock tour':'Rundtur i agentdockan',
+  'Show agent dock tour again': 'Visa rundturen i agentdockan igen',
+  'The tour starts the next time you open the agent dock.': 'Rundturen startar nästa gång du öppnar agentdockan.',
+  'More looks': 'Fler utseenden',
   ' {n} parts were not in the library and were left out.': ' {n} delar fanns inte i biblioteket och utelämnades.',
   ' · starred': ' · stjärnmärkt',
   '/full/path/picture.png': '/full/path/picture.png',

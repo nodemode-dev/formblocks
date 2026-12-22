@@ -2,6 +2,22 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Preferences, the gear, 26 family themes, one dock tour and Home's side panel · 0.29.0 (src/ui/prefs.ts, src/ui/theme-list.ts, src/styles/themes.css, ../index.html, src/ui/icons.ts, src/dock-tour.ts, src/dock-adapter.ts, src/ui/home.ts, src/styles/home.css, src/ui/i18n/<code>.ts)
+
+- The family's 26 themes come first, with Cocoa added; `light` holds the family's own values, so it is the family's Light. `dark`, FormBlocks' first look, moves to a More looks group under the same id, so nobody's saved theme changes.
+- `gear` is the solid gear every Form app uses.
+- The Preferences pair moves by its heading and stays where it was put (`formblocks.dialogSpots`), brought back inside when the window is smaller. Tab stays within it and Ctrl+comma closes it.
+- The dock marked its tour seen only when a person finished it, so closing the window during it brought it back. `firstRun` now marks it as it starts. `dock.tour` and the row in Preferences, General clear the mark, which lives in the dock's own entry and is written only through `dock-tour.ts`. That file imports nothing: `prefs.ts` importing the dock adapter closed an import circle through `app.ts` and the window stayed blank, so whether the dock is open reaches Preferences through `dockView`.
+- Home's side panel had no way to go and one width. Its arrow is a tab on the edge, always visible; the edge takes the pointer, a double-click and the keyboard, 180 to 420 px.
+
+## Menus that work as FormVis's do · 0.29.0 (src/ui/menu.ts, src/ui/menu-fit.ts, src/ui/row-menu.ts, src/ui/context-menu.ts, src/ui/view-menu.ts, src/styles/menu.css, src/styles/topbar.css)
+
+- Each menu of the bar opened with a search box that no other Form app has, and it took the focus the first row should have. The command palette (Ctrl+K) searches the same two lists, the window's commands and the engine's, so the box and its strings are gone.
+- A menu is at most three quarters of the window high. When rows remain below, the last ones fade and a small pill shows at the foot; no scrollbar is drawn. It is placed in one task with `visibility: hidden`, so switching between menus no longer hides one for a frame.
+- Commands are grouped by the first word of their id with a line between groups. A command with a `checked` state shows a tick.
+- It opens on press. Alt, F10, Alt with a first letter, and letters typed in an open menu work on Linux and Windows. A letter that a command already uses with Alt (R, T, Y, H) stays with the command.
+- The right-click and button menus share the card. At the window's edge they flip to the pointer's other side, so no row opens under it; `end` lines a menu up with a button's right edge, which the view menu did by moving the menu after it was drawn.
+
 ## Keep the library in Documents/FormBlocks · 0.28.0 (issue 37 follow-up: src/ui/prefs.ts, src/ui/android.ts, src/io/api.ts, src/ui/strings.ts, src/ui/i18n/<code>.ts)
 
 - Preferences, Library gains one row on Android only (`onAndroid()`, the same check the Termux tab uses; the desktop builds no row): a switch with a one-sentence note and a line that says where the files are. Turning it on asks the bridge whether All files access is held, opens Android's page for it when not, and only with access asks the engine to copy; turning it off copies back. The line shows the copy's progress, then that the move happens at the next start, or that access was withdrawn, then the folder in use. The row is built with the rest of the page and its text is patched in place, so nothing jumps.
