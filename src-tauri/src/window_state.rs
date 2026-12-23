@@ -128,7 +128,7 @@ const CRASH_PAGE: &str = concat!(
     "a{display:inline-block;margin-right:10px;padding:8px 18px;border-radius:6px;border:1px solid #444;color:#e6e6e6;text-decoration:none}",
     "a.go{background:#9a7bd8;border-color:#9a7bd8;color:#0d0d0d}</style></head><body><main><h1>The window stopped working</h1>",
     "<p>Its web view stopped twice within two minutes, so FormBlocks has not reloaded it again.</p>",
-    "<a class=\"go\" href=\"formblocks-shell://restart\">Restart FormBlocks</a><a href=\"formblocks-shell://quit\">Quit</a></main></body></html>",
+    "<a class=\"go\" href=\"formblocks-shell://restart\">Restart FormBlocks</a><a href=\"formblocks-shell://quit\">Quit</a></main><script>document.addEventListener('contextmenu', (e) => e.preventDefault());</script></body></html>",
 );
 
 #[cfg(target_os = "macos")]

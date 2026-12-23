@@ -133,10 +133,6 @@ setMenuPort(openMarked);
 onCameraMove(dismiss);
 document.addEventListener('wheel', (e) => { if (!(e.target instanceof Node && document.querySelector('.ui-row-menu')?.contains(e.target))) dismiss(); }, true);
 window.addEventListener('resize', dismiss);
-document.addEventListener('contextmenu', (e) => {
-  const t = e.target instanceof Node ? e.target : null;
-  if (t && (hosts?.main.contains(t) || document.querySelector('.ui-row-menu')?.contains(t))) e.preventDefault();
-});
 
 function fromKeys(): boolean {
   const v = hosts?.viewport;

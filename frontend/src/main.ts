@@ -1,3 +1,4 @@
+import { hideBrowserMenu } from './ui/browser-menu';
 import { startLanguage, startPageTranslator, translateStrings } from './ui/i18n';
 import { S } from './ui/strings';
 import { A } from './ui/suite-strings';
@@ -10,6 +11,7 @@ import { SM } from './ui/submodel-strings';
 import { WORDS } from './ui/palette/strings';
 import { STRINGS } from './dock/strings';
 
+hideBrowserMenu();
 void startLanguage()
   .then(() => { for (const s of [S, A, FS, HS, I, P, R, SM, WORDS, STRINGS]) translateStrings(s); })
   .then(() => import('./start'))
