@@ -2,6 +2,14 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Right-click no longer opens the browser's menu · 0.29.1 (src/ui/browser-menu.ts, src/main.ts, src/ui/context-menu.ts, public/splash.html, ../src-tauri/src/window_state.rs)
+
+- The window is a web page in a web view, so a right-click outside the 3D view and FormBlocks' own menus opened the browser's Back, Refresh, Save as and Print. `browser-menu.ts` is the family's module, unchanged, and `main.ts` calls it before the language loads, so it holds before the shell is drawn. It listens on `document` as the event bubbles: the app's own menus run first and open as before.
+- It replaces the listener in `context-menu.ts` that hid the menu only over the main area and the row menu, so there is one rule.
+- The menu stays only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches. The terminal is kept because xterm moves its text box under the pointer, so the menu there is Cut, Copy and Paste.
+- Android is skipped: a long press there selects text, and there is no browser menu.
+- The splash and the macOS crash page are pages of their own without the module, so each has the one line itself.
+
 ## Preferences, the gear, 26 family themes, one dock tour and Home's side panel · 0.29.0 (src/ui/prefs.ts, src/ui/theme-list.ts, src/styles/themes.css, ../index.html, src/ui/icons.ts, src/dock-tour.ts, src/dock-adapter.ts, src/ui/home.ts, src/styles/home.css, src/ui/i18n/<code>.ts)
 
 - The family's 26 themes come first, with Cocoa added; `light` holds the family's own values, so it is the family's Light. `dark`, FormBlocks' first look, moves to a More looks group under the same id, so nobody's saved theme changes.
