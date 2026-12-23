@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.29.1 · 2026-12-23
+
+A small fix: right-click belongs to FormBlocks, not to the browser underneath it.
+
+Fixed
+
+- Right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields and the terminal keep Cut, Copy and Paste, and FormBlocks' own right-click menus work as before.
+
 ## v0.29.0 · 2026-12-21
 
 The twenty-ninth version makes FormBlocks look and work like the rest of the Form family: the same menus, Preferences, themes, Home and splash, and one command that starts its MCP server.
