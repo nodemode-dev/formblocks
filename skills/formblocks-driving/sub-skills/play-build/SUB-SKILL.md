@@ -54,8 +54,8 @@ A saved animation plays on the timeline when the Animate workspace is open, else
 
 The answer gives `frames`, `fps`, `seconds`, `parts`, and `video` (null with a `note` when ffmpeg is missing or failed). There is no GIF: offer the MP4, or the frames for another program.
 
-On a phone or tablet there is no ffmpeg, so the frames are the result.
+On a phone or tablet FormBlocks cannot run ffmpeg, so the frames are the result; Record in the Play Build bar does save a video there.
 
 ## The window
 
-Shift+P (window id `view.playBuild`) opens and closes the Play Build bar above the step strip: the kind, play and pause, start again, a scrubber, the time, speed, length, hold, loop, Record (a WebM video of the run, saved through a file dialog in the desktop app and downloaded in a browser), Open in Animate, which takes the kind along to the timeline, and close. Esc closes it. In the Animate workspace Shift+P plays the animation shown there.
+Shift+P (window id `view.playBuild`) opens and closes the Play Build bar above the step strip: the kind, play and pause, start again, a scrubber, the time, speed, length, hold, loop, Record (a WebM video of the run, or an MP4 on an iPhone or iPad, saved through a file dialog in the desktop app and downloaded in a browser), Open in Animate, which takes the kind along to the timeline, and close. Esc closes it. In the Animate workspace Shift+P plays the animation shown there.

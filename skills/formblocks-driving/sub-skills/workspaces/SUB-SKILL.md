@@ -33,7 +33,7 @@ No command needs its workspace open: `lights.set` works while the person is in B
 Panels can be dragged, put in tabs, floated, folded, shrunk to a strip of icons or hidden, each workspace on its own. The person can also make panels of their own holding commands, parts, colours and a note, change the tool rail, and save the whole arrangement as a workspace with a name. None of this has a command for agents, and it is the person's. When something cannot be found, say where to bring it back:
 
 - A panel: the Window menu lists every panel of the workspace; Reset Panels there puts all of them back.
-- The tool rail, the step strip, the view cube, the status bar or the touch keys: What Shows on the View, in the View menu. The rail is hidden at first in Animate and Manual.
+- The tool rail, the step strip, the view cube, the status bar or the touch keys: What Shows on the View, in the View menu. The rail is hidden at first in Animate and Manual. When one of the buttons over the view is in the way, Arrange View Buttons there moves, sizes, fades or hides it, and Reset puts all of them back.
 - On a narrow window or a phone the side panels are drawers, opened by a button on each edge of the view.
 - Any command by name: Search Commands (Ctrl+K). What this workspace is for: F1. Every key: `?`.
 

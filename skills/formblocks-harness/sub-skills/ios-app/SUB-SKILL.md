@@ -31,6 +31,7 @@ On a Mac: `./formblocks ios` does all of it and opens Xcode; `--no-open` leaves 
 - iOS may close the engine's socket while the app sleeps. `resume()` listens again on the same port with the same window key, and the page finds it after the event `form-resume`.
 - The window's settings are kept by the engine (`services/window_store.py`), not by the page's store. Each new web view gets a fresh `window_script()`.
 - The bridge is one list of messages, in `frontend/src/ui/android.ts` for both systems and in the table of `ios/README.md`. A new message is added to that file, to `ios/App/Bridge.swift` and to Android's `Bridge`, or guarded where one lacks it.
+- Work that takes long and stops when the screen goes dark (recording, frames, a render, a manual) runs inside `awake(...)` from `frontend/src/ui/awake.ts`. Android's app has no such message, so there it does nothing.
 - `data-platform="android"` is set on iOS too, because the touch styles hang on it; `data-os` tells them apart.
 - An export goes through `askSave` or `askFolder` and then `savedAt` or `savedIn` (`sub-skills/android-providers-menus/SUB-SKILL.md`): without the second call the file never leaves the app.
 - No version number is written in `ios/`: `setup/ios` hands `FORMBLOCKS_VERSION` to XcodeGen from the one in the code. `docs/ios/BUILD.md` names a version in its note that nobody has compiled the app; take the note out after a real build, not before.

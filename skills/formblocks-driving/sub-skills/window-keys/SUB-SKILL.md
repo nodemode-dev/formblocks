@@ -37,7 +37,7 @@ Ctrl+Shift+M (window id `file.manual`) opens the Manual workspace; its engine co
 | V | `edit.selectTool` | Back to the Select tool | none needed |
 | Shift+K | `path.addPoint` | Add Point Here, on a camera path in Animate | `path.save` |
 
-Panels, What Shows on the View (`view.shows`), Lights and Cameras in the View (`scene.marks`), Add Camera From This View (`scene.addCamera`), Record My Moves (`path.record`) and New Panel (`panel.new`) have no key at first; give one with `keys.set` if the person asks. In the timeline and on a manual page the arrow keys, plus, minus, Delete and Esc act on what is chosen there; those are not in `keys.list`.
+Panels, What Shows on the View (`view.shows`), Arrange View Buttons (`view.arrange`), Lights and Cameras in the View (`scene.marks`), Add Camera From This View (`scene.addCamera`), Record My Moves (`path.record`) and New Panel (`panel.new`) have no key at first; give one with `keys.set` if the person asks. In the timeline and on a manual page the arrow keys, plus, minus, Delete and Esc act on what is chosen there; those are not in `keys.list`.
 
 ## What to know
 

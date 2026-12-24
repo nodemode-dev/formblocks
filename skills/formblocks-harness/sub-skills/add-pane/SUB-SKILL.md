@@ -44,7 +44,7 @@ registerPanel({
 
 - A mark, line or handle drawn in the scene is a `SceneTool` (`frontend/src/view/scene-tool.ts`) with its own overlay, so it is in no picture, video or thumbnail. `MoveHandles` with a `port` gives the same arrows for a thing that is not a part.
 - A box of the page over the view goes into the HUD or a workspace's `centre`, and keeps clear of the tool rail with `left: calc(var(--rail-w) + ...)`. Check it with the touch keys and stick on, the step strip, the view cube and the Play Build bar open.
-- Whatever stands there can be hidden by the person in What Shows on the View (`my-panels/shows.ts`); give a new fixture a switch there.
+- Whatever stands there can be hidden by the person in What Shows on the View (`my-panels/shows.ts`); give a new fixture a switch there. The buttons the person may also move (Arrange View Buttons, SPEC 15.1b) are the items of `ui/arrange/`, whose places are kept in the setting `view_buttons` and checked in `backend/app/core/my_panels.py`; two of them never lie on each other.
 - A tool is a window command with `checked`; the rail lists it by its command id (`ui/tool-rail.ts`).
 
 ## Steps
