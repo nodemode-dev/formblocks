@@ -2,6 +2,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from app.cmd import anim_tools
 from app.cmd.commands import picture as pictures
 from app.cmd.registry import CommandError, Param, command, precheck
 from app.doc import events, files
@@ -15,8 +16,9 @@ DEFAULT_SIZE = (1280, 720)
 
 KIND = Param("kind", "string", "One of the kinds play.kinds lists, such as rain, exploded, macro or flipbook; rain when left out.", False, 20)
 SPEED = Param("speed", "number", "%g to %g times the kind's own pace; 1 when left out." % (play.SPEED_MIN, play.SPEED_MAX), False)
-HOLD = Param("hold", "number", "Seconds the finished animation stays at the end, 0 to %g, the same at any speed; %g when left out." % (play.HOLD_MAX, play.HOLD), False)
-LENGTH = Param("length", "number", "Seconds the building takes at speed 1, %g to %g, without the hold; when left out it follows the number of parts, about 4 to 40." % (play.LENGTH_MIN, play.LENGTH_MAX), False)
+HOLD = Param("hold", "number", "Seconds the finished animation stays at the end, 0 to %g, the same at any speed; %g, or the saved animation's own, when left out." % (play.HOLD_MAX, play.HOLD), False)
+LENGTH = Param("length", "number", "Seconds the building takes at speed 1, %g to %g, without the hold; when left out it follows the number of parts, about 4 to 40. For a kind only: a saved animation has the lengths of its clips." % (play.LENGTH_MIN, play.LENGTH_MAX), False)
+ANIMATION = Param("animation", "string", "The name or id of an animation saved in the model (anim.list), instead of kind.", False, anim_tools.REF)
 FRAME_LOOK = (
     Param("width", "integer", "Width in pixels, %d to %d; %d when left out." % (pictures.SIDE_MIN, pictures.SIDE_MAX, DEFAULT_SIZE[0]), False),
     Param("height", "integer", "Height in pixels, %d to %d; %d when left out." % (pictures.SIDE_MIN, pictures.SIDE_MAX, DEFAULT_SIZE[1]), False),
@@ -33,6 +35,10 @@ def _kind(value) -> str:
     return chosen
 
 
+def _chosen(doc, kind, animation):
+    return anim_tools.chosen(doc, kind, animation, _kind)
+
+
 def _speed(value) -> float:
     if value is None:
         return 1.0
@@ -41,17 +47,19 @@ def _speed(value) -> float:
     return float(value)
 
 
-def _hold(value) -> float:
+def _hold(value, chosen="rain") -> float:
     if value is None:
-        return play.HOLD
+        return play.HOLD if isinstance(chosen, str) else float(chosen["animation"]["endHold"])
     if not 0 <= float(value) <= play.HOLD_MAX:
         raise CommandError("hold is 0 to %g seconds, not %g." % (play.HOLD_MAX, float(value)))
     return float(value)
 
 
-def _length(value) -> float | None:
+def _length(value, chosen="rain") -> float | None:
     if value is None:
         return None
+    if not isinstance(chosen, str):
+        raise CommandError("length goes with kind. A saved animation has the lengths of its clips; change them with anim.save, or use speed.")
     if not play.LENGTH_MIN <= float(value) <= play.LENGTH_MAX:
         raise CommandError("length is %g to %g seconds, not %g." % (play.LENGTH_MIN, play.LENGTH_MAX, float(value)))
     return float(value)
@@ -67,8 +75,8 @@ def _look(doc, width, height, background, ground, view) -> dict:
     return spec
 
 
-def _ask(doc, spec: dict, kind: str, at: float, timing: dict) -> bytes:
-    asked = dict(spec, step="all", revision=doc.revision, play={"kind": kind, "at": at, **timing})
+def _ask(doc, spec: dict, kind: str | dict, at: float, timing: dict) -> bytes:
+    asked = dict(spec, step="all", revision=doc.revision, play=anim_tools.play_spec(kind, at) | timing)
     try:
         with pictures._unlocked(doc):
             return broker.ask(asked)
@@ -76,10 +84,10 @@ def _ask(doc, spec: dict, kind: str, at: float, timing: dict) -> bytes:
         raise CommandError(str(err)) from None
 
 
-def _info(doc, kind: str, timing: dict) -> dict:
+def _info(doc, kind: str | dict, timing: dict) -> dict:
     try:
         with pictures._unlocked(doc):
-            found = broker.ask_json({"play": {"kind": kind, "at": 0, **timing}, "revision": doc.revision})
+            found = broker.ask_json({"play": anim_tools.play_spec(kind, 0) | timing, "revision": doc.revision})
     except PictureProblem as err:
         raise CommandError(str(err)) from None
     duration = found.get("duration")
@@ -102,22 +110,28 @@ def kinds(doc) -> dict:
 @command(
     "play.start",
     "Play Build",
-    "Play the model's build as an animation in the open window: every part of the submodel being edited arrives in building order in the kind chosen (rain down, exploded view closing, macro close-ups, the manual as a flipbook, and more; see play.kinds). The model is not changed; play.stop, Esc or any edit ends it and puts the view back.",
-    params=(KIND, SPEED, Param("loop", "boolean", "Start again at the end until stopped; false when left out.", False), HOLD, LENGTH),
+    "Play the model's build as an animation in the open window: every part of the submodel being edited arrives in building order in the kind chosen (rain down, exploded view closing, macro close-ups, the manual as a flipbook, and more; see play.kinds), or a saved animation. The model is not changed; play.stop, Esc or any edit ends it and puts the view back.",
+    params=(KIND, SPEED, Param("loop", "boolean", "Start again at the end until stopped; false, or the saved animation's own choice, when left out.", False), ANIMATION, HOLD, LENGTH),
     kind="read",
 )
-def start(doc, kind=None, speed=None, loop=None, hold=None, length=None) -> dict:
-    asked = {"kind": _kind(kind), "speed": _speed(speed), "loop": bool(loop), "hold": _hold(hold), "length": _length(length)}
-    events.to_windows({"type": "play", "action": "start", **asked})
-    return {**asked, "parts": len(doc.model.ids(doc.editing))}
+def start(doc, kind=None, speed=None, loop=None, animation=None, hold=None, length=None) -> dict:
+    chosen = _chosen(doc, kind, animation)
+    asked = {"speed": _speed(speed), "loop": bool(loop), "hold": _hold(hold, chosen), "length": _length(length, chosen)}
+    parts = len(doc.model.ids(doc.editing))
+    if animation is not None:
+        asked["loop"] = chosen["animation"]["loop"] if loop is None else loop
+        events.to_windows({"type": "play", "action": "start", "kind": "animation", **asked, "sequence": chosen})
+        return {**anim_tools.label(chosen), **asked, "parts": parts, "notes": chosen["notes"]}
+    events.to_windows({"type": "play", "action": "start", "kind": chosen, **asked})
+    return {"kind": chosen, **asked, "parts": parts}
 
 
 @precheck("play.start")
-def start_first(doc, kind=None, speed=None, loop=None, hold=None, length=None) -> None:
-    _kind(kind)
+def start_first(doc, kind=None, speed=None, loop=None, animation=None, hold=None, length=None) -> None:
+    chosen = _chosen(doc, kind, animation)
     _speed(speed)
-    _hold(hold)
-    _length(length)
+    _hold(hold, chosen)
+    _length(length, chosen)
     _window()
 
 
@@ -135,22 +149,21 @@ def stop(doc) -> dict:
         Param("path", "string", "The full path of the PNG to write, in a folder that exists.", True, 4096),
         KIND,
         Param("at", "number", "How far through the whole run, its hold at the end included, 0 to 1; 0.5 when left out.", False),
-    ) + FRAME_LOOK + (HOLD,),
+    ) + FRAME_LOOK + (ANIMATION, HOLD),
     kind="file",
 )
-def frame(doc, path: str, kind=None, at=None, width=None, height=None, background=None, ground=None, view=None, hold=None) -> dict:
-    chosen = _kind(kind)
+def frame(doc, path: str, kind=None, at=None, width=None, height=None, background=None, ground=None, view=None, animation=None, hold=None) -> dict:
+    chosen = _chosen(doc, kind, animation)
     where = 0.5 if at is None else float(at)
     if not 0 <= where <= 1:
         raise CommandError("at is 0 to 1, not %g." % where)
-    data = _ask(doc, _look(doc, width, height, background, ground, view), chosen, where, {"hold": _hold(hold)})
-    return {**pictures._write(path, data, "path"), "kind": chosen, "at": where}
+    data = _ask(doc, _look(doc, width, height, background, ground, view), chosen, where, {"hold": _hold(hold, chosen)})
+    return {**pictures._write(path, data, "path"), **anim_tools.label(chosen), "at": where}
 
 
 @precheck("play.frame")
-def frame_first(doc, path: str, kind=None, at=None, width=None, height=None, background=None, ground=None, view=None, hold=None) -> None:
-    _kind(kind)
-    _hold(hold)
+def frame_first(doc, path: str, kind=None, at=None, width=None, height=None, background=None, ground=None, view=None, animation=None, hold=None) -> None:
+    _hold(hold, _chosen(doc, kind, animation))
     _window()
 
 
@@ -165,14 +178,14 @@ def frame_first(doc, path: str, kind=None, at=None, width=None, height=None, bac
         Param("fps", "integer", "Frames a second, %d to %d; 30 when left out." % (FPS_MIN, FPS_MAX), False),
         Param("video", "string", "The MP4 file's name in the folder, such as build.mp4; build-<kind>.mp4 when left out. Written only when ffmpeg is found.", False, 200),
         Param("keep_frames", "boolean", "Keep the PNG frames after the MP4 is made; true when left out, and always when there is no ffmpeg.", False),
-    ) + FRAME_LOOK + (HOLD, LENGTH),
+    ) + FRAME_LOOK + (ANIMATION, HOLD, LENGTH),
     kind="file",
 )
-def frames(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_frames=None, width=None, height=None, background=None, ground=None, view=None, hold=None, length=None) -> dict:
-    chosen = _kind(kind)
+def frames(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_frames=None, width=None, height=None, background=None, ground=None, view=None, animation=None, hold=None, length=None) -> dict:
+    chosen = _chosen(doc, kind, animation)
     pace = _speed(speed)
-    held = _hold(hold)
-    seconds = _length(length)
+    held = _hold(hold, chosen)
+    seconds = _length(length, chosen)
     rate = 30 if fps is None else int(fps)
     if not FPS_MIN <= rate <= FPS_MAX:
         raise CommandError("fps is %d to %d, not %d." % (FPS_MIN, FPS_MAX, rate))
@@ -182,14 +195,15 @@ def frames(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_f
         raise CommandError(str(err)) from None
     if not where.parent.is_dir():
         raise CommandError("folder: %s does not exist, so the folder cannot be made in it." % where.parent)
-    name = (video or "build-%s.mp4" % chosen).strip()
+    name = (video or "build-%s.mp4" % anim_tools.stem(chosen)).strip()
     if "/" in name or "\\" in name or not name.lower().endswith(".mp4"):
         raise CommandError("video is a file name ending in .mp4, without a folder.")
     spec = _look(doc, width, height, background, ground, view)
     return render_video(doc, where, chosen, pace, rate, spec, name, keep_frames, held, seconds)
 
 
-def render_video(doc, where: Path, chosen: str, pace: float, rate: int, spec: dict, name: str, keep_frames, hold: float = play.HOLD, length: float | None = None) -> dict:
+def render_video(doc, where: Path, chosen: str | dict, pace: float, rate: int, spec: dict, name: str, keep_frames, hold: float | None = None, length: float | None = None) -> dict:
+    hold = _hold(hold, chosen)
     timing = {"speed": pace, "hold": hold, "length": length}
     info = _info(doc, chosen, timing)
     run = info["run"]
@@ -209,7 +223,7 @@ def render_video(doc, where: Path, chosen: str, pace: float, rate: int, spec: di
             stills[still] = data
         files.write(target, data, "folder")
         written.append(target)
-    out = {"kind": chosen, "folder": str(where), "frames": count, "fps": rate, "seconds": round(count / rate, 2), "parts": info["parts"]}
+    out = {**anim_tools.label(chosen), "folder": str(where), "frames": count, "fps": rate, "seconds": round(count / rate, 2), "parts": info["parts"]}
     tool = shutil.which("ffmpeg")
     if tool is None:
         return {**out, "video": None, "note": "ffmpeg was not found, so only the frames were written; any video editor can join them."}
@@ -225,9 +239,9 @@ def render_video(doc, where: Path, chosen: str, pace: float, rate: int, spec: di
 
 
 @precheck("play.frames")
-def frames_first(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_frames=None, width=None, height=None, background=None, ground=None, view=None, hold=None, length=None) -> None:
-    _kind(kind)
+def frames_first(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_frames=None, width=None, height=None, background=None, ground=None, view=None, animation=None, hold=None, length=None) -> None:
+    chosen = _chosen(doc, kind, animation)
     _speed(speed)
-    _hold(hold)
-    _length(length)
+    _hold(hold, chosen)
+    _length(length, chosen)
     _window()

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
+from app.cmd import anim_tools
 from app.cmd.commands import build as build_commands
 from app.cmd.commands import picture as pictures
 from app.cmd.commands import play as play_commands
@@ -381,7 +382,7 @@ def style_from_formdesign(doc, id: str, name=None, brand=None, template=None, ba
         Param("view", "string", "corner (the default), back-corner, front, back, left, right or top fitted to the model, step for each step's own camera, or current for the camera as the person left it.", False, 12),
         Param("formats", "array", "Which to make: html, formdesign, or both (the default; formdesign only when FormDesign is found).", False, 2, items="string", min_items=1),
         Param("part_pictures", "boolean", "Draw each part in its colour for the HTML callouts and parts list; true when left out.", False),
-        Param("animation", "string", "A Play Build kind from play.kinds, such as rain or exploded: also make a 1280 by 720 video of the build in the folder (MP4 with ffmpeg, else its frames) and show it at the top of manual.html; none when left out.", False, 20),
+        Param("animation", "string", "A Play Build kind from play.kinds, such as rain or exploded, or the name or id of an animation saved in the model: also make a 1280 by 720 video of the build in the folder (MP4 with ffmpeg, else its frames) and show it at the top of manual.html; none when left out.", False, anim_tools.REF),
         Param("projection", "string", "orthographic or perspective for every picture; the style's own (orthographic in the built-in styles) when left out.", False, 12),
         Param("outline", "boolean", "Outline each step's new parts in the style's highlight colour; the style's own choice when left out.", False),
         Param("explode", "boolean", "Draw parts that go in from the side or below pulled out with an insertion arrow, and sub-assemblies in a callout; the style's own choice when left out.", False),
@@ -396,7 +397,7 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
     laid_out = manual_layout.active(doc.model, doc.editing)
     exploding = any(_switch(explode, s.get("explode", True), "explode") for s in chosen)
     plans = _plans(doc) if exploding and laid_out is None else {}
-    playing = play_commands._kind(animation) if animation else None
+    playing = anim_tools.kind_or_animation(doc, animation, play_commands._kind) if animation else None
     where = _folder(folder)
     shown = (view or "corner").strip().lower()
     if shown not in VIEWS:
@@ -434,7 +435,7 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
     film = None
     if playing:
         look = play_commands._look(doc, None, None, None, None, "corner" if shown == "step" else shown)
-        film = play_commands.render_video(doc, where / "video", playing, 1.0, 30, look, "build-%s.mp4" % playing, False)
+        film = play_commands.render_video(doc, where / "video", playing, 1.0, 30, look, "build-%s.mp4" % anim_tools.stem(playing), False)
     drawn: dict[str, list[Path]] = {}
     made = []
     subs: dict[str, dict] = {}
@@ -516,7 +517,7 @@ def make_first(doc, folder: str, style=None, title=None, view=None, formats=None
         raise CommandError("projection is orthographic or perspective.")
     _folder(folder)
     if animation:
-        play_commands._kind(animation)
+        anim_tools.kind_or_animation(doc, animation, play_commands._kind)
     if not broker.window_open():
         raise CommandError(NO_WINDOW)
 

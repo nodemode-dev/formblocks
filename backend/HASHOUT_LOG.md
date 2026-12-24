@@ -37,6 +37,15 @@ Living record of decisions and removed context for the engine, newest first. Rea
 ## Play Build's hold and length · 0.31.0 (app/services/play.py, app/cmd/commands/play.py; issue 45)
 
 `hold` (0 to 5 real seconds, 2 when left out) and `length` (1 to 120 seconds of movement at speed 1) go to the window with every frame asked for, since the window owns the timing. It answers `duration`, the movement at speed 1, and `run`, the real seconds with both holds; the frame count comes from `run`. Frames inside a hold are the same picture, so `play.frames` asks for the first of each and writes its bytes again: two seconds at 60 frames a second would otherwise be 120 renders of one image. `manual.make` gets the default hold through `render_video`.
+## Chained animations, own types, presets and camera paths · 0.32.0 (app/doc/animations.py, app/services/anim_library.py, app/services/anim_presets.py, app/cmd/anim_tools.py, app/cmd/commands/anim.py, app/cmd/commands/paths.py, app/doc/document.py)
+
+- `animations.follow` runs once at the end of every `Document.change`, not in each step or part command, so a command added later cannot forget it and its correction is in the same undo step. It works from what steps hold before and after: a new step comes from the old step most of its parts were in, and a range becomes the stretch that holds most of its old steps, so one step dragged far away does not stretch it over everything between.
+- Unknown types, paths and views never stop a save or an opening; `sequence()` puts `still` or `free` in their place and says so in `notes`. The window gets that one resolved object (`play.start`'s event, a picture's `play`, `anim.get`) and needs no second question.
+- An animation carries a snapshot of the own types it uses. The library's copy wins when both are there, so editing a type changes every animation; ids end in random hex, so two people's types do not meet by accident. The snapshot is refreshed when a file is written.
+- Orbit and follow distances are shares of the fitted distance, not LDU, because a preset must suit a tiny and a huge model. Paths and views in a preset are divided by half the model's diagonal round its middle for the same reason.
+- Built-in presets give every clip a length: the camera moves are in seconds, and a kind's own length depends on the number of parts. A clip whose share has no step stays as a `still` clip for no parts, so the camera stays in time with the rest.
+- Files are read with a 1 MB limit checked before reading and a JSON reader that refuses NaN and Infinity. Unknown fields are kept in the model (a later version may have written them; at most 8 KB and 6 levels each) and dropped from a preset, which can come from anyone. Deep nesting is refused because the model copies its data recursively.
+- `Document._bump` compares animations and paths with what it last told, so undo, redo and opening a file also send the `animations` event.
 
 ## A status check never opens a saved key · 0.29.0 (app/core/key_index.py, app/services/keys.py, app/services/providers.py)
 

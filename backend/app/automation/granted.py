@@ -15,6 +15,8 @@ PATHS = {
     "parts.list_save": ("path", "write"),
     "parts.favourites_export": ("path", "write"),
     "parts.favourites_import": ("path", "read"),
+    "anim.preset_export": ("path", "write"),
+    "anim.preset_import": ("path", "read"),
     "picture.save": ("path", "write"),
     "picture.steps": ("folder", "write"),
 }

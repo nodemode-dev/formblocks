@@ -1315,6 +1315,37 @@ Decided in 0.31.0. It replaces the fixed right column of 1.2; what a person had 
 - `manual.make` takes `animation`, a Play Build kind: the manual's folder also gets a 1280 by 720 video of the build in `video`, shown above the first page of `manual.html` and left out when printing. In the window this is the dialog's Build video choice. [our own design]
 - Lists that scroll keep room for their scroll bar, so rows do not move when one appears. [our own design]
 
+### 19.8 Chained animations, own types, presets and camera paths (Decided in 0.32.0)
+
+- An animation is a named list of clips and a list of camera moves, saved in the model (at most 50, with up to 60 clips and 60 moves each). Clips play one after another. A clip has a type (one of the 15 kinds of 19.6, `still`, or `custom:` and an own type's id), a scope (all parts, a range of steps, colours, or chosen parts), a length (or the type's own), speed 0.25 to 4, direction, a delay before and a hold after, and how it joins the clip before: cut, fade, or overlap by some seconds. [our own design]
+- A part shows the state of the clip playing when it is in that clip's scope; else the end of the last earlier clip that had it; else the start of the first later clip that has it; else it stands there. [our own design]
+- A camera move has a start, a length, an easing, a blend from the move before, and a source: a camera path, a saved view, an orbit, following the newest part, or free. An orbit starts from where the camera is. Its height is degrees above the model's middle, and its distance is a share: 1 shows the whole model, 0.5 is twice as near. Following uses the same share, 1 being the closeness of the macro kind. So both suit any model. [our own design]
+- A camera path is 2 to 200 points (at most 50 paths in a model), each a place, a target, a field of view and a time; smooth or straight, open or closed, timed or at a steady speed. The way back of a closed path takes the average time between its points. A path is made from points, from saved views in order, or as a ring round the model, and can be reversed. [our own design]
+- Animations and paths are part of the model: each change is one undo step and they are kept in `.fblk`, `.ldr` and `.mpd` (`LDRAW.md`). Deleted parts leave a clip's scope in the same undo step; a clip left without parts keeps its time and moves nothing. A step range moves with its steps when steps are added, split, joined, reordered or deleted, and one that reached the last step still does when steps are added after it. A renamed saved view is followed; a deleted path leaves its camera moves free. [our own design]
+- An own animation type is a recipe: order, grouping, pace, where parts come from, spin, size, see-through, easing and edges. Every one of the 15 kinds has the recipe nearest to it to copy and change, and 11 more types are built in. Own types are files in the data folder's `animation_types`. An animation keeps a copy of the own types it uses, so it plays on a computer without them. [our own design]
+- A preset is an animation for any model, with step ranges as shares from 0 to 1. Nine are built in; the person's own are files in `animation_presets`. Saving one turns clips for chosen parts into the steps those parts are in, and takes its types, paths and saved views along, with places measured by the model's size. Using one makes a new animation with a free name and adds what is missing. A clip whose share holds no step of a short model only keeps its time. [our own design]
+- A preset is shared as one `.json` file marked with its format and version, checked field by field when it is read, at most 1 MB. Unknown fields are dropped, nothing in it is run, and no path in it is followed. [our own design]
+
+| Id | Parameters | Kind |
+| --- | --- | --- |
+| `anim.list`, `anim.get` | `anim.get`: animation | reads only |
+| `anim.save` | name, clips (type names), animation (a whole one), loop, replace | changes the model |
+| `anim.rename`, `anim.remove` | animation; to | changes the model |
+| `anim.types`, `anim.presets` | none | reads only |
+| `anim.type_save` | name, recipe, description, copy_of, type | a setting |
+| `anim.type_delete` | type | a setting |
+| `anim.preset_save` | animation, name, description, replace | a setting |
+| `anim.preset_apply` | preset, name | changes the model |
+| `anim.preset_delete` | preset | a setting |
+| `anim.preset_export` | preset, path (the text when left out) | writes a file |
+| `anim.preset_import` | path or text | a setting |
+| `path.list` | none | reads only |
+| `path.save` | name, path (a whole one), from_views, seconds, smooth, closed, steady, replace | changes the model |
+| `path.orbit` | name, turns, height, height_to, distance, count, seconds, fov, replace | changes the model |
+| `path.reverse`, `path.remove` | path | changes the model |
+
+`play.start`, `play.frame` and `play.frames` take `animation`, a saved animation's name or id, instead of `kind`; `manual.make`'s `animation` takes either. [our own design]
+
 ## 20. Later, described but not in this plan
 
 These are outside FormBlocks 0.x. Each is described here so a later plan can pick it up from the same public sources; none of it is built in this pass. Each would be new commands in the same catalogue, reaching the window, the command line and the MCP tools together. [our own design]
