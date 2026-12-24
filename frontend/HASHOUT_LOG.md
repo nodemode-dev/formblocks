@@ -7,6 +7,10 @@ Why the window is the way it is. Newest entry first.
 - Animation types, presets and manual styles come from the engine in English, which is what an agent reads. `translated` turns them where they arrive, so the library, its search, the timeline and the tooltips have the same word. A type, preset or style a person made is left as it is.
 - Texts put together in code (`3 parts`, `Folder Wheels, 3 parts, open`) never matched a table. They are now sentences with places in them, looked up when they are needed, because the tables are loaded after this file.
 - Two words had one key and two meanings: Manual is a workspace and was the way of ordering steps, now By hand; Window is a menu and was a lighting, now Window light.
+## Two lists no longer push what is under them when they arrive · 0.36.0 (src/ui/manual/styles-box.ts, src/ui/animate/library.ts)
+
+- Seen as layout shifts under 4x throttling, the first time each workspace opens. The manual's styles take their 14 places before the engine names them, so the sections below stay. The animation library showed Hold still alone and then pushed it out by the kinds; it waits for the kinds now.
+
 ## The parts and colour panels and the model tabs fit a finger · 0.36.0 (src/ui/palette/, src/styles/doc-tabs.css)
 
 - Ticket 43 gave the newer panels finger sizes, but the ones a person uses most kept 20 to 24 px: colour swatches, colour groups, the list tabs, the size buttons, and closing or adding a model. On a coarse pointer they are 36 px (`--touch-min`), and the colours stand 32 px apart: 36 px pushed the Details panel shut on a tablet 800 px high. The colour grid measures its probe, so it lays itself out for the larger swatch without a word of code.

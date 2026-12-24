@@ -14,6 +14,7 @@ import type { StyleCard } from './types';
 
 const T = S.manual;
 const DRAWN = 380;
+const READY_MADE = 14;
 const slug = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
 interface Sources { found: boolean; brands: Array<{ name: string }>; templates: Array<{ id: string; name: string }> }
@@ -66,6 +67,11 @@ export function styleGallery(isOpen: () => boolean): { node: HTMLElement; look: 
     book.setLook({ style: id, values: seenFrom });
   };
   const paint = (): void => {
+    if (!book.styles.length) {
+      while (node.childElementCount < READY_MADE) node.append(el('<span class="ui-mn-style" aria-hidden="true"><span class="ui-mn-style-room"></span><span class="ui-mn-style-name">&nbsp;</span></span>'));
+      return;
+    }
+    if (!views.size) node.replaceChildren();
     patchList(node, book.styles, {
       key: (s) => s.id,
       create: (s) => {

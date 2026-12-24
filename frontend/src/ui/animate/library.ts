@@ -49,6 +49,7 @@ export function mountLibrary(host: HTMLElement, acts: LibraryActions): void {
       const of = (p: AnimationPreset): Card => ({ key: `p:${p.id}`, type: '', name: p.name, note: p.description, mine: !p.builtIn, guest: false, preset: p });
       return grouped([[L.minePresets, studio.presets.filter((p) => !p.builtIn).map(of), L.noPresets], [L.readyPresets, studio.presets.filter((p) => p.builtIn).map(of), '']]);
     }
+    if (!studio.kinds.length) return [];
     const own = (t: CustomType, guest = false): Card => ({ key: `t:custom:${t.id}`, type: `custom:${t.id}`, name: t.name, note: t.description, mine: !t.builtIn && !guest, guest, preset: null });
     const ready = [...studio.kinds.map((k): Card => ({ key: `t:${k.id}`, type: k.id, name: k.name, note: k.description, mine: false, guest: false, preset: null })), ...studio.types.filter((t) => t.builtIn).map((t) => own(t))];
     ready.push({ key: 't:still', type: STILL, name: L.still, note: L.stillNote, mine: false, guest: false, preset: null });
