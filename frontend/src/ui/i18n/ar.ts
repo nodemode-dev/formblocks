@@ -470,7 +470,7 @@ export const table: Record<string, string> = {
   'Web page': 'صفحة ويب',
   'More choices': 'خيارات أخرى',
   'Stopped.': 'تم الإيقاف.',
-  'Where it is': 'مكانها',
+  'Where it is': 'تحديد مكانه',
   'The page could not be drawn: {why}': 'تعذّر رسم الصفحة: {why}',
   'Where to Save': 'مكان الحفظ',
   'Choose a place each time': 'اختيار مكان في كل مرة',

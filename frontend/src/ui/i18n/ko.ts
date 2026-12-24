@@ -470,7 +470,7 @@ export const table: Record<string, string> = {
   'Web page': '웹 페이지',
   'More choices': '더 많은 선택',
   'Stopped.': '중지했습니다.',
-  'Where it is': '위치',
+  'Where it is': '위치 지정',
   'The page could not be drawn: {why}': '페이지를 그릴 수 없습니다: {why}',
   'Where to Save': '저장할 위치',
   'Choose a place each time': '매번 위치 고르기',
