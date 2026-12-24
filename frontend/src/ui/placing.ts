@@ -47,6 +47,15 @@ export function setKeepHolding(on: boolean): void { store(KEEP, on ? 'on' : 'off
 export const holding = (): boolean => held !== null || drag?.hold === true || pasting !== null;
 export const heldPart = (): string | null => held?.part ?? null;
 
+export interface HoldNow { kind: 'part' | 'copies' | 'drag'; part: string | null; colour: number | null; count: number; aimed: boolean; blocked: boolean }
+
+export function holdNow(): HoldNow | null {
+  if (held) return { kind: 'part', part: held.part, colour: held.colour, count: 1, aimed: free !== null, blocked };
+  if (pasting) return { kind: 'copies', part: null, colour: null, count: pasting.count, aimed: pasting.shown !== null, blocked: pasting.blocked };
+  if (drag) return { kind: drag.hold ? 'copies' : 'drag', part: null, colour: null, count: drag.ids.length, aimed: drag.shown !== null, blocked: drag.blocked };
+  return null;
+}
+
 export function onPick(fn: (part: string | null) => void): void { pickListeners.add(fn); }
 
 export function onPointerPlace(fn: (at: number[] | null) => void): void { where.add(fn); }
@@ -125,7 +134,6 @@ export function pick(part: string, colour = currentColour()): void {
   lastAt = null;
   blocked = false;
   setPicking(true);
-  tell(fill(S.place.holding, { part: part.replace(/\.dat$/i, '') }));
   for (const fn of pickListeners) fn(part);
   draw();
 }
@@ -175,18 +183,27 @@ export async function drop(): Promise<void> {
   }
 }
 
-async function dropUnder(ray: Ray): Promise<void> {
-  queued = null;
+const sameRay = (a: Ray, b: Ray): boolean => [...a.origin, ...a.dir].every((v, i) => Math.abs(v - ([...b.origin, ...b.dir][i] ?? NaN)) < 1e-6);
+
+async function dropAt(ray: Ray): Promise<void> {
+  const token = held?.token;
   lastRay = ray;
-  await ask(ray);
-  if (blocked || free?.ray === ray) await drop();
+  if (!free || !sameRay(free.ray, ray)) {
+    queued = null;
+    while (busy) await new Promise((r) => window.setTimeout(r, 8));
+    if (held?.token !== token) return;
+    await ask(ray);
+    if (held?.token !== token) return;
+    if (byFinger() && !blocked && free?.ray !== ray) return;
+  }
+  await drop();
 }
 
 onViewportPointer((ray, phase) => {
   if (drag?.hold) { steerHold(drag, ray, phase); return true; }
   if (!held) return false;
   if (phase === 'cancel') { cancelPick(); return true; }
-  if (phase === 'commit') void (byFinger() ? dropUnder(ray) : drop());
+  if (phase === 'commit') void dropAt(ray);
   else aim(ray);
   return true;
 });
@@ -363,7 +380,6 @@ export function holdCopies(from?: string[]): boolean {
   setHoldingCopies(true);
   setPicking(true);
   paintDial();
-  tell(fill(S.place.holdingCopies, { count: countOf(ids.length) }));
   return true;
 }
 
@@ -456,7 +472,6 @@ export function holdPaste(text: string, count: number): void {
   setHoldingCopies(true);
   setPicking(true);
   paintDial();
-  tell(fill(S.place.holdingCopies, { count: countOf(count) }));
 }
 
 function turnPaste(axis: Axis, turns: number): boolean {
@@ -558,7 +573,6 @@ setDragPort({
     const d: Dragging = { grab: how.grab, ids, copy: how.copy, rotation: sceneRotation(grabbed.matrix), turned: false, token: ++serial, ray: null, press: how.press, held: null, free: false, blocked: false, show, shown: null, busy: null, queued: false };
     drag = d;
     paintDial();
-    tell(fill(how.copy ? S.place.copying : S.place.moving, { count: countOf(ids.length) }));
     return {
       move(ray, free) {
         if (drag !== d) return;

@@ -7,6 +7,7 @@ import { onTurnAngle, pivotTool, typedAxisName, typeTurn } from './placing';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
+import { UX } from './ux-strings';
 
 const T = S.hud;
 
@@ -56,13 +57,13 @@ onShellMounted(({ hosts }) => {
   docStore.onChange(paint);
   paint();
 
-  const entry = el<HTMLInputElement>(`<input class="ui-hud-angle" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="10" aria-label="${S.turn.typeLabel}" data-shown="false">`);
+  const entry = el<HTMLInputElement>(`<input class="ui-hud-angle" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="10" aria-label="${S.turn.typeLabel}" title="${S.turn.typeLabel}" data-shown="false">`);
   hosts.hud.append(entry);
   let shown = false;
   let typing = false;
   const rest = (): void => {
     if (typing) return;
-    entry.value = `0° ${typedAxisName()}`;
+    entry.value = `${UX.bar.turn} 0° ${typedAxisName()}`;
   };
   onDial((spec) => {
     shown = spec !== null;
@@ -79,6 +80,7 @@ onShellMounted(({ hosts }) => {
   entry.addEventListener('focus', () => {
     if (!shown) { entry.blur(); return; }
     typing = true;
+    entry.value = `0° ${typedAxisName()}`;
     entry.select();
     notice(fill(S.turn.typeAngle, { axis: typedAxisName() }));
   });

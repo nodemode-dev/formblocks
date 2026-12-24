@@ -6,6 +6,7 @@ import { docStore } from './doc-store';
 import { hiddenItems } from './hud';
 import { hideToolOn, setHideTool } from './hide-tool';
 import { peeking } from './join-tool';
+import { MENU_PAD } from './menu-fit';
 import { closeRowMenu, openRowMenu, rule, type RowAction } from './row-menu';
 import { runCommand } from './run';
 import { onShellMounted, type ShellHosts } from './shell';
@@ -122,6 +123,13 @@ let shownLabel = '';
 function openMarked(at: MenuAt): void {
   open(at);
   shownLabel = document.querySelector<HTMLElement>('.ui-row-menu')?.getAttribute('aria-label') ?? '';
+}
+
+export function openSelectionMenu(from: HTMLElement): void {
+  const last = docStore.state.selection.at(-1);
+  if (!last) return;
+  const r = from.getBoundingClientRect();
+  openMarked({ id: last, clientX: r.left, clientY: r.bottom + MENU_PAD, from });
 }
 
 function dismiss(): void {

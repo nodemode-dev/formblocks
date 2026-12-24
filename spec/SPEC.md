@@ -305,11 +305,12 @@ Decided in 0.35.0. [our own design]
   - decided in 0.4.0: wherever the pointer is, a part never stands inside another part because the point under the pointer was lower than what lies under the rest of it. When the place found at the pointer would cut into another part, the ghost rests instead on the lowest top under its whole footprint where it fits, so a plate held over the open inside of four walls lies across their tops, seated on their studs; with nothing to rest on it keeps the place at the pointer. The rule is `CONNECTIONS.md`, "Resting on what is under the whole footprint". [our own design]
 - With the overlap check on, a place where the ghost would overlap another part is not taken: the ghost stays at the last free place it had and its outline turns to the warning colour while the pointer is over the blocked place. [S22; our own design]
 - When the pointer leaves the viewport the ghost is hidden and the pick is kept; it shows again when the pointer comes back. [our own design]
+- Decided in 0.35.0, the placing hint. While a part, copies or a pasted model are held, or parts are dragged, a short line at the top middle of the view, where the selection bar stands otherwise, names what is held and what to do next: move over the view, then Click to place, R to turn, T to tip, Esc to stop; while dragging, let go to put down, R, Ctrl for no snapping, Esc to put back. Over a blocked place it says that there is no room. The keys are the person's own. With a finger it says Tap, leaves out the keys and has a Stop button. It fades while the pointer is near it, so it never hides the place pointed at, and it says what Paint, Stamp and Pick colour wait for while one of them is on. It replaces the sentence in the status bar. [our own design]
 
 ### 4.3 Drop
 
 - A left click, or Space, drops the ghost: the part becomes a placement in the model at the ghost's place, rotation and colour. [S22]
-- Decided in 0.35.0: a finger has no pointer that hovers, so a tap asks for the place under the finger first and puts the part there, by the same rules. Until then a tap placed nothing, or placed the part where the finger had last been dragged. [our own design]
+- Corrected in 0.35.0: a click or a tap drops the part where it is pressed, also when the ghost has not been there yet, because a finger has no pointer that hovers. Until then a tap placed nothing, or placed the part where the finger had last been dragged. A tap on the sky places nothing. [our own design]
 - After a drop, another ghost of the same part in the same rotation waits under the pointer, so a row of parts is a row of clicks; a preference turns this off. [S22]
 - Esc or a right click drops nothing and ends the pick. [S22]
 - The new placement goes into the submodel being edited and into the step being shown; when the last step is shown it goes into the last step. [our own design]
@@ -497,6 +498,8 @@ Decided in 0.35.0. [our own design]
 
 - Selected parts are drawn with an outline in the theme's accent colour; a part under the pointer gets a fainter outline before it is clicked. [S31; our own design]
 - The status bar says how many parts are selected and in how many colours. [S13; our own design]
+- Decided in 0.35.0, the selection bar. In Build, while parts are selected, a bar at the top middle of the view says what is selected (the part and its colour, or how many parts and colours) and offers what is done most: Colour, Turn, Tip, Up, Down, Duplicate, Join, Hide, Group (Ungroup for a use of a submodel), Delete and More, which is the context menu. Each runs the command of the same key, named in its tooltip. The bar lies over the view in one place and its width does not depend on the selection, so its buttons never move under the pointer. With less room it gives up what is selected, then the words, then Tip, Up, Down and Duplicate; in a view narrower than 420 pixels it stands under the view cube. It is away while a part is held or dragged, while the Hide tool is on and while Play Build is open. Where the touch keys are shown it leaves out what they do. [our own design]
+- Colour on the selection bar opens a small panel under it: the colours of the model, most used first, then the solid and the transparent ones, and All colours, which opens the colour palette. A colour recolours the selection and becomes the current colour, as in the palette. [our own design]
 - Selected parts are highlighted in the model tree and the steps panel; selecting rows there selects the parts in the viewport. [S31, S33]
 
 ### 6.4 Rules and edge cases

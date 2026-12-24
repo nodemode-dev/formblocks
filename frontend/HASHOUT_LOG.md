@@ -58,6 +58,18 @@ Why the window is the way it is. Newest entry first.
 - Under 15 wide the studs are four fifths as large and the two short back edges go: at 16 px they closed the top into a white lump. At 9 wide, the smallest used, the side has no tone. A form with plain dots for studs was tried there and read as a face or a crown.
 - Icons in menus, the workspace switch, the step strip's tools and the views button are drawn at 20 px, since a brick with a mark beside it needs the pixels. The buttons keep their size.
 - A favourite is a flame, filled in the accent when on. The class is still `pal-star-fill` and the names in code still say star, as do the settings and the S key.
+## What you can do with it, over the view · 0.35.0 (src/ui/selection-bar.ts, src/ui/place-hint.ts, src/ui/colour-pop.ts, src/ui/placing.ts, src/ui/context-menu.ts, src/ui/hud.ts, src/styles/selection-bar.css)
+
+- One place at the top middle of the view answers "what now": the hint while something is held, the bar while something is selected, never both. After a drop the new part is selected and another is held, and the hint stays, since the person is still placing.
+- The words what is selected have a fixed width and the row of buttons is always the same, so Turn can be pressed four times without looking. Group and Ungroup share one button.
+- The bar measures itself in each of four forms and takes the first that fits (`data-fit`). Container queries with fixed widths broke in German, where Duplicate is longer.
+- The grid's third column is at least as wide as the cube, so the bar stands in the middle while there is room and moves left instead of under the cube.
+- `holdNow()` tells what is held; the hint listens to signals that were there (`onPick`, `onPivotShown`, `onPointerPlace`), so placing needed no new ones. The five sentences "Holding ...", "Moving ..." went from the status bar to the hint.
+- A tap placed nothing: `drop()` used the ghost's last place, which exists only after a pointer moved. The commit now asks for its own ray when the ghost was not computed for it (`dropAt`), which also makes a very fast click land where it was pressed.
+- The colour panel under the bar exists because the palette may be folded, in a drawer or on the other side of a wide screen; it is short on purpose and links to the palette.
+- The field at the bottom of the view read "0° Y", which nobody could place. It reads "Turn 0° Y" at rest and the plain number while typing, and is away in Animate and Manual.
+- Show All moved under the view cube, out of the bar's way.
+
 ## New, Open, Save in words, and one Share menu · 0.35.0 (src/ui/share.ts, src/ui/topbar.ts, src/ui/topbar-fit.ts, src/ui/file-actions.ts, src/ui/export-actions.ts, src/ui/picture.ts, src/ui/render-image.ts, src/styles/topbar.css, src/styles/android.css, src/styles/strip.css)
 
 - Eight file icons in a row had to be learned one tooltip at a time, and five of them were ways to get something out. Those are one menu now, and the room they left pays for words on the three that everybody needs.

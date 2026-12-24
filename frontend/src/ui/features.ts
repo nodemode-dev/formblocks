@@ -33,3 +33,4 @@ import './my-panels';
 import './drawers';
 import './guide';
 import './about';
+import './selection-bar';
