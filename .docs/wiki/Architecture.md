@@ -41,6 +41,7 @@ The engine owns everything: the model, its undo history, the parts library, the 
 | `frontend/src/ui/workspaces.ts`, `workspace-switch.ts` | The four workspaces. One 3D view stays mounted; each workspace has hosts for its left, right, bottom and centre |
 | `frontend/src/ui/dock-panels/` | Panels a person arranges: every side panel registers itself with `registerPanel` and never leaves its box, so nothing is rebuilt when it moves |
 | `frontend/src/ui/my-panels/` | A person's own panels, tool rail, saved workspaces and what shows on the view |
+| `frontend/src/ui/arrange/` | Arrange View Buttons: the places of everything that stands over the 3D view, kept as a corner and a distance for each kind of screen (`spec/SPEC.md` 15.1b) |
 | `frontend/src/ui/scene/`, `animate/`, `paths/`, `manual/` | The Scene, Animate and Manual workspaces and the camera path panel |
 | `frontend/src/ui/panel-parts.ts` | The shared rows, sliders, lists and sections panels are made of |
 | `frontend/src/ui/*-strings.ts` | One file of shown words per area, listed in `main.ts` so every language can translate it |

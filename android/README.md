@@ -25,7 +25,7 @@ FormBlocks on Android tablets, Samsung DeX, Chromebooks and other large-screen A
 
 ## Layouts
 
-Before the first script runs, the app sets `window.__FORM_PLATFORM__ = {os: "android", form, keyboard}`, where form is `desktop` (at least 1024 dp wide with a mouse or touchpad), `tablet` (at least 600 dp) or `phone`, and fires `form-platform` when that changes. Desktop is the desktop layout; tablet and phone get touch-sized controls, nine touch keys and a stick over the 3D view (Preferences, Touch and handles). Under 1024 pixels the side columns are drawers, which rise from the bottom on a phone, and on a phone the four workspaces are a row at the foot. Every top-level menu shows in the menu row on every form factor, and the row scrolls sideways when it does not fit.
+Before the first script runs, the app sets `window.__FORM_PLATFORM__ = {os: "android", form, keyboard}`, where form is `desktop` (at least 1024 dp wide with a mouse or touchpad), `tablet` (at least 600 dp) or `phone`, and fires `form-platform` when that changes. Desktop is the desktop layout; tablet and phone get touch-sized controls, a stick over the 3D view and nine touch keys while something is selected or held (Preferences, Touch and handles; Arrange View Buttons moves them). Under 1024 pixels the side columns are drawers, which rise from the bottom on a phone, and on a phone the four workspaces are a row at the foot. Every top-level menu shows in the menu row on every form factor, and the row scrolls sideways when it does not fit.
 
 ## Agents
 

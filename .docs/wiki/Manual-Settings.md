@@ -12,6 +12,7 @@ Press the Settings gear at the right of the top bar, or Ctrl+comma, to open **Pr
 | Set how far Up and Down move a part | **General**, **Nudge Up and Nudge Down move by** |
 | Change a key | **Keys**: click the key and press a new one |
 | Make the arrows and rings on a part larger | **Touch and handles** |
+| Move the buttons over the 3D view | **Touch and handles**, **Arrange...** |
 | Bring back a panel, or save an arrangement | **Workspace** |
 | Say where FormDesign is | **Building**, **FormDesign** |
 | Choose where exports go on a tablet or phone | **General**, **Where exports are saved** |

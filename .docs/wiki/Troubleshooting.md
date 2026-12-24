@@ -32,6 +32,8 @@ Real failure modes from `CHANGELOG.md`, `docs/MANUAL.md` and the HASHOUT logs, e
 | A ball joint will not turn freely | In **Building rules** in the status bar turn off **Floor**, **Overlap Check** and **Ball Socket Limits**; a stopped turn says which of them stopped it |
 | The pivot bounces while turning | Turn off **Floor** in **Building rules** |
 | A panel, the tool rail or the step strip is gone | A panel: choose its name in the **Window** menu, or **Reset Panels**. The rest: the small arrow after the four workspaces, **What Shows on the View...** |
+| A button over the view is in the way or gone | The small arrow after the four workspaces, **Arrange View Buttons**: drag it, or press **Reset** |
+| The round keys are gone on a tablet or phone | They come when a part is selected or held |
 | The side columns are gone in a small window | They are drawers there: press the named button at the edge of the view |
 | Colours change although only a new part should have the colour | Parts were selected. Press Esc before you choose a colour, and Ctrl+Z to take it back |
 | The model has vanished from the view | Press F. If it stays away, press Shift+H, since parts may be hidden |

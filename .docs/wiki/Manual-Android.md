@@ -18,7 +18,9 @@ Install the file `formblocks-<version>-android-arm64.apk` from the release, when
 | Tap the cube | Looks from that side |
 | Hold **Select** in the rail | Chooses what a tap selects |
 
-When a part is selected, use the round keys. On one side: **Nudge Up**, **Nudge Down**, **Duplicate in Place**, **Delete** and **Let Go**. On the other side, a cross to turn left and right and to tip away and towards you.
+When a part is selected or held, round keys appear. One group has **Nudge Up**, **Nudge Down**, **Duplicate in Place**, **Delete** and **Let Go**. The other is a cross to turn left and right and to tip away and towards you. With nothing selected they are away, so the view is free.
+
+**To move the keys, the stick or the cube:** press the small arrow after the four workspaces and choose **Arrange View Buttons**, then drag them · see [[Manual-Workspace]].
 
 **To change the keys:** Preferences, **Touch and handles**. You can swap the sides, make the keys larger, hide them, set the speed of the stick, and make the arrows and rings on a part larger.
 

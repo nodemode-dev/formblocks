@@ -79,7 +79,21 @@ It now stands in that same menu. Choosing it puts everything back as you saved i
 
 ## Choose what shows on the view
 
-The same small menu has **What Shows on the View...**: a switch each for the tool rail, the view cube, the layout buttons, the display and view buttons, the step strip, the status bar and the touch keys. Each workspace has its own choice.
+The same small menu has **What Shows on the View...**: a switch each for the tool rail, the selection bar, the view cube, the layout buttons, the display and view buttons, the turn read-out, the stick, the touch keys, the step strip and the status bar. Each workspace has its own choice.
+
+## Move the buttons over the view
+
+Is a button in your way, or out of reach of your thumb?
+
+1. Press the small arrow after the four workspaces and choose **Arrange View Buttons**.
+2. Every button gets a frame. Drag it where you want it. It holds to the edges and to the other buttons, and two never lie on each other.
+3. Press the eye on a frame to hide that button.
+4. In the bar at the bottom choose the size of the stick and keys, and how see-through the buttons are with **Opacity**.
+5. Press **Done**.
+
+You can move the view cube, the selection bar, the stick, the round keys, the buttons at the edges, the view buttons and the turn read-out. With the keyboard, the arrow keys move the frame that has the focus.
+
+**Reset** puts them all back. A computer, a tablet and a phone each keep their own places, and a tablet or phone also has separate places for upright and sideways.
 
 ## On a narrow window, a tablet or a phone
 

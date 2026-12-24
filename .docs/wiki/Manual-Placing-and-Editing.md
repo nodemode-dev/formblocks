@@ -79,7 +79,7 @@ Press **Grid** in the status bar, or **G** for the next step.
 | **Overlap Marks** | Parts that cut into each other get an outline |
 | **Floor** | The ground stops parts from going below it |
 | **Ball Socket Limits** | A ball joint turns only as far as a real one |
-| **Transform Space** (Shift+M) | Move and turn along the part itself, not along the model |
+| **Move Along the Part** (Shift+M) | Move and turn along the part itself, not along the model |
 | **Ground Grid** | The grid shows on the ground |
 | **Report Nested Pairs** | **Show Overlaps** also counts parts that belong inside others |
 

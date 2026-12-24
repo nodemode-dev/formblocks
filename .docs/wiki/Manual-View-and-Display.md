@@ -21,6 +21,8 @@ Click a side, edge or corner of the **view cube** at the top right to look from 
 
 By finger: push the round stick to turn the view, drag two fingers to slide it, and pinch to zoom.
 
+The buttons named below stand at the bottom right of the view. On a phone they stand under the cube, and the choice of several views is in the menu of the last one. You can move them all · see [[Manual-Workspace]], "Move the buttons over the view".
+
 ## Several views at once
 
 The four small buttons at the bottom right show one view, four views, two views one above the other, or two side by side (Alt+7 to Alt+9).
