@@ -31,7 +31,8 @@ Windows uses the `.bat` twins: `formblocks_oc_install.bat`, `formblocks.bat`, `b
 | `./formblocks desktop dev` | The Tauri shell with the frozen engine beside it (freezes once if there is none). |
 | `./formblocks run mcp` | The MCP server on stdio (the formblocks-driving pack); `--check` counts its tools and ends. |
 | `./formblocks cli [subcommand] [args]` | One catalogue command (`cli run [id] name=value`) or a subcommand of its own (`cli --help` lists them) from the shell. |
-| `./formblocks claude`, `codex`, `cursor`, `antigravity` | That agent program in the current folder with the MCP server attached; `--print-config` first shows what it would do. |
+| `./formblocks ios` | On a Mac: puts the iPhone and iPad app together and opens it in Xcode (`sub-skills/ios-app/SUB-SKILL.md`). |
+| `./formblocks claude`, `codex`, `cursor`, `antigravity`, `grok` | That agent program in the current folder with the MCP server attached; `--print-config` first shows what it would do. |
 | `./formblocks agents sync`, `check`, `status`, `install` | The skills mirrors and manifest, the kit's checks, what each agent program has been given, and registering FormBlocks for the person everywhere. |
 
 `./formblocks` and `./formblocks backend` run the engine without reload, so an edit does not restart it, drop the open model or write a new window key. One person editing alone can ask for uvicorn's reload with `FORMBLOCKS_RELOAD=1` or `./formblocks backend --reload`; with several agents in one tree, leave it off, or start your engine through `backend/formblocks_engine.py` (`sub-skills/verify/SUB-SKILL.md`, "Looking at the window").
