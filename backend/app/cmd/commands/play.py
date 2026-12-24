@@ -194,7 +194,7 @@ def frame_first(doc, path: str, kind=None, at=None, width=None, height=None, bac
         KIND,
         SPEED,
         Param("fps", "integer", "Frames a second, %d to %d; 30 when left out." % (FPS_MIN, FPS_MAX), False),
-        Param("video", "string", "The MP4 file's name in the folder, such as build.mp4; build-<kind>.mp4 when left out. Written only when ffmpeg is found.", False, 200),
+        Param("video", "string", "The MP4 file's name in the folder, such as build.mp4; build-[kind].mp4 when left out. Written only when ffmpeg is found.", False, 200),
         Param("keep_frames", "boolean", "Keep the PNG frames after the MP4 is made; true when left out, and always when there is no ffmpeg.", False),
     ) + FRAME_LOOK + (ANIMATION, HOLD, LENGTH),
     kind="file",

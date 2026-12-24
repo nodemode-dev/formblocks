@@ -114,8 +114,8 @@ def _save(doc, name, clips, animation, loop, replace) -> dict:
     " With the id of a saved animation, only the fields given change. One undo step.",
     params=(
         Param("name", "string", "The animation's name; the next free Animation n when left out.", False, anims.NAME_MAX),
-        Param("clips", "array", "The clips as type names in order, each a kind of play.kinds, still, or a type of anim.types by name or as custom:<id>.", False, anims.CLIPS_MAX, items="string", min_items=1),
-        Param("animation", "object", "A whole animation: id, name, clips (type, scope {what: all, steps, colours or parts}, length, speed, reverse, delay, hold, join {how: cut, fade or overlap, seconds}), camera (start, length, ease, blend, source {kind: path, view, orbit, follow or free}), loop, endHold.", False),
+        Param("clips", "array", "The clips as type names in order, each a kind of play.kinds, still, or a type of anim.types by name or as custom:[id].", False, anims.CLIPS_MAX, items="string", min_items=1),
+        Param("animation", "object", "A whole animation: id (to change a saved one), name, clips (type, scope {what: all, steps, colours or parts, with steps [first, last], colours [codes] or parts [placement ids]}, length in seconds or null for the type's own, speed 0.25 to 4, reverse, delay, hold, join {how: cut, fade or overlap, seconds}), camera (start, length, ease, blend, source {kind: path with path, view with view, orbit with turns, height and distance, follow with distance, or free}), loop, endHold in seconds. clips and camera are replaced whole.", False),
         Param("loop", "boolean", "Start again at the end; false when left out.", False),
         Param("replace", "boolean", "Overwrite a saved animation of the same name; without it that name is refused.", False),
     ),
@@ -156,7 +156,7 @@ def remove(doc, animation: str) -> dict:
 @command(
     "anim.types",
     "Animation Types",
-    "List the animation types: kinds are the Play Build kinds, each with the recipe nearest to it to copy and change; types are the built-in extra types and the person's own, used in a clip as custom:<id>; model_types are types that came with the open model and are not kept on this computer.",
+    "List the animation types: kinds are the Play Build kinds, each with the recipe nearest to it to copy and change; types are the built-in extra types and the person's own, used in a clip by name or as custom:[id]; normal is the plain recipe with every field; model_types are types that came with the open model and are not kept on this computer.",
     kind="read",
 )
 def types(doc) -> dict:
@@ -206,7 +206,7 @@ def _type_save(name, recipe, description, copy_of, given) -> dict:
     "Keep an animation type of the person's own, for every model: a recipe of how parts arrive (order, grouping, pace, where they come from, spin, size, see-through, easing, edges). Start from another type with copy_of and give only what differs. With the id of one's own type, that type changes.",
     params=(
         Param("name", "string", "The type's name, 1 to %d characters." % anims.NAME_MAX, False, anims.NAME_MAX),
-        Param("recipe", "object", "The recipe's fields that differ from copy_of, or from a plain type: order, group, each, overlap, pause, from {across, up, toward, space}, outward, scatter, spiral, spin, tip, size, opacity, ease, edges, dim, ghost.", False),
+        Param("recipe", "object", "The recipe's fields that differ from copy_of, or from a plain type: order (%s), group (%s), each (seconds one part or group takes), overlap (0 to 0.95 of it), pause (seconds between groups), from {across, up, toward in LDU, space view or model}, outward and scatter (LDU), spiral (turns round the model), spin and tip (degrees), size and opacity it starts with (1 is its own), ease (%s), edges (%s), dim (0 to 1, how far earlier groups fade), ghost (outlines of parts still to come)." % tuple(", ".join(w) for w in (anims.ORDERS, anims.GROUPS, anims.EASES, anims.EDGES)), False),
         Param("description", "string", "One sentence about it.", False, anims.TEXT_MAX),
         Param("copy_of", "string", "A kind or type to start from, such as rain or Snowfall.", False, tools.REF),
         Param("type", "object", "A whole type instead: id (to change one of your own), name, description and recipe.", False),
@@ -221,7 +221,7 @@ def type_save(doc, name=None, recipe=None, description=None, copy_of=None, type=
     "anim.type_delete",
     "Delete Animation Type",
     "Delete one of the person's own animation types from this computer. Animations already saved with it keep their own copy and still play.",
-    params=(Param("type", "string", "The type's name, its id or custom:<id>.", True, tools.REF),),
+    params=(Param("type", "string", "The type's name, its id or custom:[id].", True, tools.REF),),
     kind="setting",
 )
 def type_delete(doc, type: str) -> dict:

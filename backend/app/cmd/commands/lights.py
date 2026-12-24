@@ -10,7 +10,7 @@ TURN_EACH = 70.0
 RIG_NAMES = ", ".join(lights.RIGS)
 NAME = Param("name", "string", "The light's name, compared without regard to capitals.", True, lights.NAME_MAX)
 LIGHT_FIELDS = (
-    Param("kind", "string", "point shines every way like a bulb, spot is a cone, sun is even light from one direction.", False, 10),
+    Param("kind", "string", "point shines every way like a bulb, spot is a cone, sun is even light from one direction; a new light is a point when left out.", False, 10),
     Param("position", "array", "Where the light is, in LDraw units (-Y is up).", False, 3, items="number", min_items=3),
     Param("target", "array", "Where the light points, in LDraw units; its power is measured there.", False, 3, items="number", min_items=3),
     Param("power", "number", "How bright, 0 to 100, as the window's slider reads it: 50 lights a white surface at the target fully, whatever the distance. Not with intensity.", False),

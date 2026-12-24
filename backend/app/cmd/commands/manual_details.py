@@ -27,6 +27,18 @@ NOTE = (
     Param("place", "string", "auto for the nearest free place (the default), or top-left, top, top-right, left, right, bottom-left, bottom or bottom-right of the step.", False, 12),
     Param("arrow", "boolean", "Draw an arrow from the note to its parts or spot; true when left out.", False),
 )
+PLACE_NOW = Param("place", "string", "auto for the nearest free place, or top-left, top, top-right, left, right, bottom-left, bottom or bottom-right of the step. Not with at.", False, 12)
+WHERE_NOW = (args.ids_param("The placements it is to be about instead, in place of any spot; as it is when left out."), WHERE[1])
+DETAIL_NOW = (
+    Param("shape", "string", "round or square.", False, 6),
+    AT,
+    Param("zoom", "number", "How many times larger than the step's picture, 1.5 to 6. Drawn smaller when the parts would not fit.", False),
+    PLACE_NOW,
+    Param("size", "integer", "How large, 10 to 60 percent of the step's shorter side.", False),
+    Param("label", "string", "A few words under it, up to 40 letters; empty for none.", False, ml.LABEL_MAX),
+    Param("line", "boolean", "Draw the line from the ring on the picture to it.", False),
+)
+NOTE_NOW = (AT, PLACE_NOW, Param("arrow", "boolean", "Draw an arrow from the note to its parts or spot.", False))
 
 
 def _about(doc, key: str, step: dict, ids, spot) -> dict:
@@ -102,7 +114,7 @@ def detail_add(doc, step: int, ids=None, spot=None, submodel=None, **given) -> d
 @command(
     "manual.detail_set", "Change Detail Callout",
     "Change a detail callout of a manual step: what it shows, its shape, zoom, place, size, label or line. Only what is given changes. Switches the layout to manual.",
-    params=(STEP, Param("detail", "integer", "Which of the step's details, from 1.", True), *WHERE, *DETAIL, args.submodel_param()),
+    params=(STEP, Param("detail", "integer", "Which of the step's details, from 1.", True), *WHERE_NOW, *DETAIL_NOW, args.submodel_param()),
 )
 def detail_set(doc, step: int, detail: int, ids=None, spot=None, submodel=None, **given) -> dict:
     key, layout, s = _open(doc, step, submodel)
@@ -149,7 +161,7 @@ def note_add(doc, step: int, text: str, ids=None, spot=None, submodel=None, **gi
 @command(
     "manual.note_set", "Change Manual Note",
     "Change a note of a manual step: its text, what it points at, its place or its arrow. Only what is given changes. Switches the layout to manual.",
-    params=(STEP, Param("note", "integer", "Which of the step's notes, from 1.", True), Param("text", "string", "The note, up to 120 letters.", False, ml.NOTE_MAX), *WHERE, *NOTE, args.submodel_param()),
+    params=(STEP, Param("note", "integer", "Which of the step's notes, from 1.", True), Param("text", "string", "The note, up to 120 letters.", False, ml.NOTE_MAX), *WHERE_NOW, *NOTE_NOW, args.submodel_param()),
 )
 def note_set(doc, step: int, note: int, text=None, ids=None, spot=None, submodel=None, **given) -> dict:
     key, layout, s = _open(doc, step, submodel)

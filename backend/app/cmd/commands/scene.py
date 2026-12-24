@@ -32,7 +32,7 @@ def state(doc) -> dict:
     return {"lights": lights.listed(doc.model), "cameras": [camera.view_answer(v) for v in camera.views_of(doc.model)], "settings": scene.settings_of(doc.model)}
 
 
-@command("scene.get", "Scene Settings", "Answer the model's scene settings: the built-in studio light, ambient light, exposure, shadows, the background of pictures, and whether the model's own lights are in use.", read_only=True)
+@command("scene.get", "Scene Settings", "Answer the model's scene settings: the built-in studio light, ambient light, exposure, shadows, background, and whether the model's own lights are in use.", read_only=True)
 def get(doc) -> dict:
     return {"settings": scene.settings_of(doc.model)}
 
@@ -46,7 +46,7 @@ def get(doc) -> dict:
         Param("ambient", "number", "Light from everywhere, 0 to 200 percent of the usual.", False),
         Param("exposure", "number", "Brighter or darker as a whole, -3 to 3; each 1 doubles or halves the light.", False),
         Param("shadows", "string", "off, low, medium or high quality.", False, 10),
-        Param("background", "string", "What stands behind the model in pictures: display for the Display panel's choice, studio, sky, dark or white.", False, 10),
+        Param("background", "string", "What stands behind the model in the view, and in pictures and videos whose own background is scene: display for the Display panel's choice, studio, sky, dark or white.", False, 10),
         Param("lights", "boolean", "Whether the model's own lights light it. A model made before 0.33.0 starts with them off, so it looks as it did, until a light is changed.", False),
     ),
 )

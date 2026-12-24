@@ -21,11 +21,12 @@ SERVER_INFO = {"name": "formblocks", "title": "FormBlocks", "version": __version
 INSTRUCTIONS = (
     "FormBlocks keeps one open model of LDraw parts: submodels holding placements (part, colour, position and rotation in LDU, -Y up) "
     "in steps, and a revision number that rises with every change. Start with formblocks_status, then read the model with "
-    "formblocks_get_doc or with cmd_model_tree, which is smaller.formblocks_list_commands lists every command with its parameters and its kind; "
+    "formblocks_get_doc or with cmd_model_tree, which is smaller. formblocks_list_commands lists every command with its parameters and its kind; "
     "each also has its own cmd_* tool, and formblocks_execute runs any of them by name. A read command only reads; a view command changes "
     "the selection, the step shown or the submodel being edited and is no undo step; a change command is one undo step, which "
-    "formblocks_undo and formblocks_redo take back and put back; a file command opens, starts or writes a model file and is never undone. "
-    "A change or file command you send from outside the FormBlocks window waits until the person allows it there; if they decline, say "
+    "formblocks_undo and formblocks_redo take back and put back; a file command opens, starts or writes a model file and is never undone; "
+    "a setting command changes something the person keeps for every model, such as a key or an animation preset, and is never undone. "
+    "A change, file or setting command you send from outside the FormBlocks window waits until the person allows it there; if they decline, say "
     "what you wanted to do instead of trying again. Fetching the parts library is never yours to start."
 )
 
@@ -122,7 +123,7 @@ FIXED = [
      forms.hints(title="List the commands", **READ), t_list_commands),
     ("formblocks_get_doc", "Read the whole open model: {model: {main, submodels, data}, selection, step, steps, submodel, editing, path, kind, dirty, undo, redo, revision}, each submodel with its steps and placements (id, part, colour, position, rotation, hidden). The revision rises with every change, undo and redo included.", _obj({}),
      forms.hints(title="Read the open model", **READ), t_get_doc),
-    ("formblocks_folders", "List the folders an outside agent may use: the open model's folder and the agent folder in the data folder (created private to this user). model.open, model.insert, parts.favourites_import and workspace.import read, and model.save_as, model.export, parts.list_save, parts.favourites_export, workspace.export, picture.save and picture.steps write, only there; a write never replaces an existing file.", _obj({}),
+    ("formblocks_folders", "List the folders an outside agent may use: the open model's folder and the agent folder in the data folder (created private to this user). model.open, model.insert, parts.favourites_import, anim.preset_import and workspace.import read, and model.save_as, model.export, parts.list_save, parts.favourites_export, anim.preset_export, workspace.export, picture.save and picture.steps write, only there; a write never replaces an existing file.", _obj({}),
      forms.hints(title="List the folders an agent may use", **READ), t_folders),
     (
         "formblocks_execute",

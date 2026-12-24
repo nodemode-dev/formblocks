@@ -15,7 +15,7 @@ def _name(value) -> str:
 @command(
     "workspace.show",
     "Show Workspace",
-    "Show one of the window's workspaces to the person: build to place parts, scene for lights, cameras and display, animate to play the build, manual for the building manual. The model, the selection and the camera stay as they are.",
+    "Show one of the window's workspaces to the person: build to place parts, scene for lights, cameras and display, animate for animations, camera moves and videos, manual for the building manual. The model, the selection and the camera stay as they are. Needs the window open.",
     params=(Param("name", "string", "build, scene, animate or manual.", True, 12),),
     kind="read",
 )

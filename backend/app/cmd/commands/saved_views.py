@@ -44,7 +44,7 @@ def _kept(cam: dict, name: str) -> dict:
     return {"name": name} | {k: cam[k] for k in ("projection", "fov", "position", "focus", "up")}
 
 
-@command("views.list", "Saved Views", "List the model's saved views in their order, each with its name and its camera in LDraw axes.", read_only=True)
+@command("views.list", "Saved Views", "List the model's saved views, which are its cameras, in their order, each with its name and its camera in LDraw axes; cameras.list answers the window's axes as well.", read_only=True)
 def list_views(doc) -> dict:
     views = camera.views_of(doc.model)
     return {"views": _listed(views), "count": len(views), "most": camera.VIEWS_MAX}

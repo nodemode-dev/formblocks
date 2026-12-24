@@ -6,6 +6,12 @@ Living record of decisions and removed context for the engine, newest first. Rea
 
 - iOS starts no other program and Android's app has none to start, so `play.kinds` answers `ffmpeg: false` there without looking, and `play.frames` says which app it is and that pictures were written.
 - `/api/picture/video` took WebM only. A web view on iOS may record nothing but MP4, so both are taken, told apart by their first bytes, and the path must end in what the file is.
+## What an agent reads about a command says only what is true of that command · 0.36.0 (app/cmd/commands/{anim,play,scene,lights,workspace,saved_views,manual_details}.py, app/automation/mcp.py)
+
+- `manual.detail_set` and `manual.note_set` shared the parameters of `_add`, so an agent read "2.5 when left out" for a value that stays as it is when left out. The `_set` commands have parameter texts of their own (`WHERE_NOW`, `DETAIL_NOW`, `NOTE_NOW`).
+- `anim.type_save` names the words and units each recipe field takes, from the same tuples the check uses; before, an agent had to be refused to learn them. `anim.save` says what a scope and a camera source hold.
+- No text holds an angle bracket: these sentences are copied into the driving pack, where tag-shaped text is not allowed. A placeholder is written `[id]`.
+- The server's instructions name the fifth kind, `setting`, which waits for the person like a change.
 
 ## A new animation stays two seconds at its end · 0.32.0 (app/doc/animations.py, ../frontend/src/ui/animate/studio.ts)
 
