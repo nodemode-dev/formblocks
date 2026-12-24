@@ -2,7 +2,7 @@ import { holding, onPick } from './placing';
 import { setAttr, setClass } from './dom';
 import { onShellMounted } from './shell';
 import { isField } from './typing';
-import { onDrawer, openDrawer, showSide, sideHost, sidesAreDrawers, workspace } from './workspaces';
+import { onDrawer, onWorkspace, openDrawer, showSide, sideHost, sidesAreDrawers, workspace } from './workspaces';
 
 const PHONE = window.matchMedia('(max-width: 599px)');
 const START = 10;
@@ -33,6 +33,7 @@ onShellMounted(({ hosts: { root, viewport } }) => {
 
   const edge = (): void => { root.style.setProperty('--edge-left', workspace() === 'manual' ? '0px' : `${viewport.offsetLeft}px`); };
   new ResizeObserver(edge).observe(viewport);
+  onWorkspace(edge);
   edge();
   onDrawer(() => { if (!openDrawer()) tall(false); });
 

@@ -27,7 +27,7 @@
   :root[dir="rtl"] .ui-ws-side-btn[data-side="right"] { right: auto; left: var(--edge-left, 0px); border-right: var(--line-w) solid var(--line-2); border-left: 0; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
   .ui-ws-side-icon { display: grid; color: var(--accent-color); }
   .ui-ws-side-icon > .ui-icon { width: var(--icon-lg); height: var(--icon-lg); }
-  .ui-ws-side-name { display: -webkit-box; max-width: 100%; padding: 0 var(--hair-gap); box-sizing: border-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--fs-11); font-weight: var(--fw-medium); line-height: 1.15; text-align: center; white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+  .ui-ws-side-name { display: -webkit-box; max-width: 100%; padding: 0 var(--hair-gap); box-sizing: border-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: var(--fs-11); font-weight: var(--fw-medium); line-height: 1.15; text-align: center; white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
   .ui-ws-side-btn[aria-expanded="true"] { border-color: var(--accent-line); background: var(--accent-soft); }
   .ui-app:not([data-ws-filled~="left"]) .ui-ws-side-btn[data-side="left"], .ui-app:not([data-ws-filled~="right"]) .ui-ws-side-btn[data-side="right"] { display: none; }
   .ui-topbar [data-cmd="view.clear"] { display: none; }

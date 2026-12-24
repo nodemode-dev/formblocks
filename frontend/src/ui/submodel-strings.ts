@@ -1,10 +1,10 @@
 export const SM = {
   base: 'Submodel',
-  pack: { title: 'Group as Submodel',summary: 'Replace the selected parts with one use of a new submodel in the same place, under a name you type.' },
+  pack: { title: 'Group as Submodel', summary: 'Replace the selected parts with one use of a new submodel in the same place, under a name you type.' },
   packButton: 'Group',
   packHint: 'The {n} become one use of a new submodel, in the same place. Names must be unique in the model.',
   renameButton: 'Rename',
-  unpack: { title: 'Ungroup Submodel',summary: 'Put the selected use\'s parts back into the model where they stand, in the step the use was in.' },
+  unpack: { title: 'Ungroup Submodel', summary: 'Put the selected use\'s parts back into the model where they stand, in the step the use was in.' },
   edit: 'Edit in Place',
   rename: 'Rename Submodel',
   renameHint: 'Type the new name; Enter keeps it, Esc puts the old name back. Every use is renamed.',
