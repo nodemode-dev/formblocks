@@ -132,7 +132,7 @@
 
 .cp-quick-tab:first-child { margin-left: calc(var(--space-1) * -1); }
 .cp-quick-tab:hover { color: var(--text-primary); }
-.cp-quick-tab.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-color); }
+.cp-quick-tab.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
 .cp-quick-tab:focus-visible { outline: var(--focus-w) solid var(--accent-line); outline-offset: 0; }
 
 .cp-quick-note {

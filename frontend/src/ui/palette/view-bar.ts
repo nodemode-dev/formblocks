@@ -8,6 +8,7 @@ export type ThumbSize = 'small' | 'medium' | 'large';
 
 export interface ViewBarHooks {
   back(): void;
+  hidden(): void;
   restoreAll(): void;
   favourites(from: HTMLButtonElement): void;
   printed(on: boolean): void;
@@ -21,6 +22,7 @@ export class ViewBar {
   readonly node: HTMLElement;
   private readonly backBtn: HTMLButtonElement;
   private readonly label: HTMLElement;
+  private readonly hiddenBtn: HTMLButtonElement;
   private readonly restoreBtn: HTMLButtonElement;
   private readonly favBtn: HTMLButtonElement;
   private readonly printedBtn: HTMLButtonElement;
@@ -33,6 +35,8 @@ export class ViewBar {
     this.backBtn.addEventListener('click', () => hooks.back());
     this.label = document.createElement('div');
     this.label.className = 'pp-bar-label';
+    this.hiddenBtn = this.button(glyph('eyeOff'), WORDS.parts.hidden, 'pp-bar-hidden');
+    this.hiddenBtn.addEventListener('click', () => hooks.hidden());
     this.restoreBtn = this.button(glyph('eye'), WORDS.parts.restoreAll, 'pp-bar-restore');
     this.restoreBtn.addEventListener('click', () => hooks.restoreAll());
     this.favBtn = this.button(glyph('folder'), WORDS.folders.menu, 'pp-bar-fav');
@@ -59,7 +63,13 @@ export class ViewBar {
       sizes.appendChild(btn);
     }
     roving(sizes, () => [...this.sizeBtns.values()], (btn) => btn.click(), false);
-    this.node.append(this.backBtn, this.label, this.restoreBtn, this.favBtn, this.printedBtn, sizes);
+    this.node.append(this.backBtn, this.label, this.restoreBtn, this.hiddenBtn, this.favBtn, this.printedBtn, sizes);
+  }
+
+  setHidden(some: boolean, on: boolean): void {
+    setClass(this.hiddenBtn, 'is-absent', !some);
+    setClass(this.hiddenBtn, 'is-on', on);
+    setAttr(this.hiddenBtn, 'aria-pressed', String(on));
   }
 
   setFavourites(on: boolean): void {

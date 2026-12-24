@@ -172,8 +172,9 @@ Decided in 0.35.0. [our own design]
 ### 2.1 What the person sees
 
 - A search box at the top of the palette. [S16, S19]
-- Under it, a switch between four lists: Categories, Favourites, Recent, and Hidden (the last appears only when something is hidden). [S16, S17, S18, S20; our own design]
-- In Categories, a list of category names, each opening to a grid of part thumbnails. [S14, S16]
+- Under it, a switch between four lists: Categories, Favourites, Recent, and Hidden (the last appears only when something is hidden). [S16, S17, S18, S20; our own design] Changed in 0.35.0: Hidden is a button in the row below, there only when something is hidden, so the switch is one row. [our own design]
+- In Categories, a list of category names, each opening to a grid of part thumbnails. [S14, S16] Since 0.35.0 each name has a small picture of a usual part of that category (`sample` in the answer of `/api/parts/categories`: the 2 x 4 or 2 x 2 size where there is one, else the part with the shortest description), drawn when its row comes into view. [our own design]
+- Since 0.35.0 the search box shows an example of what can be typed, and the line at the foot says how to place a part until one is pointed at; then it names the part first and its number after. [our own design]
 - A size control with three thumbnail sizes. [S16]
 - A switch that shows or hides printed and stickered parts; they are hidden by default so the plain shapes are easy to find. [S16; our own design]
 - A part counts as printed when a word of its description is one of "pattern", "patterned", "print", "printed", "sticker", "stickers" or "decorated", or its category starts with "Sticker" (so the sticker shortcuts count too). Words are taken as search takes them, case ignored. A number with a pattern suffix whose description names only colours (an assembly in other colours) stays plain. On the 2026-10 library this marks 12,611 of 20,342 listed parts printed. [S5; our own design]
@@ -392,6 +393,7 @@ Decided in 0.35.0. [our own design]
 - Decided in 0.8.0: the move handles also carry three small squares, one in each of the planes X and up, Z and up, and X and Z, coloured as the axis the plane stands across; dragging a square moves the selection in that plane only, each axis in its own grid step, as one undo step. A square seen edge on cannot be taken. While the handles are shown the pivot dial shows its three rings, as the pivot tool does, so one key gives moving along, moving in a plane and turning about all three axes. [our own design]
 - Decided in 0.30.0 (issue 43), the size of the move handles and the turn dial is a setting, `handle_size`, 50 to 250 percent of the first size: arrows, squares, rings, line widths and the pivot dot grow and shrink together, at once and without drawing the view anew. Until the person chooses (null) it is 100 with a mouse and 150 on a touch screen. When they would reach past the view, all are drawn smaller together so they stay inside it, down to 64 pixels; a pivot that is itself out of view changes nothing. A mouse takes hold within 9 pixels, more when the handles are larger than 100 percent; a finger within at least 22. A finger that taps a part beside a ring or an arrow, without dragging, selects the part. [issue 43; our own design]
 - The details panel shows the position and rotation of a single selected part as numbers; typing a value moves or turns it exactly. With several parts selected the fields show the selection's centre and typing moves them together. [S15; our own design]
+- Decided in 0.35.0: every row of the details panel names its unit (LDU or degrees), and a line under the rows, or the row's tooltip when the panel is short, explains the row pointed at or typed in; at first it says that 20 LDU is one stud, 8 a plate and 24 a brick, and that up is minus. The pivot is the last row. [our own design]
 - Built in 0.7.0: the turn is three angles in degrees, about X, then Y, then Z of LDraw's axes, each from -360 to 360. A typed turn is one `part.rotate` about the part's own origin (about the middle of several parts that share one turn), so it follows every rule of a turn and is refused into another part with the overlap check on; several different turns, or a mirrored matrix, cannot be typed. The colour is chosen from the library's colours in a list, one `part.recolour` of the selection. [S15; our own design]
 - Nudges and typed values ignore connectors: the selection goes exactly where it is sent, and the overlap check still applies. [our own design]
 
@@ -791,7 +793,7 @@ Decided in 0.35.0. [our own design]
 - The Model tab in the right column shows the open model as a tree: the main model at the top, and under it each placement, part or use of a submodel, in step order. [S33; our own design]
 - A row shows a small thumbnail, the description, the part number or submodel name, a colour swatch and the step number. [S33; our own design]
 - A use of a submodel opens to show the submodel's own contents, drawn dimmed to say they are changed by editing the submodel, not here. [S33]
-- Below the tree, a "Submodels" list names every submodel in the model with how many times it is used; unused ones are marked. [our own design]
+- Below the tree, a "Submodels" list names every submodel in the model with how many times it is used; unused ones are marked. [our own design] Since 0.35.0 the list is there only when the model has submodels, and an empty model's tree says how to begin, with a button that goes to the parts search. [our own design]
 - A filter box over the tree narrows it to rows whose description, number, name or colour matches. [S33]
 
 ### 12.2 What the person can do from a row

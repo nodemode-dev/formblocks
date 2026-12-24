@@ -12,7 +12,9 @@
 .ui-vlist:focus-visible .ui-vlist-canvas > .is-current { box-shadow: inset 0 0 0 var(--focus-w) var(--accent-line); }
 
 .ui-tree-list { grid-area: 3 / 1 / 4 / 2; align-self: start; height: round(down, 100%, var(--tree-row-h)); min-height: 0; padding: 0 var(--space-1); }
-.ui-tree-empty { grid-area: 3 / 1 / 4 / 2; align-self: start; margin: 0; padding: var(--space-3); }
+.ui-tree-empty { grid-area: 3 / 1 / 4 / 2; align-self: start; display: grid; justify-items: start; row-gap: var(--space-3); padding: var(--space-2) var(--space-3); }
+.ui-tree-empty-text { margin: 0; color: var(--text-secondary); font-size: var(--fs-12); line-height: var(--lh); }
+.ui-tree-empty > .ui-btn[hidden] { display: none; }
 .ui-tree-empty[hidden] { display: none; }
 
 .ui-tree-row {
@@ -30,6 +32,7 @@
 }
 .ui-tree-row:hover { background: var(--bg-hover); }
 .ui-tree-row.is-selected { background: var(--row-selected); }
+.ui-tree-row.is-selected :is(.ui-tree-num, .ui-tree-step) { color: var(--text-secondary); }
 .ui-tree-row.is-inner, .ui-tree-row.is-hidden { color: var(--text-muted); }
 .ui-tree-row.is-hidden .ui-tree-swatch, .ui-tree-row.is-inner .ui-tree-swatch { opacity: var(--row-dim); }
 .ui-tree-row.is-missing .ui-tree-name { color: var(--warn); }
@@ -50,8 +53,8 @@
 .ui-tree-subs-head { padding: var(--space-2) var(--space-3) var(--space-1); color: var(--text-secondary); font-size: var(--fs-11); font-weight: var(--fw-bold); }
 .ui-tree-subs-list { grid-area: 2 / 1 / 3 / 2; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding: 0 var(--space-1) var(--space-1); }
 .ui-tree-subs-list:not(:empty) { min-height: calc(var(--tree-row-h) * 2 + var(--space-1)); }
-.ui-tree-subs-empty { grid-area: 2 / 1 / 3 / 2; margin: 0; padding: 0 var(--space-3); }
-.ui-tree-subs-empty[hidden] { display: none; }
+.ui-tree-subs[hidden] { display: none; }
+.ui-tree:has(> .ui-tree-subs[hidden]) { grid-template-rows: auto auto minmax(0, 1fr); }
 .ui-tree-sub { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); align-items: center; width: 100%; height: var(--tree-row-h); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); font-size: var(--fs-12); text-align: left; cursor: pointer; }
 .ui-tree-sub:hover { background: var(--bg-hover); }
 .ui-tree-sub.is-editing { background: var(--row-selected); }

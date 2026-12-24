@@ -11,6 +11,7 @@ import { deleteSubmodel, makeIndependent, packSelection, renameSubmodel, unpack 
 import { SM } from './submodel-strings';
 import { onTabShown, tabHost } from './tabs';
 import { S, fill, plural } from './strings';
+import { UX } from './ux-strings';
 
 const T = S.tree;
 const MAX_DEPTH = 8;
@@ -87,11 +88,10 @@ tabHost('model', (host) => {
     '</div>',
     '<div class="ui-tree-head"><span class="ui-tree-title"></span><span class="ui-tree-count"></span></div>',
     `<div class="ui-tree-list ui-vlist" role="tree" tabindex="0" aria-label="${T.label}" aria-multiselectable="true"></div>`,
-    '<p class="ui-note ui-tree-empty"></p>',
+    `<div class="ui-tree-empty"><p class="ui-tree-empty-text"></p><button class="ui-btn" type="button" data-cmd="parts.focus">${icon('search')}${UX.parts.find}</button></div>`,
     '<div class="ui-tree-subs">',
     `<div class="ui-tree-subs-head">${T.submodels}</div>`,
     '<div class="ui-tree-subs-list"></div>',
-    `<p class="ui-note ui-tree-subs-empty">${T.noSubmodels}</p>`,
     '</div>',
     '</div>',
   ].join('');
@@ -101,7 +101,9 @@ tabHost('model', (host) => {
   const title = q(host, '.ui-tree-title');
   const count = q(host, '.ui-tree-count');
   const subs = q(host, '.ui-tree-subs-list');
-  const subsEmpty = q(host, '.ui-tree-subs-empty');
+  const subsBox = q(host, '.ui-tree-subs');
+  const emptyText = q(empty, '.ui-tree-empty-text');
+  const find = q(empty, '.ui-btn');
   let lastSelection = '';
 
   const toggle = (r: Row, open?: boolean): void => {
@@ -138,7 +140,9 @@ tabHost('model', (host) => {
     setTitle(swatch, colour ? `${colour.label} (${p.colour})` : String(p.colour));
     setText(q(node, '.ui-tree-name'), missing ? fill(T.missing, { name }) : name);
     setText(q(node, '.ui-tree-num'), p.use ? T.use : p.part.replace(/\.dat$/i, ''));
-    setText(q(node, '.ui-tree-step'), String(p.step ?? 1));
+    const at = q(node, '.ui-tree-step');
+    setText(at, String(p.step ?? 1));
+    setTitle(at, fill(S.stepsTab.step, { n: p.step ?? 1 }));
     const eye = q<HTMLButtonElement>(node, '.ui-tree-eye');
     setHidden(eye, r.inner);
     setHtml(eye, icon(p.hidden ? 'eyeOff' : 'eye'), p.hidden ? 'off' : 'on');
@@ -166,7 +170,8 @@ tabHost('model', (host) => {
     scroller.setItems(all);
     setText(title, editing?.main ? S.status.main : (editing?.title || editing?.name || ''));
     setText(count, plural(docStore.placementsOf(editing).length, S.status.part, S.status.parts));
-    setText(empty, filterText ? T.noMatch : T.empty);
+    setText(emptyText, filterText ? T.noMatch : UX.parts.empty);
+    setHidden(find, filterText !== '');
     setHidden(empty, all.length > 0);
     const others = docStore.allSubmodels().filter((s) => !s.main);
     patchList<SubmodelInfo>(subs, others, {
@@ -180,7 +185,7 @@ tabHost('model', (host) => {
         setTitle(node, fill(T.enterSub, { name: s.name }));
       },
     });
-    setHidden(subsEmpty, others.length > 0);
+    setHidden(subsBox, others.length === 0);
     const sel = docStore.state.selection.join();
     if (sel !== lastSelection) {
       lastSelection = sel;

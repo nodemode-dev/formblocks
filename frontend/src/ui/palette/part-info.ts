@@ -1,6 +1,7 @@
 import { setAttr, setText } from '../dom';
 import { Latest } from './latest';
 import type { PartDetails } from './part-details';
+import { UX } from '../ux-strings';
 import { WORDS } from './strings';
 import './part-info.css';
 
@@ -41,7 +42,7 @@ export class PartInfoLine {
         return;
       }
       const moved = info.follows ? ` · ${WORDS.parts.movedTo(info.follows)}` : '';
-      this.write(this.head, `${info.name || name} · ${info.description}${moved}`);
+      this.write(this.head, `${info.description} · ${info.name || name}${moved}`);
       const keywords = info.keywords.length ? ` · ${WORDS.parts.infoKeywords}: ${info.keywords.join(', ')}` : '';
       this.write(this.where, `${WORDS.parts.infoCategory}: ${info.category}${keywords}`);
       const credit = [info.author && `${WORDS.parts.infoAuthor}: ${info.author}`, info.licence].filter(Boolean).join(' · ');
@@ -54,8 +55,8 @@ export class PartInfoLine {
   clear(): void {
     this.latest.drop();
     this.shown = '';
-    this.write(this.head, WORDS.parts.infoEmpty);
-    this.write(this.where, WORDS.parts.keysHint);
+    this.write(this.head, UX.parts.next);
+    this.write(this.where, UX.parts.star);
     this.write(this.credit, '');
   }
 

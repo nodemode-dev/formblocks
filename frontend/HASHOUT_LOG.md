@@ -58,11 +58,20 @@ Why the window is the way it is. Newest entry first.
 - Under 15 wide the studs are four fifths as large and the two short back edges go: at 16 px they closed the top into a white lump. At 9 wide, the smallest used, the side has no tone. A form with plain dots for studs was tried there and read as a face or a crown.
 - Icons in menus, the workspace switch, the step strip's tools and the views button are drawn at 20 px, since a brick with a mark beside it needs the pixels. The buttons keep their size.
 - A favourite is a flame, filled in the accent when on. The class is still `pal-star-fill` and the names in code still say star, as do the settings and the S key.
+## Panels that say what to do and what a number means · 0.35.0 (src/ui/details.ts, src/ui/model-tree.ts, src/ui/palette/*, src/styles/details.css, src/styles/tree.css, src/styles/tokens.css)
+
+- Details had six rows of bare numbers. A unit at the end of the row and one line of explanation that follows the pointer or the focus cost 28 pixels; the panel's first and greatest height grew by one row for it. When the panel is too short for the line (a size container query) the rows' tooltips say the same.
+- The number fields lost their spin buttons: they took a third of a 40 pixel field, so "-67.5" was cut.
+- The Hidden list was a fifth tab that wrapped to a second row, kept empty for everybody who hides nothing. It is a button in the row below now, and the gap is gone.
+- A category is recognised by its picture long before its name is read. The engine names one usual part per category in the answer it gave anyway; the picture is a thumbnail like any other, drawn only in view and kept.
+- The grip of a category stands in the margin and only while pointed at, so names, search box and tabs share one left edge. The whole row can be dragged as before.
+- "No submodels" took three rows of every model's tree to say that something is not there. The selection bar's Group is where a person meets submodels first.
+
 ## What you can do with it, over the view · 0.35.0 (src/ui/selection-bar.ts, src/ui/place-hint.ts, src/ui/colour-pop.ts, src/ui/placing.ts, src/ui/context-menu.ts, src/ui/hud.ts, src/styles/selection-bar.css)
 
 - One place at the top middle of the view answers "what now": the hint while something is held, the bar while something is selected, never both. After a drop the new part is selected and another is held, and the hint stays, since the person is still placing.
 - The words what is selected have a fixed width and the row of buttons is always the same, so Turn can be pressed four times without looking. Group and Ungroup share one button.
-- The bar measures itself in each of four forms and takes the first that fits (`data-fit`). Container queries with fixed widths broke in German, where Duplicate is longer.
+- The bar measures itself in each of four forms and takes the first that fits (`data-fit`). Container queries need fixed widths, and the words are of different length in every language.
 - The grid's third column is at least as wide as the cube, so the bar stands in the middle while there is room and moves left instead of under the cube.
 - `holdNow()` tells what is held; the hint listens to signals that were there (`onPick`, `onPivotShown`, `onPointerPlace`), so placing needed no new ones. The five sentences "Holding ...", "Moving ..." went from the status bar to the hint.
 - A tap placed nothing: `drop()` used the ghost's last place, which exists only after a pointer moved. The commit now asks for its own ray when the ghost was not computed for it (`dropAt`), which also makes a very fast click land where it was pressed.

@@ -42,6 +42,9 @@ Living record of decisions and removed context for the engine, newest first. Rea
 - A list in `view_shows` holds what is hidden, and an absent workspace means the window's own first choice. An empty list is kept, because it says something else: everything is shown, also where the first choice hides the tool rail.
 - `my_workspaces.own` is the arrangement a saved workspace was put on top of. Without it, leaving a saved workspace could not give the built-in one back, and a window closed in between would lose it.
 - Import never replaces: a panel or workspace equal to one already there is left out, another with the same name gets a number, and an id in use gets a new one with every mention of it in the file changed. One broken entry is left out and counted, not a reason to refuse the rest.
+## A part to show for each category · 0.35.0 (app/library/index.py)
+
+- `categories()` answers `sample`, the number of one part that looks like the category: "Brick 2 x 4" before "Brick 2 x 2" before the shortest description, since the first in natural order is a 1 x 1 that looks like nothing in particular. It is chosen in the loop that counts, so the window needs no request per category.
 
 ## The arrangement of the window's panels · 0.31.0 (app/core/panel_layout.py, app/core/settings.py)
 

@@ -80,6 +80,11 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
   const tabs = new ListTabs((name) => switchList(name));
   const bar = new ViewBar({
     back: () => openCategory(''),
+    hidden: () => {
+      const next: ListName = list === 'hidden' ? 'categories' : 'hidden';
+      tabs.set(next);
+      switchList(next);
+    },
     restoreAll: () => prefs.restoreAll(),
     favourites: (from) => {
       const r = from.getBoundingClientRect();
@@ -97,7 +102,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
     star: (name) => prefs.toggleCategoryStar(name),
     reorder: (names) => prefs.setCategoryOrder(names),
     leave: () => search.focus(),
-  });
+  }, deps.thumbnail);
 
   const head = document.createElement('div');
   head.className = 'pp-head';
@@ -324,7 +329,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
     bar.setRestore(list === 'hidden' && prefs.list('hidden_parts').length > 0);
     bar.setFavourites(list === 'favourites');
     bar.setLabel(label());
-    tabs.showHidden(prefs.list('hidden_parts').length > 0 || list === 'hidden');
+    bar.setHidden(prefs.list('hidden_parts').length > 0 || list === 'hidden', list === 'hidden');
     const node = grid.nodeAt(active);
     setAttr(scroller, 'aria-activedescendant', node && document.activeElement === scroller ? node.id : '');
   }
@@ -774,6 +779,7 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
       pending?.dispose();
       grid.dispose();
       thumbs.dispose();
+      cats.dispose();
       root.remove();
     },
   };

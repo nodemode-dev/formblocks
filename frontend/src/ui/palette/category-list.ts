@@ -1,6 +1,7 @@
 import { patchList, setAttr, setClass, setText } from '../dom';
 import { glyph } from './glyphs';
 import { WORDS } from './strings';
+import { Thumbs } from './thumbs';
 import type { Category } from './types';
 import './category-list.css';
 
@@ -12,6 +13,7 @@ export interface CategoryHooks {
 }
 
 const DRAG_TYPE = 'application/x-formblocks-category';
+const PICTURE_PX = 32;
 
 export class CategoryList {
   readonly node: HTMLElement;
@@ -19,10 +21,12 @@ export class CategoryList {
   private items: Category[] = [];
   private active = 0;
   private dragging = '';
+  private readonly thumbs: Thumbs;
 
-  constructor(private readonly hooks: CategoryHooks) {
+  constructor(private readonly hooks: CategoryHooks, draw: (part: string, colour: number, px: number) => Promise<string>) {
     this.node = document.createElement('div');
     this.node.className = 'pal-scroller pp-cats-scroll';
+    this.thumbs = new Thumbs(draw, this.node);
     this.list = document.createElement('div');
     this.list.className = 'pp-cats';
     this.list.tabIndex = 0;
@@ -57,6 +61,10 @@ export class CategoryList {
     this.reveal();
   }
 
+  dispose(): void {
+    this.thumbs.dispose();
+  }
+
   focused(): boolean {
     return document.activeElement === this.list;
   }
@@ -67,8 +75,9 @@ export class CategoryList {
     node.setAttribute('role', 'option');
     node.draggable = true;
     node.innerHTML = `<span class="pp-cat-grip" title="${WORDS.parts.moveCategory}">${glyph('grip')}</span>`
-      + `<span class="pp-cat-name"></span><span class="pp-cat-count"></span>`
+      + `<span class="pp-cat-pic"><img alt="" draggable="false"></span><span class="pp-cat-name"></span><span class="pp-cat-count"></span>`
       + `<button type="button" class="pp-cat-star" tabindex="-1">${glyph('star')}</button>`;
+    this.thumbs.watch(node);
     return node;
   }
 
@@ -77,6 +86,8 @@ export class CategoryList {
     setText(node.querySelector('.pp-cat-name'), c.name);
     setText(node.querySelector('.pp-cat-count'), c.count.toLocaleString('en'));
     setClass(node, 'is-starred', c.starred);
+    if (c.sample) this.thumbs.assign(node, c.sample, PICTURE_PX * Math.min(2, Math.ceil(window.devicePixelRatio || 1)));
+    else this.thumbs.release(node);
     const star = node.querySelector<HTMLButtonElement>('.pp-cat-star');
     if (star) {
       const label = c.starred ? WORDS.parts.unstarCategory : WORDS.parts.starCategory;

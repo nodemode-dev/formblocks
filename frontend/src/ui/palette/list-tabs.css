@@ -24,5 +24,4 @@
 }
 
 .pp-tab:hover { color: var(--text-primary); }
-.pp-tab.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-color); }
-.pp-tab.is-absent { visibility: hidden; }
+.pp-tab.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
