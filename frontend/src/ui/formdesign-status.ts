@@ -1,5 +1,6 @@
 import '../styles/formdesign.css';
 import { api } from '../io/api';
+import { store, stored } from './dom';
 import { notice, noticeError } from './notice';
 import { FD } from './formdesign-strings';
 import { fill } from './strings';
@@ -10,7 +11,19 @@ export interface FormDesignStatus {
   opening: { state: 'none' | 'waiting' | 'opened' | 'failed'; file: string | null; note: string };
 }
 
-let now: FormDesignStatus | null = null;
+const KEY = 'formblocks.formdesign';
+const FIRST_ASK_MS = 3000;
+
+function kept(): FormDesignStatus | null {
+  try {
+    const v = JSON.parse(stored(KEY) ?? 'null') as FormDesignStatus | null;
+    return v && typeof v.found === 'boolean' ? { ...v, running: false, last: null, opening: { state: 'none', file: null, note: '' } } : null;
+  } catch {
+    return null;
+  }
+}
+
+let now: FormDesignStatus | null = kept();
 let asking: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 const tell = (): void => { for (const fn of listeners) fn(); };
@@ -24,10 +37,12 @@ export function onFormDesign(fn: () => void): () => void {
 
 export function findFormDesign(): Promise<void> {
   asking ??= api.run('manual.formdesign_status', {})
-    .then((a) => { now = a.result as FormDesignStatus; }, () => undefined)
+    .then((a) => { now = a.result as FormDesignStatus; store(KEY, JSON.stringify(now)); }, () => undefined)
     .then(() => { asking = null; tell(); });
   return asking;
 }
+
+if (!now) window.setTimeout(() => { if (!now) void findFormDesign(); }, FIRST_ASK_MS);
 
 export function formDesignLine(): string {
   if (!now) return FD.looking;

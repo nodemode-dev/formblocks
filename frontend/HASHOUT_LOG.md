@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The FormDesign line knows its answer before it is drawn · 0.36.0 (src/ui/formdesign-status.ts)
+
+- The line under the manual's buttons grew by 59 px when the engine had looked for FormDesign, and the styles below jumped. The last answer is kept and drawn first; the very first time it is asked for three seconds after the start, before most people open Manual. A kept answer never says that the app is running.
+
 ## The engine's names in every language · 0.36.0 (src/ui/i18n.ts, src/ui/animate/studio.ts, src/ui/play-bar.ts, src/ui/manual/book.ts, src/ui/manual/export.ts, src/ui/palette/strings.ts)
 
 - Animation types, presets and manual styles come from the engine in English, which is what an agent reads. `translated` turns them where they arrive, so the library, its search, the timeline and the tooltips have the same word. A type, preset or style a person made is left as it is.
