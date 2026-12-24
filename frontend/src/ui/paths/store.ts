@@ -60,6 +60,12 @@ export const paths = {
 export function onPaths(fn: (what: PathChange) => void): void { watchers.add(fn); }
 function tell(...what: PathChange[]): void { for (const w of what) for (const fn of watchers) fn(w); }
 
+/** The path's points no longer share the model's middle; those that still look there keep saying so. */
+function freed(w: Work): void {
+  if (w.look === 'model') for (const k of w.keys) k.look ??= 'model';
+  w.look = 'own';
+}
+
 export const lengthOf = (w: Work): number => pathSeconds(w.keys, w.closed && w.keys.length > 2);
 const clone = (w: Work): Work => ({ ...w, keys: w.keys.map((k) => ({ ...k })) });
 const middle = (): number[] => pathEditor()?.middle() ?? [0, 0, 0];
@@ -303,9 +309,9 @@ export function setKeyLook(look: KeyLook): boolean {
   change((w) => {
     const k = w.keys[index];
     if (!k) return;
+    if (look !== 'model') freed(w);
     k.look = look;
     if (at) k.target = at;
-    if (look !== 'model') w.look = 'own';
   });
   return true;
 }
@@ -444,8 +450,8 @@ whenPathEditor((e) => {
         if (!k) return;
         if (which === 'eye') { k.position = to; return; }
         k.target = to;
+        freed(w);
         k.look = 'own';
-        w.look = 'own';
       };
       if (done) { change(move); return; }
       const now = clone(open);

@@ -1,5 +1,5 @@
+import { whenExtras } from '../../view/extras';
 import { pathEditor } from '../../view/path-edit';
-import { commands } from '../commands';
 import { el, q, setAttr, setClass, setDisabled, setHidden, setHtml, setText, setTitle } from '../dom';
 import { icon } from '../icons';
 import { CP } from '../path-strings';
@@ -35,11 +35,13 @@ export function mountBar(hosts: ShellHosts): void {
   part('close').addEventListener('click', () => openPath(null));
   q(window, 'button').addEventListener('click', () => setPreview(false));
 
+  let playing = false;
   const paint = (): void => {
-    const here = workspace() === 'animate';
+    const here = workspace() === 'animate' && !playing;
     const { open, recording, flying, looking } = paths;
     const flies = (open?.keys.length ?? 0) > 1;
     setHidden(bar, !here || (!open && !recording));
+    setAttr(hosts.root, 'data-path', open || recording ? 'open' : '');
     setText(name, open?.name ?? '');
     setHidden(name, recording);
     setText(say, recording ? fill(CP.recording, { n: Math.floor(paths.recorded) }) : CP.one);
@@ -67,6 +69,10 @@ export function mountBar(hosts: ShellHosts): void {
     else paint();
   });
   onWorkspace(paint);
-  commands.onKeys(paint);
+  whenExtras((x) => x.player.onChange((s) => {
+    if (s.playing === playing) return;
+    playing = s.playing;
+    paint();
+  }));
   paint();
 }

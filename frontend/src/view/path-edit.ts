@@ -146,6 +146,7 @@ export class PathEditor implements SceneTool {
     this.look(false);
     const box = this.h.box().clone();
     this.reach(box);
+    box.expandByScalar(box.getSize(a).length() * 0.05);
     this.h.rig.frame(box, null, true);
   }
 

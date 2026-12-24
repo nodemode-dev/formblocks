@@ -97,7 +97,7 @@ export function buildPanel(host: HTMLElement): void {
     label: CP.aim,
     options: [{ value: 'model', label: CP.model, title: CP.modelHint }, { value: 'part', label: CP.part, title: CP.partHint }, { value: 'own', label: CP.own, title: CP.ownHint }],
     value: 'own',
-    onChange: (v) => { if (!setKeyLook(v)) at.set(paths.key?.look ?? 'own'); },
+    onChange: (v) => { if (!setKeyLook(v)) at.set(paths.key?.look ?? paths.open?.look ?? 'own'); },
   });
   const lens = sliderField({ label: CP.lens, min: 10, max: 100, value: 40, unit: '°', first: 40, onInput: showLens, onChange: setLens });
   const gap = sliderField({ label: CP.gap, min: 0.1, max: 10, step: 0.1, typeMin: 0, typeMax: 600, value: 2, unit: 's', onChange: setGap });
@@ -141,7 +141,7 @@ export function buildPanel(host: HTMLElement): void {
       setHidden(one, !key);
       if (key && p) {
         setAttr(one, 'aria-label', fill(CP.point, { n: n + 1 }));
-        at.set(key.look ?? 'own');
+        at.set(key.look ?? p.look);
         lens.set(key.fov);
         gap.set(tenth(n ? key.at - (p.keys[n - 1]?.at ?? 0) : 0));
         setHidden(gapRow.node, n === 0 || p.steady);

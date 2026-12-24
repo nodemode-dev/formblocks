@@ -39,6 +39,8 @@
 .cp-window-time { font-variant-numeric: tabular-nums; }
 .cp-window .ui-icon-btn { width: var(--ctl-sm); height: var(--ctl-sm); }
 
+[data-path='open'] .ui-ws-centre[data-ws='animate'] { visibility: hidden; }
+
 .fb-view-canvas.is-on-mark { cursor: pointer; }
 
 @media (pointer: coarse) {
