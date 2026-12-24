@@ -14,6 +14,7 @@ FormBlocks' window has an agent dock: a panel at the bottom or the right with te
 | How it reaches the engine | The MCP server `formblocks_tab`, over HTTP at the engine's `/mcp`, with a token made for that tab | The MCP server `formblocks`, which is `./formblocks mcp` on stdio, a bridge to the running engine |
 | Whose it is | The person's own: they opened the tab | Another program on the computer |
 | A change, file or setting command | Runs at once, unless the person has blocked agents | Waits for the person's answer in the window, unless the standing choice is allowed (or that tool is always allowed) or blocked |
+| Where files may be read and written | The open model's folder and the agent folder (`formblocks_folders`), never over a file | The same |
 | Where the person sees your calls | Your own tab | The read-only Outside agents tab, one line per call with `done`, `refused` or `failed`, made at your first call |
 | With no window open | There is no tab | Reading works; a change is refused at once |
 

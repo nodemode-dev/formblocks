@@ -9,7 +9,7 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **command**: one action in the command catalogue, the same for the window, the command line and the MCP tools.
 - **command catalogue**: the one list of commands, grouped by area (`part`, `selection`, `step` and so on).
 - **command line**: `./formblocks cli`, which runs one command without the window.
-- **MCP tools**: the commands offered to agents, one tool per command, named `cmd_<area>_<verb>`, beside six fixed tools named `formblocks_` and a word (`spec/SPEC.md` 21.1).
+- **MCP tools**: the commands offered to agents, one tool per command, named `cmd_<area>_<verb>`, beside seven fixed tools named `formblocks_` and a word (`spec/SPEC.md` 21.1).
 - **library**: the LDraw parts library on the person's computer, found or fetched with consent.
 - **library update**: the name of the library release in use, such as `2026-10`.
 - **library card**: the card in the viewport that finds or fetches the library, showing where from, how large and under which licence.
@@ -117,7 +117,7 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **Info tab**: the fourth tab of the right column, after Parts, with the model information; named Info rather than About so it is not taken for the About FormBlocks dialog, which is about the app.
 - **Parts tab**: the third tab of the right column, with the parts list.
 - **parts list**: the table of every part and colour the model needs, with counts.
-- **section**: one of the right column's three parts, the colour palette, the tabs and the details panel, each with a header it can be folded to.
+- **section**: one of the parts a side column is divided into, such as the colour palette, the tabs and the details panel, each with a header it can be folded to.
 - **fold**: to close a section of the right column to its header; **open** it again with the header.
 - **divider**: the line between two sections of the right column that is dragged to change their heights.
 - **project file**: a `.fblk` file: the model as an LDraw multi-part document plus FormBlocks' own view state.
@@ -136,11 +136,20 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **corner view**: the starting view, looking down at the model's front left corner.
 - **front, back, left, right, top, bottom**: the six preset views.
 - **perspective, orthographic**: the two projections.
-- **saved view**: a camera kept under a name in the project file, chosen again from the view menu; "View 1", "View 2" and so on until renamed.
+- **saved view**, also **camera**: a camera kept under a name in the model and its file, chosen again from the view menu; "View 1", "View 2" and so on until renamed. The `cameras` commands and the Scene workspace call the same thing a camera.
 - **Save this view**: the view menu's item that keeps the camera as a saved view.
 - **Save picture**: saving the viewport's view as a PNG file or to the clipboard.
 
+## Workspaces, scene, animation and manual
+
+- **workspace**: one of the window's arrangements for a kind of work: **Build**, **Scene**, **Animate** and **Manual**, or one a person made; added in 0.30.0.
+- **animation**: named moves and camera of a model, kept in its file, played in the window and saved as a video.
+- **clip**: one move of chosen parts or of the camera inside an animation, with a start and a length.
+- **preset**: a ready animation that makes its clips from the model.
+- **camera path**: a named line of keys the camera travels along.
+- **detail**: an extra close picture on a manual's step page; **note**: a line of text the person adds to a page.
+
 ## Preferences
 
-- **preferences**: the person's settings, in six pages: General, Building, Appearance, Camera, Keys, Library and agents.
+- **preferences**: the person's settings, in nine pages: General, Building, Workspace, 3D space, Touch and handles, Appearance, Keys, Library and agents, Providers.
 - **key map**: the keys and mouse gestures that call commands; every key can be changed.
