@@ -99,7 +99,7 @@ When you make the manual again, a document you changed is left alone. The new on
 ## Good to know
 
 - The manual shows the submodel you are editing. To see the whole model, leave the submodel first.
-- On a phone or tablet you can make the web page. FormDesign runs on a computer only.
+- On a phone or tablet you can make the web page. Printing, FormDesign and a video in the manual need a computer.
 
 ## Related
 

@@ -118,6 +118,7 @@ Click a clip first, so the keys reach it.
 
 - Animations are saved in your model file. Other LDraw programs ignore them.
 - Lights and shadows you set in Scene show in the video. The marks for selected parts do not.
+- On a tablet or phone you can record the view or save the pictures. A video at a size you choose needs a computer.
 
 ## Related
 

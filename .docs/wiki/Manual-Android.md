@@ -71,7 +71,7 @@ The **Assistant** works with the provider you choose in Preferences. **Ollama** 
 
 - Terminal tabs and agent programs inside the dock, and Chat with Claude Code
 - Send to FormShot, and opening a manual in FormDesign. Use **Web page** for manuals
-- MP4 videos. Record the view as WebM instead, or save the pictures
+- A video at a size you choose, and a video inside a manual. **Save Video...** records the view, or saves every frame as a picture. Keep the screen on during a long recording
 
 ## Related
 

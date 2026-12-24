@@ -12,7 +12,8 @@ FormBlocks for iPhone and iPad (since v0.36.0) is the same window and engine in 
 | `setup/ios` | `./formblocks ios`: builds the window, fetches Python for iOS and the packages, writes the project and opens it |
 | `setup/ios_embed.sh` | The Xcode build phase that copies Python, the engine and its packages into the app and signs the frameworks |
 | `setup/ios_wheels.py`, `setup/notices_ios.py` | The engine's packages for iOS; the app's notices |
-| `backend/formblocks_ios.py`, `backend/requirements_ios.txt`, `backend/app/core/ios_system.py` | The engine's start (`start`, `resume`, `stop`), its packages, the Keychain and the backup mark |
+| `backend/formblocks_ios.py`, `backend/requirements_ios.txt`, `backend/app/core/ios_system.py` | The engine's start (`start`, `resume`, `window_script`, `stop`), its packages, the Keychain and the backup mark |
+| `frontend/src/ui/awake.ts`, `frontend/src/view/video-type.ts` | Keeping the screen on during long work; which kind of video the device can record |
 | `.github/workflows/ios.yml` | An unsigned build to check that it compiles, started by hand only |
 
 ## Building it
@@ -34,13 +35,13 @@ FormBlocks for iPhone and iPad (since v0.36.0) is the same window and engine in 
 2. The web view shows the page from that address and goes nowhere else.
 3. The window posts `{method, args}` messages to the app for the open, save and folder sheets, through the same `frontend/src/ui/android.ts` that serves Android; `ios/README.md` has the table.
 4. When the app comes back from the background, `resume` makes the engine listen again on the same port, and the page gets `form-resume` and reconnects.
-5. The window's own settings are kept in `window-store.json` and put back before the first frame.
+5. The window's own settings are kept in `window-store.json` in the data folder, as on Android: `window_script` answers a script that puts them back before the first frame, a fresh one for each load.
 
 `config.is_mobile()` in the engine and `mobile()` in the window are true on Android and iOS; `is_ios()` and `onIos()` tell them apart.
 
 ## What cannot run there
 
-iOS lets no app start another program, so there are no terminal tabs, agent programs, FormDesign, FormShot or ffmpeg. The Assistant works. FormBlocks pauses in the background.
+iOS lets no app start another program, so there are no terminal tabs, agent programs, FormDesign, FormShot or ffmpeg: Save Video records the view, as MP4, or saves pictures. The Assistant works. FormBlocks pauses in the background; the screen is kept on while it records, renders, saves frames or makes a manual.
 
 ## The contract
 
