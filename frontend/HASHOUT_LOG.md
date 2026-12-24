@@ -58,6 +58,14 @@ Why the window is the way it is. Newest entry first.
 - Under 15 wide the studs are four fifths as large and the two short back edges go: at 16 px they closed the top into a white lump. At 9 wide, the smallest used, the side has no tone. A form with plain dots for studs was tried there and read as a face or a crown.
 - Icons in menus, the workspace switch, the step strip's tools and the views button are drawn at 20 px, since a brick with a mark beside it needs the pixels. The buttons keep their size.
 - A favourite is a flame, filled in the accent when on. The class is still `pal-star-fill` and the names in code still say star, as do the settings and the S key.
+## Four controls in the status bar instead of ten · 0.35.0 (src/ui/status.ts, src/ui/overlaps.ts, src/ui/row-menu.ts, src/ui/ux-strings.ts, src/styles/status.css, src/styles/menu.css)
+
+- Ten switches in one word each could not be understood, and below 1440 pixels four of them had no word at all. Snap, Grid and Angle change all the time while building; the other seven are set once, so they sit in a menu that has room for a sentence each.
+- The rows keep the titles of their commands, so a person who reads "Overlap Check" in the menu finds the same words in the View menu, the command palette and the notices that speak of Overlap and Floor.
+- `row-menu.ts` learned three things rather than a second menu being written: `note` (a sentence under the label), `stays` (a switch that leaves the menu open, patched in place by `patchRowMenu`), and pressing the button of an open menu closes it. Pressing it took the focus from the menu, which closed it, and the click then opened it again.
+- The Building rules button is lit when a rule is not at its first value: the usual question is why a part behaves oddly, and that points at the answer.
+- In Animate and Manual the words lie in the same grid cell as the hidden controls, so nothing in the bar moves on a switch. `setAwayNote()` lets those workspaces say something better.
+- The part under the pointer is named first and its id last: "Brick 2 x 4 · Red · p12".
 
 ## Every tool and command shows its own icon · 0.31.0 (src/ui/tool-rail.ts, src/ui/touch-keys.ts, src/ui/edit-keys.ts, src/ui/context-menu.ts, src/ui/status.ts, src/ui/shell.ts, src/ui/workspace-commands.ts, src/ui/build-panel.ts, src/ui/icon-set.ts, src/styles/tokens.css, src/styles/status.css, src/styles/workspaces.css)
 

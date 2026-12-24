@@ -3,14 +3,16 @@ import { el, patchList, q, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { barFloor, MENU_PAD, menuCap, MORE_PILL, moreHint, typeAhead } from './menu-fit';
 
-export interface RowAction { id: string; label: string; icon: string; keys?: string; hint?: string; enabled?: boolean; on?: boolean; rule?: boolean; run(): void }
+export interface RowAction { id: string; label: string; icon: string; keys?: string; hint?: string; note?: string; enabled?: boolean; on?: boolean; stays?: boolean; rule?: boolean; run(): void }
 
 export const rule = (id: string): RowAction => ({ id: `rule:${id}`, label: '', icon: '', enabled: false, rule: true, run: () => undefined });
 
-const ITEM = '<button class="ui-menu-item" type="button" role="menuitem"><span class="ui-menu-icon"></span><span class="ui-menu-label"></span><span class="ui-menu-meta"></span></button>';
+const ITEM = '<button class="ui-menu-item" type="button" role="menuitem"><span class="ui-menu-icon"></span><span class="ui-menu-label"></span><span class="ui-menu-note"></span><span class="ui-menu-meta"></span><span class="ui-menu-switch" aria-hidden="true"><span class="ui-pp-knob"></span></span></button>';
+const AGAIN_MS = 300;
 
 let node: HTMLElement | null = null;
 let back: HTMLElement | null = null;
+let pressedAway: { from: HTMLElement | null; at: number } = { from: null, at: 0 };
 let actions = new Map<string, RowAction>();
 let wide = 0;
 let place: () => void = () => undefined;
@@ -23,7 +25,7 @@ function menu(): HTMLElement {
     const id = (e.target as HTMLElement).closest<HTMLElement>('.ui-menu-item')?.dataset.key;
     const a = id ? actions.get(id) : undefined;
     if (!a || a.enabled === false) return;
-    closeRowMenu(true);
+    if (!a.stays) closeRowMenu(true);
     a.run();
   });
   node.addEventListener('keydown', (e) => {
@@ -41,7 +43,11 @@ function menu(): HTMLElement {
   node.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('blur', () => closeRowMenu(false));
   window.addEventListener('resize', () => { if (window.innerWidth === wide) place(); else closeRowMenu(false); });
-  node.addEventListener('focusout', (e) => { if (node && !node.contains(e.relatedTarget as Node | null)) closeRowMenu(false); });
+  node.addEventListener('focusout', (e) => {
+    if (!node || node.contains(e.relatedTarget as Node | null)) return;
+    if (!node.hidden) pressedAway = { from: back, at: performance.now() };
+    closeRowMenu(false);
+  });
   (document.getElementById('overlay-root') ?? document.body).appendChild(node);
   return node;
 }
@@ -50,15 +56,14 @@ export function closeRowMenu(refocus: boolean): void {
   if (!node || node.hidden) return;
   node.hidden = true;
   if (refocus) back?.focus();
+  if (back?.hasAttribute('aria-expanded')) back.setAttribute('aria-expanded', 'false');
   back = null;
 }
 
-export function openRowMenu(list: RowAction[], at: { x: number; y: number; above?: boolean; end?: boolean }, from: HTMLElement, label: string): void {
-  const box = menu();
-  const rows = q(box, '.ui-menu-list');
+function fillRows(box: HTMLElement, list: RowAction[]): void {
   actions = new Map(list.map((a) => [a.id, a]));
-  box.setAttribute('aria-label', label);
-  patchList(rows, list, {
+  box.classList.toggle('has-notes', list.some((a) => !!a.note));
+  patchList(q(box, '.ui-menu-list'), list, {
     key: (a) => a.id,
     create: (a) => el(a.rule ? '<div class="ui-menu-sep" role="separator"></div>' : ITEM),
     update: (item, a) => {
@@ -66,8 +71,10 @@ export function openRowMenu(list: RowAction[], at: { x: number; y: number; above
       const ic = q(item, '.ui-menu-icon');
       if (ic.dataset.icon !== a.icon) { ic.dataset.icon = a.icon; ic.innerHTML = icon(a.icon); }
       setText(q(item, '.ui-menu-label'), a.label);
+      setText(q(item, '.ui-menu-note'), a.note ?? '');
       setText(q(item, '.ui-menu-meta'), keyLabel(a.keys));
       setTitle(item, a.hint ?? '');
+      item.classList.toggle('is-switch', a.stays === true && a.on !== undefined);
       (item as HTMLButtonElement).disabled = a.enabled === false;
       item.setAttribute('role', a.on === undefined ? 'menuitem' : 'menuitemcheckbox');
       if (a.on === undefined) item.removeAttribute('aria-checked');
@@ -75,6 +82,20 @@ export function openRowMenu(list: RowAction[], at: { x: number; y: number; above
       item.classList.toggle('is-on', a.on === true);
     },
   });
+}
+
+export function patchRowMenu(from: HTMLElement, list: () => RowAction[]): void {
+  if (node && !node.hidden && back === from) fillRows(node, list());
+}
+
+export function openRowMenu(list: RowAction[], at: { x: number; y: number; above?: boolean; end?: boolean }, from: HTMLElement, label: string): void {
+  if (from instanceof HTMLButtonElement && pressedAway.from === from && performance.now() - pressedAway.at < AGAIN_MS) { pressedAway.from = null; return; }
+  if (back && back !== from) closeRowMenu(false);
+  const box = menu();
+  const rows = q(box, '.ui-menu-list');
+  box.setAttribute('aria-label', label);
+  fillRows(box, list);
+  if (from.hasAttribute('aria-haspopup')) from.setAttribute('aria-expanded', 'true');
   back = from;
   wide = window.innerWidth;
   const first = from.getBoundingClientRect();

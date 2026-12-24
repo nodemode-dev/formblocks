@@ -21,6 +21,7 @@ import { R } from './ui/render-strings';
 import { SC } from './ui/scene-strings';
 import { SM } from './ui/submodel-strings';
 import { TK } from './ui/touch-strings';
+import { UX } from './ui/ux-strings';
 import { W } from './ui/workspace-strings';
 import { WORDS } from './ui/palette/strings';
 import { STRINGS } from './dock/strings';
@@ -38,6 +39,7 @@ void startLanguage()
       MN,
       MP,
       GD,
+      UX,
       WORDS, STRINGS,
     ]) translateStrings(s);
   })
