@@ -52,10 +52,6 @@ let drawing: { need: Need; job: number; at: number } | null = null;
 let timer = 0;
 let on = false;
 const over = new Set<number>();
-const busyWatchers = new Set<() => void>();
-
-export const drawingRank = (): number | null => (asking || drawing ? drawing?.need.rank ?? 0 : null);
-export function onDrawing(fn: () => void): void { busyWatchers.add(fn); }
 
 export function want(need: Need): void {
   needs.set(need.key, need);
@@ -83,7 +79,6 @@ function next(): Need | null {
 }
 
 function pump(): void {
-  for (const fn of busyWatchers) fn();
   if (!on || asking) return;
   const need = next();
   if (!need) return;

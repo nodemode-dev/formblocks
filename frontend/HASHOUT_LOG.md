@@ -7,6 +7,10 @@ Why the window is the way it is. Newest entry first.
 - Animation types, presets and manual styles come from the engine in English, which is what an agent reads. `translated` turns them where they arrive, so the library, its search, the timeline and the tooltips have the same word. A type, preset or style a person made is left as it is.
 - Texts put together in code (`3 parts`, `Folder Wheels, 3 parts, open`) never matched a table. They are now sentences with places in them, looked up when they are needed, because the tables are loaded after this file.
 - Two words had one key and two meanings: Manual is a workspace and was the way of ordering steps, now By hand; Window is a menu and was a lighting, now Window light.
+## Code nothing calls is gone · 0.36.0 (src/ui/status.ts, src/ui/panel-parts.ts, src/ui/manual/artist.ts, src/ui/dock-panels/, src/view/frame-guide.ts, src/styles/formdesign.css)
+
+- `setAwayNote`, `panelHeader`, `drawingRank`, `onDrawing`, `hiddenHere`, `setPanelLayouts` and `frameGuide` were written for another piece of work of these releases that in the end did without them, and the `ui-man-fd` styles belonged to the manual's old dialog.
+
 ## Nothing over the view lies on another in four views and in Play Build · 0.36.0 (src/styles/selection-bar.css, src/ui/play-bar.css)
 
 - With four views, or two beside each other, the left pane has a cube of its own in the middle of the view, under the selection bar. The cubes stand below the bar in those layouts whatever the width, as they already did in a narrow view.

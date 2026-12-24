@@ -85,7 +85,6 @@ export const panelsHere = (): Array<{ id: string; title: string; hidden: boolean
   allSpecs().filter((x) => livesIn(x, workspace())).map((x) => ({ id: x.id, title: x.title, hidden: spaceOf().hidden.includes(x.id) }));
 export const panelLayouts = (): PanelLayouts => snapshot();
 export const panelSpace = (ws: WorkspaceId = workspace()): PanelSpace => JSON.parse(JSON.stringify(spaceOf(ws))) as PanelSpace;
-export function setPanelLayouts(all: PanelLayouts): void { useLayouts(all); }
 export function setPanelSpace(space: PanelSpace | null, ws: WorkspaceId = workspace()): void {
   const all = snapshot();
   if (space) all[ws] = space;

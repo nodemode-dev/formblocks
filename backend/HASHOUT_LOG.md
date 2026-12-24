@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Two tables nothing read are gone · 0.36.0 (app/services/anim_library.py, app/services/anim_presets.py)
+
+- `BUILT_PRESETS` and `KIND_NAMES`: presets are found by name through `find_preset`, and the kinds' names come from `play.KINDS`.
+
 ## An animation type whose id is no text is refused in words · 0.36.0 (app/services/anim_library.py)
 
 - `anim.type_save` looked the id up among the built-in ones before checking it, so a list there ended in a `TypeError`. The check that says what an id is now gets to answer. The only crash left after 18,000 random calls of the animation, path, light, camera, scene and manual commands; every change among them came back whole through undo and redo.

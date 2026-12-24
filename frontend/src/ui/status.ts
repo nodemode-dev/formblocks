@@ -96,21 +96,12 @@ const ruleItems = (): RowAction[] => [
   { id: 'rule.reset', label: UX.rules.reset, icon: 'layoutReset', note: UX.rules.resetNote, stays: true, run: resetRules },
 ];
 
-type AwayWorkspace = 'animate' | 'manual';
-const awayNotes = new Map<AwayWorkspace, string>([['animate', UX.away.animate], ['manual', UX.away.manual]]);
-let paintAway: () => void = () => undefined;
-
-export function setAwayNote(id: AwayWorkspace, text: string): void {
-  awayNotes.set(id, text);
-  paintAway();
-}
-
 function awayText(): string {
   const at = workspace();
   if (at !== 'animate' && at !== 'manual') return '';
   const s = docStore.state;
   const count = fill(UX.away.count, { parts: plural(docStore.placements.size, T.part, T.parts), steps: plural(s.steps, UX.away.step, UX.away.steps) });
-  return [count, awayNotes.get(at)].filter(Boolean).join(' · ');
+  return `${count} · ${UX.away[at]}`;
 }
 
 function selectionText(): string {
@@ -188,7 +179,7 @@ onShellMounted(({ hosts }) => {
   settings.onChange(paintSwitches);
   commands.onKeys(paintSwitches);
 
-  paintAway = (): void => {
+  const paintAway = (): void => {
     const words = awayText();
     setText(away, words);
     setTitle(away, words);
@@ -201,7 +192,7 @@ onShellMounted(({ hosts }) => {
   };
   docStore.onChange(paintDoc);
   onColours(paintDoc);
-  onWorkspace(() => paintAway());
+  onWorkspace(paintAway);
   paintDoc();
 
   let timer = 0;

@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from app.services.play import KINDS
-
 
 def _recipe(**given) -> dict:
     came = given.pop("come", (0, 0, 0))
@@ -100,5 +98,3 @@ PRESETS = [
             [_clip("rain", 5, (0, 0.34)), _clip("spiral", 5, (0.34, 0.67), join="overlap", seconds=0.5), _clip("pop", 4, (0.67, 1)), _clip("still", 4)],
             [_orbit(0, 13.5, 0.5, 26, 1.05), _orbit(13.5, 4, 0.12, 18, 0.95, "out", 1.5)]),
 ]
-
-KIND_NAMES = {k: name for k, name, _ in KINDS}

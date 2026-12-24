@@ -10,7 +10,7 @@ import { nameSide, onDrawer, onWorkspace, openDrawer, refreshAreas, sidesAreDraw
 import { edgeAt, elasticOf, fit, type FitItem, type Fitted } from './fit';
 import { groupOf, placeOf, SIDES, type PanelGroup, type PanelSide, type PanelSize } from './layout';
 import { orderNodes } from './move-node';
-import { activeTab, allSpecs, change, isHidden, isLocked, livesIn, onState, shownGroups, shownTabs, spaceOf, specOf, type PanelSpec } from './state';
+import { activeTab, allSpecs, change, isLocked, livesIn, onState, shownGroups, shownTabs, spaceOf, specOf, type PanelSpec } from './state';
 import { DP } from './strings';
 
 export interface Box { ws: WorkspaceId; side: PanelSide; host: HTMLElement; node: HTMLElement; stack: HTMLElement; strip: HTMLElement; icons: HTMLElement }
@@ -448,8 +448,6 @@ export const bottomFree = (): boolean => {
   const box = boxOf('bottom');
   return !!box && allSpecs().some((x) => livesIn(x, workspace()) && x.home.side === 'bottom') && Array.from(box.host.children).every((n) => n === box.node);
 };
-
-export const hiddenHere = (id: string): boolean => isHidden(id);
 
 onState(apply);
 

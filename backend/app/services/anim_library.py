@@ -25,7 +25,6 @@ VERSION = 1
 MOST = 200
 LARGEST = 1024 * 1024
 BUILT_TYPES = {t["id"]: t for t in TYPES}
-BUILT_PRESETS = {p["id"]: p for p in PRESETS}
 _RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)", re.I)
 _lock = threading.RLock()
 

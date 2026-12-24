@@ -76,10 +76,6 @@ export class FrameGuide {
 let current: FrameGuide | null = null;
 const waiting = new Set<(g: FrameGuide) => void>();
 
-export function frameGuide(): FrameGuide | null {
-  return current;
-}
-
 export function whenFrameGuide(fn: (g: FrameGuide) => void): void {
   if (current) fn(current);
   else waiting.add(fn);

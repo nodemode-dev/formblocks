@@ -28,19 +28,6 @@ export function iconAction(a: PartAction): HTMLButtonElement {
   return b;
 }
 
-export interface PanelHeader { node: HTMLElement; actions: HTMLElement; setTitle(text: string): void; setNote(text: string): void }
-
-export function panelHeader(o: { title: string; note?: string; actions?: PartAction[] }): PanelHeader {
-  const node = el('<header class="ui-pp-head"><h2 class="ui-pp-title"></h2><span class="ui-pp-note"></span><div class="ui-pp-acts"></div></header>');
-  const title = q(node, '.ui-pp-title');
-  const note = q(node, '.ui-pp-note');
-  const actions = q(node, '.ui-pp-acts');
-  setText(title, o.title);
-  setText(note, o.note ?? '');
-  actions.append(...(o.actions ?? []).map(iconAction));
-  return { node, actions, setTitle: (t) => setText(title, t), setNote: (t) => setText(note, t) };
-}
-
 export interface PanelSection { node: HTMLElement; body: HTMLElement; actions: HTMLElement; isOpen(): boolean; setOpen(on: boolean): void; setSummary(text: string): void }
 
 export function panelSection(o: { title: string; open?: boolean; keep?: string; summary?: string; actions?: PartAction[] }): PanelSection {
