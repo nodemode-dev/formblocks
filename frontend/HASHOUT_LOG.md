@@ -20,6 +20,17 @@ Why the window is the way it is. Newest entry first.
 - Under 15 wide the studs are four fifths as large and the two short back edges go: at 16 px they closed the top into a white lump. At 9 wide, the smallest used, the side has no tone. A form with plain dots for studs was tried there and read as a face or a crown.
 - Icons in menus, the workspace switch, the step strip's tools and the views button are drawn at 20 px, since a brick with a mark beside it needs the pixels. The buttons keep their size.
 - A favourite is a flame, filled in the accent when on. The class is still `pal-star-fill` and the names in code still say star, as do the settings and the S key.
+## The Manual workspace · 0.34.0 (src/ui/manual/, src/ui/manual-layout.ts, src/ui/manual-strings.ts, src/styles/manual-studio.css, src/styles/manual-steps.css)
+
+- The dialog asked for everything before it showed anything, so nobody could see that a front view had gone wrong until the manual was made. The page is now the first thing there, and every choice is made on it or beside it. `manual-dialog.ts` and `styles/manual.css` are gone; the part of the sheet the Steps panel used is `manual-steps.css`.
+- The page is drawn by the same rules as the engine's `html.py`, item for item, in points, and scaled as a whole. A second way of drawing would have drifted from the printed page.
+- `artist.ts` is the only place that asks for a preview. The engine drops the drawing before with each new one, so wants wait in one line by rank: the open page, the pages beside it, the small pages, the style cards. A nearer want breaks into a farther one, which is asked again later; its pictures are kept by then.
+- A picture stays until the next one is loaded and decoded, stretched into its new place meanwhile. Each page has a node of its own (six are kept), or the cover's picture would stand on the finished model's page while that one loads.
+- A drag only sets transforms; nothing is asked of the engine until it is let go, and an answer that comes in the middle waits. The transforms end in the same pass that sets the new places.
+- What the window itself just saved is known by its revision, so its own change does not read the look back over what the person is doing.
+- "Every step" is the first choice for moving, since a parts box that jumps from page to page is the mistake a beginner would make. Picking something a step has set for itself shows "This step".
+- Pages with the swatch behind a part's picture hide it by a style rule, not by script: a node is filled before it is in the page, so it cannot look at its neighbour.
+- Printing clones nothing: the pages are drawn once more, large, in a box only the print sheet shows, and it stays until the print window closes, as some web views print after `print()` returns.
 
 ## Every tool and command shows its own icon · 0.31.0 (src/ui/tool-rail.ts, src/ui/touch-keys.ts, src/ui/edit-keys.ts, src/ui/context-menu.ts, src/ui/status.ts, src/ui/shell.ts, src/ui/workspace-commands.ts, src/ui/build-panel.ts, src/ui/icon-set.ts, src/styles/tokens.css, src/styles/status.css, src/styles/workspaces.css)
 

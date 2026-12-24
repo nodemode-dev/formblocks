@@ -81,8 +81,6 @@ export const MN = {
   printHint: 'Opens the print window, where Save as PDF is one of the printers',
   html: 'Web page',
   more: 'More choices',
-  parts: { all: 'Every style, each in its own folder' },
-  drawing: 'Drawing page {n} of {of}',
   stop: 'Stop',
   stopped: 'Stopped.',
   where: 'Where it is',

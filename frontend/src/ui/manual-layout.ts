@@ -145,6 +145,7 @@ export class ManualLayoutPanel {
     }
     const none = this.chosen.size === 0;
     for (const b of [this.move, this.moveNew, this.pull, this.inPlace]) setDisabled(b, none);
+    setClass(this.root, 'has-choice', !none);
     setText(this.status, none ? T.noneChosen : fill(T.chosen, { n: this.chosen.size }));
   }
 

@@ -108,6 +108,8 @@ export class PageView {
   private fill(n: HTMLElement, { item, group }: Row): void {
     setAttr(n, 'data-group', group);
     setClass(n, 'is-held', held(item));
+    setClass(n, 'is-loose', false);
+    setClass(n, 'is-swatch', item.fd_only === true);
     n.style.transform = '';
     if (item.kind === 'text') { this.fillText(n, item); return; }
     if (item.kind === 'image') { this.fillImage(n as HTMLImageElement, item); return; }
@@ -116,7 +118,6 @@ export class PageView {
     n.style.background = this.colour(item.fill, item.hex);
     n.style.border = item.stroke ? `${item.weight ?? 1}px solid ${this.colour(item.stroke)}` : '';
     n.style.borderRadius = item.kind === 'ellipse' ? '50%' : `${item.corner ?? 0}px`;
-    if (item.fd_only) setClass(n, 'is-behind', (n.previousElementSibling as HTMLElement | null)?.classList.contains('is-drawn') === true);
   }
 
   private fillText(n: HTMLElement, i: Item): void {
@@ -164,7 +165,7 @@ export class PageView {
     this.place(n, i.rect as Rect);
     n.style.borderRadius = i.clip === 'round' ? '50%' : i.clip === 'rounded' ? `${i.corner ?? 0}px` : '';
     const id = i.picture;
-    if (!id || n.dataset.wants === id) return;
+    if (!id || (n.dataset.wants === id && (n.dataset.shown === id || !i.ready))) return;
     n.dataset.wants = id;
     const have = pictureUrl(id);
     if (have) { this.put(n, id, have); return; }
@@ -183,9 +184,8 @@ export class PageView {
 
   private put(n: HTMLImageElement, id: string, url: string): void {
     if (n.dataset.wants !== id) return;
+    n.dataset.shown = id;
     if (n.getAttribute('src') !== url) n.src = url;
     setClass(n, 'is-drawn', true);
-    const after = n.nextElementSibling;
-    if (after instanceof HTMLElement && after.dataset.key?.includes('|rects|')) setClass(after, 'is-behind', true);
   }
 }

@@ -43,3 +43,4 @@
 .ui-man-lay-blank { margin: var(--space-3); }
 .ui-man-lay-status { margin: 0; }
 @media (pointer: coarse) { .ui-man-chip { height: var(--touch-min); } .ui-man-lay-tools > :is(.ui-btn, .ui-input), .ui-man-switch { min-height: var(--touch-min); } }
+.ui-man-layout:not(.has-choice) .ui-man-lay-foot > .ui-man-row { display: none; }

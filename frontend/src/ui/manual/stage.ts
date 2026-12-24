@@ -1,5 +1,4 @@
 import { el, patchList, q, setAttr, setClass, setHidden, setText, stored, store } from '../dom';
-import { icon } from '../icons';
 import { emptyState } from '../panel-parts';
 import { fill } from '../strings';
 import { MN } from '../manual-strings';
@@ -161,5 +160,3 @@ export class Stage {
     });
   }
 }
-
-export const zoomIcon = (name: string): string => icon(name);

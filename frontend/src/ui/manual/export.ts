@@ -1,4 +1,5 @@
 import { api } from '../../io/api';
+import { catalogue } from '../../io/catalogue';
 import { askFolder, canAsk, savedIn, systemPlaces } from '../../io/dialog';
 import { live } from '../../io/live';
 import { docStore } from '../doc-store';
@@ -54,6 +55,11 @@ export function exportBox(): HTMLElement {
   const html = way('html', MN.html, 'exportHtml');
   const fd = way('formdesign', FD.open, 'formdesign');
   setClass(fd, 'is-wide', true);
+  fd.title = FD.openHint;
+  setHidden(pdf, systemPlaces());
+  setHidden(fd, systemPlaces());
+  setClass(html, 'is-wide', systemPlaces());
+  setClass(html, 'ui-btn-primary', systemPlaces());
 
   const more = panelSection({ title: MN.more, keep: 'manual.more', open: false });
   const film = selectField<string>({ label: T.animation, value: '', options: [{ value: '', label: T.animationNone }], onChange: () => keep() });
@@ -63,7 +69,7 @@ export function exportBox(): HTMLElement {
   folder.value = kept().folder;
   const place = panelRow(T.folder, folder, { stack: true }).node;
   setHidden(place, canAsk());
-  more.body.append(place, panelRow(T.animation, film, { note: T.animationNote }).node, panelRow(T.all, every, { note: MN.parts.all }).node);
+  more.body.append(place, panelRow(T.animation, film, { note: T.animationNote }).node, panelRow(T.all, every, { note: T.allNote }).node);
   node.append(more.node);
   const keep = (): void => store(KEY, JSON.stringify({ folder: folder.value.trim(), animation: film.value() } satisfies Kept));
 
@@ -88,7 +94,7 @@ export function exportBox(): HTMLElement {
 
   const kinds = async (): Promise<void> => {
     const list: Array<{ value: string; label: string }> = [];
-    try {
+    if (catalogue.all().some((c) => c.name === 'anim.list')) try {
       list.push(...((await api.run('anim.list', {})).result as { animations: Array<{ name: string }> }).animations.map((a) => ({ value: a.name, label: a.name })));
     } catch { void 0; }
     try {

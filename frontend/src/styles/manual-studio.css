@@ -38,7 +38,7 @@
 .ui-mn-text.is-caps { text-transform: uppercase; letter-spacing: 0.06em; }
 .ui-mn-img { object-fit: contain; opacity: 0; transition: opacity var(--transition-fast); }
 .ui-mn-img.is-drawn { opacity: 1; }
-.ui-mn-page > .is-behind { visibility: hidden; }
+.ui-mn-img.is-drawn + .is-swatch { visibility: hidden; }
 .ui-mn-shape > svg { position: absolute; inset: 0; overflow: visible; }
 .ui-mn-stage.is-moving .is-loose { visibility: hidden; }
 
@@ -78,10 +78,6 @@
 .ui-mn-percent { min-width: var(--num-w); padding: 0 var(--space-2); border-color: transparent; background: transparent; font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
 @media (max-width: 599px) { .ui-mn-nav { grid-template-columns: auto minmax(0, 1fr); padding: 0 var(--space-2); } .ui-mn-nav > .ui-mn-nav-side:first-child { display: none; } .ui-mn-which { min-width: 0; } }
 
-.ui-mn-left { display: grid; grid-template-rows: var(--tab-h) minmax(0, 1fr); height: 100%; }
-.ui-mn-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: var(--line-w) solid var(--line-1); }
-.ui-mn-pane { position: relative; min-height: 0; }
-.ui-mn-pane[hidden] { display: none; }
 .ui-mn-thumbs { position: absolute; inset: 0 0 0 var(--space-3); scrollbar-gutter: stable; }
 .ui-mn-thumbs > .pal-canvas { margin-top: var(--space-3); }
 .ui-mn-thumb { display: grid; grid-template-rows: minmax(0, 1fr) calc(var(--space-5) + var(--hair-gap)); padding: 0; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-11); text-align: start; cursor: pointer; }
@@ -99,6 +95,7 @@
 .ui-mn-ways { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .ui-mn-ways > .ui-btn { min-width: 0; height: var(--ctl); }
 .ui-mn-ways > .ui-btn > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-mn-ways > [hidden] { display: none; }
 .ui-mn-ways > .is-wide { grid-column: 1 / -1; }
 .ui-mn-fd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-top: var(--space-2); }
 .ui-mn-fd-line { flex: 1 1 100%; display: -webkit-box; min-height: calc(var(--fs-11) * var(--lh)); margin: 0; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
