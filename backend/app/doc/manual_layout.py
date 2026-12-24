@@ -268,6 +268,11 @@ def _settled(model, key: str, found: dict) -> dict:
     return out
 
 
+def _rows(raw: dict, field: str) -> list:
+    found = raw.get(field)
+    return found if isinstance(found, list) else []
+
+
 def _read_one(model, raw: dict) -> tuple[str, dict] | None:
     name = raw.get("submodel")
     key = model.find(name) if isinstance(name, str) else None
@@ -276,15 +281,15 @@ def _read_one(model, raw: dict) -> tuple[str, dict] | None:
     ids = model.ids(key)
     pid = lambda n: ids[n] if isinstance(n, int) and not isinstance(n, bool) and 0 <= n < len(ids) else None
     steps = []
-    for s in (raw.get("steps") or [])[:STEPS_MAX]:
+    for s in _rows(raw, "steps")[:STEPS_MAX]:
         if not isinstance(s, dict):
             continue
-        step = new_step([p for p in (pid(n) for n in s.get("parts") or []) if p])
-        for g in s.get("explode") or []:
+        step = new_step([p for p in (pid(n) for n in _rows(s, "parts")) if p])
+        for g in _rows(s, "explode"):
             if not isinstance(g, dict):
                 continue
             axis = axis_of(g.get("axis"))
-            parts = [p for p in (pid(n) for n in g.get("parts") or []) if p]
+            parts = [p for p in (pid(n) for n in _rows(g, "parts")) if p]
             if axis and parts:
                 step["explode"].append({"parts": parts, "axis": list(axis), "distance": _number(g.get("distance"), 0.0, DISTANCE_MAX)})
         step["break"] = s.get("break") is True
@@ -294,11 +299,10 @@ def _read_one(model, raw: dict) -> tuple[str, dict] | None:
         for field in ("view", "angle", "flat", "zoom", "layout"):
             step[field] = s.get(field)
         for field in ("details", "notes"):
-            rows = s.get(field) if isinstance(s.get(field), list) else []
-            step[field] = [dict(x, parts=[p for p in (pid(n) for n in (x.get("parts") if isinstance(x.get("parts"), list) else [])) if p]) for x in rows if isinstance(x, dict)]
+            step[field] = [dict(x, parts=[p for p in (pid(n) for n in _rows(x, "parts")) if p]) for x in _rows(s, field) if isinstance(x, dict)]
         _callouts(step, set(ids))
         steps.append(step)
-    callouts = [model.find(n) for n in raw.get("callouts") or [] if isinstance(n, str)]
+    callouts = [model.find(n) for n in _rows(raw, "callouts") if isinstance(n, str)]
     mode = raw.get("mode") if raw.get("mode") in MODES else "auto"
     return key, {"mode": mode, "steps": steps, "callouts": [k for k in callouts if k], "look": look_of(raw.get("look"))}
 
@@ -308,7 +312,7 @@ def from_records(model, lines) -> dict:
     for line in lines:
         try:
             raw = json.loads(line.text)
-        except ValueError:
+        except (ValueError, RecursionError):
             continue
         got = _read_one(model, raw) if isinstance(raw, dict) else None
         if got and got[0] not in out:

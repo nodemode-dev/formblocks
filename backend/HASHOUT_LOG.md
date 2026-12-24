@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A bent manual line no longer stops a model from opening · 0.36.0 (app/doc/manual_layout.py)
+
+- `MANUAL` lines whose steps, parts, explosions or callouts were a number or an object instead of a list ended in a `TypeError`, so the whole model could not be opened. A field that is no list is now read as an empty one, as animations and scenes already did. Found by changing one value at a time in each JSON line of a saved model, 2,000 files.
+
 ## Every command that writes keeps to the granted folders · 0.36.0 (app/automation/granted.py, app/automation/mcp.py, app/cmd/runner.py)
 
 - `picture.render`, `play.frame`, `play.frames` and `manual.make` came after the list of 0.11.0 and were never added to it, so an agent the person had allowed could write over any file. A new command of kind `file` with a path or folder belongs in `PATHS`.
