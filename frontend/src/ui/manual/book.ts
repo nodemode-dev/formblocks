@@ -3,12 +3,12 @@ import { live } from '../../io/live';
 import { docStore } from '../doc-store';
 import { noticeError } from '../notice';
 import { onWorkspace, workspace } from '../workspaces';
-import { forget, setDrawing, want } from './artist';
+import { forget, forgetAll, setDrawing, want } from './artist';
 import type { Look, Page, PageInfo, Place, Point, Preview, StepLayout, StyleCard, Thing, Values } from './types';
 
 export type Scope = 'every' | 'step';
 export type Arm = 'detail' | 'note' | null;
-type Tell = 'look' | 'pages' | 'sheet' | 'layout' | 'current' | 'choice' | 'arm';
+type Tell = 'model' | 'look' | 'pages' | 'sheet' | 'layout' | 'current' | 'choice' | 'arm';
 
 const WIDTHS = [600, 900, 1200, 1600, 2000, 2400];
 const SAVE_MS = 60;
@@ -60,6 +60,10 @@ class Book {
   private seen = -1;
   private seenFor = '';
   private started = false;
+  private sent = 0;
+  private owed = false;
+  private opened = 0;
+  private shape = '';
   private sliding = false;
 
   on(what: Tell, fn: () => void): void {
@@ -85,14 +89,41 @@ class Book {
     this.docMoved();
   }
 
+  /** Runs something that changes the model; what the model says of it is read once its revision is known as our own. */
+  private async sending<T>(run: () => Promise<T>): Promise<T> {
+    this.sent += 1;
+    try {
+      return await run();
+    } finally {
+      this.sent -= 1;
+      if (!this.sent && this.owed) {
+        this.owed = false;
+        this.docMoved();
+      }
+    }
+  }
+
   private docMoved(): void {
     if (workspace() !== 'manual' || !docStore.ready) return;
+    if (this.sent) {
+      this.owed = true;
+      return;
+    }
     const { revision, submodel, tab } = docStore.state;
     const at = `${tab ?? ''}|${submodel}`;
     if (revision === this.seen && at === this.seenFor) return;
     const mine = this.own.has(revision) && at === this.seenFor;
-    if (at !== this.seenFor) {
+    const other = at !== this.seenFor;
+    if (other) {
       this.sheets.clear();
+      this.layouts.clear();
+      forgetAll();
+      this.edition += 1;
+      this.opened = this.edition;
+      this.shape = '';
+      this.outline = [];
+      this.sheet = null;
+      this.problem = '';
       this.current = 2;
       this.wanted = '';
       this.chosen = null;
@@ -100,10 +131,10 @@ class Book {
     this.seen = revision;
     this.seenFor = at;
     const empty = !docStore.editing()?.steps.some((s) => s.placements.length);
-    if (empty !== this.empty) {
-      this.empty = empty;
-      this.tell('pages');
-    }
+    const turned = empty !== this.empty;
+    this.empty = empty;
+    if (other) this.tell('model');
+    if (other || turned) this.tell('pages', 'choice');
     if (mine || empty) return;
     void this.reload();
   }
@@ -112,7 +143,7 @@ class Book {
     try {
       const [look] = await Promise.all([api.run('manual.look', {}), this.loadLayout(null)]);
       const l = look.result as Look;
-      if (!this.saveTimer && !this.sliding) this.look = { style: l.style, values: l.values, title: l.title };
+      if (!this.saveTimer && !this.sliding && !this.sent) this.look = { style: l.style, values: l.values, title: l.title };
       this.tell('look');
     } catch (err) {
       noticeError(err);
@@ -178,7 +209,7 @@ class Book {
   private async flush(): Promise<void> {
     this.saveTimer = 0;
     try {
-      this.mine(await api.run('manual.look_set', { style: this.look.style, values: clone(this.look.values), title: this.look.title }));
+      await this.sending(async () => this.mine(await api.run('manual.look_set', { style: this.look.style, values: clone(this.look.values), title: this.look.title })));
     } catch (err) {
       noticeError(err);
       void this.reload();
@@ -193,8 +224,11 @@ class Book {
   /** Runs a command that changes the manual's layout and shows what comes of it. */
   async change(name: string, params: Record<string, unknown>, submodel: string | null = null): Promise<{ steps: StepLayout[] } | null> {
     try {
-      const a = await api.run(name, submodel ? { ...params, submodel } : params);
-      this.mine(a);
+      const a = await this.sending(async () => {
+        const answer = await api.run(name, submodel ? { ...params, submodel } : params);
+        this.mine(answer);
+        return answer;
+      });
       const found = a.result as { steps: StepLayout[] };
       this.keepLayout(submodel, found);
       this.refresh();
@@ -236,6 +270,7 @@ class Book {
     want({
       key: 'page', rank: 0, params: { ...this.lookParams(), page, width: this.width, ...(draft ? { draw: false } : {}) },
       got: (p) => {
+        if (!draft && edition < this.edition && this.sheet?.from === p.from) return;
         this.problem = '';
         this.keepSheet(p, edition);
         if (!draft && edition === this.edition) this.neighbours();
@@ -254,10 +289,12 @@ class Book {
   }
 
   private keepSheet(p: Preview, edition: number): void {
-    const before = this.sheet;
+    if (edition < this.opened) return;
     this.sheets.set(p.from, { edition, width: p.width, p });
     if (this.sheets.size > 12) this.sheets.delete(this.sheets.keys().next().value as number);
-    const outline = !before || before.count !== p.count || JSON.stringify(before.outline) !== JSON.stringify(p.outline) || before.size[0] !== p.size[0] || before.size[1] !== p.size[1];
+    const shape = JSON.stringify([p.size, p.outline]);
+    const turned = shape !== this.shape;
+    this.shape = shape;
     this.outline = p.outline;
     this.size = p.size;
     this.title = p.title;
@@ -266,7 +303,7 @@ class Book {
       this.sheet = p;
       this.tell('sheet');
     }
-    if (outline) this.tell('pages');
+    if (turned) this.tell('pages');
   }
 
   private neighbours(): void {

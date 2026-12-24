@@ -122,7 +122,10 @@ export class Mover {
     } else if (d.thing.el === 'picture') d.place = [(a.at + w / 2 - rx) / rw, (b.at + h / 2 - ry) / rh].map((v) => clamp(Number(v.toFixed(4)), 0, 1)) as [number, number];
     else d.place = [free[0] ? (a.at - rx) / free[0] : 0, free[1] ? (b.at - ry) / free[1] : 0].map((v) => clamp(Number(v.toFixed(4)), 0, 1)) as [number, number];
     d.rect = [a.at, b.at, w, h];
-    this.show(d, `translate(${a.at - x0}px, ${b.at - y0}px)`, `translate(${(a.at - x0) * this.stage.scale}px, ${(b.at - y0) * this.stage.scale}px)`);
+    const from = d.thing.drawn ?? d.thing.rect;
+    this.show(d, `translate(${a.at - from[0]}px, ${b.at - from[1]}px)`);
+    const mark = this.node(d.thing);
+    if (mark) Object.assign(mark.style, { left: `${a.at * this.stage.scale}px`, top: `${b.at * this.stage.scale}px` });
     this.guide(this.gx, a.stop === null ? null : rx + a.stop * rw, true);
     this.guide(this.gy, b.stop === null ? null : ry + b.stop * rh, false);
   }
@@ -140,16 +143,14 @@ export class Mover {
       if (!n.classList.contains('is-held')) continue;
       n.style.transformOrigin = `${ox - n.offsetLeft}px ${oy - n.offsetTop}px`;
     }
-    this.show(d, `scale(${d.grow})`, null);
+    this.show(d, `scale(${d.grow})`);
     const mark = this.node(d.thing);
     const k = this.stage.scale;
     if (mark) Object.assign(mark.style, { left: `${d.rect[0] * k}px`, top: `${d.rect[1] * k}px`, width: `${d.rect[2] * k}px`, height: `${d.rect[3] * k}px` });
   }
 
-  private show(d: Drag, inner: string, outer: string | null): void {
-    for (const n of this.stage.view()?.nodes(d.thing.key) ?? []) if (n.classList.contains('is-held')) n.style.transform = inner;
-    const mark = this.node(d.thing);
-    if (mark && outer) mark.style.transform = outer;
+  private show(d: Drag, look: string): void {
+    for (const n of this.stage.view()?.nodes(d.thing.key) ?? []) if (n.classList.contains('is-held')) n.style.transform = look;
     this.tie(d);
   }
 
@@ -196,9 +197,13 @@ export class Mover {
     if (!keep) {
       for (const n of this.stage.view()?.nodes(d.thing.key) ?? []) { n.style.transform = ''; setClass(n, 'is-loose', false); }
       this.stage.paintMarks();
-    } else if (d.handle) resize(d.thing, d.grow, d.room);
+      after?.();
+      return;
+    }
+    d.thing.drawn ??= d.thing.rect;
+    d.thing.rect = d.rect;
+    if (d.handle) resize({ ...d.thing, rect: d.thing.drawn }, d.grow, d.room);
     else if (d.place) put(d.thing, d.place);
-    after?.();
   }
 
   private key(e: KeyboardEvent): void {

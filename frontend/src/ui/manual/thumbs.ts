@@ -43,6 +43,7 @@ export function pageThumbs(): HTMLElement {
     }
     if (!from) return;
     want({ key: 'thumbs', rank: 3, params: { ...book.lookParams(), page: from, to: Math.min(to, from + 11), width: DRAWN }, got: (p) => {
+      if (edition < book.edition && !held.size) return;
       for (const page of p.pages) held.set(page.number, { edition, p, page });
       grid.refill();
       if (to > from + 11) later();
@@ -88,7 +89,7 @@ export function pageThumbs(): HTMLElement {
     },
   });
   const box = (): void => {
-    const wide = Math.max(1, node.clientWidth - PAD);
+    const wide = Math.max(1, node.clientWidth - Math.max(PAD, GAP - (node.offsetWidth - node.clientWidth)));
     const cols = Math.max(1, Math.floor((wide + GAP) / (LEAST + GAP)));
     const w = (wide - GAP * (cols - 1)) / cols;
     grid.setBox({ minWidth: Math.floor(w), height: Math.round((w * book.size[1]) / book.size[0]) + NAME_H, gap: GAP });
@@ -101,6 +102,10 @@ export function pageThumbs(): HTMLElement {
     e.stopPropagation();
     book.go(book.current + by);
     grid.nodeAt(book.current - 1)?.focus({ preventScroll: true });
+  });
+  book.on('model', () => {
+    held.clear();
+    for (const v of views.values()) v.node.replaceChildren();
   });
   book.on('pages', () => {
     grid.setCount(book.empty ? 0 : book.outline.length);

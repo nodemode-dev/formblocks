@@ -136,6 +136,7 @@ export function contextBar(): HTMLElement {
       else if (!own && book.scope === 'step' && last) book.scope = 'every';
     }
     last = t?.key ?? '';
+    setClass(node, 'has-choice', !!t);
     setHidden(hint, !!t);
     setText(hint, book.empty ? '' : book.arm === 'detail' ? MN.pickDetail : book.arm === 'note' ? MN.pickNote : MN.hint);
     setClass(hint, 'is-armed', book.arm !== null);
@@ -191,7 +192,7 @@ export function pageBar(stage: Stage): HTMLElement {
     const of = book.outline.length;
     setText(which, of ? fill(MN.page, { n: book.current, of }) : '');
     setText(where, info ? pageName(info) : '');
-    setDisabled(prev, book.current <= 1);
+    setDisabled(prev, !of || book.current <= 1);
     setDisabled(next, book.current >= of);
   };
   for (const what of ['pages', 'current', 'sheet'] as const) book.on(what, paint);

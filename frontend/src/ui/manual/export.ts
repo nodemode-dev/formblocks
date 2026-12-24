@@ -80,7 +80,7 @@ export function exportBox(): HTMLElement {
     const lost = !known?.can_make;
     setText(line, formDesignLine());
     line.title = line.textContent ?? '';
-    setClass(line, 'is-bad', !!known?.reason);
+    setClass(line, 'is-bad', known?.reason === 'setting' || known?.reason === 'core');
     setHidden(find, !known?.reason || known.reason === 'mobile');
     setHidden(where, !known?.reason || known.reason === 'mobile');
     setText(q(pdf, 'span:last-child'), lost ? MN.print : MN.pdf);

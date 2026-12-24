@@ -2,6 +2,8 @@ import { el, patchList, q, setAttr, setClass, setHidden, setText, stored, store 
 import { emptyState } from '../panel-parts';
 import { fill } from '../strings';
 import { MN } from '../manual-strings';
+import { W } from '../workspace-strings';
+import { openWorkspace } from '../workspaces';
 import { book } from './book';
 import { Mover } from './mover';
 import { PageView, thingsOf } from './page';
@@ -12,13 +14,13 @@ const ZOOMS = [25, 33, 50, 67, 80, 100, 125, 150, 200, 300, 400];
 const KEY = 'formblocks.manualZoom';
 
 export class Stage {
-  readonly node = el(`<section class="ui-mn-stage" aria-label="${MN.items.picture}"><div class="ui-mn-scroll" tabindex="0"><div class="ui-mn-paper"><div class="ui-mn-views"></div><div class="ui-mn-marks"></div></div></div><p class="ui-mn-problem" role="status" hidden></p></section>`);
+  readonly node = el(`<section class="ui-mn-stage" aria-label="${MN.pages}"><div class="ui-mn-scroll" tabindex="0"><div class="ui-mn-paper"><div class="ui-mn-views"></div><div class="ui-mn-marks"></div></div></div><p class="ui-mn-problem" role="status" hidden></p></section>`);
   readonly scroll = q(this.node, '.ui-mn-scroll');
   readonly paper = q(this.node, '.ui-mn-paper');
   private readonly viewsBox = q(this.node, '.ui-mn-views');
   private readonly marks = q(this.node, '.ui-mn-marks');
   private readonly problem = q(this.node, '.ui-mn-problem');
-  private readonly blank = emptyState({ icon: 'book', text: MN.empty });
+  private readonly blank = emptyState({ icon: 'book', text: MN.empty, action: { label: W.cmd.build.title, icon: 'wsBuild', run: () => openWorkspace('build') } });
   private readonly pool = new Map<number, PageView>();
   private readonly watchers = new Set<() => void>();
   private readonly mover: Mover;
@@ -36,6 +38,10 @@ export class Stage {
       e.preventDefault();
       this.setZoom(this.scale * 100 * Math.exp(-e.deltaY * 0.002), e);
     }, { passive: false });
+    book.on('model', () => {
+      for (const v of this.pool.values()) v.dispose();
+      this.pool.clear();
+    });
     book.on('sheet', () => this.paint());
     book.on('pages', () => { this.settle(); this.paint(); });
     book.on('current', () => this.paint());
@@ -145,7 +151,6 @@ export class Stage {
       update: (n, t) => {
         const [x, y, w, h] = t.rect;
         const s = n.style;
-        s.transform = '';
         s.left = `${x * k}px`;
         s.top = `${y * k}px`;
         s.width = `${w * k}px`;

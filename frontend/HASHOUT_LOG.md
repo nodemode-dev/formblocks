@@ -27,7 +27,8 @@ Why the window is the way it is. Newest entry first.
 - `artist.ts` is the only place that asks for a preview. The engine drops the drawing before with each new one, so wants wait in one line by rank: the open page, the pages beside it, the small pages, the style cards. A nearer want breaks into a farther one, which is asked again later; its pictures are kept by then.
 - A picture stays until the next one is loaded and decoded, stretched into its new place meanwhile. Each page has a node of its own (six are kept), or the cover's picture would stand on the finished model's page while that one loads.
 - A drag only sets transforms; nothing is asked of the engine until it is let go, and an answer that comes in the middle waits. The transforms end in the same pass that sets the new places.
-- What the window itself just saved is known by its revision, so its own change does not read the look back over what the person is doing.
+- What the window itself just saved is known by its revision, so its own change does not read the look back over what the person is doing. The news of a change can come before the answer to the command that made it, so while a command is out the news waits; without that, one of six quick arrow presses was lost.
+- Another style keeps the view that was chosen: the view is about the model, the rest about the style.
 - "Every step" is the first choice for moving, since a parts box that jumps from page to page is the mistake a beginner would make. Picking something a step has set for itself shows "This step".
 - Pages with the swatch behind a part's picture hide it by a style rule, not by script: a node is filled before it is in the page, so it cannot look at its neighbour.
 - Printing clones nothing: the pages are drawn once more, large, in a box only the print sheet shows, and it stays until the print window closes, as some web views print after `print()` returns.

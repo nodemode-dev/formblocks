@@ -64,6 +64,8 @@ export function want(need: Need): void {
 
 export function forget(key: string): void { needs.delete(key); }
 
+export function forgetAll(): void { needs.clear(); }
+
 export function setDrawing(state: boolean): void {
   if (on === state) return;
   on = state;

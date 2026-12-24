@@ -39,6 +39,7 @@ function keys(e: KeyboardEvent, stage: Stage): void {
   else if (e.key === 'Home' && turning) book.go(1);
   else if (e.key === 'End' && turning) book.go(book.outline.length);
   else if (e.key === 'Escape' && book.arm) book.setArm(null);
+  else if (e.key === 'Escape' && book.chosen && turning) book.choose(null);
   else if (e.key === '+' || e.key === '=') stage.step(1);
   else if (e.key === '-') stage.step(-1);
   else if (e.key === '0') stage.setZoom(0);

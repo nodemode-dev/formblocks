@@ -78,4 +78,4 @@ export interface StepLayout {
 }
 
 /** One thing on the page a person can pick: its key is the same on every answer for as long as it is there. */
-export interface Thing { key: string; el: string; step: number | null; submodel: string | null; n: number; auto: boolean; about: string[]; rect: Rect; zoomed: number | null }
+export interface Thing { key: string; el: string; step: number | null; submodel: string | null; n: number; auto: boolean; about: string[]; rect: Rect; zoomed: number | null; drawn?: Rect }

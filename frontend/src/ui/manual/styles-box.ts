@@ -61,7 +61,9 @@ export function styleGallery(isOpen: () => boolean): { node: HTMLElement; look: 
   }, { rootMargin: '120px' });
   const choose = (n: HTMLElement): void => {
     const id = n.dataset.key ?? '';
-    if (id && id !== book.look.style) book.setLook({ style: id, values: {} });
+    if (!id || id === book.look.style) return;
+    const seenFrom = Object.fromEntries(['view', 'angle', 'flat'].filter((k) => k in book.look.values).map((k) => [k, book.look.values[k]]));
+    book.setLook({ style: id, values: seenFrom });
   };
   const paint = (): void => {
     patchList(node, book.styles, {
@@ -95,6 +97,7 @@ export function styleGallery(isOpen: () => boolean): { node: HTMLElement; look: 
   });
   roving(node, () => Array.from(node.children) as HTMLElement[], choose);
   book.on('look', paint);
+  book.on('model', () => { for (const v of views.values()) v.node.replaceChildren(); });
   book.on('pages', () => { edition += 1; look(); });
   paint();
   return { node, look };
