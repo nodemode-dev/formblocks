@@ -10,6 +10,14 @@ Living record of decisions and removed context for the engine, newest first. Rea
 
 - `panel_layout` holds what a person arranged per workspace, so a phone whose web view lost its storage gets it back. The engine checks the shape, the ids and the size (32 KB) but not whether a panel exists: panels are the window's, and a layout may name one that this version does not have.
 - `null` means never arranged; the window then carries over `right_column`, which stays readable for that.
+## Built-in types and presets tuned by eye · 0.32.0 (app/services/anim_presets.py; issue 45)
+
+- Drawn on a 95 part house and changed where they looked wrong. Curtain let each layer fall through the ones above it, so layers now slip out from under each other. Magnet's parts were too far out and too few to seem to hang. Whirl's parts were specks.
+- Close-up assembly used follow with an order from the middle, which put the camera inside the model; the macro kind looks for a clear way to each part, so the preset uses that and only pulls back with a move of its own.
+- `in-out` runs three times as fast in its middle, so a whole turn with it whips round. Showcase turns evenly and stops with a short `out` move that begins at the same speed; the others turn less.
+- The first camera move has no blend: a video should not begin with a sweep from wherever the view was.
+- An orbit's distance of 1 leaves room round the sphere that holds the model, so finished models stand at 0.95. Less would cut a tall one.
+- `play.frames` draws one picture for a whole hold. That is right for saved animations too, because their end hold begins only when the last camera move is over.
 
 ## One Exports folder on phones and tablets, and iOS beside Android · 0.30.0 (app/services/export_place.py, app/routers/exports.py, app/core/config.py, app/doc/export.py; ticket 42)
 

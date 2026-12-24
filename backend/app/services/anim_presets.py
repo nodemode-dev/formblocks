@@ -40,10 +40,10 @@ def _type(tid: str, name: str, description: str, **recipe) -> dict:
 
 TYPES = [
     _type("snowfall", "Snowfall", "Parts drift down slowly from all over, turning a little, and settle softly.", order="random", each=2.6, overlap=0.93, come=(0, 380, 0), scatter=140, spin=90, tip=25, opacity=0, ease="out"),
-    _type("magnet", "Magnet", "Parts hang around the model, then snap in faster and faster, middle first.", order="inside-out", each=0.6, overlap=0.7, outward=280, ease="in", edges="accent"),
+    _type("magnet", "Magnet", "Parts hang around the model, then snap in faster and faster, middle first.", order="inside-out", each=1.5, overlap=0.88, outward=170, ease="in", edges="accent"),
     _type("domino", "Domino", "Parts tip over into place one after another from left to right.", order="left-right", each=0.7, overlap=0.85, come=(-24, 30, 0), space="model", tip=90, ease="bounce"),
-    _type("curtain", "Curtain", "The model is let down layer by layer from the top, like a curtain.", order="top-down", group="layer", each=0.9, overlap=0.6, come=(0, 260, 0), opacity=0, ease="in-out"),
-    _type("whirl", "Whirl", "Parts spin out of nothing in a tight whirl round the model.", each=1.3, overlap=0.88, outward=90, spiral=0.75, spin=720, size=0.05, opacity=0, ease="out"),
+    _type("curtain", "Curtain", "The model is let down layer by layer from the top, like a curtain.", order="top-down", group="layer", each=1.0, overlap=0.5, come=(0, 36, 0), opacity=0, ease="in-out"),
+    _type("whirl", "Whirl", "Parts spin out of nothing in a tight whirl round the model.", each=2.0, overlap=0.9, outward=150, spiral=0.75, spin=360, size=0.4, opacity=0, ease="in-out"),
     _type("float-in", "Float in", "Parts float in from the viewer's side, one step at a time, without a bump.", group="step", each=1.8, overlap=0.55, come=(0, 50, 240), opacity=0, ease="in-out"),
     _type("fold-down", "Fold down", "Parts swing down from the outside in and spring into place.", order="outside-in", each=1.1, overlap=0.85, come=(0, 90, 0), outward=60, tip=-120, ease="spring"),
     _type("shuffle", "Shuffle", "Parts hop in from scattered places in no order at all.", order="random", each=0.9, overlap=0.88, come=(0, 40, 0), scatter=320, spin=270, ease="back"),
@@ -70,7 +70,7 @@ def _follow(start: float, length: float, distance: float, blend: float = 0.8) ->
 
 def _preset(pid: str, name: str, description: str, clips: list, moves: list, loop: bool = False, end: float = 1.0) -> dict:
     clips = [c | {"id": "c%d" % (n + 1)} for n, c in enumerate(clips)]
-    moves = [m | {"id": "m%d" % (n + 1)} for n, m in enumerate(moves)]
+    moves = [m | {"id": "m%d" % (n + 1), "blend": m["blend"] if m["start"] else 0.0} for n, m in enumerate(moves)]
     return {
         "id": pid, "name": name, "description": description, "builtIn": True,
         "animation": {"id": pid, "name": name, "clips": clips, "camera": moves, "loop": loop, "endHold": float(end)},
@@ -80,25 +80,25 @@ def _preset(pid: str, name: str, description: str, clips: list, moves: list, loo
 
 PRESETS = [
     _preset("showcase", "Showcase", "The model floats together, then the camera makes one slow turn round it.",
-            [_clip("custom:float-in", 9, hold=0.5), _clip("still", 8)],
-            [_orbit(0, 9.5, 0.3, 28, 1.2), _orbit(9.5, 8, 1, 20, 1.0, "in-out", 1)]),
+            [_clip("custom:float-in", 9, hold=0.5), _clip("still", 11.5)],
+            [_orbit(0, 9.5, 0.3, 28, 1.05), _orbit(9.5, 8.5, 0.85, 20, 0.95, "linear", 1.5), _orbit(18, 3, 0.1, 20, 0.95, "out", 0)]),
     _preset("quick-build", "Quick build", "The whole build in five seconds, with parts popping in.",
-            [_clip("pop", 5)], [_orbit(0, 5, 0.15, 28, 1.1)], end=1.5),
+            [_clip("pop", 5)], [_orbit(0, 5, 0.12, 28, 0.95)], end=1.5),
     _preset("build-and-back", "Build and take apart", "The parts rain down, the model stands a moment, then comes apart again. Made to loop.",
-            [_clip("rain", 8), _clip("still", 2), _clip("rewind", 7)], [_orbit(0, 17, 1, 25, 1.15)], loop=True, end=0.5),
+            [_clip("rain", 8), _clip("still", 2), _clip("rewind", 7)], [_orbit(0, 17, 1, 25, 1.05)], loop=True, end=0.5),
     _preset("step-tour", "Step tour", "Step by step with the camera close to what is new, then a look at the whole model.",
-            [_clip("steps", 16), _clip("still", 5)], [_follow(0, 16, 2.2), _orbit(16, 5, 0.5, 25, 1.0, "in-out", 1.2)]),
+            [_clip("steps", 16), _clip("still", 5)], [_follow(0, 16, 2.2), _orbit(16, 5, 0.25, 25, 0.95, "in-out", 1.5)]),
     _preset("drone", "Drone fly-round", "The model rises layer by layer while the camera flies low round it, then climbs above it.",
-            [_clip("layers", 10), _clip("still", 8)], [_orbit(0, 10, 1.25, 10, 1.4), _orbit(10, 8, 0.75, 55, 1.1, "in-out", 2)]),
+            [_clip("layers", 10), _clip("still", 8)], [_orbit(0, 10, 1.25, 12, 1.1), _orbit(10, 8, 0.35, 50, 0.95, "out", 3)]),
     _preset("close-up", "Close-up assembly", "The camera stays close while parts snap in one by one, then pulls back.",
-            [_clip("custom:magnet", 14), _clip("still", 4)], [_follow(0, 14, 1.0), _orbit(14, 4, 0.25, 25, 1.0, "out", 1.5)]),
+            [_clip("macro", 24), _clip("still", 4)], [_orbit(24, 4, 0.25, 25, 0.95, "in-out", 1.5)]),
     _preset("social-loop", "Loop for social", "Eight seconds that start and end on nothing: grow, one turn, gone. Loops without a jump.",
-            [_clip("grow", 4), _clip("still", 2), _clip("pop", 2, reverse=True)], [_orbit(0, 8, 1, 22, 1.1, "linear", 0)], loop=True, end=0),
+            [_clip("grow", 4), _clip("still", 2), _clip("pop", 2, reverse=True)], [_orbit(0, 8, 1, 22, 0.95, "linear", 0)], loop=True, end=0),
     _preset("manual-style", "Manual style", "Turns the steps like the pages of a manual, with new parts outlined and the camera still.",
             [_clip("flipbook", 14), _clip("still", 2)], []),
     _preset("three-acts", "Three acts", "One build in three ways: the first steps rain down, the middle spirals in, the last pops into place.",
             [_clip("rain", 5, (0, 0.34)), _clip("spiral", 5, (0.34, 0.67), join="overlap", seconds=0.5), _clip("pop", 4, (0.67, 1)), _clip("still", 4)],
-            [_orbit(0, 13.5, 0.5, 26, 1.2), _orbit(13.5, 4, 0.5, 18, 1.0, "in-out", 1)]),
+            [_orbit(0, 13.5, 0.5, 26, 1.05), _orbit(13.5, 4, 0.12, 18, 0.95, "out", 1.5)]),
 ]
 
 KIND_NAMES = {k: name for k, name, _ in KINDS}
