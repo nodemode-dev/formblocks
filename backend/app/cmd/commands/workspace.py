@@ -21,6 +21,8 @@ def _name(value) -> str:
 )
 def show(doc, name: str) -> dict:
     chosen = _name(name)
+    if not broker.window_open():
+        raise CommandError(NO_WINDOW)
     events.to_windows({"type": "workspace", "action": "show", "name": chosen})
     return {"name": chosen}
 

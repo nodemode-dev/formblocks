@@ -6,6 +6,10 @@ Living record of decisions and removed context for the engine, newest first. Rea
 
 - iOS starts no other program and Android's app has none to start, so `play.kinds` answers `ffmpeg: false` there without looking, and `play.frames` says which app it is and that pictures were written.
 - `/api/picture/video` took WebM only. A web view on iOS may record nothing but MP4, so both are taken, told apart by their first bytes, and the path must end in what the file is.
+## Showing something with no window open is refused · 0.36.0 (app/cmd/commands/play.py, app/cmd/commands/workspace.py)
+
+- `play.start` and `workspace.show` are of kind `read`, and the check before a command runs only for the kinds that ask the person. With no window they answered ok and nothing played or changed, so an agent told the person to look at nothing. Both now look for the window themselves.
+
 ## What an agent reads about a command says only what is true of that command · 0.36.0 (app/cmd/commands/{anim,play,scene,lights,workspace,saved_views,manual_details}.py, app/automation/mcp.py)
 
 - `manual.detail_set` and `manual.note_set` shared the parameters of `_add`, so an agent read "2.5 when left out" for a value that stays as it is when left out. The `_set` commands have parameter texts of their own (`WHERE_NOW`, `DETAIL_NOW`, `NOTE_NOW`).

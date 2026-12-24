@@ -135,6 +135,7 @@ def kinds(doc) -> dict:
 def start(doc, kind=None, speed=None, loop=None, animation=None, hold=None, length=None) -> dict:
     chosen = _chosen(doc, kind, animation)
     asked = {"speed": _speed(speed), "loop": bool(loop), "hold": _hold(hold, chosen), "length": _length(length, chosen)}
+    _window()
     parts = len(doc.model.ids(doc.editing))
     if animation is not None:
         asked["loop"] = chosen["animation"]["loop"] if loop is None else loop
