@@ -75,10 +75,6 @@ def data_dir_source() -> str:
     return "portable" if portable_dir() else "default"
 
 
-def is_ios() -> bool:
-    return os.environ.get("FORMBLOCKS_PLATFORM") == "ios"
-
-
 def dist_dir() -> Path | None:
     raw = os.environ.get("FORMBLOCKS_DIST")
     folder = Path(raw).expanduser() if raw else REPO_DIR / "frontend" / "dist"

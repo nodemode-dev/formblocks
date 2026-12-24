@@ -5,6 +5,7 @@ from pathlib import Path
 from app.cmd import anim_tools
 from app.cmd.commands import picture as pictures
 from app.cmd.registry import CommandError, Param, command, precheck
+from app.core import config
 from app.doc import camera as cameras
 from app.doc import events, files
 from app.services import play
@@ -109,9 +110,19 @@ def _window() -> None:
         raise CommandError(NO_WINDOW)
 
 
+def _ffmpeg() -> str | None:
+    return None if config.is_mobile() else shutil.which("ffmpeg")
+
+
+def _no_video() -> str:
+    if config.is_mobile():
+        return "FormBlocks for %s cannot run ffmpeg, so only the frames were written, as pictures. Record in the Play Build bar saves a video." % config.system_name()
+    return "ffmpeg was not found, so only the frames were written; any video editor can join them."
+
+
 @command("play.kinds", "Play Build Kinds", "List the Play Build animation kinds: each one's id, name and what it looks like.", kind="read")
 def kinds(doc) -> dict:
-    return {"kinds": [{"id": k, "name": n, "description": d} for k, n, d in play.KINDS], "ffmpeg": shutil.which("ffmpeg") is not None}
+    return {"kinds": [{"id": k, "name": n, "description": d} for k, n, d in play.KINDS], "ffmpeg": _ffmpeg() is not None}
 
 
 @command(
@@ -231,9 +242,9 @@ def render_video(doc, where: Path, chosen: str | dict, pace: float, rate: int, s
         files.write(target, data, "folder")
         written.append(target)
     out = {**anim_tools.label(chosen), "folder": str(where), "frames": count, "fps": rate, "seconds": round(count / rate, 2), "parts": info["parts"]}
-    tool = shutil.which("ffmpeg")
+    tool = _ffmpeg()
     if tool is None:
-        return {**out, "video": None, "note": "ffmpeg was not found, so only the frames were written; any video editor can join them."}
+        return {**out, "video": None, "note": _no_video()}
     movie = where / name
     joined = subprocess.run([tool, "-y", "-loglevel", "error", "-framerate", str(rate), "-i", str(where / "frame-%04d.png"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", str(movie)], capture_output=True, text=True, timeout=600)
     if joined.returncode != 0:

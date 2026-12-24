@@ -6,7 +6,6 @@ resume() each time it comes back.
 """
 
 import http.client
-import json
 import logging
 import os
 import socket
@@ -18,8 +17,7 @@ HOST = "127.0.0.1"
 START_LIMIT = 120.0
 STOP_LIMIT = 6.0
 ANSWER_LIMIT = 3.0
-PORT_FILE = "ios-port.txt"
-FETCHED = ("library", "shadow", "meshes", "Logs")
+REMADE = ("library", "shadow", "meshes", "cache", "manual_cache", "Logs")
 log = logging.getLogger("formblocks.ios")
 _LOCK = threading.RLock()
 _HELD: dict = {}
@@ -53,49 +51,32 @@ def _certificates() -> None:
 def _leave_out_of_backups(data: Path) -> None:
     from app.core import ios_system
 
-    for name in FETCHED:
+    for name in REMADE:
         folder = data / name
         folder.mkdir(exist_ok=True)
         ios_system.keep_out_of_backup(folder)
 
 
-def _last_port(data: Path) -> int:
+def _listen(port: int) -> socket.socket:
+    listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     try:
-        port = int((data / PORT_FILE).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return 0
-    return port if 1024 <= port <= 65535 else 0
-
-
-def _listen(data: Path, wanted: int) -> socket.socket:
-    """The port used before when it is free, because the window keeps its own settings by address."""
-    for port in dict.fromkeys((wanted, 0)):
-        listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        try:
-            listener.bind((HOST, port))
-            break
-        except OSError:
-            listener.close()
-            if port == 0:
-                raise
-    got = listener.getsockname()[1]
-    try:
-        (data / PORT_FILE).write_text(str(got), encoding="utf-8")
+        listener.bind((HOST, port))
     except OSError:
-        log.warning("the port could not be written down for the next start")
+        listener.close()
+        raise
     return listener
 
 
-def _serve(data: Path, wanted: int) -> None:
+def _serve(data: Path) -> None:
     import uvicorn
 
     from app.core import runtime
     from app.main import app
 
     runtime.claim(data)
-    listener = _listen(data, wanted)
-    port = listener.getsockname()[1]
+    port = runtime.steady_port(data)
+    listener = _listen(port)
     server = uvicorn.Server(uvicorn.Config(app, host=HOST, port=port, loop="asyncio", http="h11", ws="wsproto", lifespan="on",
                                            log_level="info", access_log=False, timeout_graceful_shutdown=2))
     failure: list[BaseException] = []
@@ -151,17 +132,11 @@ def _answers() -> bool:
     return False
 
 
-def start(home: str, documents: str = "", options_json: str = "{}") -> str:
-    """home: the app's Application Support folder. documents: its Documents folder. options_json may hold port, the one
-    to use when it is free."""
+def start(home: str, documents: str = "") -> str:
+    """home: the app's Application Support folder. documents: its Documents folder."""
     with _LOCK:
         if _alive():
             return resume()
-        try:
-            options = json.loads(options_json or "{}")
-        except ValueError:
-            options = {}
-        options = options if isinstance(options, dict) else {}
         data = _environment(str(home), str(documents or ""))
 
         from app.core import runtime
@@ -170,8 +145,7 @@ def start(home: str, documents: str = "", options_json: str = "{}") -> str:
         try:
             _certificates()
             _leave_out_of_backups(data)
-            asked = options.get("port")
-            _serve(data, asked if isinstance(asked, int) and 1024 <= asked <= 65535 else _last_port(data))
+            _serve(data)
         except BaseException:
             log.exception("the engine did not start")
             raise
@@ -186,10 +160,19 @@ def resume() -> str:
         if _alive() and _answers():
             return _address()
         log.info("iOS closed the engine's port in the background; opening it again")
-        data, port = _HELD["data"], _HELD["port"]
         _finish()
-        _serve(data, port)
+        _serve(_HELD["data"])
         return _address()
+
+
+def window_script() -> str:
+    """What the app runs at document start in each new web view, before the page's own scripts: it puts the window's
+    saved settings back and sends later changes to the engine. Empty while no engine runs."""
+    if not _HELD.get("data"):
+        return ""
+    from app.services import window_store
+
+    return window_store.script(_HELD["data"], _address().split("\n", 1)[0])
 
 
 def _finish() -> None:

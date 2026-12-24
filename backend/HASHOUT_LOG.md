@@ -2,6 +2,11 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Phones and tablets have no FFmpeg, and a recording may be an MP4 · 0.36.0 (app/cmd/commands/play.py, app/services/play.py, app/routers/picture.py)
+
+- iOS starts no other program and Android's app has none to start, so `play.kinds` answers `ffmpeg: false` there without looking, and `play.frames` says which app it is and that pictures were written.
+- `/api/picture/video` took WebM only. A web view on iOS may record nothing but MP4, so both are taken, told apart by their first bytes, and the path must end in what the file is.
+
 ## A new animation stays two seconds at its end · 0.32.0 (app/doc/animations.py, ../frontend/src/ui/animate/studio.ts)
 
 - `END_HOLD` is 2 seconds, as for a Play Build kind. It was 0.8 while the chains were built, the length ticket 45 called too short; the window now takes the one value from `view/play.ts` instead of a number of its own.
@@ -135,10 +140,10 @@ Living record of decisions and removed context for the engine, newest first. Rea
 ## The engine on iPhone and iPad · 0.36.0 (formblocks_ios.py, app/core/ios_system.py, app/services/keys.py, app/core/config.py)
 
 - `formblocks_ios.py` is `formblocks_android.py`'s pattern with `resume()`. iOS may take the listening socket away while the app is suspended; afterwards connections are refused although the server still thinks it listens. `resume()` asks `/api/health`: a refused or broken connection means a new listener, a slow answer means a busy engine and is asked once more. The new server is the same FastAPI object in the same process, so the open model, undo and the window key are kept.
-- The port is written to `ios-port.txt` and used again, because the web view keeps the window's own settings by address. The bound socket is handed to uvicorn, so nothing can take the port between looking and serving.
+- The port is `runtime.steady_port`'s, as on Android, at the start and in `resume()`, so an open page finds the engine again where it was; another port comes only when some other program took it meanwhile, and the app then loads the page anew. `window_script()` is Android's too: the engine alone keeps the window's settings.
 - Provider keys: `cryptography` has no iPhone build, so the key store's sealed file cannot work there. `form_secrets.py` already asks `keyring` first, so `ios_system.install()` gives keyring a backend over the iOS Keychain (generic passwords, `WhenUnlockedThisDeviceOnly`: never in a backup, never on another device). When the Keychain refuses, as it does for an app without a signed identity, `keys.ready()` raises one sentence and no key is saved; the sealed file is never tried and nothing is written in clear.
 - iOS has no list of certificates Python can read, so every https fetch would fail: `SSL_CERT_FILE` names certifi's.
-- `library/`, `shadow/`, `meshes/` and `Logs/` are marked as left out of backups at each start (`kCFURLIsExcludedFromBackupKey` on the folders, which a fetch never replaces); the person's own parts, settings and Documents are backed up.
+- `library/`, `shadow/`, `meshes/`, `cache/`, `manual_cache/` and `Logs/` are marked as left out of backups at each start (`kCFURLIsExcludedFromBackupKey` on the folders, which a fetch never replaces); the person's own parts, settings and Documents are backed up.
 - HOME becomes the folder above Documents, which is the app's container on iOS, so `~/Documents` is the app's own.
 - Memory, measured on Linux with 24,000 stand-in parts: 177 MB at the peak of the index build and 212 MB after a search and an unpack. Nothing here needed a smaller limit for phones.
 

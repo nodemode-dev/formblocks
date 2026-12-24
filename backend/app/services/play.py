@@ -31,16 +31,19 @@ class PlayProblem(ValueError):
     pass
 
 
-def video_path(given: str, field: str = "path"):
+def _ending(data: bytes) -> str:
+    if data.startswith(WEBM):
+        return ".webm"
+    if data[4:8] == b"ftyp":
+        return ".mp4"
+    raise PlayProblem("The video is not a WebM or MP4 file.")
+
+
+def write_video(given: str, data: bytes, field: str = "path") -> dict:
+    """A recording as the window made it: WebM, or MP4 where the web view records nothing else."""
+    ending = _ending(data)
     target = files.resolve(given, field)
-    if target.suffix.lower() != ".webm":
-        raise PlayProblem("%s must end in .webm, not %s." % (field, target.suffix or "no extension"))
-    return target
-
-
-def write_webm(given: str, data: bytes, field: str = "path") -> dict:
-    if not data.startswith(WEBM):
-        raise PlayProblem("The video is not a WebM file.")
-    target = video_path(given, field)
+    if target.suffix.lower() != ending:
+        raise PlayProblem("%s must end in %s, not %s." % (field, ending, target.suffix or "no extension"))
     files.write(target, data, field)
     return {"written": str(target), "bytes": len(data)}
