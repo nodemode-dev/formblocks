@@ -1,17 +1,17 @@
-import { askSave } from '../io/dialog';
+import { askSave, savedAt } from '../io/dialog';
 import { baseName } from '../io/recent';
 import { commands, keyLabel, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
 import { el } from './dom';
 import { icon } from './icons';
-import { notice } from './notice';
+import { notice, noticeError } from './notice';
 import { runFor } from './run';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
 
 const T = S.exportModel;
-const FILTERS = [{ name: T.filterGlb, extensions: ['glb'] }, { name: T.filterObj, extensions: ['obj'] }, { name: T.filterStl, extensions: ['stl'] }];
+const FILTERS = [{ name: T.filterGlb, extensions: ['glb'] }, { name: T.filterObj, extensions: ['obj'], folder: true }, { name: T.filterStl, extensions: ['stl'] }];
 
 class ExportAsk extends Dialog {
   private readonly input = el<HTMLInputElement>(`<input class="ui-input ui-path-input" type="text" spellcheck="false" autocomplete="off" placeholder="${T.placeholder}" aria-label="${T.title}">`);
@@ -83,7 +83,9 @@ export async function exportModel(): Promise<void> {
   const answer = await runFor('model.export', { path });
   if (!answer) return;
   const r = answer.result as Counts;
-  notice(fill(T.done, { name: baseName(path), parts: String(r.parts ?? 0), triangles: String(r.triangles ?? 0) }) + missingNote(r), 'ok');
+  const name = await savedAt(path).catch(noticeError);
+  if (name === undefined) return;
+  notice(fill(T.done, { name, parts: String(r.parts ?? 0), triangles: String(r.triangles ?? 0) }) + missingNote(r), 'ok');
 }
 
 export async function sendToFormShot(): Promise<void> {

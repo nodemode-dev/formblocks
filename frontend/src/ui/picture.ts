@@ -1,4 +1,4 @@
-import { askFolder, askSave, inDesktop } from '../io/dialog';
+import { askFolder, askSave, canAsk, savedAt, savedIn, systemPlaces } from '../io/dialog';
 import { baseName } from '../io/recent';
 import { commands, keyLabel, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
@@ -85,7 +85,8 @@ class PictureDialog extends Dialog {
     q(groundRow, '.ui-pic-switch').append(this.ground, el(`<span>${T.ground}</span>`));
     const file = el(`<div class="ui-pic-row"><span class="ui-pic-label">${T.file}</span><div class="ui-pic-file"></div></div>`);
     q(file, '.ui-pic-file').append(this.path, this.choose);
-    setHidden(this.choose, !inDesktop());
+    setHidden(this.choose, !canAsk());
+    setHidden(file, systemPlaces());
     this.body.append(this.sizes, typed, this.backgrounds, groundRow, this.steps, file, this.note);
     const cancel = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.cancel}</button>`);
     this.foot.append(cancel, this.each, this.copy, this.save);
@@ -109,7 +110,7 @@ class PictureDialog extends Dialog {
     this.ground.checked = k.ground;
     this.width.value = String(k.width);
     this.height.value = String(k.height);
-    if (!this.path.value || this.path.dataset.auto === '1') {
+    if (!systemPlaces() && (!this.path.value || this.path.dataset.auto === '1')) {
       this.path.value = suggested();
       this.path.dataset.auto = '1';
     }
@@ -174,8 +175,13 @@ class PictureDialog extends Dialog {
   }
 
   private async target(): Promise<string | null> {
+    if (systemPlaces()) {
+      const asked = await askSave(T.title, [{ name: 'PNG', extensions: ['png'] }], suggested() || undefined);
+      if (asked.kind !== 'path') return null;
+      return /\.png$/i.test(asked.path) ? asked.path : `${asked.path}.png`;
+    }
     let path = this.path.value.trim();
-    if (!path && inDesktop()) {
+    if (!path && canAsk()) {
       await this.chooseFile();
       path = this.path.value.trim();
     }
@@ -210,10 +216,11 @@ class PictureDialog extends Dialog {
     if (!spec || !path) return;
     const done = await this.working(async () => {
       setText(this.note, fill(T.drawing, { width: spec.width, height: spec.height }));
-      return writePicture(await drawn(spec), path);
+      await writePicture(await drawn(spec), path);
+      return savedAt(path);
     });
-    if (!done) return;
-    notice(fill(T.saved, { name: baseName(done.written) }), 'ok');
+    if (done === null) return;
+    notice(fill(T.saved, { name: done }), 'ok');
     this.close();
   }
 
@@ -235,8 +242,9 @@ class PictureDialog extends Dialog {
     const first = this.spec(1);
     if (!first) return;
     let path = this.path.value.trim();
-    if (inDesktop()) {
-      const asked = await askFolder(T.eachTitle);
+    const sheets = systemPlaces();
+    if (canAsk()) {
+      const asked = await askFolder(T.eachTitle, baseName(suggested() || T.step).replace(/\.png$/i, ''));
       if (asked.kind === 'cancelled') return;
       if (asked.kind === 'path') path = `${asked.path.replace(/[\\/]+$/, '')}/${baseName(path || suggested() || 'step.png')}`;
     }
@@ -251,10 +259,10 @@ class PictureDialog extends Dialog {
         setText(this.note, fill(T.drawingStep, { n, of }));
         await writePicture(await drawn({ ...first, step: n }), `${folder}${stem}-${String(n).padStart(digits, '0')}.png`);
       }
-      return of;
+      return sheets ? savedIn(folder.replace(/\/$/, '')) : folder || '/';
     });
     if (done === null) return;
-    notice(fill(T.savedSteps, { count: done, folder: folder || '/' }), 'ok');
+    notice(fill(T.savedSteps, { count: of, folder: done }), 'ok');
     this.close();
   }
 }

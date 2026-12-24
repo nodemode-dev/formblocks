@@ -1329,3 +1329,16 @@ Undo, redo and the history are not catalogue commands: they are the MCP tools `f
 Not yet in the catalogue, under the names they will take when built, in the catalogue's style: `select.by_part_colour`, `select.attached`, `select.box`; `submodel.new`; `model.recovery`, `model.close`, `model.convert`; `parts.categories`, `parts.thumbnail`, `parts.favourite`, `parts.recent`, `parts.hide`, `parts.category_order`; `colours.favourite`; `clipboard.copy`, `clipboard.cut`, `clipboard.paste`; `app.state`; `view.panel`, `view.clear`, `view.layout_reset`, `view.ground`; `prefs.get`, `prefs.set`, `prefs.reset`; `picture.copy`, which stays a button of the window (19). [our own design]
 
 - A command added later is added to this section in the same change, with its kind. An id, once released, is not renamed: agents and saved scripts call it. [our own design]
+
+## 22. Files on phones and tablets
+
+Decided in 0.30.0.
+
+- On Android, iPhone and iPad no dialog shows, suggests or asks for a file path. The dialogs of sections 13, 14 and 19, Render Image, Make Building Manual, Record and the favourites file have no File or Folder row; their main button asks for the place. [our own design]
+- The first export asks where exports go: a place chosen each time in the system's own window, or always the person's own folder, `Documents/FormBlocks/Exports` on Android and the Exports folder of FormBlocks in Files on iPhone and iPad. The answer is remembered and changed in Preferences, General. A kind of file is chosen in the same dialog when an export has more than one. [our own design]
+- Always the own folder needs Android's All files access, asked for at that moment. Refused, FormBlocks says so, asks for a place instead and goes on doing so. Nothing else needs that access. [our own design]
+- A file never replaces another in the Exports folder: the next free name is `name (2)`, `name (3)` and so on. A folder of files, such as a manual, one picture per step or an OBJ with its material file, is made as a new folder with the model's or the manual's name. [our own design]
+- A model is always saved where the person chooses. Save on a model opened from or saved to a place of theirs writes there again, also after the app was closed. When the app may not write there, the notice says the model is saved inside FormBlocks only and names Save As. [our own design]
+- The notice names the file and the folder it is in, after the system has it. When the system could not write it, the notice says that instead; with a folder it says how many of the files got there. [our own design]
+- The command palette leaves out the engine's commands that need a typed path, since the window has its own for each. [our own design]
+- What needs another program (terminals, agent programs in the dock, Chat with Claude Code, FormShot, FormDesign) says it is not available in FormBlocks for the system it runs on. [our own design]

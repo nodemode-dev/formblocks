@@ -1,6 +1,7 @@
 import '../styles/manual.css';
 import { api } from '../io/api';
-import { askFolder, inDesktop } from '../io/dialog';
+import { askFolder, canAsk, savedIn, systemPlaces } from '../io/dialog';
+import { baseName } from '../io/recent';
 import { commands, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
@@ -112,7 +113,9 @@ class ManualDialog extends Dialog {
     };
     const file = el('<div class="ui-man-file"></div>');
     file.append(this.folder, this.choose);
-    setHidden(this.choose, !inDesktop());
+    setHidden(this.choose, !canAsk());
+    const fileRow = row(T.folder, file);
+    setHidden(fileRow, systemPlaces());
     const swatches = el('<div class="ui-man-swatches"></div>');
     for (const [k, input] of this.colours) {
       const s = el(`<label class="ui-man-swatch"><span></span></label>`);
@@ -141,7 +144,7 @@ class ManualDialog extends Dialog {
       row(T.numberLabel, this.numberLook), row(T.calloutLabel, pair(this.calloutLook, this.calloutPlace)), row(T.pictureLabel, pair(this.projection, this.look)),
       row('', ticks), row(T.fromFormdesign, fromRow), actions,
     );
-    this.body.append(row(T.style, this.gallery), allRow, this.custom, this.layout.root, row(T.titleLabel, this.named), row(T.view, this.view), row(T.animation, this.animation), row(T.folder, file), this.fdRow, this.note);
+    this.body.append(row(T.style, this.gallery), allRow, this.custom, this.layout.root, row(T.titleLabel, this.named), row(T.view, this.view), row(T.animation, this.animation), fileRow, this.fdRow, this.note);
     this.gallery.addEventListener('change', () => this.fillFrom(this.chosen()));
     this.saveStyle.addEventListener('click', () => { void this.save(); });
     this.deleteStyle.addEventListener('click', () => { void this.remove(); });
@@ -348,15 +351,20 @@ class ManualDialog extends Dialog {
 
   private async run(): Promise<void> {
     if (this.busy) return;
-    let folder = this.folder.value.trim();
-    if (!folder && inDesktop()) {
+    const sheets = systemPlaces();
+    let folder = sheets ? '' : this.folder.value.trim();
+    if (sheets) {
+      const asked = await askFolder(T.title, this.named.value.trim() || baseName(docStore.state.path ?? '').replace(/\.\w+$/, '') || T.title);
+      if (asked.kind !== 'path') return;
+      folder = asked.path;
+    } else if (!folder && canAsk()) {
       await this.chooseFolder();
       folder = this.folder.value.trim();
     }
     if (!folder) { setText(this.note, T.needFolder); this.folder.focus(); return; }
     const chosen = this.gallery.querySelector<HTMLInputElement>('input:checked')?.value ?? 'instruction';
     const style = this.all.checked ? 'all' : chosen;
-    store(KEY, JSON.stringify({ style, view: this.view.value, formdesign: this.fd.checked, folder, animation: this.animation.value } satisfies Kept));
+    store(KEY, JSON.stringify({ style, view: this.view.value, formdesign: this.fd.checked, folder: sheets ? '' : folder, animation: this.animation.value } satisfies Kept));
     const params: Record<string, unknown> = { folder, style, view: this.view.value, formats: this.fd.checked ? ['html', 'formdesign'] : ['html'] };
     if (this.animation.value) params.animation = this.animation.value;
     const title = this.named.value.trim();
@@ -367,7 +375,8 @@ class ManualDialog extends Dialog {
     try {
       const made = (await api.runLong('manual.make', params)).result as Made;
       const name = this.styles?.styles.find((s) => s.id === chosen)?.name ?? chosen;
-      notice(made.manuals.length > 1 ? fill(T.made, { count: made.manuals.length, folder: made.folder }) : fill(T.madeOne, { style: name, folder: made.folder }), 'ok');
+      const at = sheets ? await savedIn(folder) : made.folder;
+      notice(made.manuals.length > 1 ? fill(T.made, { count: made.manuals.length, folder: at }) : fill(T.madeOne, { style: name, folder: at }), 'ok');
       this.busy = false;
       this.close();
     } catch (err) {

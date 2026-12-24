@@ -1,9 +1,8 @@
-import { askSave } from '../io/dialog';
-import { baseName } from '../io/recent';
+import { askSave, savedAt } from '../io/dialog';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
 import { el } from './dom';
-import { notice } from './notice';
+import { notice, noticeError } from './notice';
 import { runCommand } from './run';
 import { S, fill } from './strings';
 
@@ -69,5 +68,7 @@ export async function saveList(params: Record<string, unknown>): Promise<void> {
   }
   if (!path) return;
   if (!/\.(csv|tsv|txt)$/i.test(path)) path = `${path}.csv`;
-  if (await runCommand('parts.list_save', { ...params, path })) notice(fill(T.saved, { name: baseName(path) }), 'ok');
+  if (!(await runCommand('parts.list_save', { ...params, path }))) return;
+  const name = await savedAt(path).catch(noticeError);
+  if (name !== undefined) notice(fill(T.saved, { name }), 'ok');
 }

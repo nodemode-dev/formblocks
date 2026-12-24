@@ -1,11 +1,12 @@
-import { askOpen, askSave, setWindowTitle } from '../io/dialog';
+import { askOpen, askSave, savedAt, setWindowTitle } from '../io/dialog';
 import { baseName as fileName, recentFiles, type Recent } from '../io/recent';
 import { commands, keyLabel, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
 import { el, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
-import { notice } from './notice';
+import { MB } from './mobile-strings';
+import { notice, noticeError } from './notice';
 import { api, ApiError, type RunAnswer } from '../io/api';
 import { runCommand, tellRefusal } from './run';
 import { onShellMounted } from './shell';
@@ -143,7 +144,7 @@ let pathDialog: PathDialog | null = null;
 let unsavedDialog: UnsavedDialog | null = null;
 
 async function choosePath(mode: 'open' | 'save', suggested: string): Promise<string | null> {
-  const asked = mode === 'open' ? await askOpen(T.openTitle, OPEN_FILTERS, suggested || undefined) : await askSave(T.saveTitle, SAVE_FILTERS, suggested || undefined);
+  const asked = mode === 'open' ? await askOpen(T.openTitle, OPEN_FILTERS, suggested || undefined) : await askSave(T.saveTitle, SAVE_FILTERS, suggested || undefined, true);
   if (asked.kind === 'path') return asked.path;
   if (asked.kind === 'cancelled') return null;
   pathDialog ??= new PathDialog();
@@ -159,17 +160,27 @@ export async function saveAs(): Promise<boolean> {
   let path = await choosePath('save', suggestedSave());
   if (!path) return false;
   if (!/\.(fblk|ldr|mpd)$/i.test(path)) path = `${path}.fblk`;
-  const ok = await runCommand('model.save_as', { path });
-  if (ok) notice(fill(T.saved, { name: baseName(path) }), 'ok');
-  return ok;
+  return (await runCommand('model.save_as', { path })) && arrived(path);
+}
+
+/** A saved model reaches the place the person chose, and the notice says where that is. */
+async function arrived(path: string): Promise<boolean> {
+  try {
+    const name = await savedAt(path);
+    if (name) notice(fill(T.saved, { name }), 'ok');
+    else notice(fill(MB.kept, { name: baseName(path) }), 'info');
+    return true;
+  } catch (err) {
+    noticeError(err);
+    return false;
+  }
 }
 
 export async function save(): Promise<boolean> {
   const s = docStore.state;
   if (s.path && s.kind === 'fblk') {
     const ok = await runCommand('model.save');
-    if (ok) notice(fill(T.saved, { name: baseName(s.path) }), 'ok');
-    return ok || saveAs();
+    return ok ? arrived(s.path) : saveAs();
   }
   return saveAs();
 }

@@ -1,7 +1,9 @@
 import { openOutsideAgents } from '../dock-outside';
 import { dockView } from '../dock-tour';
 import { api, type GridStep, type LibraryPlace, type LibraryPlaceName, type OwnParts, type ShadowStatus } from '../io/api';
-import { ask, bridge, onAndroid } from './android';
+import { ask, bridge, mobile, onAndroid } from './android';
+import { MB } from './mobile-strings';
+import { savePlaceSelect } from './save-ask';
 import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
 import { chordsOf, comboOf, commands, keyLabel, keySpoken, systemKey, type KeyMap, type WindowCommand } from './commands';
@@ -276,7 +278,8 @@ class Preferences extends Dialog {
       row('overlap', T.overlap.label, T.overlap.note, overlap),
       row('overlap nested hollow', T.nested.label, T.nested.note, nested),
     );
-    if (!onAndroid()) {
+    if (mobile()) this.rows('general').append(row('save export picture video manual documents folder place', MB.prefLabel, MB.prefNote, savePlaceSelect()));
+    if (!mobile()) {
       const again = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.dockTour.again}</button>`);
       const tour = row('agent dock tour guide help', T.dockTour.label, T.dockTour.later, again);
       const note = q(tour, '.ui-pref-note');

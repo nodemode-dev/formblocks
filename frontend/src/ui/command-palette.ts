@@ -1,4 +1,5 @@
 import { catalogue } from '../io/catalogue';
+import { systemPlaces } from '../io/dialog';
 import { commands, keyLabel } from './commands';
 import { Dialog } from './dialogs';
 import { el, q, setAttr, setClass, setHidden, setHtml, setText, setTitle, store, stored } from './dom';
@@ -107,6 +108,7 @@ export class CommandPalette extends Dialog {
       return query || i < 0 ? 0 : 1000 - i;
     };
     for (const c of catalogue.all()) {
+      if (systemPlaces() && c.params.some((p) => p.required && (p.name === 'path' || p.name === 'folder'))) continue;
       const score = Math.max(fuzzyScore(query, c.title) ?? -Infinity, fuzzyScore(query, c.name) ?? -Infinity);
       if (!Number.isFinite(score)) continue;
       const key = `engine:${c.name}`;

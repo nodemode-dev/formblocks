@@ -1,6 +1,5 @@
 import '../styles/render.css';
-import { askSave, inDesktop } from '../io/dialog';
-import { baseName } from '../io/recent';
+import { askSave, canAsk, savedAt, systemPlaces } from '../io/dialog';
 import { settings } from '../io/settings';
 import { viewExtras } from '../view/extras';
 import { SAMPLES_MAX, TraceCancelled, type TraceProgress, type TraceSpec } from '../view/path-trace';
@@ -83,7 +82,8 @@ class RenderDialog extends Dialog {
     q(groundRow, '.ui-pic-switch').append(this.ground, el(`<span>${R.ground}</span>`));
     const file = el(`<div class="ui-pic-row"><span class="ui-pic-label">${R.file}</span><div class="ui-pic-file"></div></div>`);
     q(file, '.ui-pic-file').append(this.path, this.choose);
-    setHidden(this.choose, !inDesktop());
+    setHidden(this.choose, !canAsk());
+    setHidden(file, systemPlaces());
     this.body.append(size, count, this.backgrounds, groundRow, file, this.note);
     const cancel = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.cancel}</button>`);
     this.foot.append(cancel, this.go);
@@ -102,7 +102,7 @@ class RenderDialog extends Dialog {
     const bg = this.backgrounds.querySelector<HTMLInputElement>(`input[value="${this.background() || 'scene'}"]`);
     if (bg) bg.checked = true;
     if (!this.ground.dataset.set) { this.ground.checked = true; this.ground.dataset.set = '1'; }
-    if (!this.path.value || this.path.dataset.auto === '1') {
+    if (!systemPlaces() && (!this.path.value || this.path.dataset.auto === '1')) {
       this.path.value = suggested();
       this.path.dataset.auto = '1';
     }
@@ -143,7 +143,11 @@ class RenderDialog extends Dialog {
     const v = this.values();
     if (!v) return;
     let path = this.path.value.trim();
-    if (!path && inDesktop()) {
+    if (systemPlaces()) {
+      const asked = await askSave(R.title, [{ name: 'PNG', extensions: ['png'] }], suggested() || undefined);
+      if (asked.kind !== 'path') return;
+      path = asked.path;
+    } else if (!path && canAsk()) {
       await this.chooseFile();
       path = this.path.value.trim();
     }
@@ -160,8 +164,8 @@ class RenderDialog extends Dialog {
     this.close();
     try {
       const blob = await renderView(spec);
-      const done = await writePicture(blob, path);
-      notice(fill(R.saved, { name: baseName(done.written) }), 'ok');
+      await writePicture(blob, path);
+      notice(fill(R.saved, { name: await savedAt(path) }), 'ok');
     } catch (err) {
       if (err instanceof TraceCancelled) notice(R.cancelled, 'info');
       else noticeError(err);

@@ -26,8 +26,9 @@
     else r.classList.add('has-caption-buttons');
   }
   var p = window.__FORM_PLATFORM__;
-  if (p && p.os === 'android') {
+  if (p && (p.os === 'android' || p.os === 'ios')) {
     r.setAttribute('data-platform', 'android');
+    r.setAttribute('data-os', p.os);
     r.setAttribute('data-form', p.form === 'desktop' || p.form === 'tablet' ? p.form : 'phone');
   }
 })();

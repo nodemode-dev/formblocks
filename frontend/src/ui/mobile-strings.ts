@@ -1,0 +1,17 @@
+export const MB = {
+  title: 'Where to Save',
+  kind: 'Type',
+  place: 'Place',
+  sheet: 'Choose a place each time',
+  folder: 'Always in {folder}',
+  sheetNote: 'You pick the place and the name in {system}\'s own window.',
+  folderNote: 'Each export goes in the Exports folder there, under a name of its own. {system} may ask you to allow access to files first.',
+  next: 'Continue',
+  at: '{name} in {folder}',
+  noAccess: 'FormBlocks has no access to {folder}, so it asks you for a place instead.',
+  kept: 'Saved {name} inside FormBlocks only. Use Save As to put it in a place you choose.',
+  failed: '{system} could not save {name} in the place you chose. Try another place.',
+  partly: 'Only {n} of {of} files could be saved in {name}. Try another place.',
+  prefLabel: 'Where exports are saved',
+  prefNote: 'Where pictures, videos, manuals and other exports go. Models are always saved where you choose.',
+};

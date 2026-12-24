@@ -1,8 +1,7 @@
 import './play-bar.css';
 import { api } from '../io/api';
-import { askSave, inDesktop } from '../io/dialog';
+import { askSave, canAsk, savedAt } from '../io/dialog';
 import { live } from '../io/live';
-import { baseName } from '../io/recent';
 import { viewExtras, whenExtras } from '../view/extras';
 import { PLAY_KINDS, type PlayKind } from '../view/play';
 import type { PlayStatus } from '../view/player';
@@ -147,12 +146,12 @@ async function record(): Promise<void> {
   try {
     const blob = await x.player.record(kind, { speed: Number(e.speed.value) });
     const name = `build-${kind}.webm`;
-    if (inDesktop()) {
+    if (canAsk()) {
       const asked = await askSave(T.record, [{ name: 'WebM', extensions: ['webm'] }], name);
       if (asked.kind !== 'path') return;
       const path = /\.webm$/i.test(asked.path) ? asked.path : `${asked.path}.webm`;
-      const done = await writeVideo(blob, path);
-      notice(fill(T.saved, { name: baseName(done.written) }), 'ok');
+      await writeVideo(blob, path);
+      notice(fill(T.saved, { name: await savedAt(path) }), 'ok');
       return;
     }
     const url = URL.createObjectURL(blob);

@@ -20,6 +20,14 @@ Why the window is the way it is. Newest entry first.
 - The menus closed on every resize, so a menu opened while typing closed as the keyboard went. They close only when the width changes and otherwise fit themselves again; the context menu's own listener was a second copy of the same rule.
 - Preferences goes back to the spot it was dragged to on a resize, which can be under the keyboard, so it waits at its first place while a field in it has the focus.
 - Under 520 px of height dialogs start at the top and use the whole height; 14vh above and 6vh below left too little to type in.
+## Exports and saves on phones and tablets · 0.30.0 (src/io/dialog.ts, src/ui/android.ts, src/ui/save-ask.ts, src/ui/mobile-notice.ts, src/ui/picture.ts, src/ui/render-image.ts, src/ui/manual-dialog.ts, src/ui/play-bar.ts, src/ui/export-actions.ts, src/ui/parts-list-save.ts, src/ui/favourites-file.ts, src/ui/file-actions.ts, src/ui/command-palette.ts; ticket 42)
+
+- Each dialog tested `inDesktop()`, false on Android, so Record clicked a download link the app ignores and the picture dialogs offered a path in the app's private folder. `canAsk()` now says whether the system can be asked, `systemPlaces()` that no path is shown at all.
+- `savedAt()` and `savedIn()` are called after the engine wrote, wait for the app to have copied the file, and answer the words for the notice. A failure throws, so no notice claims a save that did not happen.
+- An OBJ comes with a material file, and a save sheet gives one document, so that kind goes through the folder chooser (`folder: true` on its filter).
+- `bridge()` answers Android's object or, on iOS, a stand-in that posts `{method, args}`. `data-platform` stays `android` on both, since the touch styles are keyed on it; `data-os` tells them apart.
+- The status bar cuts a notice to a word or two on a tablet and hides it on a phone, so on both it also shows over the 3D view. It is `aria-hidden`, as the status bar already reads it out.
+
 
 ## Right-click no longer opens the browser's menu · 0.29.1 (src/ui/browser-menu.ts, src/main.ts, src/ui/context-menu.ts, public/splash.html, ../src-tauri/src/window_state.rs)
 

@@ -1,6 +1,7 @@
 .ui-dialog-picture { width: min(var(--card-w), calc(100vw - var(--space-8))); }
 .ui-dialog-picture .ui-dialog-body { gap: var(--space-2); }
 .ui-pic-row { display: grid; grid-template-columns: calc(var(--cell-w) * 1.2) minmax(0, 1fr); align-items: center; column-gap: var(--space-3); min-height: var(--ctl-md); color: var(--text-primary); font-size: var(--fs-12); }
+.ui-pic-row[hidden] { display: none; }
 .ui-pic-label { color: var(--text-secondary); }
 .ui-pic-choices { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .ui-pic-choice { position: relative; display: inline-flex; }
