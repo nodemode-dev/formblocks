@@ -81,7 +81,7 @@ The app carries its own `THIRD-PARTY-NOTICES.txt`, written by `setup/notices_ios
 | --- | --- | --- |
 | Python-Apple-support 3.13-b20: CPython 3.13.18 for iOS, with OpenSSL 3.5.10, libFFI 3.4.7, mpdecimal 4.0.0, bzip2 1.0.8 and xz 5.6.4 (SQLite and zlib are iOS' own) | MIT (the support package), PSF-2.0 (Python), Apache-2.0 (OpenSSL), MIT (libFFI), BSD-2-Clause (mpdecimal), bzip2-1.0.6, 0BSD (xz) | `setup/ios_wheels.py`, texts in `setup/licence_texts/ios/` and `setup/licence_texts/android/` |
 | numpy 2.6.0rc1, the NumPy project's own iPhone wheel from PyPI, which uses iOS' Accelerate | BSD-3-Clause | `backend/requirements_ios.txt` |
-| pydantic 2.14.3 with pydantic-core 2.50.4, a ready-made iPhone wheel from a public package index, or built from PyPI's source by `setup/ios_wheels.py` with maturin 1.16.0 (MIT OR Apache-2.0, build tool only) | MIT | `backend/requirements_ios.txt`, `setup/ios_wheels.py` |
+| pydantic 2.14.3 with pydantic-core 2.50.4, built from PyPI's source by `setup/ios_wheels.py` with maturin 1.16.0 (MIT OR Apache-2.0, build tool only); a third party's ready-made iPhone wheel only when `--prebuilt` is given | MIT | `backend/requirements_ios.txt`, `setup/ios_wheels.py` |
 | wsproto 1.2.0, click 8.5.1, keyring 25.7.0 with the jaraco packages and more-itertools, and the engine's other pure Python packages | MIT; BSD-3-Clause (click, starlette, uvicorn, idna); PSF-2.0 (typing-extensions) | `backend/requirements_ios.txt` |
 | certifi 2026.11.20, used unedited: iOS gives Python no list of trusted certificates | MPL-2.0 | `backend/requirements_ios.txt`, `backend/formblocks_ios.py` |
 

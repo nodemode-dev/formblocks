@@ -1,7 +1,7 @@
 fastapi==0.141.1 --hash=sha256:bfb91aa2d334c61cb35ba9a116fc123b3d3df31640b801cf57a7a78ec3f603b3   # the engine's HTTP framework; MIT
 starlette==1.10.0 --hash=sha256:478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4   # BSD-3-Clause
-pydantic==2.14.3 --hash=sha256:3f7b347782ab7e4cf4c798496ae3a82787d9f21ec12676a9c564355eeef8daa8   # MIT; the newest whose pydantic-core has a ready-made iPhone wheel
-pydantic-core==2.50.4 --hash=sha256:5f3c92675bb78527714af6ed9448a87c8d5f0717e9f666fd1234eac10952af2c --hash=sha256:16ca8a45d93a711ac77f3cddecab1cf4222417eda08baa5009bc02777aa87617   # MIT; iPhone, then simulator; fetched or built by setup/ios_wheels.py
+pydantic==2.14.3 --hash=sha256:3f7b347782ab7e4cf4c798496ae3a82787d9f21ec12676a9c564355eeef8daa8   # MIT; goes with the pydantic-core below
+pydantic-core==2.50.4 --hash=sha256:5f3c92675bb78527714af6ed9448a87c8d5f0717e9f666fd1234eac10952af2c --hash=sha256:16ca8a45d93a711ac77f3cddecab1cf4222417eda08baa5009bc02777aa87617   # MIT; built from source by setup/ios_wheels.py; the hashes are the ready-made wheels of --prebuilt, iPhone, then simulator
 annotated-types==0.8.0 --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0   # MIT
 annotated-doc==0.0.7 --hash=sha256:6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6   # MIT
 typing-extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8   # PSF-2.0

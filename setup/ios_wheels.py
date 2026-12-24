@@ -4,11 +4,11 @@
   python3 setup/ios_wheels.py packages   ios/staged/app_packages.iphoneos and .iphonesimulator, from
                                          backend/requirements_ios.txt
   python3 setup/ios_wheels.py compile    the .pyc files of ios/staged/app
-      --from-source                      build pydantic-core here with Rust, instead of fetching the ready-made wheel
+  python3 setup/ios_wheels.py check      says now whether pydantic-core can be built here
+      --prebuilt                         fetch a ready-made pydantic-core instead of building it (packages, check)
 
 Every download is checked against a SHA-256 kept in this repository and is kept in ios/downloads. pydantic-core is the
-one package PyPI has no iPhone wheel for: a ready-made one is fetched, and when that is gone or is not the pinned file
-it is built from PyPI's source archive with maturin.
+one package PyPI has no iPhone wheel for, so it is built from PyPI's source archive with Rust and maturin, once.
 """
 import argparse
 import base64
@@ -55,9 +55,12 @@ SLICES = {
 NOT_SHIPPED = ("test", "idlelib", "tkinter", "turtledemo", "turtle.py", "ensurepip", "venv", "lib2to3", "pydoc_data")
 TEST_MODULE = re.compile(r"^(_test|_ctypes_test|_xxtestfuzz|xxlimited|xxsubtype)")
 BUILD_ONLY = (".a", ".h", ".c", ".pxd", ".pyx", ".pyi")
-RUST_HELP = ("pydantic-core has to be built here, and that needs Rust. Install it with\n"
+RUST_HELP = ("Rust is needed, with its rustup command, to build one of the engine's packages (pydantic-core). Install it with\n"
              "    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh\n"
-             "then open a new terminal and run ./formblocks ios again.")
+             "    rustup target add aarch64-apple-ios aarch64-apple-ios-sim\n"
+             "Run the second line in a new terminal, then ./formblocks ios again.")
+PREBUILT_MEANS = ("--prebuilt: pydantic-core comes ready-made from a third party's package index; it is always the same file, "
+                  "but nobody at FormBlocks can check what was compiled into it, and it runs inside the app that holds your keys")
 
 
 class Gone(Exception):
@@ -201,19 +204,39 @@ def core_ready(slice_name: str) -> Path | None:
         return None
 
 
-def core_built(slice_name: str) -> Path:
-    triple, folder = SLICES[slice_name]
-    have = sorted(WHEELS.glob(f"pydantic_core-{pinned(CORE)}-*{slice_name}.whl"))
-    if have:
-        say(f"{CORE} {pinned(CORE)} for {slice_name} was built before")
-        return have[0]
+def built_before(slice_name: str) -> Path | None:
+    return next(iter(sorted(WHEELS.glob(f"pydantic_core-{pinned(CORE)}-*{slice_name}.whl"))), None)
+
+
+def check(prebuilt: bool) -> None:
+    """Run before anything slow, so what is missing is said at once."""
+    if prebuilt:
+        say(PREBUILT_MEANS)
+        return
+    needed = [SLICES[name][0] for name in SLICES if not built_before(name)]
+    if not needed:
+        return
     if sys.platform != "darwin":
-        raise SystemExit(f"{CORE} can be built for iPhone only on a Mac with Xcode")
+        raise SystemExit(f"{CORE} can be built for iPhone only on a Mac with Xcode. To stage on another computer, add --prebuilt")
     if not shutil.which("cargo") or not shutil.which("rustup"):
         raise SystemExit(RUST_HELP)
     installed = subprocess.run(["rustup", "target", "list", "--installed"], capture_output=True, text=True).stdout.split()
-    if triple not in installed and subprocess.run(["rustup", "target", "add", triple]).returncode:
-        raise SystemExit(f"Rust could not add the {triple} target. Run: rustup target add {triple}")
+    missing = [triple for triple in needed if triple not in installed]
+    if not missing:
+        return
+    line = "rustup target add " + " ".join(missing)
+    say(f"Rust cannot build for iPhone yet; adding that with: {line}")
+    if subprocess.run(line.split()).returncode:
+        raise SystemExit(f"Rust could not add its iPhone targets. Check the connection, then run\n    {line}\nand ./formblocks ios again.")
+
+
+def core_built(slice_name: str) -> Path:
+    triple, folder = SLICES[slice_name]
+    have = built_before(slice_name)
+    if have:
+        say(f"{CORE} {pinned(CORE)} for {slice_name} was built before")
+        return have
+    check(False)
     try:
         archive = fetch(*CORE_SOURCE)
     except Gone as err:
@@ -236,7 +259,7 @@ def core_built(slice_name: str) -> Path:
                                      f"ext_suffix=.cpython-313-{slice_name}.so",
                                      "suppress_build_script_link_lines=false"]) + "\n", encoding="utf-8")
         env = dict(os.environ, PYO3_CONFIG_FILE=str(config), IPHONEOS_DEPLOYMENT_TARGET=TARGET_OS)
-        done = subprocess.run([sys.executable, "-m", "maturin", "build", "--release", "--target", triple, "-i", f"python{PYTHON}",
+        done = subprocess.run([sys.executable, "-m", "maturin", "build", "--release", "--locked", "--target", triple, "-i", f"python{PYTHON}",
                                "-o", str(work / "made")], cwd=source, env=env)
         if done.returncode:
             raise SystemExit(f"{CORE} did not build (the lines above say why). Check that Xcode opens and that its licence is accepted.")
@@ -263,15 +286,15 @@ def renamed(made: Path, target: Path, slice_name: str) -> None:
             new.writestr(name, data)
 
 
-def packages(from_source: bool) -> None:
+def packages(prebuilt: bool) -> None:
     lines = requirements()
     for slice_name in SLICES:
         folder = IOS / "staged" / f"app_packages.{slice_name}"
-        mark = stamp(REQUIREMENTS.read_text(encoding="utf-8"), Path(__file__).read_text(encoding="utf-8"), str(from_source), str(bool(compiler())))
+        mark = stamp(REQUIREMENTS.read_text(encoding="utf-8"), Path(__file__).read_text(encoding="utf-8"), f"prebuilt {prebuilt}", str(bool(compiler())))
         if is_current(folder, mark):
             say(f"the packages for {slice_name} are already in place")
             continue
-        core = None if from_source else core_ready(slice_name)
+        core = core_ready(slice_name) if prebuilt else None
         core = core or core_built(slice_name)
         DOWNLOADS.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="packages-", dir=DOWNLOADS) as temp:
@@ -300,13 +323,15 @@ def slim(folder: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("what", choices=("python", "packages", "compile"))
-    parser.add_argument("--from-source", action="store_true")
+    parser.add_argument("what", choices=("python", "packages", "compile", "check"))
+    parser.add_argument("--prebuilt", action="store_true")
     args = parser.parse_args()
     if args.what == "python":
         python_framework()
     elif args.what == "packages":
-        packages(args.from_source)
+        packages(args.prebuilt)
+    elif args.what == "check":
+        check(args.prebuilt)
     else:
         compile_all(IOS / "staged" / "app")
     return 0

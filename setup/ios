@@ -3,8 +3,8 @@
 #
 #   ./formblocks ios                 build the window, fetch Python for iOS, stage the engine, write the project, open Xcode
 #   ./formblocks ios --no-open       the same, without opening Xcode
-#   ./formblocks ios --from-source   build pydantic-core here with Rust instead of fetching the ready-made one
-#   ./formblocks ios --stage-only    everything but the Xcode project; also runs on Linux
+#   ./formblocks ios --prebuilt      no Rust: take pydantic-core ready-made from a third party, unchecked by FormBlocks
+#   ./formblocks ios --stage-only    everything but the Xcode project; with --prebuilt it also runs on Linux
 #   ./formblocks ios --clean         remove everything this command made
 #
 # Nothing is signed here: choose your own team in Xcode, under Signing & Capabilities, and press Run.
@@ -21,7 +21,7 @@ for arg in "$@"; do
   case "$arg" in
     --no-open) open_it=0 ;;
     --stage-only) stage_only=1 ;;
-    --from-source) wheels+=(--from-source) ;;
+    --prebuilt) wheels+=(--prebuilt) ;;
     --clean)
       rm -rf ios/Frameworks ios/staged ios/wheels ios/downloads
       find ios -maxdepth 1 -name '*.xcodeproj' -exec rm -rf {} + 2>/dev/null || true
@@ -46,6 +46,8 @@ app_node_ok || app_die "Node 22.12 or newer is needed. Install it with: brew ins
 command -v npm >/dev/null 2>&1 || app_die "npm is not installed. Install it with: brew install node"
 if command -v python3.13 >/dev/null 2>&1; then py=python3.13
 else py="$(app_python)" || app_die "Python is needed. Install it with: brew install python@3.13"; fi
+[ ! -d "$HOME/.cargo/bin" ] || PATH="$HOME/.cargo/bin:$PATH"
+"$py" setup/ios_wheels.py check ${wheels[@]+"${wheels[@]}"}
 
 app_say "1 of 5: the window"
 setup/build_frontend
@@ -60,7 +62,6 @@ tool="$STAGE/venv/bin/python"
 "$tool" setup/ios_wheels.py python
 
 app_say "3 of 5: the engine's packages"
-[ ! -d "$HOME/.cargo/bin" ] || PATH="$HOME/.cargo/bin:$PATH"
 "$tool" setup/ios_wheels.py packages ${wheels[@]+"${wheels[@]}"}
 
 app_say "4 of 5: the engine and the window"
