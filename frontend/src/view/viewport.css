@@ -295,6 +295,10 @@
   .fb-touchkeys, .fb-stick { --clear-cube: calc(var(--cube-room) + var(--hud-pad)); --over-view: calc(var(--hud-pad) + var(--ctl-md) + var(--space-2)); }
 }
 
+@container view (max-height: 300px) {
+  .fb-view-host[data-play='open'] .fb-cube { visibility: hidden; }
+}
+
 @container view (min-width: 640px) and (max-height: 300px) {
   .fb-touchkeys[data-group='turn'] { grid-template-areas: 'left up down right'; }
   .fb-view-host[data-touch-side='left'] .fb-stick { right: calc(var(--cell-w) * 3.5); bottom: var(--over-steps); }
