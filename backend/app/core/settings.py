@@ -423,6 +423,7 @@ class Store:
         self.values: dict = {}
         self.extra: dict = {}
         self.notice = ""
+        self.serial = 0
         self.read()
 
     def read(self) -> None:
@@ -482,6 +483,7 @@ class Store:
             if changed:
                 self.values.update(checked)
                 self.write()
+                self.serial += 1
             now = self.get()
         if changed:
             from app.doc import events

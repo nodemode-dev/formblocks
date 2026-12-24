@@ -12,6 +12,11 @@ Living record of decisions and removed context for the engine, newest first. Rea
 ## Touch, handle and lift settings · 0.30.0 (issue 43: app/core/settings.py)
 
 `lift_step`, `touch_keys`, `touch_side`, `touch_size`, `stick_speed`, `stick_mouse` and `handle_size` are kept here and not in the window's storage, which Android lost between starts. `handle_size` is null until the person chooses, because the first size depends on the pointer, which only the window knows.
+## One slow window no longer holds up the others · 0.30.0 (app/routers/live.py, app/cmd/runner.py, app/core/settings.py; issue 43)
+
+- `Hub.send` awaited the windows one after another with no limit, so a frozen page whose buffer was full stopped the news for every other window, and a window it gave up on was forgotten with its socket still open, so that page never knew to connect again. Each `Client` now has its own queue (512 messages) and writer; a message that takes over 5 s, or a full queue, ends the client and closes its socket (4408).
+- The greeting takes the document's lock, which a long command can hold while it waits for the window to draw a picture. Taken on the event loop that stopped the whole engine until the picture timed out, so it is read in the thread pool.
+- `tabs.*` answered the revision of the tab that was left, since `runner.run` read it from the document it began with. The answer now names the shown document's `revision` and `tab`, undo and redo too. `settings: true` comes from `Store.serial`, a count of real changes, not of calls.
 
 ## A status check never opens a saved key · 0.29.0 (app/core/key_index.py, app/services/keys.py, app/services/providers.py)
 

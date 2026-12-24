@@ -35,6 +35,15 @@ Why the window is the way it is. Newest entry first.
 - While the Play Build bar is open the keys are `visibility: hidden`: an edit closes the play, and on a phone the bar takes their room. The stick is still useful, so it moves above the bar by `--play-lift`, measured from the bar, whatever its height.
 - The keys and the stick show only once the settings have arrived, so keys a person hid never flash.
 - `lift_step` is read in `liftLdu()` and used by `nudge` alone, so drags, typed values and one-LDU nudges are as before.
+## A window that catches up by itself after the app was away · 0.30.0 (src/io/live.ts, src/io/api.ts, src/io/settings.ts, src/ui/doc-store.ts, src/ui/doc-tabs.ts, src/ui/model-view.ts, src/ui/mounts.ts, src/ui/live-strings.ts, src/view/index.ts; issue 43)
+
+- The fault: a socket whose other end is gone stays `OPEN` in the page, with no `close` event. The window learned of its own changes only from that socket, so on Android a pressed + made a tab and a dropped part was placed, both in the engine alone. Measured with a relay that swallows the socket's bytes: stale 20 s later before, own changes shown in 0.02 to 0.32 s after.
+- `api.ts` is the one place that sees every command's answer, so it announces the answer (`onStanding`) and the store, the tabs and the settings each decide whether they are behind. No caller does anything. `order` is the order of sending: an answer to an older command never overrides a newer one.
+- The store waits 150 ms first because the socket nearly always brings the change sooner, and a load in flight already covers it. After any load that began with the claim in hand the claim is dropped, whether or not it was met: a tab switched elsewhere meanwhile would otherwise keep the store loading for ever.
+- A pong that is late because the page itself was frozen is not a dead link: when the 3 s timer fires more than a second late it asks once more instead.
+- A new link abandons a load that has hung for over 2 s (`turn`), or the 30 s request limit would hold the fresh one back.
+- `frame` in `view/index.ts` is an animation frame id that stays set until the frame runs. If the browser drops the frame during a pause nothing would draw again, so a request over a second old is cancelled and asked for anew, and coming back clears it.
+- A lost WebGL context that is not restored reloads the page rather than rebuilding the viewport: some 20 modules hold the viewport or its scene, and the engine has the model, the tabs, the selection and the camera. `formblocks-view-again` in sessionStorage limits it to once a minute, so a device with no graphics left does not reload in a loop.
 
 ## Right-click no longer opens the browser's menu · 0.29.1 (src/ui/browser-menu.ts, src/main.ts, src/ui/context-menu.ts, public/splash.html, ../src-tauri/src/window_state.rs)
 

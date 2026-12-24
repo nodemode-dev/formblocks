@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import './viewport.css';
+import { onReturn } from '../io/live';
 import { CameraRig } from './camera';
 import { bindCameraLink } from './camera-link';
 import { cameraMoved, clickPart, doubleClickEmpty, dropPort, hidePort, openMenuAt, type DropPort } from './click-hub';
@@ -45,6 +46,7 @@ export interface ViewportDeps {
   onPick(ids: string[], mode: 'set' | 'add' | 'toggle'): void;
   onHover(id: string | null): void;
   onPointer(ray: PointerRay, phase: PointerPhase): void;
+  onLost?(): void;
   layout?: Layout;
   cube?: CubeWords;
 }
@@ -71,6 +73,8 @@ export interface Viewport {
   dispose(): void;
 }
 
+const STUCK_MS = 1000;
+const LOST_MS = 4000;
 const EMPTY_PLATE = new THREE.Box3(new THREE.Vector3(-320, 0, -320), new THREE.Vector3(320, 8, 320));
 
 export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport {
@@ -102,9 +106,17 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const lights = makeLights();
   const ground = new Ground(ink);
   let frame = 0;
+  let frameAsked = 0;
   let boundsDirty = true;
   const invalidate = (): void => {
-    if (!frame) frame = requestAnimationFrame(draw);
+    const now = performance.now();
+    if (frame && now - frameAsked > STUCK_MS) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    if (frame) return;
+    frameAsked = now;
+    frame = requestAnimationFrame(draw);
   };
   const touched = (): void => {
     boundsDirty = true;
@@ -285,6 +297,23 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     invalidate();
   };
   gl.addEventListener('webglcontextrestored', restored);
+  let lostTimer = 0;
+  const watchLost = (): void => {
+    if (lostTimer || document.visibilityState !== 'visible' || !renderer.getContext().isContextLost()) return;
+    lostTimer = window.setTimeout(() => {
+      lostTimer = 0;
+      if (document.visibilityState === 'visible' && renderer.getContext().isContextLost()) deps.onLost?.();
+    }, LOST_MS);
+  };
+  gl.addEventListener('webglcontextlost', watchLost);
+  const woken = onReturn(() => {
+    if (frame) cancelAnimationFrame(frame);
+    if (hoverFrame) cancelAnimationFrame(hoverFrame);
+    frame = hoverFrame = 0;
+    if (host.clientWidth !== fullWidth || host.clientHeight !== fullHeight) resize();
+    invalidate();
+    watchLost();
+  });
 
   const ray = new THREE.Ray();
   const hitAt = (x: number, y: number): Hit | null => pickRay(rig.ray(x, y, ray), model.drawn(), (key) => model.pickOf(key));
@@ -608,6 +637,9 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       observer.disconnect();
       window.removeEventListener('resize', resize);
       gl.removeEventListener('webglcontextrestored', restored);
+      gl.removeEventListener('webglcontextlost', watchLost);
+      window.clearTimeout(lostTimer);
+      woken();
       canvas.removeEventListener('dragover', dragOver);
       canvas.removeEventListener('drop', dropped);
       canvas.removeEventListener('dblclick', doubled);

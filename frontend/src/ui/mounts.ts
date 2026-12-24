@@ -12,6 +12,7 @@ export interface ViewportDeps {
   onPick(ids: string[], mode: 'set' | 'add' | 'toggle'): void;
   onHover(id: string | null): void;
   onPointer(ray: Ray, phase: PointerPhase): void;
+  onLost?(): void;
   layout?: Layout;
   cube?: { label: string; look: string; faces: Record<'front' | 'back' | 'left' | 'right' | 'top' | 'bottom', string> };
 }

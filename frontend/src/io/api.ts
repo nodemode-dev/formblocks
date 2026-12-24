@@ -29,7 +29,10 @@ export interface PlacePreview { position: number[] | null; rotation: number[] | 
 export interface Colour { code: number; name: string; label: string; value: string; edge: string; alpha: number; finish: string; group: string; hue: string; swatch: boolean; favourite: boolean }
 export interface ColourTable { update: string; count: number; colours: Colour[] }
 export interface PartInfo { number: string; file: string; description: string; category: string; author: string; licence: string; kind: string; moved_to: string }
-export interface RunAnswer { ok: boolean; command: string; result: unknown; revision: number; undo?: string }
+export interface RunAnswer { ok: boolean; command: string; result: unknown; revision: number; tab?: string; settings?: boolean; undo?: string }
+export interface StepAnswer { revision: number; tab?: string; labels: string[]; label: string; dirty: boolean }
+/** What an answer to the window's own command says about where the engine stands; order rises with each command sent. */
+export interface Standing { revision: number; tab: string; settings: boolean; order: number; command: string; result: unknown }
 
 export class ApiError extends Error {
   readonly status: number;
@@ -162,6 +165,20 @@ export async function bytes(path: string): Promise<ArrayBuffer> {
 
 const preview = (q: PlaceQuery): Promise<PlacePreview> => call<PlacePreview>('POST', '/api/place/preview', q);
 
+const standings = new Set<(s: Standing) => void>();
+let sent = 0;
+
+export function onStanding(fn: (s: Standing) => void): void { standings.add(fn); }
+
+async function changing<T extends { revision: number; tab?: string }>(command: string, path: string, body?: unknown, wait?: number): Promise<T> {
+  const order = ++sent;
+  const answer = await call<T>('POST', path, body, wait);
+  const a = answer as T & { settings?: boolean; result?: unknown };
+  const s: Standing = { revision: a.revision, tab: a.tab ?? '', settings: a.settings === true, order, command, result: a.result };
+  for (const fn of standings) fn(s);
+  return answer;
+}
+
 const part = (name: string): string => encodeURIComponent(name.replace(/\.dat$/i, ''));
 
 export const api = {
@@ -169,10 +186,10 @@ export const api = {
   commands: (): Promise<unknown> => call('GET', '/api/commands'),
   doc: (): Promise<ModelDoc> => call('GET', '/api/doc'),
   changes: (since: number, tab?: string): Promise<DocChanges> => call('GET', `/api/doc/changes?since=${since}${tab ? `&tab=${encodeURIComponent(tab)}` : ''}`),
-  run: (name: string, params: Record<string, unknown> = {}): Promise<RunAnswer> => call('POST', '/api/commands/run', { name, params }),
-  runLong: (name: string, params: Record<string, unknown> = {}): Promise<RunAnswer> => call('POST', '/api/commands/run', { name, params }, LONG_MS),
-  undo: (): Promise<unknown> => call('POST', '/api/undo'),
-  redo: (): Promise<unknown> => call('POST', '/api/redo'),
+  run: (name: string, params: Record<string, unknown> = {}): Promise<RunAnswer> => changing(name, '/api/commands/run', { name, params }),
+  runLong: (name: string, params: Record<string, unknown> = {}): Promise<RunAnswer> => changing(name, '/api/commands/run', { name, params }, LONG_MS),
+  undo: (): Promise<StepAnswer> => changing('edit.undo', '/api/undo'),
+  redo: (): Promise<StepAnswer> => changing('edit.redo', '/api/redo'),
   settings: (): Promise<SettingsAnswer> => call('GET', '/api/settings'),
   setSettings: (body: Partial<Settings>): Promise<SettingsAnswer> => call('PUT', '/api/settings', body),
   library: (): Promise<LibraryStatus> => call('GET', '/api/library/status'),

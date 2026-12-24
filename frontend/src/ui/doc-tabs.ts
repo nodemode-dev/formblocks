@@ -1,5 +1,5 @@
 import '../styles/doc-tabs.css';
-import { api } from '../io/api';
+import { api, onStanding } from '../io/api';
 import { live } from '../io/live';
 import { commands } from './commands';
 import { docStore } from './doc-store';
@@ -123,9 +123,13 @@ onShellMounted(({ hosts }) => {
   live.on('tabs', (m) => take(m.tabs));
   let dirty = docStore.state.dirty;
   let path = docStore.state.path;
+  onStanding((s) => {
+    if (s.command.startsWith('tabs.') && s.command !== 'tabs.list') take((s.result as { tabs?: unknown } | null)?.tabs);
+  });
   docStore.onChange(() => {
     const s = docStore.state;
-    if (s.dirty === dirty && s.path === path) return;
+    const shown = !s.tab || tabs.some((t) => t.active && t.id === s.tab);
+    if (shown && s.dirty === dirty && s.path === path) return;
     dirty = s.dirty;
     path = s.path;
     void refreshTabs();

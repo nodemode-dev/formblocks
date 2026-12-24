@@ -6,6 +6,7 @@ import { FS } from './ui/favourites-strings';
 import { HS } from './ui/hide-strings';
 import { MB } from './ui/mobile-strings';
 import { I } from './ui/model-info-strings';
+import { LV } from './ui/live-strings';
 import { P } from './ui/panel-strings';
 import { RL } from './ui/rail-strings';
 import { R } from './ui/render-strings';
@@ -16,6 +17,6 @@ import { STRINGS } from './dock/strings';
 
 hideBrowserMenu();
 void startLanguage()
-  .then(() => { for (const s of [S, A, FS, HS, MB, I, P, RL, R, SM, TK, WORDS, STRINGS]) translateStrings(s); })
+  .then(() => { for (const s of [S, A, FS, HS, MB, I, LV, P, RL, R, SM, TK, WORDS, STRINGS]) translateStrings(s); })
   .then(() => import('./start'))
   .then(startPageTranslator);

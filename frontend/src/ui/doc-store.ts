@@ -1,5 +1,10 @@
-import { api, type DocChanges, type DocState, type ModelDoc, type Placement, type SubmodelInfo } from '../io/api';
+import { api, onStanding, type DocChanges, type DocState, type ModelDoc, type Placement, type Standing, type SubmodelInfo } from '../io/api';
 import { live } from '../io/live';
+
+const CATCH_UP_MS = 150;
+const RETRY_MS = 300;
+const RETRIES = 3;
+const STUCK_MS = 2000;
 
 export interface DocChange {
   reset: boolean;
@@ -27,6 +32,10 @@ export class DocStore {
   private loading = false;
   private again = false;
   private againWhole = false;
+  private since = 0;
+  private turn = 0;
+  private due: Standing | null = null;
+  private dueTimer = 0;
   private running: Promise<void> = Promise.resolve();
   readonly placements = new Map<string, Placement>();
   readonly submodels = new Map<string, SubmodelInfo>();
@@ -50,13 +59,39 @@ export class DocStore {
 
   start(): void {
     live.onDoc((e) => {
-      const tab = (e as { tab?: string }).tab;
-      if (tab && tab !== this.st.tab) void this.load(true);
+      if (e.tab && e.tab !== this.st.tab) void this.load(true);
       else if (e.revision !== this.st.revision) void this.load();
     });
     live.on('tabs', (m) => { if (m.active !== this.st.tab) void this.load(true); });
-    live.onState((s) => { if (s === 'open') void this.load(true); });
+    live.onState((s) => { if (s === 'open') void this.reload(); });
+    onStanding((s) => this.expect(s));
     void this.load(true);
+  }
+
+  private behind(s: Standing): boolean {
+    return s.tab && s.tab !== this.st.tab ? true : s.revision > this.st.revision;
+  }
+
+  private owed(): boolean { return this.due !== null && this.behind(this.due); }
+
+  private expect(s: Standing): void {
+    if (this.due && this.due.order > s.order) return;
+    this.due = s;
+    if (!this.behind(s) || this.dueTimer) return;
+    this.dueTimer = window.setTimeout(() => {
+      this.dueTimer = 0;
+      if (!this.owed() || this.loading) return;
+      live.check();
+      void this.load();
+    }, CATCH_UP_MS);
+  }
+
+  private reload(): Promise<void> {
+    if (this.loading && performance.now() - this.since > STUCK_MS) {
+      this.turn += 1;
+      this.loading = false;
+    }
+    return this.load(true);
   }
 
   main(): SubmodelInfo | undefined { return this.submodels.get(this.mainKey); }
@@ -103,29 +138,46 @@ export class DocStore {
   }
 
   private async loadNow(full: boolean): Promise<void> {
+    const mine = ++this.turn;
     this.loading = true;
     try {
       let whole = full || !this.loaded;
+      let failed = 0;
       do {
         if (this.againWhole) whole = true;
         this.again = false;
         this.againWhole = false;
+        this.since = performance.now();
+        const due = this.due;
         try {
-          if (whole) this.reset(await api.doc());
-          else {
-            const ch = await api.changes(this.st.revision, this.st.tab || undefined);
-            if (ch.reset && ch.doc) this.reset(ch.doc);
-            else if (ch.reset) this.reset(await api.doc());
-            else this.patch(ch);
+          let doc: ModelDoc | null = null;
+          let ch: DocChanges | null = null;
+          if (!whole) {
+            ch = await api.changes(this.st.revision, this.st.tab || undefined);
+            if (ch.reset) doc = ch.doc ?? null;
           }
+          if (whole || (ch?.reset && !doc)) doc = await api.doc();
+          if (mine !== this.turn) return;
+          if (doc) this.reset(doc);
+          else if (ch) this.patch(ch);
+          if (this.due === due) this.due = null;
+          failed = 0;
         } catch (err) {
-          for (const fn of this.failures) fn(err);
-          return;
+          if (mine !== this.turn) return;
+          const wanted = this.again || this.owed();
+          if (!wanted || ++failed > RETRIES) {
+            for (const fn of this.failures) fn(err);
+            return;
+          }
+          this.again = true;
+          this.againWhole ||= whole;
+          await new Promise((r) => window.setTimeout(r, RETRY_MS * failed));
+          if (mine !== this.turn) return;
         }
         whole = false;
-      } while (this.again);
+      } while (this.again || this.owed());
     } finally {
-      this.loading = false;
+      if (mine === this.turn) this.loading = false;
     }
   }
 
