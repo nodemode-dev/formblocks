@@ -6,14 +6,14 @@ from pathlib import Path
 from app.cmd import anim_tools
 from app.cmd.commands import play as play_commands
 from app.cmd.registry import CommandError, Param, command, precheck
-from app.core import config, settings
+from app.core import settings
 from app.doc import files
 from app.manual import arrange, custom, formdesign, html, maker
 from app.manual.book import Manual, Row, Step
 from app.manual.pages import paginate
 from app.services.picture import NO_WINDOW, broker
 
-FORMATS = ("html", "formdesign")
+FORMATS = ("html", "formdesign", "fdes", "pdf")
 DEFAULT_STYLE = "instruction"
 
 
@@ -121,13 +121,13 @@ def style_from_formdesign(doc, id: str, name=None, brand=None, template=None, ba
     "Make Building Manual",
     "Make step by step building instructions for the submodel being edited: a cover with the finished model, every step's picture (orthographic by default, the step's new parts outlined in the style's highlight colour, parts that go in from the side or below pulled out with an insertion arrow, sub-assemblies built first in a callout) with a callout of the parts that step adds (as pictures with counts, or as a list of count, name and colour, by style), a finished model page from three sides, and a parts list at the end, in one of the 14 built-in styles of manual.styles (Instruction when left out), in a custom style, or in all of them."
     " When the submodel's manual layout is manual (manual.layout_mode), the manual follows it instead: its steps, the parts it pulls out with guide lines, the submodels it builds first on pages of their own, and its page breaks, steps a page and parts boxes."
-    " Writes a folder holding the pictures and manual.html, which any browser shows and prints. With FormDesign found (Preferences, the formdesign_path setting, the FORMBLOCKS_FORMDESIGN variable, or formdesign on the PATH), also writes the manual as a FormDesign template and lays it out as manual.fdes, to open and edit in FormDesign, and manual.pdf. Needs the FormBlocks window open, which draws the pictures.",
+    " Writes a folder holding the pictures and manual.html, which any browser shows and prints. With FormDesign found (manual.formdesign_status says where), also writes manual.fdes, an editable FormDesign document with real text, named styles, swatches and layers (manual.open_in_formdesign opens it), and manual.pdf. A manual.fdes or manual.pdf changed since FormBlocks made it is left alone and the new one is named manual-2. Needs the FormBlocks window open, which draws the pictures.",
     params=(
         Param("folder", "string", "The full path of the folder to write; made when it does not exist, in a folder that does.", True, 4096),
         Param("style", "string", "A style id from manual.styles, or all for every style, each in its own folder; instruction when left out.", False, 40),
         Param("title", "string", "The manual's title; the submodel's title when left out.", False, 120),
         Param("view", "string", "corner (the default), back-corner, front, back, left, right or top fitted to the model, step for each step's own camera, or current for the camera as the person left it.", False, 12),
-        Param("formats", "array", "Which to make: html, formdesign, or both (the default; formdesign only when FormDesign is found).", False, 2, items="string", min_items=1),
+        Param("formats", "array", "Which to make: html, formdesign (manual.fdes and manual.pdf), or fdes or pdf alone; all of them when left out, the FormDesign ones only when FormDesign is found.", False, 4, items="string", min_items=1),
         Param("part_pictures", "boolean", "Draw each part in its colour for the HTML callouts and parts list; true when left out.", False),
         Param("animation", "string", "A Play Build kind from play.kinds, such as rain or exploded, or the name or id of an animation saved in the model: also make a 1280 by 720 video of the build in the folder (MP4 with ffmpeg, else its frames) and show it at the top of manual.html; none when left out.", False, anim_tools.REF),
         Param("projection", "string", "orthographic or perspective for every picture; the style's own (orthographic in the built-in styles) when left out.", False, 12),
@@ -146,12 +146,11 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
     shown = chosen[0][1]["view"]
     asked = [f.strip().lower() for f in (formats or FORMATS)]
     if any(f not in FORMATS for f in asked):
-        raise CommandError("formats are html and formdesign.")
+        raise CommandError("formats are html, formdesign (both of its files), fdes and pdf.")
+    endings = [e for e in (".fdes", ".pdf") if "formdesign" in asked or e[1:] in asked]
     tool = formdesign.launcher(settings.store().get().get("formdesign_path"))
-    if formats and "formdesign" in asked and config.is_mobile():
-        raise CommandError(config.not_on_android("Laying out a manual with FormDesign") + " Ask for html only here.")
-    if formats and "formdesign" in asked and tool is None:
-        raise CommandError("formats: FormDesign was not found; set its folder in Preferences (formdesign_path), or ask for html only.")
+    if formats and endings and tool is None:
+        raise CommandError("formats: %s Ask for html only to go on without it." % formdesign.why_not())
     name = maker.title_for(doc, title)
     laid = [(st, opts, maker.laid(doc, st, opts, name)) for st, opts in chosen]
     book = laid[0][2]["held"]
@@ -165,20 +164,18 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
     for st, opts, pages in laid:
         out = where if len(chosen) == 1 else where / st["id"]
         out.mkdir(exist_ok=True)
-        full, slots = press.full(st, opts, pages, out)
+        full, _ = press.full(st, opts, pages, out)
         record = {"style": st["id"], "folder": str(out), "pages": len(full["pages"]), "written": []}
         if "html" in asked:
             page = out / "manual.html"
             movie = Path(os.path.relpath(film["video"], out)).as_posix() if film and film.get("video") else None
             page.write_text(html.render(full, st, name, movie), encoding="utf-8")
             record["written"].append(str(page))
-        if "formdesign" in asked and tool is not None:
-            tpl = formdesign.template(full, st, name)
-            record["template"] = str(formdesign.install(tpl))
+        if endings and tool is not None:
             try:
-                done = formdesign.make(tool, tpl, slots, name, [out / "manual.pdf", out / "manual.fdes"])
-                record["written"] += [s["path"] for s in done.get("saved", [])]
-                record["formdesign"] = {"filled": len(done.get("filled", [])), "warnings": done.get("warnings", [])[:5]}
+                done = formdesign.make(full, st, name, out, endings)
+                record["written"] += done["saved"]
+                record["formdesign"] = done
             except (RuntimeError, OSError) as err:
                 record["formdesign"] = {"error": str(err)}
         made.append(record)
@@ -186,7 +183,7 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
         "title": name, "steps": len(book.steps), "parts": book.parts, "kinds": len(book.bom), "folder": str(where), "manuals": made,
         "formdesign": str(tool) if tool else None,
         "animation": film,
-        "note": None if tool else "FormDesign was not found, so only manual.html was written; print it from a browser for a PDF, or set formdesign_path for .fdes and .pdf.",
+        "note": None if tool or not endings else "Only manual.html was written; print it from a browser for a PDF. %s" % formdesign.why_not(),
     }
 
 

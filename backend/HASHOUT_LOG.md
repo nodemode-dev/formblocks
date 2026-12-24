@@ -82,6 +82,25 @@ Living record of decisions and removed context for the engine, newest first. Rea
 - The preview draws on one thread and tells the window over the live socket. Holding the picture request open instead would use up the browser's six connections, and the window needs one to answer with the picture.
 - Submodel pages used to enter the submodel, which moved the person's view and raised the revision. `within` names the use instead.
 - Widths come from a table measured from Inter, scaled for the other faces, because the engine has no font library. Four percent is added; text wider than its box shows past it and is not cut.
+## A FormDesign connection that works with the installed app · 0.34.0 (app/services/formdesign_link.py, app/manual/formdesign_doc.py, app/manual/formdesign_look.py, app/manual/formdesign.py, app/manual/custom.py, app/cmd/commands/manual_formdesign.py, app/cmd/commands/manual.py, app/core/settings.py, app/automation/granted.py)
+
+**What was wrong (FormDesign 0.99.1).** Only a source folder has a `formdesign make`. The installed app's engine answers `--selfcheck`, MCP and its own shell, nothing else, so everyone with the app read "not found". On a deb or rpm `formdesign` on the PATH is the app itself, so it would have been started with `make` and waited on for ten minutes. `make` also fills image slots by how near each picture's shape is, with a small weight for order, so detail pictures and sub-assemblies could land on the wrong step.
+
+**The core, not `make`.** Every FormDesign carries `formdesign-core` beside its program, and it speaks JSON lines on stdin and stdout. `formdesign_link.Core` drives it, `formdesign_doc.build` sends the same commands FormDesign's window does, and `_packed` writes the `.fdes` as its `Documents.serialize_fdes` does. No template is written for each manual any more; `manual.install_templates` still writes the gallery ones. The core holds the four families the styles use; a style with another font uses the person's `Fonts` folder, or the answer names the missing font.
+
+**An AppImage** has the core inside, so `--appimage-extract usr/bin/formdesign-core` copies it to `formdesign-core/<hash>/` in the data folder once for each file size and time.
+
+**Opening.** FormDesign has no single-instance hand-over on Windows and Linux: a second start ends in "already running". So an open FormDesign is asked through `/mcp` with the key it writes in its data folder. It asks the person, up to 90 seconds, so the request runs in a thread and the command answers `waiting`. On macOS `open -a` hands the file over either way.
+
+**`HAIR`.** FormDesign does not draw an exactly level or upright line that lies on a parent page. A thousandth of a point of slope is enough.
+
+**Layers and order.** A layer is drawn whole, so a shape goes to the layer its kind suggests and is raised when a shape under it is on a higher one.
+
+**`formdesign-made.json`** in the data folder holds the sum of each file written. A file that differs is the person's and is never written over.
+
+**Themes.** Nearly every FormDesign template names a theme and holds no palette, a paper name or millimetres and no points. `sources` left all of those out. The 18 themes are copied into `formdesign_look.py`, because the installed app keeps them inside its engine.
+
+`manual.formdesign_status` takes no path: an agent could otherwise have any folder's `formdesign-core` run.
 
 ## A status check never opens a saved key · 0.29.0 (app/core/key_index.py, app/services/keys.py, app/services/providers.py)
 

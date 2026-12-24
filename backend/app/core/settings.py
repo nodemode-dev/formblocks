@@ -113,6 +113,20 @@ def _folder(name: str, value) -> str | None:
     return str(Path(value).expanduser())
 
 
+def _app_place(name: str, value) -> str | None:
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str) or len(value) > 4096:
+        raise SettingsError(f"{name} is the path of an app, a folder or a program, or null.")
+    text = value.strip().strip("\"'").strip()
+    if not text:
+        return None
+    path = Path(text).expanduser()
+    if not path.is_absolute():
+        raise SettingsError(f"{name} must be a full path (from / or a drive, or ~), not {text[:TEXT_LIMIT]}.")
+    return str(path)
+
+
 CHECKS = {
     "library_folder": _folder,
     "shadow_folder": _folder,
@@ -135,7 +149,7 @@ CHECKS = {
     "angle_step": _angle,
     "show_connectors": _switch,
     "ball_limits": _switch,
-    "formdesign_path": _folder,
+    "formdesign_path": _app_place,
     "floor": _switch,
     "transform_space": lambda n, v: _choice(n, v, TRANSFORM_SPACES),
 }

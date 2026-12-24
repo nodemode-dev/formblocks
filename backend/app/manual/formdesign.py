@@ -1,15 +1,13 @@
 from __future__ import annotations
 
 import json
-import os
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
+from app.manual import formdesign_doc
+from app.services import formdesign_link
+
 KIT_BASE = 12.0
-TIMEOUT_SECONDS = 600
-ENV = "FORMBLOCKS_FORMDESIGN"
 
 
 def _slug(text: str) -> str:
@@ -48,34 +46,41 @@ class Styles:
         return found
 
 
-def _item(item: dict, styles: Styles) -> dict | None:
-    kind = item["kind"]
-    if item.get("html_only"):
-        return None
-    if kind in ("rect", "ellipse"):
-        out = {"kind": kind, "rect": item["rect"]}
-        fill = item.get("hex") or item.get("fill")
-        if fill:
-            out["fill"] = fill
-        if item.get("stroke"):
-            out["stroke"] = {"color": item["stroke"], "weight": item.get("weight", 1.0)}
-        if item.get("corner"):
-            out["corner"] = item["corner"]
-        return out
-    if kind == "line":
-        return {"kind": "line", "from": item["from"], "to": item["to"], "stroke": {"color": item["stroke"], "weight": item["weight"]}}
-    if kind == "image":
-        if not item.get("slot"):
-            return None
-        return {"kind": "image", "rect": item["rect"], "slot": item["slot"], "fit": "fit"}
-    if kind == "text":
-        return {"kind": "text", "rect": item["rect"], "style": styles.name(item), "text": item["text"].replace("{", "(").replace("}", ")").replace("<", "(").replace(">", ")")}
-    return None
+def _words(text: str) -> str:
+    """Text as a FormDesign template takes it: no markers of its own, no long dash and no emoji, which its check refuses."""
+    text = text.replace("{", "(").replace("}", ")").replace("<", "(").replace(">", ")").replace("\u2014", "-")
+    return re.sub("[\U0001f000-\U0001faff\u2600-\u27bf\ufe0f]", "", text)
+
+
+def _shapes(item: dict, styles: Styles) -> list[dict]:
+    item = {k: v for k, v in item.items() if k != "fd_only"}
+    if item.get("kind") == "image":
+        item["src"] = item.get("src") or item.get("slot")
+    out = []
+    for p in formdesign_doc.plain(item):
+        if p["kind"] == "image":
+            if item.get("slot"):
+                out.append({"kind": "image", "rect": p["rect"], "slot": item["slot"], "fit": p["fit"], **({"shape": "ellipse"} if p["round"] else {})})
+        elif p["kind"] == "text":
+            out.append({"kind": "text", "rect": p["rect"], "style": styles.name(p), "text": _words(p["text"])})
+        elif p["kind"] == "line":
+            out.append({"kind": "line", "from": p["from"], "to": p["to"], "stroke": {"color": p["stroke"], "weight": p["weight"], **({"type": "dashed"} if p["dash"] else {})}})
+        else:
+            shape = {"kind": p["kind"], "rect": p["rect"]}
+            if p.get("fill"):
+                shape["fill"] = p["fill"]
+            if p.get("stroke"):
+                shape["stroke"] = {"color": p["stroke"], "weight": p["weight"]}
+            if p.get("corner"):
+                shape["corner"] = p["corner"]
+            out.append(shape)
+    return out
 
 
 def template(book: dict, style: dict, title: str) -> dict:
     styles = Styles()
-    pages = [{"parent": None, "items": [x for x in (_item(i, styles) for i in page["items"]) if x is not None]} for page in book["pages"]]
+    pages = [{"parent": None, "items": [x for i in page["items"] for x in _shapes(i, styles)]} for page in book["pages"]]
+    title = _words(title)
     return {
         "id": template_id(style, title),
         "name": "%s, %s building manual" % (title, style["name"]),
@@ -97,20 +102,16 @@ def template(book: dict, style: dict, title: str) -> dict:
 
 
 def launcher(setting: str | None) -> Path | None:
-    for given in (setting, os.environ.get(ENV)):
-        if given:
-            path = Path(given).expanduser()
-            if path.is_dir():
-                path = path / ("formdesign.bat" if os.name == "nt" else "formdesign")
-            if path.is_file():
-                return path
-    found = shutil.which("formdesign")
-    return Path(found) if found else None
+    found = formdesign_link.find(setting)
+    return found.path if found and (found.core or found.image) else None
+
+
+def why_not() -> str:
+    return formdesign_link.status()["problem"] or formdesign_link.MISSING
 
 
 def data_dir() -> Path:
-    raw = os.environ.get("FORMDESIGN_DATA_DIR", "").strip()
-    return Path(raw).expanduser() if raw else Path.home() / "FormDesign"
+    return formdesign_link.data_dir()
 
 
 def install(tpl: dict) -> Path:
@@ -121,18 +122,9 @@ def install(tpl: dict) -> Path:
     return target
 
 
-def make(tool: Path, tpl: dict, pictures: list[Path], title: str, outs: list[Path]) -> dict:
-    command = [str(tool), "make", *[str(p) for p in pictures], "--template", tpl["id"], "--title", title, "--no-placeholders", "--json"]
-    for out in outs:
-        command += ["--out", str(out)]
-    done = subprocess.run(command, capture_output=True, text=True, timeout=TIMEOUT_SECONDS, cwd=str(tool.parent))
-    text = done.stdout.strip()
-    start = text.find("{")
-    try:
-        answer = json.loads(text[start:]) if start >= 0 else {}
-    except ValueError:
-        answer = {}
-    if done.returncode != 0 or not answer.get("saved"):
-        last = (done.stderr.strip() or text or "no answer").splitlines()[-1][:400]
-        raise RuntimeError("FormDesign did not lay the manual out: %s" % last)
-    return answer
+def make(book: dict, style: dict, title: str, folder: Path, endings: list[str]) -> dict:
+    """Writes the laid-out book as manual.fdes, manual.pdf or both in folder, where its pictures are read from."""
+    found = formdesign_link.find()
+    if found is None:
+        raise formdesign_link.LinkProblem(formdesign_link.MISSING)
+    return formdesign_doc.write(found, book, style, title, folder, endings)

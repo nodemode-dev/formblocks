@@ -20,7 +20,7 @@ PATHS = {
     "picture.save": ("path", "write"),
     "picture.steps": ("folder", "write"),
 }
-ASK_EVERY_TIME = frozenset({"formshot.send"})
+ASK_EVERY_TIME = frozenset({"formshot.send", "manual.open_in_formdesign"})
 _opened: set[Path] = set()
 _lock = threading.Lock()
 

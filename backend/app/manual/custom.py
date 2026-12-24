@@ -3,9 +3,11 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from urllib.parse import quote
 
 from app.core import config
-from app.manual import arrange, formdesign, styles
+from app.manual import arrange, formdesign, formdesign_look, styles
+from app.services import formdesign_link
 
 FOLDER = "manual_styles"
 ROLES = ("paper", "ink", "accent", "accent2", "muted", "tint", "dark", "light")
@@ -219,50 +221,47 @@ def sources() -> dict:
     brands = []
     for path in sorted((root / "Brands").glob("*.json")) if (root / "Brands").is_dir() else []:
         data = _json(path)
-        if data and isinstance(data.get("palette"), dict):
-            brands.append({"name": str(data.get("name") or path.stem), "file": path.stem, "palette": {k: v for k, v in data["palette"].items() if k in ROLES}})
+        if data and (isinstance(data.get("palette"), dict) or isinstance(data.get("fonts"), dict)):
+            brands.append({"name": str(data.get("name") or path.stem), "file": path.stem, "palette": formdesign_look.palette(data, False)})
     templates = []
     tpl_root = root / "Templates"
     for path in sorted(tpl_root.rglob("*.json")) if tpl_root.is_dir() else []:
-        data = _json(path)
-        if data and isinstance(data.get("palette"), dict) and data.get("id"):
+        data = None if path.name.startswith("_") else _json(path)
+        if data and data.get("id") and not str(data["id"]).startswith("formblocks-manual-"):
             templates.append({"id": str(data["id"]), "name": str(data.get("name") or data["id"]), "file": str(path.relative_to(tpl_root).as_posix())})
+    own = {t["id"] for t in templates}
+    for card in (formdesign_link.read("/api/templates") or {}).get("templates") or []:
+        if isinstance(card, dict) and card.get("id") and str(card["id"]) not in own and not str(card["id"]).startswith("formblocks-manual-"):
+            templates.append({"id": str(card["id"]), "name": str(card.get("name") or card["id"]), "file": None})
     return {"folder": str(root), "found": root.is_dir(), "brands": brands, "templates": templates[:400]}
+
+
+def _brand(root: Path, name: str) -> dict | None:
+    for path in sorted((root / "Brands").glob("*.json")) if (root / "Brands").is_dir() else []:
+        data = _json(path)
+        if data and (str(data.get("name") or path.stem) == name or path.stem == name):
+            return data
+    return None
+
+
+def _template(root: Path, tid: str) -> dict | None:
+    for path in (root / "Templates").rglob("*.json") if (root / "Templates").is_dir() else []:
+        data = _json(path)
+        if data and str(data.get("id")) == tid:
+            return data
+    return (formdesign_link.read("/api/templates/%s" % quote(tid, safe="")) or {}).get("spec")
 
 
 def from_formdesign(brand: str | None, template: str | None) -> dict:
     root = formdesign.data_dir()
-    data = None
     if brand:
-        path = root / "Brands" / ("%s.json" % slug(brand))
-        data = _json(path) if path.is_file() else None
+        data = _brand(root, brand)
         if data is None:
             raise StyleProblem("brand: FormDesign has no Brand %s in %s." % (brand, root / "Brands"))
     elif template:
-        tpl_root = root / "Templates"
-        for path in tpl_root.rglob("*.json") if tpl_root.is_dir() else []:
-            got = _json(path)
-            if got and str(got.get("id")) == template:
-                data = got
-                break
+        data = _template(root, template)
         if data is None:
-            raise StyleProblem("template: FormDesign has no template %s in %s." % (template, tpl_root))
+            raise StyleProblem("template: FormDesign has no template %s in %s. Its own templates can be used while FormDesign is open." % (template, root / "Templates"))
     else:
         raise StyleProblem("Give a FormDesign brand or template.")
-    values: dict = {}
-    palette = {k: v.lower() for k, v in (data.get("palette") or {}).items() if k in ROLES and isinstance(v, str) and HEX.match(v)}
-    if palette:
-        values["palette"] = palette
-        if "accent" in palette:
-            values["highlight"] = palette["accent"]
-    fonts = data.get("fonts") or {}
-    for role in ("display", "text"):
-        face = fonts.get(role)
-        if isinstance(face, (list, tuple)) and face:
-            values[role] = [str(face[0]), str(face[1]) if len(face) > 1 else "Regular"]
-        elif isinstance(face, str) and face:
-            values[role] = [face, "Regular"]
-    page = (data.get("page") or {}).get("size") if isinstance(data.get("page"), dict) else None
-    if isinstance(page, list) and len(page) == 2 and (data.get("page") or {}).get("unit", "pt") == "pt" and all(isinstance(v, (int, float)) and 144 <= v <= 2400 for v in page):
-        values["page"] = [float(page[0]), float(page[1])]
-    return values
+    return formdesign_look.values(data, not brand)
