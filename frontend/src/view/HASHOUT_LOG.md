@@ -32,6 +32,8 @@ Why the 3D view is the way it is. Newest entry first.
 - The Flat style and manual pictures ignore the scene: they are even light by definition.
 - Edge lines are not lit, so in a dark scene they glowed. One uniform dims them with the light on the model; it is 1 without scene lights.
 - The backgrounds are one gradient texture over the whole picture. A large picture is drawn in tiles, so each tile shows its own part of it (`tileBackdrop`), and with a frame shown the gradient sits inside the frame as it will in the picture.
+- Over a scene background the grid takes quiet colours made from that background (`gridOver`), and the lines keep the canvas opaque (`Ground.setInk` with `whole`). Without that the canvas is partly see-through along the grid, so a light theme's white page shines through as thick white lines. The person's own backgrounds still have that fault, since an untouched model must draw as before 0.33.0.
+- In Wireframe two builds of the same code can differ by 246 pixels on the house: edge lines of touching parts lie on each other, and the part that loaded last wins. The build before this one does the same.
 - The frame widens what the view shows (`CameraRig.setRoom`) without touching the lens, so `camera.get`, the reported pose and the pictures stay what they were.
 - Render Image picks one light per bounce by how much it could add there, so 8 lights are no noisier than 2 and cost one shadow ray.
 

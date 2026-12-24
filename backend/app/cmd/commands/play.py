@@ -5,6 +5,7 @@ from pathlib import Path
 from app.cmd import anim_tools
 from app.cmd.commands import picture as pictures
 from app.cmd.registry import CommandError, Param, command, precheck
+from app.doc import camera as cameras
 from app.doc import events, files
 from app.services import play
 from app.services.picture import NO_WINDOW, PictureProblem, broker
@@ -25,6 +26,7 @@ FRAME_LOOK = (
     Param("background", "string", "scene, white or transparent; scene when left out.", False, 12),
     Param("ground", "boolean", "Draw the ground grid; true when left out.", False),
     Param("view", "string", "current for the camera as the person left it, or front, back, left, right, top, bottom or corner fitted to the model; corner when left out. The macro, orbit, exploded and scatter kinds move the camera from there.", False, 12),
+    Param("camera", "string", "A camera's name (cameras.list), to draw through it instead of view; the picture takes the camera's shape when no size is given.", False, cameras.NAME_MAX),
 )
 
 
@@ -65,7 +67,12 @@ def _length(value, chosen="rain") -> float | None:
     return float(value)
 
 
-def _look(doc, width, height, background, ground, view) -> dict:
+def _look(doc, width, height, background, ground, view, camera=None) -> dict:
+    if camera is not None:
+        if view is not None:
+            raise CommandError("view and camera: give one of them, not both.")
+        size = (width, height) if width or height or pictures._pose(doc, None, camera)["ratio"] else DEFAULT_SIZE
+        return pictures._spec(doc, *size, None, background, ground, None, None, camera, short=DEFAULT_SIZE[1])
     if (width is None) != (height is None):
         raise CommandError("width and height: give both, or neither for %d by %d." % DEFAULT_SIZE)
     shown = (view or "corner").strip().lower()
@@ -152,17 +159,17 @@ def stop(doc) -> dict:
     ) + FRAME_LOOK + (ANIMATION, HOLD),
     kind="file",
 )
-def frame(doc, path: str, kind=None, at=None, width=None, height=None, background=None, ground=None, view=None, animation=None, hold=None) -> dict:
+def frame(doc, path: str, kind=None, at=None, width=None, height=None, background=None, ground=None, view=None, animation=None, hold=None, camera=None) -> dict:
     chosen = _chosen(doc, kind, animation)
     where = 0.5 if at is None else float(at)
     if not 0 <= where <= 1:
         raise CommandError("at is 0 to 1, not %g." % where)
-    data = _ask(doc, _look(doc, width, height, background, ground, view), chosen, where, {"hold": _hold(hold, chosen)})
+    data = _ask(doc, _look(doc, width, height, background, ground, view, camera), chosen, where, {"hold": _hold(hold, chosen)})
     return {**pictures._write(path, data, "path"), **anim_tools.label(chosen), "at": where}
 
 
 @precheck("play.frame")
-def frame_first(doc, path: str, kind=None, at=None, width=None, height=None, background=None, ground=None, view=None, animation=None, hold=None) -> None:
+def frame_first(doc, path: str, kind=None, at=None, width=None, height=None, background=None, ground=None, view=None, animation=None, hold=None, camera=None) -> None:
     _hold(hold, _chosen(doc, kind, animation))
     _window()
 
@@ -181,7 +188,7 @@ def frame_first(doc, path: str, kind=None, at=None, width=None, height=None, bac
     ) + FRAME_LOOK + (ANIMATION, HOLD, LENGTH),
     kind="file",
 )
-def frames(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_frames=None, width=None, height=None, background=None, ground=None, view=None, animation=None, hold=None, length=None) -> dict:
+def frames(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_frames=None, width=None, height=None, background=None, ground=None, view=None, animation=None, hold=None, length=None, camera=None) -> dict:
     chosen = _chosen(doc, kind, animation)
     pace = _speed(speed)
     held = _hold(hold, chosen)
@@ -198,7 +205,7 @@ def frames(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_f
     name = (video or "build-%s.mp4" % anim_tools.stem(chosen)).strip()
     if "/" in name or "\\" in name or not name.lower().endswith(".mp4"):
         raise CommandError("video is a file name ending in .mp4, without a folder.")
-    spec = _look(doc, width, height, background, ground, view)
+    spec = _look(doc, width, height, background, ground, view, camera)
     return render_video(doc, where, chosen, pace, rate, spec, name, keep_frames, held, seconds)
 
 
@@ -239,7 +246,7 @@ def render_video(doc, where: Path, chosen: str | dict, pace: float, rate: int, s
 
 
 @precheck("play.frames")
-def frames_first(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_frames=None, width=None, height=None, background=None, ground=None, view=None, animation=None, hold=None, length=None) -> None:
+def frames_first(doc, folder: str, kind=None, speed=None, fps=None, video=None, keep_frames=None, width=None, height=None, background=None, ground=None, view=None, animation=None, hold=None, length=None, camera=None) -> None:
     chosen = _chosen(doc, kind, animation)
     _speed(speed)
     _hold(hold, chosen)

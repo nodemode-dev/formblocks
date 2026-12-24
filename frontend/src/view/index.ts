@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import './viewport.css';
 import { onReturn } from '../io/live';
-import { tileBackdrop } from './backdrop';
+import { gridOver, tileBackdrop } from './backdrop';
 import { CameraRig } from './camera';
 import { bindCameraLink } from './camera-link';
 import { cameraMoved, clickPart, doubleClickEmpty, dropPort, hidePort, openMenuAt, type DropPort } from './click-hub';
@@ -511,6 +511,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     gradient?.dispose();
     gradient = null;
     const backdrop = scenes.backdrop();
+    ground.setInk(backdrop ? { ...ink, ...gridOver(backdrop.floor) } : ink, backdrop !== null);
     if (backdrop) scene.background = backdrop.texture;
     else if (display.background === 'white') scene.background = new THREE.Color(0xffffff);
     else if (display.background === 'solid') scene.background = new THREE.Color(display.colour);
@@ -560,7 +561,6 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const themeWatch = new MutationObserver(() => {
     ink = readInk(host);
     paintBackground();
-    ground.setInk(ink);
     model.setInk(ink);
     ghost.setInk(ink);
     handles.setInk(ink);

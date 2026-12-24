@@ -18,6 +18,10 @@ Living record of decisions and removed context for the engine, newest first. Rea
 - The first camera move has no blend: a video should not begin with a sweep from wherever the view was.
 - An orbit's distance of 1 leaves room round the sphere that holds the model, so finished models stand at 0.95. Less would cut a tall one.
 - `play.frames` draws one picture for a whole hold. That is right for saved animations too, because their end hold begins only when the last camera move is over.
+## Setups tuned by eye, Play Build through a camera · 0.33.0 (app/doc/lights.py, app/cmd/commands/play.py)
+
+- The setups' powers and ambient were reasoned before anything drew them. Seen on a 95 part house, plain, realistic and rendered, most were too dark: blue and red bricks give back little light, so a warm sun alone turned a blue roof black. Every ambient but the stage's and the night's went up, the sun and the evening sky are paler, and the night lamp stands lower and nearer so it reads as a lamp.
+- `play.frame` and `play.frames` take `camera` as `picture.save` does. It is a second way to say where to look, so `view` and `camera` together are refused.
 
 ## One Exports folder on phones and tablets, and iOS beside Android · 0.30.0 (app/services/export_place.py, app/routers/exports.py, app/core/config.py, app/doc/export.py; ticket 42)
 

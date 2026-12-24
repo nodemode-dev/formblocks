@@ -67,6 +67,14 @@ export class Backdrops {
   }
 }
 
+/** Grid colours that stay quiet over a background, whatever the theme's own are. */
+export function gridOver(floor: THREE.Color): { background: THREE.Color; grid: THREE.Color; gridStrong: THREE.Color } {
+  const light = floor.r + floor.g + floor.b > 0.9;
+  const to = new THREE.Color(light ? 0x000000 : 0xffffff);
+  const at = (k: number): THREE.Color => floor.clone().lerp(to, k);
+  return { background: floor.clone(), grid: at(light ? 0.18 : 0.03), gridStrong: at(light ? 0.4 : 0.09) };
+}
+
 /** Shows only the part of a background that one tile of a larger picture holds; no tile shows all of it. */
 export function tileBackdrop(background: unknown, tile: { width: number; height: number; x: number; y: number; w: number; h: number } | null): void {
   if (!(background instanceof THREE.Texture)) return;
