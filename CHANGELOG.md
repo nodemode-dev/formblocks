@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.35.0 · 2026-12-24
+
+The thirty-fifth version makes FormBlocks easier to start with and yours to arrange: a first build guide, a bar for what is selected, panels and workspaces of your own, and buttons over the view that you can move.
+
+Added
+
+- **First Build Guide:** five short steps from an empty grid to a model that builds itself. Each step points at the control to use, moves on when you have done it, or does it for you.
+- **A bar for what is selected** at the top of the view: Colour, Turn, Tip, Up, Down, Duplicate, Join, Hide, Group, Delete and More. While you hold a part, the same place tells you what to do next and says when there is no room.
+- **Arrange View Buttons:** drag the view cube, the selection bar, the stick, the touch keys and the other buttons over the view to where they suit your hands. They snap to the edges and to each other and never overlap. Set their size and opacity, or hide what you do not use. Computers, tablets and phones each remember their own places, also for upright and sideways.
+- **Panels of your own:** New Panel makes a panel with buttons for any command, favourite parts, colours and a note. A right click on a command adds it to a panel or to the tool rail.
+- **Your tool rail:** choose its tools and their order, the side it stands on, and whether names show.
+- **Saved workspaces:** keep the panels, the tool rail and what shows on the view under a name, and carry them to another computer in a file.
+- **What Shows on the View:** a switch each for the tool rail, selection bar, view cube, layout buttons, touch keys and the rest, for each workspace.
+- **Help where you are:** What Can I Do Here (F1) offers four things to try in the open workspace and shows where they are. Keys and Gestures (?) has every key on one page.
+- **Share:** one menu for pictures, videos, manuals, 3D files, parts lists and sending to FormShot.
+- **For agents:** new commands `workspace.export` and `workspace.import`, and the settings `my_panels`, `tool_rail`, `view_shows`, `view_buttons` and `my_workspaces`.
+
+Changed
+
+- On a tablet the selection bar has the top row of the view to itself and the view cube stands below it. On a phone the view buttons stand under the cube, and Parts and Colours are at the top left.
+- The touch keys stand low beside the stick, off the model, and are away while nothing is selected or held.
+- On narrow windows the side panels are drawers in every workspace. On a phone they rise from the bottom.
+- The status bar holds Snap, Grid, Angle and one Building Rules menu, with a sentence for each rule, in place of ten switches.
+- New, Open and Save show their names where there is room, and Undo and Redo stand beside them.
+- Details shows units and explains each row. Categories have pictures, and empty panels say what to do next.
+- Plainer names: Paint has one name everywhere, and Transform Space is now Move Along the Part. Keys and command names for agents are as they were.
+- The tool rail is hidden at first in Animate and Manual, where its tools have no use.
+
+Fixed
+
+- A tap with a held part puts it where you tap. It did nothing before, or used the last place your finger had slid to.
+- A model opened without a saved camera is shown whole. It could open close up and cropped.
+- Muted and accent text is easier to read in the FORM-DARK, Dark and Light themes.
+- The top bar no longer runs past the edge of a narrow window.
+
 ## v0.34.0 · 2026-12-24
 
 The thirty-fourth version turns building manuals into a workspace: see every page as it will print, move and size anything on it, call out details, and open the result in FormDesign.

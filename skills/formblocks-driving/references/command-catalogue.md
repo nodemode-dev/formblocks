@@ -4,15 +4,15 @@ Written by `./formblocks agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 238 tools an agent sees, each with whether it only reads.
-- Commands: the 231 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 240 tools an agent sees, each with whether it only reads.
+- Commands: the 233 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
 | Tool | Reads only | What it does |
 | --- | --- | --- |
 | `formblocks_execute` | no | Run any command by name with a JSON object of its parameters, for example {command: 'part.place', params: {part: '3001', colour: 4, position: [0, 0, 0]}}. formblocks_list_commands gives the names and parameters. Returns {ok, command, result, revision}. Prefer the command's own cmd_* tool, whose hints say what it changes. |
-| `formblocks_folders` | yes | List the folders an outside agent may use: the open model's folder and the agent folder in the data folder (created private to this user). model.open, model.insert and parts.favourites_import read, and model.save_as, model.export, parts.list_save, parts.favourites_export, picture.save and picture.steps write, only there; a write never replaces an existing file. |
+| `formblocks_folders` | yes | List the folders an outside agent may use: the open model's folder and the agent folder in the data folder (created private to this user). model.open, model.insert, parts.favourites_import and workspace.import read, and model.save_as, model.export, parts.list_save, parts.favourites_export, workspace.export, picture.save and picture.steps write, only there; a write never replaces an existing file. |
 | `formblocks_get_doc` | yes | Read the whole open model: {model: {main, submodels, data}, selection, step, steps, submodel, editing, path, kind, dirty, undo, redo, revision}, each submodel with its steps and placements (id, part, colour, position, rotation, hidden). The revision rises with every change, undo and redo included. |
 | `formblocks_list_commands` | yes | List the command catalogue: each command's name, title, one-sentence summary, typed parameters, its kind (read, view, change, file or setting), and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word. |
 | `formblocks_redo` | no | Redo changes that formblocks_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}. |
@@ -248,6 +248,8 @@ Written by `./formblocks agents sync` from the engine's command catalogue; never
 | `cmd_views_move` | no | Put a saved view at another place in the list, counted from 1. One undo step. Changes the model; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_views_rename` | no | Give a saved view a new name. One undo step. Changes the model; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_views_save` | no | Keep the camera as it is under a name, in the project file with the model: View 1, View 2 and so on when no name is given. One undo step. Changes the model; one undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_workspace_export` | no | Write the person's saved workspaces and their own panels to one JSON file, to keep as a backup or to import on another computer. With name, only that saved workspace and the panels of the person's own that it shows. Opens, starts or writes a model file; not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_workspace_import` | no | Read a file that workspace.export wrote and add its workspaces and panels to the person's own. Nothing they have is changed or removed: one with a name already taken gets a number after it, and one already there exactly as it is in the file is left out. A command or panel this FormBlocks does not have is left out and counted in skipped. Changes a setting the person keeps; not an undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_workspace_show` | yes | Show one of the window's workspaces to the person: build to place parts, scene for lights, cameras and display, animate to play the build, manual for the building manual. The model, the selection and the camera stay as they are. Only reads. |
 
 ## Commands
@@ -484,4 +486,6 @@ Written by `./formblocks agents sync` from the engine's command catalogue; never
 | `views.move` | Move Saved View | no | `name` (string), `to` (integer) | Put a saved view at another place in the list, counted from 1. One undo step. |
 | `views.rename` | Rename Saved View | no | `name` (string), `to` (string) | Give a saved view a new name. One undo step. |
 | `views.save` | Save This View | no | `name` (string, optional), `replace` (boolean, optional) | Keep the camera as it is under a name, in the project file with the model: View 1, View 2 and so on when no name is given. One undo step. |
+| `workspace.export` | Export Workspaces | no | `path` (string), `name` (string, optional) | Write the person's saved workspaces and their own panels to one JSON file, to keep as a backup or to import on another computer. With name, only that saved workspace and the panels of the person's own that it shows. |
+| `workspace.import` | Import Workspaces | no | `path` (string) | Read a file that workspace.export wrote and add its workspaces and panels to the person's own. Nothing they have is changed or removed: one with a name already taken gets a number after it, and one already there exactly as it is in the file is left out. A command or panel this FormBlocks does not have is left out and counted in skipped. |
 | `workspace.show` | Show Workspace | yes | `name` (string) | Show one of the window's workspaces to the person: build to place parts, scene for lights, cameras and display, animate to play the build, manual for the building manual. The model, the selection and the camera stay as they are. |

@@ -241,6 +241,8 @@
       "cmd_views_move",
       "cmd_views_rename",
       "cmd_views_save",
+      "cmd_workspace_export",
+      "cmd_workspace_import",
       "cmd_workspace_show"
     ],
     "read_only": [
@@ -434,7 +436,9 @@
       "cmd_views_delete",
       "cmd_views_move",
       "cmd_views_rename",
-      "cmd_views_save"
+      "cmd_views_save",
+      "cmd_workspace_export",
+      "cmd_workspace_import"
     ],
     "transports": [
       "stdio",
