@@ -1039,6 +1039,17 @@ Decided in 0.31.0. It replaces the fixed right column of 1.2; what a person had 
 - A frame over the view shows the edge of the picture a camera with a shape takes, dims what is outside, and may show thirds and centre lines. The view shows more than the lens while it is there; the camera and its numbers stay the same, and what is in the frame is what `picture.save` with that `camera` writes. [our own design]
 - `play.frame` and `play.frames` take `camera`, a camera's name, to draw through it instead of `view`, in its shape when no size is given. [our own design]
 
+### 15.8 The Scene workspace (decided in 0.33.0)
+
+- The Scene workspace has, at the left, Ready-made lighting (a drawn card for each setup of 15.6e, the one in use marked) and, as two tabs, Lights and Cameras; at the right Settings; at the bottom a small picture through each camera, Add camera, Save Picture and Render Image. [our own design]
+- Settings shows the chosen light, the chosen camera, or, with neither chosen, the scene: its settings (15.7a) and the choices of Display (15.6b) that matter here. D and the Display button lead there in this workspace. Sliders show their change in the view while dragged and send one command, one undo step, when let go. [our own design]
+- Lights and cameras stand in the 3D view as round marks of one size on the screen, a light's in its own colour, dimmed when off, with a thin shape that shows where each points. A light outside the view waits at its edge, on the side where it is. Press a mark to choose it, drag it to move it, or use the three arrows of the chosen one. The round target of the chosen one is dragged onto what it should point at. Esc during a drag puts it back; Delete removes the chosen one when no part is selected; a click on nothing chooses the scene again. Parts are picked as elsewhere. [our own design]
+- The marks are never in a picture, a video, Play Build or a thumbnail. They show in the Scene workspace, and in Build when the person turns that on; this choice is the window's, not the model's. [our own design]
+- Where it stands: a round pad seen from above, with the front at the bottom and a small arrow where the person looks from. The dot's side is the side the light or camera stands on, the middle is straight above, the rim level with what it points at. Height and distance have sliders, and Exact place takes numbers in LDU. [our own design]
+- Look Through shows the view through a camera, with a bar that names it. The view is held: turning, panning and zooming do nothing but point at the switch "Move the camera with the view"; with that on, the camera takes each new view, one undo step each. Changes of the lens, roll, place and shape show at once. Done, Esc or leaving the workspace goes back to the view from before; going to another view by a key, the cube or an agent ends it there. While looking through a camera, Save Picture and Render Image take its view, shape and blur. [our own design]
+- The lens is given in millimetres and as Wide (24), Normal (50) and Close-up (85). Background blur is a strength from 0 to 100 percent, which is an f-number of 32 at the least and 1 at the most; "Sharp on selected part" sets the focus distance to the middle of the selection. [our own design]
+- Cameras and saved views are one list. The view menu (15.6) calls them cameras: Add camera from this view, Rename a camera, Delete a camera. [our own design]
+
 ## 16. Undo and redo
 
 ### 16.1 What the person can do

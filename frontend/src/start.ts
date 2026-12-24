@@ -18,6 +18,7 @@ import './ui/interface-size';
 import './ui/overlaps';
 import './ui/workspace-switch';
 import './ui/animate';
+import './ui/scene';
 import './dock-adapter';
 import './ui/topbar-fit';
 import { claimKey } from './io/api';

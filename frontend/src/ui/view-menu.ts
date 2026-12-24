@@ -1,41 +1,27 @@
 import './view-menu.css';
-import { api } from '../io/api';
 import { catalogue } from '../io/catalogue';
 import { settings } from '../io/settings';
 import { viewExtras } from '../view/extras';
-import { cameraReported } from './camera-sync';
 import { commands } from './commands';
 import { docStore } from './doc-store';
 import { el, setAttr } from './dom';
 import { icon } from './icons';
-import { notice } from './notice';
 import { closeRowMenu, openRowMenu, rule, type RowAction } from './row-menu';
 import { invoke, runCommand } from './run';
+import { newCamera } from './scene/lists';
+import { lookThrough } from './scene/look-through';
+import { choose, scene } from './scene/store';
+import { SC } from './scene-strings';
 import { onShellMounted } from './shell';
 import { fadeOn } from './step-strip';
 import { viewport } from './model-view';
 import { LAYOUT_COMMANDS } from './view-keys';
-import { S, fill } from './strings';
+import { S } from './strings';
+import { workspace } from './workspaces';
 
 const T = S.viewMenu;
 const PRESETS = ['view.iso', 'view.front', 'view.back', 'view.left', 'view.right', 'view.top', 'view.bottom'];
 const GAP = 4;
-
-interface Saved { place: number; name: string }
-
-let saved: Saved[] = [];
-let asked = 0;
-
-async function refreshSaved(): Promise<void> {
-  const mine = ++asked;
-  try {
-    const answer = await api.run('views.list');
-    const views = (answer.result as { views?: Saved[] } | null)?.views;
-    if (mine === asked && Array.isArray(views)) saved = views.filter((v) => typeof v.name === 'string');
-  } catch {
-    return;
-  }
-}
 
 const mark = (on: boolean): string => (on ? 'check' : 'blank');
 
@@ -46,7 +32,7 @@ function windowItem(id: string, ic: string, label?: string, on?: boolean): RowAc
 
 function form(name: string, label: string, ic: string): RowAction {
   return {
-    id: `form:${name}`, label, icon: ic, enabled: saved.length > 0,
+    id: `form:${name}`, label, icon: ic, enabled: scene().cameras.length > 0,
     run: () => {
       const c = catalogue.all().find((x) => x.name === name);
       if (c) invoke(c);
@@ -54,16 +40,10 @@ function form(name: string, label: string, ic: string): RowAction {
   };
 }
 
-async function saveView(): Promise<void> {
-  await cameraReported();
-  try {
-    const answer = await api.run('views.save');
-    const name = (answer.result as { saved?: string } | null)?.saved;
-    if (name) notice(fill(T.saved, { name }), 'ok');
-  } catch {
-    await runCommand('views.save');
-  }
-  await refreshSaved();
+function goTo(name: string): void {
+  if (workspace() !== 'scene') { void runCommand('views.goto', { name }); return; }
+  choose({ what: 'camera', name });
+  lookThrough(name);
 }
 
 function items(): RowAction[] {
@@ -84,10 +64,10 @@ function items(): RowAction[] {
     rule('layout'),
     ...LAYOUT_COMMANDS.map(([layout, id]) => windowItem(id, 'blank', undefined, viewport()?.layout() === layout)),
     rule('saved'),
-    ...saved.map((v): RowAction => ({ id: `saved:${v.name}`, label: v.name, icon: 'view', hint: T.goHint, run: () => { void runCommand('views.goto', { name: v.name }); } })),
-    { id: 'saved.new', label: T.save, icon: 'add', hint: T.saveHint, enabled: docStore.ready, run: () => { void saveView(); } },
-    form('views.rename', T.rename, 'blank'),
-    form('views.delete', T.remove, 'blank'),
+    ...scene().cameras.map((c): RowAction => ({ id: `saved:${c.name}`, label: c.name, icon: 'camera', hint: SC.cameras.go, run: () => goTo(c.name) })),
+    { id: 'saved.new', label: SC.cameras.add, icon: 'cameraAdd', hint: T.saveHint, enabled: docStore.ready, run: newCamera },
+    form('views.rename', SC.cameras.rename, 'blank'),
+    form('views.delete', SC.cameras.remove, 'blank'),
     rule('snap'),
     windowItem('snap.toggle', 'snap', T.snap, value.snap),
     windowItem('overlap.toggle', 'overlap', T.overlap, value.overlap),
@@ -132,9 +112,4 @@ onShellMounted(({ hosts }) => {
     e.preventDefault();
     if (!open) show();
   });
-
-  void refreshSaved();
-  docStore.onChange((c) => { if (c.reset || c.changes?.order || c.before?.path !== docStore.state.path) void refreshSaved(); });
-  button.addEventListener('pointerenter', () => { if (!open) void refreshSaved(); });
-  button.addEventListener('focus', () => { if (!open) void refreshSaved(); });
 });

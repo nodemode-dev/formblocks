@@ -6,7 +6,7 @@ import { docStore } from './doc-store';
 import { el, q, setDisabled, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { notice, noticeError } from './notice';
-import { SIDE_MAX, SIDE_MIN, drawn, viewSize, writePicture, type PictureSpec } from './picture-core';
+import { SIDE_MAX, SIDE_MIN, drawn, inShape, pictureEye, viewSize, writePicture, type PictureSpec } from './picture-core';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
 import '../styles/picture.css';
@@ -128,7 +128,7 @@ class PictureDialog extends Dialog {
 
   private sizeNow(): { width: number; height: number } | null {
     const choice = picked<SizeChoice>(this.sizes, 'pic-size');
-    if (choice !== 'custom') return viewSize(SCALE[choice] ?? 1);
+    if (choice !== 'custom') return inShape(viewSize(SCALE[choice] ?? 1));
     const w = Number(this.width.value);
     const h = Number(this.height.value);
     const ok = (n: number): boolean => Number.isInteger(n) && n >= SIDE_MIN && n <= SIDE_MAX;
@@ -149,7 +149,7 @@ class PictureDialog extends Dialog {
     }
     if (!this.busy) setText(this.note, size ? '' : fill(T.badSize, { min: SIDE_MIN, max: SIDE_MAX }));
     for (const b of [this.save, this.copy, this.each]) setDisabled(b, !size || this.busy);
-    this.onFrame(size && this.isOpen ? size.width / size.height : null);
+    this.onFrame(size && this.isOpen && (custom || !pictureEye()) ? size.width / size.height : null);
   }
 
   private spec(step: PictureSpec['step']): PictureSpec | null {
@@ -159,7 +159,7 @@ class PictureDialog extends Dialog {
     const k: Kept = { size: choice, width: Number(this.width.value), height: Number(this.height.value), background: picked<Background>(this.backgrounds, 'pic-bg'), ground: this.ground.checked, step: picked<StepChoice>(this.steps, 'pic-step') };
     if (choice !== 'custom') { k.width = kept().width; k.height = kept().height; }
     store(KEY, JSON.stringify(k));
-    return { ...size, background: k.background, ground: k.ground, step, view: 'current' };
+    return { ...size, background: k.background, ground: k.ground, step, view: 'current', pose: pictureEye()?.pose ?? null };
   }
 
   private chosenStep(): PictureSpec['step'] {

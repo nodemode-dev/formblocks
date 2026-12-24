@@ -14,6 +14,7 @@ import { CP } from './ui/path-strings';
 import { PL } from './ui/play-strings';
 import { RL } from './ui/rail-strings';
 import { R } from './ui/render-strings';
+import { SC } from './ui/scene-strings';
 import { SM } from './ui/submodel-strings';
 import { TK } from './ui/touch-strings';
 import { W } from './ui/workspace-strings';
@@ -28,6 +29,7 @@ void startLanguage()
       W, PL, DP,
       AN,
       CP,
+      SC,
       WORDS, STRINGS,
     ]) translateStrings(s);
   })

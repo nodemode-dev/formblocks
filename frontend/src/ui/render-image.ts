@@ -10,7 +10,7 @@ import { docStore } from './doc-store';
 import { el, q, setDisabled, setHidden, setText } from './dom';
 import { icon } from './icons';
 import { notice, noticeError } from './notice';
-import { SIDE_MAX, SIDE_MIN, writePicture, type PictureSpec } from './picture-core';
+import { SIDE_MAX, SIDE_MIN, inShape, pictureEye, writePicture, type PictureSpec } from './picture-core';
 import { R } from './render-strings';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
@@ -96,8 +96,9 @@ class RenderDialog extends Dialog {
 
   show(): void {
     const d = displayNow();
-    this.width.value = String(d.render_width);
-    this.height.value = String(d.render_height);
+    const size = inShape({ width: d.render_width, height: d.render_height });
+    this.width.value = String(size.width);
+    this.height.value = String(size.height);
     this.samples.value = String(d.render_samples);
     const bg = this.backgrounds.querySelector<HTMLInputElement>(`input[value="${this.background() || 'scene'}"]`);
     if (bg) bg.checked = true;
@@ -159,8 +160,11 @@ class RenderDialog extends Dialog {
     if (!/\.png$/i.test(path)) path = `${path}.png`;
     this.path.dataset.auto = '0';
     const d = displayNow();
-    if (d.render_width !== v.width || d.render_height !== v.height || d.render_samples !== v.samples) setDisplay({ render_width: v.width, render_height: v.height, render_samples: v.samples });
-    const spec: TraceSpec = { ...v, background: this.background() || 'scene', ground: this.ground.checked, view: 'current' };
+    const eye = pictureEye();
+    if (eye?.ratio) {
+      if (d.render_samples !== v.samples) setDisplay({ render_samples: v.samples });
+    } else if (d.render_width !== v.width || d.render_height !== v.height || d.render_samples !== v.samples) setDisplay({ render_width: v.width, render_height: v.height, render_samples: v.samples });
+    const spec: TraceSpec = { ...v, background: this.background() || 'scene', ground: this.ground.checked, view: 'current', pose: eye?.pose ?? null };
     this.close();
     try {
       const blob = await renderView(spec);

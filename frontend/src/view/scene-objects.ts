@@ -142,7 +142,7 @@ export class SceneObjects {
     this.aim.hidden = true;
     this.layer.append(this.aim);
     h.canvas.append(this.layer);
-    this.full = { pyramid: this.wire('pyramid', this.bright), box: this.wire('box', this.bright), cone: this.wire('cone', this.bright), line: this.wire('line', this.thin), ball: this.wire('ball', this.thin) };
+    this.full = { pyramid: this.wire('pyramid', this.bright), box: this.wire('box', this.bright), cone: this.wire('cone', this.thin), line: this.wire('line', this.thin), ball: this.wire('ball', this.thin) };
     for (const part of Object.values(this.full)) part.visible = false;
     this.group.add(...Object.values(this.full));
     h.scene.add(this.group);
@@ -213,6 +213,7 @@ export class SceneObjects {
       this.badges.delete(key);
     }
     this.wantedAt = '';
+    this.h.rig.keepDeep(look.shown ? look.marks.filter((m) => m.thing.what === 'light' || sameThing(m.thing, look.chosen)).map((m) => new THREE.Vector3().fromArray(m.position)) : []);
     this.h.invalidate();
   }
 
@@ -247,6 +248,10 @@ export class SceneObjects {
     this.h.invalidate();
   }
 
+  get dragging(): boolean {
+    return this.held !== null || this.handles.held;
+  }
+
   pressedNothing(): void {
     if (this.look.shown && this.look.chosen) this.port?.choose(null);
   }
@@ -261,7 +266,7 @@ export class SceneObjects {
     const chosen = this.chosen();
     for (const { node, wire, mark } of this.badges.values()) {
       const place = this.placeOf(mark);
-      const inside = mark.thing.what === 'camera' && mark.thing.name === this.look.through;
+      const inside = this.within(mark, place);
       const at = this.onScreen(place.position, width, height);
       const pinned = mark.thing.what === 'light' || mark === chosen;
       const show = !inside && (at.inside || pinned);
@@ -291,8 +296,8 @@ export class SceneObjects {
 
   private frameChosen(chosen: SceneMark | null, width: number, height: number): void {
     for (const part of Object.values(this.full)) part.visible = false;
-    const through = chosen?.thing.what === 'camera' && chosen.thing.name === this.look.through;
-    const place = chosen && !through ? this.placeOf(chosen) : null;
+    const at = chosen ? this.placeOf(chosen) : null;
+    const place = chosen && at && !this.within(chosen, at) ? at : null;
     const aims = !!place && chosen?.kind !== 'point';
     if (this.aim.hidden === aims) this.aim.hidden = !aims;
     if (!chosen || !place) {
@@ -306,9 +311,9 @@ export class SceneObjects {
     if (aims) this.stand(this.full.line, place, chosen.up, 1, 1, far);
     if (chosen.range > 0 && chosen.kind !== 'sun' && chosen.kind !== 'camera') this.stand(this.full.ball, place, chosen.up, chosen.range, chosen.range, chosen.range);
     if (aims) {
-      const at = this.onScreen(place.target, width, height);
-      this.aim.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
-      this.aim.classList.toggle('is-away', !at.inside);
+      const spot = this.onScreen(place.target, width, height);
+      this.aim.style.transform = `translate(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px)`;
+      this.aim.classList.toggle('is-away', !spot.inside);
     }
     if (this.handles.held) return;
     const reach = this.pixel(place.position, height) * ARROWS_PX;
@@ -321,6 +326,13 @@ export class SceneObjects {
   private chosen(): SceneMark | null {
     const c = this.look.chosen;
     return c ? this.badges.get(keyOf(c))?.mark ?? null : null;
+  }
+
+  /** The eye is in this camera, so its mark would only stand in the way. */
+  private within(mark: SceneMark, place: ScenePlace): boolean {
+    if (mark.thing.what !== 'camera') return false;
+    const { camera, distance } = this.h.rig;
+    return mark.thing.name === this.look.through || camera.position.distanceTo(v.fromArray(place.position)) < distance * 0.04;
   }
 
   private placeOf(mark: SceneMark): ScenePlace {

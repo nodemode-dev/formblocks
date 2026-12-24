@@ -46,9 +46,13 @@ const flip = (key: 'style', on: Display['style']): void => {
 };
 
 let panelOpen: (() => void) | null = null;
+let elsewhere: () => boolean = () => false;
+
+/** Lets a workspace that holds these settings in a panel of its own show that instead; fn answers whether it did. */
+export function setDisplayPlace(fn: () => boolean): void { elsewhere = fn; }
 
 commands.add(
-  { id: 'view.displayPanel', title: T.panel.title, summary: T.panel.summary, group: S.group.view, icon: 'shading', keys: 'D', run: () => panelOpen?.() },
+  { id: 'view.displayPanel', title: T.panel.title, summary: T.panel.summary, group: S.group.view, icon: 'shading', keys: 'D', run: () => { if (!elsewhere()) panelOpen?.(); } },
   { id: 'view.wireframe', title: T.wireframe.title, summary: T.wireframe.summary, group: S.group.view, icon: 'cube', keys: 'W', run: () => flip('style', 'wireframe') },
   { id: 'view.xray', title: T.xray.title, summary: T.xray.summary, group: S.group.view, icon: 'eye', keys: 'X', run: () => flip('style', 'xray') },
   { id: 'view.edges', title: T.edges.title, summary: T.edges.summary, group: S.group.view, icon: 'outline', keys: 'E', run: () => setDisplay({ style: displayNow().style === 'shaded' ? 'edges' : 'shaded' }) },
@@ -99,7 +103,7 @@ ${rows}
   };
   const closed = (): boolean => panel.hidden !== false;
   panelOpen = () => show(closed());
-  button.addEventListener('click', () => show(closed()));
+  button.addEventListener('click', () => { if (!closed() || !elsewhere()) show(closed()); });
   panel.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('.ui-display-more')) { show(false); return; }
     if ((e.target as HTMLElement).closest('.ui-display-close')) { show(false); button.focus(); return; }

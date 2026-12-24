@@ -37,6 +37,7 @@ export class CameraRig {
   blocked: (() => void) | null = null;
   private room = 1;
   private frameShape: number | null = null;
+  private deep: THREE.Vector3[] = [];
   private width = 1;
   private height = 1;
   private centre = new THREE.Vector3();
@@ -73,6 +74,13 @@ export class CameraRig {
     this.frameShape = shape;
     if (next === this.room) return;
     this.room = next;
+    this.apply();
+  }
+
+  /** Points beside the model that must not be cut off by the camera's near and far planes. */
+  keepDeep(points: THREE.Vector3[]): void {
+    if (!points.length && !this.deep.length) return;
+    this.deep = points;
     this.apply();
   }
 
@@ -262,6 +270,11 @@ export class CameraRig {
       cam.position.set(0, 0, back).applyQuaternion(this.turn).add(this.target);
       cam.near = Math.max(0.5, back - spread * 2);
       cam.far = back + spread * 2 + reach;
+    }
+    for (const p of this.deep) {
+      const depth = this.v.copy(p).sub(cam.position).dot(this.w.set(0, 0, -1).applyQuaternion(this.turn));
+      cam.near = this.orthographic ? Math.min(cam.near, depth - this.radius * 0.2) : Math.min(cam.near, Math.max(0.5, this.distance * 0.002, depth * 0.6));
+      cam.far = Math.max(cam.far, depth * 1.1);
     }
     cam.updateProjectionMatrix();
     this.shape(cam, this.distance);
