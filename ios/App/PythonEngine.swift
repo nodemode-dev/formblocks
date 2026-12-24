@@ -31,6 +31,19 @@ final class PythonEngine: @unchecked Sendable {
         }
     }
 
+    /// The engine's script that puts the window's own settings back and keeps them. A page that loads without it still
+    /// works and only starts with first values, so a failure is an empty text.
+    func windowScript(_ done: @escaping (String) -> Void) {
+        worker.run {
+            var script = ""
+            if case .success(let text) = PythonEngine.call("window_script") {
+                script = text
+            }
+            let ready = script
+            DispatchQueue.main.async { done(ready) }
+        }
+    }
+
     func stop() {
         worker.run {
             _ = PythonEngine.call("stop")
@@ -50,7 +63,7 @@ final class PythonEngine: @unchecked Sendable {
         } catch {
             return .failure(Failure(text: error.localizedDescription))
         }
-        return address(from: call("start", home.path, Files.documents.path, "{}"))
+        return address(from: call("start", home.path, Files.documents.path))
     }
 
     private static func call(_ function: String, _ first: String? = nil, _ second: String? = nil, _ third: String? = nil) -> Result<String, Failure> {

@@ -51,9 +51,13 @@ enum Files {
     }
 
     /// A model the person picked or tapped. One that is already in the app's own folder is opened where it is; any
-    /// other is copied into the Opened folder first, so the original is never changed.
-    static func bringIn(_ url: URL) -> URL? {
-        guard kinds.contains(url.pathExtension.lowercased()) else { return nil }
+    /// other is copied into the Opened folder first, so the original is never changed. The window's own open sheet also
+    /// takes the .json files FormBlocks saves (presets, workspaces, favourites); they are only read once, so their copy
+    /// goes where iOS clears up by itself.
+    static func bringIn(_ url: URL, picked: Bool = false) -> URL? {
+        let kind = url.pathExtension.lowercased()
+        let once = picked && kind == "json"
+        guard once || kinds.contains(kind) else { return nil }
         let scoped = url.startAccessingSecurityScopedResource()
         defer {
             if scoped {
@@ -64,7 +68,7 @@ enum Files {
         if isInside(url, documents) && !handedOver {
             return exists(url) ? url : nil
         }
-        let opened = documents.appendingPathComponent("Opened")
+        let opened = once ? FileManager.default.temporaryDirectory.appendingPathComponent("Imports") : documents.appendingPathComponent("Opened")
         var kept: URL?
         var refused: NSError?
         NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &refused) { readable in

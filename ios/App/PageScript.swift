@@ -1,15 +1,13 @@
 import Foundation
 
-/// What the page is given before its own first script runs: shell.js with this run's facts, and the window's settings.
+/// What the page is given before its own first script runs: shell.js with this run's facts. The window's own settings come
+/// from the engine's script, which runs before it.
 enum PageScript {
-    private static let largest = 8 * 1024 * 1024
-
     static func whole(address: PythonEngine.Address, form: String, keyboard: Bool) -> String {
         let facts: [String: Any] = [
             "origin": address.origin,
             "token": address.key,
-            "platform": platform(form: form, keyboard: keyboard),
-            "saved": saved()
+            "platform": platform(form: form, keyboard: keyboard)
         ]
         return "\(source)(\(json(facts)));"
     }
@@ -27,22 +25,8 @@ enum PageScript {
         "(function f(n) { if (window.__formblocksOpen) window.__formblocksOpen(\(json(paths))); else if (n < 120) setTimeout(function () { f(n + 1); }, 250); })(0);"
     }
 
-    static func keep(_ entries: [String: String]) {
-        guard let data = try? JSONEncoder().encode(entries), data.count <= largest else { return }
-        try? data.write(to: store, options: .atomic)
-    }
-
     private static func platform(form: String, keyboard: Bool) -> [String: Any] {
         ["os": "ios", "form": form, "keyboard": keyboard]
-    }
-
-    private static var store: URL {
-        Files.home.appendingPathComponent("window-store.json")
-    }
-
-    private static func saved() -> [String: String] {
-        guard let data = try? Data(contentsOf: store) else { return [:] }
-        return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
     }
 
     private static let source: String = {

@@ -2,6 +2,15 @@
 
 Living record of decisions for FormBlocks for iPhone and iPad, newest first. Read before editing.
 
+## Fitted to the window of 0.36.0 · 0.36.0 (App/WebHost.swift, App/PythonEngine.swift, App/PageScript.swift, App/shell.js, App/Bridge.swift, App/Files.swift)
+
+- The window's settings have one keeper, the engine (`formblocks_ios.window_script()`), as on Android. The copy in `shell.js`, the `storeSave` message and the app's own `window-store.json` are gone: two keepers would each put their own older settings back. This replaces what the entry below says about the page's store. A new script is asked for at each load, also after iOS ended the page's process, since its entries are those of that moment; a reload may run the same one again, because it puts settings back only once.
+- `start` takes the two folders and nothing else. The engine finds its last port itself.
+- The open sheet took models only, so an animation preset, a workspace or favourites file could be saved but never opened again. It takes `.json` now, as Android's does. Such a file is read once, so its copy goes to the temporary folder and not beside the person's models in `Opened`.
+- `isIdleTimerDisabled` is set back at each load, so a page that ended in the middle of a recording does not leave the screen on for good.
+- The web view needed no change for the drawers of narrow windows. Tried in a desktop browser at iPhone and iPad sizes with the height taken away as the keyboard takes it: the field typed in stays in sight and the page does not scroll. On an iPhone on its side the keyboard leaves room for the search field but hardly any result.
+- Printing a manual is not offered on phones and tablets: a web view here has no print window. The web page can be printed from Files or a browser.
+
 ## FormBlocks for iPhone and iPad · 0.36.0 (the whole folder, ../docs/ios/BUILD.md, ../.github/workflows/ios.yml)
 
 - The owner asked for a build a person makes in Xcode, not signed by us. The engine is not rewritten: Python runs inside the app and serves `127.0.0.1`, as on Android. The Python side is `../backend/formblocks_ios.py` and `../setup/ios*`; this folder is the Swift side and the project. All code here was written for FormBlocks.
@@ -37,4 +46,6 @@ Every Apple name used was looked up in Apple's documentation for iOS 17, all Swi
 9. The page shrinks above the keyboard and goes back without a gap, on an iPhone and with the iPad's floating keyboard.
 10. The window buttons of iPadOS 26 do not cover the top bar when the app is in a window.
 11. The mark on the splash does not jump when the launch screen gives way.
-12. Recording a build works in the web view, and in which video format.
+12. Recording a build works in the web view and gives an MP4 that Photos plays.
+13. The engine's window script runs before `shell.js` and the page, and its last save gets through when the app leaves the screen.
+14. The screen stays on during a long recording and goes dark again after it.

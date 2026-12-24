@@ -40,7 +40,17 @@ With a paid Apple Developer Program membership the app opens for a year. The ste
    brew install xcodegen node python@3.13
    ```
 
-4. Add your account to Xcode: Xcode, Settings, Accounts, the plus button, Apple Account, and sign in. Your name appears with **Personal Team** beside it, or your team's name if you are a paying member.
+4. Install Rust from [rustup.rs](https://rustup.rs). One of the engine's packages, pydantic-core, has no version for iPhone where Python packages are kept, so your Mac builds it from its source. Then open a new Terminal window and add the iPhone targets:
+
+   ```bash
+   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+   ```
+
+   ```bash
+   rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+   ```
+
+5. Add your account to Xcode: Xcode, Settings, Accounts, the plus button, Apple Account, and sign in. Your name appears with **Personal Team** beside it, or your team's name if you are a paying member.
 
 ## Get the iPhone or iPad ready (once)
 
@@ -81,7 +91,9 @@ Git ignores this file, so an update never overwrites it. Keep the same name for 
 ./formblocks ios
 ```
 
-This builds the window, fetches Python for iOS and the engine's packages, writes `ios/FormBlocks.xcodeproj` and opens it in Xcode. The first run fetches the most; later ones are quicker. If it stops, its last line says what is missing and how to get it.
+This builds the window, fetches Python for iOS and the engine's packages, writes `ios/FormBlocks.xcodeproj` and opens it in Xcode. The first run fetches the most and builds pydantic-core, which takes some minutes; both are kept, so later runs are quicker. If it stops, its last lines say what is missing and how to get it.
+
+If you cannot install Rust, `./formblocks ios --prebuilt` takes pydantic-core ready-made from a third party instead. It is always the same file, but nobody at FormBlocks can check what was compiled into it, and it runs inside the app that holds your provider keys. Building it yourself is the better choice.
 
 ## Build and install it
 
@@ -112,7 +124,7 @@ then press **Run**. To get a new version, run `git pull` first. Do not delete th
 | --- | --- |
 | On My iPhone or On My iPad, **FormBlocks** | Models, pictures, manuals and parts lists you save in FormBlocks' own folder |
 | **FormBlocks, Opened** | A copy of each model you opened from another place. The original is not changed. |
-| **FormBlocks, Exports** | Files the window hands over as a download |
+| **FormBlocks, Exports** | Pictures, videos, manuals and other exports, when you chose to keep them always in FormBlocks |
 | Any other folder | When you save, choose another place, then the folder: iCloud Drive or another place that Files can show. FormBlocks remembers it. |
 
 With the cable in, the same folder is in the Finder on the Mac: click the device in the sidebar, then **Files**. You can drag models in and out there.
@@ -123,7 +135,8 @@ Tap a `.fblk`, `.ldr`, `.mpd` or `.dat` file in Files to open it in FormBlocks, 
 
 - Works: the whole builder: parts, placing, colours, steps, submodels, animations, lights and cameras, pictures, manuals as web pages, opening and saving LDraw and FormBlocks files, Preferences, Providers and the Assistant. Fingers, a pencil, a mouse or trackpad and a keyboard all work, with Cmd as on a Mac.
 - Does not work on an iPhone or iPad, because iOS does not let an app start other programs: terminal tabs and agent programs in the dock, laying out a manual with FormDesign, sending to FormShot, and movie formats that need FFmpeg.
-- One window at a time. iOS pauses FormBlocks when you leave it, so keep it open while it fetches the library, renders or records. When you come back it goes on by itself.
+- One window at a time. iOS pauses FormBlocks when you leave it, so keep it open while it fetches the library, renders or records. The screen stays on by itself while it records, renders, saves pictures or makes a manual, but not while it fetches the library. When you come back it goes on by itself.
+- Recordings are MP4 files. Drawing a video at a chosen size needs a computer; here Save Video records the view, or saves every frame as a picture.
 - A very large model can use more memory than iOS allows an app. FormBlocks then loads its window again; saved work is not lost.
 
 ## If something goes wrong
@@ -132,6 +145,7 @@ Tap a `.fblk`, `.ldr`, `.mpd` or `.dat` file in Files to open it in FormBlocks, 
 | --- | --- |
 | `Xcode is not ready` | Open Xcode once and let it finish, then run the `xcode-select` line above again. |
 | `XcodeGen is not installed`, or Node or Python is missing | Run the `brew install` line above. |
+| `Rust is needed`, or Rust could not add its iPhone targets | Run the two lines of step 4 of Get the Mac ready, the second in a new Terminal window. |
 | `Signing for "FormBlocks" requires a development team` | Choose your team: step 2 of Build and install it. |
 | `Failed to register bundle identifier` | Somebody has that name. Change `PRODUCT_BUNDLE_IDENTIFIER` in `ios/Config/Local.xcconfig` and run `./formblocks ios` again. |
 | `Your maximum App ID limit has been reached` | A free account makes 10 names in 7 days. Go back to a name you used, or wait. |

@@ -37,8 +37,6 @@ final class Bridge: NSObject, WKScriptMessageHandler {
             answer(token, "yes")
         case "keepAwake":
             UIApplication.shared.isIdleTimerDisabled = token == "yes"
-        case "storeSave":
-            host.keepPageSettings(body["entries"] as? [String: String] ?? [:])
         default:
             answer(token, "")
         }
@@ -65,11 +63,11 @@ final class Bridge: NSObject, WKScriptMessageHandler {
                 return
             }
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                let kept = Files.bringIn(first)
+                let kept = Files.bringIn(first, picked: true)
                 DispatchQueue.main.async { [weak self] in
                     self?.answer(token, kept?.path ?? "")
                     if kept == nil {
-                        self?.host?.say("FormBlocks could not open that file", "It opens .fblk, .ldr, .mpd and .dat files up to 1 GB.")
+                        self?.host?.say("FormBlocks could not open that file", "It opens .fblk, .ldr, .mpd and .dat models, and the .json files it saves itself, up to 1 GB.")
                     }
                 }
             }

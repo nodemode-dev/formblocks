@@ -20,8 +20,8 @@ The same window and the same engine as the desktop app, in a small Swift app tha
 | `App/PythonHost.c` | All the C that talks to Python: start it once, call one function of `formblocks_ios`. Swift sees only `PythonHost.h`. |
 | `App/PythonEngine.swift` | One thread with a deep stack that starts Python and makes every call. |
 | `App/WebHost.swift` | The web view, the splash and the message shown when something fails, the keyboard, the form (phone, tablet, desktop). |
-| `App/Bridge.swift` | What the window may ask of iOS: the open, save and folder sheets, sharing, keeping the screen awake, keeping its settings. |
-| `App/PageScript.swift`, `App/shell.js` | What the page is given before its first script: the window key, the platform, its kept settings. |
+| `App/Bridge.swift` | What the window may ask of iOS: the open, save and folder sheets, sharing, keeping the screen awake. |
+| `App/PageScript.swift`, `App/shell.js` | What the page is given before its first script: the window key and the platform. |
 | `App/Files.swift` | Where files are, copies of models opened from elsewhere, and the folders the person chose. |
 
 ## Messages between the window and the app
@@ -30,13 +30,14 @@ The same window and the same engine as the desktop app, in a small Swift app tha
 
 | Method | Arguments | Answer |
 | --- | --- | --- |
-| `pickOpen` | token | the path of the model, or nothing |
+| `pickOpen` | token | the path of the model, or of a `.json` file FormBlocks saved, or nothing |
 | `pickSave` | token, name, type | the path the engine writes to, or nothing |
 | `pickFolder` | token, name | a new folder with that name in the chosen place, or nothing |
 | `fileDone`, `folderDone` | token, path | JSON: `files`, `of`, `name`, `folder` |
 | `filesAccess`, `filesAllow` | token | `yes` |
 | `share` | token, path | `yes` when something was done with it |
 | `keepAwake` | `yes` or an empty text | none |
-| `storeSave` | `entries` beside `method`, sent by `shell.js` | none |
+
+The window's own settings (theme, density, panel sizes) are the engine's work, as on Android: `formblocks_ios.window_script()` answers a script that puts them back and saves each change through the engine. `WebHost.swift` asks for a fresh one before each load and runs it before `shell.js`.
 
 The app calls `window.__formblocksOpen([paths])` for models from other apps, and sends the events `form-platform` when the form changes and `form-resume` after coming back from the background.

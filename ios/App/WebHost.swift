@@ -11,6 +11,8 @@ final class WebHost: UIViewController {
     private var address: PythonEngine.Address?
     private var bridge: Bridge?
     private var colour: NSKeyValueObservation?
+    /// The engine's script for the page now shown. A reload may run it again; every new load asks for a fresh one.
+    private var kept = ""
     private var form = ""
     private var keyboard = false
     private var loaded = false
@@ -133,6 +135,15 @@ final class WebHost: UIViewController {
     private func open(_ address: PythonEngine.Address) {
         self.address = address
         loaded = false
+        PythonEngine.shared.windowScript { [weak self] script in
+            guard let self = self, self.address == address else { return }
+            self.load(address, script)
+        }
+    }
+
+    private func load(_ address: PythonEngine.Address, _ script: String) {
+        kept = script
+        UIApplication.shared.isIdleTimerDisabled = false
         form = formNow()
         keyboard = GCKeyboard.coalesced != nil
         if web == nil {
@@ -148,6 +159,9 @@ final class WebHost: UIViewController {
         guard let web = web, let address = address else { return }
         let scripts = web.configuration.userContentController
         scripts.removeAllUserScripts()
+        if !kept.isEmpty {
+            scripts.addUserScript(WKUserScript(source: kept, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         let source = PageScript.whole(address: address, form: form, keyboard: keyboard)
         scripts.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
@@ -198,11 +212,6 @@ final class WebHost: UIViewController {
 
     func run(_ script: String) {
         web?.evaluateJavaScript(script, completionHandler: nil)
-    }
-
-    func keepPageSettings(_ entries: [String: String]) {
-        PageScript.keep(entries)
-        setScripts()
     }
 
     func isOurs(_ url: URL?) -> Bool {
