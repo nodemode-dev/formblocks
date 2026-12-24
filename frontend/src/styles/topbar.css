@@ -32,6 +32,11 @@
 .ui-menubar-item:hover, .ui-menubar-item[aria-expanded="true"] { background: var(--bg-hover); color: var(--text-primary); }
 .ui-menubar-item:focus-visible { outline: var(--focus-w) solid var(--accent-color); outline-offset: calc(var(--focus-w) * -1); }
 .is-menu-mnemonics .ui-menubar-item::first-letter { text-decoration: underline; }
+.ui-app[data-tight~="slide"] .ui-topbar { grid-template-columns: minmax(0, 1fr) auto minmax(min-content, auto); }
+.ui-app[data-tight~="slide"] .ui-menu-wrap { flex: 0 1 auto; min-width: calc(var(--ctl-lg) * 1.5); }
+.ui-app[data-tight~="slide"] .ui-menubar { min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+.ui-app[data-tight~="slide"] .ui-menubar::-webkit-scrollbar { display: none; }
+.ui-app[data-tight~="slide"] .ui-menubar-item { flex: none; }
 .ui-topbar-end { display: flex; align-items: center; gap: var(--space-1); }
 .ui-topbar-end:empty { display: none; }
 .has-native-menus .ui-menubar { display: none; }

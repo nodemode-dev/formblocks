@@ -10,6 +10,7 @@ import { heldPick } from './placing';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
+import { onWorkspace, openWorkspace, workspace } from './workspaces';
 
 type Tab = 'array' | 'stack' | 'chain' | 'wall' | 'check';
 type Mode = 'line' | 'grid' | 'ring';
@@ -182,7 +183,11 @@ ${seg('tab', TABS.map((t) => [t, B.tabs[t]]))}
     }
     soon();
   };
-  opener = (t?: Tab) => show(t ? true : !open, t);
+  opener = (t?: Tab) => {
+    if (workspace() !== 'build') openWorkspace('build');
+    show(t ? true : !open, t);
+  };
+  onWorkspace((id) => { if (open && id !== 'build') show(false); });
 
   panel.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('.ui-build-opt');

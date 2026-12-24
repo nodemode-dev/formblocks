@@ -40,8 +40,8 @@ export const UX = {
     count: '{parts} in {steps}',
     step: 'step',
     steps: 'steps',
-    animate: 'Every step you build here arrives in this order.',
-    manual: 'Every step you build becomes a step in the manual.',
+    animate: 'Parts arrive in the order you built them.',
+    manual: 'Every building step becomes a step in the manual.',
   },
   bar: {
     label: 'What you can do with the selection',
@@ -88,7 +88,7 @@ export const UX = {
   parts: {
     search: 'Search brick 2 x 4, wheel...',
     next: 'Click a part, then click in the view to place it.',
-    star: 'The star on a part keeps it in Favourites.',
+    keep: 'The flame on a part keeps it in Favourites.',
     find: 'Find a part',
     empty: 'Your model is empty. Pick a part on the left, then click in the view to place it.',
   },

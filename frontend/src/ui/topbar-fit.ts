@@ -83,7 +83,8 @@ onShellMounted(({ hosts }) => {
     while (level < LEVELS.length - 1 && !fits(level)) level++;
     const words = new Set((LEVELS[level] ?? '').split(' ').filter(Boolean));
     if (small && level < SMALL_LEVEL) words.add('small');
-    if (phone) words.add('theme');
+    if (phone || !fits(level)) words.add('theme');
+    if (!fits(level)) words.add('slide');
     setAttr(root, 'data-tight', [...words].join(' '));
   };
 

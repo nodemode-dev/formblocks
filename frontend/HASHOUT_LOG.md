@@ -6,6 +6,9 @@ Why the window is the way it is. Newest entry first.
 
 - The bar stood under the view cube on a phone, where the buttons that open the side panels stand too. It now first tries the room beside the cube, losing its names before it moves; only when even the few buttons do not fit does it go below both. So it covers sky, not the model.
 - The turn read-out moves to the left on a phone, because its middle place is where the layout buttons begin. The step's name gives way before the last button of the strip is cut.
+- `slide` is the last word the top bar can take (topbar-fit.ts): the menu row scrolls. Without it the gear was past the edge of a window 600 to 700 px wide.
+- Build Tools closes when Build is left and opens Build when asked for elsewhere (build-panel.ts). It drew its preview over the other workspaces.
+- The guide's card stands below the placing hint (guide.ts), because in the step that says where to click it covered the hint that says the same live.
 
 ## The Scene workspace · 0.33.0 (src/ui/scene/, src/ui/scene-strings.ts, src/styles/scene.css, src/ui/view-menu.ts, src/ui/display.ts, src/ui/picture-core.ts, src/ui/picture.ts, src/ui/render-image.ts)
 

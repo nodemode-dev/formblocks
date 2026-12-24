@@ -56,7 +56,7 @@ export class PartInfoLine {
     this.latest.drop();
     this.shown = '';
     this.write(this.head, UX.parts.next);
-    this.write(this.where, UX.parts.star);
+    this.write(this.where, UX.parts.keep);
     this.write(this.credit, '');
   }
 

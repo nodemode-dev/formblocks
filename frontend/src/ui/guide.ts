@@ -141,7 +141,8 @@ function place(target: DOMRect | null): void {
   const main = shell.main.getBoundingClientRect();
   const W = window.innerWidth, H = window.innerHeight;
   let side: Side = 'none';
-  let x = main.left + (main.width - w) / 2, y = main.top + EDGE;
+  const hint = shell.main.querySelector('.ui-hint')?.getBoundingClientRect();
+  let x = main.left + (main.width - w) / 2, y = hint?.height ? hint.bottom + GAP : main.top + EDGE;
   if (target) {
     const room: Array<[Side, boolean]> = [
       ['right', target.right + GAP + w + EDGE <= W],

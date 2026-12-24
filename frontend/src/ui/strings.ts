@@ -163,7 +163,7 @@ export const S = {
     gridMenu: 'Grid step: click to choose Stud, Plate, Fine or Free',
     floor: { title: 'Floor', summary: 'Let the ground stop parts. Off, a turn is never lifted and parts may go below the ground. Parts stopping each other is Overlap, and ball sockets stopping a ball is Limits.', on: 'Floor on', off: 'Floor off' },
     limits: { title: 'Ball Socket Limits', summary: 'Hold a ball to what its friction socket allows: 35 degrees either way while level, upright through the slot. A turn past that stops in the warning colour and the status bar says why. Off, a ball turns freely in its socket; Floor and Overlap still apply.', on: 'Limits on', off: 'Limits off' },
-    space: { title: 'Transform Space', summary: 'The axes the turn rings and move arrows follow: Absolute, the model\'s axes, or Relative, the last selected part\'s own axes.', absolute: 'Absolute', relative: 'Relative' },
+    space: { title: 'Move Along the Part', summary: 'The axes the turn rings and move arrows follow: Absolute, the model\'s axes, or Relative, the last selected part\'s own axes.', absolute: 'Absolute', relative: 'Relative' },
     groundGrid: { title: 'Ground Grid', summary: 'Show or hide the grid on the ground, in the view, in Play Build and in pictures.', on: 'Grid on', off: 'Grid off' },
     angleMenu: 'Angle step: click to choose 90, 45, 22.5, 15, 5 or 1 degrees',
     overlap: { title: 'Overlap Check', summary: 'Keep parts from being put inside each other: a part may not cut more than 1 LDU into another. A guide, not a proof that a model can be built.', on: 'Overlap on', off: 'Overlap off' },

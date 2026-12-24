@@ -30,14 +30,14 @@ const BAR = `<span class="ui-status-link" data-state="idle"><span class="ui-stat
 <span class="ui-status-version"></span>`;
 
 commands.add(
-  { id: 'snap.toggle', title: T.snap.title, summary: T.snap.summary, icon: 'snap', group: S.group.view, keys: 'S', run: () => { void runCommand('snap.toggle').then(() => settings.refresh()); } },
+  { id: 'snap.toggle', title: T.snap.title, summary: T.snap.summary, icon: 'snap', group: S.group.view, keys: 'S', checked: () => settings.value.snap, run: () => { void runCommand('snap.toggle').then(() => settings.refresh()); } },
   { id: 'grid.next', title: T.grid.title, summary: T.grid.summary, icon: 'grid', group: S.group.view, keys: 'G', run: () => { void runCommand('grid.next').then(() => settings.refresh()); } },
   { id: 'grid.prev', title: T.gridPrev.title, summary: T.gridPrev.summary, icon: 'grid', group: S.group.view, keys: 'Shift+G', run: () => { void runCommand('grid.prev').then(() => settings.refresh()); } },
-  { id: 'overlap.toggle', title: T.overlap.title, summary: T.overlap.summary, icon: 'overlap', group: S.group.view, keys: 'O', run: () => { void runCommand('overlap.toggle').then(() => settings.refresh()); } },
-  { id: 'floor.toggle', title: T.floor.title, summary: T.floor.summary, icon: 'floor', group: S.group.view, run: () => { void runCommand('floor.toggle').then(() => settings.refresh()); } },
-  { id: 'joint.limits.toggle', title: T.limits.title, summary: T.limits.summary, icon: 'jointLimits', group: S.group.view, run: () => { void runCommand('joint.ball_limits', { on: settings.value['ball_limits'] === false }).then(() => settings.refresh()); } },
-  { id: 'transform.toggle', title: T.space.title, summary: T.space.summary, icon: 'axes', group: S.group.view, keys: 'Shift+M', run: () => { void runCommand('transform.toggle').then(() => settings.refresh()); } },
-  { id: 'view.groundGrid', title: T.groundGrid.title, summary: T.groundGrid.summary, icon: 'grid', group: S.group.view, run: () => setDisplay({ grid: !displayNow().grid }) },
+  { id: 'overlap.toggle', title: T.overlap.title, summary: T.overlap.summary, icon: 'overlap', group: S.group.view, keys: 'O', checked: () => ruleNow['overlap.toggle'](), run: () => { void runCommand('overlap.toggle').then(() => settings.refresh()); } },
+  { id: 'floor.toggle', title: T.floor.title, summary: T.floor.summary, icon: 'floor', group: S.group.view, checked: () => ruleNow['floor.toggle'](), run: () => { void runCommand('floor.toggle').then(() => settings.refresh()); } },
+  { id: 'joint.limits.toggle', title: T.limits.title, summary: T.limits.summary, icon: 'jointLimits', group: S.group.view, checked: () => ruleNow['joint.limits.toggle'](), run: () => { void runCommand('joint.ball_limits', { on: settings.value['ball_limits'] === false }).then(() => settings.refresh()); } },
+  { id: 'transform.toggle', title: T.space.title, summary: T.space.summary, icon: 'axes', group: S.group.view, keys: 'Shift+M', checked: () => ruleNow['transform.toggle'](), run: () => { void runCommand('transform.toggle').then(() => settings.refresh()); } },
+  { id: 'view.groundGrid', title: T.groundGrid.title, summary: T.groundGrid.summary, icon: 'grid', group: S.group.view, checked: () => ruleNow['view.groundGrid'](), run: () => setDisplay({ grid: !displayNow().grid }) },
 );
 
 function menuButton(cls: string, glyph: string, name: string, list: () => RowAction[]): HTMLButtonElement {
