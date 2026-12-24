@@ -87,7 +87,7 @@ function cameraFor(host: PictureHost, spec: PictureSpec, aspect: number): Shot {
   if (spec.pose) {
     const rig = new CameraRig();
     rig.size(aspect * 1000, 1000);
-    rig.setBounds(frameOf(host));
+    rig.setBounds(host.model.playReach ?? frameOf(host));
     rig.place(spec.pose, false);
     return shot(rig, rig.camera, rig.distance);
   }

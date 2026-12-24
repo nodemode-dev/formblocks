@@ -55,6 +55,12 @@ Why the window is the way it is. Newest entry first.
 - In Manual the 3D view is hidden, so a plain Delete or arrow would change parts nobody can see. `app.ts` skips the Edit group's plain keys there.
 - `sessionStorage` holds the workspace: it lasts for one window and a reload, and a new window starts in Build.
 - The parts in `panel-parts.ts` reuse the classes of Display, Preferences and the right column where one existed. Reordering uses pointer events, not HTML drag, so it works with a finger.
+## Length and Hold in the Play Build bar · 0.31.0 (issue 45: src/ui/play-bar.ts, src/ui/play-bar.css, src/ui/play-strings.ts, src/ui/picture-agent.ts)
+
+- Speed, Length, Hold and Loop moved to the bar's second row, each with its name: one row could not take two more choices, and a bare "1x" beside a bare "2 s" said nothing. The bar is a size container, so the narrow layout follows its own width and not the window's.
+- Moving the slider paused first, and pausing repaints the bar, which put the old position back into a slider without focus, as on touch. The value is read first, and the bar leaves the slider alone until it is let go.
+- `play.start` may ask for a hold or length the lists do not have; the player gets the exact number and the list shows the nearest.
+- Record is off while recording, and so are the choices that would change the run under it. Pause ends the recording and saves what there is.
 
 ## Right-click no longer opens the browser's menu · 0.29.1 (src/ui/browser-menu.ts, src/main.ts, src/ui/context-menu.ts, public/splash.html, ../src-tauri/src/window_state.rs)
 

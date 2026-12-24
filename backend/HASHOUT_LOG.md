@@ -29,6 +29,9 @@ Living record of decisions and removed context for the engine, newest first. Rea
 ## An agent can open a workspace · 0.31.0 (app/cmd/commands/workspace.py)
 
 `workspace.show` tells the open windows over the live channel, as `play.start` does, and keeps no state: the workspace belongs to a window, not to the model. It is of kind `read`, so an outside agent is not made to ask before showing something.
+## Play Build's hold and length · 0.31.0 (app/services/play.py, app/cmd/commands/play.py; issue 45)
+
+`hold` (0 to 5 real seconds, 2 when left out) and `length` (1 to 120 seconds of movement at speed 1) go to the window with every frame asked for, since the window owns the timing. It answers `duration`, the movement at speed 1, and `run`, the real seconds with both holds; the frame count comes from `run`. Frames inside a hold are the same picture, so `play.frames` asks for the first of each and writes its bytes again: two seconds at 60 frames a second would otherwise be 120 renders of one image. `manual.make` gets the default hold through `render_video`.
 
 ## A status check never opens a saved key · 0.29.0 (app/core/key_index.py, app/services/keys.py, app/services/providers.py)
 

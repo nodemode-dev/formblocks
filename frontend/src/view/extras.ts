@@ -3,11 +3,10 @@ import type { ColourTable } from './colours';
 import type { SceneStats } from './model-scene';
 import { pathTrace, type TraceProgress, type TraceSpec } from './path-trace';
 import { drawPicture, type PictureHost, type PictureSpec } from './picture';
-import type { PlayKind } from './play';
-import { Player } from './player';
+import { Player, type PlayOptions, type PlaySource } from './player';
 
 export interface PlayFrameSpec extends PictureSpec {
-  play: { kind: PlayKind; at: number };
+  play: { kind: PlaySource; at: number } & PlayOptions;
 }
 
 export interface ViewStats extends SceneStats {
@@ -73,7 +72,7 @@ export function bindExtras(host: ExtrasHost): ViewExtras {
     player,
     playFrame(spec) {
       const view = spec.view ?? 'current';
-      const pose = player.framePose(spec.play.kind, spec.play.at, view, spec.width / spec.height);
+      const pose = player.framePose(spec.play.kind, spec.play.at, view, spec.width / spec.height, spec.play, spec.background !== 'scene');
       return drawPicture(host, { ...spec, step: 'all', pose: pose ?? spec.pose ?? null }).finally(() => player.afterFrame());
     },
     size: () => host.size(),

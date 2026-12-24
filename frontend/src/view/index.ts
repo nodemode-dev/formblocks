@@ -128,6 +128,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   scene.add(lights.group, ground.mesh, model.root, ghost.group);
   const pace = new Pace(model, rig, invalidate);
   const real = new Realism({ renderer, scene, materials, lights });
+  const marks: THREE.Object3D[] = [ghost.group];
+  scene.onBeforeRender = (_renderer, _scene, camera) => model.arrange(camera);
 
   function draw(): void {
     frame = 0;
@@ -139,7 +141,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       const bounds = box.isEmpty() ? EMPTY_PLATE : box;
       real.setBounds(bounds);
       for (const p of panes) {
-        p.rig.setBounds(bounds);
+        p.rig.setBounds(model.playReach ?? bounds);
         if (p.auto && p.rig !== rig) {
           const aim = aimOf(p.auto);
           p.rig.look(aim.from, aim.up, frameBox(), false);
@@ -152,6 +154,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       dial.fit(room);
     }
     const several = panes.length > 1;
+    const marksShown = marks.map((o) => o.visible);
+    if (model.playing) for (const o of marks) o.visible = false;
     const dialShown = dial.group.visible;
     const handlesShown = handles.group.visible;
     renderer.setScissorTest(false);
@@ -173,8 +177,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       else renderer.render(scene, p.rig.camera);
       p.cube.turn(p.rig.camera);
     }
-    dial.group.visible = dialShown;
-    handles.group.visible = handlesShown;
+    marks.forEach((o, i) => { o.visible = marksShown[i] ?? true; });
     renderer.setScissorTest(false);
   }
 
@@ -354,6 +357,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const stick = attachJoystick(host, { orbit: (dx, dy) => rig.orbit(dx, dy), invalidate });
   const joins = new JoinMarks(ink, invalidate);
   scene.add(joins.group);
+  marks.push(drags.group, dial.group, handles.group, joins.group);
   const rayOf = (x: number, y: number): PointerRay => {
     rig.ray(x, y, ray);
     return { origin: [ray.origin.x, ray.origin.y, ray.origin.z], dir: [ray.direction.x, ray.direction.y, ray.direction.z] };
@@ -361,9 +365,9 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
 
   const gestures = new Gestures(canvas, {
     partAt: (x, y) => (ghost.active || joinPort() ? null : hitAt(x, y)?.id ?? null),
-    ringAt: (x, y) => (ghost.active ? null : dial.ringAt(x, y)),
+    ringAt: (x, y) => (ghost.active || model.playing ? null : dial.ringAt(x, y)),
     handleAt: (x, y) => {
-      const near = ghost.active ? null : handles.nearest(x, y);
+      const near = ghost.active || model.playing ? null : handles.nearest(x, y);
       if (!near) return null;
       return near.away > nearReach() && dial.ringAway(x, y) < near.away ? null : near.index;
     },
@@ -557,7 +561,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   bindExtras({
     renderer, scene, rig, model, ground, lights, table,
     smooth: () => display.smooth !== false,
-    hide: [ghost.group, dial.group, handles.group],
+    hide: marks,
     ink: () => ink,
     fullBox: () => model.hiddenBox(),
     redraw: touched,

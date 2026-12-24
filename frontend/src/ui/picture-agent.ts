@@ -2,7 +2,7 @@ import { live } from '../io/live';
 import type { ViewName } from '../view/doc-types';
 import { docStore } from './doc-store';
 import { viewExtras } from '../view/extras';
-import { PLAY_KINDS, type PlayKind } from '../view/play';
+import { END_HOLD, PLAY_KINDS, type PlayKind } from '../view/play';
 import { answerInfo, answerPicture, drawn, viewSize, type PictureSpec } from './picture-core';
 import { renderForAgent } from './render-image';
 import { thumbnail } from './side-panel';
@@ -10,6 +10,8 @@ import { thumbnail } from './side-panel';
 const CATCH_UP_MS = 10000;
 const PART_PX = 256;
 const VIEWS: Record<string, ViewName | 'current'> = { current: 'current', corner: 'iso', 'back-corner': 'isoBack', front: 'front', back: 'back', left: 'left', right: 'right', top: 'top', bottom: 'bottom' };
+
+interface AskedPlay { kind: string; at: number; speed?: number; hold?: number; length?: number | null }
 
 interface Asked {
   width: number | null;
@@ -26,7 +28,7 @@ interface Asked {
   pose?: PictureSpec['pose'];
   part?: string | null;
   colour?: number | null;
-  play?: { kind: string; at: number } | null;
+  play?: AskedPlay | null;
   info?: boolean;
   manual?: PictureSpec['manual'];
   render?: { samples: number } | null;
@@ -37,17 +39,18 @@ function playKind(kind: string): PlayKind {
   return kind as PlayKind;
 }
 
-async function servePlay(id: string, asked: Asked, play: { kind: string; at: number }): Promise<void> {
+async function servePlay(id: string, asked: Asked, play: AskedPlay): Promise<void> {
   const extras = viewExtras();
   if (!extras) throw new Error('The 3D view is not open in this window.');
   const kind = playKind(play.kind);
+  const timing = { speed: play.speed ?? 1, hold: play.hold ?? END_HOLD, length: play.length ?? null };
   await caughtUp(asked.revision);
   await extras.ready();
   if (asked.info) {
-    await answerInfo(id, extras.player.info(kind), null);
+    await answerInfo(id, extras.player.info(kind, timing), null);
     return;
   }
-  const blob = await extras.playFrame({ ...specOf(asked), play: { kind, at: play.at } });
+  const blob = await extras.playFrame({ ...specOf(asked), play: { kind, at: play.at, ...timing } });
   await answerPicture(id, blob, null);
 }
 

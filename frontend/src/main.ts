@@ -8,6 +8,7 @@ import { MB } from './ui/mobile-strings';
 import { I } from './ui/model-info-strings';
 import { LV } from './ui/live-strings';
 import { P } from './ui/panel-strings';
+import { PL } from './ui/play-strings';
 import { RL } from './ui/rail-strings';
 import { R } from './ui/render-strings';
 import { SM } from './ui/submodel-strings';
@@ -21,7 +22,7 @@ void startLanguage()
   .then(() => {
     for (const s of [
       S, A, FS, HS, MB, I, LV, P, RL, R, SM, TK,
-      W,
+      W, PL,
       WORDS, STRINGS,
     ]) translateStrings(s);
   })

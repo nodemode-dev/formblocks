@@ -1,9 +1,34 @@
 import * as THREE from 'three';
 import type { ColourTable } from './colours';
-import { FACE_TINT, LINE_TINT, type FaceSet, type Materials } from './materials';
+import { FACE_TINT, FADE, LINE_TINT, type FaceSet, type Materials } from './materials';
 import type { PartShape } from './part-shape';
 
 const FIRST = 8;
+
+/** A batch drawn see-through (`fade`) or as hidden-line outlines only (`outline`), on geometry it shares with its likes. */
+export interface BatchLook {
+  how: 'fade' | 'outline';
+  geometry: SharedGeometry;
+}
+
+export interface SharedGeometry {
+  faces: THREE.BufferGeometry;
+  lines: THREE.InstancedBufferGeometry | null;
+  optional: THREE.InstancedBufferGeometry | null;
+}
+
+export function sharedGeometry(shape: PartShape, colour: number, table: ColourTable): SharedGeometry {
+  return { faces: shape.faces(colour, table), lines: shape.hasLines ? shape.lines(colour, table) : null, optional: shape.optionalLines(colour, table) };
+}
+
+function alike<G extends THREE.BufferGeometry>(from: G, to: G): G {
+  to.setIndex(from.index);
+  for (const [name, attribute] of Object.entries(from.attributes)) to.setAttribute(name, attribute);
+  for (const g of from.groups) to.addGroup(g.start, g.count, g.materialIndex);
+  to.boundingBox = from.boundingBox;
+  to.boundingSphere = from.boundingSphere;
+  return to;
+}
 
 export type Tint = readonly [number, number, number, number];
 
@@ -26,6 +51,9 @@ export class Batch {
   private matrixAttr: THREE.InstancedBufferAttribute | null = null;
   private faceAttr: THREE.InstancedBufferAttribute | null = null;
   private lineAttr: THREE.InstancedBufferAttribute | null = null;
+  private mask: THREE.InstancedMesh | null = null;
+  private fades = new Float32Array(0);
+  private fadeAttr: THREE.InstancedBufferAttribute | null = null;
 
   constructor(
     readonly part: string,
@@ -34,15 +62,34 @@ export class Batch {
     private readonly materials: Materials,
     private readonly faceSet: FaceSet,
     private readonly lineMaterial: THREE.Material,
-  ) {}
+    readonly look: BatchLook | null = null,
+  ) {
+    if (look) this.fades = new Float32Array(FIRST).fill(1);
+  }
 
-  add(owner: string, matrix: THREE.Matrix4, face: Tint, line: Tint): number {
+  add(owner: string, matrix: THREE.Matrix4, face: Tint, line: Tint, seen = 1): number {
     if (this.count === this.capacity) this.grow();
     const slot = this.count++;
     this.owners[slot] = owner;
     this.write(slot, matrix, face, line);
+    this.setFade(slot, seen);
     this.sync();
     return slot;
+  }
+
+  setFade(slot: number, seen: number): void {
+    if (!this.look || this.fades[slot] === Math.fround(seen)) return;
+    this.fades[slot] = seen;
+    if (!this.fadeAttr) return;
+    this.fadeAttr.addUpdateRange(slot, 1);
+    this.fadeAttr.needsUpdate = true;
+  }
+
+  /** Where this batch is drawn among the see-through ones: its depth first, then its faces, then its edges. */
+  setOrder(first: number): void {
+    if (this.mask) this.mask.renderOrder = first;
+    if (this.faces) this.faces.renderOrder = first + 1;
+    for (const lines of this.lines) lines.renderOrder = first + 2;
   }
 
   remove(slot: number): string | null {
@@ -54,6 +101,7 @@ export class Batch {
       this.matrices.copyWithin(slot * 16, last * 16, last * 16 + 16);
       this.faceTints.copyWithin(slot * 4, last * 4, last * 4 + 4);
       this.lineTints.copyWithin(slot * 4, last * 4, last * 4 + 4);
+      this.setFade(slot, this.fades[last] ?? 1);
       this.mark(slot);
     }
     this.owners.length = this.count;
@@ -124,6 +172,10 @@ export class Batch {
       this.faces.count = this.count;
       this.faces.visible = this.count > 0;
     }
+    if (this.mask) {
+      this.mask.count = this.count;
+      this.mask.visible = this.count > 0;
+    }
     for (const lines of this.lines) {
       (lines.geometry as THREE.InstancedBufferGeometry).instanceCount = this.count;
       lines.visible = this.count > 0 && this.linesOn;
@@ -140,6 +192,7 @@ export class Batch {
     this.matrices = grow(this.matrices, 16);
     this.faceTints = grow(this.faceTints, 4);
     this.lineTints = grow(this.lineTints, 4);
+    if (this.look) this.fades = grow(this.fades, 1);
     if (this.shape) this.rebind();
   }
 
@@ -147,6 +200,7 @@ export class Batch {
     const shape = this.shape;
     if (!shape) return;
     this.drop();
+    if (this.look) { this.buildLook(this.look); return; }
     const faces = new THREE.InstancedMesh(shape.faces(this.colour, table), this.materials.faceList(this.faceSet), this.capacity);
     faces.frustumCulled = false;
     faces.matrixAutoUpdate = false;
@@ -169,32 +223,62 @@ export class Batch {
     this.rebind();
   }
 
+  private buildLook(look: BatchLook): void {
+    const m = this.materials;
+    const fading = look.how === 'fade';
+    const mesh = (set: FaceSet): THREE.InstancedMesh => {
+      const made = new THREE.InstancedMesh(alike(look.geometry.faces, new THREE.BufferGeometry()), m.faceList(set), this.capacity);
+      made.customDepthMaterial = m.fadeDepth;
+      made.userData.noShadow = set === m.maskFaces;
+      return made;
+    };
+    this.mask = mesh(m.maskFaces);
+    this.faces = fading ? mesh(m.fadeFaces) : null;
+    const sets: Array<[THREE.InstancedBufferGeometry | null, THREE.Material]> = [
+      [look.geometry.lines, fading ? m.fadeLines : m.outlineLines],
+      [look.geometry.optional, fading ? m.fadeOptional : m.outlineOptional],
+    ];
+    for (const [geometry, material] of sets) if (geometry) this.lines.push(new THREE.LineSegments(alike(geometry, new THREE.InstancedBufferGeometry()), material));
+    for (const object of [this.mask, this.faces, ...this.lines]) {
+      if (!object) continue;
+      object.frustumCulled = false;
+      object.matrixAutoUpdate = false;
+      this.parent.add(object);
+    }
+    this.rebind();
+  }
+
   private rebind(): void {
     this.matrixAttr = new THREE.InstancedBufferAttribute(this.matrices, 16);
+    if (this.look) this.fadeAttr = new THREE.InstancedBufferAttribute(this.fades, 1).setUsage(THREE.DynamicDrawUsage);
     this.faceAttr = new THREE.InstancedBufferAttribute(this.faceTints, 4);
     this.lineAttr = new THREE.InstancedBufferAttribute(this.lineTints, 4);
     for (const attr of [this.matrixAttr, this.faceAttr, this.lineAttr]) attr.setUsage(THREE.DynamicDrawUsage);
-    if (this.faces) {
-      this.faces.instanceMatrix = this.matrixAttr;
-      this.faces.geometry.setAttribute(FACE_TINT, this.faceAttr);
+    for (const mesh of [this.mask, this.faces]) {
+      if (!mesh) continue;
+      mesh.instanceMatrix = this.matrixAttr;
+      mesh.geometry.setAttribute(FACE_TINT, this.faceAttr);
+      if (this.fadeAttr) mesh.geometry.setAttribute(FADE, this.fadeAttr);
     }
     for (const lines of this.lines) {
       lines.geometry.setAttribute('instanceMatrix', this.matrixAttr);
       lines.geometry.setAttribute(LINE_TINT, this.lineAttr);
+      if (this.fadeAttr) lines.geometry.setAttribute(FADE, this.fadeAttr);
       Reflect.deleteProperty(lines.geometry, '_maxInstanceCount');
     }
     this.sync();
   }
 
   private drop(): void {
-    for (const object of [this.faces, ...this.lines]) {
+    for (const object of [this.mask, this.faces, ...this.lines]) {
       if (!object) continue;
       object.removeFromParent();
       object.geometry.dispose();
       if (object instanceof THREE.InstancedMesh) object.dispose();
     }
+    this.mask = null;
     this.faces = null;
     this.lines = [];
-    this.matrixAttr = this.faceAttr = this.lineAttr = null;
+    this.matrixAttr = this.faceAttr = this.lineAttr = this.fadeAttr = null;
   }
 }
