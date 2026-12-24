@@ -2,6 +2,7 @@
 :root[data-cube="off"] .ui-selbar-room, .ui-app:is([data-room="small"], [data-room="middle"], [data-off~="cube"], [data-put~="cube"], [data-put~="bar"]) .ui-selbar-room { --beside: 0px; }
 .ui-app[data-workspace="build"]:is([data-room="small"], [data-room="middle"]):not([data-off~="bar"], [data-put~="bar"]) { --cube-top: calc(var(--bar-h) + var(--space-2)); }
 .ui-app[data-workspace="build"]:is([data-room="small"], [data-room="middle"]):not([data-off~="bar"], [data-put~="bar"]):has(.ui-hud-path:not([hidden])) { --cube-top: calc(var(--bar-h) + var(--ctl-md) + var(--space-3) + var(--space-2)); }
+.ui-app[data-workspace="build"]:not([data-off~="bar"], [data-put~="bar"]):has(.fb-view-host:is([data-layout="quad"], [data-layout="vertical"])) { --cube-top: calc(var(--bar-h) + var(--space-2)); }
 .ui-app[data-room="small"] .ui-hud:has(> .ui-build-panel:not([hidden])) > .ui-selbar-room { display: none; }
 .ui-hud > .ui-selbar-room[data-align="l"] > * { justify-self: start; }
 .ui-hud > .ui-selbar-room[data-align="r"] > * { justify-self: end; }

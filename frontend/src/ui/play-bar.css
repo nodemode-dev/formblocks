@@ -116,6 +116,11 @@
   }
 }
 
+.ui-app[data-room="small"] .ui-hud > .ui-play-bar {
+  bottom: var(--hud-pad);
+  width: calc(100% - var(--hud-pad) * 2);
+}
+
 @media (pointer: coarse) {
   .ui-play-bar .ui-icon-btn {
     width: var(--ctl-lg);

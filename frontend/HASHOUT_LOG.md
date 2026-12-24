@@ -7,6 +7,11 @@ Why the window is the way it is. Newest entry first.
 - Animation types, presets and manual styles come from the engine in English, which is what an agent reads. `translated` turns them where they arrive, so the library, its search, the timeline and the tooltips have the same word. A type, preset or style a person made is left as it is.
 - Texts put together in code (`3 parts`, `Folder Wheels, 3 parts, open`) never matched a table. They are now sentences with places in them, looked up when they are needed, because the tables are loaded after this file.
 - Two words had one key and two meanings: Manual is a workspace and was the way of ordering steps, now By hand; Window is a menu and was a lighting, now Window light.
+## Nothing over the view lies on another in four views and in Play Build · 0.36.0 (src/styles/selection-bar.css, src/ui/play-bar.css)
+
+- With four views, or two beside each other, the left pane has a cube of its own in the middle of the view, under the selection bar. The cubes stand below the bar in those layouts whatever the width, as they already did in a narrow view.
+- The Play Build bar kept two rows free below it for the view buttons, which stand under the cube in a narrow view since 0.35.0. On a 360 by 740 phone that pushed it over them and the stick. It stands on the bottom edge there now.
+
 ## Keys stay with the arranging while it is on · 0.36.0 (src/ui/arrange/index.ts)
 
 - Delete hides the button whose frame has the focus. With the focus on Done, where hiding by the eye puts it, Delete went on to the window's own keys and deleted the selected parts, and the arrows moved them. A key pressed on the frames, the bar or nothing now stops at the document. The side panels stay live, so their fields keep their keys.
