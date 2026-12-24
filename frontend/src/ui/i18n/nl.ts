@@ -186,7 +186,7 @@ export const table: Record<string, string> = {
   'Lights of this model are off': 'De lampen van dit model zijn uit',
   'Use them': 'Gebruiken',
   'Show all lights in the view': 'Alle lampen in de weergave tonen',
-  'Light': 'Lamp',
+  'Light': 'Licht',
   'Turn on or off': 'Aan- of uitzetten',
   'Cameras': 'Camera\'s',
   'Add camera from this view': 'Camera uit deze weergave toevoegen',
