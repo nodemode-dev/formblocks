@@ -1327,6 +1327,30 @@ Decided in 0.31.0. It replaces the fixed right column of 1.2; what a person had 
 | `manual.layout_callout` (name, on, at) | Submodel pages | changes the manual layout [issue 33] |
 | `manual.layout_page` (step, break, per_page, parts_list) | a step's New page, Parts box and Steps a page | changes the manual layout [issue 33] |
 
+### 19.5c Fitted pages, details, notes and the preview (Decided in 0.34.0)
+
+Where this section and 19.5 to 19.5b differ, this section holds. [our own design]
+
+- Fitting: every picture is framed on what is drawn in it, exploded parts and arrows included, as seen from the chosen view, and fills 88 percent of its room unless the style says 50 to 100. The scale of the steps is `smart` (the default: larger while the build is small, changed only when it can grow by about a fifth, at most by half from one step to the next), `model` (one scale for all) or `step` (each as large as fits). The model never lies under the parts box, the step number, a sub-assembly, a detail or a note; it moves aside or is drawn smaller.
+- Page layout: a style's `layout` places and sizes the picture, the parts box, the step number, the sub-assembly box, the detail callouts, the notes, the page number (a number, a progress bar or none) and the title, with their padding and gaps, in points or percent; `manual.layout_options` lists each with its choices and limits. A framed page keeps at least 10 points inside its frame. The parts box grows across, then down, then shrinks its pictures; its parts share one scale unless the largest is over about three times the smallest, when the difference is softened; counts are at least 9 points on Letter. Texts are measured, wrapped, or shortened with three dots, never cut off. A custom style may set all of it, and one saved before 0.34.0 opens with the layout of the style it came from.
+- Views: front, back, left and right are drawn 12 degrees from above and turned 12 degrees, so studs and depth show; `flat` gives the straight view. `angle` (turn, tilt) replaces the view's own angle. The finished model page shows the chosen view large and two others.
+- The outline and arrows get a pale or dark halo when their colour is close to a colour of the parts drawn; its width and the halo are the style's. Parts hidden behind others are still outlined.
+- Fading: a style that fades does so in a manual layout too.
+- A step's own view, angle and zoom are kept in the manual layout. A zoom above the largest that fits closes in on the new parts.
+- Detail callouts: a round or square picture of chosen parts or of a spot, 1.5 to 6 times as large as the step's picture, with a ring on the picture, a line and a label if wanted, at a chosen side or corner or in the nearest free place. A style with `auto_details` adds one when a new part would be under about 30 points long on the page.
+- Notes: up to 120 letters in a small box, with an arrow to parts or a spot. A step holds at most 8 details and 8 notes.
+- Submodel pages are drawn without entering the submodel, so making a manual never changes what is being edited.
+- The preview answers the same laid out pages as `manual.make` writes. Its pictures are drawn after the answer, kept in the data folder's `manual_cache` (at most about 400 MB, the oldest go first) by what they show, and read at `/api/manual/picture/<id>` with the window's key. A new preview stops the one before.
+- `manual.html` has a list of its pages beside them, needs no script and no network, and prints one page to a sheet.
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `manual.preview`, `manual.preview_cancel`, `manual.pick`, `manual.layout_options` | the Manual workspace | read only |
+| `manual.detail_add`, `manual.detail_set`, `manual.detail_remove` | a step's details | changes the manual layout |
+| `manual.note_add`, `manual.note_set`, `manual.note_remove` | a step's notes | changes the manual layout |
+| `manual.step_view` (step, view, angle, flat, zoom, clear) | a step's view | changes the manual layout |
+| `manual.make` (adds angle, flat), `manual.style_save` (adds view, angle, flat, auto_details, margin, corner, layout) | Make Building Manual, Customise | writes files |
+
 ### 19.6 Play Build (0.18.0)
 
 - Play Build (Shift+P, the View group of the command palette) animates the build of the submodel being edited without changing it. Parts arrive in building order: by step, then in the order they were placed. A bar above the step strip holds the kind, play and pause, start again, a scrubber, the time, speed (0.25 to 4 times), loop, Record and close; it is built once, and its text changes in place within reserved widths. Esc, the close button, `play.stop` or any change to the model ends it and the view returns as it was. [our own design]

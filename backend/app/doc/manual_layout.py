@@ -13,10 +13,70 @@ AXES = {"x": (1.0, 0.0, 0.0), "-x": (-1.0, 0.0, 0.0), "up": (0.0, -1.0, 0.0), "d
 STEPS_MAX = 400
 PER_PAGE_MAX = 6
 DISTANCE_MAX = 2000.0
+VIEWS = ("corner", "back-corner", "front", "back", "left", "right", "top", "step", "current")
+PLACES = ("auto", "top-left", "top", "top-right", "left", "right", "bottom-left", "bottom", "bottom-right")
+SHAPES = ("round", "square")
+ZOOM_MIN, ZOOM_MAX = 0.4, 4.0
+DETAIL_MIN, DETAIL_MAX = 1.5, 6.0
+SIZE_MIN, SIZE_MAX = 10, 60
+NOTE_MAX = 120
+LABEL_MAX = 40
+CALLOUTS_MAX = 8
+SPOT_MAX = 1e6
+
+
+def spot_of(value) -> list | None:
+    if not isinstance(value, (list, tuple)) or len(value) != 3 or not all(_number(v, -SPOT_MAX, SPOT_MAX) is not None for v in value):
+        return None
+    return [round(float(v), 3) + 0.0 for v in value]
+
+
+def angle_of(value) -> dict | None:
+    if not isinstance(value, dict):
+        return None
+    out = {k: float(value[k]) for k, top in (("turn", 360.0), ("tilt", 90.0)) if _number(value.get(k), -top, top) is not None}
+    return out or None
+
+
+def detail_of(raw: dict, parts: list) -> dict | None:
+    spot = spot_of(raw.get("spot"))
+    if not parts and spot is None:
+        return None
+    size = _number(raw.get("size"), SIZE_MIN, SIZE_MAX)
+    zoom = _number(raw.get("zoom"), DETAIL_MIN, DETAIL_MAX)
+    return {
+        "parts": [] if spot else parts, "spot": spot, "shape": raw.get("shape") if raw.get("shape") in SHAPES else None, "zoom": float(zoom) if zoom is not None else None,
+        "place": raw.get("place") if raw.get("place") in PLACES else "auto", "size": int(size) if size is not None else None,
+        "label": " ".join(str(raw.get("label") or "").split())[:LABEL_MAX], "line": raw.get("line") is not False,
+    }
+
+
+def note_of(raw: dict, parts: list) -> dict | None:
+    text = " ".join(str(raw.get("text") or "").split())[:NOTE_MAX]
+    if not text:
+        return None
+    spot = spot_of(raw.get("spot"))
+    return {"text": text, "parts": [] if spot else parts, "spot": spot, "place": raw.get("place") if raw.get("place") in PLACES else "auto", "arrow": raw.get("arrow") is not False}
+
+
+def _callouts(step: dict, alive: set) -> None:
+    for field, clean in (("details", detail_of), ("notes", note_of)):
+        kept = []
+        for x in step.get(field) or []:
+            parts = [p for p in x.get("parts") or [] if p in alive]
+            if field == "notes" or parts or x.get("spot"):
+                made = clean(x, parts)
+                if made:
+                    kept.append(made)
+        step[field] = kept[:CALLOUTS_MAX]
+    step["view"] = step.get("view") if step.get("view") in VIEWS else None
+    step["angle"] = angle_of(step.get("angle"))
+    step["flat"] = step.get("flat") if isinstance(step.get("flat"), bool) else None
+    step["zoom"] = _number(step.get("zoom"), ZOOM_MIN, ZOOM_MAX)
 
 
 def new_step(parts: list | None = None) -> dict:
-    return {"parts": list(parts or []), "explode": [], "break": False, "per_page": None, "parts_list": True}
+    return {"parts": list(parts or []), "explode": [], "break": False, "per_page": None, "parts_list": True, "view": None, "angle": None, "flat": None, "zoom": None, "details": [], "notes": []}
 
 
 def _all(model) -> dict:
@@ -84,6 +144,7 @@ def reconcile(model, key: str, layout: dict | None) -> dict:
         step.setdefault("break", False)
         step.setdefault("per_page", None)
         step.setdefault("parts_list", True)
+        _callouts(step, alive)
     for n, step in enumerate(auto):
         for pid in step:
             if pid not in placed:
@@ -127,6 +188,14 @@ def _line(model, key: str, layout: dict) -> ManualLine:
             made["per_page"] = s["per_page"]
         if s.get("parts_list") is False:
             made["parts_list"] = False
+        for field in ("view", "angle", "flat", "zoom"):
+            if s.get(field) is not None:
+                made[field] = s[field]
+        for field in ("details", "notes"):
+            rows = [{k: v for k, v in x.items() if k != "parts" and v not in (None, "") and not (k == "place" and v == "auto") and not (k in ("line", "arrow") and v is True)}
+                    | ({"parts": [order[p] for p in x["parts"] if p in order]} if x.get("parts") else {}) for x in s.get(field) or []]
+            if rows:
+                made[field] = rows
         steps.append(made)
     body = {"submodel": model.name_of(key), "mode": layout.get("mode", "auto"), "steps": steps, "callouts": [model.name_of(k) for k in layout.get("callouts") or [] if model.submodel(k) is not None]}
     return ManualLine(text=json.dumps(body, ensure_ascii=False, separators=(",", ":")))
@@ -164,6 +233,12 @@ def _read_one(model, raw: dict) -> tuple[str, dict] | None:
         per = _number(s.get("per_page"), 1, PER_PAGE_MAX)
         step["per_page"] = int(per) if per is not None and float(per).is_integer() else None
         step["parts_list"] = s.get("parts_list") is not False
+        for field in ("view", "angle", "flat", "zoom"):
+            step[field] = s.get(field)
+        for field in ("details", "notes"):
+            rows = s.get(field) if isinstance(s.get(field), list) else []
+            step[field] = [dict(x, parts=[p for p in (pid(n) for n in (x.get("parts") if isinstance(x.get("parts"), list) else [])) if p]) for x in rows if isinstance(x, dict)]
+        _callouts(step, set(ids))
         steps.append(step)
     callouts = [model.find(n) for n in raw.get("callouts") or [] if isinstance(n, str)]
     mode = raw.get("mode") if raw.get("mode") in MODES else "auto"

@@ -72,6 +72,16 @@ Living record of decisions and removed context for the engine, newest first. Rea
 - **`camera.set` with only a lens or projection** used to level a tilted camera because `up` fell back to -Y. It now keeps `up` unless the camera is moved.
 - **glTF colours are linear.** The exporter wrote the sRGB numbers of a light's colour; `KHR_lights_punctual` asks for linear ones, so coloured lights came out pale. The spot's core also follows softness instead of always 0.
 - **The `scene` message** compares the lights, views and settings after every `doc` or `tabs` message, so undo and opening a file are covered without each command announcing itself. It reads the open tab without the tabs lock: the message comes while the model's lock is held, and `Tabs.listing` takes the two in the other order.
+## Manuals are laid out from the model's own shape · 0.34.0 (app/manual/geometry.py, fitting.py, arrange.py, pages.py, maker.py, drawing.py, measure.py, book.py, app/cmd/commands/manual*.py, app/routers/manual.py)
+
+- The engine now knows where everything lies on the page before a picture is drawn. `geometry.py` keeps about 170 outermost points of each part, projects them, and paints the silhouettes into a coarse grid; `fitting.py` asks that grid whether a box touches the model. Bounding boxes were not enough: a square baseplate seen from a corner leaves all four corners of its box free, which is where the parts box goes.
+- A picture is asked for with `manual.frame`: the camera and a rectangle in the plane through its target. Parallel and perspective pictures, details and close-ups are all rectangles of one view, so a detail is a magnified part of the same picture and rings land where they should. In perspective the frustum is off centre, so parts do not change shape between steps.
+- `layout.py` is gone; `pages.py` lays out and `book.py` holds the data. Every element is a box with a place; boxes come first and the model is fitted around them, which is why nothing needs a fixed column.
+- Smart scale runs from the last step back, because only the finished build says how small the model must become.
+- Pictures are keyed by what they show (a hash of parts, colours and places, not the revision): adding a note raises the revision and must not redraw 60 pictures. The order in `Artist.job` matters: anything that changes a pixel has to be in `look`.
+- The preview draws on one thread and tells the window over the live socket. Holding the picture request open instead would use up the browser's six connections, and the window needs one to answer with the picture.
+- Submodel pages used to enter the submodel, which moved the person's view and raised the revision. `within` names the use instead.
+- Widths come from a table measured from Inter, scaled for the other faces, because the engine has no font library. Four percent is added; text wider than its box shows past it and is not cut.
 
 ## A status check never opens a saved key · 0.29.0 (app/core/key_index.py, app/services/keys.py, app/services/providers.py)
 

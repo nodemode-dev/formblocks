@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 from app.core import config
-from app.manual import formdesign, styles
+from app.manual import arrange, formdesign, styles
 
 FOLDER = "manual_styles"
 ROLES = ("paper", "ink", "accent", "accent2", "muted", "tint", "dark", "light")
@@ -19,8 +19,10 @@ CHOICES = {
     "look": ("shaded", "flat"),
     "callout_look": ("pictures", "list"),
     "cover": ("hero", "band", "minimal", "framed"),
+    "view": ("corner", "back-corner", "front", "back", "left", "right", "top", "step"),
 }
-SWITCHES = ("fade", "outline", "explode", "final_views", "rules", "grid", "frame", "part_numbers")
+SWITCHES = ("fade", "outline", "explode", "final_views", "rules", "grid", "frame", "part_numbers", "flat", "auto_details")
+SCALED = (("number", "size"), ("parts", "picture"), ("parts", "count"), ("notes", "size"), ("details", "label"), ("page_number", "size"), ("title", "size"))
 FACES = {"sans": styles.SANS, "sans3": styles.SANS3, "serif": styles.SERIF, "mono": styles.MONO}
 
 
@@ -47,7 +49,28 @@ def _read(path: Path) -> dict | None:
     data["display"] = tuple(data.get("display") or styles.SANS)
     data["text"] = tuple(data.get("text") or styles.SANS)
     data["custom"] = True
+    if not isinstance(data.get("layout"), dict):
+        base = styles.get(str(data.get("based_on") or "instruction")) or styles.get("instruction")
+        data["layout"] = _moved(base, data, {})
     return data
+
+
+def _moved(base: dict, made: dict, given: dict) -> dict:
+    out = arrange.merged(base.get("layout") or {}, None)
+    ratio = float(made.get("scale", 1.0)) / float(base.get("scale", 1.0))
+    if abs(ratio - 1) > 1e-6:
+        for name, field in SCALED:
+            if field in out.get(name, {}):
+                low, high = arrange.RANGES["%s.%s" % (name, field)]
+                out[name][field] = round(min(high, max(low, out[name][field] * ratio)), 2)
+    if made.get("callout") in arrange.CALLOUT and made["callout"] != base.get("callout"):
+        out.setdefault("parts", {})["place"] = arrange.CALLOUT[made["callout"]]
+    for name, value in given.items():
+        if isinstance(value, dict):
+            out.setdefault(name, {}).update(value)
+        else:
+            out[name] = value
+    return out
 
 
 def listing() -> list[dict]:
@@ -89,6 +112,7 @@ def build(sid: str, name: str, based_on: str | None, values: dict | None) -> dic
     out = {k: (list(v) if isinstance(v, list) else v) for k, v in base.items() if k != "custom"}
     out["palette"] = dict(base["palette"])
     out["tone"] = list(base["tone"])
+    placed: dict = {}
     for field, value in (values or {}).items():
         if field == "palette":
             if not isinstance(value, dict):
@@ -116,6 +140,19 @@ def build(sid: str, name: str, based_on: str | None, values: dict | None) -> dic
             if not isinstance(value, bool):
                 raise StyleProblem("values.%s is true or false." % field)
             out[field] = value
+        elif field == "layout":
+            placed = arrange.checked(value, StyleProblem)
+        elif field == "angle":
+            if value is not None and not (isinstance(value, dict) and set(value) == {"turn", "tilt"} and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value.values()) and -360 <= value["turn"] <= 360 and -90 <= value["tilt"] <= 90):
+                raise StyleProblem("values.angle is null, or an object with turn from -360 to 360 and tilt from -90 to 90 degrees.")
+            out[field] = None if value is None else {"turn": float(value["turn"]), "tilt": float(value["tilt"])}
+        elif field in ("based_on", "margin", "corner"):
+            if field == "based_on":
+                continue
+            low, high = (8.0, 120.0) if field == "margin" else (0.0, 40.0)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
+                raise StyleProblem("values.%s is from %d to %d points." % (field, low, high))
+            out[field] = float(value)
         elif field == "highlight":
             if not isinstance(value, str) or not HEX.match(value):
                 raise StyleProblem("values.highlight is a colour like #e3000b.")
@@ -136,6 +173,11 @@ def build(sid: str, name: str, based_on: str | None, values: dict | None) -> dic
             raise StyleProblem("values: %s is not a field of a manual style." % field)
     if out["per_page"] < out["columns"]:
         out["columns"] = out["per_page"]
+    if min(out["page"]) < 4 * out["margin"]:
+        out["margin"] = round(min(out["page"]) * 0.06, 1)
+    if "place" in placed.get("parts", {}):
+        out["callout"] = arrange.CALLOUT_OF[placed["parts"]["place"]]
+    out["layout"] = _moved(base, out, placed)
     out["id"] = key
     out["name"] = " ".join((name or key).split())[:NAME_MAX]
     if not values or "description" not in values:
