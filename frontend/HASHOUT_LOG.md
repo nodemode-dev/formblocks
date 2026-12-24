@@ -45,6 +45,13 @@ Why the window is the way it is. Newest entry first.
 - The status bar is where every sentence is said, so hiding it would hide refusals and the way back after a delete. The notice of phones is then shown at the bottom of the window, with its button.
 - On a phone the Preferences pages were a strip 106 pixels wide beside their list. Under 600 pixels the list is a row over the dialog.
 - Engine commands had one picture between them, which made a panel of icons useless, so `entries.ts` gives each area its own and an added button keeps its name and icon, editable by the person.
+- Engine commands had one picture between them, which made a panel of icons useless, so `entries.ts` gives each area its own and an added button keeps its name and icon, editable by the person. The engine's commands that only read are not offered: their answer goes to whoever asked, so a button for one looked broken.
+## One brick in true perspective, and a flame for favourites · 0.31.0 (src/ui/icon-set.ts, src/ui/palette/strings.ts, src/ui/palette/tile.css, src/ui/palette/category-list.css, src/styles/menu.css)
+
+- The owner chose the brick from seven. `Brick` holds its corners and studs once, measured from a real projection, and scales them to a place and width, so 33 icons show the same brick; Build Tools carries its brick as drawn with its spanner.
+- Under 15 wide the studs are four fifths as large and the two short back edges go: at 16 px they closed the top into a white lump. At 9 wide, the smallest used, the side has no tone. A form with plain dots for studs was tried there and read as a face or a crown.
+- Icons in menus, the workspace switch, the step strip's tools and the views button are drawn at 20 px, since a brick with a mark beside it needs the pixels. The buttons keep their size.
+- A favourite is a flame, filled in the accent when on. The class is still `pal-star-fill` and the names in code still say star, as do the settings and the S key.
 
 ## Every tool and command shows its own icon · 0.31.0 (src/ui/tool-rail.ts, src/ui/touch-keys.ts, src/ui/edit-keys.ts, src/ui/context-menu.ts, src/ui/status.ts, src/ui/shell.ts, src/ui/workspace-commands.ts, src/ui/build-panel.ts, src/ui/icon-set.ts, src/styles/tokens.css, src/styles/status.css, src/styles/workspaces.css)
 

@@ -5,7 +5,7 @@ import { commands, keyLabel, type WindowCommand } from '../commands';
 import { invoke } from '../run';
 import type { Button } from './store';
 
-export interface Entry { run: string; title: string; meta: string; icon: string; why: string; keys: string; enabled: boolean; on?: boolean; go(): void }
+export interface Entry { run: string; title: string; meta: string; icon: string; why: string; keys: string; enabled: boolean; on?: boolean; reads?: boolean; go(): void }
 
 const AREA_ICONS: Record<string, string> = {
   angle: 'angle', anim: 'timeline', bin: 'partsList', build: 'build', camera: 'camera', cameras: 'camera', clipboard: 'paste', colours: 'palette', floor: 'floor', formshot: 'sendShot',
@@ -23,7 +23,7 @@ const fromWindow = (c: WindowCommand): Entry => ({
 
 const fromEngine = (c: CatalogueCommand): Entry => ({
   run: `engine:${c.name}`, title: plain(c.title), meta: c.name, icon: commands.all().find((w) => w.title === c.title)?.icon ?? AREA_ICONS[c.name.split('.')[0] ?? ''] ?? 'command',
-  why: c.summary, keys: '', enabled: true, go: () => invoke(c),
+  why: c.summary, keys: '', enabled: true, reads: c.readOnly, go: () => invoke(c),
 });
 
 export function entryOf(run: string): Entry | null {
@@ -54,7 +54,7 @@ export function findEntries(query: string, most: number): Entry[] {
   }
   const titles = new Set(hits.map((h) => h.e.title));
   if (words) for (const c of catalogue.all()) {
-    if (needsPath(c) || titles.has(plain(c.title))) continue;
+    if (c.readOnly || needsPath(c) || titles.has(plain(c.title))) continue;
     const score = Math.max(fuzzyScore(words, c.title) ?? -Infinity, fuzzyScore(words, c.name) ?? -Infinity);
     if (Number.isFinite(score)) hits.push({ e: fromEngine(c), score });
   }

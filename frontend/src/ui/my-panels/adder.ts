@@ -23,7 +23,7 @@ document.addEventListener('contextmenu', (e) => {
   if (!node) return;
   const run = runOf(node);
   const entry = entryOf(run);
-  if (!entry) return;
+  if (!entry || entry.reads) return;
   e.preventDefault();
   e.stopPropagation();
   const box = node.closest('.ui-dialog');
