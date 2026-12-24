@@ -5,6 +5,8 @@ description: "Lays out a FormBlocks instruction manual as printable pages with c
 
 # Page layout
 
+This page is about the booklet the pack's own scripts make. The pages of the app's own manual, with its styles, places and sizes, are `styled-manual`.
+
 `scripts/compose_manual.py FOLDER` reads `FOLDER/manifest.json` (`references/manifest-format.md`) and writes `FOLDER/manual.html`, plus `FOLDER/manual.pdf` when a Chrome or Chromium is on this computer. The HTML is one self-contained file that refers to the pictures beside it.
 
 ## What each page holds
