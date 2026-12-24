@@ -9,6 +9,9 @@ Living record of decisions and removed context for the engine, newest first. Rea
 - `config.is_mobile()` replaces `is_android()` where iOS has the same limit: no child processes, and a key handed in by the app. `library_place.documents()` stays Android only. `not_on_android` keeps its name, as many modules call it, and names the system it runs on.
 - An STL export counts its parts, so the notice no longer says 0 parts.
 
+## Touch, handle and lift settings · 0.30.0 (issue 43: app/core/settings.py)
+
+`lift_step`, `touch_keys`, `touch_side`, `touch_size`, `stick_speed`, `stick_mouse` and `handle_size` are kept here and not in the window's storage, which Android lost between starts. `handle_size` is null until the person chooses, because the first size depends on the pointer, which only the window knows.
 
 ## A status check never opens a saved key · 0.29.0 (app/core/key_index.py, app/services/keys.py, app/services/providers.py)
 

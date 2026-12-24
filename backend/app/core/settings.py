@@ -140,6 +140,40 @@ CHECKS = {
     "transform_space": lambda n, v: _choice(n, v, TRANSFORM_SPACES),
 }
 
+LIFT_STEPS = ("grid", "plate", "half_stud", "brick")
+TOUCH_KEYS = ("auto", "on", "off")
+TOUCH_SIDES = ("right", "left")
+TOUCH_SIZES = ("small", "medium", "large")
+STICK_SPEED = (25, 300)
+HANDLE_SIZE = (50, 250)
+
+
+def _percent(name: str, value, limits: tuple[int, int]) -> int:
+    low, high = limits
+    if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
+        raise SettingsError(f"{name} is a whole number of percent from {low} to {high}.")
+    return value
+
+
+DEFAULTS.update({
+    "lift_step": "grid",
+    "touch_keys": "auto",
+    "touch_side": "right",
+    "touch_size": "medium",
+    "stick_speed": 100,
+    "stick_mouse": False,
+    "handle_size": None,
+})
+CHECKS.update({
+    "lift_step": lambda n, v: _choice(n, v, LIFT_STEPS),
+    "touch_keys": lambda n, v: _choice(n, v, TOUCH_KEYS),
+    "touch_side": lambda n, v: _choice(n, v, TOUCH_SIDES),
+    "touch_size": lambda n, v: _choice(n, v, TOUCH_SIZES),
+    "stick_speed": lambda n, v: _percent(n, v, STICK_SPEED),
+    "stick_mouse": _switch,
+    "handle_size": lambda n, v: None if v is None else _percent(n, v, HANDLE_SIZE),
+})
+
 COLUMN_SECTIONS = ("colours", "tabs", "details")
 COLUMN_TABS = ("model", "steps", "parts", "info")
 COLUMN_SIZE_MAX = 4000
