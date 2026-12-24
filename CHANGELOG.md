@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.32.0 · 2026-12-24
+
+The thirty-second version fills the Animate workspace: chain animations on a timeline, make types of your own, fly the camera along a path and save the result as a preset (issue 45).
+
+Added
+
+- **Chained animations:** put several animation types one after another on a timeline. Each clip has its own length, speed and waits, plays forwards or backwards, moves all parts, some steps, some colours or the parts you choose, and follows the clip before it with a cut, a fade or an overlap.
+- **A library of 26 types,** each with a small moving picture: the 15 of Play Build and 11 new ones, among them Domino and Whirl.
+- **Types of your own:** copy a type or start a new one, then set where parts come from, in which order, how they move and how they look, in plain words, with the result playing on your model as you change it. Surprise Me makes one for you. Your types are there for every model.
+- **Presets:** nine ready-made animations, and Save as Preset for your own. A preset fits any model and can be exported and imported as one file.
+- **Camera moves:** a camera track under the clips, with orbits, saved views, follow the build and paths of your own.
+- **Camera paths:** turn the view and press Add Point Here, and again, and the camera flies through your points. Or take a ready-made path (ring, fly over, low sweep, spiral up, zoom in, my cameras), or record your own moves. Points and what they look at can be dragged in the 3D view, and a small window shows what the camera sees.
+- **Build It for Me** makes a whole animation that suits the model in one click.
+- **Save Video** from the timeline, as WebM of the view, as MP4 at a size you choose, or as numbered pictures.
+- **For agents:** 19 commands in the areas `anim` and `path`, and `play.start`, `play.frame`, `play.frames` and `manual.make` take a saved animation by name.
+
+Changed
+
+- Animations and camera paths are saved in the model (`.fblk`, `.ldr` and `.mpd`), with undo. Other LDraw programs ignore them.
+- The Play Build bar has Open in Animate, which takes the type you chose along.
+
 ## v0.31.0 · 2026-12-24
 
 The thirty-first version gives the window four workspaces, panels you arrange yourself and a new set of icons, and redraws the Play Build animations of issue 45.
