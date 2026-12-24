@@ -7,6 +7,11 @@ Why the window is the way it is. Newest entry first.
 - Animation types, presets and manual styles come from the engine in English, which is what an agent reads. `translated` turns them where they arrive, so the library, its search, the timeline and the tooltips have the same word. A type, preset or style a person made is left as it is.
 - Texts put together in code (`3 parts`, `Folder Wheels, 3 parts, open`) never matched a table. They are now sentences with places in them, looked up when they are needed, because the tables are loaded after this file.
 - Two words had one key and two meanings: Manual is a workspace and was the way of ordering steps, now By hand; Window is a menu and was a lighting, now Window light.
+## A phone on its side has a view in every workspace · 0.36.0 (src/styles/drawers.css, src/styles/animate.css, src/styles/my-panels.css, src/view/viewport.css)
+
+- At 915 by 412 the timeline took all the height the bars left, so Animate had no 3D view at all, and the panel buttons lay on its controls, on the manual's bar and on the stick. In a window up to 520 px high the timeline takes a third at most, and outside Build the status bar goes, since what it holds is for building; notices stand over the view there already.
+- The status bar is `display: none` when it is away. With `visibility` the words Animate and Manual show in it came back, since a child may be visible in a hidden parent.
+- The start card of Animate squeezed its button; nothing in it shrinks now, and in a low window it keeps the title, the button and the three choices.
 
 ## The buttons over the view, and moving them · 0.35.0 (src/ui/arrange/, src/view/spot.ts, src/ui/view-tools.ts, src/styles/arrange.css, src/styles/selection-bar.css, src/view/viewport.css)
 
