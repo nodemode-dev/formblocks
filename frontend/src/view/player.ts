@@ -61,6 +61,7 @@ export class Player {
   private saved: CameraPose | null = null;
   private recorder: MediaRecorder | null = null;
   private recording = false;
+  private unseen = 0;
   private readonly watchers = new Set<(s: PlayStatus) => void>();
 
   constructor(private readonly host: PlayerHost) {}
@@ -266,7 +267,10 @@ export class Player {
     const total = still + this.hold;
     const gone = (now - this.last) / 1000;
     this.last = now;
-    if (this.clock < still) this.clock = Math.min(still, this.clock + Math.min(gone, 0.1));
+    if (this.clock < still) {
+      this.clock = Math.min(still, this.clock + Math.min(gone, 0.1));
+      this.unseen = this.clock === still && this.recording ? 2 : 0;
+    } else if (this.unseen > 0) this.unseen--;
     else this.clock += Math.min(gone, 1);
     if (this.clock >= total) {
       if (this.loop && !this.recording) this.clock = 0;

@@ -20,6 +20,10 @@
   display: none;
 }
 
+.ui-hud:has(> .ui-play-bar:not([hidden])) .ui-hud-angle {
+  visibility: hidden;
+}
+
 .ui-play-row {
   display: grid;
   grid-template-columns: minmax(0, calc(var(--cell-w) * 2.2)) auto auto minmax(calc(var(--cell-w) * 1.2), 1fr) auto auto auto;
@@ -99,38 +103,81 @@
   font-variant-numeric: tabular-nums;
 }
 
-@container play (max-width: 560px) {
+@media (max-width: 640px) {
+  .ui-hud > .ui-play-bar {
+    bottom: calc(var(--hud-pad) + (var(--ctl-md) + var(--line-w) * 2 + var(--space-2)) * 2);
+    width: calc(100% - var(--hud-pad) * 2);
+  }
+}
+
+@media (pointer: coarse) {
+  .ui-play-bar .ui-icon-btn {
+    width: var(--ctl-lg);
+    height: var(--ctl-lg);
+  }
+
+  .ui-play-bar .ui-input, .ui-play-opt, .ui-play-scrub {
+    height: var(--ctl-lg);
+  }
+}
+
+@container play (max-width: 620px) {
   .ui-play-row {
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-  }
-
-  .ui-play-row > .ui-play-kind {
-    grid-column: 1 / 3;
-    grid-row: 1;
-    width: calc(var(--cell-w) * 2);
-  }
-
-  .ui-play-row > [data-a="record"] {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-  }
-
-  .ui-play-row > [data-a="close"] {
-    grid-column: 4;
-    grid-row: 1;
-    justify-self: end;
+    grid-template-columns: minmax(0, calc(var(--cell-w) * 1.7)) auto auto minmax(var(--cell-w), 1fr) auto auto auto;
   }
 
   .ui-play-row.ui-play-foot {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .ui-play-note {
     display: none;
   }
 
+  .ui-play-label {
+    min-width: 0;
+  }
+
   .ui-play-set {
-    justify-content: flex-start;
+    gap: var(--space-2);
+  }
+}
+
+@container play (max-width: 460px) {
+  .ui-play-row {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  }
+
+  .ui-play-row > .ui-play-kind {
+    grid-column: 1 / 4;
+    grid-row: 1;
+  }
+
+  .ui-play-row > .ui-play-time {
+    grid-column: 4 / 6;
+    grid-row: 2;
+  }
+
+  .ui-play-row > [data-a="record"] {
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  .ui-play-row > [data-a="close"] {
+    grid-column: 5;
+    grid-row: 1;
+  }
+
+  .ui-play-row.ui-play-foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ui-play-set {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ui-play-opt .ui-input:not([type="checkbox"]) {
+    flex: 1;
   }
 }

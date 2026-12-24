@@ -61,6 +61,7 @@ Why the window is the way it is. Newest entry first.
 - Moving the slider paused first, and pausing repaints the bar, which put the old position back into a slider without focus, as on touch. The value is read first, and the bar leaves the slider alone until it is let go.
 - `play.start` may ask for a hold or length the lists do not have; the player gets the exact number and the list shows the nearest.
 - Record is off while recording, and so are the choices that would change the run under it. Pause ends the recording and saves what there is.
+- Beside the tool rail a phone's view is 352 px wide. There the bar takes the whole width and stands above the display buttons, with the choices in two columns; between 460 and 620 px of its own width it only drops the description. The touch keys measure the bar and move up by themselves. The typed-angle field is hidden while the bar is open, since it belongs to the hidden turn rings.
 
 ## Right-click no longer opens the browser's menu · 0.29.1 (src/ui/browser-menu.ts, src/main.ts, src/ui/context-menu.ts, public/splash.html, ../src-tauri/src/window_state.rs)
 
