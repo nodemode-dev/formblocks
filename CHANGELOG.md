@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.34.0 · 2026-12-24
+
+The thirty-fourth version turns building manuals into a workspace: see every page as it will print, move and size anything on it, call out details, and open the result in FormDesign.
+
+Added
+
+- **The Manual workspace** (Ctrl+4 or Ctrl+Shift+M) shows the finished manual page by page as soon as you open it, with nothing to set first.
+- **Move and size anything on a page:** the picture, parts box, step number, sub-assembly, details, notes, page number and title. They hold to nine places with guide lines, or stand anywhere with Ctrl held, for every step or for this one only.
+- **Detail callouts and notes:** press Add Detail or Add Note and click a spot on the model. A detail is a magnified round or square picture with a line to its place; a note is a line of text with an arrow. With Show small parts larger, which five of the styles have on, small parts get a detail by themselves.
+- **Any view:** front, back, left, right, top or corner, a small cube to turn to any angle, and a view and zoom of its own for a single step.
+- **Save as My Style,** and a Reset for each group of settings. The manual's look is kept in the model file.
+- **FormDesign:** FormBlocks finds the installed FormDesign app, makes the PDF with it and opens the manual there as an editable document, with real text, named styles and layers. A document you have edited is never overwritten.
+- **For agents:** new commands `manual.preview`, `manual.preview_cancel`, `manual.pick`, `manual.look`, `manual.look_set`, `manual.step_layout`, `manual.step_view`, `manual.layout_options`, `manual.detail_add`, `manual.detail_set`, `manual.detail_remove`, `manual.note_add`, `manual.note_set`, `manual.note_remove`, `manual.formdesign_status` and `manual.open_in_formdesign`.
+
+Changed
+
+- All 14 styles fill their pages: each picture is fitted to the model, and no box covers it.
+- Front, back and side views show the studs and some depth instead of a flat strip. Flat gives the straight view.
+- The dialog Make Building Manual is gone; everything it did is in the workspace.
+- `manual.html` has a list of its pages and prints one page to a sheet.
+
+Fixed
+
+- The outline of new parts can be seen on parts of the same colour, with a pale edge round it.
+- FormDesign was only found as a folder of source code. The installed app has no such folder, so the connection could not work.
+
 ## v0.33.0 · 2026-12-24
 
 The thirty-third version fills the Scene workspace: lights that really light the model, cameras with a lens and a frame, and ready-made lighting in one click (issue 45).
