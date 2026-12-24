@@ -24,6 +24,7 @@ import './picture';
 import './render-image';
 import './manual-dialog';
 import './play-bar';
+import './paths';
 import './camera-sync';
 import './view-menu';
 import './display';

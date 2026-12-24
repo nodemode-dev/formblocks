@@ -1361,6 +1361,15 @@ Decided in 0.31.0. It replaces the fixed right column of 1.2; what a person had 
 - Save Video records the view as WebM, or draws every frame at a chosen size as an MP4 or as pictures through `play.frames`. [our own design]
 - The Play Build bar's Open in Animate makes a new animation of the kind chosen there. With a saved animation in the bar it opens that one. `play.start` with an animation plays in Animate when that workspace is open, else in the bar. [our own design]
 
+### 19.10 Camera paths in the 3D view (Decided in 0.32.0)
+
+- The Camera Paths panel of the Animate workspace makes, lists and changes the model's camera paths. Add Point Here (Shift+K) adds the view as it is now as the next point; the first point begins a path, which is saved from its second point on. Record My Moves follows the view for up to 60 seconds and keeps the fewest points, at most 40, that give the same move. Ready-made paths suit any model: a ring, through the saved views, a fly over, a low sweep, a spiral up and a zoom in. [our own design]
+- An open path is drawn over the 3D view: the line the camera flies, a numbered mark with its lens at each point, and a small camera at the time shown. The marks keep one size on the screen. The path is in no picture, render, thumbnail or recorded video, and it is hidden while an animation plays unless Show the path while playing is on. [our own design]
+- A point is chosen by a click or tap and moved by dragging its mark, or along one axis or plane by its arrows; what it looks at is moved the same way. A click on the line adds a point there; with a finger the first tap shows the place and the second adds it. Delete removes the chosen point; a path keeps at least two. Each drag is one undo step. While a path is open, a plain drag turns the view, Shift and a drag moves it, and no part can be dragged. Esc goes one step back: the look through, the flight, the point, then the path. [our own design]
+- A path has a length in seconds, is smooth or straight, open or closed, steady or timed, and looks at the model or where each point looks. A point has a lens angle, a time from the point before on a timed path, and looks at the model, at the selected parts or at a place of its own. [our own design]
+- Look Through Path puts the view on the path; moving the view by hand ends that, and Use This View moves the chosen point there. A small window shows what the camera sees; phones have none. [our own design]
+- The camera keeps the world's up. Where a path passes right over what it looks at, the turn that this needs is spread over the steep part. A point repeated later on a timed path is a pause. [our own design]
+
 ## 20. Later, described but not in this plan
 
 These are outside FormBlocks 0.x. Each is described here so a later plan can pick it up from the same public sources; none of it is built in this pass. Each would be new commands in the same catalogue, reaching the window, the command line and the MCP tools together. [our own design]

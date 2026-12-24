@@ -10,6 +10,7 @@ import { MB } from './ui/mobile-strings';
 import { I } from './ui/model-info-strings';
 import { LV } from './ui/live-strings';
 import { P } from './ui/panel-strings';
+import { CP } from './ui/path-strings';
 import { PL } from './ui/play-strings';
 import { RL } from './ui/rail-strings';
 import { R } from './ui/render-strings';
@@ -26,6 +27,7 @@ void startLanguage()
       S, A, FS, HS, MB, I, LV, P, RL, R, SM, TK,
       W, PL, DP,
       AN,
+      CP,
       WORDS, STRINGS,
     ]) translateStrings(s);
   })

@@ -25,6 +25,14 @@ Why the window is the way it is. Newest entry first.
 - Camera moves are kept clear of each other. The track allows them to overlap, but on one row the lower one could not be reached.
 - The cards' pictures are a drawn wall of eight bricks moved by the recipe itself, so an own type shows what it does without a picture to store. One animation frame loop serves them all and runs only while a card is pointed at or has the focus.
 - `player-link.ts` is the only module that calls the player.
+## Camera paths: panel and bar · 0.32.0 (src/ui/paths/*, src/ui/path-strings.ts, src/styles/paths.css, src/ui/features.ts, src/ui/icon-set.ts)
+
+- The engine keeps a path of two points or more, so the first point lives in the window until the second one comes.
+- Changes show at once and go to the engine one after another; an answer or a live message that arrives while one is under way is asked for again afterwards, so a slow answer never undoes a newer change.
+- What a path and a point look at (`look`) is sent along as an extra field, which the engine keeps in the file. The target alone cannot say whether the model's middle was meant.
+- The things done all the time stand in a bar over the view, because on tablets and phones the panel is a drawer that covers it. An action in the drawer closes it.
+- A path chosen through the timeline is shown without changing the panel, so the move's own settings stay in sight.
+- Delete goes to what was picked last, a point or a part. Esc is taken before the window's own handlers only while there is a path to step back from.
 
 ## Panels a person arranges · 0.31.0 (src/ui/dock-panels/*, src/styles/dock-panels.css, src/ui/shell.ts, src/ui/tabs.ts, src/ui/workspaces.ts, src/ui/side-widths.ts, src/styles/shell.css, src/styles/tokens.css; removed: src/ui/splits.ts, src/styles/tabs.css)
 
