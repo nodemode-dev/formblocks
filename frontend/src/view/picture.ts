@@ -41,9 +41,27 @@ export interface ManualLook {
   only?: string[] | null;
   shown?: string[] | null;
   fresh?: string[] | null;
+  within?: string | null;
+  dim?: string[] | null;
+  frame?: ManualFrame | null;
+  ink?: string | null;
+  halo?: string | null;
+  line?: number | null;
+  unit?: number | null;
 }
 
-interface Shot { camera: THREE.PerspectiveCamera; ortho: boolean; half: number }
+export interface ManualFrame {
+  position: number[];
+  target: number[];
+  up: number[];
+  reach: number;
+  rect: number[];
+  near: number;
+  far: number;
+  orthographic: boolean;
+}
+
+interface Shot { camera: THREE.PerspectiveCamera; ortho: boolean; half: number; rect?: number[]; reach?: number }
 
 export interface PictureHost {
   renderer: THREE.WebGLRenderer;
@@ -81,7 +99,17 @@ function frameOf(host: PictureHost): THREE.Box3 {
   return box.isEmpty() ? EMPTY_PLATE.clone() : box;
 }
 
+function framed(frame: ManualFrame, aspect: number): Shot {
+  const camera = new THREE.PerspectiveCamera(40, aspect, frame.near, frame.far);
+  camera.position.fromArray(frame.position);
+  camera.up.fromArray(frame.up);
+  camera.lookAt(new THREE.Vector3().fromArray(frame.target));
+  camera.updateMatrixWorld(true);
+  return { camera, ortho: frame.orthographic, half: ((frame.rect[3] ?? 1) - (frame.rect[1] ?? 0)) / 2, rect: frame.rect, reach: frame.reach };
+}
+
 function cameraFor(host: PictureHost, spec: PictureSpec, aspect: number): Shot {
+  if (spec.manual?.frame) return framed(spec.manual.frame, aspect);
   const wanted = spec.manual?.orthographic;
   const shot = (rig: CameraRig, camera: THREE.PerspectiveCamera, distance: number): Shot => {
     const ortho = wanted ?? rig.orthographic;
@@ -112,6 +140,18 @@ function cameraFor(host: PictureHost, spec: PictureSpec, aspect: number): Shot {
 
 function aimTile(s: Shot, width: number, height: number, x: number, y: number, tw: number, th: number): void {
   const camera = s.camera;
+  if (s.rect) {
+    const [x0 = -1, y0 = -1, x1 = 1, y1 = 1] = s.rect;
+    const k = s.ortho ? 1 : camera.near / (s.reach ?? 1);
+    const a = (x0 + ((x1 - x0) * x) / width) * k;
+    const b = (y1 - ((y1 - y0) * y) / height) * k;
+    const right = a + (((x1 - x0) * tw) / width) * k;
+    const bottom = b - (((y1 - y0) * th) / height) * k;
+    if (s.ortho) camera.projectionMatrix.makeOrthographic(a, right, b, bottom, camera.near, camera.far);
+    else camera.projectionMatrix.makePerspective(a, right, b, bottom, camera.near, camera.far);
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    return;
+  }
   if (!s.ortho) {
     camera.setViewOffset(width, height, x, y, tw, th);
     camera.updateProjectionMatrix();
@@ -131,25 +171,69 @@ function toPixel(s: Shot, width: number, height: number, p: number[]): [number, 
   return [((v.x + 1) / 2) * width, ((1 - v.y) / 2) * height];
 }
 
-function ring(mask: Uint8ClampedArray, width: number, height: number, radius: number): Uint8Array {
-  const inside = new Uint8Array(width * height);
-  for (let i = 0; i < inside.length; i++) inside[i] = (mask[i * 4 + 3] ?? 0) > 24 ? 1 : 0;
-  const across = new Uint8Array(width * height);
+const HALF = 128;
+
+function away(mask: Uint8ClampedArray, width: number, height: number, reach: number): Float32Array {
+  const none = reach + 2;
+  const across = new Float32Array(width * height).fill(none);
   for (let y = 0; y < height; y++) {
-    let last = -radius - 1;
-    for (let x = 0; x < width; x++) { if (inside[y * width + x]) last = x; across[y * width + x] = x - last <= radius ? 1 : 0; }
-    last = width + radius + 1;
-    for (let x = width - 1; x >= 0; x--) { if (inside[y * width + x]) last = x; if (last - x <= radius) across[y * width + x] = 1; }
+    let last = -none * 2;
+    const row = y * width;
+    for (let x = 0; x < width; x++) {
+      if ((mask[(row + x) * 4 + 3] ?? 0) >= HALF) last = x;
+      across[row + x] = Math.min(none, x - last);
+    }
+    last = width + none * 2;
+    for (let x = width - 1; x >= 0; x--) {
+      if ((mask[(row + x) * 4 + 3] ?? 0) >= HALF) last = x;
+      if (last - x < (across[row + x] ?? none)) across[row + x] = last - x;
+    }
   }
-  const grown = new Uint8Array(width * height);
-  for (let x = 0; x < width; x++) {
-    let last = -radius - 1;
-    for (let y = 0; y < height; y++) { if (across[y * width + x]) last = y; grown[y * width + x] = y - last <= radius ? 1 : 0; }
-    last = height + radius + 1;
-    for (let y = height - 1; y >= 0; y--) { if (across[y * width + x]) last = y; if (last - y <= radius) grown[y * width + x] = 1; }
+  const out = new Float32Array(width * height).fill(none);
+  const deep = Math.ceil(reach) + 1;
+  for (let y = 0; y < height; y++) {
+    const row = y * width;
+    for (let dy = -deep; dy <= deep; dy++) {
+      const other = y + dy;
+      if (other < 0 || other >= height) continue;
+      const from = other * width;
+      const up = dy * dy;
+      for (let x = 0; x < width; x++) {
+        const side = across[from + x] ?? none;
+        if (side >= none) continue;
+        const far = up + side * side;
+        const old = out[row + x] ?? none;
+        if (far < old * old) out[row + x] = Math.sqrt(far);
+      }
+    }
   }
-  for (let i = 0; i < grown.length; i++) if (inside[i]) grown[i] = 0;
-  return grown;
+  return out;
+}
+
+function blend(pixels: Uint8ClampedArray, at: number, colour: THREE.Color, amount: number): void {
+  if (amount <= 0) return;
+  const k = Math.min(1, amount);
+  const hex = colour.getHex();
+  const under = (pixels[at + 3] ?? 0) / 255;
+  const over = k + under * (1 - k);
+  for (let c = 0; c < 3; c++) {
+    const mine = (hex >> (16 - c * 8)) & 255;
+    pixels[at + c] = Math.round((mine * k + (pixels[at + c] ?? 0) * under * (1 - k)) / over);
+  }
+  pixels[at + 3] = Math.round(over * 255);
+}
+
+function trace(pixels: Uint8ClampedArray, mask: Uint8ClampedArray, width: number, height: number, ink: THREE.Color, halo: THREE.Color | null, line: number): void {
+  const pale = halo ? Math.max(1, line * 0.6) : 0;
+  const start = pale * 0.7;
+  const reach = start + line + pale + 1;
+  const far = away(mask, width, height, reach);
+  for (let i = 0; i < far.length; i++) {
+    const d = (far[i] ?? reach) - 0.5;
+    if (d >= reach || d < 0) continue;
+    if (halo) blend(pixels, i * 4, halo, Math.min(1, start + line + pale - d + 0.5));
+    blend(pixels, i * 4, ink, Math.min(1, start + line - d + 0.5, d - start + 0.5 + (halo ? 0 : 1)));
+  }
 }
 
 function lookFor(host: PictureHost, spec: PictureSpec, before: SceneLook, background: THREE.Color | null): SceneLook {
@@ -173,7 +257,7 @@ function unpremultiply(data: Uint8ClampedArray): void {
   }
 }
 
-function arrow(context: CanvasRenderingContext2D, from: [number, number], to: [number, number], colour: string, width: number): void {
+function arrow(context: CanvasRenderingContext2D, from: [number, number], to: [number, number], colour: string, width: number, around: string | null = null): void {
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
   const length = Math.hypot(dx, dy);
@@ -181,21 +265,29 @@ function arrow(context: CanvasRenderingContext2D, from: [number, number], to: [n
   const ux = dx / length;
   const uy = dy / length;
   const head = Math.min(length * 0.45, width * 5);
+  const paint = (ink: string, extra: number): void => {
+    context.strokeStyle = ink;
+    context.fillStyle = ink;
+    context.lineWidth = width + extra;
+    context.beginPath();
+    context.moveTo(from[0], from[1]);
+    context.lineTo(to[0] - ux * head * 0.8, to[1] - uy * head * 0.8);
+    context.stroke();
+    context.beginPath();
+    context.moveTo(to[0], to[1]);
+    context.lineTo(to[0] - ux * head - uy * head * 0.5, to[1] - uy * head + ux * head * 0.5);
+    context.lineTo(to[0] - ux * head + uy * head * 0.5, to[1] - uy * head - ux * head * 0.5);
+    context.closePath();
+    context.fill();
+    if (!extra) return;
+    context.lineWidth = extra;
+    context.stroke();
+  };
   context.save();
-  context.strokeStyle = colour;
-  context.fillStyle = colour;
-  context.lineWidth = width;
   context.lineCap = 'round';
-  context.beginPath();
-  context.moveTo(from[0], from[1]);
-  context.lineTo(to[0] - ux * head * 0.8, to[1] - uy * head * 0.8);
-  context.stroke();
-  context.beginPath();
-  context.moveTo(to[0], to[1]);
-  context.lineTo(to[0] - ux * head - uy * head * 0.5, to[1] - uy * head + ux * head * 0.5);
-  context.lineTo(to[0] - ux * head + uy * head * 0.5, to[1] - uy * head - ux * head * 0.5);
-  context.closePath();
-  context.fill();
+  context.lineJoin = 'round';
+  if (around) paint(around, width * 1.1);
+  paint(colour, 0);
   context.restore();
 }
 
@@ -259,12 +351,14 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
     model.setLook(lookFor(host, spec, before, background));
     const offsets = Object.entries(look?.offsets ?? {});
     const shifts = new Map(offsets.map(([id, v]) => [id, new THREE.Vector3(v[0] ?? 0, v[1] ?? 0, v[2] ?? 0)]));
-    model.setShift(shifts, look?.only?.length ? new Set(look.only) : null);
+    const within = look?.within ?? null;
+    const dim = look?.dim?.length ? new Set(look.dim) : null;
+    model.setShift(shifts, look?.only?.length ? new Set(look.only) : null, within, dim);
     if (look?.flat) lights.preset('flat');
     await model.ready();
     const shot = cameraFor(host, spec, width / height);
     const camera = shot.camera;
-    const focus = spec.pose ? new THREE.Vector3().fromArray(spec.pose.target) : spec.view && spec.view !== 'current' ? frameOf(host).getCenter(new THREE.Vector3()) : host.rig.target;
+    const focus = look?.frame ? new THREE.Vector3().fromArray(look.frame.target) : spec.pose ? new THREE.Vector3().fromArray(spec.pose.target) : spec.view && spec.view !== 'current' ? frameOf(host).getCenter(new THREE.Vector3()) : host.rig.target;
     scene.background = background ? background.clone() : null;
     renderer.setClearColor(background ?? 0x000000, background ? 1 : 0);
     ground.mesh.visible = spec.ground;
@@ -272,7 +366,7 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
     ground.follow(focus, camera, camera.position.distanceTo(focus));
     lights.aim(camera, focus);
     if (look?.shown) {
-      model.setShift(shifts, new Set(look.shown));
+      model.setShift(shifts, new Set(look.shown), within, dim);
       await model.ready();
     }
 
@@ -303,32 +397,31 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
     let pixels: Uint8ClampedArray<ArrayBuffer>;
     try { pixels = pass(); } finally { lit?.(); }
     if (transparent) unpremultiply(pixels);
-    const ink = new THREE.Color(look?.outline ?? '#e3000b');
+    const ink = new THREE.Color(look?.outline ?? look?.ink ?? '#e3000b');
+    const halo = look?.halo ? new THREE.Color(look.halo) : null;
+    const unit = look?.unit ?? 0;
+    const thick = unit ? Math.max(1.2, (look?.line ?? 1.6) * unit) : Math.max(2, Math.round(width / 450));
     const fresh = look?.fresh ?? (typeof spec.step === 'number' ? model.picksOfStep(spec.step) : []);
     if (look?.outline) {
       if (fresh.length) {
-        model.setShift(shifts, new Set(fresh));
+        model.setShift(shifts, new Set(fresh), within);
         model.showLines(false);
         scene.background = null;
         renderer.setClearColor(0x000000, 0);
         ground.mesh.visible = false;
         await model.ready();
-        const edge = ring(pass(), width, height, Math.max(2, Math.round(width / 450)));
-        const hex = ink.getHex();
-        for (let i = 0; i < edge.length; i++) {
-          if (!edge[i]) continue;
-          pixels[i * 4] = (hex >> 16) & 255;
-          pixels[i * 4 + 1] = (hex >> 8) & 255;
-          pixels[i * 4 + 2] = hex & 255;
-          pixels[i * 4 + 3] = 255;
-        }
+        trace(pixels, pass(), width, height, ink, halo, thick);
       }
     }
     const arrows = look?.arrows ?? [];
     const guides = look?.guides ?? [];
     const over = arrows.length || guides.length ? (context: CanvasRenderingContext2D): void => {
-      for (const g of guides) guide(context, toPixel(shot, width, height, g.from), toPixel(shot, width, height, g.to), `#${ink.getHexString()}`, Math.max(1.5, width / 700));
-      for (const a of arrows) arrow(context, toPixel(shot, width, height, a.from), toPixel(shot, width, height, a.to), `#${ink.getHexString()}`, Math.max(3, width / 300));
+      const colour = `#${ink.getHexString()}`;
+      const around = halo ? `#${halo.getHexString()}` : null;
+      const dash = unit ? Math.max(1, unit * 0.9) : Math.max(1.5, width / 700);
+      const shaft = unit ? Math.max(1.5, unit * 2) : Math.max(3, width / 300);
+      for (const g of guides) guide(context, toPixel(shot, width, height, g.from), toPixel(shot, width, height, g.to), colour, dash);
+      for (const a of arrows) arrow(context, toPixel(shot, width, height, a.from), toPixel(shot, width, height, a.to), colour, shaft, around);
     } : undefined;
     return await encode(pixels, width, height, over);
   } finally {

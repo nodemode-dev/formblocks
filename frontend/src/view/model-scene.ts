@@ -137,6 +137,8 @@ export class ModelScene {
   private readonly near = new THREE.Vector3();
   private shifts: Map<string, THREE.Matrix4> | null = null;
   private only: Set<string> | null = null;
+  private within: string | null = null;
+  private dim: Set<string> | null = null;
 
   constructor(
     private readonly shapes: ShapeStore,
@@ -461,10 +463,31 @@ export class ModelScene {
     this.shared.clear();
   }
 
-  setShift(shifts: Map<string, THREE.Vector3> | null, only: Set<string> | null): void {
+  setShift(shifts: Map<string, THREE.Vector3> | null, only: Set<string> | null, within: string | null = null, dim: Set<string> | null = null): void {
     this.shifts = shifts && shifts.size ? new Map([...shifts].map(([id, v]) => [id, new THREE.Matrix4().makeTranslation(v.x, v.y, v.z)])) : null;
     this.only = only;
+    this.within = within;
+    this.dim = dim && dim.size ? dim : null;
     this.refreshAll();
+  }
+
+  private unitOf(node: Node): string | null {
+    if (!this.within) return node.pick;
+    if (node.pick !== this.within) return null;
+    const path = node.key.split('/');
+    return path[path.indexOf(this.within) + 1] ?? null;
+  }
+
+  private keeps(node: Node): boolean {
+    if (!this.only) return true;
+    const unit = this.unitOf(node);
+    return unit !== null && this.only.has(unit);
+  }
+
+  private shiftOf(node: Node): THREE.Matrix4 | undefined {
+    if (!this.shifts) return undefined;
+    const unit = this.unitOf(node);
+    return unit === null ? undefined : this.shifts.get(unit);
   }
 
   picksOfStep(step: number): string[] {
@@ -476,7 +499,7 @@ export class ModelScene {
   private poseOf(node: Node): THREE.Matrix4 {
     const played = this.play?.get(node.key);
     if (played) return played.matrix;
-    const shift = node.pick ? this.shifts?.get(node.pick) : undefined;
+    const shift = this.shiftOf(node);
     if (shift) return this.posed.multiplyMatrices(shift, node.world);
     return node.pick && this.turned.has(node.pick) ? this.posed.multiplyMatrices(this.turn, node.world) : node.world;
   }
@@ -548,8 +571,8 @@ export class ModelScene {
     const point = new THREE.Vector3();
     for (const node of this.nodes.values()) {
       if (node.use || this.leftOut(node)) continue;
-      if (this.only && !(node.pick && this.only.has(node.pick))) continue;
-      const shift = node.pick ? this.shifts?.get(node.pick) : undefined;
+      if (!this.keeps(node)) continue;
+      const shift = this.shiftOf(node);
       const world = shift ? new THREE.Matrix4().multiplyMatrices(shift, node.world) : node.world;
       const shape = this.shapes.get(node.part) ?? (this.shapes.failure(node.part) ? missingShape() : null);
       if (shape) box.union(part.copy(shape.box).applyMatrix4(world));
@@ -734,7 +757,7 @@ export class ModelScene {
   private visible(node: Node): boolean {
     if (node.hidden) return false;
     if (this.leftOut(node)) return false;
-    if (this.only && !(node.pick && this.only.has(node.pick))) return false;
+    if (!this.keeps(node)) return false;
     if (this.play) {
       const played = this.play.get(node.key);
       return Boolean(played) && (played?.opacity ?? 1) > UNSEEN;
@@ -746,7 +769,7 @@ export class ModelScene {
   private tints(node: Node): [Tint, Tint] {
     const bg = this.fadeInk ?? this.ink.background;
     const current = this.step ?? this.lastStep;
-    const faded = (this.edited !== this.top && node.pick === null) || (this.fade && current !== null && node.step !== null && node.step < current);
+    const faded = (this.edited !== this.top && node.pick === null) || (this.dim !== null && this.dim.has(this.unitOf(node) ?? '')) || (this.fade && current !== null && node.step !== null && node.step < current);
     const played = this.play?.get(node.key);
     if (played) return [played.face ?? NONE, played.line ?? NONE];
     if (node.pick && this.dragged.has(node.pick)) return [[bg.r, bg.g, bg.b, LEFT_BEHIND], [bg.r, bg.g, bg.b, LEFT_BEHIND]];

@@ -155,6 +155,12 @@ Why the window is the way it is. Newest entry first.
 - `play.start` may ask for a hold or length the lists do not have; the player gets the exact number and the list shows the nearest.
 - Record is off while recording, and so are the choices that would change the run under it. Pause ends the recording and saves what there is.
 - Beside the tool rail a phone's view is 352 px wide. There the bar takes the whole width and stands above the display buttons, with the choices in two columns; between 460 and 620 px of its own width it only drops the description. The touch keys measure the bar and move up by themselves. The typed-angle field is hidden while the bar is open, since it belongs to the hidden turn rings.
+## Manual pictures framed by the engine · 0.34.0 (src/view/picture.ts, src/view/model-scene.ts, src/ui/picture-agent.ts)
+
+- `ManualLook.frame` gives camera and rectangle; `cameraFor` and `aimTile` use them as they are. Every other picture keeps the old framing.
+- The outline is drawn from a distance field in points of the page (`unit` pixels to a point), so it is smooth and as wide on a preview as in print. The old one was two square passes in pixels and could not hold a halo.
+- `setShift` takes `within` (a use whose own parts the ids mean) and `dim` (parts to fade), so a submodel's pages and faded steps need neither the edited submodel nor the step shown.
+- A part picture asked for with `trim` is cut to the part, because the thumbnail fits a ball round it and long parts came out tiny.
 
 ## Right-click no longer opens the browser's menu · 0.29.1 (src/ui/browser-menu.ts, src/main.ts, src/ui/context-menu.ts, public/splash.html, ../src-tauri/src/window_state.rs)
 
