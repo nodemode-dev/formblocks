@@ -1,5 +1,6 @@
 import { library } from '../io/library';
 import { commands, keyLabel } from './commands';
+import { whenExtras } from '../view/extras';
 import { baseName, recentFiles, type Recent } from '../io/recent';
 import { docStore } from './doc-store';
 import { el, patchList, q, setHidden, setText, setTitle } from './dom';
@@ -38,6 +39,7 @@ onShellMounted(({ hosts }) => {
   const recentBox = q(card, '.ui-start-recent-box');
   let holding = false;
   let dismissed = false;
+  let previewing = false;
   let asked = -1;
 
   q(card, '.ui-start-new').addEventListener('click', () => {
@@ -71,7 +73,7 @@ onShellMounted(({ hosts }) => {
     const s = docStore.state;
     const empty = docStore.ready && docStore.placements.size === 0 && !s.path && !s.dirty && s.undo === null;
     if (docStore.placements.size > 0 || s.path) dismissed = false;
-    return empty && library.usable && !holding && !dismissed;
+    return empty && library.usable && !holding && !dismissed && !previewing;
   };
   const paint = (): void => {
     const revision = docStore.state.revision;
@@ -83,5 +85,10 @@ onShellMounted(({ hosts }) => {
   onPick((part) => { holding = part !== null; paint(); });
   docStore.onChange(paint);
   library.onChange(paint);
+  whenExtras((x) => x.player.onChange((s) => {
+    if (previewing === (s.kind === 'preview')) return;
+    previewing = s.kind === 'preview';
+    paint();
+  }));
   paint();
 });

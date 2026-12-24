@@ -93,6 +93,8 @@ interface Stage extends ClipTime {
   made: Made;
   /** Seconds after `move` in which the parts it shares with the clips before it pass over. */
   passing: number;
+  /** The parts that fade out and in again; those that stand when the clip begins need not. */
+  through: Set<string>;
 }
 
 const isKind = (type: string): type is PlayKind => (PLAY_KINDS as readonly string[]).includes(type);
@@ -123,28 +125,21 @@ function tinted(out: Rgba, a: PlayState['line'], b: PlayState['line'], k: number
   return out;
 }
 
-/** One part on its way from the state `a` of a clip to the state `b` of the next. */
-function passed(m: Mix, a: PlayState | null, b: PlayState | null, k: number, fade: boolean): PlayState | null {
-  const e = smooth(k);
-  if (!a) return b;
+/** One part on its way from the state `a` of a clip to the state `b` of the next: `through` nothing, or straight from the one to the other. */
+function passed(m: Mix, a: PlayState | null, b: PlayState | null, k: number, through: boolean): PlayState | null {
+  if (!a && !b) return null;
   const st = m.state;
-  const before = a.opacity ?? 1;
-  if (!b) {
-    st.matrix.copy(a.matrix);
-    st.opacity = before * (1 - e);
-  } else {
-    const after = b.opacity ?? 1;
-    if (!fade || before <= SEEN || after <= SEEN || alike(a.matrix, b.matrix)) {
-      for (let i = 0; i < 16; i++) st.matrix.elements[i] = after <= SEEN ? (a.matrix.elements[i] ?? 0) : before <= SEEN ? (b.matrix.elements[i] ?? 0) : (a.matrix.elements[i] ?? 0) * (1 - e) + (b.matrix.elements[i] ?? 0) * e;
-      st.opacity = before * (1 - e) + after * e;
-    } else {
-      st.matrix.copy(k < 0.5 ? a.matrix : b.matrix);
-      st.opacity = k < 0.5 ? before * (1 - smooth(k * 2)) : after * smooth(k * 2 - 1);
-    }
-  }
-  st.face = tinted(m.face, a.face, b?.face, e);
-  st.line = tinted(m.line, a.line, b?.line, e);
-  st.outline = tinted(m.outline, a.outline, b?.outline, e);
+  const e = through ? (k < 0.5 ? 0 : 1) : smooth(k);
+  const before = (a?.opacity ?? (a ? 1 : 0)) * (through ? 1 - smooth(k * 2) : 1 - e);
+  const after = (b?.opacity ?? (b ? 1 : 0)) * (through ? smooth(k * 2 - 1) : e);
+  st.opacity = before + after;
+  const share = !a ? 1 : !b ? 0 : st.opacity > 1e-6 ? after / st.opacity : e;
+  const from = (a ?? b)?.matrix.elements ?? [];
+  const to = (b ?? a)?.matrix.elements ?? [];
+  for (let i = 0; i < 16; i++) st.matrix.elements[i] = (from[i] ?? 0) * (1 - share) + (to[i] ?? 0) * share;
+  st.face = tinted(m.face, a?.face, b?.face, e);
+  st.line = tinted(m.line, a?.line, b?.line, e);
+  st.outline = tinted(m.outline, a?.outline, b?.outline, smooth(k));
   return st;
 }
 
@@ -185,7 +180,16 @@ export function makeSequence(animation: Animation, parts: PlayPart[], look: Play
   const times = clipTimes(animation.clips, (c) => made[animation.clips.indexOf(c)]?.plan.duration ?? STILL_SECONDS);
   const stages = times.map((t, i): Stage => {
     const clip = animation.clips[i] as Clip;
-    return { ...t, clip, made: made[i] as Made, passing: joinOf(clip, i, Infinity) };
+    const stage: Stage = { ...t, clip, made: made[i] as Made, passing: joinOf(clip, i, Infinity), through: new Set() };
+    if (stage.passing && clip.join.how === 'fade') {
+      const first = stage.made.plan.at(clip.reverse ? stage.made.plan.duration : 0);
+      stage.made.local = NaN;
+      for (const p of scoped[i] ?? []) {
+        const st = first.get(p.key);
+        if (!st || (st.opacity ?? 1) < 1 || !alike(st.matrix, p.world)) stage.through.add(p.key);
+      }
+    }
+    return stage;
   });
   const owners = new Map<string, Stage[]>(parts.map((p) => [p.key, []]));
   scoped.forEach((list, i) => { for (const p of list) owners.get(p.key)?.push(stages[i] as Stage); });
@@ -227,7 +231,7 @@ export function makeSequence(animation: Animation, parts: PlayPart[], look: Play
     mixes.set(key, mix);
     for (let i = first + 1; i <= last; i++) {
       const s = list[i] as Stage;
-      st = passed(mix, st, stateIn(s, t, key), (t - s.move) / s.passing, s.clip.join.how === 'fade');
+      st = passed(mix, st, stateIn(s, t, key), (t - s.move) / s.passing, s.through.has(key));
     }
     return st;
   };

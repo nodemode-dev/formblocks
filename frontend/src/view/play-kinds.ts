@@ -5,7 +5,7 @@ import type { PlayState } from './model-scene';
 import type { PlayKind, PlayLook } from './play';
 import {
   bottomUp, budget, clamp01, clearWays, endOf, heldInView, inCubic, inGroups, inOutCubic, inTurn, layerOf, leaves, lerpPose, liftOrder, moved, outBack, outCubic,
-  resting, rotatedPose, scaled, smooth, standsOver, turned, type Slot,
+  resting, rotatedPose, scaled, smooth, softened, standsOver, turned, type Slot,
 } from './play-tools';
 
 export interface KindContext {
@@ -172,11 +172,11 @@ function macro(c: KindContext): Motion {
     reach: 80,
     duration: last + pull,
     frame: (s, p) => (p <= 0 ? null : seen(moved(s, 0, 46 * (1 - outCubic(p)), 0), smooth(p / 0.35))),
-    camera(t) {
+    camera: softened((t) => {
       if (t < first) return lerpPose(base, near(t), inOutCubic(clamp01(t / first)));
       if (t > last) return lerpPose(near(last), base, inOutCubic(clamp01((t - last) / pull)));
       return near(t);
-    },
+    }, last + pull),
   };
 }
 

@@ -177,11 +177,40 @@ export function heldInView(base: CameraPose, boxesAt: (t: number) => THREE.Box3[
     for (let k = 1; k <= side * 2; k++) pose = lerpPose(pose, at(i - side + k), 1 / (k + 1));
     return pose;
   });
-  return (t) => {
-    const x = clamp01((t - from) / Math.max(to - from, 1e-6)) * count;
-    const i = Math.min(count - 1, Math.floor(x));
-    return lerpPose(soft[i] as CameraPose, soft[i + 1] as CameraPose, x - i);
+  return (t) => gliding(soft, clamp01((t - from) / Math.max(to - from, 1e-6)) * count);
+}
+
+/** The pose at `x`, counted in poses, on a curve near them all whose speed and acceleration never jump. */
+function gliding(poses: CameraPose[], x: number): CameraPose {
+  const i = Math.min(poses.length - 2, Math.floor(x));
+  const u = x - i;
+  const shares = [(1 - u) ** 3 / 6, (3 * u ** 3 - 6 * u ** 2 + 4) / 6, (-3 * u ** 3 + 3 * u ** 2 + 3 * u + 1) / 6, u ** 3 / 6];
+  const four = shares.map((_, k) => poses[Math.max(0, Math.min(poses.length - 1, i - 1 + k))] as CameraPose);
+  const mix = (of: (p: CameraPose) => number[]): number[] => [0, 1, 2].map((n) => four.reduce((sum, p, k) => sum + (of(p)[n] ?? 0) * (shares[k] ?? 0), 0));
+  return { ...(four[1] as CameraPose), position: mix((p) => p.position), target: mix((p) => p.target), up: mix((p) => p.up), fov: four.reduce((sum, p, k) => sum + p.fov * (shares[k] ?? 0), 0) };
+}
+
+const SOFT_RATE = 15;
+const SOFT_SIDE = 4;
+
+/** The same camera without jolts, worked out when it is first asked for. */
+export function softened(camera: (t: number) => CameraPose, duration: number): (t: number) => CameraPose {
+  let poses: CameraPose[] | null = null;
+  const count = Math.max(2, Math.ceil(duration * SOFT_RATE));
+  const make = (): CameraPose[] => {
+    let made = Array.from({ length: count + 1 }, (_, i) => camera((duration * i) / count));
+    for (let round = 0; round < 2; round++) {
+      const from = made;
+      made = from.map((_, i) => {
+        const side = Math.min(SOFT_SIDE, i, count - i);
+        let pose = from[i - side] as CameraPose;
+        for (let k = 1; k <= side * 2; k++) pose = lerpPose(pose, from[i - side + k] as CameraPose, 1 / (k + 1));
+        return pose;
+      });
+    }
+    return made;
   };
+  return (t) => gliding((poses ??= make()), clamp01(t / duration) * count);
 }
 
 /** How far along `dir` a ray from inside or below `box` leaves it for good. */

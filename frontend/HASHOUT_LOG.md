@@ -68,6 +68,10 @@ Why the window is the way it is. Newest entry first.
 - While the camera is free the person may move it. The next camera move then starts from where they left it, so the plan is made again at that moment; `PlanStore` keeps the clips' plans when only times change.
 - `EASING` in `play-tools.ts` moves parts and `ease.ts` moves the camera. They differ in bounce: a brick that jumps back a quarter of its fall looks like rubber.
 - A recipe never needs a part's own bounds after the start: middle, half size and place seen from the middle are kept, and a frame is one matrix product with nothing allocated.
+- A baseplate that came in the middle of a random, sideways or inside-out order cut through parts already there, so in those orders it comes first.
+- In a join each part's place is weighed by how solid it is in either clip, so a part that is only in one of them at first does not jump when the other takes it up. Whether a part fades through nothing is decided once from how the clip begins, not at each moment, or it would switch halfway.
+- The macro camera followed a sum of bumps whose speed jumped when the newest part was far from the last one, most of all in a short clip. It is now sampled, averaged twice over about half a second and drawn as a smooth curve, worked out when first asked for; the hardest jolt on the test model fell to a sixteenth. Exploded and scatter use the same curve.
+- The start card made way for nothing and hid the stand-in; it now hides while a type is shown on it (src/ui/start-card.ts).
 
 ## The tool rail · 0.30.0 (issue 43: src/ui/tool-rail.ts, src/styles/tool-rail.css, src/ui/rail-strings.ts, src/ui/topbar.ts, src/ui/edit-keys.ts, src/ui/step-strip.ts, src/styles/tokens.css)
 

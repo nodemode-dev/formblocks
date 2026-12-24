@@ -79,6 +79,17 @@ function ranked(recipe: Recipe, slots: Slot[], centre: THREE.Vector3, floor: num
   }
 }
 
+const OWN_WAY = ['build', 'bottom-up', 'top-down'];
+const BASE_SHARE = 0.4;
+
+/** A plate that lies under a good part of the model comes first in the orders that would else push it through parts already there. */
+function baseFirst(recipe: Recipe, order: Slot[], box: THREE.Box3): Slot[] {
+  if (recipe.group !== 'part' || OWN_WAY.includes(recipe.order)) return order;
+  const area = (b: THREE.Box3): number => (b.max.x - b.min.x) * (b.max.z - b.min.z);
+  const base = (s: Slot): boolean => s.box.min.y - box.min.y < 1 && area(s.box) > BASE_SHARE * area(box);
+  return [...order.filter(base), ...order.filter((s) => !base(s))];
+}
+
 /** The group each slot is in, counted from 0 in the order the groups come. */
 function grouped(recipe: Recipe, order: Slot[], floor: number): number {
   const key = (s: Slot, i: number): number => (recipe.group === 'step' ? s.part.step : recipe.group === 'layer' ? layerOf(s, floor) : recipe.group === 'colour' ? s.part.colour : i);
@@ -114,7 +125,7 @@ export function makeRecipePlan(recipe: Recipe, parts: PlayPart[], look: PlayLook
   const centre = box.getCenter(new THREE.Vector3());
   const floor = box.min.y;
   const { right, toward } = axesOf(recipe.from.space, look);
-  const order = ranked(recipe, slots, centre, floor, right, toward);
+  const order = baseFirst(recipe, ranked(recipe, slots, centre, floor, right, toward), box);
   const groups = Math.max(1, grouped(recipe, order, floor));
   const pace = paceOf(recipe, groups, seconds);
   const from = new THREE.Vector3().addScaledVector(right, recipe.from.across).addScaledVector(toward, recipe.from.toward);

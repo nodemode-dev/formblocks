@@ -12,7 +12,7 @@ export interface Recipe {
   each: number;
   overlap: number;
   pause: number;
-  /** Where a part comes from, in LDU: across (view's right or model X), up, toward the viewer (or model Z). */
+  /** Where a part comes from, in LDU: across (view's right or model X), up, toward the viewer (or the model's front). */
   from: { across: number; up: number; toward: number; space: 'view' | 'model' };
   /** Extra outward distance from the model's middle, random spread, turns round the model, own turn and tip in degrees. */
   outward: number;

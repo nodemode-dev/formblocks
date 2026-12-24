@@ -59,6 +59,8 @@ export const SPEED_MAX = 4;
 const EMPTY = new THREE.Box3(new THREE.Vector3(-320, -8, -320), new THREE.Vector3(320, 0, 320));
 
 const FLUSH_MS = 120;
+/** Room round the stand-in for parts that come from outside. */
+const STAND_ROOM = 70;
 
 const holdOf = (v: number | undefined, or: number): number => (v !== undefined && Number.isFinite(v) ? THREE.MathUtils.clamp(v, 0, HOLD_MOST) : or);
 const lengthOf = (v: number | null | undefined): number | null => (v ? THREE.MathUtils.clamp(v, LENGTH_LEAST, LENGTH_MOST) : null);
@@ -164,7 +166,7 @@ export class Player {
       this.stand = new StandIn();
       this.host.scene.add(this.stand.root);
       this.left = this.host.rig.pose();
-      this.host.rig.place(this.namedPose('iso', this.host.rig.camera.aspect), false);
+      this.host.rig.place(this.namedPose('iso', this.host.rig.camera.aspect, STAND_ROOM), false);
     }
     this.ready(previewMaker(recipe, options.reverse ?? false), { speed: options.speed ?? 1, loop: true, hold: PREVIEW_HOLD, length: null }, 0, true);
     if (before?.duration) this.seek(before.time / before.duration);
@@ -365,10 +367,10 @@ export class Player {
     return box.isEmpty() ? EMPTY.clone() : box;
   }
 
-  private namedPose(view: ViewName, aspect: number): CameraPose {
+  private namedPose(view: ViewName, aspect: number, room = 0): CameraPose {
     const rig = new CameraRig();
     rig.size(aspect * 1000, 1000);
-    const frame = this.boxNow();
+    const frame = this.boxNow().expandByScalar(room);
     rig.setBounds(frame);
     const aim = aimOf(view);
     rig.look(aim.from, aim.up, frame, false);
