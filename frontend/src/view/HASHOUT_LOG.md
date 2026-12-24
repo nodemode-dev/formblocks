@@ -2,6 +2,15 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The stick by time, handles in any size, room for a finger · 0.30.0 (issue 43: joystick.ts, touch-hub.ts, handle-fit.ts, move-handles.ts, turn-dial.ts, turn-wire.ts, gestures.ts, index.ts, viewport.css)
+
+- The stick turned 6 pixels of orbit a frame, so a 120 Hz screen turned twice as fast as a 60 Hz one. It is now 0.36 pixels a millisecond, the same at 60 Hz; a frame longer than 100 ms counts as 100, so the view does not jump after a stall.
+- `touch-hub.ts` holds the sizes and speeds the window sets, so the view reads no settings. A change resizes the handles in place.
+- `handle-fit.ts` finds one factor by halving, for the arrows and rings together so their proportions stay, in `draw()` because every camera move changes it. It does not run while a handle is held: the drag's pixels to units are fixed at the press.
+- With 22 pixels of reach a finger could never take a square, which lies about that far from two arrows. Beyond a mouse's reach the nearest of arrow, square and ring wins; within it the arrow wins as before.
+- A press on a ring or an arrow used to swallow a tap. With a finger's reach that would block every part beside the dial, so an unmoved finger press over a part selects it.
+- `.fb-view-host` is a size container, so the touch rules follow the view's own size and not the window's. Left offsets start from `--rail-w`, the tool rail's width.
+
 ## Outlines stay on in Play Build, and Pace goes by what the person sees move · 0.26.0 (issue 33: pace.ts, index.ts, model-scene.ts, batch.ts)
 
 - Pace (0.4.0) hid every edge and optional line while the camera moved and frames were slower than 60 ms, and it read motion from `camera.matrixWorld`. In Play Build every frame changes the model, the bounds are refitted, and `CameraRig.apply` backs an orthographic camera off by the bounding sphere, so a part that grew the bounds moved the camera along its own line of sight: the picture stayed still, Pace saw motion, and the outlines went off and on every few hundred milliseconds (the issue's recording). Orbit and macro, which move the camera, lost their outlines for the whole animation. Pace now compares the rig's turn, focus point, distance, projection and field of view, which a refit does not change, and never hides lines while the model is playing. It keeps whether lines were shown before it hid them, so it no longer turns edges on in the Shaded style when it settles. Measured headless under 6x CPU on a 240-part stand-in whose bounds grow with each part: frames with every outline went from 29 of 272 to 357 of 357 (orthographic spiral) and from 2 of 99 to 88 of 88 (orbit); a slow right-drag orbit outside playback still hides and restores the lines. (pace.ts was written whole for this, against the single-region rule; its diff is 29 lines added and 5 removed in a 44-line file, the old lines kept.)

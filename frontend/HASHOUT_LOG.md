@@ -28,6 +28,13 @@ Why the window is the way it is. Newest entry first.
 - `bridge()` answers Android's object or, on iOS, a stand-in that posts `{method, args}`. `data-platform` stays `android` on both, since the touch styles are keyed on it; `data-os` tells them apart.
 - The status bar cuts a notice to a word or two on a tablet and hides it on a phone, so on both it also shows over the 3D view. It is `aria-hidden`, as the status bar already reads it out.
 
+## Nine touch keys, and settings for touch and handles · 0.30.0 (issue 43: src/ui/touch-keys.ts, src/ui/touch-look.ts, src/ui/touch-prefs.ts, src/ui/touch-strings.ts, src/ui/prefs.ts, src/ui/edit-keys.ts, src/io/settings.ts, src/ui/icons.ts)
+
+- Every touch key ran its command twice: the root's `[data-cmd]` listener in `app.ts` and one of the bar's own. Turn made a half turn, Delete ended in an error. The bar now only stops a tap on a dimmed key and leaves the running to the root.
+- Keys are dimmed with `aria-disabled`, not `disabled`, so a focused key keeps its focus. Step Back is never dimmed: the tools it leaves (sampler, stamp, brush) tell nobody when they start.
+- While the Play Build bar is open the keys are `visibility: hidden`: an edit closes the play, and on a phone the bar takes their room. The stick is still useful, so it moves above the bar by `--play-lift`, measured from the bar, whatever its height.
+- The keys and the stick show only once the settings have arrived, so keys a person hid never flash.
+- `lift_step` is read in `liftLdu()` and used by `nudge` alone, so drags, typed values and one-LDU nudges are as before.
 
 ## Right-click no longer opens the browser's menu · 0.29.1 (src/ui/browser-menu.ts, src/main.ts, src/ui/context-menu.ts, public/splash.html, ../src-tauri/src/window_state.rs)
 

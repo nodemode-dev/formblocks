@@ -28,6 +28,7 @@ export interface GestureHandlers {
   ringAt?(x: number, y: number): number | null;
   turn?(phase: TurnPhase, ring: number, x: number, y: number, free: boolean): boolean;
   handleAt?(x: number, y: number): number | null;
+  byFinger?(): boolean;
   handle?(phase: 'begin' | 'move' | 'drop' | 'cancel', index: number, x: number, y: number): boolean;
   menu?(x: number, y: number, clientX: number, clientY: number): void;
 }
@@ -308,6 +309,10 @@ export class Gestures {
       const ray = this.ray(e);
       if (p.session && ray) p.session.drop(ray, e.ctrlKey || e.metaKey);
       else p.session?.cancel();
+      return;
+    }
+    if ((p.kind === 'ring' || p.kind === 'handle') && !p.moved && this.h.byFinger?.() && this.h.partAt?.(x, y)) {
+      this.h.click(x, y, p.mods);
       return;
     }
     if (p.kind === 'ring') {

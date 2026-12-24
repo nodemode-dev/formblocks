@@ -3,12 +3,14 @@ import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { DIAL_CENTRE, DIAL_SHIFT, type DialSpec, type DialState } from './turn-hub';
+import { insideFactor, type FitView } from './handle-fit';
 import type { SceneInk } from './tokens';
+import { reach, touchFeel } from './touch-hub';
 
 const SEGMENTS = 96;
+const FIT_EVERY = 8;
 const LINE_PX = 2.5;
 const HOVER_PX = 4.5;
-const HIT_PX = 9;
 const DIMMED = 0.25;
 const WIDER = 1.15;
 const PAD = 8;
@@ -17,7 +19,7 @@ const NUDGE = 1e-3;
 const Z = new THREE.Vector3(0, 0, 1);
 const DOT_PX = 12;
 const DOT_HOVER_PX = 16;
-const DOT_HIT_PX = 10;
+const DOT_MORE_PX = 1;
 const SHAFT = 0.55;
 const SHAFT_FROM = 0.12;
 const SHAFT_SHORTEST_PX = 14;
@@ -84,6 +86,7 @@ export class TurnDial {
   private state: DialState = { active: null, blocked: false, up: [0, 0, 0] };
   private hovered: number | null = null;
   private readonly centre = new THREE.Vector3();
+  private whole = 0;
   private radius = 0;
   private grip: Grip | null = null;
   private readonly dot: THREE.Points;
@@ -145,7 +148,8 @@ export class TurnDial {
       return;
     }
     this.centre.set(spec.point[0] ?? 0, spec.point[1] ?? 0, spec.point[2] ?? 0);
-    this.radius = spec.reach * WIDER + PAD;
+    this.whole = (spec.reach * WIDER + PAD) * touchFeel().handleScale;
+    this.radius = this.whole;
     this.rings.forEach((r, i) => {
       const a = spec.axes[i];
       r.line.visible = !!a;
@@ -170,6 +174,36 @@ export class TurnDial {
     this.paint();
   }
 
+  get held(): boolean {
+    return this.state.active !== null;
+  }
+
+  resized(): void {
+    const spec = this.spec;
+    if (!spec || !this.group.visible) { this.paint(); return; }
+    this.whole = (spec.reach * WIDER + PAD) * touchFeel().handleScale;
+    this.fit(1);
+    this.paint();
+  }
+
+  roomFor(view: FitView): number {
+    if (!this.group.visible) return 1;
+    const tips: THREE.Vector3[] = [];
+    for (const r of this.rings) {
+      if (!r.line.visible) continue;
+      for (let i = 0; i < SEGMENTS; i += FIT_EVERY) tips.push(new THREE.Vector3(unit[i * 3] ?? 0, unit[i * 3 + 1] ?? 0, 0).multiplyScalar(this.whole).applyQuaternion(r.line.quaternion));
+    }
+    return insideFactor(view, this.centre, tips);
+  }
+
+  fit(factor: number): void {
+    const radius = this.whole * factor;
+    if (radius === this.radius) return;
+    this.radius = radius;
+    for (const r of this.rings) r.line.scale.setScalar(radius);
+    for (const s of this.shafts) s.line.scale.setScalar(radius * SHAFT);
+  }
+
   get point(): THREE.Vector3 {
     return this.centre;
   }
@@ -188,7 +222,7 @@ export class TurnDial {
 
   private shaftHit(x: number, y: number, camera: THREE.Camera, width: number, height: number): number | null {
     let best: number | null = null;
-    let near = HIT_PX;
+    let near = reach();
     const base = lifted.copy(this.centre).add(this.group.position);
     this.shafts.forEach((s, i) => {
       if (!s.line.visible) return;
@@ -204,7 +238,7 @@ export class TurnDial {
 
   centreHit(x: number, y: number, camera: THREE.Camera, width: number, height: number): boolean {
     if (!this.group.visible) return false;
-    return this.screen(lifted.copy(this.centre).add(this.group.position), camera, width, height, spare).distanceTo(spare2.set(x, y)) <= DOT_HIT_PX;
+    return this.screen(lifted.copy(this.centre).add(this.group.position), camera, width, height, spare).distanceTo(spare2.set(x, y)) <= reach() + DOT_MORE_PX;
   }
 
   setState(state: DialState): void {
@@ -225,8 +259,13 @@ export class TurnDial {
     if (this.centreHit(x, y, camera, width, height)) return DIAL_CENTRE;
     const shaft = this.shaftHit(x, y, camera, width, height);
     if (shaft !== null) return shaft;
+    return this.ringNear(x, y, camera, width, height)?.index ?? null;
+  }
+
+  ringNear(x: number, y: number, camera: THREE.Camera, width: number, height: number): { index: number; away: number } | null {
+    if (!this.group.visible) return null;
     let best: number | null = null;
-    let near = HIT_PX;
+    let near = reach();
     this.rings.forEach((r, index) => {
       if (!r.line.visible) return;
       const from = this.screen(this.ringPoint(r, 0, at), camera, width, height, spare).clone();
@@ -237,7 +276,7 @@ export class TurnDial {
         from.copy(to);
       }
     });
-    return best;
+    return best === null ? null : { index: best, away: near };
   }
 
   begin(index: number, x: number, y: number, ray: THREE.Ray, camera: THREE.Camera, width: number, height: number): void {
@@ -318,22 +357,23 @@ export class TurnDial {
 
   private paint(): void {
     const active = this.state.active;
+    const scale = touchFeel().handleScale;
     this.rings.forEach((r, i) => {
       const lit = active === i || (active === null && this.hovered === i);
       r.material.color.copy(this.state.blocked && active === i ? this.ink.blocked : this.colourOf(r.name));
-      r.material.linewidth = lit ? HOVER_PX : LINE_PX;
+      r.material.linewidth = (lit ? HOVER_PX : LINE_PX) * scale;
       r.material.opacity = active !== null && active !== i ? DIMMED : 1;
     });
     this.shafts.forEach((s, i) => {
       const index = DIAL_SHIFT + i;
       const on = active === index || (active === null && this.hovered === index);
       s.material.color.copy(this.colourOf(s.name));
-      s.material.linewidth = on ? HOVER_PX : LINE_PX;
+      s.material.linewidth = (on ? HOVER_PX : LINE_PX) * scale;
       s.material.opacity = active !== null && active !== index && active !== DIAL_CENTRE ? DIMMED : 1;
     });
     const lit = active === DIAL_CENTRE || (active === null && this.hovered === DIAL_CENTRE);
     this.dotMaterial.color.copy(this.ink.select);
-    this.dotMaterial.size = lit ? DOT_HOVER_PX : DOT_PX;
+    this.dotMaterial.size = (lit ? DOT_HOVER_PX : DOT_PX) * scale;
     this.dotMaterial.opacity = active !== null && active < DIAL_CENTRE ? DIMMED : 1;
     this.changed();
   }

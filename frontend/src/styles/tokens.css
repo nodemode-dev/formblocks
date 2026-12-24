@@ -184,6 +184,9 @@
   --hud-bg: color-mix(in srgb, var(--surface-2) 88%, transparent);
   --cube-size: 56px;
   --cube-room: calc(var(--cube-size) * 1.4);
+  --touch-key: 48px;
+  --touch-key-small: 40px;
+  --touch-key-large: 60px;
   --swatch-line: color-mix(in srgb, var(--text-primary) 22%, transparent);
   --row-selected: var(--accent-color-dim);
   --row-dim: 0.45;

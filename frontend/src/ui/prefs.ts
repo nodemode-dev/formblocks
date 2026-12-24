@@ -28,14 +28,17 @@ import { S, fill } from './strings';
 import { A } from './suite-strings';
 import { ACCENTS, accentHex, DEFAULT_ACCENT, DEFAULT_THEME, FAMILY_THEMES, MORE_LOOKS, THEMES } from './theme-list';
 import { currentAccent, currentTheme, onTheme, setAccent, setTheme, type Theme } from './themes';
+import { liftRow, touchPage } from './touch-prefs';
+import { TK } from './touch-strings';
 import { typingIn } from './typing';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
 const T = S.prefs;
 
-export type Page = 'general' | 'building' | 'space' | 'appearance' | 'keys' | 'library' | 'providers';
-const PAGES: Page[] = ['general', 'building', 'space', 'appearance', 'keys', 'library', 'providers'];
-const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', space: 'cube', appearance: 'palette', keys: 'command', library: 'folder', providers: 'assistant' };
+export type Page = 'general' | 'building' | 'space' | 'touch' | 'appearance' | 'keys' | 'library' | 'providers';
+const PAGES: Page[] = ['general', 'building', 'space', 'touch', 'appearance', 'keys', 'library', 'providers'];
+const pageName = (p: Page): string => (p === 'touch' ? TK.page : T.pages[p] ?? p);
+const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', space: 'cube', touch: 'touch', appearance: 'palette', keys: 'command', library: 'folder', providers: 'assistant' };
 const SPOT_KEY = 'formblocks.dialogSpots';
 const ANGLES = ['90', '45', '22.5', '15', '5', '1'] as const;
 const WINDOW_KEYS = new Set(['Tab', 'Shift+Tab', 'Mod+J', 'Shift+F10', 'ContextMenu', 'Mod+R', 'Mod+Shift+R', 'F5', 'F12']);
@@ -137,7 +140,7 @@ class Preferences extends Dialog {
     this.frame.append(this.rail, this.wire, this.port);
     const holder = q(layout, '.ui-pref-pages');
     for (const p of PAGES) {
-      const tab = el<HTMLButtonElement>(`<button class="ui-pref-tab" type="button" role="tab" id="ui-pref-tab-${p}" aria-controls="ui-pref-page-${p}" title="${T.pages[p]}"><span class="ui-pref-tabicon">${icon(PAGE_ICONS[p])}</span><span class="ui-pref-tablabel">${T.pages[p]}</span></button>`);
+      const tab = el<HTMLButtonElement>(`<button class="ui-pref-tab" type="button" role="tab" id="ui-pref-tab-${p}" aria-controls="ui-pref-page-${p}" title="${pageName(p)}"><span class="ui-pref-tabicon">${icon(PAGE_ICONS[p])}</span><span class="ui-pref-tablabel">${pageName(p)}</span></button>`);
       tab.addEventListener('click', () => this.show(p));
       this.nav.append(tab);
       this.tabs.set(p, tab);
@@ -152,6 +155,7 @@ class Preferences extends Dialog {
     this.general();
     this.building();
     this.space();
+    this.reset('touch', touchPage(this.rows('touch'), row, toggle, choice, slider));
     this.appearance();
     this.keys();
     this.library();
@@ -275,6 +279,7 @@ class Preferences extends Dialog {
       row('drop', T.keep.label, T.keep.note, keep),
       row('snap', T.snap.label, T.snap.note, snap),
       row('grid', T.grid.label, T.grid.note, grid),
+      liftRow(row, choice),
       row('overlap', T.overlap.label, T.overlap.note, overlap),
       row('overlap nested hollow', T.nested.label, T.nested.note, nested),
     );
@@ -316,7 +321,7 @@ class Preferences extends Dialog {
     paint();
     this.reset('general', () => {
       setKeepHolding(true);
-      void Promise.all([runCommand('snap.set', { on: true }), runCommand('grid.step', { step: 'stud' }), runCommand('overlap.set', { on: false }), runCommand('overlap.nested', { on: false })]).then(() => settings.refresh());
+      void Promise.all([runCommand('snap.set', { on: true }), runCommand('grid.step', { step: 'stud' }), runCommand('overlap.set', { on: false }), runCommand('overlap.nested', { on: false }), settings.set({ lift_step: 'grid' })]).then(() => settings.refresh());
       paint();
     });
   }

@@ -1,5 +1,5 @@
 import { api } from '../io/api';
-import { GRID_LDU, settings } from '../io/settings';
+import { GRID_LDU, liftLdu, settings } from '../io/settings';
 import { setClickPort, setEmptyDoubleClick, setPaintPort } from '../view/click-hub';
 import { viewExtras } from '../view/extras';
 import { handlesOn, setHandles } from '../view/move-hub';
@@ -19,9 +19,8 @@ const some = (): boolean => selected().length > 0;
 
 function nudge(dx: number, dy: number, dz: number, fine: boolean): void {
   if (!some()) return;
-  const g = GRID_LDU[settings.value.grid_step];
-  const across = fine ? 1 : g.across;
-  const up = fine ? 1 : g.up;
+  const across = fine ? 1 : GRID_LDU[settings.value.grid_step].across;
+  const up = fine ? 1 : liftLdu();
   const delta = [0, dy * up, 0];
   for (const [amount, a] of [[dx, along('right')], [dz, along('forward')]] as const) {
     if (amount) delta[a.axis === 'x' ? 0 : 2] = amount * a.sign * across;

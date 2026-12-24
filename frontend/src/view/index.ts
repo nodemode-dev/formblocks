@@ -21,9 +21,10 @@ import { setSmoothShading } from './part-shape';
 import { ShapeStore } from './shapes';
 import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
+import { byFinger, nearReach } from './touch-hub';
 import { attachDial } from './turn-wire';
 import { MoveHandles } from './move-handles';
-import { attachJoystick, wantsStick } from './joystick';
+import { attachJoystick } from './joystick';
 import { JoinMarks, joinPort, ringPort } from './join-marks';
 import { othersOf, paneRects, passiveRig, ViewCube, type CubeWords, type Layout, type Pane, type Rect } from './panes';
 
@@ -132,6 +133,11 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
           p.rig.look(aim.from, aim.up, frameBox(), false);
         }
       }
+    }
+    if (!handles.held && !dial.held()) {
+      const room = Math.min(handles.roomFor(), dial.roomFor());
+      handles.fit(room);
+      dial.fit(room);
     }
     const several = panes.length > 1;
     const dialShown = dial.group.visible;
@@ -313,7 +319,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   scene.add(drags.group);
   const dial = attachDial({ host, canvas, scene, rig, model, ink, size: () => ({ width, height }), invalidate });
   const handles = new MoveHandles({ scene, canvas, rig, model, ink, size: () => ({ width, height }), invalidate });
-  const stick = wantsStick() ? attachJoystick(host, { orbit: (dx, dy) => rig.orbit(dx, dy), invalidate }, 'Turn the view') : null;
+  const stick = attachJoystick(host, { orbit: (dx, dy) => rig.orbit(dx, dy), invalidate });
   const joins = new JoinMarks(ink, invalidate);
   scene.add(joins.group);
   const rayOf = (x: number, y: number): PointerRay => {
@@ -324,7 +330,12 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const gestures = new Gestures(canvas, {
     partAt: (x, y) => (ghost.active || joinPort() ? null : hitAt(x, y)?.id ?? null),
     ringAt: (x, y) => (ghost.active ? null : dial.ringAt(x, y)),
-    handleAt: (x, y) => (ghost.active ? null : handles.hit(x, y)),
+    handleAt: (x, y) => {
+      const near = ghost.active ? null : handles.nearest(x, y);
+      if (!near) return null;
+      return near.away > nearReach() && dial.ringAway(x, y) < near.away ? null : near.index;
+    },
+    byFinger,
     handle: (phase, index, x, y) => {
       if (phase === 'begin') return handles.begin(index, x, y);
       if (phase === 'move') handles.move(x, y);

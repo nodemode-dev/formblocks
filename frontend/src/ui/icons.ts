@@ -91,6 +91,13 @@ export const ICONS: Record<string, string> = {
   tools: s('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
   assistant: s('<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>'),
   key: s('<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>'),
+  tipAway: s('<path d="M12 3.5l6 7h-3.2v10H9.2v-10H6z"/>'),
+  tipTowards: s('<path d="M12 20.5l6-7h-3.2v-10H9.2v10H6z"/>'),
+  turnLeft: s('<path d="M3.5 12l7-6v3.2h10v5.6h-10V18z"/>'),
+  turnRight: s('<path d="M20.5 12l-7-6v3.2h-10v5.6h10V18z"/>'),
+  nudgeUp: s('<path d="M12 3.5l5 6H7z"/><path d="M7 12.6h10"/><rect x="5.5" y="15.5" width="13" height="5" rx="0.8"/>'),
+  nudgeDown: s('<path d="M12 20.5l5-6H7z"/><path d="M7 11.4h10"/><rect x="5.5" y="3.5" width="13" height="5" rx="0.8"/>'),
+  touch: s('<path d="M9.5 13.5V6a1.6 1.6 0 0 1 3.2 0v5.2l4.4.9a2 2 0 0 1 1.6 2.2l-.6 3.6a3 3 0 0 1-3 2.6h-2.6a3.5 3.5 0 0 1-2.8-1.4L6 14.6a1.4 1.4 0 0 1 2-1.9z"/><path d="M6.6 8.3a4.6 4.6 0 1 1 9 0"/>'),
 };
 
 export function icon(name: string): string {
