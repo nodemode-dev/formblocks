@@ -1384,7 +1384,7 @@ export const table: Record<string, string> = {
   'Let the ground stop parts. Off, a turn is never lifted and parts may go below the ground. Parts stopping each other is Overlap, and ball sockets stopping a ball is Limits.': '让地面阻挡零件。关闭时旋转不会被抬起，零件可能会低于地面。零件相互阻挡属于“重叠”，球座阻挡球头属于“限制”。',
   'Letter': 'Letter',
   'Letter landscape': 'Letter 横向',
-  'Library': '零件库',
+  'Library': '库',
   'Library and agents': '零件库和智能体',
   'Library example': '零件库示例',
   'Library in use': '正在使用的零件库',
