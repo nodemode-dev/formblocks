@@ -2,6 +2,11 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The bar for what is selected, on a phone · 0.35.0 (src/ui/selection-bar.ts, src/styles/selection-bar.css, src/view/viewport.css, src/styles/strip.css)
+
+- The bar stood under the view cube on a phone, where the buttons that open the side panels stand too. It now first tries the room beside the cube, losing its names before it moves; only when even the few buttons do not fit does it go below both. So it covers sky, not the model.
+- The turn read-out moves to the left on a phone, because its middle place is where the layout buttons begin. The step's name gives way before the last button of the strip is cut.
+
 ## The Scene workspace · 0.33.0 (src/ui/scene/, src/ui/scene-strings.ts, src/styles/scene.css, src/ui/view-menu.ts, src/ui/display.ts, src/ui/picture-core.ts, src/ui/picture.ts, src/ui/render-image.ts)
 
 - Ready-made lighting comes first at the left, before the list of lights: one press lights the model, and everything after it is adjusting. Lights and Cameras share a group as tabs, because at 800 px of height three groups left one row of lights in view, and the cameras are at the bottom as pictures anyway.
@@ -14,6 +19,7 @@ Why the window is the way it is. Newest entry first.
 - While the view is followed, a camera is changed when the button is let go, not at each pause of the hand, so one drag is one undo step.
 - The view menu read `views.list` by itself and could be behind; it now shows the same list as the workspace.
 - Colours of light sources in the cards are tokens (`--lamp-*`), the same in every theme, because sunset is orange in a light window too.
+
 ## Plain names, and help that points · 0.35.0 (src/ui/strings.ts, submodel-strings.ts, hide-strings.ts, palette/strings.ts, help-card.ts)
 
 - A name changed only when it misled: one thing with two names (Brush in the menus, Paint on the rail), a word with another meaning here (Step Back beside building steps, Drop, Array, Pack), or a trade word (Running bond, Split Horizontal). Each costs 27 translations, so an odd but right name stayed. The identifiers and keys stay, so changed keys and agents are not touched.

@@ -356,3 +356,8 @@
   outline: var(--focus-w) solid var(--accent-color);
   outline-offset: var(--focus-offset);
 }
+
+@media (max-width: 599px) {
+  .ui-hud-angle { left: var(--hud-pad); transform: none; }
+  [dir="rtl"] .ui-hud-angle { left: auto; right: var(--hud-pad); }
+}

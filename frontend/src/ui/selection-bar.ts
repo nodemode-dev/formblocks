@@ -135,12 +135,17 @@ onShellMounted(({ hosts }) => {
   const fit = (): void => {
     const all = room.clientWidth;
     if (!all) return;
-    const under = all <= UNDER_CUBE;
-    const free = under ? all : all - (parseFloat(getComputedStyle(room).getPropertyValue('--beside')) || 0);
+    const narrow = all <= UNDER_CUBE;
+    const beside = all - (parseFloat(getComputedStyle(room).getPropertyValue('--beside')) || 0);
+    const squeeze = (free: number): boolean => {
+      let level = narrow ? 1 : 0;
+      setAttr(room, 'data-fit', FITS[level] ?? '');
+      while (level < FITS.length - 1 && bar.offsetWidth > free) setAttr(room, 'data-fit', FITS[++level] ?? '');
+      return bar.offsetWidth <= free;
+    };
+    const under = !squeeze(beside) && narrow;
+    if (under) squeeze(all);
     setAttr(room, 'data-under', String(under));
-    let level = under ? 1 : 0;
-    setAttr(room, 'data-fit', FITS[level] ?? '');
-    while (level < FITS.length - 1 && bar.offsetWidth > free) setAttr(room, 'data-fit', FITS[++level] ?? '');
   };
   new ResizeObserver(fit).observe(room);
   document.addEventListener(LOOK_EVENT, () => requestAnimationFrame(fit));
