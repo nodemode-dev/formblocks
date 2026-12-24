@@ -60,47 +60,65 @@
 <table>
   <tr>
     <td width="50%" valign="top"><h3>Placing and snapping</h3>Pick a part and its ghost rests on whatever is under its whole footprint, across a gap too, seating on studs as you move. Clips grip bars, hinge halves meet, balls sit in sockets, turntables turn, pins seat in pin holes and axles slide through axle holes, each found from the part's own shape. A part a few degrees off square is squared up to seat. The join tool brings one connector to another in two clicks, with a preview and a choice of ways round, and places new parts from the palette straight onto the connector you point at.</td>
-    <td width="50%" valign="top"><h3>Turning and editing</h3>Parts turn over the studs they stand on, or on their pin, axle, bar, hinge or ball, in steps from 90 degrees down to 1, or to an angle you type; drag the pivot dot to turn about any point. Move, copy, cut and paste, drag copies, use the stamp, brush and sampler, nudge with the keys, and select with the pointer, a box or by kind.</td>
+    <td width="50%" valign="top"><h3>Turning and editing</h3>Parts turn over the studs they stand on, or on their pin, axle, bar, hinge or ball, in steps from 90 degrees down to 1, or to an angle you type; drag the pivot dot to turn about any point. Move, copy, cut and paste, drag copies, stamp, paint and pick colours, nudge with the keys, and select with the pointer, a box or by kind.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><h3>Steps and submodels</h3>Build in steps with the earlier ones dimmed, walk them in a strip with a chip per step, read the model tree in step order, and pack parts into submodels you rename and unpack.</td>
-    <td width="50%" valign="top"><h3>The parts list</h3>The Parts tab counts what the model needs by part and colour, for the whole model, a submodel or a step, and saves it as a CSV with LDraw part and colour numbers that a spreadsheet opens directly.</td>
+    <td width="50%" valign="top"><h3>Four workspaces</h3>Build, Scene, Animate and Manual, switched in the top bar, each with panels of its own around the same 3D view. Drag any panel to another place, float it, make panels with the buttons, parts and colours you use most, and save the arrangement under a name.</td>
+    <td width="50%" valign="top"><h3>Easy to start</h3>A first build guide builds a model with you in five short steps. F1 says what you can do in the place you are in, the ? key shows every key or gesture, and a bar over the view offers what you can do with the parts you selected.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><h3>The 3D view</h3>Six preset views, fit, perspective or orthographic, and views you save, name and reorder, kept in the <code>.fblk</code> project. A right-click menu acts on the part under the pointer, the selection or empty space, and the hide tool hides what you click or box.</td>
-    <td width="50%" valign="top"><h3>Keys and Preferences</h3>Every command has a key, and the Keys page of Preferences changes any of them, asking Swap or Cancel when a key is in use. On a Mac, Command stands where Ctrl does. A row of tool buttons holds the stamp, brush, sampler, move handles, pivot, join, hide and pick mode.</td>
+    <td width="50%" valign="top"><h3>Animations</h3>Chain animation types on a timeline, each for the steps, colours or parts you choose, make types of your own, fly the camera along a path, and save the result as a video or as a preset for any model.</td>
+    <td width="50%" valign="top"><h3>Lights and cameras</h3>Light the model with one press, from sunset to stage, or place bulbs, spots and suns with soft shadows. Keep the best views as cameras with a lens, a picture shape and a blurred background.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><h3>Building manuals</h3>See the finished manual page by page as it will print, in 14 styles. Drag and size the picture, the parts box and the step number, magnify details, add notes, and save it as a PDF, a web page or an editable FormDesign document.</td>
+    <td width="50%" valign="top"><h3>On a tablet too</h3>Finger sized tools, a stick that turns the view and side panels as drawers. An experimental app for Android, and one for iPhone and iPad that you build yourself with a Mac.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><h3>Steps and submodels</h3>Build in steps with the earlier ones dimmed, walk them in a strip with a chip per step, read the model tree in step order, and group parts into submodels you rename and ungroup.</td>
+    <td width="50%" valign="top"><h3>The parts list</h3>The Parts list tab counts what the model needs by part and colour, for the whole model, a submodel or a step, and saves it as a CSV with LDraw part and colour numbers that a spreadsheet opens directly.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><h3>The 3D view</h3>Six preset views, fit, perspective or orthographic, one, two or four views at once, and views you keep as cameras, saved with the model. A right-click menu acts on the part under the pointer, the selection or empty space, and the hide tool hides what you click or box.</td>
+    <td width="50%" valign="top"><h3>Keys and Preferences</h3>Any command can have a key, and the Keys page of Preferences changes it, asking Swap or Cancel when a key is in use. On a Mac, Command stands where Ctrl does. A tool rail beside the view holds Select, Move, Turn, Join, Paint, Stamp, Pick colour, Hide and Build tools, and any command you add.</td>
   </tr>
 </table>
 
-Every feature in detail, ending with what it does not do yet: [`docs/MANUAL.md`](docs/MANUAL.md). The specification FormBlocks is written from: [`spec/`](spec).
+How to do a thing, in short pages: the [user manual](.docs/wiki/User-Manual.md). Every feature in detail, ending with what it does not do yet: [`docs/MANUAL.md`](docs/MANUAL.md). The specification FormBlocks is written from: [`spec/`](spec).
 
 ## Everything in the box
 
 - **Parts library:** choose a library folder you already have or fetch the official one after you agree; search as you type, favourites, Recent with pinned parts, your own order of categories, and a moved part number that follows to its new one.
 - **Placing:** the ghost and its stud marks, seating on studs including across a gap, clips on bars, hinge halves on each other, ball joints, turntables, pins and axles in beams, squaring up a part a few degrees off, the join tool with connection points and a preview, plates with a clip, handle or hinge finger on studs, and an overlap check judged on the parts' real shapes that keeps apart parts that nest by design.
-- **Building in bulk:** Build Tools (Shift+B) repeats the selection in a row, a grid or a ring, stacks it, chains a part by its own connectors into staircases and curling hinge chains, lays running-bond walls, and finds floating parts, each previewed as ghosts first.
-- **Play Build:** Shift+P plays your build as an animation in 15 styles, from parts raining down and an exploded view closing up to macro close-ups and the manual as a flipbook, with a scrubber, speed and loop; record it as WebM, or have an agent save a smooth MP4.
-- **Building manuals:** Make Building Manual (Ctrl+Shift+M) turns your steps into printable instructions in 14 styles or styles of your own, with a cover, each step's parts as pictures with counts, new parts outlined, insertion arrows for parts that go in from the side, sub-assemblies built first in a callout, the finished model from three sides and a parts list, drawn orthographic, as a page for any browser and, with FormDesign, as an editable FormDesign document and a PDF. Customise starts a style of your own from any style or from a FormDesign Brand.
-- **Editing:** drag placed parts and copies of them, duplicate in place (Ctrl+Shift+D) then move or join the copy, move handles, the pivot dial with a typed angle and a pivot dot you drag that the part keeps (in its file and its copies), Absolute or Relative axes, the floor on or off, Mirror Copy with Left and Right parts swapped, a Free grid step, grid and angle step lists with keys both ways, copy, cut and paste, the stamp, brush and sampler on keys, nudge, hide and Show All, select by pointer, box or kind, and one undo step for each change.
+- **Building in bulk:** Build Tools (Shift+B) repeats the selection in a row, a grid or a ring, stacks it, chains a part by its own connectors into staircases and curling hinge chains, lays staggered walls, and finds floating parts, each previewed as ghosts first.
+- **Play Build:** Shift+P plays your build as an animation in 15 styles, from parts raining down and an exploded view closing up to macro close-ups and the manual as a flipbook, with a scrubber, speed, length, a hold at the end and loop; record it as WebM.
+- **The Animate workspace:** a timeline of clips from 26 types and your own, each with its parts, length, waits, direction and a cut, fade or overlap; camera moves and camera paths you draw in the view or record; nine presets and your own, shared as one file; video as WebM of the view, as MP4 at a size you choose when ffmpeg is installed, or as pictures.
+- **The Scene workspace:** eight ready-made lightings, bulbs, spots and suns you drag in the view and aim at a part, soft shadows, backgrounds such as a sky, and cameras with a lens, tilt, picture shape and blur, for the view, pictures, videos and Render Image alike.
+- **The Manual workspace:** your steps as printable instructions, shown page by page, in 14 styles or styles of your own: a cover, each step's parts as pictures with counts, new parts outlined, insertion arrows, sub-assemblies, magnified details, notes with arrows, a view and zoom of its own for any step, the finished model and a parts list. Everything on a page can be moved and sized. It saves a web page, prints, and, with FormDesign, makes a PDF and opens as an editable FormDesign document.
+- **Render Image:** a path traced picture with light bouncing between the parts, made in the background.
+- **Editing:** drag placed parts and copies of them, duplicate in place (Ctrl+Shift+D) then move or join the copy, move handles, the pivot dial with a typed angle and a pivot dot you drag that the part keeps (in its file and its copies), axes of the model or of the part, the floor on or off, Mirror Copy with Left and Right parts swapped, five grid steps, a height of your own for Up and Down, grid and angle step lists with keys both ways, copy, cut and paste, stamp, paint and pick colour on keys, nudge, hide and Show All, select by pointer, box or kind, and one undo step for each change.
 - **Colours:** the library's own colour table, a colour per part, and a colour chosen from a list in Details.
 - **Model:** building steps with the earlier ones dimmed, submodels, the model tree, the details of a part with a typed turn about X, Y or Z, and an Info tab with the model's name, description, author and licence beside its counts and size.
-- **Parts tab:** counts by part and colour for the model, a submodel, up to the step shown or this step only, copied or saved as CSV, in the same order the command line and agents see.
+- **Parts list:** counts by part and colour for the model, a submodel, up to the step shown or this step only, copied or saved as CSV, in the same order the command line and agents see.
 - **Pictures:** Save Picture at the view's size, 2x, 4x or a typed size, on white or transparent, and one picture per step into a folder.
 - **Your 3D space:** background and gradient colours, edge line colour, light strength, grid colour, strength and spacing, a solid ground, the view cube, projection and field of view, on a 3D space page in Preferences; and for the window, density (compact, regular, roomy), the interface font, corner style and reduced motion.
 - **Tabs and home:** several models open at once in tabs (Ctrl+T), each with its own undo, kept across restarts; a home page (Ctrl+Shift+H) with recent models and their pictures, starter baseplates and the library's example models.
-- **The window:** a menu bar you can work from the keyboard (the system menu bar on a Mac), Search Commands (Ctrl+K) for every command, the Form apps' window buttons, a Settings gear, side panels you drag wider (more part pictures in a row), a right column whose three sections fold and resize, smooth shading of curved parts, panels that fit short windows, the agent dock (Ctrl+J), Preferences with a Building page and a Keys page, 26 themes with FORM-DARK by default, an accent colour, and an interface size from 50% to 200%.
+- **The window:** a menu bar you can work from the keyboard (the system menu bar on a Mac), Search Commands (Ctrl+K) for every command, the Form apps' window buttons, a Settings gear, one Share menu for everything you make, panels you drag, tab, float, fold, size, hide and lock, panels and workspaces of your own, a tool rail you arrange, side columns that become drawers in a narrow window, smooth shading of curved parts, the agent dock (Ctrl+J), Preferences with a search field, 30 languages, 26 themes with FORM-DARK by default, an accent colour, and an interface size from 50% to 200%.
 - **Desktop:** a Tauri 2 shell that starts its frozen engine, says why in a dialog when a start fails, keeps its port from one start to the next, and ships the licence texts of what it carries. Built and released for macOS, Windows and Linux; the Linux AppImage adds itself to the applications menu, which you can turn off in Preferences.
 
 ### Not yet
 
-Gears and flexible parts; a limit on how far a hinge or a beam turns (a ball in a friction socket has one since 0.15.0); a small picture on each row of the model tree; and Preferences for strict seating, edge lines and the ground. [`docs/MANUAL.md`](docs/MANUAL.md#what-does-not-work-yet) keeps the full list.
+Gears and flexible parts; a limit on how far a hinge or a beam turns (a ball in a friction socket has one since 0.15.0); a small picture on each row of the model tree; sound in videos, and an MP4 without ffmpeg. Not proven: the iPhone and iPad app has never been compiled, the Android app has not been run on a device here, and the newest workspaces were run in a headless browser only. [`docs/MANUAL.md`](docs/MANUAL.md#what-does-not-work-yet) keeps the full list.
 
 ### Formats
 
-- **Native:** `.fblk` projects, which keep the model, hidden parts and saved views
-- **LDraw in and out:** `.ldr` and `.mpd`, read by other LDraw programs; a saved model holds references to parts, never a part file's own lines, and hidden parts are left out
+- **Native:** `.fblk` projects, which keep the model, hidden parts and everything below
+- **LDraw in and out:** `.ldr` and `.mpd`, read by other LDraw programs; a saved model holds references to parts, never a part file's own lines. Lights, cameras, animations and the manual's look are kept in lines other programs skip; hidden parts are left out
 - **Parts list:** CSV with LDraw part and colour numbers
-- **Pictures:** PNG of the view or of each step
+- **Pictures:** PNG of the view, of each step, or rendered
+- **Videos:** WebM of the view; MP4 with ffmpeg; or every frame as PNG
+- **Manuals:** a web page that prints, and with FormDesign `.fdes` and PDF
+- **Presets and workspaces:** one `.json` file each to share
 - **3D export:** GLB (submodels, colours as materials, cameras and lights, real size in metres), OBJ with its MTL, and STL in millimetres for printing
 - **FormShot:** Send to FormShot (Ctrl+Shift+E) hands the model to FormShot through the Form apps' GoF folder and opens it there, and Keep in Sync sends every change
 
@@ -131,7 +149,11 @@ One list of commands feeds the menus, the keys, the command palette and the Assi
 
 ## Android
 
-FormBlocks for Android (Android 14 or newer, 64-bit Arm) is the same window and engine for tablets, Samsung DeX, Chromebooks and phones: the desktop layout on a wide window with a mouse, touch-sized controls on tablets and phones, and every menu in one row that scrolls sideways when narrow. It opens `.fblk` and LDraw files shared from other apps, saves through Android's own save sheet, and fetches the parts library after your consent, as on a computer. The dock there has the Assistant, Ollama by its address, and Claude Code, Codex, OpenCode or Grok Build when Termux has them. Terminal tabs, Chat with Claude Code, Send to FormShot and FormDesign layout are not available on Android, and each says so. Building and what is inside: [`android/README.md`](android/README.md).
+FormBlocks for Android (Android 14 or newer, 64-bit Arm) is the same window and engine for tablets, Samsung DeX, Chromebooks and phones: the desktop layout on a wide window with a mouse, and on tablets and phones finger sized controls, nine round keys, a stick that turns the view, and side panels as drawers. It opens `.fblk` and LDraw files shared from other apps, saves a model through Android's own save sheet, puts exports where you say (a place each time, or always `Documents/FormBlocks/Exports`) and names that place afterwards, and fetches the parts library after your consent, as on a computer. The dock there has the Assistant, Ollama by its address, and Claude Code, Codex, OpenCode or Grok Build when Termux has them. Terminal tabs, Chat with Claude Code, Send to FormShot and FormDesign layout are not available on Android, and each says so. The app is an experiment and has not been run on a device here. Building and what is inside: [`android/README.md`](android/README.md).
+
+## iPhone and iPad
+
+FormBlocks for iPhone and iPad (iOS or iPadOS 17 or newer) is the same window and engine in an app you build and sign yourself, with a Mac, Xcode and your own Apple Account; a free one is enough. `./formblocks ios` puts it together and opens it in Xcode. It is not in the App Store or in a release. It was written without a Mac and has not been compiled or run yet, so the first build may need a fix. Step by step, for someone who has never built an app: [`docs/ios/BUILD.md`](docs/ios/BUILD.md). What is inside: [`ios/README.md`](ios/README.md).
 
 ## The parts library
 
@@ -194,6 +216,7 @@ The launcher opens no browser by itself and runs until you close its terminal. `
 | `backend/` | FastAPI engine: `app/library/` the parts library, `app/mesh/` part meshes, `app/ldraw/` the LDraw reader, `app/cmd/` the commands, `app/routers/` the routes |
 | `frontend/` | Vanilla TypeScript and Vite window: the 3D view, palettes, panels, the model tree, Preferences and the agent dock |
 | `src-tauri/` | Tauri 2 desktop shell |
+| `android/`, `ios/` | the Android shell, and the iPhone and iPad shell |
 | `setup/` | the install and boot scripts behind `./formblocks` |
 | `skills/` | the agent skill packs |
 | `spec/` | the functional specification |
