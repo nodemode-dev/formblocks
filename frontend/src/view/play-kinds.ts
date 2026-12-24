@@ -16,6 +16,8 @@ export interface KindContext {
   centre: THREE.Vector3;
   radius: number;
   height: number;
+  /** How much of its own time the kind takes: 0.5 brings the parts twice as close together. */
+  pace: number;
 }
 
 /** How a kind moves: `frame` gives a part's state from its own progress (0 to 1) and the time; null is not there. */
@@ -53,7 +55,7 @@ function dropHeight(c: KindContext): number {
 
 function rain(c: KindContext): Motion {
   const { slots } = c;
-  inTurn(slots, 0.95, budget(slots.length));
+  inTurn(slots, 0.95, budget(slots.length) * c.pace);
   const drop = dropHeight(c);
   const land = 0.74;
   return {
@@ -105,7 +107,7 @@ function exploded(c: KindContext): Motion {
   const lift = slots.length > 1 ? SET_DOWN : 60;
   const open = 1.2;
   const shut = open + 0.6;
-  inTurn(slots, 1.25, Math.max(2.5, budget(slots.length) * 0.75), shut);
+  inTurn(slots, 1.25, Math.max(2.5, budget(slots.length) * 0.75) * c.pace, shut);
   const shift = (s: Slot, t: number): THREE.Vector3 => {
     const o = away.get(s) as THREE.Vector3;
     const p = clamp01((t - s.start) / s.length);
@@ -130,7 +132,7 @@ function macro(c: KindContext): Motion {
   const n = slots.length;
   const first = 1;
   const pull = 1.6;
-  const gap = n > 1 ? THREE.MathUtils.clamp((THREE.MathUtils.clamp(2 + n * 0.6, 4, 40) - first - pull) / n, 0.02, 1) : 1;
+  const gap = n > 1 ? THREE.MathUtils.clamp((THREE.MathUtils.clamp(2 + n * 0.6, 4, 40) * c.pace - first - pull) / n, 0.02, 1) : 1;
   slots.forEach((s, i) => { s.start = first + i * gap; s.length = 0.8; });
   const last = endOf(slots);
   const base = c.look.pose;
@@ -226,7 +228,7 @@ function layers(c: KindContext): Motion {
 
 function spiral(c: KindContext): Motion {
   const { slots } = c;
-  inTurn(slots, 1.7, budget(slots.length));
+  inTurn(slots, 1.7, budget(slots.length) * c.pace);
   const far = c.radius * 1.5 + 120;
   const high = dropHeight(c) * 0.55;
   return {
@@ -248,14 +250,14 @@ function spiral(c: KindContext): Motion {
 
 function grow(c: KindContext): Motion {
   const slots = [...c.slots].sort(bottomUp);
-  inTurn(slots, 0.8, budget(slots.length));
+  inTurn(slots, 0.8, budget(slots.length) * c.pace);
   const foot = new Map(slots.map((s) => [s, new THREE.Vector3(s.mid.x, s.box.min.y, s.mid.z)]));
   return { slots, reach: 0, frame: (s, p) => (p <= 0 ? null : seen(scaled(s, foot.get(s) ?? s.mid, outCubic(p)), p / 0.2)) };
 }
 
 function pop(c: KindContext): Motion {
   const { slots } = c;
-  inTurn(slots, 0.42, budget(slots.length) * 0.7);
+  inTurn(slots, 0.42, budget(slots.length) * 0.7 * c.pace);
   return { slots, reach: 10, frame: (s, p) => (p <= 0 ? null : seen(scaled(s, s.mid, 0.25 + 0.75 * outBack(p)), p / 0.25)) };
 }
 
@@ -263,7 +265,7 @@ function scatter(c: KindContext): Motion {
   const { slots } = c;
   const n = slots.length;
   const start = 0.5;
-  inTurn(slots, 1.3, budget(n), start);
+  inTurn(slots, 1.3, budget(n) * c.pace, start);
   const golden = Math.PI * (3 - Math.sqrt(5));
   const side = slots.reduce((sum, s) => { const z = s.box.getSize(new THREE.Vector3()); return sum + Math.sqrt(Math.max(z.x * z.z, 100)); }, 0) / Math.max(n, 1);
   const inner = c.radius * 1.3 + side;
@@ -297,7 +299,7 @@ function wire(c: KindContext): Motion {
   const slots = [...c.slots].sort(bottomUp);
   const draw = 1.3;
   const floor = c.box.min.y;
-  inTurn(slots, 0.9, budget(slots.length) * 0.8, draw + 0.5);
+  inTurn(slots, 0.9, budget(slots.length) * 0.8 * c.pace, draw + 0.5);
   const accent = light(c.look.background) ? c.look.accent.clone().multiplyScalar(0.45) : c.look.accent;
   return {
     slots,
@@ -319,7 +321,7 @@ function colours(c: KindContext): Motion {
   for (const s of c.slots) count.set(s.part.colour, (count.get(s.part.colour) ?? 0) + 1);
   const order = [...count.keys()].sort((a, b) => (count.get(b) ?? 0) - (count.get(a) ?? 0));
   const slots = [...c.slots].sort((a, b) => order.indexOf(a.part.colour) - order.indexOf(b.part.colour) || bottomUp(a, b));
-  const long = budget(slots.length);
+  const long = budget(slots.length) * c.pace;
   const outline = outlineOn(c.look.background);
   inGroups(slots, (s) => order.indexOf(s.part.colour), { length: 0.9, pause: 0.45, stagger: 0.12, most: 40 });
   const scale = Math.max(1, (long * 0.6) / Math.max(endOf(slots), 0.1));
@@ -350,9 +352,10 @@ function colours(c: KindContext): Motion {
 function rewind(c: KindContext): Motion {
   const slots = liftOrder(c.slots);
   const n = slots.length;
-  const going = n > 1 ? slots.slice(0, -1) : slots;
-  const stays = n > 1 ? slots[n - 1] : null;
-  inTurn(going, 0.95, budget(n), 0.8);
+  const all = c.look.chained === true;
+  const going = n > 1 && !all ? slots.slice(0, -1) : slots;
+  const stays = n > 1 && !all ? slots[n - 1] : null;
+  inTurn(going, 0.95, budget(n) * c.pace, all ? 0.1 : 0.8);
   if (stays) { stays.start = endOf(going); stays.length = 0.2; }
   const drop = dropHeight(c) * 0.8;
   return {
@@ -360,18 +363,18 @@ function rewind(c: KindContext): Motion {
     reach: drop,
     frame(s, p) {
       if (s === stays) return resting(s);
-      if (n === 1) return moved(s, 0, 60 * Math.sin(Math.PI * smooth(p)), 0);
-      if (p >= 1) return null;
+      if (n === 1 && !all) return moved(s, 0, 60 * Math.sin(Math.PI * smooth(p)), 0);
+      if (p >= 1 - 1e-6) return null;
       const e = p <= 0 ? 0 : inCubic(p) * 0.75 + 0.25 * p * p;
       return seen(moved(s, 0, drop * e, 0), 1 - smooth((p - 0.45) / 0.55));
     },
-    label: (t) => `${n === 1 ? 1 : slots.filter((s) => s === stays || t < s.start + s.length).length} / ${n}`,
+    label: (t) => `${n === 1 && !all ? 1 : slots.filter((s) => s === stays || t < s.start + s.length).length} / ${n}`,
   };
 }
 
 function slide(c: KindContext): Motion {
   const { slots } = c;
-  inTurn(slots, 1.2, budget(slots.length));
+  inTurn(slots, 1.2, budget(slots.length) * c.pace);
   const pose = c.look.pose;
   const right = new THREE.Vector3().fromArray(pose.target).sub(new THREE.Vector3().fromArray(pose.position)).cross(new THREE.Vector3().fromArray(pose.up)).setY(0);
   if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
@@ -393,8 +396,8 @@ export const KIND_MOTIONS: Record<PlayKind, (c: KindContext) => Motion> = {
   rain, steps, exploded, macro, flipbook, layers, spiral, grow, scatter, wire, orbit, colours, rewind, slide, pop,
 };
 
-export function kindContext(slots: Slot[], look: PlayLook): KindContext {
+export function kindContext(slots: Slot[], look: PlayLook, pace = 1): KindContext {
   const box = look.box.isEmpty() ? new THREE.Box3(new THREE.Vector3(-80, 0, -80), new THREE.Vector3(80, 80, 80)) : look.box;
   const size = box.getSize(new THREE.Vector3());
-  return { slots, look, box, centre: box.getCenter(new THREE.Vector3()), radius: Math.max(size.x, size.z, 80) / 2, height: Math.max(size.y, 24) };
+  return { slots, look, box, centre: box.getCenter(new THREE.Vector3()), radius: Math.max(size.x, size.z, 80) / 2, height: Math.max(size.y, 24), pace };
 }

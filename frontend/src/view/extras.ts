@@ -6,7 +6,8 @@ import { drawPicture, type PictureHost, type PictureSpec } from './picture';
 import { Player, type PlayOptions, type PlaySource } from './player';
 
 export interface PlayFrameSpec extends PictureSpec {
-  play: { kind: PlaySource; at: number } & PlayOptions;
+  /** `key` names a plan maker, so that the frames of one video share one plan. */
+  play: { kind: PlaySource; at: number; key?: string } & PlayOptions;
 }
 
 export interface ViewStats extends SceneStats {

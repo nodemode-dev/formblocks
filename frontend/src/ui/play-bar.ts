@@ -5,8 +5,9 @@ import { live } from '../io/live';
 import { viewExtras, whenExtras } from '../view/extras';
 import { END_HOLD, PLAY_KINDS, type PlayKind } from '../view/play';
 import type { PlayOptions, PlayStatus } from '../view/player';
+import type { Sequence } from '../view/sequence';
 import { AN } from './anim-strings';
-import { animateKind, animating, togglePlay } from './animate';
+import { animateKind, animating, showAnimation, togglePlay } from './animate';
 import { commands, keyLabel, type WindowCommand } from './commands';
 import { docStore } from './doc-store';
 import { el, q, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
@@ -84,9 +85,34 @@ function els(): { kind: HTMLSelectElement; toggle: HTMLButtonElement; restart: H
   };
 }
 
+const CHAIN = 'animation';
+let chain: Sequence | null = null;
+const chainNow = (): Sequence | null => (chain && els().kind.value === CHAIN ? chain : null);
+
+/** Offers a saved animation among the kinds while the bar is open; null takes it away again. */
+function offerChain(next: Sequence | null): void {
+  const { kind } = els();
+  let option = kind.querySelector<HTMLOptionElement>(`option[value="${CHAIN}"]`);
+  chain = next;
+  if (!next) {
+    if (kind.value === CHAIN) kind.value = kept().kind;
+    option?.remove();
+    describe();
+    return;
+  }
+  if (!option) {
+    option = document.createElement('option');
+    option.value = CHAIN;
+    kind.append(option);
+  }
+  setText(option, next.animation.name);
+  kind.value = CHAIN;
+  describe();
+}
+
 function save(): void {
   const e = els();
-  store(KEY, JSON.stringify({ kind: e.kind.value as PlayKind, speed: Number(e.speed.value), loop: e.loop.checked, hold: Number(e.hold.value), length: Number(e.length.value) || null } satisfies Kept));
+  store(KEY, JSON.stringify({ kind: chainNow() ? kept().kind : e.kind.value as PlayKind,speed: Number(e.speed.value), loop: e.loop.checked, hold: Number(e.hold.value), length: Number(e.length.value) || null } satisfies Kept));
 }
 
 function describe(): void {
@@ -112,7 +138,10 @@ function paint(s: PlayStatus): void {
   setText(e.label, s.recording ? T.recording : s.label);
   e.record.classList.toggle('ui-rec', s.recording);
   setDisabled(e.scrub, s.recording);
-  for (const choice of [e.kind, e.speed, e.length, e.hold]) if (choice.disabled !== s.recording) choice.disabled = s.recording;
+  for (const choice of [e.kind, e.speed, e.length, e.hold]) {
+    const off = s.recording || (choice === e.length && chainNow() !== null);
+    if (choice.disabled !== off) choice.disabled = off;
+  }
   setDisabled(e.loop, s.recording);
   setDisabled(e.record, s.recording);
   setDisabled(e.restart, s.recording);
@@ -124,7 +153,9 @@ function startPlay(kind?: PlayKind, exact: PlayOptions = {}): void {
   const e = els();
   if (kind) { e.kind.value = kind; describe(); }
   save();
-  const s = x.player.start(e.kind.value as PlayKind, { ...options(), ...exact });
+  const seq = chainNow();
+  const { speed, loop, hold } = { ...options(), ...exact };
+  const s = seq ? x.player.startAnimation(seq, { speed, loop, hold }) : x.player.start(e.kind.value as PlayKind, { ...options(), ...exact });
   if (!s.parts) notice(T.empty, 'info');
 }
 
@@ -164,6 +195,7 @@ export function closePlay(): void {
   setOpened(false);
   viewExtras()?.player.stop();
   setHidden(bar, true);
+  offerChain(null);
 }
 
 async function record(): Promise<void> {
@@ -172,9 +204,11 @@ async function record(): Promise<void> {
   const e = els();
   save();
   const kind = e.kind.value as PlayKind;
+  const seq = chainNow();
   try {
-    const blob = await x.player.record(kind, options());
-    const name = `build-${kind}.webm`;
+    const { speed, hold } = options();
+    const blob = seq ? await x.player.recordAnimation(seq, { speed, hold }) : await x.player.record(kind, options());
+    const name = `build-${seq ? seq.animation.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || CHAIN : kind}.webm`;
     if (canAsk()) {
       const asked = await askSave(T.record, [{ name: 'WebM', extensions: ['webm'] }], name);
       if (asked.kind !== 'path') return;
@@ -250,7 +284,7 @@ onShellMounted(({ hosts }) => {
   e.speed.addEventListener('change', () => { save(); viewExtras()?.player.setSpeed(Number(e.speed.value)); });
   e.loop.addEventListener('change', () => { save(); viewExtras()?.player.setLoop(e.loop.checked); });
   e.record.addEventListener('click', () => { void record(); });
-  q(bar, '[data-a="studio"]').addEventListener('click', () => { void animateKind(e.kind.value as PlayKind, { loop: e.loop.checked, length: Number(e.length.value) || null }); });
+  q(bar, '[data-a="studio"]').addEventListener('click', () => { const seq = chainNow(); if (seq) showAnimation(seq.animation.id); else void animateKind(e.kind.value as PlayKind, { loop: e.loop.checked, length: Number(e.length.value) || null }); });
   onWorkspace((id) => { if (id === 'animate') closePlay(); });
   q(bar, '[data-a="close"]').addEventListener('click', closePlay);
   bar.addEventListener('keydown', (ev) => {
@@ -271,7 +305,7 @@ onShellMounted(({ hosts }) => {
 
 live.on('play', (m) => {
   if (m.action === 'stop') { closePlay(); return; }
-  if (m.action !== 'start' || m.kind === 'animation') return;
+  if (m.action !== 'start' || (m.kind === 'animation' && animating())) return;
   const kind = typeof m.kind === 'string' && (PLAY_KINDS as readonly string[]).includes(m.kind) ? m.kind as PlayKind : 'rain';
   void (async () => {
     if (!bar) return;
@@ -289,6 +323,9 @@ live.on('play', (m) => {
       exact.length = m.length;
       e.length.value = m.length ? nearest(LENGTHS, m.length) : '';
     }
-    await openPlay(kind, exact);
+    if (m.sequence && typeof m.sequence === 'object') {
+      offerChain(m.sequence as Sequence);
+      await openPlay(undefined, exact);
+    } else await openPlay(kind, exact);
   })();
 });

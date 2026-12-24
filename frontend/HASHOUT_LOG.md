@@ -49,6 +49,17 @@ Why the window is the way it is. Newest entry first.
 - Dropping a panel marks it as last opened before the heights are worked out, or a full column folded the very panel just dropped.
 - `listed` on a window command keeps it out of the menus while it does not apply: the Window menu shows the panels of the open workspace, the command palette all of them.
 - A column shown as icons keeps its groups laid out but hidden beside the strip, and the one opened is made visible over the view: nothing moves in the page, so opening is instant and keeps its scroll.
+## Animations play as chains · 0.32.0 (issue 45: src/view/sequence.ts, src/view/recipe.ts, src/view/play-stand.ts, src/view/play.ts, src/view/play-kinds.ts, src/view/player.ts, src/ui/play-bar.ts, src/ui/picture-agent.ts)
+
+- A chain is one `PlayPlan` built from the plans of its clips, so the player, recordings and pictures need no second way. The state rule falls out of one lookup: a part belongs to the last clip whose movement has begun, whose local time is clamped; the clamp gives the end of an earlier clip and the start of a later one.
+- A clip has its parts from the end of its delay, not from the start of it. Otherwise "rain, wait a second, pop" would empty the scene for that second.
+- Parts two clips share pass over during the join: an overlap moves from state to state, a fade goes out and in. A plan that already ended is not worked out again, so a long chain costs what its playing clips cost.
+- A saved animation has no start hold: its clips have delays, and the timeline's zero must be the run's zero. Its length is the later of the last clip and the last camera move, and the end hold is a still of both. The engine repeats one picture through a hold, which is only right when nothing moves in it; so the rule is that nothing does, and a turn round the finished model is a `still` clip.
+- A clip's length changes how close together its parts come, not how fast each one moves: stretching time made a pop of 0.4 s last two frames. The same goes for Length in the Play Build bar. A recipe's `overlap` says how far that goes: parts that wait for each other can only go faster.
+- Rewind leaves its last part standing on its own but not in a chain, where the next clip or the loop starts from nothing.
+- While the camera is free the person may move it. The next camera move then starts from where they left it, so the plan is made again at that moment; `PlanStore` keeps the clips' plans when only times change.
+- `EASING` in `play-tools.ts` moves parts and `ease.ts` moves the camera. They differ in bounce: a brick that jumps back a quarter of its fall looks like rubber.
+- A recipe never needs a part's own bounds after the start: middle, half size and place seen from the middle are kept, and a frame is one matrix product with nothing allocated.
 
 ## The tool rail · 0.30.0 (issue 43: src/ui/tool-rail.ts, src/styles/tool-rail.css, src/ui/rail-strings.ts, src/ui/topbar.ts, src/ui/edit-keys.ts, src/ui/step-strip.ts, src/styles/tokens.css)
 

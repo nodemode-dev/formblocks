@@ -84,19 +84,23 @@ onShellMounted(() => document.addEventListener('keydown', (e) => {
   toggle();
 }, true));
 
-live.on('play', (m) => {
-  if (m.action === 'stop' && workspace() === 'animate') stopStage();
-  if (m.action !== 'start' || m.kind !== 'animation') return;
-  const id = (m.sequence as { animation?: { id?: string } } | undefined)?.animation?.id;
-  if (!id) return;
+/** Opens a saved animation in Animate and plays it. */
+export function showAnimation(id: string, more: { speed?: unknown; loop?: unknown } = {}): void {
   openWorkspace('animate');
   start?.open(false);
   void openSaved(id).then((found) => {
     if (!found) return;
-    if (typeof m.speed === 'number') setLinkSpeed(m.speed);
+    if (typeof more.speed === 'number') setLinkSpeed(more.speed);
     playFrom(0);
-    if (typeof m.loop === 'boolean') setLoop(m.loop);
+    if (typeof more.loop === 'boolean') setLoop(more.loop);
   });
+}
+
+live.on('play', (m) => {
+  if (workspace() !== 'animate') return;
+  if (m.action === 'stop') stopStage();
+  const id = (m.sequence as { animation?: { id?: string } } | undefined)?.animation?.id;
+  if (m.action === 'start' && m.kind === 'animation' && id) showAnimation(id, m);
 });
 
 export const animating = (): boolean => workspace() === 'animate';

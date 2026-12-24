@@ -3,6 +3,7 @@ import type { ViewName } from '../view/doc-types';
 import { docStore } from './doc-store';
 import { viewExtras } from '../view/extras';
 import { END_HOLD, PLAY_KINDS, type PlayKind } from '../view/play';
+import { sequenceMaker, type Sequence } from '../view/sequence';
 import { answerInfo, answerPicture, drawn, viewSize, type PictureSpec } from './picture-core';
 import { renderForAgent } from './render-image';
 import { thumbnail } from './side-panel';
@@ -11,7 +12,7 @@ const CATCH_UP_MS = 10000;
 const PART_PX = 256;
 const VIEWS: Record<string, ViewName | 'current'> = { current: 'current', corner: 'iso', 'back-corner': 'isoBack', front: 'front', back: 'back', left: 'left', right: 'right', top: 'top', bottom: 'bottom' };
 
-interface AskedPlay { kind: string; at: number; speed?: number; hold?: number; length?: number | null }
+interface AskedPlay { kind: string; at: number; speed?: number; hold?: number; length?: number | null; sequence?: Sequence }
 
 interface Asked {
   width: number | null;
@@ -42,8 +43,9 @@ function playKind(kind: string): PlayKind {
 async function servePlay(id: string, asked: Asked, play: AskedPlay): Promise<void> {
   const extras = viewExtras();
   if (!extras) throw new Error('The 3D view is not open in this window.');
-  const kind = playKind(play.kind);
-  const timing = { speed: play.speed ?? 1, hold: play.hold ?? END_HOLD, length: play.length ?? null };
+  const { sequence } = play;
+  const kind = sequence ? sequenceMaker(sequence) : playKind(play.kind);
+  const timing = { speed: play.speed ?? 1, hold: play.hold ?? sequence?.animation.endHold ?? END_HOLD, length: play.length ?? null, key: sequence ? JSON.stringify(sequence) : undefined };
   await caughtUp(asked.revision);
   await extras.ready();
   if (asked.info) {
