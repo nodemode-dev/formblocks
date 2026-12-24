@@ -26,6 +26,9 @@ Living record of decisions and removed context for the engine, newest first. Rea
 - `Hub.send` awaited the windows one after another with no limit, so a frozen page whose buffer was full stopped the news for every other window, and a window it gave up on was forgotten with its socket still open, so that page never knew to connect again. Each `Client` now has its own queue (512 messages) and writer; a message that takes over 5 s, or a full queue, ends the client and closes its socket (4408).
 - The greeting takes the document's lock, which a long command can hold while it waits for the window to draw a picture. Taken on the event loop that stopped the whole engine until the picture timed out, so it is read in the thread pool.
 - `tabs.*` answered the revision of the tab that was left, since `runner.run` read it from the document it began with. The answer now names the shown document's `revision` and `tab`, undo and redo too. `settings: true` comes from `Store.serial`, a count of real changes, not of calls.
+## An agent can open a workspace · 0.31.0 (app/cmd/commands/workspace.py)
+
+`workspace.show` tells the open windows over the live channel, as `play.start` does, and keeps no state: the workspace belongs to a window, not to the model. It is of kind `read`, so an outside agent is not made to ask before showing something.
 
 ## A status check never opens a saved key · 0.29.0 (app/core/key_index.py, app/services/keys.py, app/services/providers.py)
 
