@@ -70,7 +70,7 @@ function wholePage(): { node: HTMLElement; paint(): void; name(): void } {
   const p = page();
   const name = textField(G.name, (v) => edit((a) => { a.name = v; }));
   const total = sliderField({ label: G.total, min: 2, max: 60, step: 0.5, typeMin: 0.5, typeMax: 1200, value: 10, unit: 's', onChange: stretch });
-  const end = sliderField({ label: G.end, min: 0, max: 10, step: 0.1, typeMax: 60, value: 0.8, unit: 's', onChange: (v) => edit((a) => { a.endHold = v; }) });
+  const end = sliderField({ label: G.end, min: 0, max: 10, step: 0.1, typeMax: 60, value: 0, unit: 's', onChange: (v) => edit((a) => { a.endHold = v; }) });
   const loop = toggleField({ label: S.play.loop, value: false, onChange: (on) => { edit((a) => { a.loop = on; }); setLoop(on); } });
   const preset = el<HTMLButtonElement>(`<button class="ui-btn an-wide" type="button">${icon('presetSave')}<span>${G.preset}</span></button>`);
   preset.addEventListener('click', savePreset);

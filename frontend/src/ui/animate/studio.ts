@@ -1,6 +1,7 @@
 import { api } from '../../io/api';
 import { live } from '../../io/live';
 import type { Animation, AnimationPreset, CameraItem, CameraPath, CameraSource, Clip, CustomType, Recipe } from '../../view/anim-types';
+import { END_HOLD } from '../../view/play';
 import { AN } from '../anim-strings';
 import { commands } from '../commands';
 import { docStore } from '../doc-store';
@@ -17,7 +18,6 @@ type Held = Animation & { submodel?: string };
 
 const SAVE_MS = 180;
 const REFRESH_MS = 60;
-const END_HOLD = 0.8;
 export const STILL = 'still';
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;

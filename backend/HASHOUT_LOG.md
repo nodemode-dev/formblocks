@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A new animation stays two seconds at its end · 0.32.0 (app/doc/animations.py, ../frontend/src/ui/animate/studio.ts)
+
+- `END_HOLD` is 2 seconds, as for a Play Build kind. It was 0.8 while the chains were built, the length ticket 45 called too short; the window now takes the one value from `view/play.ts` instead of a number of its own.
+
 ## The arrangement of the window's panels · 0.31.0 (app/core/panel_layout.py, app/core/settings.py)
 
 - `panel_layout` holds what a person arranged per workspace, so a phone whose web view lost its storage gets it back. The engine checks the shape, the ids and the size (32 KB) but not whether a panel exists: panels are the window's, and a layout may name one that this version does not have.
