@@ -1579,3 +1579,14 @@ Decided in 0.30.0.
 - The notice names the file and the folder it is in, after the system has it. When the system could not write it, the notice says that instead; with a folder it says how many of the files got there. [our own design]
 - The command palette leaves out the engine's commands that need a typed path, since the window has its own for each. [our own design]
 - What needs another program (terminals, agent programs in the dock, Chat with Claude Code, FormShot, FormDesign) says it is not available in FormBlocks for the system it runs on. [our own design]
+
+## 23. iPhone and iPad
+
+Decided in 0.36.0. [our own design]
+
+- FormBlocks runs on an iPhone or iPad with iOS or iPadOS 17 or newer as an app that a person builds in Xcode with their own Apple Account, free or paid (`docs/ios/BUILD.md`). It is not signed or handed out by the project. The window and the engine are the ones of the desktop.
+- Files saved in FormBlocks' own folder are in the Files app, under On My iPhone or On My iPad, FormBlocks. Saving elsewhere asks for a name and then a folder, asks before replacing a file, and a later save of the same model reaches the same file, also after a restart.
+- A model opened from FormBlocks' own folder is changed where it is; one from any other place is copied into the folder Opened first, and the original is never changed.
+- The window has the `phone` form on an iPhone. On an iPad it has the `desktop` form from 1024 points wide with a mouse or trackpad, the `tablet` form from 600 points, and else the `phone` form.
+- When iOS closed the engine's port while the app was in the background, coming back opens it again and the window catches up; a start that fails shows its reason in a sentence and a Try Again button.
+- Not available, because iOS lets no app start another program: terminal tabs and agent programs, laying out a manual with FormDesign, sending to FormShot, and movie formats that need FFmpeg.

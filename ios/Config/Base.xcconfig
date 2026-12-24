@@ -1,0 +1,7 @@
+// The settings every build shares. Your own go in Local.xcconfig, which git ignores: copy Local.xcconfig.example.
+
+PRODUCT_BUNDLE_IDENTIFIER = ai.nodemode.formblocks
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic
+
+#include? "Local.xcconfig"
