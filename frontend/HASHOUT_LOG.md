@@ -2,6 +2,14 @@
 
 Why the window is the way it is. Newest entry first.
 
+## One drawn set of 213 icons · 0.31.0 (src/ui/icon-set.ts, src/ui/icons.ts)
+
+- The drawings live in `icon-set.ts`; `icons.ts` keeps `icon()` and the few that belong to one place, such as the rail's corner mark. `IconName` names every icon for editors, and `icon()` still takes any string, since commands carry theirs as text.
+- The line is 1.5 on a 24 grid because that is one whole pixel at 16 and two at 32, and the main lines sit on 3.75, 5.25 up to 20.25 so they fall on pixels at both. An icon that ignores that grid looks soft beside the others.
+- One second tone, `currentColor` at 0.28, marks the shaded side of the brick or the part of a panel meant. It follows every theme, as a fixed colour would not.
+- A small brick in three quarter view lost its side at 16 px and looked like a cup, so its side is 4.5 wide and every edge is on the grid. In a frame or a scene the brick is seen head-on.
+- Plus, pencil and the arrow out always sit at the bottom right; the arrow out means export or send.
+
 ## The tool rail · 0.30.0 (issue 43: src/ui/tool-rail.ts, src/styles/tool-rail.css, src/ui/rail-strings.ts, src/ui/topbar.ts, src/ui/edit-keys.ts, src/ui/step-strip.ts, src/styles/tokens.css)
 
 - The tool row was all or nothing in what the top bar had left, which is 0 px at 1280, so below 1620 px (1820 on a tablet) every tool was one more menu. A column has the room the bar never will.
