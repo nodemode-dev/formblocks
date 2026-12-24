@@ -34,7 +34,7 @@ def _pair(value) -> list | None:
 
 
 def _round(item: dict) -> bool:
-    return bool(item.get("round")) or item.get("shape") in ("round", "circle", "ellipse")
+    return bool(item.get("round")) or item.get("clip") == "round" or item.get("shape") in ("round", "circle", "ellipse")
 
 
 def plain(item: dict) -> list[dict]:
@@ -58,7 +58,7 @@ def plain(item: dict) -> list[dict]:
             head = "triangle" if last and (kind == "arrow" or item.get("arrow") or item.get("head")) else None
             line = {"kind": "line", "from": a, "to": b, "stroke": item.get("stroke") or item.get("color") or "ink", "weight": weight, "dash": item.get("dash") or kind == "guide", "head": head, "detail": detail or bool(head)}
             if isinstance(halo, str):
-                out.append(line | {"stroke": halo, "weight": weight + 2 * float(item.get("halo_width") or 1.5), "dash": None})
+                out.append(line | {"stroke": halo, "weight": weight + 2 * float(item.get("halo_width") or 1.5), "dash": None, "head": None})
             out.append(line)
         return out
     rect = item.get("rect")

@@ -184,7 +184,7 @@ class Pager:
         room = w
         if num["look"] == "number" or num["look"] == "progress" and done is None:
             size = num["size"]
-            wide = measure.width(str(n), size, self.face("text")) + 6
+            wide = measure.width("000", size, self.face("text")) + 6
             left, align = self._side(num["place"], wide)
             items.append(self.text(left, line(num), str(n), size, w=wide, role="folio", color="muted", align=align, el="page_number"))
             room -= wide + 12
