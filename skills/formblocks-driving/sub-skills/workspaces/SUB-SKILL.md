@@ -44,4 +44,4 @@ Panels can be dragged, put in tabs, floated, folded, shrunk to a strip of icons 
 | `workspace.export` | file | `path` ending in `.json`; `name` for one saved workspace, all of them when left out |
 | `workspace.import` | setting | `path` |
 
-Both wait for the person when you are an outside agent and keep to the folders `formblocks_folders` lists. An export is refused while the person has saved no workspace and made no panel. An import only adds: a name already taken gets a number after it, and commands or panels this FormBlocks lacks are counted in `skipped`. Tell the person that number.
+Both wait for the person when you are an outside agent and keep to the folders `formblocks_folders` lists. An export is refused while the person has saved no workspace and made no panel. An import only adds: a name already taken gets a number after it, what is there already is counted in `already` and left as it is, and commands or panels this FormBlocks lacks are counted in `skipped`. Tell the person that number.
