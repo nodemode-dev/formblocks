@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.33.0 · 2026-12-24
+
+The thirty-third version fills the Scene workspace: lights that really light the model, cameras with a lens and a frame, and ready-made lighting in one click (issue 45).
+
+Added
+
+- **Ready-made lighting:** Built-in, Three point, Soft studio, Window, Sunset, Top light, Night and Stage. One click lights the model, whatever its size, and Undo brings your own lights back.
+- **Lights of your own:** bulbs, spots and suns with brightness, colour, cone width, softness and shadow. Each stands in the 3D view as a round mark in its own colour that you drag, move with arrows or aim at a part, or place it on a pad seen from above.
+- **Cameras:** keep any view as a camera, look through it, and let it follow the view while you move. Each has a lens (wide, normal, close-up or in millimetres), a tilt, a picture shape with a frame over the view, and a blurred background with the part in focus that you choose. Small pictures of all cameras stand along the bottom.
+- **Scene settings:** the built-in light, light all around, overall brightness, shadows in three qualities, and a background of its own such as a sky.
+- Save Picture, Render Image and Play Build frames and videos can be taken through a camera, in its shape and with its blur.
+- **For agents:** new commands `scene.get`, `scene.set`, `scene.state`, `lights.aim`, `lights.duplicate`, `lights.setup`, `cameras.list`, `cameras.add`, `cameras.set`, `cameras.aim` and `cameras.duplicate`, and more fields on `lights.add`, `lights.set` and `camera.set`.
+
+Changed
+
+- Saved views are called cameras now, and hold the lens, tilt, blur and shape. Views you saved before are there as before.
+
+Fixed
+
+- Lights of a model were kept in its file but never drawn. They now light the 3D view, the Realistic Viewport, pictures, videos and Render Image, with shadows (issue 45).
+
 ## v0.32.0 · 2026-12-24
 
 The thirty-second version fills the Animate workspace: chain animations on a timeline, make types of your own, fly the camera along a path and save the result as a preset (issue 45).
