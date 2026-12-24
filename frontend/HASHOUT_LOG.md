@@ -16,6 +16,7 @@ Why the window is the way it is. Newest entry first.
 - One second tone, `currentColor` at 0.28, marks the shaded side of the brick or the part of a panel meant. It follows every theme, as a fixed colour would not.
 - A small brick in three quarter view lost its side at 16 px and looked like a cup, so its side is 4.5 wide and every edge is on the grid. In a frame or a scene the brick is seen head-on.
 - Plus, pencil and the arrow out always sit at the bottom right; the arrow out means export or send.
+- The owner's review: the gear stays the released filled one, the only icon with its own `<svg>`, and Joint Limits, Custom Animation, Hold the End, Ready-made Lights, Softness and Note with Arrow were redrawn. The note's arrow runs down and along into the part, because a short bend above it closed into a blob at 16 px.
 
 ## The tool rail · 0.30.0 (issue 43: src/ui/tool-rail.ts, src/styles/tool-rail.css, src/ui/rail-strings.ts, src/ui/topbar.ts, src/ui/edit-keys.ts, src/ui/step-strip.ts, src/styles/tokens.css)
 
