@@ -89,6 +89,15 @@ Why the window is the way it is. Newest entry first.
 - `pictureEye` in `picture-core.ts` lets the two picture dialogs take the camera looked through without knowing the Scene workspace. The size Render Image keeps is not overwritten by a camera's shape.
 - The view menu read `views.list` by itself and could be behind; it now shows the same list as the workspace.
 - Colours of light sources in the cards are tokens (`--lamp-*`), the same in every theme, because sunset is orange in a light window too.
+## The guide, help and Home's first choice · 0.35.0 (src/ui/guide.ts, help-card.ts, shortcuts.ts, point-at.ts, home.ts, home-art.ts, start-card.ts, commands.ts, styles/guide.css, styles/home.css)
+
+- The guide listens to what happened, not to its own buttons: `onPick`, the document's changes, `commands.onRun` for the turn keys, the current colour and `onPlayOpen`. So a key, a touch key, a menu or an agent all move it on, and it adds nothing to those modules. `commands.onRun` is new because a turn of a held part changes no document.
+- Its card is a child of `body` at `--z-guide`, above the drawers and under the top bar, so menus open over it. The place is read again every 160 ms while it is open, and written only when it changed: panels, drawers and touch keys move for reasons no single event tells.
+- It starts by itself only for a person with no recent files. Someone who updates has built before and would only be in its way.
+- `?` needs Shift on some keyboards and not on others, so `comboOf` drops Shift for that one key; the command's key is `?` everywhere and prints as `?`.
+- The rows of the overlay are command titles and their present keys, so a changed key is right and no title is translated twice.
+- Home offered New and Open twice and Continue nowhere. The format names said nothing to a person who has no file, and are in the Open dialog anyway. The picture on the first-time button is drawn from a list of five bricks in `home-art.ts`, so it follows the accent colour.
+- `:root[data-guide]` hides the start card and the phone's notice while the guide says the same thing.
 
 ## One drawn set of 213 icons · 0.31.0 (src/ui/icon-set.ts, src/ui/icons.ts)
 

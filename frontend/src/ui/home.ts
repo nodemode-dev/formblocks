@@ -7,6 +7,8 @@ import { docStore } from './doc-store';
 import { onTabs, openTabs, showTab, tabName, type OpenTab } from './doc-tabs';
 import { el, patchList, q, setAttr, setClass, setHidden, setText, setTitle, store, stored } from './dom';
 import { blankTab, newModel, openModel } from './file-actions';
+import { GD } from './guide-strings';
+import { homeArt } from './home-art';
 import { icon } from './icons';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
@@ -22,9 +24,11 @@ const NAV_MIN = 180;
 const NAV_MAX = 420;
 const NAV_DEFAULT = 232;
 
-interface Starter { id: string; part: string | null; colour: number }
+const N = GD.home;
+const RECENT_SHOWN = 8;
+
+interface Starter { id: 'green32' | 'grey48' | 'plate16'; part: string; colour: number }
 const STARTERS: Starter[] = [
-  { id: 'empty', part: null, colour: 0 },
   { id: 'green32', part: '3811', colour: 2 },
   { id: 'grey48', part: '4186', colour: 71 },
   { id: 'plate16', part: '91405', colour: 71 },
@@ -69,9 +73,13 @@ function paintCard(node: HTMLElement, c: Card): void {
 
 let home: HTMLElement | null = null;
 let homeButton: HTMLElement | null = null;
+let goOn: (() => void) | null = null;
 const cards = new Map<string, Card>();
+const watchers = new Set<() => void>();
 
 export const homeOpen = (): boolean => !!home && !home.hidden;
+export function onHome(fn: () => void): void { watchers.add(fn); }
+const tell = (): void => { for (const fn of watchers) fn(); };
 
 function folderOf(path: string): string {
   const parts = path.split(/[\\/]/);
@@ -83,7 +91,23 @@ async function start(s: Starter): Promise<void> {
   closeHome();
   if (!blankTab()) await runCommand('tabs.new');
   else await runCommand('model.new', { discard: true });
-  if (s.part) await runCommand('part.place', { part: s.part, colour: s.colour, position: [0, 0, 0], snap: false });
+  await runCommand('part.place', { part: s.part, colour: s.colour, position: [0, 0, 0], snap: false });
+}
+
+function paintFirst(c: Card | undefined): void {
+  if (!home) return;
+  const node = q(home, '.ui-home-go');
+  const open = openTabs().find((t) => t.active && (t.path || t.dirty || t.parts > 0));
+  const thumb = open ? (open.path ? thumbs()[open.path] ?? null : null) : c?.thumb ?? null;
+  const known = !!open || !!c;
+  const img = q<HTMLImageElement>(node, 'img');
+  if (thumb && img.getAttribute('src') !== thumb) img.src = thumb;
+  setHidden(img, !thumb);
+  setClass(node, 'is-first', !known);
+  setText(q(node, '.ui-home-go-over'), known ? N.goOn : '');
+  setText(q(node, '.ui-home-go-name'), open ? tabName(open) : c?.name ?? N.first);
+  setText(q(node, '.ui-home-go-note'), open ? '' : c?.meta ?? N.firstNote);
+  goOn = open ? closeHome : c ? c.run : () => { closeHome(); commands.run('help.guide'); };
 }
 
 function grid(host: HTMLElement, list: Card[]): void {
@@ -104,9 +128,11 @@ async function paintLists(): Promise<void> {
     missing: !r.exists,
     run: () => { if (r.exists) { closeHome(); void openModel(r.path); } },
   }));
-  grid(q(home, '[data-grid="recent"]'), recentCards.slice(0, 8));
+  paintFirst(recentCards.find((c) => !c.missing));
+  grid(q(home, '[data-grid="recent"]'), recentCards.slice(0, RECENT_SHOWN));
   grid(q(home, '[data-grid="recent-all"]'), recentCards);
-  setHidden(q(home, '[data-empty="recent"]'), recentCards.length > 0);
+  setHidden(q(home, '[data-section="recent"]'), recentCards.length === 0);
+  setAttr(home, 'data-ready', 'true');
   setHidden(q(home, '[data-empty="recent-all"]'), recentCards.length > 0);
   let examples: Array<{ name: string; path: string }> = [];
   try { examples = ((await api.run('model.examples', {})).result as { examples: Array<{ name: string; path: string }> }).examples; } catch { examples = []; }
@@ -151,13 +177,15 @@ export function openHome(): void {
   void paintLists();
   setHidden(home, false);
   setClass(homeButton as HTMLElement, 'is-on', true);
-  q<HTMLButtonElement>(home, '[data-a="new"]').focus({ preventScroll: true });
+  q<HTMLButtonElement>(home, '.ui-home-go').focus({ preventScroll: true });
+  tell();
 }
 
 export function closeHome(): void {
   if (!home || home.hidden) return;
   setHidden(home, true);
   if (homeButton) setClass(homeButton, 'is-on', false);
+  tell();
 }
 
 commands.add({ id: 'app.home', title: T.cmd.title, summary: T.cmd.summary, icon: 'home', group: S.group.window, keys: 'Mod+Shift+H', checked: homeOpen, run: () => { if (homeOpen()) closeHome(); else openHome(); } });
@@ -242,7 +270,7 @@ const MODEL_FILE =/\.(ldr|mpd|dat|fblk)$/i;
 async function takeDrops(): Promise<void> {
   const { getCurrentWebview } = await import('@tauri-apps/api/webview');
   await getCurrentWebview().onDragDropEvent(async (e) => {
-    const hero = home?.querySelector<HTMLElement>('.ui-home-hero');
+    const hero = home?.querySelector<HTMLElement>('.ui-home-choice[data-a="open"]');
     const p = e.payload;
     if (p.type === 'over' || p.type === 'enter') { if (hero) setClass(hero, 'is-over', true); return; }
     if (hero) setClass(hero, 'is-over', false);
@@ -258,14 +286,21 @@ onShellMounted(({ hosts }) => {
   home = hosts.home;
   if ('__TAURI_INTERNALS__' in window) void takeDrops().catch(() => undefined);
   homeButton = hosts.doctabs.querySelector('.ui-doctab-home');
-  const starters = STARTERS.map((s) => `<button class="ui-home-card ui-home-starter" type="button" data-starter="${s.id}"><span class="ui-home-card-pic is-starter is-${s.id}"><span class="ui-home-card-icon">${icon(s.part ? 'grid' : 'add')}</span></span><span class="ui-home-card-body"><span class="ui-home-card-name">${T.starters[s.id as keyof typeof T.starters].name}</span><span class="ui-home-card-meta">${T.starters[s.id as keyof typeof T.starters].meta}</span></span></button>`).join('');
+  const starters = STARTERS.map((s) => `<button class="ui-home-card ui-home-starter" type="button" data-starter="${s.id}"><span class="ui-home-card-pic is-starter is-${s.id}"></span><span class="ui-home-card-body"><span class="ui-home-card-name">${T.starters[s.id].name}</span><span class="ui-home-card-meta">${T.starters[s.id].meta}</span></span></button>`).join('');
+  const choice = (act: string, glyph: string, name: string, note: string): string => `<button class="ui-home-choice" type="button" ${act}><span class="ui-home-choice-icon">${icon(glyph)}</span><span class="ui-home-choice-words"><span class="ui-home-choice-name">${name}</span><span class="ui-home-choice-note">${note}</span></span></button>`;
+  const choices = [
+    choice('data-a="new"', 'fileNew', T.newModel, N.newNote),
+    choice('data-a="open"', 'open', T.openFile, '__TAURI_INTERNALS__' in window ? N.openDrop : N.openNote),
+    choice('data-v="examples"', 'model3d', T.examples, N.examplesNote),
+    choice('data-cmd="dock.toggle"', 'assistant', T.agent, N.agentNote),
+  ].join('');
   home.innerHTML = `<nav class="ui-home-nav" aria-label="${T.nav}">
 <div class="ui-home-brand"><img src="/mark.png" width="28" height="28" alt="" decoding="sync"><span class="ui-home-brand-text"><b>${S.app}</b><span>${T.by}</span></span></div>
 <button class="ui-home-nav-item" type="button" data-v="start">${icon('home')}<span>${T.start}</span></button>
 <button class="ui-home-nav-item" type="button" data-v="recent">${icon('open')}<span>${T.recent}</span></button>
 <button class="ui-home-nav-item" type="button" data-v="examples">${icon('cube')}<span>${T.examples}</span></button>
 <div class="ui-home-nav-sep"></div><div class="ui-home-nav-title">${T.openModels}</div><div class="ui-home-open-list"></div>
-<div class="ui-home-nav-foot"><label class="ui-home-launch"><input type="checkbox" data-a="launch"><span>${T.atLaunch}</span></label><button class="ui-home-nav-item" type="button" data-cmd="prefs.open">${icon('gear')}<span>${T.prefs}</span></button></div>
+<div class="ui-home-nav-foot"><button class="ui-home-nav-item" type="button" data-cmd="prefs.open">${icon('gear')}<span>${T.prefs}</span></button></div>
 </nav>
 <div class="ui-home-resizer" role="separator" aria-orientation="vertical" aria-label="${T.resizeSide}" tabindex="0" aria-valuemin="${NAV_MIN}" aria-valuemax="${NAV_MAX}" title="${S.side.hint}"></div>
 <button class="ui-home-nav-hide" type="button" title="${T.hideSide}" aria-label="${T.hideSide}">${icon('chevronLeft')}</button>
@@ -273,11 +308,12 @@ onShellMounted(({ hosts }) => {
 <div class="ui-home-main">
 <div class="ui-home-backrow"><button class="ui-btn ui-home-back" type="button" data-a="back">${icon('prev')}<span>${T.back}</span></button></div>
 <div data-page="start">
-<div class="ui-home-head"><div><h1 class="ui-home-title"></h1><p class="ui-home-sub">${T.sub}</p></div><div class="ui-home-head-actions"><button class="ui-btn" type="button" data-a="open">${icon('open')}${T.openFile}</button><button class="ui-btn ui-btn-primary" type="button" data-a="new">${icon('add')}${T.newModel}</button></div></div>
-<div class="ui-home-hero"><span class="ui-home-hero-icon">${icon('build')}</span><div class="ui-home-hero-text"><div class="ui-home-hero-title">${'__TAURI_INTERNALS__' in window ? T.heroTitle : T.heroTitleWeb}</div><div class="ui-home-hero-sub">${T.heroSub}</div><div class="ui-home-formats">${['LDR', 'MPD', 'DAT', 'FBLK'].map((f) => `<span class="ui-home-format">${f}</span>`).join('')}</div></div><div class="ui-home-hero-actions"><button class="ui-btn" type="button" data-a="open">${icon('open')}${T.chooseFile}</button><button class="ui-btn" type="button" data-cmd="dock.toggle">${icon('terminal')}${T.agent}</button></div></div>
-<section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">${T.recent}</h2><button class="ui-btn ui-btn-ghost" type="button" data-v="recent">${T.seeAll}</button></div><div class="ui-home-grid" data-grid="recent"></div><p class="ui-note" data-empty="recent">${T.noRecent}</p></section>
-<section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">${T.startFrom}</h2></div><div class="ui-home-grid">${starters}</div></section>
+<div class="ui-home-head"><div><h1 class="ui-home-title"></h1><p class="ui-home-sub">${T.sub}</p></div></div>
+<div class="ui-home-choices"><button class="ui-home-go" type="button"><span class="ui-home-go-pic"><img alt="" decoding="async" draggable="false" hidden><span class="ui-home-go-art">${homeArt()}</span></span><span class="ui-home-go-body"><span class="ui-home-go-words"><span class="ui-home-go-over"></span><span class="ui-home-go-name"></span><span class="ui-home-go-note"></span></span><span class="ui-home-go-arrow">${icon('next')}</span></span></button><div class="ui-home-more">${choices}</div></div>
+<section class="ui-home-section" data-section="recent" hidden><div class="ui-home-section-head"><h2 class="ui-home-section-title">${T.recent}</h2><button class="ui-btn ui-btn-ghost" type="button" data-v="recent">${T.seeAll}</button></div><div class="ui-home-grid" data-grid="recent"></div></section>
+<section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">${N.plates}</h2></div><div class="ui-home-grid">${starters}</div></section>
 <section class="ui-home-section" data-section="examples"><div class="ui-home-section-head"><h2 class="ui-home-section-title">${T.examples}</h2><span class="ui-note">${T.examplesNote}</span></div><div class="ui-home-grid" data-grid="examples"></div></section>
+<label class="ui-home-launch"><input type="checkbox" data-a="launch"><span>${T.atLaunch}</span></label>
 </div>
 <div data-page="recent" hidden><div class="ui-home-head"><div><h1 class="ui-home-page-title">${T.recent}</h1><p class="ui-home-sub">${T.recentSub}</p></div></div><div class="ui-home-grid" data-grid="recent-all"></div><p class="ui-note" data-empty="recent-all">${T.noRecent}</p></div>
 <div data-page="examples" hidden><div class="ui-home-head"><div><h1 class="ui-home-page-title">${T.examples}</h1><p class="ui-home-sub">${T.examplesNote}</p></div></div><div class="ui-home-grid" data-grid="examples-all"></div><p class="ui-note" data-empty="examples-all">${T.noExamples}</p></div>
@@ -290,6 +326,7 @@ onShellMounted(({ hosts }) => {
     const t = e.target as HTMLElement;
     const v = t.closest<HTMLElement>('[data-v]')?.dataset.v;
     if (v) { view(v); return; }
+    if (t.closest('.ui-home-go')) { goOn?.(); return; }
     const a = t.closest<HTMLElement>('[data-a]')?.dataset.a;
     if (a === 'back') { closeHome(); return; }
     if (a === 'new') { closeHome(); void newModel(); return; }

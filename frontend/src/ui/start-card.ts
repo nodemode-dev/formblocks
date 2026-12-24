@@ -1,40 +1,28 @@
 import { library } from '../io/library';
-import { commands, keyLabel } from './commands';
 import { whenExtras } from '../view/extras';
+import { commands } from './commands';
 import { baseName, recentFiles, type Recent } from '../io/recent';
 import { docStore } from './doc-store';
 import { el, patchList, q, setHidden, setText, setTitle } from './dom';
+import { GD } from './guide-strings';
 import { icon } from './icons';
-import { newModel, openModel } from './file-actions';
+import { openModel } from './file-actions';
 import { onPick } from './placing';
 import { onShellMounted } from './shell';
 import { S } from './strings';
 
 const T = S.start;
-const SHOWN = 5;
-const CAN = ['edit.joinTool', 'build.panel', 'view.playBuild', 'file.manual'];
+const SHOWN = 4;
 
 onShellMounted(({ hosts }) => {
   const card = el(`<section class="ui-card ui-start-card" role="region" aria-labelledby="ui-start-title" hidden>
 <div class="ui-start-brand"><img class="ui-start-mark" src="/mark.png" width="24" height="24" alt="" decoding="sync">${S.app} <span translate="no">${T.by}</span></div>
 <h2 class="ui-card-title" id="ui-start-title">${T.title}</h2>
-<p class="ui-card-lead">${T.lead}</p>
-<div class="ui-card-row"><button class="ui-btn ui-start-new" type="button">${icon('fileNew')}<span>${T.newModel}</span></button><button class="ui-btn ui-start-open" type="button">${icon('open')}<span>${T.open}</span></button></div>
+<p class="ui-card-lead">${GD.start.lead}</p>
+<div class="ui-start-acts"><button class="ui-btn ui-btn-primary ui-start-choose" type="button">${icon('brick')}<span>${GD.start.choose}</span></button><button class="ui-btn ui-start-guide" type="button">${icon('guide')}<span>${GD.start.guide}</span></button><button class="ui-btn ui-start-open" type="button">${icon('open')}<span>${T.open}</span></button></div>
 <div class="ui-card-part ui-start-recent-box"><h3 class="ui-card-head">${T.recent}</h3><div class="ui-path-recent ui-start-recent"></div></div>
-<div class="ui-card-part"><h3 class="ui-card-head">${T.can}</h3><div class="ui-start-can"></div></div>
 </section>`);
   hosts.hud.append(card);
-  const can = q(card, '.ui-start-can');
-  for (const id of CAN) {
-    const c = commands.get(id);
-    if (!c) continue;
-    const b = el<HTMLButtonElement>(`<button class="ui-start-can-row" type="button">${icon(c.icon ?? 'info')}<span class="ui-start-can-name"></span><kbd class="ui-start-can-key"></kbd></button>`);
-    setText(q(b, '.ui-start-can-name'), T.canNames[id] ?? c.title);
-    setText(q(b, '.ui-start-can-key'), keyLabel(c.keys));
-    setTitle(b, c.summary);
-    b.addEventListener('click', () => commands.run(id));
-    can.append(b);
-  }
   const recent = q(card, '.ui-start-recent');
   const recentBox = q(card, '.ui-start-recent-box');
   let holding = false;
@@ -42,13 +30,12 @@ onShellMounted(({ hosts }) => {
   let previewing = false;
   let asked = -1;
 
-  q(card, '.ui-start-new').addEventListener('click', () => {
-    void newModel().then(() => {
-      dismissed = true;
-      paint();
-      commands.run('parts.focus');
-    });
+  q(card, '.ui-start-choose').addEventListener('click', () => {
+    dismissed = true;
+    paint();
+    commands.run('parts.focus');
   });
+  q(card, '.ui-start-guide').addEventListener('click', () => { commands.run('help.guide'); });
   q(card, '.ui-start-open').addEventListener('click', () => { void openModel(); });
   recent.addEventListener('click', (e) => {
     const row = (e.target as HTMLElement).closest<HTMLElement>('.ui-path-row');

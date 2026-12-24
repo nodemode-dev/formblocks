@@ -132,6 +132,14 @@
   --home-card-w: 208px;
   --home-pic-ratio: 8 / 5;
   --home-hero-icon: 56px;
+  --home-choice-h: 96px;
+  --guide-w: 304px;
+  --help-w: 368px;
+  --keys-w: 1160px;
+  --keys-col-w: 236px;
+  --art-green: #2f8f4e;
+  --art-blue: #2f6fc4;
+  --art-yellow: #f2c230;
   --brick-green: #237841;
   --brick-grey: #a0a5a9;
   --fs-28: 28px;
@@ -243,6 +251,7 @@
   --z-raised: 8;
   --z-hud: 20;
   --z-drawer: 60;
+  --z-guide: 90;
   --z-chrome: 100;
   --z-menu: 200;
   --z-modal: 1000;
