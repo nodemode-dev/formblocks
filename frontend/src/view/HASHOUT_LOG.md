@@ -2,6 +2,16 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Camera paths and moves as functions of time · 0.32.0 (ease.ts, path-curve.ts, camera-track.ts)
+
+- The curve through a path's points is centripetal, since even spacing loops and swings wide where two points lie close together. The spacing counts the target's own way too, so a camera that turns on the spot has a curve.
+- A table of the way flown turns time into place. On a steady path the way grows evenly; on a timed one it follows a curve through the points' times that never runs backward, so a point repeated later is a pause and the camera eases into it. Turning on the spot counts as way, else a steady path would skip it.
+- A camera that passes right over what it looks at would turn half round in one frame, since "up" flips there. In that stretch only, the heading is spread over the whole steep part. Elsewhere "up" is exact, so a spiral that ends high does not sway.
+- Moves glide into each other as heading, tilt, distance and roll about a gliding target, not as two places on a line: a camera going from the front to the back passes round the model, never through it. The way round is chosen at the middle of the glide, so it cannot change sides half way.
+- The move before keeps rolling for a moment into the glide. Held still at its end, it stopped the camera in one frame at the join.
+- A flat view and a deep one meet through a 10 degree lens at the same picture size; the switch itself is not seen.
+- Measured on made-up chains at 60 frames a second: no jump in place, direction or up at any join, 3.5 microseconds a call.
+
 ## The stick by time, handles in any size, room for a finger · 0.30.0 (issue 43: joystick.ts, touch-hub.ts, handle-fit.ts, move-handles.ts, turn-dial.ts, turn-wire.ts, gestures.ts, index.ts, viewport.css)
 
 - The stick turned 6 pixels of orbit a frame, so a 120 Hz screen turned twice as fast as a 60 Hz one. It is now 0.36 pixels a millisecond, the same at 60 Hz; a frame longer than 100 ms counts as 100, so the view does not jump after a stall.
