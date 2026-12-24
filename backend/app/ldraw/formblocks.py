@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -26,6 +27,21 @@ _BREAKS = re.compile(r"[\r\n]+")
 
 def clean_name(name: str) -> str:
     return _BREAKS.sub(" ", name).strip()
+
+
+def _no_constant(name: str):
+    raise ValueError("%s is not a JSON number" % name)
+
+
+def strict_json(text: str) -> dict:
+    """One JSON object without NaN or Infinity; anything else is a ValueError."""
+    try:
+        found = json.loads(text, parse_constant=_no_constant)
+    except RecursionError:
+        raise ValueError("the JSON is nested too deeply") from None
+    if not isinstance(found, dict):
+        raise ValueError("the JSON is not an object")
+    return found
 
 
 def _line(word: str, *parts: str) -> str:
@@ -176,6 +192,26 @@ class ManualLine(Record):
 
 
 @dataclass(frozen=True)
+class PathLine(Record):
+    text: str = "{}"
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("PATH", clean_name(self.text))
+
+
+@dataclass(frozen=True)
+class AnimationLine(Record):
+    text: str = "{}"
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("ANIMATION", clean_name(self.text))
+
+
+@dataclass(frozen=True)
 class BinPart(Record):
     part: str = ""
     colour: int = 16
@@ -207,6 +243,7 @@ class Light(Record):
 
 
 STATE_TYPES = (FblkMark, LibraryRelease, Camera, SavedView, Snap, CurrentColour, Show, PlanLine, BinPart, Light, ManualLine)
+STATE_TYPES += (PathLine, AnimationLine)
 OWN_TYPES = (StepName, StepCamera, NextPlacement, *STATE_TYPES)
 
 
@@ -269,6 +306,12 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
         if not after.strip().startswith("{"):
             raise _fail(line_no, "one submodel's manual layout as one JSON object after MANUAL", after)
         return ManualLine(text=after.strip(), **common)
+    if word in ("ANIMATION", "PATH"):
+        try:
+            strict_json(after)
+        except ValueError:
+            raise _fail(line_no, "one %s as one JSON object after %s" % ("animation" if word == "ANIMATION" else "camera path", word), after[:60]) from None
+        return (AnimationLine if word == "ANIMATION" else PathLine)(text=after.strip(), **common)
     if word == "BIN":
         found, part = split_fields(after, 2)
         if len(found) != 2 or not part:
@@ -307,6 +350,7 @@ class ProjectState:
     bin: list[BinPart] = field(default_factory=list)
     lights: list[Light] = field(default_factory=list)
     manual: list[ManualLine] = field(default_factory=list)
+    animations: list[AnimationLine | PathLine] = field(default_factory=list)
 
     @property
     def is_project(self) -> bool:
@@ -338,12 +382,14 @@ def read_state(records: Iterable[Record]) -> ProjectState:
             state.lights.append(record)
         elif isinstance(record, ManualLine):
             state.manual.append(record)
+        elif isinstance(record, (AnimationLine, PathLine)):
+            state.animations.append(record)
     return state
 
 
 def scene_records(state: ProjectState) -> list[Record]:
     """The lines an LDraw export keeps of the project: saved views and lights for other renderers, and the manual layout."""
-    return [*state.views, *state.lights, *state.manual]
+    return [*state.views, *state.lights, *state.manual, *state.animations]
 
 
 def state_records(state: ProjectState) -> list[Record]:
@@ -363,4 +409,5 @@ def state_records(state: ProjectState) -> list[Record]:
     out.extend(state.bin)
     out.extend(state.lights)
     out.extend(state.manual)
+    out.extend(state.animations)
     return out

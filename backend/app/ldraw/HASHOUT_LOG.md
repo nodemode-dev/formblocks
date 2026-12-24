@@ -2,6 +2,11 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## ANIMATION and PATH lines · 0.32.0 (formblocks.py)
+
+- One JSON object a line, as MANUAL is, kept together in `ProjectState.animations` and written last, paths before the animations that use them, so a file without them is the same bytes as before. Both are in `scene_records`, so `.ldr` and `.mpd` keep them. The layout number stays as it was: an older FormBlocks keeps lines it does not know, checked with 0.29.1.
+- The reader parses the JSON here, unlike MANUAL, so broken JSON or a NaN is a line error: the line is kept and shown in the report. JSON that reads but does not fit is kept by `doc/animations.py` in the project's `animation_lines` and written back unchanged.
+
 ## NEXT PIVOT in .ldr and .mpd saves · 0.26.0 (steps.py; issue 33)
 
 - A pivot moved and saved as `.ldr` or `.mpd` was gone on reopening: `write_block` passed `placement_state=project` to `join_steps`, which then dropped every placement flag, the pivot with HIDDEN and OPEN. The reader already took `NEXT PIVOT` in any file. `join_steps` now writes the PIVOT line whenever a placement keeps one and leaves HIDDEN and OPEN to the project file, which is what `spec/LDRAW.md` now says. A program that does not know the line ignores it as any unknown META line; a file without it opens as before.

@@ -18,7 +18,7 @@ from app.ldraw import (
 )
 from app.ldraw.bfc import INVERTNEXT as INVERT_NEXT
 
-from . import building, camera, lights, manual_layout, transform
+from . import animations, building, camera, lights, manual_layout, transform
 from .model import META, PLACE, SUB, Model, key_of, new_placement
 
 FALLBACK = "main.ldr"
@@ -130,12 +130,14 @@ def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model
         "plain": not source.was_mpd,
     }
     model.items[META]["project"]["manual"] = manual_layout.from_records(model, state.manual)
+    moving, not_read = animations.from_lines(model, state.animations)
+    model.items[META]["project"].update(moving)
     if state.show is not None:
         show = {"submodel": key_of(state.show.submodel), "step": state.show.step}
     info = {
         "show": show,
         "project": state.is_project,
-        "issues": [str(e) for e in source.issues] + _loops(model),
+        "issues": [str(e) for e in source.issues] + not_read + _loops(model),
         "encoding": source.encoding,
     }
     return model, info
@@ -171,6 +173,7 @@ def _state(model: Model, show: dict | None, library: str | None = None, snap: st
     state.bin = building.bin_records(model)
     state.lights = lights.records(model)
     state.manual = manual_layout.records(model)
+    state.animations = animations.records(model)
     state.version = 1
     state.library = library or project.get("library")
     state.colour = project.get("colour")

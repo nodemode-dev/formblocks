@@ -7,7 +7,7 @@ import threading
 from pathlib import Path
 
 from app.core import config
-from app.doc import events, recent, views
+from app.doc import animations, events, recent, views
 from app.doc.changes import Feed
 from app.doc.files import blank
 from app.doc.history import Entry, History, apply
@@ -88,6 +88,10 @@ class Document:
         if selection != self._told.get("selection"):
             self._told["selection"] = selection
             events.publish({"type": "selection", "selection": selection, "count": len(selection), "revision": self.revision})
+        moving = animations.held(self.model)
+        if moving != self._told.get("animations", ([], [])):
+            self._told["animations"] = moving
+            events.publish({"type": "animations", "animations": len(moving[0]), "paths": len(moving[1]), "revision": self.revision})
         where = {"submodel": self.model.name_of(self.editing), "step": self.step, "of": self.model.step_count(self.editing)}
         if where != self._told.get("step"):
             self._told["step"] = where
@@ -107,6 +111,7 @@ class Document:
             self.label = None
             try:
                 result = work(self)
+                animations.follow(m, before)
                 self.settle()
             except BaseException:
                 m.items = before
