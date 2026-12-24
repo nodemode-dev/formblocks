@@ -44,6 +44,11 @@ Why the 3D view is the way it is. Newest entry first.
 - `MoveHandles` takes `own` so a second set of arrows can move something that is not parts, without the turn dial, the grid step or the port of the first set. Gestures tell the sets apart by the index (100 and up).
 - Dragging a badge moves it in the plane that faces the eye, the one movement that keeps it under the pointer. Dragging the aim mark takes the surface under the pointer, so one drops it on the part to light.
 - `CameraRig.blocked` stops turning, panning and zooming by hand while a camera is looked through; moves by a command still work, and the window then ends the look.
+## A model without a saved camera is framed whole, once · 0.35.0 (index.ts)
+
+- The first fit waited for the part shapes only, but a shape is hung in the scene when the colour table is there too. With a late table the box was made of bare part origins, so a model opened close and cropped. It waits for `model.ready()` now, which is both.
+- The last picture stays until the camera is set, for at most 0.9 seconds, so a model does not appear in the old camera and then jump. After that it is drawn framed by its part origins plus 40 LDU, near enough that the last fit is hardly seen.
+- A resize ends the wait, because it empties the canvas.
 
 ## The stick by time, handles in any size, room for a finger · 0.30.0 (issue 43: joystick.ts, touch-hub.ts, handle-fit.ts, move-handles.ts, turn-dial.ts, turn-wire.ts, gestures.ts, index.ts, viewport.css)
 

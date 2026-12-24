@@ -961,6 +961,7 @@ Decided in 0.35.0. [our own design]
 - P switches between perspective and orthographic projection; the status bar says which is on. [S37, S42]
 - A small view menu in the bottom right corner of the viewport offers the same views, fit, and the projection switch. [S42; our own design]
 - Moving to a preset view or fitting slides the camera over a fifth of a second; with reduced motion set in the system or in preferences, it jumps. [our own design]
+- Decided in 0.35.0: a model opened without a saved camera is shown whole from the corner view, with a small margin, already in its first picture. A model with a saved camera opens with that camera. [our own design]
 
 ### 15.3 Rules
 

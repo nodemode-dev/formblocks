@@ -82,6 +82,8 @@ export interface Viewport {
 const SCENE_HANDLE = 2 * TOOL_HANDLE;
 const STUCK_MS = 1000;
 const LOST_MS = 4000;
+const OPENING_MS = 900;
+const PART_REACH = 40;
 const EMPTY_PLATE = new THREE.Box3(new THREE.Vector3(-320, 0, -320), new THREE.Vector3(320, 8, 320));
 
 export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport {
@@ -115,6 +117,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   let frame = 0;
   let frameAsked = 0;
   let boundsDirty = true;
+  let heldUntil = 0;
   const invalidate = (): void => {
     const now = performance.now();
     if (frame && now - frameAsked > STUCK_MS) {
@@ -144,6 +147,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
 
   function draw(): void {
     frame = 0;
+    if (performance.now() < heldUntil) return;
     tools.before();
     pace.before(performance.now());
     if (renderer.getPixelRatio() !== Math.min(window.devicePixelRatio || 1, 2)) resize();
@@ -315,6 +319,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     if (panes.length && wide === fullWidth && tall === fullHeight && renderer.getPixelRatio() === ratio) return;
     fullWidth = wide;
     fullHeight = tall;
+    heldUntil = 0;
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     renderer.setSize(fullWidth, fullHeight, false);
     if (panes.length) arrange();
@@ -605,10 +610,21 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     for (const sub of [doc.model.main, ...doc.model.submodels]) for (const p of sub.placements ?? []) if (!p.use) parts.add(p.part);
     if (ask) link.hold();
     const kept = ask ? link.opening(doc.path ?? null) : Promise.resolve(null);
+    const show = (): void => { heldUntil = 0; invalidate(); };
+    let framed = false;
+    heldUntil = performance.now() + OPENING_MS;
+    window.setTimeout(() => {
+      if (mine !== opening || framed) return;
+      if (!interacted) rig.look(aimOf('iso').from, aimOf('iso').up, frameBox().clone().expandByScalar(PART_REACH), false);
+      show();
+    }, OPENING_MS);
     void kept.then((p) => { if (p && mine === opening && !interacted) link.place(p, false); });
-    void Promise.allSettled([...[...parts].map((part) => shapes.load(part)), kept]).then(() => {
-      if (mine === opening && !interacted) rig.look(aimOf('iso').from, aimOf('iso').up, frameBox(), false);
-      if (mine === opening) link.arm();
+    void Promise.allSettled([...[...parts].map((part) => shapes.load(part)), model.ready(), kept]).then(() => {
+      if (mine !== opening) return;
+      framed = true;
+      if (!interacted) rig.look(aimOf('iso').from, aimOf('iso').up, frameBox(), false);
+      link.arm();
+      show();
     });
   };
 
