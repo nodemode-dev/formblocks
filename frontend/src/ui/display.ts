@@ -10,6 +10,8 @@ import { R } from './render-strings';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
 import { S } from './strings';
+import { APART, EDGE } from '../view/spot';
+import { viewTools } from './view-tools';
 
 const T = S.display;
 
@@ -75,7 +77,8 @@ ${rows}
 <div class="ui-display-foot"><button class="ui-btn ui-display-reset" type="button">${T.reset}</button><button class="ui-btn ui-display-more" type="button" data-cmd="prefs.space">${icon('gear')}${T.more}</button></div>
 </section>`);
   const colour = q<HTMLInputElement>(panel, '.ui-display-colour');
-  hosts.hud.append(panel, button);
+  hosts.hud.append(panel);
+  viewTools(hosts.hud).append(button);
   const paint = (): void => {
     const d = displayNow();
     for (const [key] of CHOICES) {
@@ -92,12 +95,28 @@ ${rows}
     }
     if (colour.value !== d.colour) colour.value = d.colour;
   };
+  const stand = (): void => {
+    const room = hosts.hud.getBoundingClientRect();
+    const seen = button.offsetWidth > 0;
+    const b = seen ? button.getBoundingClientRect() : { left: room.right - EDGE, right: room.right - EDGE, top: room.bottom - EDGE, bottom: room.bottom - EDGE };
+    const [w, h] = [panel.offsetWidth, panel.offsetHeight];
+    const above = b.top - room.top - h - APART;
+    const below = b.bottom - room.top + APART;
+    const over = above >= EDGE ? above : below + h <= room.height - EDGE ? below : null;
+    const left = b.left - room.left - w - APART;
+    const x = over !== null ? b.right - room.left - w : left >= 0 ? left : b.right - room.left + APART;
+    const within = (v: number, size: number, full: number): number => Math.round(Math.max(EDGE, Math.min(v, full - size - EDGE)));
+    panel.style.left = `${within(x, w, room.width)}px`;
+    panel.style.top = `${within(over ?? b.top - room.top, h, room.height)}px`;
+  };
+  new ResizeObserver(() => { if (!panel.hidden) stand(); }).observe(hosts.hud);
   const show = (open: boolean): void => {
     setHidden(panel, !open);
     setAttr(button, 'aria-expanded', String(open));
     setClass(button, 'is-on', open);
     if (open) {
       paint();
+      stand();
       panel.querySelector<HTMLElement>('.ui-display-opt.is-on')?.focus();
     }
   };

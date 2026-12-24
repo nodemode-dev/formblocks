@@ -7,7 +7,12 @@ from app.core.panel_layout import SPACES, Wrong
 RUN = re.compile(r"^(window|engine):[A-Za-z0-9_.-]{1,80}$")
 ID = re.compile(r"^[a-z0-9]{1,24}$")
 ICON = re.compile(r"^[A-Za-z0-9]{1,40}$")
-SHOWS = ("rail", "cube", "layouts", "display", "strip", "status", "touch")
+SHOWS = ("rail", "bar", "cube", "layouts", "display", "angle", "stick", "touch", "strip", "status")
+WINDOWS = ("desktop", "tablet_wide", "tablet_tall", "phone_wide", "phone_tall")
+VIEW_ITEMS = ("bar", "cube", "left", "right", "stick", "move", "turn", "views", "angle")
+SPOTS = tuple(down + across for down in "tmb" for across in "lcr")
+SPOT_FAR = 4000
+OPACITY = (30, 100)
 LOOKS = ("icons", "names", "large")
 RAIL_SIDES = ("left", "right")
 DIVIDER = "-"
@@ -165,5 +170,33 @@ def workspaces(name: str, value) -> dict:
     return _small("my_workspaces", {"saved": saved, "on": on, "own": _arrangement(f"{name}.own", _object(f"{name}.own", own, ("base", "space", "off", "rail")))})
 
 
-FIRST = {"my_panels": [], "tool_rail": None, "view_shows": {}, "my_workspaces": {"saved": [], "on": "", "own": None}}
-CHECKS = {"my_panels": panels, "tool_rail": rail, "view_shows": shows, "my_workspaces": workspaces}
+def _whole(where: str, value, low: int, high: int, what: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
+        raise Wrong(f"{where} is a whole number of {what} from {low} to {high}.")
+    return value
+
+
+def _spot(where: str, value) -> dict:
+    s = _object(where, value, ("at", "x", "y"))
+    return {
+        "at": _one_of(f"{where}.at", s.get("at"), SPOTS),
+        "x": _whole(f"{where}.x", s.get("x", 0), -SPOT_FAR, SPOT_FAR, "pixels"),
+        "y": _whole(f"{where}.y", s.get("y", 0), -SPOT_FAR, SPOT_FAR, "pixels"),
+    }
+
+
+def buttons(name: str, value) -> dict:
+    given = _object(name, value, ("places", "opacity"))
+    places = _object(f"{name}.places", given.get("places", {}), WINDOWS)
+    kept = {}
+    for window in WINDOWS:
+        if window not in places:
+            continue
+        spots = _object(f"{name}.places.{window}", places[window], VIEW_ITEMS)
+        if spots:
+            kept[window] = {i: _spot(f"{name}.places.{window}.{i}", spots[i]) for i in VIEW_ITEMS if i in spots}
+    return {"places": kept, "opacity": _whole(f"{name}.opacity", given.get("opacity", OPACITY[1]), *OPACITY, "percent")}
+
+
+FIRST = {"my_panels": [], "tool_rail": None, "view_shows": {}, "view_buttons": {"places": {}, "opacity": OPACITY[1]}, "my_workspaces": {"saved": [], "on": "", "own": None}}
+CHECKS = {"my_panels": panels, "tool_rail": rail, "view_shows": shows, "view_buttons": buttons, "my_workspaces": workspaces}

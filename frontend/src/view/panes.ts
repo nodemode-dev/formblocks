@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CameraRig } from './camera';
 import type { ViewName } from './doc-types';
 import { aimOf } from './named-views';
+import { boxAt, cubeSpot } from './spot';
 
 export type Layout = 'single' | 'quad' | 'horizontal' | 'vertical';
 export const LAYOUTS: Layout[] = ['single', 'quad', 'horizontal', 'vertical'];
@@ -13,6 +14,7 @@ export interface CubeWords { label: string; faces: Record<Face, string>; look: s
 type Face = 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom';
 
 const GAP = 2;
+export const CUBE_ROOM = 1.4;
 const OTHERS: Record<Layout, ViewName[]> = { single: [], quad: ['top', 'front', 'right'], horizontal: ['top'], vertical: ['top'] };
 
 const v = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
@@ -83,7 +85,13 @@ export class ViewCube {
   }
 
   place(r: Rect): void {
-    this.el.style.transform = `translate(${r.x + r.w}px, ${r.y}px)`;
+    const spot = cubeSpot();
+    this.el.classList.toggle('is-put', spot !== null);
+    if (!spot) { this.el.style.transform = `translate(${r.x + r.w}px, ${r.y}px)`; return; }
+    const size = this.el.offsetWidth;
+    const room = size * CUBE_ROOM;
+    const at = boxAt(spot, room, room, r);
+    this.el.style.transform = `translate(${r.x + at.x + (room - size) / 2}px, ${r.y + at.y + (room - size) / 2}px)`;
   }
 
   turn(camera: THREE.Camera): void {

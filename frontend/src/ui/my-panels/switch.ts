@@ -27,6 +27,7 @@ function rows(): RowAction[] {
     rule('more'),
     ...own('panel.new'),
     ...own('view.shows'),
+    ...own('view.arrange'),
     ...own('workspace.customise'),
   ];
 }

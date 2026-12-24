@@ -33,6 +33,7 @@ import { attachJoystick } from './joystick';
 import { JoinMarks, joinPort, ringPort } from './join-marks';
 import { attachPathEdit } from './path-edit';
 import { SceneTools, TOOL_HANDLE } from './scene-tool';
+import { onCubeSpot } from './spot';
 import { othersOf, paneRects, passiveRig, ViewCube, type CubeWords, type Layout, type Pane, type Rect } from './panes';
 
 export type { CubeWords, Layout } from './panes';
@@ -290,6 +291,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     guide.layout();
     invalidate();
   };
+  const offCube = onCubeSpot(() => { for (const p of panes) p.cube.place(p.rect); });
   const setLayout = (next: Layout): void => {
     if (next === layout && panes.length) return;
     if (panes[0]) activate(panes[0]);
@@ -727,6 +729,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       gestures.dispose();
       dial.dispose();
       stick?.dispose();
+      offCube();
       handles.dispose();
       objects.dispose();
       joins.dispose();

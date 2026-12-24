@@ -1,10 +1,18 @@
 import { settings } from '../../io/settings';
+import { ACROSS, DOWN, type At, type Spot } from '../../view/spot';
 import { readSpace, type PanelSpace } from '../dock-panels/layout';
 import { store, stored } from '../dom';
 import { WORKSPACES, type WorkspaceId } from '../workspace-commands';
 
-export const SHOWS = ['rail', 'cube', 'layouts', 'display', 'strip', 'status', 'touch'] as const;
+export const SHOWS = ['rail', 'bar', 'cube', 'layouts', 'display', 'angle', 'stick', 'touch', 'strip', 'status'] as const;
 export type Show = typeof SHOWS[number];
+export const WINDOWS = ['desktop', 'tablet_wide', 'tablet_tall', 'phone_wide', 'phone_tall'] as const;
+export type WindowKind = typeof WINDOWS[number];
+export const VIEW_ITEMS = ['bar', 'cube', 'left', 'right', 'stick', 'move', 'turn', 'views', 'angle'] as const;
+export type ViewItem = typeof VIEW_ITEMS[number];
+export type Spots = Partial<Record<ViewItem, Spot>>;
+export interface ViewButtons { places: Partial<Record<WindowKind, Spots>>; opacity: number }
+export const OPACITY_LEAST = 30;
 export type Look = 'icons' | 'names' | 'large';
 export interface Button { run: string; name?: string; icon?: string }
 export interface MyPanel { id: string; name: string; icon: string; look: Look; buttons: Button[]; parts: string[]; colours: number[]; note: string }
@@ -12,7 +20,7 @@ export interface Rail { side: 'left' | 'right'; names: boolean; tools: Button[];
 export interface Arrangement { base: WorkspaceId; space: PanelSpace | null; off: Show[]; rail: Rail | null }
 export interface Saved extends Arrangement { id: string; name: string }
 export interface MySpaces { saved: Saved[]; on: string; own: Arrangement | null }
-export interface Mine { my_panels: MyPanel[]; tool_rail: Rail | null; view_shows: Partial<Record<WorkspaceId, Show[]>>; my_workspaces: MySpaces }
+export interface Mine { my_panels: MyPanel[]; tool_rail: Rail | null; view_shows: Partial<Record<WorkspaceId, Show[]>>; view_buttons: ViewButtons; my_workspaces: MySpaces }
 export type Part = keyof Mine;
 
 export const DIVIDER = '-';
@@ -25,12 +33,12 @@ export const NOTE_MOST = 4000;
 export const RAIL_MOST = 60;
 
 const MIRROR = 'formblocks.mine';
-const PARTS: Part[] = ['my_panels', 'tool_rail', 'view_shows', 'my_workspaces'];
+const PARTS: Part[] = ['my_panels', 'tool_rail', 'view_shows', 'view_buttons', 'my_workspaces'];
 const SAVE_MS = 250;
 const RUN = /^(window|engine):[A-Za-z0-9_.-]{1,80}$/;
 const ID = /^[a-z0-9]{1,24}$/;
 
-const firsts = (): Mine => ({ my_panels: [], tool_rail: null, view_shows: {}, my_workspaces: { saved: [], on: '', own: null } });
+const firsts = (): Mine => ({ my_panels: [], tool_rail: null, view_shows: {}, view_buttons: { places: {}, opacity: 100 }, my_workspaces: { saved: [], on: '', own: null } });
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {});
 const rows = (v: unknown, most: number): unknown[] => (Array.isArray(v) ? v.slice(0, most) : []);
 const word = (v: unknown, most: number): string => (typeof v === 'string' ? v.slice(0, most) : '');
@@ -104,9 +112,26 @@ function readShows(v: unknown): Mine['view_shows'] {
   return Object.fromEntries(WORKSPACES.filter((w) => Array.isArray(s[w])).map((w) => [w, readOff(s[w])]));
 }
 
+const SPOTS = new Set<string>(DOWN.flatMap((d) => ACROSS.map((a) => `${d}${a}`)));
+
+function readButtonPlaces(v: unknown): ViewButtons {
+  const b = obj(v);
+  const places: ViewButtons['places'] = {};
+  for (const w of WINDOWS) {
+    const given = obj(obj(b.places)[w]);
+    const spots: Spots = {};
+    for (const i of VIEW_ITEMS) {
+      const s = obj(given[i]);
+      if (SPOTS.has(String(s.at)) && Number.isInteger(s.x) && Number.isInteger(s.y)) spots[i] = { at: s.at as At, x: s.x as number, y: s.y as number };
+    }
+    if (Object.keys(spots).length) places[w] = spots;
+  }
+  return { places, opacity: Number.isInteger(b.opacity) ? Math.min(100, Math.max(OPACITY_LEAST, b.opacity as number)) : 100 };
+}
+
 function read(raw: unknown): Mine {
   const r = obj(raw);
-  return { my_panels: readPanels(r.my_panels), tool_rail: readRail(r.tool_rail), view_shows: readShows(r.view_shows), my_workspaces: readSpaces(r.my_workspaces) };
+  return { my_panels: readPanels(r.my_panels), tool_rail: readRail(r.tool_rail), view_shows: readShows(r.view_shows), view_buttons: readButtonPlaces(r.view_buttons), my_workspaces: readSpaces(r.my_workspaces) };
 }
 
 function mirrored(): Mine {

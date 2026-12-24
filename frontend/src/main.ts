@@ -3,6 +3,7 @@ import { startLanguage, startPageTranslator, translateStrings } from './ui/i18n'
 import { S } from './ui/strings';
 import { A } from './ui/suite-strings';
 import { AN } from './ui/anim-strings';
+import { AR } from './ui/arrange/strings';
 import { DP } from './ui/dock-panels/strings';
 import { FS } from './ui/favourites-strings';
 import { FD } from './ui/formdesign-strings';
@@ -40,6 +41,7 @@ void startLanguage()
       MP,
       GD,
       UX,
+      AR,
       WORDS, STRINGS,
     ]) translateStrings(s);
   })

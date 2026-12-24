@@ -16,6 +16,7 @@ import { onShellMounted } from './shell';
 import { fadeOn } from './step-strip';
 import { viewport } from './model-view';
 import { LAYOUT_COMMANDS } from './view-keys';
+import { viewTools } from './view-tools';
 import { S } from './strings';
 import { workspace } from './workspaces';
 
@@ -72,6 +73,8 @@ function items(): RowAction[] {
     windowItem('snap.toggle', 'snap', T.snap, value.snap),
     windowItem('overlap.toggle', 'overlap', T.overlap, value.overlap),
     windowItem('step.fade', 'fade', T.fade, fadeOn()),
+    rule('arrange'),
+    windowItem('view.arrange', 'panelFloat'),
   ];
 }
 
@@ -79,7 +82,7 @@ onShellMounted(({ hosts }) => {
   const button = el<HTMLButtonElement>(`<button class="ui-icon-btn ui-view-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false">${icon('view')}</button>`);
   button.title = T.button;
   button.setAttribute('aria-label', T.button);
-  hosts.hud.append(button);
+  viewTools(hosts.hud).append(button);
   let open = false;
 
   const shut = (): void => {

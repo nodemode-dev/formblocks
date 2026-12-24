@@ -90,7 +90,7 @@ export const MP = {
     cmd: { title: 'What Shows on the View...', summary: 'Show or hide the tool rail, the view cube, the step strip and the rest, for this workspace.' },
     title: 'What shows on the view',
     note: 'For the {name} workspace',
-    names: { rail: 'Tool rail', cube: 'View cube', layouts: 'Layout buttons', display: 'Display and view buttons', strip: 'Step strip', status: 'Status bar', touch: 'Touch keys' },
+    names: { rail: 'Tool rail', bar: 'Selection bar', cube: 'View cube', layouts: 'Layout buttons', display: 'Display and view buttons', angle: 'Turn read-out', stick: 'Stick', touch: 'Touch keys', strip: 'Step strip', status: 'Status bar' },
     reset: 'Reset',
   },
   prefs: {

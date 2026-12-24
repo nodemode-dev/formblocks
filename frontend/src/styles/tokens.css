@@ -233,6 +233,10 @@
   --hud-bg: color-mix(in srgb, var(--surface-2) 88%, transparent);
   --cube-size: 56px;
   --cube-room: calc(var(--cube-size) * 1.4);
+  --cube-top: 0px;
+  --cube-below: calc(var(--cube-room) + var(--space-2));
+  --bar-h: calc(var(--tool-rail-item) + var(--space-2) + var(--line-w) * 2);
+  --over-opacity: 1;
   --touch-key: 48px;
   --touch-key-small: 40px;
   --touch-key-large: 60px;

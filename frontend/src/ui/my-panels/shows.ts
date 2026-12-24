@@ -2,6 +2,7 @@ import { settings } from '../../io/settings';
 import { displayNow, setDisplay } from '../display';
 import { setAttr, store, stored } from '../dom';
 import { onShellMounted, type ShellHosts } from '../shell';
+import { stickShown } from '../touch-look';
 import { onWorkspace, workspace, type WorkspaceId } from '../workspaces';
 import { mine, onMine, setMine, SHOWS, type Show } from './store';
 
@@ -20,11 +21,15 @@ const keysOn = (): boolean => shell?.viewport.dataset.touchKeys === 'on';
 export function showsNow(what: Show): boolean {
   if (offIn().includes(what)) return false;
   if (what === 'cube') return displayNow().cube;
+  if (what === 'stick') return stickShown();
   return what === 'touch' ? keysOn() : true;
 }
 
 export function showable(what: Show): boolean {
   if (what === 'strip') return !shell?.root.dataset.wsFilled?.includes('bottom');
+  if (what === 'layouts') return shell?.root.dataset.room !== 'small';
+  if (what === 'bar' || what === 'touch') return workspace() === 'build';
+  if (what === 'angle') return workspace() === 'build' || workspace() === 'scene';
   return workspace() !== 'manual' || what === 'rail' || what === 'status';
 }
 
@@ -41,6 +46,7 @@ export function setShows(what: Show, on: boolean): void {
   if (!on) return;
   if (what === 'cube' && !displayNow().cube) setDisplay({ cube: true });
   if (what === 'touch' && !keysOn()) void settings.set({ touch_keys: 'on' });
+  if (what === 'stick' && !stickShown()) void settings.set({ stick_mouse: true });
 }
 
 function apply(): void {

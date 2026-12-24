@@ -64,6 +64,7 @@ onShellMounted(({ hosts }) => {
   const rest = (): void => {
     if (typing) return;
     entry.value = `${UX.bar.turn} 0° ${typedAxisName()}`;
+    entry.dataset.rest = 'yes';
   };
   onDial((spec) => {
     shown = spec !== null;
@@ -75,7 +76,10 @@ onShellMounted(({ hosts }) => {
   onTurnAngle((degrees) => {
     if (typing) return;
     if (degrees === null) rest();
-    else entry.value = `${Math.round(degrees * 100) / 100}° ${typedAxisName()}`;
+    else {
+      entry.value = `${Math.round(degrees * 100) / 100}° ${typedAxisName()}`;
+      entry.dataset.rest = 'no';
+    }
   });
   entry.addEventListener('focus', () => {
     if (!shown) { entry.blur(); return; }
@@ -101,6 +105,7 @@ onShellMounted(({ hosts }) => {
     const t = e.target;
     if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     e.preventDefault();
+    entry.dataset.rest = 'no';
     entry.focus();
     entry.value = e.key;
   }, true);

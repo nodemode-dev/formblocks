@@ -19,7 +19,7 @@ import { UX } from './ux-strings';
 
 const T = UX.bar;
 const FITS = ['full', 'names', 'icons', 'few'];
-const UNDER_CUBE = 420;
+const NARROW = 420;
 
 interface Act { id: string; name: string; glyph?: string; keyed?: boolean }
 
@@ -135,22 +135,16 @@ onShellMounted(({ hosts }) => {
   const fit = (): void => {
     const all = room.clientWidth;
     if (!all) return;
-    const narrow = all <= UNDER_CUBE;
-    const beside = all - (parseFloat(getComputedStyle(room).getPropertyValue('--beside')) || 0);
-    const squeeze = (free: number): boolean => {
-      let level = narrow ? 1 : 0;
-      setAttr(room, 'data-fit', FITS[level] ?? '');
-      while (level < FITS.length - 1 && bar.offsetWidth > free) setAttr(room, 'data-fit', FITS[++level] ?? '');
-      return bar.offsetWidth <= free;
-    };
-    const under = !squeeze(beside) && narrow;
-    if (under) squeeze(all);
-    setAttr(room, 'data-under', String(under));
+    const free = all - (parseFloat(getComputedStyle(room).getPropertyValue('--beside')) || 0);
+    let level = all <= NARROW ? 1 : 0;
+    setAttr(room, 'data-fit', FITS[level] ?? '');
+    while (level < FITS.length - 1 && bar.offsetWidth > free) setAttr(room, 'data-fit', FITS[++level] ?? '');
   };
   new ResizeObserver(fit).observe(room);
   document.addEventListener(LOOK_EVENT, () => requestAnimationFrame(fit));
   void document.fonts.ready.then(fit);
   new MutationObserver(fit).observe(hosts.viewport, { attributes: true, attributeFilter: ['data-touch-keys'] });
+  new MutationObserver(fit).observe(hosts.root, { attributes: true, attributeFilter: ['data-room', 'data-put', 'data-off'] });
 
   let queued = false;
   const soon = (): void => {

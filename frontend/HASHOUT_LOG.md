@@ -2,10 +2,16 @@
 
 Why the window is the way it is. Newest entry first.
 
-## The bar for what is selected, on a phone · 0.35.0 (src/ui/selection-bar.ts, src/styles/selection-bar.css, src/view/viewport.css, src/styles/strip.css)
+## The buttons over the view, and moving them · 0.35.0 (src/ui/arrange/, src/view/spot.ts, src/ui/view-tools.ts, src/styles/arrange.css, src/styles/selection-bar.css, src/view/viewport.css)
 
-- The bar stood under the view cube on a phone, where the buttons that open the side panels stand too. It now first tries the room beside the cube, losing its names before it moves; only when even the few buttons do not fit does it go below both. So it covers sky, not the model.
-- The turn read-out moves to the left on a phone, because its middle place is where the layout buttons begin. The step's name gives way before the last button of the strip is cut.
+- They came from five pieces of work and met on a phone. The owner asked for the bar on top, the cube below it, and places a person can change. First places are plain CSS and follow `data-room`, the width of the view, because a tablet with both columns open has a phone's room in its middle.
+- `spot.ts` is the arithmetic and knows no window: a place is a corner plus a distance, and `nearestFree` finds the closest place off the others. It tries the places next to each box and at the edges, so an answer always looks lined up.
+- Only what the person moved gets inline styles (`place.ts`), so a window nobody arranged runs none of it. The view cube is moved by the viewport itself (`setCubeSpot`), because each pane has one.
+- The first move keeps all of them, not the one that moved. Otherwise moving the bar let the cube rise into its place, and the person saw a second thing move that they had not touched.
+- `my-panels/store.ts` holds it with the other personal things, since its copy in the browser is read before the first frame; from the settings alone the buttons would jump on every start.
+- The bar is placed by its room, which keeps the full width: placing the bar itself changed the width it measures to choose its words, and that changed its place.
+- The three groups at the bottom right share `.ui-view-tools`, so they move as one and need no sums about each other's size.
+- The turn read-out rests out of sight on a phone and comes while a part is turned. The step's name gives way before the last button of the strip is cut.
 - `slide` is the last word the top bar can take (topbar-fit.ts): the menu row scrolls. Without it the gear was past the edge of a window 600 to 700 px wide.
 - Build Tools closes when Build is left and opens Build when asked for elsewhere (build-panel.ts). It drew its preview over the other workspaces.
 - The guide's card stands below the placing hint (guide.ts), because in the step that says where to click it covered the hint that says the same live.

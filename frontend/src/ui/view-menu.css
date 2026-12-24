@@ -1,17 +1,6 @@
-.ui-hud > .ui-view-menu-btn {
-  position: absolute;
-  right: var(--hud-pad);
-  bottom: var(--hud-pad);
-  border: var(--line-w) solid var(--line-2);
-  background: var(--hud-bg);
-}
-
 .ui-view-menu-btn .ui-icon { width: var(--icon-lg); height: var(--icon-lg); }
 
-.ui-hud > .ui-layout-group {
-  position: absolute;
-  right: calc(var(--hud-pad) + var(--ctl-md) + var(--line-w) * 2 + var(--space-2));
-  bottom: var(--hud-pad);
+.ui-layout-group {
   display: flex;
   gap: var(--hair-gap);
   padding: var(--hair-gap);
@@ -23,9 +12,4 @@
 .ui-layout-group > .ui-icon-btn {
   width: calc(var(--ctl-md) - var(--hair-gap) * 2);
   height: calc(var(--ctl-md) - var(--hair-gap) * 2);
-}
-
-.ui-hud > .ui-view-menu-btn[aria-expanded='true'] {
-  color: var(--text-primary);
-  border-color: var(--accent-color);
 }

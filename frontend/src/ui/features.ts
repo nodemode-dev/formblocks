@@ -34,3 +34,4 @@ import './drawers';
 import './guide';
 import './about';
 import './selection-bar';
+import './arrange';

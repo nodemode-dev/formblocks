@@ -1,6 +1,10 @@
 import { GRID_LDU, LIFT_STEPS, settings } from '../io/settings';
 import { onCoarse } from '../view/touch-hub';
-import { setText } from './dom';
+import { mirrorHands } from './arrange/place';
+import { AR } from './arrange/strings';
+import { commands } from './commands';
+import { el, setText } from './dom';
+import { icon } from './icons';
 import { S, fill } from './strings';
 import { TK } from './touch-strings';
 import { handlePercent, previewTouch, stickPercent } from './touch-look';
@@ -32,7 +36,9 @@ export function touchPage(rows: HTMLElement, row: RowFn, toggle: ToggleFn, choic
   const speed = slider(TK.speed.label, 25, 300, 25, percent);
   const mouse = toggle(TK.mouse.label);
   const handles = slider(TK.handles.label, 50, 250, 10, percent);
+  const places = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${icon('panelFloat')}<span>${AR.row.open}</span></button>`);
   rows.append(
+    row('arrange move place buttons overlay view cube stick keys bar customise', AR.row.label, AR.row.note, places),
     row('touch keys buttons hide show tablet phone', TK.keys.label, TK.keys.note, keys),
     row('touch keys left right hand thumb side', TK.side.label, TK.side.note, side),
     row('touch keys stick size small medium large', TK.size.label, '', size),
@@ -49,7 +55,14 @@ export function touchPage(rows: HTMLElement, row: RowFn, toggle: ToggleFn, choic
     handles.show(handlePercent());
   };
   keys.addEventListener('change', () => { void settings.set({ touch_keys: keys.value }); });
-  side.addEventListener('change', () => { void settings.set({ touch_side: side.value }); });
+  side.addEventListener('change', () => {
+    mirrorHands();
+    void settings.set({ touch_side: side.value });
+  });
+  places.addEventListener('click', () => {
+    places.closest('dialog')?.close();
+    commands.run('view.arrange');
+  });
   size.addEventListener('change', () => { void settings.set({ touch_size: size.value }); });
   mouse.addEventListener('change', () => { void settings.set({ stick_mouse: mouse.checked }); });
   speed.input.addEventListener('input', () => previewTouch({ stick_speed: Number(speed.input.value) }));

@@ -9,6 +9,7 @@ import { fitView, setView, viewport, whenViewport } from './model-view';
 import { runCommand } from './run';
 import type { Layout, ViewName } from './mounts';
 import { S } from './strings';
+import { viewTools } from './view-tools';
 import { onDrawer, onWorkspace, openDrawer, sidesAreDrawers, toggleSides } from './workspaces';
 
 const T = S.view;
@@ -71,7 +72,7 @@ onShellMounted(({ hosts }) => {
     group.append(b);
     return [layout, b] as const;
   });
-  hosts.hud.append(group);
+  viewTools(hosts.hud).append(group);
   const paint = (now: Layout): void => {
     for (const [layout, b] of buttons) {
       setClass(b, 'is-on', layout === now);

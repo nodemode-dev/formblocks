@@ -1,0 +1,16 @@
+export const AR = {
+  cmd: { title: 'Arrange View Buttons', summary: 'Move the view cube, the selection bar, the touch keys and the other buttons over the 3D view to where they suit you. Phones, tablets and computers each keep their own places.' },
+  title: 'Arrange the buttons',
+  how: 'Drag a button to its new place. The eye hides it.',
+  names: { bar: 'Selection bar', cube: 'View cube', left: 'Left panel button', right: 'Right panel button', stick: 'Stick', move: 'Moving keys', turn: 'Turning keys', views: 'View buttons', angle: 'Turn read-out' } as Record<string, string>,
+  move: 'Move {name}: drag it, or use the arrow keys',
+  hide: 'Hide {name}',
+  hidden: 'Hidden',
+  show: 'Show {name}',
+  size: 'Size of the stick and keys',
+  opacity: 'Opacity',
+  reset: 'Reset',
+  resetHint: 'Put every button back where it was at first, on this kind of screen',
+  done: 'Done',
+  row: { label: 'Places of the buttons over the 3D view', note: 'Drag the cube, the stick, the keys and the rest to where your hands want them.', open: 'Arrange...' },
+};

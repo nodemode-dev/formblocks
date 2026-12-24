@@ -124,7 +124,7 @@
 .mp-card-title { margin: 0; color: var(--text-primary); font-size: var(--fs-13); font-weight: var(--fw-bold); }
 .mp-card-note { margin: 0 0 var(--space-2); }
 .mp-card-rows > .ui-pp-row { grid-template-columns: minmax(0, 1fr) auto; min-height: var(--ctl); }
-.mp-card-foot { display: flex; justify-content: flex-end; margin-top: var(--space-2); }
+.mp-card-foot { display: flex; justify-content: space-between; margin-top: var(--space-2); }
 
 .mp-wsw { padding: 0 var(--space-1); }
 .mp-wsw .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
@@ -146,7 +146,7 @@
 
 #overlay-root > .ui-row-menu { z-index: calc(var(--z-modal) + 1); }
 
-.ui-app[data-off~="cube"] .fb-cube, .ui-app[data-off~="layouts"] .ui-layout-group, .ui-app[data-off~="display"] :is(.ui-display-btn, .ui-view-menu-btn), .ui-app[data-off~="touch"] :is(.fb-touchkeys, .fb-stick) { display: none; }
+.ui-app[data-off~="cube"] .fb-cube, .ui-app[data-off~="layouts"] .ui-layout-group, .ui-app[data-off~="display"] :is(.ui-display-btn, .ui-view-menu-btn), .ui-app[data-off~="touch"] .fb-touchkeys, .ui-app[data-off~="stick"] .fb-stick, .ui-app[data-off~="bar"] .ui-selbar, .ui-app[data-off~="angle"] .ui-hud-angle { display: none; }
 .ui-app[data-off~="strip"]:not([data-ws-filled~="bottom"]) { --ui-bottom-h: 0px; }
 .ui-app[data-off~="strip"] > .ui-strip { visibility: hidden; border: 0; }
 .ui-app[data-off~="status"] { grid-template-rows: var(--topbar-h) var(--doctabs-h) minmax(0, 1fr) var(--ui-bottom-h) var(--ui-dock-h) var(--ui-foot-h) 0px; }

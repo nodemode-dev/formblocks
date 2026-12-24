@@ -3,7 +3,11 @@ import { coarse, onCoarse } from '../view/touch-hub';
 import { onDial } from '../view/turn-hub';
 import { docStore } from './doc-store';
 import { q, setAttr } from './dom';
+import { editTool } from './edit-keys';
+import { hideToolOn, onHideTool } from './hide-tool';
 import { icon } from './icons';
+import { joining } from './join-tool';
+import { onNotice } from './notice';
 import { dragging, holding, onPick } from './placing';
 import { onPlayOpen, playOpen } from './play-bar';
 import { onShellMounted } from './shell';
@@ -33,15 +37,17 @@ const PLAY_GAP = 8;
 
 const choice = (name: string, first: string): string => String(settings.value[name] ?? first);
 
+const somethingToLeave = (): boolean => holding() || dragging() || joining() || hideToolOn() || editTool() !== 'select' || docStore.state.editing.length > 1;
+
 function works(needs: Needs): boolean {
-  if (needs === 'nothing') return true;
   if (docStore.state.selection.length > 0) return true;
-  return needs === 'part' && (holding() || dragging());
+  return needs === 'nothing' ? somethingToLeave() : needs === 'part' && (holding() || dragging());
 }
 
 onShellMounted(({ hosts }) => {
   const host = hosts.viewport;
   const buttons: Array<[HTMLButtonElement, Needs]> = [];
+  const bars: HTMLElement[] = [];
   const group = (name: string, label: string, keys: Key[]): void => {
     const bar = document.createElement('div');
     bar.className = 'fb-touchkeys';
@@ -64,6 +70,7 @@ onShellMounted(({ hosts }) => {
     bar.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('[aria-disabled="true"]')) e.stopPropagation();
     });
+    bars.push(bar);
     host.append(bar);
   };
   group('move', TK.moveKeys, MOVE);
@@ -73,6 +80,7 @@ onShellMounted(({ hosts }) => {
   const paint = (): void => {
     queued = false;
     for (const [b, needs] of buttons) setAttr(b, 'aria-disabled', String(!works(needs)));
+    for (const bar of bars) setAttr(bar, 'data-idle', bar.querySelector('[aria-disabled="false"]') ? 'no' : 'yes');
   };
   const soon = (): void => {
     if (queued) return;
@@ -111,6 +119,8 @@ onShellMounted(({ hosts }) => {
   docStore.onChange(soon);
   onPick(soon);
   onDial(soon);
+  onHideTool(soon);
+  onNotice(soon);
   host.addEventListener('pointerup', soon);
   settings.onChange(look);
   onCoarse(look);

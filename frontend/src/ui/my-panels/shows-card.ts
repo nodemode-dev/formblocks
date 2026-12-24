@@ -1,3 +1,4 @@
+import { AR } from '../arrange/strings';
 import { commands } from '../commands';
 import { el, q, setHidden, setText } from '../dom';
 import { icon } from '../icons';
@@ -35,7 +36,7 @@ let toggle: (() => void) | null = null;
 commands.add({ id: 'view.shows', title: T.cmd.title, summary: T.cmd.summary, icon: 'view', group: S.group.view, run: () => toggle?.() });
 
 onShellMounted(({ hosts }) => {
-  const card = el(`<section class="mp-card" role="dialog" aria-label="${T.title}" tabindex="-1" hidden><header class="mp-card-head"><h3 class="mp-card-title">${T.title}</h3><button class="ui-icon-btn" type="button" aria-label="${S.close}" title="${S.close}">${icon('close')}</button></header><p class="ui-note mp-card-note"></p><div class="mp-card-rows"></div><footer class="mp-card-foot"><button class="ui-btn" type="button">${T.reset}</button></footer></section>`);
+  const card = el(`<section class="mp-card" role="dialog" aria-label="${T.title}" tabindex="-1" hidden><header class="mp-card-head"><h3 class="mp-card-title">${T.title}</h3><button class="ui-icon-btn" type="button" aria-label="${S.close}" title="${S.close}">${icon('close')}</button></header><p class="ui-note mp-card-note"></p><div class="mp-card-rows"></div><footer class="mp-card-foot"><button class="ui-btn mp-card-arrange" type="button">${icon('panelFloat')}<span>${AR.row.open}</span></button><button class="ui-btn mp-card-reset" type="button">${T.reset}</button></footer></section>`);
   const rows = showRows((label, control) => panelRow(label, control).node);
   q(card, '.mp-card-rows').append(...rows.map((r) => r.node));
   hosts.root.append(card);
@@ -58,7 +59,8 @@ onShellMounted(({ hosts }) => {
     card.focus({ preventScroll: true });
   };
   q(card, '.mp-card-head > button').addEventListener('click', close);
-  q(card, '.mp-card-foot > button').addEventListener('click', resetShows);
+  q(card, '.mp-card-reset').addEventListener('click', resetShows);
+  q(card, '.mp-card-arrange').addEventListener('click', () => { close(); commands.run('view.arrange'); });
   card.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     e.preventDefault();
