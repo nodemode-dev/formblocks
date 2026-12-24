@@ -18,8 +18,9 @@ def start(android_key=None) -> None:
 def ready() -> None:
     if _started["done"]:
         return
-    if config.is_android():
-        raise SecretsError("the app gave the engine no data key from the Android Keystore, so keys cannot be kept")
+    if config.is_mobile():
+        store = "Android Keystore" if config.is_android() else "device's keychain"
+        raise SecretsError(f"the app gave the engine no data key from the {store}, so keys cannot be kept")
     start()
 
 

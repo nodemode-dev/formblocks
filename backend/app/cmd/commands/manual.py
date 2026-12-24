@@ -405,7 +405,7 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
     if any(f not in FORMATS for f in asked):
         raise CommandError("formats are html and formdesign.")
     tool = formdesign.launcher(settings.store().get().get("formdesign_path"))
-    if formats and "formdesign" in asked and config.is_android():
+    if formats and "formdesign" in asked and config.is_mobile():
         raise CommandError(config.not_on_android("Laying out a manual with FormDesign") + " Ask for html only here.")
     if formats and "formdesign" in asked and tool is None:
         raise CommandError("formats: FormDesign was not found; set its folder in Preferences (formdesign_path), or ask for html only.")

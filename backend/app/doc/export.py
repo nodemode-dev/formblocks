@@ -365,8 +365,9 @@ def write_obj(model: Model, builder: Builder, title: str, version: str, mtl_name
 def write_stl(model: Model, builder: Builder, title: str) -> tuple[bytes, dict]:
     """Binary STL in millimetres with +Z up, as slicers expect."""
     chunks = []
-    count = 0
+    count = parts = 0
     for _item, _code, _sided, pos, _nor in _placed(builder, model):
+        parts += 1
         mm = pos * MM_PER_LDU
         zup = np.column_stack([mm[:, 0], -mm[:, 2], mm[:, 1]]).astype(np.float32).reshape(-1, 3, 3)
         normal = np.cross(zup[:, 1] - zup[:, 0], zup[:, 2] - zup[:, 0])
@@ -378,4 +379,4 @@ def write_stl(model: Model, builder: Builder, title: str) -> tuple[bytes, dict]:
         chunks.append(record.tobytes())
         count += len(zup)
     head = ("FormBlocks STL, millimetres, +Z up: " + title).encode("ascii", "replace")[:80].ljust(80, b" ")
-    return head + struct.pack("<I", count) + b"".join(chunks), {"triangles": count}
+    return head + struct.pack("<I", count) + b"".join(chunks), {"parts": parts, "triangles": count}

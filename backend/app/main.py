@@ -34,6 +34,7 @@ ROUTERS = [
     ("app.routers.colours", "/api/colours"),
     ("app.routers.place", "/api/place"),
     ("app.routers.picture", "/api/picture"),
+    ("app.routers.exports", "/api/exports"),
     ("app.routers.camera", "/api/camera"),
     ("app.routers.mcp", ""),
 ]
@@ -43,7 +44,7 @@ ROUTERS = [
 async def lifespan(_: FastAPI):
     data = config.data_dir()
     runtime.start_logging(data)
-    if not config.is_android():
+    if not config.is_mobile():
         keys.start()
     guard.write_token(data)
     loop = asyncio.get_running_loop()

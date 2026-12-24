@@ -96,7 +96,7 @@ def _send(doc, open_app: bool) -> dict:
     from app.core import config
     from app.services import formshot_link
 
-    if config.is_android():
+    if config.is_mobile():
         raise CommandError(config.not_on_android("Sending to FormShot"))
     data, _extra, counts = build(doc, "glb")
     name = _title(doc)

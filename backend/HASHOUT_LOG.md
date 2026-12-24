@@ -2,6 +2,14 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## One Exports folder on phones and tablets, and iOS beside Android · 0.30.0 (app/services/export_place.py, app/routers/exports.py, app/core/config.py, app/doc/export.py; ticket 42)
+
+- `POST /api/exports/place` answers a path nothing uses in the person's Exports folder. The engine makes the name, not the app, so Android and iOS share it. Names handed out in this run are remembered, since a render can take minutes before its file exists. It is not a command: an agent has its own output folder.
+- `Exports` sits beside the library's folders in Documents/FormBlocks; `library_place.py` copies only the folders it names, so moving the library never touches it.
+- `config.is_mobile()` replaces `is_android()` where iOS has the same limit: no child processes, and a key handed in by the app. `library_place.documents()` stays Android only. `not_on_android` keeps its name, as many modules call it, and names the system it runs on.
+- An STL export counts its parts, so the notice no longer says 0 parts.
+
+
 ## A status check never opens a saved key · 0.29.0 (app/core/key_index.py, app/services/keys.py, app/services/providers.py)
 
 Preferences, Providers read every provider's key from the system keychain only to show its last four characters, so macOS could ask for a password for each. `key_index.py` is the family's module over `form_secrets.py`: `keys.json` (0600, in the data folder) lists which keys are saved and their last four, never a key, and answers every status check; a key is read when a request uses it and held for the session. A refusal raises, changes nothing and is asked again at the next use.

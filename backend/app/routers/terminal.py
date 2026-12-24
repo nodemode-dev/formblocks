@@ -50,7 +50,7 @@ def _bind() -> None:
 
 
 def _no_pty() -> HTTPException:
-    if config.is_android():
+    if config.is_mobile():
         return HTTPException(status_code=503, detail=config.not_on_android("A terminal or agent program tab in the dock"))
     return HTTPException(status_code=503, detail="This engine has no pseudo-terminal library, so the agent dock cannot open tabs.")
 
