@@ -161,6 +161,11 @@ Why the window is the way it is. Newest entry first.
 - The outline is drawn from a distance field in points of the page (`unit` pixels to a point), so it is smooth and as wide on a preview as in print. The old one was two square passes in pixels and could not hold a halo.
 - `setShift` takes `within` (a use whose own parts the ids mean) and `dim` (parts to fade), so a submodel's pages and faded steps need neither the edited submodel nor the step shown.
 - A part picture asked for with `trim` is cut to the part, because the thumbnail fits a ball round it and long parts came out tiny.
+## FormDesign found or not, said where it is used · 0.34.0 (src/ui/formdesign-status.ts, src/ui/formdesign-strings.ts, src/ui/manual-dialog.ts, src/ui/prefs.ts, src/styles/formdesign.css)
+
+- `formdesign-status.ts` holds one answer of `manual.formdesign_status` for the manual dialog and Preferences, so both say the same and Find in one updates the other. Its lines reserve two lines, so nothing moves when the answer comes.
+- The dialog wiped a failed run's message in `paint()` straight after showing it. `told` keeps it until the next run, and the dialog stays open when FormDesign had something to say.
+- The FormDesign tick is kept when FormDesign is missing, only disabled, so it is back when FormDesign is found.
 
 ## Right-click no longer opens the browser's menu · 0.29.1 (src/ui/browser-menu.ts, src/main.ts, src/ui/context-menu.ts, public/splash.html, ../src-tauri/src/window_state.rs)
 

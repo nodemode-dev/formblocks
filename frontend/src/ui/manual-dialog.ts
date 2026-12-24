@@ -5,7 +5,9 @@ import { baseName } from '../io/recent';
 import { commands, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
-import { el, q, setDisabled, setHidden, setText, store, stored } from './dom';
+import { el, q, setClass, setDisabled, setHidden, setText, store, stored } from './dom';
+import { findFormDesign, formDesign, formDesignLine, onFormDesign, openInFormDesign } from './formdesign-status';
+import { FD } from './formdesign-strings';
 import { icon } from './icons';
 import { ManualLayoutPanel } from './manual-layout';
 import { notice, noticeError } from './notice';
@@ -16,7 +18,7 @@ const KEY = 'formblocks.manual';
 
 interface Style { id: string; name: string; description: string; page: number[]; steps_per_page: number; colours: Record<'paper' | 'ink' | 'accent' | 'tint', string>; custom?: boolean; values?: Record<string, unknown> }
 interface Styles { styles: Style[]; formdesign: string | null; default?: string }
-interface Made { manuals: Array<{ style: string; folder: string }>; folder: string; steps: number }
+interface Made { manuals: Array<{ style: string; folder: string; formdesign?: { error?: string; warnings?: string[] } }>; folder: string; steps: number }
 interface Kept { style: string; view: string; formdesign: boolean; folder: string; animation?: string }
 interface Sources { found: boolean; brands: Array<{ name: string }>; templates: Array<{ id: string; name: string }> }
 
@@ -71,6 +73,9 @@ class ManualDialog extends Dialog {
   private readonly choose = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" title="${T.choose}" aria-label="${T.choose}">${icon('folder')}</button>`);
   private readonly fd = el<HTMLInputElement>('<input type="checkbox">');
   private readonly fdRow = el(`<label class="ui-man-row ui-man-check"><span class="ui-man-label">${T.formdesign}</span><span class="ui-man-switch"></span></label>`);
+  private readonly fdLine = el('<div class="ui-note ui-man-fdline" role="status"></div>');
+  private readonly fdFind = el<HTMLButtonElement>(`<button class="ui-btn" type="button" title="${FD.findHint}">${FD.find}</button>`);
+  private readonly fdOpen = el<HTMLButtonElement>(`<button class="ui-btn" type="button" title="${FD.openHint}">${FD.open}</button>`);
   private readonly note = el<HTMLParagraphElement>('<p class="ui-note ui-man-note"></p>');
   private readonly make = el<HTMLButtonElement>(`<button class="ui-btn ui-btn-primary" type="button">${T.make}</button>`);
   private readonly custom = el<HTMLDetailsElement>(`<details class="ui-man-custom"><summary class="ui-man-sum">${T.customise}</summary><div class="ui-man-custom-body"></div></details>`);
@@ -93,6 +98,7 @@ class ManualDialog extends Dialog {
   private sources: Sources | null = null;
   private filled = '';
   private busy = false;
+  private told = '';
 
   constructor() {
     super(T.title, 'manual');
@@ -135,6 +141,8 @@ class ManualDialog extends Dialog {
       p.append(...kids);
       return p;
     };
+    const fdBox = el('<div class="ui-man-fd"></div>');
+    fdBox.append(this.fdLine, this.fdFind, this.fdOpen);
     const fromRow = pair(this.from, this.useFrom);
     const actions = el('<div class="ui-man-actions"></div>');
     actions.append(this.deleteStyle, this.saveStyle);
@@ -144,7 +152,10 @@ class ManualDialog extends Dialog {
       row(T.numberLabel, this.numberLook), row(T.calloutLabel, pair(this.calloutLook, this.calloutPlace)), row(T.pictureLabel, pair(this.projection, this.look)),
       row('', ticks), row(T.fromFormdesign, fromRow), actions,
     );
-    this.body.append(row(T.style, this.gallery), allRow, this.custom, this.layout.root, row(T.titleLabel, this.named), row(T.view, this.view), row(T.animation, this.animation), fileRow, this.fdRow, this.note);
+    this.body.append(row(T.style, this.gallery), allRow, this.custom, this.layout.root, row(T.titleLabel, this.named), row(T.view, this.view), row(T.animation, this.animation), fileRow, this.fdRow, row('', fdBox), this.note);
+    onFormDesign(() => this.paint());
+    this.fdFind.addEventListener('click', () => { void findFormDesign(); });
+    this.fdOpen.addEventListener('click', () => { void openInFormDesign(); });
     this.gallery.addEventListener('change', () => this.fillFrom(this.chosen()));
     this.saveStyle.addEventListener('click', () => { void this.save(); });
     this.deleteStyle.addEventListener('click', () => { void this.remove(); });
@@ -190,7 +201,9 @@ class ManualDialog extends Dialog {
     if (!this.folder.value) this.folder.value = k.folder;
     setText(this.note, '');
     this.fillFrom(this.chosen());
+    this.told = '';
     this.layout.attach();
+    void findFormDesign();
     this.open(this.make);
     this.paint();
   }
@@ -332,12 +345,16 @@ class ManualDialog extends Dialog {
   }
 
   private paint(): void {
-    const found = Boolean(this.styles?.formdesign);
+    const known = formDesign();
+    const found = known ? known.can_make : Boolean(this.styles?.formdesign);
     setDisabled(this.fd, !found || this.busy);
-    if (!found) this.fd.checked = false;
+    setText(this.fdLine, formDesignLine());
+    setClass(this.fdLine, 'is-bad', Boolean(known?.reason));
+    setDisabled(this.fdOpen, this.busy || !known?.can_open || !known.last);
+    setDisabled(this.fdFind, this.busy);
     this.gallery.classList.toggle('ui-man-off', this.all.checked);
     this.layout.setBusy(this.busy);
-    if (!this.busy) setText(this.note, found ? (this.all.checked ? T.allNote : '') : T.formdesignMissing);
+    if (!this.busy) setText(this.note, this.told || (this.all.checked ? T.allNote : ''));
     setDisabled(this.make, this.busy || docStore.state.steps < 1);
     setDisabled(this.deleteStyle, this.busy || !this.chosen()?.custom);
     setDisabled(this.saveStyle, this.busy);
@@ -365,11 +382,12 @@ class ManualDialog extends Dialog {
     const chosen = this.gallery.querySelector<HTMLInputElement>('input:checked')?.value ?? 'instruction';
     const style = this.all.checked ? 'all' : chosen;
     store(KEY, JSON.stringify({ style, view: this.view.value, formdesign: this.fd.checked, folder: sheets ? '' : folder, animation: this.animation.value } satisfies Kept));
-    const params: Record<string, unknown> = { folder, style, view: this.view.value, formats: this.fd.checked ? ['html', 'formdesign'] : ['html'] };
+    const params: Record<string, unknown> = { folder, style, view: this.view.value, formats: this.fd.checked && !this.fd.disabled ? ['html', 'formdesign'] : ['html'] };
     if (this.animation.value) params.animation = this.animation.value;
     const title = this.named.value.trim();
     if (title) params.title = title;
     this.busy = true;
+    this.told = '';
     this.paint();
     setText(this.note, fill(T.making, { steps: docStore.state.steps }));
     try {
@@ -378,10 +396,14 @@ class ManualDialog extends Dialog {
       const at = sheets ? await savedIn(folder) : made.folder;
       notice(made.manuals.length > 1 ? fill(T.made, { count: made.manuals.length, folder: at }) : fill(T.madeOne, { style: name, folder: at }), 'ok');
       this.busy = false;
-      this.close();
+      const told = made.manuals.flatMap((m) => [m.formdesign?.error, ...(m.formdesign?.warnings ?? [])]).filter((t): t is string => Boolean(t));
+      if (told.length) {
+        await findFormDesign();
+        this.told = [...new Set(told)].join(' ');
+      } else this.close();
     } catch (err) {
       noticeError(err);
-      setText(this.note, err instanceof Error ? err.message : String(err));
+      this.told = err instanceof Error ? err.message : String(err);
     } finally {
       this.busy = false;
       this.paint();

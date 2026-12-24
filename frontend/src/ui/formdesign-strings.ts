@@ -1,0 +1,18 @@
+export const FD = {
+  label: 'FormDesign',
+  note: 'Makes building manuals you can edit, and PDF files. Leave the box empty and FormBlocks finds FormDesign itself.',
+  placeholder: 'The FormDesign app, its folder or its program',
+  find: 'Find',
+  findHint: 'Look for FormDesign again',
+  open: 'Open in FormDesign',
+  openHint: 'Open the last manual you made in FormDesign, to edit it',
+  looking: 'Looking for FormDesign...',
+  installed: 'FormDesign {version} was found: {path}',
+  running: 'FormDesign {version} is open. Manuals are made with it.',
+  missing: 'FormDesign was not found, so only the web page is made. Install FormDesign, or choose where it is in Preferences, Building.',
+  setting: 'The chosen place is not FormDesign. Choose the app, its folder or its program, or empty the box in Preferences, Building.',
+  core: 'FormDesign was found but cannot be used: {problem}',
+  mobile: 'FormDesign runs on a computer, so only the web page is made here.',
+  opened: 'FormDesign is opening the manual.',
+  waiting: 'FormDesign asks whether FormBlocks may open the manual. Answer in its window.',
+};

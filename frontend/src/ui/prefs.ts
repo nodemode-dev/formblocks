@@ -14,6 +14,8 @@ import { displayNow, previewDisplay, setDisplay } from './display';
 import type { Display } from './mounts';
 import { arrowTurnKeys } from './edit-keys';
 import { el, isMac, patchList, q, setAttr, setClass, setHidden, setText, setTitle, store, stored } from './dom';
+import { findFormDesign, formDesign, formDesignLine, onFormDesign } from './formdesign-status';
+import { FD } from './formdesign-strings';
 import { icon } from './icons';
 import { notice, noticeError } from './notice';
 import { keepHolding, setKeepHolding } from './placing';
@@ -335,19 +337,29 @@ class Preferences extends Dialog {
     rings.addEventListener('change', () => { void runCommand('view.connectors', { on: rings.checked }).then(() => settings.refresh()); });
     const limits = toggle(T.limits.label);
     limits.addEventListener('change', () => { void runCommand('joint.ball_limits', { on: limits.checked }).then(() => settings.refresh()); });
-    const fdPath = el<HTMLInputElement>(`<input class="ui-input ui-pref-path" type="text" spellcheck="false" autocomplete="off" placeholder="${T.formdesign.placeholder}" aria-label="${T.formdesign.label}">`);
-    const fdUse = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.library.use}</button>`);
-    const fdBox = el('<div class="ui-card-row"></div>');
-    fdBox.append(fdPath, fdUse);
-    const fdSave = (): void => { void settings.set({ formdesign_path: fdPath.value.trim() || null }); };
-    fdUse.addEventListener('click', fdSave);
-    fdPath.addEventListener('keydown', (e) => { if (e.key === 'Enter') fdSave(); });
+    const fdPath = el<HTMLInputElement>(`<input class="ui-input ui-pref-path" type="text" spellcheck="false" autocomplete="off" placeholder="${FD.placeholder}" aria-label="${FD.placeholder}">`);
+    const fdFind = el<HTMLButtonElement>(`<button class="ui-btn" type="button" title="${FD.findHint}">${FD.find}</button>`);
+    const fdLine = el('<div class="ui-note ui-pref-fd" role="status"></div>');
+    const fdRow = el('<div class="ui-card-row"></div>');
+    const fdBox = el('<div></div>');
+    fdRow.append(fdPath, fdFind);
+    fdBox.append(fdRow, fdLine);
+    const fdSay = (): void => { setText(fdLine, formDesignLine()); setClass(fdLine, 'is-bad', Boolean(formDesign()?.reason)); };
+    const fdSave = async (): Promise<void> => {
+      const chosen = fdPath.value.trim() || null;
+      if (chosen === (settings.value['formdesign_path'] ?? null) || await settings.set({ formdesign_path: chosen })) await findFormDesign();
+    };
+    onFormDesign(fdSay);
+    fdSay();
+    void findFormDesign();
+    fdFind.addEventListener('click', () => { void fdSave(); });
+    fdPath.addEventListener('keydown', (e) => { if (e.key === 'Enter') void fdSave(); });
     this.rows('building').append(
       row('angle step turn rotate degrees', T.angle.label, T.angle.note, angle),
       row('fade dim earlier steps walk', T.fade.label, T.fade.note, fade),
       row('connection points connectors rings hover join snap', T.rings.label, T.rings.note, rings),
       row('ball socket joint limit swing slot turn', T.limits.label, T.limits.note, limits),
-      row('formdesign building manual instructions pdf layout', T.formdesign.label, T.formdesign.note, fdBox),
+      row('formdesign building manual instructions pdf layout', FD.label, FD.note, fdBox),
     );
     const paint = (): void => {
       const v = String(settings.value['angle_step'] ?? 90);

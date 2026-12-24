@@ -1,0 +1,6 @@
+.ui-pref-fd, .ui-man-fdline { min-height: calc(var(--fs-11) * var(--lh) * 2); overflow-wrap: anywhere; }
+.ui-pref-fd { margin-top: var(--space-1); }
+.ui-pref-fd.is-bad, .ui-man-fdline.is-bad { color: var(--warn); }
+.ui-man-fd { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2); }
+.ui-man-fd .ui-btn { white-space: nowrap; }
+@media (max-width: 600px) { .ui-man-fd { grid-template-columns: auto auto; justify-content: start; } .ui-man-fdline { grid-column: 1 / -1; } }

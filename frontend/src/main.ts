@@ -5,6 +5,7 @@ import { A } from './ui/suite-strings';
 import { AN } from './ui/anim-strings';
 import { DP } from './ui/dock-panels/strings';
 import { FS } from './ui/favourites-strings';
+import { FD } from './ui/formdesign-strings';
 import { HS } from './ui/hide-strings';
 import { MB } from './ui/mobile-strings';
 import { I } from './ui/model-info-strings';
@@ -30,6 +31,7 @@ void startLanguage()
       AN,
       CP,
       SC,
+      FD,
       WORDS, STRINGS,
     ]) translateStrings(s);
   })
