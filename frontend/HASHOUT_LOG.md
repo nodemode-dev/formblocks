@@ -14,6 +14,12 @@ Why the window is the way it is. Newest entry first.
 - While the view is followed, a camera is changed when the button is let go, not at each pause of the hand, so one drag is one undo step.
 - The view menu read `views.list` by itself and could be behind; it now shows the same list as the workspace.
 - Colours of light sources in the cards are tokens (`--lamp-*`), the same in every theme, because sunset is orange in a light window too.
+## Plain names, and help that points · 0.35.0 (src/ui/strings.ts, submodel-strings.ts, hide-strings.ts, palette/strings.ts, help-card.ts)
+
+- A name changed only when it misled: one thing with two names (Brush in the menus, Paint on the rail), a word with another meaning here (Step Back beside building steps, Drop, Array, Pack), or a trade word (Running bond, Split Horizontal). Each costs 27 translations, so an odd but right name stayed. The identifiers and keys stay, so changed keys and agents are not touched.
+- A refusal ended in the command's identifier, `(part.place)`. It helps nobody who sees it in the status bar.
+- The help card's rows for Scene, Animate and Manual name a panel, a command or an element of those workspaces, and a row whose target is not there is left out. So the card needs nothing from those modules, and nothing in them must be told about it. A row that only points rings the control for 2.6 seconds.
+
 ## One brick in true perspective, and a flame for favourites · 0.31.0 (src/ui/icon-set.ts, src/ui/palette/strings.ts, src/ui/palette/tile.css, src/ui/palette/category-list.css, src/styles/menu.css)
 
 - The owner chose the brick from seven. `Brick` holds its corners and studs once, measured from a real projection, and scales them to a place and width, so 33 icons show the same brick; Build Tools carries its brick as drawn with its spanner.

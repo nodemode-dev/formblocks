@@ -1,5 +1,6 @@
 import '../styles/guide.css';
 import { commands, keyLabel } from './commands';
+import { showPanel } from './dock-panels';
 import { el, patchList, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from './dom';
 import { GD } from './guide-strings';
 import { icon } from './icons';
@@ -12,23 +13,37 @@ import { onWorkspace, openWorkspace, workspace, WORKSPACE_ICONS, type WorkspaceI
 
 const T = GD.help;
 
-export interface Try { id: string; name: string; note: string; icon: string; run: string[]; point?: string }
+/** What a row does: opens a panel, runs a command, presses a button that is there, and rings what to look at. */
+interface Try { id: string; name: string; note: string; icon: string; panel?: string; run?: string; press?: string; point?: string }
+
+const pane = (id: string): string => `[id="dp-pane-${id}"]`;
+const LIBRARY = pane('animate.library');
 
 const TRIES: Record<WorkspaceId, Try[]> = {
   build: [
-    { id: 'part', name: T.build.part, note: T.build.partNote, icon: 'search', run: ['parts.focus'], point: '.pp-root' },
-    { id: 'join', name: T.build.join, note: T.build.joinNote, icon: 'join', run: ['edit.joinTool'], point: '[data-tool="edit.joinTool"]' },
-    { id: 'repeat', name: T.build.repeat, note: T.build.repeatNote, icon: 'array', run: ['build.panel'] },
-    { id: 'play', name: T.build.play, note: T.build.playNote, icon: 'playBuild', run: ['view.playBuild'] },
+    { id: 'part', name: T.build.part, note: T.build.partNote, icon: 'search', run: 'parts.focus', point: '.pp-root' },
+    { id: 'join', name: T.build.join, note: T.build.joinNote, icon: 'join', run: 'edit.joinTool', point: '[data-tool="edit.joinTool"]' },
+    { id: 'repeat', name: T.build.repeat, note: T.build.repeatNote, icon: 'array', run: 'build.panel' },
+    { id: 'play', name: T.build.play, note: T.build.playNote, icon: 'playBuild', run: 'view.playBuild' },
   ],
   scene: [
-    { id: 'setup', name: T.scene.setup, note: T.scene.setupNote, icon: 'lightRig', run: ['panel:scene.setups'], point: '[data-panel="scene.setups"]' },
-    { id: 'light', name: T.scene.light, note: T.scene.lightNote, icon: 'lightPoint', run: ['panel:scene.lights'], point: '[data-panel="scene.lights"]' },
-    { id: 'camera', name: T.scene.camera, note: T.scene.cameraNote, icon: 'cameraAdd', run: ['scene.addCamera'], point: '[data-panel="scene.cameras"]' },
-    { id: 'picture', name: T.scene.picture, note: T.scene.pictureNote, icon: 'picture', run: ['file.picture'] },
+    { id: 'setup', name: T.scene.setup, note: T.scene.setupNote, icon: 'lightRig', panel: 'scene.setups', point: pane('scene.setups') },
+    { id: 'light', name: T.scene.light, note: T.scene.lightNote, icon: 'lightPoint', panel: 'scene.lights', point: '.ui-add-lights' },
+    { id: 'camera', name: T.scene.camera, note: T.scene.cameraNote, icon: 'cameraAdd', run: 'scene.addCamera' },
+    { id: 'picture', name: T.scene.picture, note: T.scene.pictureNote, icon: 'picture', run: 'file.picture' },
   ],
-  animate: [],
-  manual: [],
+  animate: [
+    { id: 'preset', name: T.animate.preset, note: T.animate.presetNote, icon: 'preset', panel: 'animate.library', press: `${LIBRARY} [data-value="presets"]`, point: LIBRARY },
+    { id: 'add', name: T.animate.add, note: T.animate.addNote, icon: 'clip', panel: 'animate.library', press: `${LIBRARY} [data-value="types"]`, point: LIBRARY },
+    { id: 'camera', name: T.animate.camera, note: T.animate.cameraNote, icon: 'cameraPath', point: '.an-tl [data-a="add-move"]' },
+    { id: 'video', name: T.animate.video, note: T.animate.videoNote, icon: 'exportVideo', point: '.an-tl [data-a="video"]' },
+  ],
+  manual: [
+    { id: 'style', name: T.manual.style, note: T.manual.styleNote, icon: 'palette', panel: 'manual.look', point: '.ui-mn-styles' },
+    { id: 'move', name: T.manual.move, note: T.manual.moveNote, icon: 'move', point: '.ui-mn-paper' },
+    { id: 'detail', name: T.manual.detail, note: T.manual.detailNote, icon: 'callout', point: '.ui-mn-bar-add' },
+    { id: 'make', name: T.manual.make, note: T.manual.makeNote, icon: 'exportPdf', panel: 'manual.look', point: '.ui-mn-export' },
+  ],
 };
 
 const KEYS: Record<WorkspaceId, string[]> = {
@@ -52,14 +67,17 @@ const CARD = `<section class="ui-help" role="dialog" aria-modal="false" aria-lab
 let card: HTMLElement | null = null;
 let button: HTMLButtonElement | null = null;
 
-const canRun = (id: string): boolean => (id.startsWith('panel:') ? !!commands.get(`panel.${id.slice(6)}`) : !!commands.get(id));
+const there = (t: Try): boolean => (t.panel ? !!commands.get(`panel.${t.panel}`) : t.run ? !!commands.get(t.run) : !!t.point && !!document.querySelector(t.point));
 
 function doTry(t: Try): void {
-  const id = t.run.find(canRun);
   closeHelp(false);
-  if (id) commands.run(id.startsWith('panel:') ? `panel.${id.slice(6)}` : id);
+  if (t.panel) showPanel(t.panel);
+  if (t.press) document.querySelector<HTMLElement>(t.press)?.click();
+  if (t.run) commands.run(t.run);
   const at = t.point;
-  if (at) pointAt(() => document.querySelector(at));
+  if (!at) return;
+  document.querySelector(at)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  pointAt(() => document.querySelector(at));
 }
 
 function paint(): void {
@@ -73,15 +91,15 @@ function paint(): void {
   setText(q(card, '.ui-help-find kbd'), keyLabel(commands.get('palette.open')?.keys));
   setHidden(q(card, '.ui-help-find kbd'), touch);
   setText(q(card, '.ui-help-keys-name'), touch ? T.gestures : S.prefs.pages.keys ?? '');
-  patchList(q(card, '.ui-help-tries'), TRIES[ws].filter((t) => t.run.some(canRun)), {
+  patchList(q(card, '.ui-help-tries'), TRIES[ws].filter(there), {
     key: (t) => `${ws}.${t.id}`,
     create: (t) => el(`<button class="ui-help-try" type="button"><span class="ui-help-try-icon">${icon(t.icon)}</span><span class="ui-help-try-words"><span class="ui-help-try-name">${t.name}</span><span class="ui-help-try-note">${t.note}</span></span>${icon('chevronRight')}</button>`),
     update: () => undefined,
   });
-  paintRows(q(card, 'dl'), touch ? fingerRows() : [...(ws === 'manual' ? [] : mouseRows()), ...keyRows(KEYS[ws])]);
+  paintRows(q(card, 'dl'), touch ? fingerRows() : [...(ws === 'manual' ? [] : mouseRows()), ...(ws === 'animate' ? [{ id: 'play', name: `${S.play.play}, ${S.play.pause.toLocaleLowerCase()}`, key: keyLabel('Space') }] : []), ...keyRows(KEYS[ws])]);
 }
 
-export const helpOpen = (): boolean => !!card && !card.hidden;
+const helpOpen = (): boolean => !!card && !card.hidden;
 
 export function openHelp(): void {
   if (!card) return;
@@ -94,7 +112,7 @@ export function openHelp(): void {
   card.focus({ preventScroll: true });
 }
 
-export function closeHelp(refocus: boolean): void {
+function closeHelp(refocus: boolean): void {
   if (!card || card.hidden) return;
   setHidden(card, true);
   if (button) { setAttr(button, 'aria-expanded', 'false'); setClass(button, 'is-on', false); }

@@ -89,7 +89,7 @@ export const WORDS = {
     noFavourites: 'No favourites yet',
     noFavouritesNote: 'Press the flame on a part to keep it here.',
     noBuild: 'No parts gathered for this build',
-    noBuildNote: 'An agent gathers the parts a build needs before it starts (bin.add), or fills the bin from a finished model (bin.fill).',
+    noBuildNote: 'When an agent builds for you, the parts it gathers for the model are listed here.',
     noRecent: 'Nothing picked yet',
     noRecentNote: 'The last thirty parts you pick are kept here, newest first.',
     noHidden: 'Nothing is hidden',

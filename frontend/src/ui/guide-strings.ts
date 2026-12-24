@@ -22,7 +22,7 @@ export const GD = {
     keys: 'All keys',
     gestures: 'Gestures',
     build: {
-      lead: 'Choose parts on the left and put them together in the middle. Steps along the bottom keep the building order.',
+      lead: 'Choose a part in Parts, then put it down in the view. The steps along the bottom keep the building order.',
       part: 'Find a part', partNote: 'Type 2 x 4, wheel or a part number',
       join: 'Join two parts', joinNote: 'Choose a connection on each and they snap together',
       repeat: 'Repeat parts', repeatNote: 'Rows, rings, stacks and walls',
