@@ -7,6 +7,11 @@ Why the window is the way it is. Newest entry first.
 - Animation types, presets and manual styles come from the engine in English, which is what an agent reads. `translated` turns them where they arrive, so the library, its search, the timeline and the tooltips have the same word. A type, preset or style a person made is left as it is.
 - Texts put together in code (`3 parts`, `Folder Wheels, 3 parts, open`) never matched a table. They are now sentences with places in them, looked up when they are needed, because the tables are loaded after this file.
 - Two words had one key and two meanings: Manual is a workspace and was the way of ordering steps, now By hand; Window is a menu and was a lighting, now Window light.
+## The parts and colour panels and the model tabs fit a finger · 0.36.0 (src/ui/palette/, src/styles/doc-tabs.css)
+
+- Ticket 43 gave the newer panels finger sizes, but the ones a person uses most kept 20 to 24 px: colour swatches, colour groups, the list tabs, the size buttons, and closing or adding a model. On a coarse pointer they are 36 px (`--touch-min`), and the colours stand 32 px apart: 36 px pushed the Details panel shut on a tablet 800 px high. The colour grid measures its probe, so it lays itself out for the larger swatch without a word of code.
+- The larger rows left room for the recent colours only, so with a finger the line with the current colour goes; the panel's header says it already, as on a phone.
+
 ## Code nothing calls is gone · 0.36.0 (src/ui/status.ts, src/ui/panel-parts.ts, src/ui/manual/artist.ts, src/ui/dock-panels/, src/view/frame-guide.ts, src/styles/formdesign.css)
 
 - `setAwayNote`, `panelHeader`, `drawingRank`, `onDrawing`, `hiddenHere`, `setPanelLayouts` and `frameGuide` were written for another piece of work of these releases that in the end did without them, and the `ui-man-fd` styles belonged to the manual's old dialog.

@@ -281,7 +281,7 @@
 :root[data-density="compact"] { --ctl-sm: 22px; --ctl-md: 24px; --ctl: 28px; --ctl-lg: 32px; --topbar-h: 36px; --doctabs-h: 28px; --status-h: 24px; --strip-h: 36px; --tab-h: 28px; --row-h: 30px; --tree-row-h: 24px; --plist-row-h: 34px; }
 :root[data-density="roomy"] { --ctl: 36px; --ctl-lg: 40px; --topbar-h: 44px; --doctabs-h: 36px; --status-h: 28px; --strip-h: 44px; --tab-h: 36px; --row-h: 40px; --tree-row-h: 32px; --plist-row-h: 46px; }
 
-@media (pointer: coarse) { :root:root { --dp-head-h: 40px; --dp-strip-w: 49px; } }
+@media (pointer: coarse) { :root:root { --dp-head-h: 40px; --dp-strip-w: 49px; --swatch-step: 32px; } }
 
 :root[data-motion="reduced"] { --transition-fast: 0s; --drawer-move: 0s; --drawer-gone: 0s; }
 @media (prefers-reduced-motion: reduce) { :root { --transition-fast: 0s; --drawer-move: 0s; --drawer-gone: 0s; } }

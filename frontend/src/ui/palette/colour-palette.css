@@ -130,6 +130,14 @@
   cursor: pointer;
 }
 
+@media (pointer: coarse) {
+  .cp-root { --ctl-sm: calc(var(--swatch-step) - var(--space-1)); grid-template-rows: auto minmax(0, 1fr); }
+  .cp-current { display: none; }
+  .cp-hues, .cp-hue { height: var(--swatch-step); }
+  .cp-quick-tab { height: var(--ctl-sm); }
+  .cp-hue { max-width: var(--touch-min); }
+}
+
 .cp-quick-tab:first-child { margin-left: calc(var(--space-1) * -1); }
 .cp-quick-tab:hover { color: var(--text-primary); }
 .cp-quick-tab.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }

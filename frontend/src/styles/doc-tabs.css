@@ -19,3 +19,7 @@
 .ui-doctab:hover .ui-doctab-close, .ui-doctab[aria-selected="true"] .ui-doctab-close, .ui-doctab-close:focus-visible { opacity: 1; }
 .ui-doctab-close:hover { background: var(--bg-hover); color: var(--text-primary); }
 .ui-doctab-close svg { width: var(--icon-sm); height: var(--icon-sm); }
+@media (pointer: coarse) {
+  .ui-doctab { grid-template-columns: var(--icon) minmax(0, 1fr) var(--space-2) var(--touch-min); padding-inline-end: 0; }
+  .ui-doctab-home, .ui-doctab-add, .ui-doctab-close { width: var(--touch-min); height: 100%; }
+}

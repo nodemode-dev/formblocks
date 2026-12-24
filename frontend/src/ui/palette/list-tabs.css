@@ -25,3 +25,4 @@
 
 .pp-tab:hover { color: var(--text-primary); }
 .pp-tab.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+@media (pointer: coarse) { .pp-tab { height: var(--touch-min); } }

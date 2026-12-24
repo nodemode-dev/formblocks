@@ -12,6 +12,10 @@
 
 .pp-bar-btn .ui-icon { width: var(--icon); height: var(--icon); }
 .pp-bar-printed .ui-icon { width: var(--icon-lg); height: var(--icon-lg); }
+@media (pointer: coarse) {
+  .pp-bar { height: var(--touch-min); }
+  .pp-bar-btn { width: var(--touch-min); height: var(--touch-min); }
+}
 .pp-bar-btn { flex: none; }
 .pp-bar-btn.is-absent { display: none; }
 
