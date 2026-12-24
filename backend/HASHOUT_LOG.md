@@ -35,6 +35,13 @@ Living record of decisions and removed context for the engine, newest first. Rea
 - Round details came out square: the pages say `clip: round`, and only `round` and `shape` were read.
 - The pale line under a note's arrow had a head of its own, and heads grow with the weight, so a white triangle hid the real one. The wide pale line has no head now, and a thinner one with a head (`RIM`) leaves a pale edge round the real head, or a red arrow is lost on red bricks.
 - The page number 7 was missing from the PDF while its neighbours were there. Its frame was only as wide as the figure; made as wide as three figures it shows. Why the 7 alone was lost was not looked into, a figure too wide for its frame is the likely reason. One width on every page also lets the number go on the parent page.
+## A person's own panels, tool rail and workspaces · 0.35.0 (app/core/my_panels.py, app/core/settings.py, app/cmd/commands/my_workspaces.py, app/automation/granted.py, app/automation/mcp.py)
+
+- Four settings, `my_panels`, `tool_rail`, `view_shows` and `my_workspaces`, each with its own check and size limit, because the window saves each one alone and a refusal must not lose the others.
+- A button names its command as `window:<id>` or `engine:<name>`. The engine knows only its own commands; the window's come from the list the window leaves at each start (`first_keys`). So a setting may name a command nobody knows, and only an import takes such names out: a setting is kept as given, since a later version, or the window once it has started, may know the name.
+- A list in `view_shows` holds what is hidden, and an absent workspace means the window's own first choice. An empty list is kept, because it says something else: everything is shown, also where the first choice hides the tool rail.
+- `my_workspaces.own` is the arrangement a saved workspace was put on top of. Without it, leaving a saved workspace could not give the built-in one back, and a window closed in between would lose it.
+- Import never replaces: a panel or workspace equal to one already there is left out, another with the same name gets a number, and an id in use gets a new one with every mention of it in the file changed. One broken entry is left out and counted, not a reason to refuse the rest.
 
 ## The arrangement of the window's panels · 0.31.0 (app/core/panel_layout.py, app/core/settings.py)
 

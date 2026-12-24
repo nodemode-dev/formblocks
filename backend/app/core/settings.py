@@ -5,7 +5,7 @@ import threading
 import time
 from pathlib import Path
 
-from app.core import config, panel_layout
+from app.core import config, my_panels, panel_layout
 
 FILE_NAME = "settings.json"
 FORMAT = 1
@@ -285,6 +285,19 @@ def _panels(name: str, value) -> dict | None:
 
 DEFAULTS["panel_layout"] = None
 CHECKS["panel_layout"] = _panels
+
+
+def _mine(check):
+    def checked(name: str, value):
+        try:
+            return check(name, value)
+        except panel_layout.Wrong as exc:
+            raise SettingsError(str(exc)) from None
+    return checked
+
+
+DEFAULTS.update(my_panels.FIRST)
+CHECKS.update({name: _mine(check) for name, check in my_panels.CHECKS.items()})
 
 DISPLAY_CHOICES = {
     "background": ("theme", "white", "solid", "gradient"),

@@ -131,6 +131,8 @@ Decided in 0.31.0. It replaces the fixed right column of 1.2; what a person had 
 | `model.examples` | home page Examples; built in 0.21.0 | reads only [our own design] |
 | `app.home` | Home button, Window menu, Mod+Shift+H; a window command since 0.21.0 | none [our own design] |
 | `workspace.show` (name: build, scene, animate or manual) | the switch in the top bar, View menu, Mod+1 to Mod+4 (window commands `workspace.build`, `workspace.scene`, `workspace.animate`, `workspace.manual`); decided in 0.31.0; refused when no window is open | reads only [our own design] |
+| `workspace.export` (path ending in .json, name of one saved workspace) | Window menu and Preferences, Workspace: Export Workspaces (window command `workspaces.export`); decided in 0.35.0; an agent may write only in the folders granted to it | changes files [our own design] |
+| `workspace.import` (path) | Window menu and Preferences, Workspace: Import Workspaces (window command `workspaces.import`); decided in 0.35.0; adds, never changes or removes; answers how many were added, were already there and were left out | settings [our own design] |
 
 - From the command line the panel commands change the layout the window will use at its next start or, when a window is running, the live layout. [our own design]
 

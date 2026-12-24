@@ -17,6 +17,8 @@ PATHS = {
     "parts.favourites_import": ("path", "read"),
     "anim.preset_export": ("path", "write"),
     "anim.preset_import": ("path", "read"),
+    "workspace.export": ("path", "write"),
+    "workspace.import": ("path", "read"),
     "picture.save": ("path", "write"),
     "picture.steps": ("folder", "write"),
 }
