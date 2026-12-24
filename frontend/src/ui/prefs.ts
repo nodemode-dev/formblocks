@@ -38,7 +38,7 @@ const T = S.prefs;
 export type Page = 'general' | 'building' | 'space' | 'touch' | 'appearance' | 'keys' | 'library' | 'providers';
 const PAGES: Page[] = ['general', 'building', 'space', 'touch', 'appearance', 'keys', 'library', 'providers'];
 const pageName = (p: Page): string => (p === 'touch' ? TK.page : T.pages[p] ?? p);
-const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', space: 'cube', touch: 'touch', appearance: 'palette', keys: 'command', library: 'folder', providers: 'assistant' };
+const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', space: 'cube', touch: 'touch', appearance: 'palette', keys: 'keyboard', library: 'folder', providers: 'assistant' };
 const SPOT_KEY = 'formblocks.dialogSpots';
 const ANGLES = ['90', '45', '22.5', '15', '5', '1'] as const;
 const WINDOW_KEYS = new Set(['Tab', 'Shift+Tab', 'Mod+J', 'Shift+F10', 'ContextMenu', 'Mod+R', 'Mod+Shift+R', 'F5', 'F12']);

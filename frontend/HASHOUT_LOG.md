@@ -2,6 +2,13 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Every tool and command shows its own icon · 0.31.0 (src/ui/tool-rail.ts, src/ui/touch-keys.ts, src/ui/edit-keys.ts, src/ui/context-menu.ts, src/ui/status.ts, src/ui/shell.ts, src/ui/workspace-commands.ts, src/ui/build-panel.ts, src/ui/icon-set.ts, src/styles/tokens.css, src/styles/status.css, src/styles/workspaces.css)
+
+- A tool has one icon wherever it is met: the rail, the right click list and the command palette show the same picture for Paint, Turn, Move, Pick colour and Hide.
+- Turn and tip commands name their direction, so the palette's long list of turns can be read by picture. Copy, Cut, Paste and Duplicate each have their own; three of them shared one.
+- Step Back on the touch keys was a cross beside the bin, which read as another delete.
+- `--icon-lg` goes from 18 to 20 pixels, and the workspace switch and the status switches from 14 to 16: at 14 and 18 the lines fall between pixels. The gap between the status switches gives back the width that costs.
+
 ## One drawn set of 213 icons · 0.31.0 (src/ui/icon-set.ts, src/ui/icons.ts)
 
 - The drawings live in `icon-set.ts`; `icons.ts` keeps `icon()` and the few that belong to one place, such as the rail's corner mark. `IconName` names every icon for editors, and `icon()` still takes any string, since commands carry theirs as text.

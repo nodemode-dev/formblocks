@@ -48,11 +48,11 @@ const flip = (key: 'style', on: Display['style']): void => {
 let panelOpen: (() => void) | null = null;
 
 commands.add(
-  { id: 'view.displayPanel', title: T.panel.title, summary: T.panel.summary, group: S.group.view, icon: 'view', keys: 'D', run: () => panelOpen?.() },
-  { id: 'view.wireframe', title: T.wireframe.title, summary: T.wireframe.summary, group: S.group.view, icon: 'view', keys: 'W', run: () => flip('style', 'wireframe') },
-  { id: 'view.xray', title: T.xray.title, summary: T.xray.summary, group: S.group.view, icon: 'view', keys: 'X', run: () => flip('style', 'xray') },
-  { id: 'view.edges', title: T.edges.title, summary: T.edges.summary, group: S.group.view, icon: 'view', keys: 'E', run: () => setDisplay({ style: displayNow().style === 'shaded' ? 'edges' : 'shaded' }) },
-  { id: 'view.smooth', title: T.smooth.title, summary: T.smooth.summary, group: S.group.view, icon: 'view', run: () => setDisplay({ smooth: !displayNow().smooth }) },
+  { id: 'view.displayPanel', title: T.panel.title, summary: T.panel.summary, group: S.group.view, icon: 'shading', keys: 'D', run: () => panelOpen?.() },
+  { id: 'view.wireframe', title: T.wireframe.title, summary: T.wireframe.summary, group: S.group.view, icon: 'cube', keys: 'W', run: () => flip('style', 'wireframe') },
+  { id: 'view.xray', title: T.xray.title, summary: T.xray.summary, group: S.group.view, icon: 'eye', keys: 'X', run: () => flip('style', 'xray') },
+  { id: 'view.edges', title: T.edges.title, summary: T.edges.summary, group: S.group.view, icon: 'outline', keys: 'E', run: () => setDisplay({ style: displayNow().style === 'shaded' ? 'edges' : 'shaded' }) },
+  { id: 'view.smooth', title: T.smooth.title, summary: T.smooth.summary, group: S.group.view, icon: 'render', run: () => setDisplay({ smooth: !displayNow().smooth }) },
 );
 
 settings.onChange(() => whenViewport((v) => v.setDisplay(displayNow())));

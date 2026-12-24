@@ -529,9 +529,9 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
     const all = prefs.folderList();
     const at = all.findIndex((f) => f.id === id);
     return [
-      { id: 'rename', label: F.renameItem, icon: 'note', run: () => { void renameFolder(id); } },
-      { id: 'up', label: F.moveUp, icon: 'prev', enabled: at > 0, run: () => prefs.moveFolder(id, all[at - 1]?.id ?? null) },
-      { id: 'down', label: F.moveDown, icon: 'next', enabled: at >= 0 && at < all.length - 1, run: () => prefs.moveFolder(id, all[at + 2]?.id ?? null) },
+      { id: 'rename', label: F.renameItem, icon: 'rename', run: () => { void renameFolder(id); } },
+      { id: 'up', label: F.moveUp, icon: 'chevronUp', enabled: at > 0, run: () => prefs.moveFolder(id, all[at - 1]?.id ?? null) },
+      { id: 'down', label: F.moveDown, icon: 'chevronDown', enabled: at >= 0 && at < all.length - 1, run: () => prefs.moveFolder(id, all[at + 2]?.id ?? null) },
       { id: 'delete', label: F.deleteItem, icon: 'delete', hint: F.deleteHint, run: () => deleteFolder(id) },
     ];
   }

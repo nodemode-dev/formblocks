@@ -203,13 +203,13 @@ tabHost('model', (host) => {
     const out: RowAction[] = [];
     if (sub) out.push(
       { id: 'edit', label: SM.edit, icon: 'submodel', keys: 'Enter', run: () => { void runCommand('submodel.enter', { id: p.id }); } },
-      { id: 'rename', label: SM.rename, icon: 'note', keys: 'F2', run: () => renameSubmodel(sub.name) },
+      { id: 'rename', label: SM.rename, icon: 'rename', keys: 'F2', run: () => renameSubmodel(sub.name) },
       { id: 'independent', label: SM.independent, icon: 'duplicate', hint: SM.independentHint, run: () => makeIndependent(p.id) },
-      { id: 'unpack', label: SM.unpack.title, icon: 'submodel', keys: commands.get('submodel.unpack')?.keys, run: () => unpack(p.id) },
+      { id: 'unpack', label: SM.unpack.title, icon: 'ungroup', keys: commands.get('submodel.unpack')?.keys, run: () => unpack(p.id) },
     );
     out.push(
       { id: 'pack', label: SM.pack.title, icon: 'submodel', keys: commands.get('submodel.pack')?.keys, hint: SM.pack.summary, run: packSelection },
-      { id: 'hide', label: p.hidden ? SM.show : SM.hide, icon: p.hidden ? 'eye' : 'eyeOff', run: () => { void runCommand(p.hidden ? 'part.show' : 'part.hide', { ids }); } },
+      { id: 'hide', label: p.hidden ? SM.show : SM.hide, icon: p.hidden ? 'showPart' : 'hidePart', run: () => { void runCommand(p.hidden ? 'part.show' : 'part.hide', { ids }); } },
       { id: 'delete', label: SM.del, icon: 'delete', keys: commands.get('edit.delete')?.keys, run: () => { void runCommand('part.delete', { ids }); } },
     );
     return out;
@@ -250,7 +250,7 @@ tabHost('model', (host) => {
 
   const subActions = (s: SubmodelInfo): RowAction[] => [
     { id: 'edit', label: SM.edit, icon: 'submodel', keys: 'Enter', run: () => { void runCommand('submodel.enter', { name: s.name }); } },
-    { id: 'rename', label: SM.rename, icon: 'note', keys: 'F2', run: () => renameSubmodel(s.name) },
+    { id: 'rename', label: SM.rename, icon: 'rename', keys: 'F2', run: () => renameSubmodel(s.name) },
     { id: 'delete', label: SM.delSub, icon: 'delete', keys: 'Delete', run: () => deleteSubmodel(s.name) },
   ];
   const subOfNode = (target: EventTarget | null): { node: HTMLElement; s: SubmodelInfo } | null => {

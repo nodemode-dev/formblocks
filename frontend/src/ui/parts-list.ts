@@ -100,8 +100,8 @@ export async function copyList(): Promise<void> {
 
 const G = S.group.model;
 commands.add(
-  { id: 'partslist.show', title: T.cmdShow.title, summary: T.cmdShow.summary, icon: 'brick', group: G, run: () => showTab('parts') },
-  { id: 'partslist.copy', title: T.cmdCopy.title, summary: T.cmdCopy.summary, icon: 'duplicate', group: G, run: () => { void copyList(); } },
+  { id: 'partslist.show', title: T.cmdShow.title, summary: T.cmdShow.summary, icon: 'partsList', group: G, run: () => showTab('parts') },
+  { id: 'partslist.copy', title: T.cmdCopy.title, summary: T.cmdCopy.summary, icon: 'copy', group: G, run: () => { void copyList(); } },
   { id: 'partslist.save', title: T.cmdSave.title, summary: T.cmdSave.summary, icon: 'save', group: G, run: () => { void saveList(params()); } },
 );
 

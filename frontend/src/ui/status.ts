@@ -33,9 +33,9 @@ commands.add(
   { id: 'grid.next', title: T.grid.title, summary: T.grid.summary, icon: 'grid', group: S.group.view, keys: 'G', run: () => { void runCommand('grid.next').then(() => settings.refresh()); } },
   { id: 'grid.prev', title: T.gridPrev.title, summary: T.gridPrev.summary, icon: 'grid', group: S.group.view, keys: 'Shift+G', run: () => { void runCommand('grid.prev').then(() => settings.refresh()); } },
   { id: 'overlap.toggle', title: T.overlap.title, summary: T.overlap.summary, icon: 'overlap', group: S.group.view, keys: 'O', run: () => { void runCommand('overlap.toggle').then(() => settings.refresh()); } },
-  { id: 'floor.toggle', title: T.floor.title, summary: T.floor.summary, icon: 'layoutHorizontal', group: S.group.view, run: () => { void runCommand('floor.toggle').then(() => settings.refresh()); } },
-  { id: 'joint.limits.toggle', title: T.limits.title, summary: T.limits.summary, icon: 'rotate', group: S.group.view, run: () => { void runCommand('joint.ball_limits', { on: settings.value['ball_limits'] === false }).then(() => settings.refresh()); } },
-  { id: 'transform.toggle', title: T.space.title, summary: T.space.summary, icon: 'handles', group: S.group.view, keys: 'Shift+M', run: () => { void runCommand('transform.toggle').then(() => settings.refresh()); } },
+  { id: 'floor.toggle', title: T.floor.title, summary: T.floor.summary, icon: 'floor', group: S.group.view, run: () => { void runCommand('floor.toggle').then(() => settings.refresh()); } },
+  { id: 'joint.limits.toggle', title: T.limits.title, summary: T.limits.summary, icon: 'jointLimits', group: S.group.view, run: () => { void runCommand('joint.ball_limits', { on: settings.value['ball_limits'] === false }).then(() => settings.refresh()); } },
+  { id: 'transform.toggle', title: T.space.title, summary: T.space.summary, icon: 'axes', group: S.group.view, keys: 'Shift+M', run: () => { void runCommand('transform.toggle').then(() => settings.refresh()); } },
   { id: 'view.groundGrid', title: T.groundGrid.title, summary: T.groundGrid.summary, icon: 'grid', group: S.group.view, run: () => setDisplay({ grid: !displayNow().grid }) },
 );
 
@@ -59,7 +59,7 @@ const gridItems = (): RowAction[] => GRID_STEPS.map((g) => ({
 }));
 
 const angleItems = (): RowAction[] => ANGLE_STEPS.map((n) => ({
-  id: String(n), label: fill(S.turn.degrees, { n }), icon: 'rotate', on: angleStep() === n,
+  id: String(n), label: fill(S.turn.degrees, { n }), icon: 'angle', on: angleStep() === n,
   run: () => { void runCommand('angle.step', { step: n }).then(() => settings.refresh()); },
 }));
 

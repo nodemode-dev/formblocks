@@ -45,18 +45,18 @@ const toggle = (id: string, ic: string, name: string, on: () => boolean): Tool =
 
 const GROUPS: Tool[][] = [
   [
-    { id: 'edit.selectTool', icon: 'pointer', name: N.select, on: alone, use: select },
-    toggle('edit.handles', 'handles', N.move, handlesOn),
-    toggle('edit.pivotTool', 'pivot', N.turn, pivotTool),
+    { id: 'edit.selectTool', icon: 'select', name: N.select, on: alone, use: select },
+    toggle('edit.handles', 'move', N.move, handlesOn),
+    toggle('edit.pivotTool', 'turn', N.turn, pivotTool),
     toggle('edit.joinTool', 'join', N.join, joining),
   ],
   [
-    wait('colours.brush', 'brush', N.paint, 'brush'),
+    wait('colours.brush', 'paint', N.paint, 'brush'),
     wait('edit.stamp', 'stamp', N.stamp, 'stamp'),
-    wait('colours.sampler', 'sampler', N.pickColour, 'sampler'),
+    wait('colours.sampler', 'pickColour', N.pickColour, 'sampler'),
   ],
   [
-    toggle('edit.hideTool', 'eyeOff', N.hide, hideToolOn),
+    toggle('edit.hideTool', 'hidePart', N.hide, hideToolOn),
     { id: 'build.panel', icon: 'build', name: N.build, on: buildOpen, use: () => { commands.run('build.panel'); } },
   ],
 ];

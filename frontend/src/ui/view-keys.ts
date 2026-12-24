@@ -56,11 +56,11 @@ const cmd = (id: string, words: { title: string; summary: string }, ic: string, 
 commands.add(
   cmd('view.fit', T.fit, 'fit', 'F', fitView, has),
   cmd('view.fitSelection', S.walk.fitSelection, 'fit', 'Shift+F', () => { viewExtras()?.fitTo(docStore.state.selection); }, () => has() && docStore.state.selection.length > 0),
-  ...views.map(([name, keys, words]) => cmd(`view.${name}`, words, 'brick', keys, () => setView(name), has)),
+  ...views.map(([name, keys, words]) => cmd(`view.${name}`, words, 'cube', keys, () => setView(name), has)),
   cmd('view.clear', T.clear, 'columns', 'Mod+\\', toggleClear),
-  cmd('submodel.alone', T.alone, 'view', 'Shift+O', () => { const v = viewport(); if (v) v.setAlone(!v.alone()); }, () => has() && docStore.state.editing.length > 1),
-  cmd('step.cameraSet', T.stepCamera, 'view', 'Shift+C', () => { void cameraReported().then(() => runCommand('step.camera_set')); }, has),
-  cmd('step.cameraClear', T.stepCameraClear, 'view', '', () => { void runCommand('step.camera_clear'); }, has),
+  cmd('submodel.alone', T.alone, 'isolate', 'Shift+O', () => { const v = viewport(); if (v) v.setAlone(!v.alone()); }, () => has() && docStore.state.editing.length > 1),
+  cmd('step.cameraSet', T.stepCamera, 'cameraAdd', 'Shift+C', () => { void cameraReported().then(() => runCommand('step.camera_set')); }, has),
+  cmd('step.cameraClear', T.stepCameraClear, 'camera', '', () => { void runCommand('step.camera_clear'); }, has),
   ...LAYOUT_COMMANDS.map(([layout, id, ic, keys]) => ({ ...cmd(id, T[layout], ic, keys, () => viewport()?.setLayout(layout), has), ...(keys ? {} : { keys: undefined }) })),
 );
 

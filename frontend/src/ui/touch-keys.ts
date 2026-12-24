@@ -18,15 +18,15 @@ const TURN: Key[] = [
   { id: 'edit.turnUp', at: 'up', icon: 'tipAway', needs: 'part', label: () => S.turn.up.title },
   { id: 'edit.turnLeft', at: 'left', icon: 'turnLeft', needs: 'part', label: () => S.turn.left.title },
   { id: 'edit.turnRight', at: 'right', icon: 'turnRight', needs: 'part', label: () => S.turn.right.title },
-  { id: 'edit.turnDown', at: 'down', icon: 'tipTowards', needs: 'part', label: () => S.turn.down.title },
+  { id: 'edit.turnDown', at: 'down', icon: 'tipToward', needs: 'part', label: () => S.turn.down.title },
 ];
 
 const MOVE: Key[] = [
-  { id: 'edit.nudgeUp', at: 'up', icon: 'nudgeUp', needs: 'selection', label: () => S.edit.up.title },
-  { id: 'edit.nudgeDown', at: 'down', icon: 'nudgeDown', needs: 'selection', label: () => S.edit.down.title },
+  { id: 'edit.nudgeUp', at: 'up', icon: 'liftUp', needs: 'selection', label: () => S.edit.up.title },
+  { id: 'edit.nudgeDown', at: 'down', icon: 'liftDown', needs: 'selection', label: () => S.edit.down.title },
   { id: 'edit.duplicateInPlace', at: 'copy', icon: 'duplicate', needs: 'selection', label: () => S.edit.duplicateInPlace.title },
   { id: 'edit.delete', at: 'delete', icon: 'delete', needs: 'selection', label: () => S.edit.del.title },
-  { id: 'edit.escape', at: 'back', icon: 'close', needs: 'nothing', label: () => S.edit.escape.title },
+  { id: 'edit.escape', at: 'back', icon: 'stepBack', needs: 'nothing', label: () => S.edit.escape.title },
 ];
 
 const PLAY_GAP = 8;

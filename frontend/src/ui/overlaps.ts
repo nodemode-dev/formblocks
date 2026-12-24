@@ -72,7 +72,7 @@ settings.onChange(() => {
 whenViewport(() => { void mark(); });
 
 commands.add(
-  { id: 'overlap.marks.toggle', title: T.marks.title, summary: T.marks.summary, icon: 'overlap', group: S.group.view, checked: marksOn, run: () => { void runCommand('overlap.marks_toggle').then(() => settings.refresh()); } },
+  { id: 'overlap.marks.toggle', title: T.marks.title, summary: T.marks.summary, icon: 'overlapMarks', group: S.group.view, checked: marksOn, run: () => { void runCommand('overlap.marks_toggle').then(() => settings.refresh()); } },
   { id: 'overlap.nested.toggle', title: T.nested.title, summary: T.nested.summary, icon: 'nested', group: S.group.view, run: () => { void runCommand('overlap.nested_toggle').then(() => settings.refresh()); } },
   { id: 'overlap.review', title: T.check.title, summary: T.check.summary, icon: 'overlap', group: S.group.model, run: () => { void review(); } },
 );
@@ -80,7 +80,7 @@ commands.add(
 onShellMounted(({ hosts }) => {
   const b = el<HTMLButtonElement>(`<button class="ui-status-switch is-nested" type="button" data-cmd="overlap.nested.toggle">${icon('nested')}<span class="ui-status-switch-text"></span></button>`);
   b.setAttribute('aria-label', T.nested.title);
-  const m = el<HTMLButtonElement>(`<button class="ui-status-switch is-marks" type="button" data-cmd="overlap.marks.toggle">${icon('overlap')}<span class="ui-status-switch-text"></span></button>`);
+  const m = el<HTMLButtonElement>(`<button class="ui-status-switch is-marks" type="button" data-cmd="overlap.marks.toggle">${icon('overlapMarks')}<span class="ui-status-switch-text"></span></button>`);
   m.setAttribute('aria-label', T.marks.title);
   q(hosts.status, '.ui-status-switches').append(m, b);
   const paint = (): void => {

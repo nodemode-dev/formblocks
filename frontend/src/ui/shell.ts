@@ -14,7 +14,7 @@ const head = (sec: 'colours' | 'details', label: string): string => [
   '</h2>',
 ].join('');
 
-const SPACES = [['build', 'brick'], ['scene', 'wsScene'], ['animate', 'wsAnimate'], ['manual', 'book']] as const;
+const SPACES = [['build', 'wsBuild'], ['scene', 'wsScene'], ['animate', 'wsAnimate'], ['manual', 'wsManual']] as const;
 const switcher = `<div class="ui-wsw" role="tablist" aria-label="${W.bar}">${SPACES.map(([id, glyph]) => `<button class="ui-wsw-btn" type="button" role="tab" data-ws="${id}" aria-label="${W.names[id]}">${icon(glyph)}<span class="ui-wsw-name">${W.names[id]}</span></button>`).join('')}</div>`;
 const spaces = SPACES.slice(1).map(([id]) => [
   `<aside class="ui-ws-left" data-ws="${id}" tabindex="-1" aria-label="${W.part.left}" inert></aside>`,

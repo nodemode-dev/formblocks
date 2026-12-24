@@ -220,9 +220,9 @@ ${seg('tab', TABS.map((t) => [t, B.tabs[t]]))}
 
 commands.add(
   { id: 'build.panel', title: B.title, summary: B.summary, group: S.group.edit, icon: 'build', keys: 'Shift+B', run: () => opener?.() },
-  { id: 'build.arrayTool', title: B.cmd.array, summary: B.cmdSummary.array, group: S.group.edit, icon: 'build', run: () => opener?.('array') },
-  { id: 'build.stackTool', title: B.cmd.stack, summary: B.cmdSummary.stack, group: S.group.edit, icon: 'build', run: () => opener?.('stack') },
-  { id: 'build.chainTool', title: B.cmd.chain, summary: B.cmdSummary.chain, group: S.group.edit, icon: 'build', run: () => opener?.('chain') },
-  { id: 'build.wallTool', title: B.cmd.wall, summary: B.cmdSummary.wall, group: S.group.edit, icon: 'build', run: () => opener?.('wall') },
-  { id: 'build.checkTool', title: B.cmd.check, summary: B.cmdSummary.check, group: S.group.edit, icon: 'build', run: () => opener?.('check') },
+  { id: 'build.arrayTool', title: B.cmd.array, summary: B.cmdSummary.array, group: S.group.edit, icon: 'array', run: () => opener?.('array') },
+  { id: 'build.stackTool', title: B.cmd.stack, summary: B.cmdSummary.stack, group: S.group.edit, icon: 'stack', run: () => opener?.('stack') },
+  { id: 'build.chainTool', title: B.cmd.chain, summary: B.cmdSummary.chain, group: S.group.edit, icon: 'chain', run: () => opener?.('chain') },
+  { id: 'build.wallTool', title: B.cmd.wall, summary: B.cmdSummary.wall, group: S.group.edit, icon: 'wall', run: () => opener?.('wall') },
+  { id: 'build.checkTool', title: B.cmd.check, summary: B.cmdSummary.check, group: S.group.edit, icon: 'checkModel', run: () => opener?.('check') },
 );

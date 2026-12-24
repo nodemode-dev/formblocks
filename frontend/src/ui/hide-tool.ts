@@ -40,7 +40,7 @@ for (const id of OTHER_TOOLS) {
   if (c) commands.add({ ...c, run: () => { setHideTool(false); c.run(); } });
 }
 
-commands.add({ id: 'edit.hideTool', title: T.tool.title, summary: T.tool.summary, group: S.group.edit, icon: 'eyeOff', keys: 'K', run: () => setHideTool(!on) });
+commands.add({ id: 'edit.hideTool', title: T.tool.title, summary: T.tool.summary, group: S.group.edit, icon: 'hidePart', keys: 'K', run: () => setHideTool(!on) });
 
 const typingIn = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
@@ -52,7 +52,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 onShellMounted(({ hosts }) => {
-  const sign = el(`<div class="ui-hud-tool" role="status" hidden>${icon('eyeOff')}<span class="ui-hud-tool-text">${T.sign}</span><button class="ui-icon-btn ui-hud-tool-stop" type="button" title="${T.stop}" aria-label="${T.stop}">${icon('close')}</button></div>`);
+  const sign = el(`<div class="ui-hud-tool" role="status" hidden>${icon('hidePart')}<span class="ui-hud-tool-text">${T.sign}</span><button class="ui-icon-btn ui-hud-tool-stop" type="button" title="${T.stop}" aria-label="${T.stop}">${icon('close')}</button></div>`);
   hosts.hud.append(sign);
   sign.querySelector('button')?.addEventListener('click', () => setHideTool(false));
   onHideTool((now) => {

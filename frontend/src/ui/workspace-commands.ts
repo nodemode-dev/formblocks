@@ -5,7 +5,7 @@ import { W } from './workspace-strings';
 export type WorkspaceId = 'build' | 'scene' | 'animate' | 'manual';
 
 export const WORKSPACES: WorkspaceId[] = ['build', 'scene', 'animate', 'manual'];
-export const WORKSPACE_ICONS: Record<WorkspaceId, string> = { build: 'brick', scene: 'wsScene', animate: 'wsAnimate', manual: 'book' };
+export const WORKSPACE_ICONS: Record<WorkspaceId, string> = { build: 'wsBuild', scene: 'wsScene', animate: 'wsAnimate', manual: 'wsManual' };
 
 let show: (id: WorkspaceId) => void = () => undefined;
 let shown: () => WorkspaceId = () => 'build';
