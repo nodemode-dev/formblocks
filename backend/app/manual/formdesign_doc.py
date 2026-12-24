@@ -26,6 +26,7 @@ LINES = ("line", "leader", "arrow", "guide", "connector")
 ROUNDS = ("ellipse", "ring", "circle")
 DETAIL_KINDS = ("ring", "leader", "arrow", "guide", "connector", "circle", "note")
 HAIR = 0.001
+RIM = 1.7
 SHRINK = (0.94, 0.88, 0.82, 0.76, 0.7, 0.62, 0.55)
 
 
@@ -59,6 +60,8 @@ def plain(item: dict) -> list[dict]:
             line = {"kind": "line", "from": a, "to": b, "stroke": item.get("stroke") or item.get("color") or "ink", "weight": weight, "dash": item.get("dash") or kind == "guide", "head": head, "detail": detail or bool(head)}
             if isinstance(halo, str):
                 out.append(line | {"stroke": halo, "weight": weight + 2 * float(item.get("halo_width") or 1.5), "dash": None, "head": None})
+                if head:
+                    out.append(line | {"stroke": halo, "weight": weight * RIM, "dash": None})
             out.append(line)
         return out
     rect = item.get("rect")

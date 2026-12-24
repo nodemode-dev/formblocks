@@ -33,8 +33,9 @@ Living record of decisions and removed context for the engine, newest first. Rea
 ## Details and page numbers in the FormDesign document · 0.34.0 (app/manual/formdesign_doc.py, app/manual/pages.py)
 
 - Round details came out square: the pages say `clip: round`, and only `round` and `shape` were read.
-- The pale line under a note's arrow had a head of its own, and heads grow with the weight, so a white triangle hid the real one.
-- The page number 7 was missing from the PDF. Its frame was as wide as the figure, and 7 is the narrowest one that did not fit. The frame is as wide as three figures now, on every page, which also lets it go on the parent page.
+- The pale line under a note's arrow had a head of its own, and heads grow with the weight, so a white triangle hid the real one. The wide pale line has no head now, and a thinner one with a head (`RIM`) leaves a pale edge round the real head, or a red arrow is lost on red bricks.
+- The page number 7 was missing from the PDF while its neighbours were there. Its frame was only as wide as the figure; made as wide as three figures it shows. Why the 7 alone was lost was not looked into, a figure too wide for its frame is the likely reason. One width on every page also lets the number go on the parent page.
+
 ## The arrangement of the window's panels · 0.31.0 (app/core/panel_layout.py, app/core/settings.py)
 
 - `panel_layout` holds what a person arranged per workspace, so a phone whose web view lost its storage gets it back. The engine checks the shape, the ids and the size (32 KB) but not whether a panel exists: panels are the window's, and a layout may name one that this version does not have.
