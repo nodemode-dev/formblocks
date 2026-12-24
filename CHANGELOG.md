@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.31.0 · 2026-12-24
+
+The thirty-first version gives the window four workspaces, panels you arrange yourself and a new set of icons, and redraws the Play Build animations of issue 45.
+
+Added
+
+- **Workspaces:** Build, Scene, Animate and Manual, switched in the middle of the top bar or with Ctrl+1 to Ctrl+4 (Cmd on a Mac). The camera, the selection and every scroll position stay as they are.
+- **Panels you arrange:** drag a panel by its heading to move it up, down or to the other side, drop it on another panel to put both in tabs, or drop it over the 3D view to let it float. The menu in each heading does the same without dragging, and Alt with the arrow keys moves a panel from the keyboard.
+- **Room for the view:** shrink a side column to a strip of icons, each of which opens its panel over the view, and open it again with one click. The Window menu shows and hides each panel, Lock Panels keeps them where they are, and Reset Panels puts them back. Each workspace keeps its own arrangement.
+- **New icons:** 213 icons drawn as one set, so every tool, menu row and switch has a picture of its own that says what it does.
+- **Hold and Length in Play Build:** how long the finished model stays at the end, 0 to 5 seconds, and how long the building takes, 5 to 120 seconds. Agents have both as `hold` and `length` (issue 45).
+
+Changed
+
+- Favourites have a flame in place of the star, and texts that said "starred" say "favourite".
+- Step by Step, Exploded View, Manual Flipbook, Layer Sweep, Wireframe to Solid, Colour Sort, Rewind and Pop In are redone (issue 45).
+
+Fixed
+
+- The finished model stays on screen for two seconds at the end of an animation, at any speed, in recordings too. Before, a recording at 4x cut it off almost at once (issue 45).
+- Parts fade in and out truly see-through on any background, their edges with them, instead of turning grey (issue 45).
+- Colour Sort no longer leaves parts floating in the air: colours still to come show as thin outlines. Rewind ends on the first step instead of an empty view (issue 45).
+- Selection colours, turn rings and move handles no longer show in recordings (issue 45).
+
 ## v0.30.0 · 2026-12-24
 
 The thirtieth version makes FormBlocks work on Android tablets and phones: exports arrive where you put them, the keyboard stays open, the window keeps up with the engine, and the building tools and touch keys have room of their own (issues 42 and 43).

@@ -194,7 +194,8 @@
       "cmd_views_list",
       "cmd_views_move",
       "cmd_views_rename",
-      "cmd_views_save"
+      "cmd_views_save",
+      "cmd_workspace_show"
     ],
     "read_only": [
       "formblocks_folders",
@@ -250,7 +251,8 @@
       "cmd_tabs_list",
       "cmd_view_display_get",
       "cmd_view_panel_widths_get",
-      "cmd_views_list"
+      "cmd_views_list",
+      "cmd_workspace_show"
     ],
     "approval_gated": [
       "formblocks_execute",
