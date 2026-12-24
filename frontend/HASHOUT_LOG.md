@@ -7,6 +7,10 @@ Why the window is the way it is. Newest entry first.
 - Animation types, presets and manual styles come from the engine in English, which is what an agent reads. `translated` turns them where they arrive, so the library, its search, the timeline and the tooltips have the same word. A type, preset or style a person made is left as it is.
 - Texts put together in code (`3 parts`, `Folder Wheels, 3 parts, open`) never matched a table. They are now sentences with places in them, looked up when they are needed, because the tables are loaded after this file.
 - Two words had one key and two meanings: Manual is a workspace and was the way of ordering steps, now By hand; Window is a menu and was a lighting, now Window light.
+## Keys stay with the arranging while it is on · 0.36.0 (src/ui/arrange/index.ts)
+
+- Delete hides the button whose frame has the focus. With the focus on Done, where hiding by the eye puts it, Delete went on to the window's own keys and deleted the selected parts, and the arrows moved them. A key pressed on the frames, the bar or nothing now stops at the document. The side panels stay live, so their fields keep their keys.
+
 ## A phone on its side has a view in every workspace · 0.36.0 (src/styles/drawers.css, src/styles/animate.css, src/styles/my-panels.css, src/view/viewport.css)
 
 - At 915 by 412 the timeline took all the height the bars left, so Animate had no 3D view at all, and the panel buttons lay on its controls, on the manual's bar and on the stick. In a window up to 520 px high the timeline takes a third at most, and outside Build the status bar goes, since what it holds is for building; notices stand over the view there already.

@@ -232,6 +232,10 @@ onShellMounted(({ hosts }) => {
     if (drag) stop(false);
     else show(false);
   }, true);
+  document.addEventListener('keydown', (e) => {
+    const at = e.target as Node;
+    if (isOn && (at === document.body || layer.contains(at) || bar.contains(at))) e.stopPropagation();
+  });
 
   onSettled(() => { if (isOn && !drag) paint(); });
   onShows(() => { if (isOn) settleSoon(); });
