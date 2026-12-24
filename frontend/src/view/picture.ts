@@ -5,6 +5,8 @@ import type { Ground } from './ground';
 import type { Rig } from './lights';
 import type { ModelScene, SceneLook } from './model-scene';
 import { aimOf } from './named-views';
+import { tileBackdrop } from './backdrop';
+import type { SceneLights } from './scene-lights';
 import type { SceneInk } from './tokens';
 
 export const SIDE_MIN = 16;
@@ -50,6 +52,7 @@ export interface PictureHost {
   model: ModelScene;
   ground: Ground;
   lights: Rig;
+  scenes?: SceneLights;
   hide: THREE.Object3D[];
   ink(): SceneInk;
   fullBox(): THREE.Box3;
@@ -93,6 +96,7 @@ function cameraFor(host: PictureHost, spec: PictureSpec, aspect: number): Shot {
   }
   if (!spec.view || spec.view === 'current') {
     const camera = host.rig.camera.clone();
+    camera.fov = host.rig.fov;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     return shot(host.rig, camera, host.rig.distance);
@@ -280,6 +284,7 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
           const tw = Math.min(target.width, width - x);
           const th = Math.min(target.height, height - y);
           aimTile(shot, width, height, x, y, tw, th);
+          tileBackdrop(scene.background, { width, height, x, y, w: tw, h: th });
           target.viewport.set(0, 0, tw, th);
           target.scissor.set(0, 0, tw, th);
           renderer.setRenderTarget(target);
@@ -294,7 +299,9 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
       }
       return out;
     };
-    const pixels = pass();
+    const lit = host.scenes?.forPicture(model.visibleBox(), { manual: look !== null, ground: spec.ground, background: spec.background });
+    let pixels: Uint8ClampedArray<ArrayBuffer>;
+    try { pixels = pass(); } finally { lit?.(); }
     if (transparent) unpremultiply(pixels);
     const ink = new THREE.Color(look?.outline ?? '#e3000b');
     const fresh = look?.fresh ?? (typeof spec.step === 'number' ? model.picksOfStep(spec.step) : []);

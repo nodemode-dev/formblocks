@@ -29,41 +29,41 @@ FRONT_LEFT = (-1.0, 1.1, 1.2)
 RIGS = {
     "three-point": {
         "title": "Three Point",
-        "scene": {"studio": False, "ambient": 30.0, "exposure": 0.0},
+        "scene": {"studio": False, "ambient": 40.0, "exposure": 0.0},
         "lights": (
-            ("Key light", "spot", FRONT_LEFT, 2.6, 47, "#FFF3E2", 0.4, True),
-            ("Fill light", "spot", (1.4, 0.6, 1.0), 2.8, 26, "#DCE8FF", 1.0, False),
-            ("Back light", "spot", (0.5, 1.3, -1.4), 2.6, 40, "#FFFFFF", 0.5, False),
+            ("Key light", "spot", FRONT_LEFT, 2.6, 52, "#FFF3E2", 0.4, True),
+            ("Fill light", "spot", (1.4, 0.6, 1.0), 2.8, 30, "#DCE8FF", 1.0, False),
+            ("Back light", "spot", (0.5, 1.3, -1.4), 2.6, 42, "#FFFFFF", 0.5, False),
         ),
     },
     "soft-studio": {
         "title": "Soft Studio",
-        "scene": {"studio": False, "ambient": 65.0, "exposure": 0.0},
+        "scene": {"studio": False, "ambient": 75.0, "exposure": 0.0},
         "lights": (
-            ("Left panel", "spot", (-1.3, 0.9, 1.0), 2.8, 34, "#FFFFFF", 1.0, True),
-            ("Right panel", "spot", (1.3, 0.9, 1.0), 2.8, 28, "#FFFFFF", 1.0, True),
-            ("Top panel", "spot", (0.0, 1.0, 0.1), 2.8, 30, "#FFFFFF", 1.0, True),
+            ("Left panel", "spot", (-1.3, 0.9, 1.0), 2.8, 40, "#FFFFFF", 1.0, True),
+            ("Right panel", "spot", (1.3, 0.9, 1.0), 2.8, 32, "#FFFFFF", 1.0, True),
+            ("Top panel", "spot", (0.0, 1.0, 0.1), 2.8, 34, "#FFFFFF", 1.0, True),
         ),
     },
     "sunset": {
         "title": "Sunset",
-        "scene": {"studio": False, "ambient": 35.0, "exposure": 0.0, "background": "sky"},
+        "scene": {"studio": False, "ambient": 50.0, "exposure": 0.0, "background": "sky"},
         "lights": (
-            ("Low sun", "sun", (-1.4, 0.45, 0.7), 3.0, 50, "#FFAE62", 0.3, True),
-            ("Evening sky", "sun", (1.0, 1.0, 0.6), 3.0, 20, "#93A9FF", 1.0, False),
+            ("Low sun", "sun", (-1.4, 0.45, 0.7), 3.0, 55, "#FFBE85", 0.3, True),
+            ("Evening sky", "sun", (1.0, 1.0, 0.6), 3.0, 28, "#B4C2FF", 1.0, False),
         ),
     },
     "top-light": {
         "title": "Top Light",
-        "scene": {"studio": False, "ambient": 30.0, "exposure": 0.0},
-        "lights": (("Top light", "spot", (0.0, 1.0, 0.08), 3.0, 52, "#FFFFFF", 0.4, True),),
+        "scene": {"studio": False, "ambient": 45.0, "exposure": 0.0},
+        "lights": (("Top light", "spot", (0.0, 1.0, 0.08), 3.0, 54, "#FFFFFF", 0.4, True),),
     },
     "night": {
         "title": "Night",
-        "scene": {"studio": False, "ambient": 15.0, "exposure": 0.0, "background": "dark"},
+        "scene": {"studio": False, "ambient": 14.0, "exposure": 0.0, "background": "dark"},
         "lights": (
-            ("Moon", "sun", (0.9, 1.2, 0.4), 3.0, 24, "#9DB6FF", 0.2, True),
-            ("Warm lamp", "point", (-1.0, 0.7, 1.0), 1.8, 28, "#FFC48A", 0.5, True),
+            ("Moon", "sun", (0.9, 1.2, 0.4), 3.0, 28, "#9DB6FF", 0.2, True),
+            ("Warm lamp", "point", (-1.0, 0.5, 1.0), 1.5, 26, "#FFC48A", 0.5, True),
         ),
     },
     "stage": {
@@ -78,10 +78,10 @@ RIGS = {
     },
     "window-light": {
         "title": "Window Light",
-        "scene": {"studio": False, "ambient": 35.0, "exposure": 0.0},
+        "scene": {"studio": False, "ambient": 45.0, "exposure": 0.0},
         "lights": (
-            ("Window", "sun", (-1.4, 0.8, 0.5), 3.0, 46, "#FFF1DA", 0.8, True),
-            ("Room bounce", "sun", (1.2, 0.4, 0.8), 3.0, 18, "#E6EDFF", 1.0, False),
+            ("Window", "sun", (-1.4, 0.8, 0.5), 3.0, 50, "#FFF1DA", 0.8, True),
+            ("Room bounce", "sun", (1.2, 0.4, 0.8), 3.0, 24, "#E6EDFF", 1.0, False),
         ),
     },
     "built-in": {

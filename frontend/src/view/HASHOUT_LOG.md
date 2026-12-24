@@ -21,6 +21,19 @@ Why the 3D view is the way it is. Newest entry first.
 - The move before keeps rolling for a moment into the glide. Held still at its end, it stopped the camera in one frame at the join.
 - A flat view and a deep one meet through a 10 degree lens at the same picture size; the switch itself is not seen.
 - Measured on made-up chains at 60 frames a second: no jump in place, direction or up at any join, 3.5 microseconds a call.
+## The model's lights, shadows, scene settings and the camera's frame · 0.33.0 (scene-lights.ts, scene-link.ts, scene-floor.ts, soft-shadows.ts, backdrop.ts, trace-lights.ts, frame-guide.ts, lights.ts, materials.ts, realistic.ts, picture.ts, path-trace.ts, camera.ts, index.ts, extras.ts, player.ts)
+
+- One `SceneLights` holds the lights for every way of drawing, so the view, the Realistic Viewport and pictures cannot disagree; Render Image reads the same numbers through `lampOf`. An untouched model never enters that code: 12 pictures (five styles in the view and in `picture.save`, realistic, rendered) are the same byte for byte before and after.
+- Shadow maps are drawn again only when the model or a light changes, not when the camera moves: the lights stand still in the model. Four lights cast at most (two with a finger as the pointer), because each map is one more drawing of the model and one more texture of the 16 a shader may read; a point light draws six sides and counts as two. The rest light without a shadow and are named in `report()`.
+- The library's soft shadow takes 5 samples, grainy once it is wider than a few texels. `soft-shadows.ts` adds a 24 sample way for radii over 6 to its shader text, before any shader is built. If a later version of the library words that text differently nothing is added and the shadows are only grainier.
+- See-through parts let light through: `onBeforeShadow` turns the depth write off for their part of the mesh. A part's shadow is drawn from its back faces, so a wide blur does not darken the faces turned to the light.
+- The floor is not a plain shadow catcher: with several lights a catcher multiplies the shadows and forgets which light is strong. It works out the light that arrives with and without shadows, darkens the background by that ratio and adds the glow of point and spot lights. A light background gets shadows only, since adding light would wash it out.
+- Blending on the screen happens in sRGB, in a picture's target in linear light. The floor shader asks which one it is drawing to and answers for each.
+- The Flat style and manual pictures ignore the scene: they are even light by definition.
+- Edge lines are not lit, so in a dark scene they glowed. One uniform dims them with the light on the model; it is 1 without scene lights.
+- The backgrounds are one gradient texture over the whole picture. A large picture is drawn in tiles, so each tile shows its own part of it (`tileBackdrop`), and with a frame shown the gradient sits inside the frame as it will in the picture.
+- The frame widens what the view shows (`CameraRig.setRoom`) without touching the lens, so `camera.get`, the reported pose and the pictures stay what they were.
+- Render Image picks one light per bounce by how much it could add there, so 8 lights are no noisier than 2 and cost one shadow ray.
 
 ## The stick by time, handles in any size, room for a finger · 0.30.0 (issue 43: joystick.ts, touch-hub.ts, handle-fit.ts, move-handles.ts, turn-dial.ts, turn-wire.ts, gestures.ts, index.ts, viewport.css)
 

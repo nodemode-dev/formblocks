@@ -142,6 +142,7 @@ export interface RealHost {
   scene: THREE.Scene;
   materials: Materials;
   lights: Rig;
+  scenes?: { readonly active: boolean };
 }
 
 export class Realism {
@@ -216,7 +217,7 @@ export class Realism {
     scene.environment = studioEnvironment(renderer);
     scene.environmentIntensity = restoreLights.ambient;
     this.swap(scene);
-    scene.add(this.catcher);
+    if (!this.host.scenes?.active) scene.add(this.catcher);
     const background = scene.background;
     const clearColour = renderer.getClearColor(new THREE.Color());
     const clearAlpha = renderer.getClearAlpha();

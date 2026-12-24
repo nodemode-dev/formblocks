@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import './viewport.css';
 import { onReturn } from '../io/live';
+import { tileBackdrop } from './backdrop';
 import { CameraRig } from './camera';
 import { bindCameraLink } from './camera-link';
 import { cameraMoved, clickPart, doubleClickEmpty, dropPort, hidePort, openMenuAt, type DropPort } from './click-hub';
@@ -8,6 +9,7 @@ import { holdingCopies } from './drag-hub';
 import { ColourTable } from './colours';
 import { bindExtras } from './extras';
 import { DISPLAY, type GhostSpec, type PointerPhase, type PointerRay, type ViewChanges, type ViewColour, type ViewDisplay, type ViewDoc, type ViewName } from './doc-types';
+import { FrameGuide, shareFrameGuide } from './frame-guide';
 import { Gestures, type Mods } from './gestures';
 import { Ghost } from './ghost';
 import { Ground } from './ground';
@@ -16,6 +18,7 @@ import { Materials, setEdgeInk } from './materials';
 import { ModelScene } from './model-scene';
 import { Pace } from './pace';
 import { Realism } from './realistic';
+import { SceneLights, shareSceneLights } from './scene-lights';
 import { aimOf } from './named-views';
 import { groundHit, pickBox, pickRay, type Hit, type ScreenRect } from './pick';
 import { setSmoothShading } from './part-shape';
@@ -122,6 +125,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   };
   const touched = (): void => {
     boundsDirty = true;
+    scenes.moved();
     invalidate();
   };
   const model = new ModelScene(shapes, table, materials, ink, touched, tableReady);
@@ -129,9 +133,12 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const thumbs = new Thumbnails((part) => shapes.load(part), table, materials, tableReady);
   scene.add(lights.group, ground.mesh, model.root, ghost.group);
   const pace = new Pace(model, rig, invalidate);
-  const real = new Realism({ renderer, scene, materials, lights });
   const marks: THREE.Object3D[] = [ghost.group];
   scene.onBeforeRender = (_renderer, _scene, camera) => model.arrange(camera);
+  const bounds = new THREE.Box3().copy(EMPTY_PLATE);
+  const scenes = new SceneLights({ renderer, scene, rig: lights, model: model.root, redraw: () => paintBackground() });
+  scene.add(scenes.group);
+  const real = new Realism({ renderer, scene, materials, lights, scenes });
 
   function draw(): void {
     frame = 0;
@@ -141,7 +148,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     if (boundsDirty) {
       boundsDirty = false;
       const box = model.visibleBox();
-      const bounds = box.isEmpty() ? EMPTY_PLATE : box;
+      bounds.copy(box.isEmpty() ? EMPTY_PLATE : box);
       real.setBounds(bounds);
       const reach = tools.reach(model.playReach ?? bounds);
       for (const p of panes) {
@@ -169,6 +176,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       renderer.clear();
     }
     renderer.setScissorTest(several);
+    const unlight = scenes.prepare(bounds, { depth: real.on });
     for (const p of panes) {
       const r = p.rect;
       const live = p.rig === rig;
@@ -178,11 +186,14 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       handles.group.visible = live && handlesShown && !led;
       ground.follow(p.rig.target, p.rig.camera, p.rig.distance);
       lights.aim(p.rig.camera, p.rig.target);
+      const cut = live ? guide.rect() : null;
+      if (scenes.backdrop()) tileBackdrop(scene.background, cut && { width: cut.w, height: cut.h, x: -cut.x, y: -cut.y, w: r.w, h: r.h });
       if (real.on) real.render(p.rig.camera, r.x, fullHeight - r.y - r.h, r.w, r.h);
       else renderer.render(scene, p.rig.camera);
       tools.draw(renderer, p.rig.camera, r.w, r.h, live, !real.on);
       p.cube.turn(p.rig.camera);
     }
+    unlight();
     marks.forEach((o, i) => { o.visible = marksShown[i] ?? true; });
     renderer.setScissorTest(false);
     tools.after();
@@ -204,6 +215,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   let fullWidth = 1;
   let fullHeight = 1;
   let layout: Layout = 'single';
+  const guide = new FrameGuide({ canvas, rig, size: () => ({ width, height }) });
   const panes: Pane[] = [];
   const layoutWatchers = new Set<(l: Layout) => void>();
   const cubeWords = deps.cube ?? CUBE_WORDS;
@@ -264,6 +276,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
         placeRect(canvas, r);
       }
     });
+    guide.layout();
     invalidate();
   };
   const setLayout = (next: Layout): void => {
@@ -497,7 +510,9 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const paintBackground = (): void => {
     gradient?.dispose();
     gradient = null;
-    if (display.background === 'white') scene.background = new THREE.Color(0xffffff);
+    const backdrop = scenes.backdrop();
+    if (backdrop) scene.background = backdrop.texture;
+    else if (display.background === 'white') scene.background = new THREE.Color(0xffffff);
     else if (display.background === 'solid') scene.background = new THREE.Color(display.colour);
     else if (display.background === 'gradient') {
       const c = document.createElement('canvas');
@@ -583,7 +598,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   };
 
   bindExtras({
-    renderer, scene, rig, model, ground, lights, table,
+    renderer, scene, rig, model, ground, lights, scenes, table,
     smooth: () => display.smooth !== false,
     hide: marks,
     ink: () => ink,
@@ -593,6 +608,9 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     size: () => ({ width, height }),
     frame: (box) => rig.frame(box, null, true),
   });
+
+  shareSceneLights(scenes);
+  shareFrameGuide(guide);
 
   let shownPath: string | null | undefined;
   const setDoc = (doc: ViewDoc): void => {
@@ -686,6 +704,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       ground.dispose();
       thumbs.dispose();
       real.dispose();
+      scenes.dispose();
+      guide.dispose();
       materials.dispose();
       renderer.dispose();
       for (const p of panes) { p.cover.remove(); p.cube.dispose(); if (p.rig !== rig) p.rig.stop(); }

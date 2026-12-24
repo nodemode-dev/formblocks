@@ -33,6 +33,8 @@ export class CameraRig {
   orthographic = false;
   fov = FOV;
   onChange: () => void = () => undefined;
+  private room = 1;
+  private frameShape: number | null = null;
   private width = 1;
   private height = 1;
   private centre = new THREE.Vector3();
@@ -60,6 +62,15 @@ export class CameraRig {
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     this.centre.copy(sphere.center);
     this.radius = Math.max(sphere.radius, 20);
+    this.apply();
+  }
+
+  /** Shows `room` times the lens's height, and fits things to a frame of `shape` inside it; the lens itself stays. */
+  setRoom(room: number, shape: number | null): void {
+    const next = Math.max(1, room);
+    this.frameShape = shape;
+    if (next === this.room) return;
+    this.room = next;
     this.apply();
   }
 
@@ -131,7 +142,7 @@ export class CameraRig {
     const centre = box.getCenter(new THREE.Vector3());
     const back = aim.clone().invert();
     const tanV = Math.tan(THREE.MathUtils.degToRad(this.fov) / 2);
-    const tanH = tanV * this.camera.aspect;
+    const tanH = tanV * (this.frameShape ?? this.camera.aspect);
     let distance = 0;
     const corner = new THREE.Vector3();
     for (let i = 0; i < 8; i++) {
@@ -174,7 +185,7 @@ export class CameraRig {
   }
 
   unitsPerPixel(): number {
-    return (2 * this.distance * Math.tan(THREE.MathUtils.degToRad(this.fov) / 2)) / this.height;
+    return (2 * this.distance * this.room * Math.tan(THREE.MathUtils.degToRad(this.fov) / 2)) / this.height;
   }
 
   pose(): CameraPose {
@@ -232,7 +243,7 @@ export class CameraRig {
 
   private apply(): void {
     const cam = this.camera;
-    cam.fov = this.fov;
+    cam.fov = this.room === 1 ? this.fov : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(this.fov) / 2) * this.room));
     cam.quaternion.copy(this.turn);
     cam.position.set(0, 0, this.distance).applyQuaternion(this.turn).add(this.target);
     const toCentre = cam.position.distanceTo(this.centre);

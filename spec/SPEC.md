@@ -1028,6 +1028,17 @@ Decided in 0.31.0. It replaces the fixed right column of 1.2; what a person had 
 - A model with lights made before 0.33.0 opens with `lights` false, because nothing drew them then, so it looks unchanged; changing one of its lights, adding one or `scene.set` with `lights` true puts them to use. They are exported either way. [our own design]
 - `scene.get` and `scene.state` read; `scene.state` answers the lights, the cameras and the settings in one go. `scene.set` changes only what is given, one undo step. The live message `scene` tells the window that any of the three changed, by a command, undo, redo, or another model coming to the front. [our own design]
 
+### 15.7b Drawing the lights and looking through a camera (decided in 0.33.0)
+
+- The model's lights light the 3D view, the Realistic Viewport, pictures, videos and Render Image, at one brightness (15.6e). A light change is drawn at once and only once; nothing is drawn while nothing changes. The Flat style and manual pictures keep their even light and ignore the scene. [our own design]
+- `exposure` multiplies all light, never the background. `ambient` scales the light that comes from everywhere, 100 being the studio's own; `studio` false puts out the studio's two lamps. [our own design]
+- Shadows in the view: a light casts one when its `shadow` is on and `shadows` is not `off`. At most 4 lights cast at once, a point light counting as 2; 2 where a finger is the pointer. Those later in the list light without a shadow, and the window can say which. `low`, `medium` and `high` are maps of 1024, 2048 and 4096 pixels (3072 with more than two casting). Softness blurs the shadow evenly in the view; Render Image spreads it with distance, and there every light may cast. See-through parts cast none in the view and tint the light in Render Image. [our own design]
+- Under the model an unseen floor shows the shadows on the background and, on a dark background, the pools of light. In pictures it follows `ground`. [our own design]
+- `background`: `display` is the person's own; `studio`, `sky`, `dark` and `white` are drawn in the view and in pictures and renders whose `background` is `scene`. The sky turns to dusk as the first sun is lower and warmer. [our own design]
+- Render Image blurs what is nearer or farther than `focus_distance` (the distance to the focus point when 0) by the camera's `opening`; an orthographic camera is all sharp. The view does not show the blur. [our own design]
+- A frame over the view shows the edge of the picture a camera with a shape takes, dims what is outside, and may show thirds and centre lines. The view shows more than the lens while it is there; the camera and its numbers stay the same, and what is in the frame is what `picture.save` with that `camera` writes. [our own design]
+- `play.frame` and `play.frames` take `camera`, a camera's name, to draw through it instead of `view`, in its shape when no size is given. [our own design]
+
 ## 16. Undo and redo
 
 ### 16.1 What the person can do

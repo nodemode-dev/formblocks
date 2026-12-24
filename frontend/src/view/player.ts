@@ -271,8 +271,8 @@ export class Player {
   }
 
   /** Poses the model for one moment, `fraction` of the whole run, and answers the camera for it. */
-  framePose(source: PlaySource, fraction: number, view: ViewName | 'current', aspect: number, options: PlayOptions & { key?: string } = {}, white = false): CameraPose | null {
-    const base = view === 'current' ? this.host.rig.pose() : this.namedPose(view, aspect);
+  framePose(source: PlaySource, fraction: number, view: ViewName | 'current' | CameraPose, aspect: number, options: PlayOptions & { key?: string } = {}, white = false): CameraPose | null {
+    const base = typeof view === 'object' ? view : view === 'current' ? this.host.rig.pose() : this.namedPose(view, aspect);
     const background = white ? new THREE.Color(1, 1, 1) : this.host.ink().background;
     const name = typeof source === 'string' ? source : options.key;
     const key = name ? JSON.stringify([name, options.length ?? null, this.lookFrom(base, aspect, background)]) : '';

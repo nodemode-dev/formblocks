@@ -23,6 +23,50 @@
   outline: none;
 }
 
+.fb-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fb-frame[hidden] { display: none; }
+
+.fb-frame-box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  box-shadow: 0 0 0 var(--line-w) var(--view-frame), 0 0 0 100vmax var(--view-frame-shade);
+}
+
+.fb-frame-box[data-free] { box-shadow: none; }
+
+.fb-frame-thirds,
+.fb-frame-centre {
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: 0.55;
+}
+
+.fb-frame-box[data-thirds] > .fb-frame-thirds,
+.fb-frame-box[data-centre] > .fb-frame-centre { display: block; }
+
+.fb-frame-thirds::before,
+.fb-frame-thirds::after,
+.fb-frame-centre::before,
+.fb-frame-centre::after {
+  content: '';
+  position: absolute;
+  border: 0 solid var(--view-frame);
+}
+
+.fb-frame-thirds::before { inset: 0 33.333%; border-width: 0 var(--line-w); }
+.fb-frame-thirds::after { inset: 33.333% 0; border-width: var(--line-w) 0; }
+.fb-frame-centre::before { inset: 0 50%; border-left-width: var(--line-w); }
+.fb-frame-centre::after { inset: 50% 0; border-top-width: var(--line-w); }
+
 .fb-view-host:not([data-layout='single']) .fb-view-canvas {
   box-shadow: inset 0 0 0 var(--line-w) var(--accent-color);
 }

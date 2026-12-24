@@ -4,6 +4,7 @@ import type { SceneStats } from './model-scene';
 import { pathTrace, type TraceProgress, type TraceSpec } from './path-trace';
 import { drawPicture, type PictureHost, type PictureSpec } from './picture';
 import { Player, type PlayOptions, type PlaySource } from './player';
+import { sceneSettled } from './scene-link';
 
 export interface PlayFrameSpec extends PictureSpec {
   /** `key` names a plan maker, so that the frames of one video share one plan. */
@@ -68,12 +69,12 @@ export function whenExtras(fn: (x: ViewExtras) => void): void {
 export function bindExtras(host: ExtrasHost): ViewExtras {
   const player = new Player(host);
   const extras: ViewExtras = {
-    picture: (spec) => drawPicture(host, spec),
-    render: (spec, progress, signal) => pathTrace(host, spec, progress, signal),
+    picture: (spec) => sceneSettled().then(() => drawPicture(host, spec)),
+    render: (spec, progress, signal) => sceneSettled().then(() => pathTrace(host, spec, progress, signal)),
     player,
     playFrame(spec) {
       const view = spec.view ?? 'current';
-      const pose = player.framePose(spec.play.kind, spec.play.at, view, spec.width / spec.height, spec.play, spec.background !== 'scene');
+      const pose = player.framePose(spec.play.kind, spec.play.at, spec.pose ?? view, spec.width / spec.height, spec.play, spec.background !== 'scene');
       return drawPicture(host, { ...spec, step: 'all', pose: pose ?? spec.pose ?? null }).finally(() => player.afterFrame());
     },
     size: () => host.size(),
