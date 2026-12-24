@@ -13,12 +13,12 @@
 .ar-frame { position: absolute; top: 0; left: 0; box-sizing: border-box; border: var(--line-w) dashed var(--accent-color); border-radius: var(--radius); background: var(--accent-color-dim); cursor: grab; touch-action: none; transition: transform var(--transition-fast); }
 .ar-frame:hover { border-style: solid; }
 .ar-frame:focus-visible { outline: var(--focus-w) solid var(--accent-color); outline-offset: var(--focus-offset); }
-.ar-frame[data-held="yes"] { z-index: 1; border-style: solid; cursor: grabbing; transition: none; }
+.ar-frame[data-held="yes"] { z-index: var(--z-raised); border-style: solid; cursor: grabbing; transition: none; }
 .ar-name { position: absolute; bottom: calc(100% + var(--space-1)); left: 0; display: inline-flex; align-items: center; column-gap: var(--space-1); height: var(--ctl-sm); padding: 0 var(--space-2); border: var(--line-w) solid var(--accent-line); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text-primary); font-size: var(--fs-11); font-weight: var(--fw-medium); white-space: nowrap; visibility: hidden; pointer-events: none; }
 .ar-name .ui-icon { width: var(--icon-sm); height: var(--icon-sm); color: var(--accent-color); }
 .ar-frame[data-name="below"] > .ar-name { top: calc(100% + var(--space-1)); bottom: auto; }
 .ar-frame[data-end="yes"] > .ar-name { left: auto; right: 0; }
-.ar-frame:is(:hover, :focus-visible, [data-held="yes"]) { z-index: 1; }
+.ar-frame:is(:hover, :focus-visible, [data-held="yes"]) { z-index: var(--z-raised); }
 .ar-frame:is(:hover, :focus-visible, [data-held="yes"]) > .ar-name { visibility: visible; }
 .ar-hide { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm); padding: 0; border: var(--line-w) solid var(--line-2); border-radius: 50%; background: var(--surface-2); color: var(--text-primary); cursor: pointer; transform: translate(25%, -25%); }
 .ar-hide::before { content: ""; position: absolute; inset: calc(var(--space-2) * -1); }
