@@ -1,5 +1,7 @@
 .ui-hud > .ui-selbar-room { position: absolute; top: var(--hud-pad); left: var(--hud-pad); right: var(--hud-pad); height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(var(--beside), 1fr); align-items: start; --beside: 90px; pointer-events: none; }
 :root[data-cube="off"] .ui-selbar-room { --beside: 0px; }
+[dir="rtl"] .ui-hud > .ui-selbar-room { direction: ltr; }
+[dir="rtl"] .ui-selbar-room > * { direction: rtl; }
 .ui-hud:has(> .ui-hud-path:not([hidden])) > .ui-selbar-room { top: calc(var(--hud-pad) + var(--ctl-md) + var(--space-3)); }
 .ui-hud:has(> .ui-build-panel:not([hidden])) > .ui-selbar-room { left: calc(var(--cell-w) * 4 + var(--hud-pad) * 2); }
 .ui-app:not([data-workspace="build"]) .ui-selbar-room, .ui-app:is([data-workspace="animate"], [data-workspace="manual"]) .ui-hud-angle { display: none; }

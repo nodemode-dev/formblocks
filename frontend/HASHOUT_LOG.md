@@ -58,6 +58,14 @@ Why the window is the way it is. Newest entry first.
 - Under 15 wide the studs are four fifths as large and the two short back edges go: at 16 px they closed the top into a white lump. At 9 wide, the smallest used, the side has no tone. A form with plain dots for studs was tried there and read as a face or a crown.
 - Icons in menus, the workspace switch, the step strip's tools and the views button are drawn at 20 px, since a brick with a mark beside it needs the pixels. The buttons keep their size.
 - A favourite is a flame, filled in the accent when on. The class is still `pal-star-fill` and the names in code still say star, as do the settings and the S key.
+## Text that can be read in the dark, black and light themes · 0.35.0 (src/styles/tokens.css, src/styles/controls.css, src/styles/tool-rail.css, src/styles/dock-panels.css, src/styles/doc-tabs.css, src/styles/workspaces.css, src/ui/palette/colour-palette.css)
+
+- Measured over every word in the Build workspace: muted text stood at 3.3 to 3.7 to 1 in Dark and Light, the word on the chosen tool at 1.65 to 1 in Light with the orange accent. All of it is 4.5 to 1 or better now in FORM-DARK, Dark and Light, with the orange and the violet accent.
+- Accent coloured words and icons use `--accent-ink`, which leans to the text colour; `--accent-color` stays for fills, lines and focus rings. In Light the ink holds less of the accent, because no light orange can be read on paper.
+- `--view-grid-strong` followed `--text-muted`, so it got values of its own in Dark and Light: the grid under the model looks as it did.
+- The family's other themes keep the family's own colours. A quick measurement found some text below 4.5 to 1 in 22 of them, mostly the muted colour; that is the family's palette to change.
+- The grid step list had a sentence with another maker's product name in it. It has five plain sentences now, in `ux-strings.ts`.
+
 ## Panels that say what to do and what a number means · 0.35.0 (src/ui/details.ts, src/ui/model-tree.ts, src/ui/palette/*, src/styles/details.css, src/styles/tree.css, src/styles/tokens.css)
 
 - Details had six rows of bare numbers. A unit at the end of the row and one line of explanation that follows the pointer or the focus cost 28 pixels; the panel's first and greatest height grew by one row for it. When the panel is too short for the line (a size container query) the rows' tooltips say the same.

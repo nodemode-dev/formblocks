@@ -16,6 +16,13 @@ export const UX = {
   } as Record<string, string>,
   rules: {
     grid: 'Grid',
+    gridNotes: {
+      stud: 'One stud across, one plate up and down.',
+      plate: 'Half a stud across, one plate up and down.',
+      quarter: 'A quarter of a stud across, half a plate up and down.',
+      fine: 'One LDU every way, a twentieth of a stud.',
+      free: 'No steps: parts go exactly where you put them.',
+    } as Record<string, string>,
     angle: 'Angle',
     title: 'Building rules',
     hint: 'What parts may do while you build',

@@ -2,7 +2,7 @@
 .ui-wsw-btn { display: inline-flex; align-items: center; justify-content: center; column-gap: calc(var(--space-1) + var(--hair-gap)); height: 100%; min-width: 0; padding: 0 var(--space-3); border: 0; border-radius: var(--radius); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-12); font-weight: var(--fw-medium); white-space: nowrap; cursor: pointer; transition: background-color var(--transition-fast), color var(--transition-fast); }
 .ui-wsw-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
 .ui-wsw-btn.is-on { background: var(--accent-soft); color: var(--text-primary); box-shadow: inset 0 0 0 var(--line-w) var(--accent-line); }
-.ui-wsw-btn.is-on .ui-icon { color: var(--accent-color); }
+.ui-wsw-btn.is-on .ui-icon { color: var(--accent-ink); }
 .ui-wsw-btn:focus-visible { outline: var(--focus-w) solid var(--accent-color); outline-offset: 0; }
 .ui-wsw-btn .ui-icon { width: var(--icon-lg); height: var(--icon-lg); }
 .ui-app[data-tight~="small"] .ui-topbar .ui-wsw-btn:not(.is-on) .ui-wsw-name { display: none; }

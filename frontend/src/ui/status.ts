@@ -50,7 +50,7 @@ function menuButton(cls: string, glyph: string, name: string, list: () => RowAct
 }
 
 const gridItems = (): RowAction[] => GRID_STEPS.map((g) => ({
-  id: g, label: T.gridSteps[g] ?? g, icon: settings.value.grid_step === g ? 'check' : 'blank', note: T.gridHints[g] ?? '', on: settings.value.grid_step === g,
+  id: g, label: T.gridSteps[g] ?? g, icon: settings.value.grid_step === g ? 'check' : 'blank', note: UX.rules.gridNotes[g] ?? '', on: settings.value.grid_step === g,
   run: () => { void runCommand('grid.step', { step: g }).then(() => settings.refresh()); },
 }));
 

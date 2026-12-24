@@ -160,7 +160,6 @@ export const S = {
     snap: { title: 'Snap', summary: 'Let parts seat on each other\'s studs. With it off, parts follow the grid only.', on: 'Snap on', off: 'Snap off' },
     grid: { title: 'Next Grid Step', summary: 'The size of a move when a part does not seat: Stud, Plate, Quarter, Fine or Free.' },
     gridPrev: { title: 'Previous Grid Step', summary: 'Go back one grid step: Free, Fine, Quarter, Plate, then Stud.' },
-    gridHints: { stud: 'Moves of 20 LDU across, one plate up and down', plate: 'Moves of 10 LDU across, half a stud, one plate up and down', quarter: 'Moves of 5 LDU across, a quarter of a stud (half a Nanoblock stud), and 4 LDU up and down', fine: 'Moves of 1 LDU every way', free: 'No rounding: parts go exactly where they are put; arrow keys move 1 LDU' } as Record<string, string>,
     gridMenu: 'Grid step: click to choose Stud, Plate, Fine or Free',
     floor: { title: 'Floor', summary: 'Let the ground stop parts. Off, a turn is never lifted and parts may go below the ground. Parts stopping each other is Overlap, and ball sockets stopping a ball is Limits.', on: 'Floor on', off: 'Floor off' },
     limits: { title: 'Ball Socket Limits', summary: 'Hold a ball to what its friction socket allows: 35 degrees either way while level, upright through the slot. A turn past that stops in the warning colour and the status bar says why. Off, a ball turns freely in its socket; Floor and Overlap still apply.', on: 'Limits on', off: 'Limits off' },
