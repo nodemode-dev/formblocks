@@ -35,6 +35,7 @@ The engine binds 127.0.0.1 only: if `FORMBLOCKS_HOST` names any other address it
 | `setup/` | install and boot scripts |
 | `skills/` | the agent skill packs `formblocks-harness`, `formblocks-driving` and `formblocks-manual` |
 | `android/` | the Android shell: a WebView over the engine run by Chaquopy · see [[Android]] |
+| `ios/` | the iPhone and iPad shell, put together by `./formblocks ios` on a Mac · see [[iOS]] |
 | `spec/` | the functional specification the app is written from |
 | `docs/` | the manual, the agent dock page, how FormBlocks came from the family's template, the release |
 
@@ -42,7 +43,7 @@ The data folder holds the settings, the open model, the fetched library and its 
 
 ## Commands
 
-`./formblocks help` prints them: boot (also `dev` and no argument), `install [--lite]`, `install-desktop`, `backend`, `frontend`, `build`, `serve`, `freeze` (the engine as a PyInstaller onedir, written into src-tauri/engine by the build), `desktop dev|build`, `doctor`, `mcp`, `cli`, `agents sync|check|status|install [--dry-run]`, the five agent program arms `claude`, `codex`, `cursor`, `antigravity` and `grok` (each with `--print-config`), `clean [--all]`, `version` and `help`. The README has the full table, and [[Getting-Started]] the short version.
+`./formblocks help` prints them: boot (also `dev` and no argument), `install [--lite]`, `install-desktop`, `backend`, `frontend`, `build`, `serve`, `freeze` (the engine as a PyInstaller onedir, written into src-tauri/engine by the build), `desktop dev|build`, `doctor`, `ios` (the iPhone and iPad app, on a Mac), `mcp`, `cli`, `agents sync|check|status|install [--dry-run]`, the five agent program arms `claude`, `codex`, `cursor`, `antigravity` and `grok` (each with `--print-config`), `clean [--all]`, `version` and `help`. The README has the full table, and [[Getting-Started]] the short version.
 
 ## Before a pull request
 
@@ -60,4 +61,4 @@ CI also runs the engine's tests (`pytest tests` in `backend`, the window authori
 
 `./formblocks install-desktop` checks the toolchain, `./formblocks desktop dev` runs the shell and `./build_app` builds and installs it. The bundle takes its icons from `src-tauri/icons`, made from the owner's art in `assets/`. The desktop app keeps the engine port it was given in a file named engine-port.txt in its own local data folder and asks for the same port at the next start, and the licence texts of what it bundles ship with it. formcompiler builds and releases the desktop app for macOS, Windows and Linux. The runs recorded in this repository are Linux x64 ones (a deb, an rpm and an AppImage, built through formcompiler's own calls): each frozen engine started, the window drew under a virtual display with software WebGL and opened the sample car, and closing it ended every process. Several releases' changelogs still list the desktop app on macOS and Windows as not run here. A start that fails shows the engine's reason in a dialog and ends the app; the same reasons print as one `formblocks-start-error:` line from the engine.
 
-Nothing in this repository pushes, signs or publishes a release. The family's compiler, formcompiler, builds each release from `apps/formblocks.json` after `ci.yml` has passed on a `compile_vX.Y.Z` branch, and an owner publishes it. `docs/RELEASE.md` lists the version sites a release bumps by hand and says what formcompiler runs; [[Releasing]] has the whole flow, including the experimental Android extra.
+Nothing in this repository pushes, signs or publishes a release. The family's compiler, formcompiler, builds each release from `apps/formblocks.json` after `ci.yml` has passed on a `compile_vX.Y.Z` branch, and an owner publishes it. `docs/RELEASE.md` lists the version sites a release bumps by hand and says what formcompiler runs; [[Releasing]] has the whole flow, including the experimental Android extra. The iOS app is in no release: a person builds it from this repository.

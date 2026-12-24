@@ -10,7 +10,7 @@ FormBlocks' models are LDraw files, and its parts are LDraw part files. Two engi
 | `backend/app/ldraw/model_file.py` | `read_model_file`, `new_model_file`, `write_model_file`: a model with its submodels, as `.ldr`, `.mpd` or the `.fblk` project |
 | `backend/app/ldraw/mpd.py` | Multi-part documents: `0 FILE` sections, names, which submodels are reachable |
 | `backend/app/ldraw/steps.py`, `bfc.py`, `colours.py`, `colour_table.py` | Steps, back-face culling, colours and the library's colour table (`LDConfig.ldr`) |
-| `backend/app/ldraw/formblocks.py` | FormBlocks' own meta lines (hidden parts, saved views, pivots, the manual layout), which other programs ignore |
+| `backend/app/ldraw/formblocks.py` | FormBlocks' own meta lines (hidden parts, cameras, lights and scene settings, animations and camera paths, pivots, the manual's look and layout), which other programs ignore |
 | `backend/app/mesh/flatten.py`, `walk.py`, `transforms.py`, `piece.py` | Walking a part's sub-files and flattening them with their transforms |
 | `backend/app/mesh/mesh.py`, `codec.py`, `finish.py`, `shared.py` | `PartMesh`, its byte layout, surface finishes, shared pieces |
 | `backend/app/mesh/cache.py`, `cachekey.py` | The mesh cache in the data folder, keyed by the library update |
@@ -27,7 +27,7 @@ When the window needs a part, the engine flattens it once (the walk also finds i
 ## The contract
 
 1. Unknown lines in a model are kept and written back; nothing in a file is dropped silently.
-2. FormBlocks' own data goes in its meta lines; `.ldr` and `.mpd` saves stay readable by other LDraw programs (hidden parts are left out of them, pivots and the manual layout are kept since v0.26.0).
+2. FormBlocks' own data goes in its meta lines; `.ldr` and `.mpd` saves stay readable by other LDraw programs (hidden parts, the grid, the plan and the parts bin are left out of them; cameras, lights, scene settings, animations, camera paths, pivots and the manual are kept). A model that uses none of the newer things is written byte for byte as before.
 3. A change to the mesh layout bumps its version in `backend/app/mesh/FORMAT.md` and the cache key, and the window's reader changes with it.
 4. Texture numbers after the points of a triangle or quad line are kept when written back (v0.26.0).
 

@@ -1,6 +1,6 @@
 # Agents and MCP
 
-FormBlocks is built to be driven by agent programs as well as by a person. The window, the command line and the MCP server all reach the same engine and the same command catalogue (about 184 engine commands; `agents/manifest.json` lists 191 MCP tools, 54 of them read-only and 88 that wait for the person's answer), so what an agent does shows in the window at once and can be undone with Undo.
+FormBlocks is built to be driven by agent programs as well as by a person. The window, the command line and the MCP server all reach the same engine and the same command catalogue (233 engine commands in v0.36.0; `agents/manifest.json` lists every MCP tool, and which only read and which wait for the person's answer), so what an agent does shows in the window at once and can be undone with Undo.
 
 ## Layout
 
@@ -50,6 +50,17 @@ Preferences, Providers (also Edit, Providers...) chooses a language model: OpenC
 ## What an agent can ask for
 
 Everything the window does is a command, and `./formblocks cli commands` lists them. Three groups arrived in 0.7.0. `camera.get`, `camera.set`, `camera.view`, `camera.fit`, `camera.orbit`, `camera.pan`, `camera.zoom` and `camera.projection` move the view and never ask, because they change no model. `views.save`, `views.list`, `views.goto`, `views.rename`, `views.move` and `views.delete` keep named views; saving, renaming, moving and deleting are changes with one undo step each. `keys.list`, `keys.set` and `keys.reset` read and change the window's keys. `part.hidden` lists the hidden parts, and `picture.save` and `picture.steps` take `saved` to draw from a saved view. The driving skill's `camera-and-views` and `window-keys` pages say how.
+
+Since v0.32.0 to v0.35.0 an agent can also do what the newer workspaces do:
+
+| Area | Commands |
+|---|---|
+| Animations | `anim.*` for clips, own types and presets, `path.*` for camera paths; `play.start`, `play.frame`, `play.frames` and `manual.make` take a saved `animation` by name |
+| Scene | `scene.*`, `lights.*` with `lights.setup` for the ready-made lighting, `cameras.*`; `picture.save`, `picture.steps`, `picture.render` and `play.frame` take a `camera` |
+| Manuals | `manual.preview`, `manual.look`, `manual.look_set`, `manual.step_layout`, `manual.step_view`, `manual.detail_*`, `manual.note_*`, `manual.formdesign_status`, `manual.open_in_formdesign` |
+| The window | `workspace.show`, `workspace.export`, `workspace.import` |
+
+Places are in LDraw axes; many answers also carry a `scene` block with the same places in the view's axes. `./formblocks cli commands anim` prints one area with every parameter.
 
 ## What an agent cannot do
 
