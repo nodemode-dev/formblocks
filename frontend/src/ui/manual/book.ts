@@ -1,6 +1,7 @@
 import { api, type RunAnswer } from '../../io/api';
 import { live } from '../../io/live';
 import { docStore } from '../doc-store';
+import { translated } from '../i18n';
 import { noticeError } from '../notice';
 import { onWorkspace, workspace } from '../workspaces';
 import { forget, forgetAll, setDrawing, want } from './artist';
@@ -153,7 +154,7 @@ class Book {
 
   async loadStyles(): Promise<void> {
     try {
-      this.styles = ((await api.run('manual.styles', {})).result as { styles: StyleCard[] }).styles;
+      this.styles = translated(((await api.run('manual.styles', {})).result as { styles: StyleCard[] }).styles, (x) => x.custom);
       this.tell('look');
     } catch (err) {
       noticeError(err);

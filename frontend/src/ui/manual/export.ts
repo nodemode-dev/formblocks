@@ -7,6 +7,7 @@ import { docStore } from '../doc-store';
 import { el, q, setClass, setDisabled, setHidden, setText, store, stored } from '../dom';
 import { findFormDesign, formDesign, formDesignLine, onFormDesign, openInFormDesign } from '../formdesign-status';
 import { FD } from '../formdesign-strings';
+import { translated } from '../i18n';
 import { icon } from '../icons';
 import { notice } from '../notice';
 import { panelRow, panelSection, selectField, toggleField } from '../panel-parts';
@@ -101,7 +102,7 @@ export function exportBox(): HTMLElement {
       list.push(...((await api.run('anim.list', {})).result as { animations: Array<{ name: string }> }).animations.map((a) => ({ value: a.name, label: a.name })));
     } catch { void 0; }
     try {
-      list.push(...((await api.run('play.kinds', {})).result as { kinds: Array<{ id: string; name: string }> }).kinds.map((k) => ({ value: k.id, label: k.name })));
+      list.push(...translated(((await api.run('play.kinds', {})).result as { kinds: Array<{ id: string; name: string }> }).kinds).map((k) => ({ value: k.id, label: k.name })));
     } catch { void 0; }
     film.setOptions([{ value: '', label: T.animationNone }, ...list]);
     const was = kept().animation;

@@ -628,7 +628,7 @@ export const S = {
     layout: {
       note: 'Automatic follows the model\'s own steps. Manual starts from them and keeps your changes in the model file: drag parts between steps, pull parts out with a guide line, build a submodel on pages of its own, and set each page. The model\'s steps never change.',
       mode: 'Mode',
-      modes: { auto: 'Automatic', manual: 'Manual' } as Record<string, string>,
+      modes: { auto: 'Automatic', manual: 'By hand' } as Record<string, string>,
       reset: 'Start Again',
       resetNote: 'Start the manual layout again from the model\'s own steps',
       step: 'Step {n}',

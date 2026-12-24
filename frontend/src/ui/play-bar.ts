@@ -13,6 +13,7 @@ import { awake } from './awake';
 import { commands, keyLabel, type WindowCommand } from './commands';
 import { docStore } from './doc-store';
 import { el, q, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
+import { translated } from './i18n';
 import { icon } from './icons';
 import { notice, noticeError } from './notice';
 import { writeVideo } from './picture-core';
@@ -164,7 +165,7 @@ function startPlay(kind?: PlayKind, exact: PlayOptions = {}): void {
 async function loadKinds(): Promise<void> {
   if (kinds.length || !bar) return;
   try {
-    kinds = ((await api.run('play.kinds', {})).result as { kinds: Kind[] }).kinds;
+    kinds = translated(((await api.run('play.kinds', {})).result as { kinds: Kind[] }).kinds);
   } catch {
     kinds = PLAY_KINDS.map((id) => ({ id, name: id, description: '' }));
   }

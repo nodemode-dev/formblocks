@@ -7,6 +7,7 @@ import { commands } from '../commands';
 import { docStore } from '../doc-store';
 import { noticeAction, noticeError } from '../notice';
 import { runFor, undo } from '../run';
+import { translated } from '../i18n';
 import { fill } from '../strings';
 import { guessLength, layoutOf, tenth, typeOf, type Layout } from './time';
 
@@ -252,8 +253,8 @@ async function askSources(id: string): Promise<void> {
 async function loadTypes(): Promise<void> {
   try {
     const got = (await api.run('anim.types')).result as { kinds: KindInfo[]; types: CustomType[]; model_types: CustomType[]; normal: Recipe };
-    kinds = got.kinds;
-    types = got.types;
+    kinds = translated(got.kinds);
+    types = translated(got.types, (x) => !x.builtIn);
     guests = got.model_types;
     normal = got.normal;
     tell('library', 'anim');
@@ -262,7 +263,7 @@ async function loadTypes(): Promise<void> {
 
 async function loadPresets(): Promise<void> {
   try {
-    presets = ((await api.run('anim.presets')).result as { presets: AnimationPreset[] }).presets;
+    presets = translated(((await api.run('anim.presets')).result as { presets: AnimationPreset[] }).presets, (x) => !x.builtIn);
     tell('library');
   } catch (err) { noticeError(err); }
 }

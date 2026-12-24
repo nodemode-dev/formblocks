@@ -7,7 +7,7 @@ export const SC = {
       'built-in': 'Built-in',
       'three-point': 'Three point',
       'soft-studio': 'Soft studio',
-      'window-light': 'Window',
+      'window-light': 'Window light',
       sunset: 'Sunset',
       'top-light': 'Top light',
       night: 'Night',

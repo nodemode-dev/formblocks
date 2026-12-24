@@ -539,7 +539,7 @@ A picture is always drawn by the open window. A command line or an agent program
 
 The **Scene** workspace (Ctrl+2, since 0.33.0) lights the model and keeps the best views of it. Your parts do not change.
 
-**Ready-made lighting.** One press on a card lights the model, whatever its size: **Built-in**, **Three point**, **Soft studio**, **Window**, **Sunset**, **Top light**, **Night** and **Stage**. It replaces the lights you have, as one change that Ctrl+Z takes back.
+**Ready-made lighting.** One press on a card lights the model, whatever its size: **Built-in**, **Three point**, **Soft studio**, **Window light**, **Sunset**, **Top light**, **Night** and **Stage**. It replaces the lights you have, as one change that Ctrl+Z takes back.
 
 **Lights of your own.** **Bulb** shines every way, **Spot** makes a cone, and **Sun** is even light from one side. A new light stands above and in front of the model, aimed at its middle. It shows in the 3D view as a round mark in its own colour: drag the mark or its arrows, and drag its target onto the part to light. Esc during a drag puts it back. The panel at the right sets **Brightness** (50 lights a white surface fully), **Colour** (seven swatches or any colour), **Cone width**, **Softness** and **Shadow**. Under **Where it stands** a round pad shows the model from above: drag the dot round it, and set **Height** and **Distance**. **Aim at selected part** points the light at what you selected, and **Exact place** takes numbers. The eye in the list turns a light on and off. A model holds up to 32 lights.
 
@@ -567,7 +567,7 @@ The **Manual** workspace (Ctrl+4, Ctrl+Shift+M, the button on the step strip, or
 
 **The other groups** at the right set the picture (scale, how much of the page it fills, flat or shaded, perspective, fading of earlier steps), the parts box (pictures or names, place, sizes, columns, part numbers), the step number, the outline of new parts with a pale halo that shows on parts of the same colour, insertion arrows, the page (shape, steps a page, margins, corners, page number), the cover and title, and colours and lettering. A group that differs from the style says **Changed** and has a **Reset**.
 
-**Steps of the manual only.** The **Steps** tab beside **Pages** switches between **Automatic** (the model's own steps) and **Manual** (since 0.26.0). In Manual, drag parts onto another step, move steps up and down, start a **New page**, set **Steps a page**, leave out a **Parts box**, pull chosen parts out along a direction with an arrow, and give a submodel pages of its own before the step it goes into. The model's own steps never change, and **Start Again** returns to them.
+**Steps of the manual only.** The **Steps** tab beside **Pages** switches between **Automatic** (the model's own steps) and **By hand** (since 0.26.0). By hand, drag parts onto another step, move steps up and down, start a **New page**, set **Steps a page**, leave out a **Parts box**, pull chosen parts out along a direction with an arrow, and give a submodel pages of its own before the step it goes into. The model's own steps never change, and **Start Again** returns to them.
 
 **Saving.** Each way writes a folder named after the manual, shows its progress and can be stopped.
 

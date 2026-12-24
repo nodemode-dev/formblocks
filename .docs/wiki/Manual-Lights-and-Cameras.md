@@ -6,7 +6,7 @@ Press **Scene** in the top bar, or Ctrl+2.
 
 ## Light the model with one click
 
-Under **Ready-made lighting**, press a card: **Built-in**, **Three point**, **Soft studio**, **Window**, **Sunset**, **Top light**, **Night** or **Stage**. It fits a model of any size.
+Under **Ready-made lighting**, press a card: **Built-in**, **Three point**, **Soft studio**, **Window light**, **Sunset**, **Top light**, **Night** or **Stage**. It fits a model of any size.
 
 It replaces the lights you had. Ctrl+Z brings them back, and **Built-in** is the light FormBlocks starts with.
 

@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The engine's names in every language · 0.36.0 (src/ui/i18n.ts, src/ui/animate/studio.ts, src/ui/play-bar.ts, src/ui/manual/book.ts, src/ui/manual/export.ts, src/ui/palette/strings.ts)
+
+- Animation types, presets and manual styles come from the engine in English, which is what an agent reads. `translated` turns them where they arrive, so the library, its search, the timeline and the tooltips have the same word. A type, preset or style a person made is left as it is.
+- Texts put together in code (`3 parts`, `Folder Wheels, 3 parts, open`) never matched a table. They are now sentences with places in them, looked up when they are needed, because the tables are loaded after this file.
+- Two words had one key and two meanings: Manual is a workspace and was the way of ordering steps, now By hand; Window is a menu and was a lighting, now Window light.
+
 ## The buttons over the view, and moving them · 0.35.0 (src/ui/arrange/, src/view/spot.ts, src/ui/view-tools.ts, src/styles/arrange.css, src/styles/selection-bar.css, src/view/viewport.css)
 
 - They came from five pieces of work and met on a phone. The owner asked for the bar on top, the cube below it, and places a person can change. First places are plain CSS and follow `data-room`, the width of the view, because a tablet with both columns open has a phone's room in its middle.
