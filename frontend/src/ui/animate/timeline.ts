@@ -11,7 +11,7 @@ import { bindDrop } from './drag';
 import { moveIcon, moveName, scopeName, time, typeIcon } from './names';
 import { linkSpeed, setLinkSpeed, setLoop } from './player-link';
 import { headAt, onStage, playFrom, playing, recording, seek, staged, stopStage, toggle } from './stage';
-import { addMove, canRemove, canSplit, choose, duplicateAnimation, duplicatePick, edit, editClip, editMove, freeStart, layout, moveClip, nameOf, onStudio, openAnimation, removeAnimation, removePick, show, splitPick, studio, type Pick } from './studio';
+import { addMove, canRemove, canSplit, choose, duplicateAnimation, duplicatePick, edit, editClip, editMove, follow, freeStart, layout, moveClip, nameOf, onStudio, openAnimation, removeAnimation, removePick, show, splitPick, studio, type Pick } from './studio';
 import { secs, tenth, type Slot } from './time';
 
 export interface TimelineActions { library(): void; newOne(): void; rename(): void; video(): void }
@@ -53,6 +53,7 @@ export function mountTimeline(host: HTMLElement, acts: TimelineActions): void {
   let fit = true;
   let width = 0;
   let slots: Slot[] = [];
+  let whole = 0;
   let drag: Drag | null = null;
   const x = (t: number): number => PAD + t * scale;
   const place = (n: HTMLElement, from: number, long: number): void => {
@@ -74,7 +75,7 @@ export function mountTimeline(host: HTMLElement, acts: TimelineActions): void {
   };
 
   const clock = (): void => {
-    const total = layout().total;
+    const total = whole;
     setText(q(tl.middle, '.an-clock b'), secs(headAt()));
     setText(q(tl.middle, '.an-clock span'), ` / ${time(total)}`);
     head.style.transform = `translateX(${x(headAt()).toFixed(1)}px)`;
@@ -87,6 +88,7 @@ export function mountTimeline(host: HTMLElement, acts: TimelineActions): void {
     setAttr(play, 'aria-label', on ? S.play.pause : S.play.play);
     setDisabled(get('stop'), !staged());
     setClass(tl.node, 'is-recording', recording());
+    speed.value = SPEEDS.find((v) => Number(v) >= linkSpeed()) ?? '4';
     if (on && !drag) {
       const left = tl.tracks.scrollLeft;
       const px = x(headAt());
@@ -99,6 +101,7 @@ export function mountTimeline(host: HTMLElement, acts: TimelineActions): void {
     const a = studio.anim;
     const now = layout();
     slots = now.clips;
+    whole = now.total;
     const total = Math.max(1, now.total);
     width = tl.tracks.clientWidth || width;
     if (fit && width && (!drag || drag.kind === 'head')) scale = Math.min(SCALE_MOST, Math.max(1, (width - PAD * 2) / total));
@@ -310,6 +313,7 @@ export function mountTimeline(host: HTMLElement, acts: TimelineActions): void {
       const was = d.slots.find((o) => o.id === d.id);
       if (!c || !was) return;
       c.length = tenth(Math.min(600, Math.max(0.2, (snap(was.end + by, d) - was.end + was.play) * c.speed)));
+      follow(d.base, next);
     } else {
       const m = next.camera.find((o) => o.id === d.id);
       const from = d.base.camera.find((o) => o.id === d.id);

@@ -2,7 +2,7 @@ export const AN = {
   library: {
     title: 'Library',
     tabs: { types: 'Types', presets: 'Presets' },
-    search: 'Search the library',
+    search: 'Search',
     none: 'Nothing here is called that.',
     mine: 'My types',
     came: 'From this model',
@@ -78,7 +78,7 @@ export const AN = {
     useNote: 'Select parts in the 3D view, then press the button.',
     time: 'Time',
     length: 'Length',
-    auto: 'Automatic length',
+    auto: 'Automatic',
     speed: 'Speed',
     before: 'Wait before',
     after: 'Wait after',

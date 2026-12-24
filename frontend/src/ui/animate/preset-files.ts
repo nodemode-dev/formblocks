@@ -99,7 +99,8 @@ class PresetDialog extends Dialog {
   }
 
   ask(): void {
-    this.name.value = studio.anim?.name ?? '';
+    const own = studio.anim?.name ?? '';
+    this.name.value = studio.presets.some((p) => p.builtIn && p.name.toLowerCase() === own.toLowerCase()) ? fill(AN.timeline.copyName, { name: own }) : own;
     this.about.value = this.held()?.description ?? '';
     this.paint();
     this.open(this.name);

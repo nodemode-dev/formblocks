@@ -145,12 +145,31 @@ export function flush(): Promise<void> {
   return saving;
 }
 
+const TOUCH = 0.12;
+
+/** Camera moves that began or ended where a clip did still do after the clips changed; left alone when they would then meet. */
+export function follow(before: Animation, next: Animation): void {
+  if (!before.camera.length || !same(before.camera, next.camera) || same(before.clips, next.clips)) return;
+  const was = layoutOf(before, ownLength).clips;
+  const now = new Map(layoutOf(next, ownLength).clips.map((s) => [s.id, s]));
+  const moved = next.camera.map((m) => {
+    const stop = m.start + m.length;
+    const first = was.find((s) => Math.abs(s.start - m.start) < TOUCH);
+    const last = was.filter((s) => Math.abs(s.end - stop) < TOUCH && now.has(s.id)).pop();
+    const start = (first && now.get(first.id)?.start) ?? m.start;
+    const end = (last && now.get(last.id)?.end) ?? start + m.length;
+    return { ...m, start: tenth(start), length: tenth(end - start >= 0.3 ? end - start : m.length) };
+  }).sort((a, b) => a.start - b.start);
+  if (moved.every((m, i) => i === 0 || m.start >= (moved[i - 1]?.start ?? 0) + (moved[i - 1]?.length ?? 0) - TOUCH)) next.camera = moved;
+}
+
 /** Changes the open animation at once in the window; the engine keeps it a moment later as one undo step. */
 export function edit(fn: (a: Animation) => void): void {
   if (!anim) return;
   const next = clone(anim);
   fn(next);
   if (same(next, anim)) return;
+  follow(anim, next);
   anim = next;
   dirty = anim.clips.length > 0;
   window.clearTimeout(timer);

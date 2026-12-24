@@ -1,6 +1,7 @@
 import type { Animation } from '../../view/anim-types';
-import { docStore } from '../doc-store';
 import { viewExtras } from '../../view/extras';
+import type { Sequence } from '../../view/sequence';
+import { docStore } from '../doc-store';
 import { onWorkspace } from '../workspaces';
 import { bindHosts, tellPath, tellPlayhead } from './hosts';
 import * as link from './player-link';
@@ -24,7 +25,7 @@ export const playing = (): boolean => link.linkStatus().playing;
 export const staged = (): boolean => link.linkStatus().on;
 export const recording = (): boolean => link.linkStatus().recording;
 
-export const sequence = (): link.Sequence => ({ animation: studio.anim as Animation, types: [...studio.types, ...studio.guests], paths: studio.paths, views: studio.views.filter((v) => v.scene) });
+export const sequence = (): Sequence => ({ animation: studio.anim as Animation, types: [...studio.types, ...studio.guests], paths: studio.paths, views: studio.views.filter((v) => v.scene) as unknown as Sequence['views'] });
 
 export function playFrom(seconds: number): void {
   if (!studio.anim?.clips.length || !hasParts() || recording()) return;
@@ -66,11 +67,12 @@ export function previewType(type: string): void {
 const measured = new Map<string, number>();
 let measuredAt = -1;
 bindMeasure((clip) => {
-  if (!studio.anim || !viewReady()) return null;
+  if (!studio.anim) return null;
   if (measuredAt !== docStore.state.revision || measured.size > 500) { measured.clear(); measuredAt = docStore.state.revision; }
   const key = JSON.stringify([clip.type, clip.scope, recipeOf(clip.type)]);
   const held = measured.get(key);
   if (held !== undefined) return held;
+  if (!viewReady()) return null;
   const found = link.ownSeconds(sequence(), clip);
   if (found !== null) measured.set(key, found);
   return found;
