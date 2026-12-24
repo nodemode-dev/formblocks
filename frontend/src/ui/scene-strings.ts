@@ -89,8 +89,8 @@ export const SC = {
   },
   looking: {
     text: 'Looking through {name}',
-    follow: 'Move the camera with the view',
-    held: 'The camera is held still. Turn on "Move the camera with the view" to change it.',
+    follow: 'Camera follows the view',
+    held: 'The camera is held still. Turn on "Camera follows the view" to move it.',
     done: 'Done',
   },
   scene: {

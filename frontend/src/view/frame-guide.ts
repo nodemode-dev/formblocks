@@ -5,7 +5,8 @@ export const SHAPES: Record<Aspect, number | null> = { free: null, '16:9': 16 / 
 
 const FILL = 0.9;
 
-export interface FrameLook { aspect: Aspect; thirds?: boolean; centre?: boolean }
+/** `clear` keeps that many px above and below the frame free, for a bar that lies over the view. */
+export interface FrameLook { aspect: Aspect; thirds?: boolean; centre?: boolean; clear?: number }
 
 export interface FrameHost {
   canvas: HTMLElement;
@@ -56,7 +57,8 @@ export class FrameGuide {
     }
     const { width, height } = size();
     const shape = SHAPES[this.look.aspect];
-    const h = shape === null ? height : Math.min(height * FILL, (width * FILL) / shape);
+    const free = Math.min(this.look.clear ?? 0, height / 4);
+    const h = shape === null ? height : Math.min(height * FILL, height - free * 2, (width * FILL) / shape);
     const w = shape === null ? width : h * shape;
     this.at = { x: (width - w) / 2, y: (height - h) / 2, w, h };
     this.box.style.transform = `translate(${Math.round(this.at.x)}px, ${Math.round(this.at.y)}px)`;

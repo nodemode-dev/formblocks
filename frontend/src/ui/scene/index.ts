@@ -1,4 +1,5 @@
 import '../../styles/scene.css';
+import { SHAPES } from '../../view/frame-guide';
 import { sceneObjects } from '../../view/scene-objects';
 import { commands } from '../commands';
 import { docStore } from '../doc-store';
@@ -11,7 +12,7 @@ import { onFirstShow, openWorkspace, workspace } from '../workspaces';
 import { mountCameras, mountLights, newCamera } from './lists';
 import { setPictureEye } from '../picture-core';
 import { endLook, lookingThrough, mountLookBar, poseOf } from './look-through';
-import { marksInBuild, RATIO, setMarksInBuild, startMarks } from './marks';
+import { marksInBuild, setMarksInBuild, startMarks } from './marks';
 import { reveal } from './reveal';
 import { mountSettings } from './settings';
 import { mountSetups } from './setups';
@@ -46,7 +47,7 @@ onSceneUi(() => {
 
 setPictureEye(() => {
   const c = cameraNamed(lookingThrough() ?? '');
-  return c ? { pose: { ...poseOf(c), aperture: c.aperture, opening: c.opening, focus_distance: c.focus_distance }, ratio: RATIO[c.aspect] } : null;
+  return c ? { pose: { ...poseOf(c), aperture: c.aperture, opening: c.opening, focus_distance: c.focus_distance }, ratio: SHAPES[c.aspect] } : null;
 });
 
 setDisplayPlace(() => {

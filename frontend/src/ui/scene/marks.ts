@@ -1,7 +1,7 @@
 import { whenExtras } from '../../view/extras';
 import { sceneLights } from '../../view/scene-lights';
 import { whenSceneObjects, type SceneMark } from '../../view/scene-objects';
-import type { Aspect } from '../../view/scene-types';
+import { SHAPES } from '../../view/frame-guide';
 import { store, stored } from '../dom';
 import { icon } from '../icons';
 import { SC } from '../scene-strings';
@@ -11,7 +11,6 @@ import { lookingThrough, lookThrough, onLooking, previewCamera, upFor } from './
 import { cameraNamed, choose, chosenThing, onSceneUi, placeThing, removeThing, scene } from './store';
 
 const KEY = 'formblocks.sceneMarks';
-export const RATIO: Record<Aspect, number | null> = { free: null, '16:9': 16 / 9, '9:16': 9 / 16, '1:1': 1, '4:3': 4 / 3, page: 210 / 297 };
 
 let inBuild = stored(KEY) === 'on';
 let playing = false;
@@ -35,7 +34,7 @@ function marks(): SceneMark[] {
     })),
     ...cameras.map((c): SceneMark => ({
       thing: { what: 'camera', name: c.name }, kind: 'camera', glyph: icon('camera'), label: `${SC.cameras.one}: ${c.name}`, colour: '', enabled: true,
-      position: c.scene.position, target: c.scene.target, angle: c.fov, range: 0, up: c.scene.up, aspect: RATIO[c.aspect], orthographic: c.projection === 'orthographic',
+      position: c.scene.position, target: c.scene.target, angle: c.fov, range: 0, up: c.scene.up, aspect: SHAPES[c.aspect], orthographic: c.projection === 'orthographic',
     })),
   ];
 }

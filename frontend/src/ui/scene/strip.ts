@@ -1,5 +1,6 @@
 import { settings } from '../../io/settings';
 import { viewExtras } from '../../view/extras';
+import { SHAPES } from '../../view/frame-guide';
 import type { SceneCamera } from '../../view/scene-types';
 import { commands } from '../commands';
 import { docStore } from '../doc-store';
@@ -9,7 +10,6 @@ import { SC } from '../scene-strings';
 import { onWorkspace, workspace } from '../workspaces';
 import { newCamera } from './lists';
 import { endLook, lookingThrough, lookThrough, onLooking, poseOf } from './look-through';
-import { RATIO } from './marks';
 import { choose, chosenThing, onSceneUi, scene } from './store';
 
 const T = SC.cameras;
@@ -63,7 +63,7 @@ export function mountStrip(host: HTMLElement): void {
     const what = wants(next);
     try {
       const size = x.size();
-      const ratio = RATIO[next.aspect] ?? Math.max(0.6, Math.min(2, size.width / Math.max(1, size.height)));
+      const ratio = SHAPES[next.aspect] ?? Math.max(0.6, Math.min(2, size.width / Math.max(1, size.height)));
       const width = Math.round(Math.min(PIC_H * ratio, PIC_H * 1.8));
       const blob = await x.picture({ width, height: Math.round(width / ratio), background: 'scene', ground: true, step: 'shown', view: 'current', pose: poseOf(next) });
       const card = list.querySelector<HTMLElement>(`[data-key="${CSS.escape(next.name)}"]`);

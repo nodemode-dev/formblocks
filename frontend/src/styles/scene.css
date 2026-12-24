@@ -59,7 +59,7 @@
 .ui-look { position: absolute; top: var(--hud-pad); left: var(--tool-rail-w); right: 0; width: max-content; margin: 0 auto; display: flex; align-items: center; gap: var(--space-3); max-width: calc(100% - (var(--cube-room) + var(--hud-pad) * 2) * 2); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); box-sizing: border-box; border: var(--line-w) solid var(--accent-line); border-radius: var(--radius-lg); background: var(--surface-2); box-shadow: var(--shadow-md); color: var(--text-primary); font-size: var(--fs-13); }
 .ui-look[hidden] { display: none; }
 .ui-look-icon { display: grid; flex: none; color: var(--accent-color); }
-.ui-look-text { min-width: 0; overflow: hidden; font-weight: var(--fw-medium); text-overflow: ellipsis; white-space: nowrap; }
+.ui-look-text { flex: 0 0.2 auto; min-width: 0; overflow: hidden; font-weight: var(--fw-medium); text-overflow: ellipsis; white-space: nowrap; }
 .ui-look-follow { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding-left: var(--space-3); border-left: var(--line-w) solid var(--line-2); color: var(--text-secondary); font-size: var(--fs-12); cursor: pointer; }
 .ui-look-follow > span { min-width: 0; line-height: 1.25; }
 .ui-look-done { flex: none; }

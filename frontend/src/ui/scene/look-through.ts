@@ -2,6 +2,7 @@ import { cameraLink, whenCameraLink, type CameraPose } from '../../view/camera-l
 import { whenFrameGuide } from '../../view/frame-guide';
 import { sceneObjects } from '../../view/scene-objects';
 import type { SceneCamera } from '../../view/scene-types';
+import { docStore } from '../doc-store';
 import { el, q, setHidden, setText } from '../dom';
 import { icon } from '../icons';
 import { notice } from '../notice';
@@ -15,6 +16,7 @@ import { cameraNamed, onSceneUi, setCamera } from './store';
 const T = SC.looking;
 const NUDGE_MS = 4000;
 const TELL_MS = 300;
+const BAR_GAP = 10;
 
 let through: { name: string; before: CameraPose; follow: boolean; sending: number; at: CameraPose; told: CameraPose } | null = null;
 const watchers = new Set<() => void>();
@@ -65,7 +67,8 @@ function hold(): void {
 
 function guide(): void {
   const c = through ? cameraNamed(through.name) : null;
-  whenFrameGuide((g) => g.set(c ? { aspect: c.aspect, thirds: true } : null));
+  const clear = bar && !bar.hidden ? bar.offsetTop + bar.offsetHeight + BAR_GAP : 0;
+  whenFrameGuide((g) => g.set(c ? { aspect: c.aspect, thirds: true, clear } : null));
 }
 
 function show(pose: CameraPose, slide: boolean): void {
@@ -83,8 +86,8 @@ export function lookThrough(name: string): void {
   show(poseOf(c), true);
   void runCommand('views.goto', { name });
   hold();
-  guide();
   paint();
+  guide();
   tell();
 }
 
@@ -141,7 +144,7 @@ function paint(): void {
 onSceneUi(() => {
   if (!through) return;
   const c = cameraNamed(through.name);
-  if (!c) { endLook(false); return; }
+  if (!c) { endLook(); return; }
   guide();
   const pose = poseOf(c);
   if (through.sending) return;
@@ -193,3 +196,12 @@ whenCameraLink((link) => {
 });
 
 onWorkspace((id) => { if (id !== 'scene') endLook(); });
+
+docStore.onChange((c) => {
+  const s = docStore.state;
+  if (!through || !c.before || (c.before.path === s.path && c.before.tab === s.tab)) return;
+  const { fov, orthographic } = through.before;
+  endLook(false);
+  const link = cameraLink();
+  if (link) link.place({ ...link.pose(), fov, orthographic }, false);
+});
