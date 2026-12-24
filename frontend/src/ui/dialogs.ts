@@ -1,9 +1,14 @@
 import { el, q, setText } from './dom';
 import { icon } from './icons';
 import { S } from './strings';
+import { revealField } from './typing';
 
 let openCount = 0;
 export const anyDialogOpen = (): boolean => openCount > 0;
+
+window.addEventListener('resize', () => {
+  if (openCount) requestAnimationFrame(() => { for (const d of document.querySelectorAll('.ui-scrim:not([hidden])')) revealField(d); });
+});
 
 export class Dialog {
   readonly scrim: HTMLElement;

@@ -4,6 +4,7 @@ import { commands } from './commands';
 import { setAttr, setHidden, setTitle, store, stored } from './dom';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
+import { isField, revealField, typingIn, whenHandsOff } from './typing';
 
 export type Section = 'colours' | 'tabs' | 'details';
 type Sized = 'colours' | 'details';
@@ -121,6 +122,8 @@ onShellMounted(({ hosts }) => {
   const sections = Object.fromEntries(SECTIONS.map((s) => [s, right.querySelector<HTMLElement>(`.ui-sec[data-sec="${s}"]`)!])) as Record<Section, HTMLElement>;
   const bodies = Object.fromEntries(SECTIONS.map((s) => [s, sections[s].querySelector<HTMLElement>('.ui-sec-body')!])) as Record<Section, HTMLElement>;
   const host = (e: Edge): HTMLElement => sections[e.name];
+  let left: Section | null = null;
+  const typedIn = (): Section | null => SECTIONS.find((s) => typingIn(bodies[s])) ?? left;
 
   const measure = (): { size: Record<Section, number>; least: Record<Section, number>; grow: Section | null; squeeze: Set<Section> } => {
     const tall = right.clientHeight;
@@ -130,10 +133,12 @@ onShellMounted(({ hosts }) => {
     const most: Record<Section, number> = { colours: length(right, '--colours-max'), tabs: Infinity, details: length(right, '--details-max') };
     const want: Record<Section, number> = { colours: layout.colours ?? length(right, '--colours-h'), tabs: 0, details: layout.details ?? length(right, '--details-h') };
     const open = SECTIONS.filter((s) => !layout.closed.includes(s));
-    const grow = GROWERS.find((s) => open.includes(s)) ?? null;
+    const typed = typedIn();
+    const held = typed && open.includes(typed) ? typed : null;
+    let grow = GROWERS.find((s) => open.includes(s)) ?? null;
     const size = {} as Record<Section, number>;
     for (const s of SECTIONS) size[s] = !open.includes(s) ? head[s] : s === grow ? least[s] : Math.min(most[s], Math.max(least[s], want[s]));
-    const order = (['details', 'colours'] as Section[]).filter((s) => open.includes(s) && s !== grow).sort((a, b) => opened.indexOf(a) - opened.indexOf(b));
+    const order = (['details', 'colours'] as Section[]).filter((s) => open.includes(s) && s !== grow).sort((a, b) => Number(a === held) - Number(b === held) || opened.indexOf(a) - opened.indexOf(b));
     let over = SECTIONS.reduce((sum, s) => sum + size[s], 0) - tall;
     for (const s of order) {
       if (over <= 0) break;
@@ -143,13 +148,20 @@ onShellMounted(({ hosts }) => {
     }
     const squeeze = new Set<Section>();
     for (const s of order) {
-      if (over <= 0) break;
+      if (over <= 0 || s === held) break;
       over -= size[s] - head[s];
       size[s] = head[s];
       squeeze.add(s);
     }
     const step: Record<Section, number> = { colours: length(right, '--swatch-step'), tabs: 0, details: length(right, '--details-row-h') };
-    for (const s of order) if (!squeeze.has(s) && step[s] > 0) size[s] = least[s] + Math.floor((size[s] - least[s]) / step[s]) * step[s];
+    if (held && over > 0) {
+      grow = held;
+      const others = SECTIONS.filter((s) => s !== held);
+      for (const s of others) if (open.includes(s)) { size[s] = head[s]; squeeze.add(s); }
+      if (tall - others.reduce((sum, s) => sum + size[s], 0) < head[held] + step.details * 2) for (const s of others) size[s] = 0;
+      size[held] = Math.max(0, tall - others.reduce((sum, s) => sum + size[s], 0));
+    }
+    for (const s of order) if (s !== grow && !squeeze.has(s) && step[s] > 0) size[s] = least[s] + Math.floor((size[s] - least[s]) / step[s]) * step[s];
     return { size, least, grow, squeeze };
   };
 
@@ -234,6 +246,18 @@ onShellMounted(({ hosts }) => {
       set(e, host(e).offsetHeight + by * e.grows, true);
     });
   }
-  new ResizeObserver(() => apply()).observe(right);
+  const release = whenHandsOff(() => { left = null; apply(); });
+  right.addEventListener('focusin', (event) => { if (isField(event.target)) release(); });
+  right.addEventListener('focusout', (event) => {
+    const field = event.target;
+    if (!isField(field)) return;
+    left = SECTIONS.find((s) => bodies[s].contains(field)) ?? null;
+    release();
+  });
+  new ResizeObserver(() => {
+    apply();
+    revealField(right);
+    if (left) release();
+  }).observe(right);
   document.addEventListener(LOOK_EVENT, () => apply());
 });

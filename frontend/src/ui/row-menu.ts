@@ -12,6 +12,8 @@ const ITEM = '<button class="ui-menu-item" type="button" role="menuitem"><span c
 let node: HTMLElement | null = null;
 let back: HTMLElement | null = null;
 let actions = new Map<string, RowAction>();
+let wide = 0;
+let place: () => void = () => undefined;
 
 function menu(): HTMLElement {
   if (node) return node;
@@ -38,7 +40,7 @@ function menu(): HTMLElement {
   rows.addEventListener('scroll', () => { if (node) moreHint(node, rows); }, { passive: true });
   node.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('blur', () => closeRowMenu(false));
-  window.addEventListener('resize', () => closeRowMenu(false));
+  window.addEventListener('resize', () => { if (window.innerWidth === wide) place(); else closeRowMenu(false); });
   node.addEventListener('focusout', (e) => { if (node && !node.contains(e.relatedTarget as Node | null)) closeRowMenu(false); });
   (document.getElementById('overlay-root') ?? document.body).appendChild(node);
   return node;
@@ -74,19 +76,28 @@ export function openRowMenu(list: RowAction[], at: { x: number; y: number; above
     },
   });
   back = from;
-  const floor = barFloor();
+  wide = window.innerWidth;
+  const first = from.getBoundingClientRect();
+  place = (): void => {
+    if (box.hidden) return;
+    const now = from.getBoundingClientRect();
+    const x = at.x + now.left - first.left;
+    const y = at.y + now.top - first.top;
+    const floor = barFloor();
+    box.style.maxHeight = `${menuCap(floor)}px`;
+    const w = box.offsetWidth;
+    const h = box.offsetHeight;
+    const clamp = (v: number, low: number, high: number): number => Math.max(low, Math.min(v, high));
+    const left = at.end || x + w > window.innerWidth - MENU_PAD ? x - w : x;
+    const flip = !at.above && y + h > window.innerHeight - MENU_PAD && y - h >= floor;
+    box.style.left = `${clamp(left, MENU_PAD, window.innerWidth - w - MENU_PAD)}px`;
+    box.style.top = `${clamp(at.above || flip ? y - h : y, floor, window.innerHeight - h - MENU_PAD)}px`;
+    moreHint(box, rows, true);
+  };
   box.style.visibility = 'hidden';
   box.hidden = false;
-  box.style.maxHeight = `${menuCap(floor)}px`;
   rows.scrollTop = 0;
-  const w = box.offsetWidth;
-  const h = box.offsetHeight;
-  const clamp = (v: number, low: number, high: number): number => Math.max(low, Math.min(v, high));
-  const left = at.end || at.x + w > window.innerWidth - MENU_PAD ? at.x - w : at.x;
-  const flip = !at.above && at.y + h > window.innerHeight - MENU_PAD && at.y - h >= floor;
-  box.style.left = `${clamp(left, MENU_PAD, window.innerWidth - w - MENU_PAD)}px`;
-  box.style.top = `${clamp(at.above || flip ? at.y - h : at.y, floor, window.innerHeight - h - MENU_PAD)}px`;
-  moreHint(box, rows, true);
+  place();
   box.style.visibility = '';
   box.querySelector<HTMLButtonElement>('.ui-menu-item:not(:disabled)')?.focus({ preventScroll: true });
 }

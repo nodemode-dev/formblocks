@@ -26,6 +26,7 @@ import { S, fill } from './strings';
 import { A } from './suite-strings';
 import { ACCENTS, accentHex, DEFAULT_ACCENT, DEFAULT_THEME, FAMILY_THEMES, MORE_LOOKS, THEMES } from './theme-list';
 import { currentAccent, currentTheme, onTheme, setAccent, setTheme, type Theme } from './themes';
+import { typingIn } from './typing';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
 const T = S.prefs;
@@ -198,6 +199,7 @@ class Preferences extends Dialog {
     try { kept = JSON.parse(stored(SPOT_KEY) ?? '{}') as typeof kept; } catch { kept = {}; }
     this.offset = { x: 0, y: 0 };
     this.frame.style.translate = '';
+    if (typingIn(this.frame)) return;
     if (typeof kept.x === 'number' && typeof kept.y === 'number') this.moveTo(kept.x, kept.y);
   }
 

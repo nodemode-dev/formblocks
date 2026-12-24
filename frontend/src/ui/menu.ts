@@ -53,6 +53,7 @@ onShellMounted(({ hosts }) => {
   const list = q(menu, '.ui-menu-list');
   const items = new Map<string, Item>();
   let area = -1;
+  let wide = 0;
   let back: HTMLElement | null = null;
   const hold = (): void => {
     const at = document.activeElement;
@@ -83,6 +84,7 @@ onShellMounted(({ hosts }) => {
     hold();
     b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     area = n;
+    wide = window.innerWidth;
     paint();
     for (const x of bar) setAttr(x, 'aria-expanded', String(x === b));
     menu.style.visibility = 'hidden';
@@ -182,7 +184,12 @@ onShellMounted(({ hosts }) => {
     altLone = false;
     if (!menu.hidden && !menu.contains(e.target as Node) && !menubar.contains(e.target as Node)) close(false);
   }, true);
-  window.addEventListener('resize', () => close(false));
+  window.addEventListener('resize', () => {
+    const b = bar[area];
+    if (!b || window.innerWidth !== wide) { close(false); return; }
+    menu.style.maxHeight = `${menuCap(b.getBoundingClientRect().bottom + MENU_PAD)}px`;
+    moreHint(menu, list, true);
+  });
   window.addEventListener('blur', () => {
     close(false);
     altLone = false;

@@ -132,7 +132,6 @@ function dismiss(): void {
 setMenuPort(openMarked);
 onCameraMove(dismiss);
 document.addEventListener('wheel', (e) => { if (!(e.target instanceof Node && document.querySelector('.ui-row-menu')?.contains(e.target))) dismiss(); }, true);
-window.addEventListener('resize', dismiss);
 
 function fromKeys(): boolean {
   const v = hosts?.viewport;
