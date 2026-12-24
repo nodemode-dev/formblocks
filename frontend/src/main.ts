@@ -7,6 +7,7 @@ import { DP } from './ui/dock-panels/strings';
 import { FS } from './ui/favourites-strings';
 import { FD } from './ui/formdesign-strings';
 import { HS } from './ui/hide-strings';
+import { MN } from './ui/manual-strings';
 import { MB } from './ui/mobile-strings';
 import { I } from './ui/model-info-strings';
 import { LV } from './ui/live-strings';
@@ -32,6 +33,7 @@ void startLanguage()
       CP,
       SC,
       FD,
+      MN,
       WORDS, STRINGS,
     ]) translateStrings(s);
   })
