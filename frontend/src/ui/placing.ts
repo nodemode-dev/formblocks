@@ -3,6 +3,7 @@ import { GRID_LDU, roundsTo, settings } from '../io/settings';
 import { setDropPort } from '../view/click-hub';
 import { handleAxes, handlesOn, onHandles, setMovePort } from '../view/move-hub';
 import { setDragPort, setHoldingCopies, showDragGhosts, type DragGhost } from '../view/drag-hub';
+import { byFinger } from '../view/touch-hub';
 import { PART_DRAG_TYPE } from './palette/tile';
 import { pivotStepChanged, previewTurn, setDialState, setPivotMove, setPivotSteps, setPointPick, setTurnPort, showDial, type DialAxis } from '../view/turn-hub';
 import { commands, keyLabel } from './commands';
@@ -174,11 +175,18 @@ export async function drop(): Promise<void> {
   }
 }
 
+async function dropUnder(ray: Ray): Promise<void> {
+  queued = null;
+  lastRay = ray;
+  await ask(ray);
+  if (blocked || free?.ray === ray) await drop();
+}
+
 onViewportPointer((ray, phase) => {
   if (drag?.hold) { steerHold(drag, ray, phase); return true; }
   if (!held) return false;
   if (phase === 'cancel') { cancelPick(); return true; }
-  if (phase === 'commit') void drop();
+  if (phase === 'commit') void (byFinger() ? dropUnder(ray) : drop());
   else aim(ray);
   return true;
 });
