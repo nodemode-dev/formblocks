@@ -3,7 +3,7 @@ import { askSave, canAsk, savedAt, systemPlaces } from '../io/dialog';
 import { settings } from '../io/settings';
 import { viewExtras } from '../view/extras';
 import { SAMPLES_MAX, TraceCancelled, type TraceProgress, type TraceSpec } from '../view/path-trace';
-import { commands, keyLabel, type WindowCommand } from './commands';
+import { commands, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
 import { displayNow, setDisplay } from './display';
 import { docStore } from './doc-store';
@@ -196,10 +196,6 @@ commands.add(renderCmd, {
 });
 
 onShellMounted(({ hosts }) => {
-  const b = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="file.render">${icon('render')}</button>`);
-  b.title = renderCmd.keys ? `${renderCmd.title} · ${keyLabel(renderCmd.keys)}` : renderCmd.title;
-  b.setAttribute('aria-label', renderCmd.title);
-  hosts.fileTools.append(b);
   const root = el(`<div class="ui-render-strip" role="status" aria-live="polite" hidden><span class="ui-render-text"></span><span class="ui-render-bar"><span class="ui-render-fill"></span></span><button class="ui-btn ui-render-stop" type="button">${R.cancel}</button></div>`);
   const stop = q<HTMLButtonElement>(root, '.ui-render-stop');
   strip = { root, text: q(root, '.ui-render-text'), fill: q(root, '.ui-render-fill'), stop };

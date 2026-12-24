@@ -6,6 +6,7 @@ import { el, setDisabled, setHtml, setTitle } from './dom';
 import { icon } from './icons';
 import { cancelPick, holding } from './placing';
 import { redo, undo } from './run';
+import { shareButton } from './share';
 import { S, fill } from './strings';
 import { isLight } from './theme-list';
 import { currentTheme, onTheme, type Theme } from './themes';
@@ -60,7 +61,9 @@ onShellMounted(({ hosts }) => {
   theme.dataset.part = 'theme';
   const undoBtn = button('edit.undo');
   const redoBtn = button('edit.redo');
-  hosts.tools.append(undoBtn, redoBtn, el('<span class="ui-topbar-gap"></span>'), button('palette.open'), theme);
+  hosts.fileTools.append(el('<span class="ui-top-rule"></span>'), undoBtn, redoBtn);
+  hosts.tools.before(shareButton());
+  hosts.tools.append(button('palette.open'), theme);
   const paint = (t: Theme): void => {
     setHtml(theme, icon(isLight(t) ? 'moon' : 'sun'), isLight(t) ? 'moon' : 'sun');
     setTitle(theme, isLight(t) ? T.toDark : T.toLight);

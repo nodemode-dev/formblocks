@@ -4,12 +4,12 @@ import { onShellMounted } from './shell';
 
 const PHONE = 600;
 const SMALL = 1100;
-const LEVELS = ['', 'extras', 'extras brand', 'extras brand files', 'extras brand files small', 'extras brand files foot', 'extras brand files foot name'];
+const LEVELS = ['', 'name', 'name brand', 'name brand labels', 'name brand labels share', 'name brand labels share files', 'name brand labels share files small', 'name brand labels share files foot'];
 const CENTRE_LEVELS = 3;
-const SMALL_LEVEL = 4;
-const FOOT_LEVEL = 5;
+const SMALL_LEVEL = 6;
+const FOOT_LEVEL = 7;
 
-interface Sizes { pad: number; gap: number; mark: number; brand: number; menu: number; name: number; files: number; keep: number; stop: number; full: number; small: number }
+interface Sizes { pad: number; gap: number; mark: number; brand: number; menu: number; name: number; files: number; bare: number; keep: number; share: number; stop: number; full: number; small: number }
 
 onShellMounted(({ hosts }) => {
   const { root, topbar } = hosts;
@@ -21,9 +21,16 @@ onShellMounted(({ hosts }) => {
     setAttr(root, 'data-tight', '');
     const css = getComputedStyle(topbar);
     const gap = parseFloat(css.columnGap) || 0;
-    const files = Array.from(hosts.fileTools.children) as HTMLElement[];
-    const each = files[0]?.offsetWidth ?? 0;
-    const between = files[1] ? Math.abs(files[1].offsetLeft - (files[0]?.offsetLeft ?? 0)) : each;
+    const files = hosts.fileTools.offsetWidth;
+    setAttr(root, 'data-tight', 'labels');
+    const bare = hosts.fileTools.offsetWidth;
+    setAttr(root, 'data-tight', 'labels files');
+    const keep = hosts.fileTools.offsetWidth;
+    setAttr(root, 'data-tight', '');
+    const share = wide('.ui-share-btn');
+    setAttr(root, 'data-tight', 'share');
+    const shareBare = wide('.ui-share-btn');
+    setAttr(root, 'data-tight', '');
     const switcher = part('.ui-wsw');
     const labels = switcher ? Array.from(switcher.querySelectorAll<HTMLElement>('.ui-wsw-name')) : [];
     const widths = labels.map((l) => l.scrollWidth);
@@ -41,8 +48,10 @@ onShellMounted(({ hosts }) => {
       brand: wide('.ui-brand'),
       menu: hosts.menubar.scrollWidth,
       name: parseFloat(getComputedStyle(hosts.docName).minWidth) || 0,
-      files: files.length ? between * (files.length - 1) + each : 0,
-      keep: files.length ? between * (Math.min(files.length, 3) - 1) + each : 0,
+      files,
+      bare,
+      keep,
+      share: share - shareBare,
       stop: stop.reduce((sum, n) => sum + n.offsetWidth + gap, 0) + (fill.childElementCount ? (parseFloat(getComputedStyle(fill).minWidth) || 0) + gap : 0),
       full,
       small: full - names + label - spare * Math.max(0, labels.length - 1),
@@ -61,11 +70,12 @@ onShellMounted(({ hosts }) => {
       has(level, 'brand') ? 0 : s.brand,
       s.menu,
       has(level, 'name') ? 0 : s.name,
-      has(level, 'files') ? 0 : has(level, 'extras') ? s.keep : s.files,
+      has(level, 'files') ? s.keep : has(level, 'labels') ? s.bare : s.files,
     ].reduce((sum, w) => (w ? sum + w + s.gap : sum), 0);
     const middle = (level: number): number => (has(level, 'foot') ? 0 : small || has(level, 'small') ? s.small : s.full);
-    const fits = (level: number): boolean => s.pad + start(level) + middle(level) + s.stop <= box;
-    const centred = (level: number): boolean => s.pad + 2 * Math.max(start(level), s.stop) + middle(level) <= box;
+    const stop = (level: number): number => s.stop - (has(level, 'share') ? s.share : 0);
+    const fits = (level: number): boolean => s.pad + start(level) + middle(level) + stop(level) <= box;
+    const centred = (level: number): boolean => s.pad + 2 * Math.max(start(level), stop(level)) + middle(level) <= box;
     const phone = document.documentElement.dataset.form === 'phone' || window.innerWidth < PHONE;
     let level = 0;
     if (phone) level = FOOT_LEVEL;

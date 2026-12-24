@@ -11,6 +11,7 @@ import { api, ApiError, type RunAnswer } from '../io/api';
 import { runCommand, tellRefusal } from './run';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
+import { UX } from './ux-strings';
 
 const T = S.files;
 const OPEN_FILTERS = [{ name: T.filterModels, extensions: ['fblk', 'ldr', 'mpd', 'dat'] }];
@@ -292,16 +293,16 @@ commands.add(
   cmd('file.saveAs', T.cmdSaveAs, 'saveAs', 'Mod+Shift+S', () => { void saveAs(); }),
 );
 
-function button(id: string): HTMLButtonElement {
+function button(id: string, name: string): HTMLButtonElement {
   const c = commands.get(id);
-  const b = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="${id}">${icon(c?.icon ?? 'info')}</button>`);
+  const b = el<HTMLButtonElement>(`<button class="ui-top-btn is-file" type="button" data-cmd="${id}">${icon(c?.icon ?? 'info')}<span class="ui-top-name">${name}</span></button>`);
   b.title = c ? `${c.title} · ${keyLabel(c.keys)}` : id;
   b.setAttribute('aria-label', c?.title ?? id);
   return b;
 }
 
 onShellMounted(({ hosts }) => {
-  hosts.fileTools.append(button('file.new'), button('file.open'), button('file.save'), button('file.saveAs'));
+  hosts.fileTools.append(button('file.new', UX.top.fresh), button('file.open', T.open), button('file.save', T.save));
   const name = q(hosts.docName, '.ui-docname-text');
   const dot = q(hosts.docName, '.ui-docname-dot');
   let lastTitle = '';

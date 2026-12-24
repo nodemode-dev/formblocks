@@ -58,6 +58,15 @@ Why the window is the way it is. Newest entry first.
 - Under 15 wide the studs are four fifths as large and the two short back edges go: at 16 px they closed the top into a white lump. At 9 wide, the smallest used, the side has no tone. A form with plain dots for studs was tried there and read as a face or a crown.
 - Icons in menus, the workspace switch, the step strip's tools and the views button are drawn at 20 px, since a brick with a mark beside it needs the pixels. The buttons keep their size.
 - A favourite is a flame, filled in the accent when on. The class is still `pal-star-fill` and the names in code still say star, as do the settings and the S key.
+## New, Open, Save in words, and one Share menu · 0.35.0 (src/ui/share.ts, src/ui/topbar.ts, src/ui/topbar-fit.ts, src/ui/file-actions.ts, src/ui/export-actions.ts, src/ui/picture.ts, src/ui/render-image.ts, src/styles/topbar.css, src/styles/android.css, src/styles/strip.css)
+
+- Eight file icons in a row had to be learned one tooltip at a time, and five of them were ways to get something out. Those are one menu now, and the room they left pays for words on the three that everybody needs.
+- `share.ts` looks each command up when the menu opens, so a workspace that takes over `file.manual` or `file.picture` needs no change here, and a command that is not there is left out.
+- The model's name is the first thing to go when the bar is short, because the tab right below says the same with the same dot for unsaved changes.
+- `topbar-fit.ts` measures the file tools with and without their words by setting the state and reading the width; the words differ in every language.
+- Undo and Redo stand beside Save: they were at the far end, among the window's own buttons.
+- Buttons that say "this is showing" (side panels, faded steps, the dock) are no longer in the accent colour. Orange means the tool, the workspace or the step in use, and with four lit icons at rest it meant nothing.
+
 ## Four controls in the status bar instead of ten · 0.35.0 (src/ui/status.ts, src/ui/overlaps.ts, src/ui/row-menu.ts, src/ui/ux-strings.ts, src/styles/status.css, src/styles/menu.css)
 
 - Ten switches in one word each could not be understood, and below 1440 pixels four of them had no word at all. Snap, Grid and Angle change all the time while building; the other seven are set once, so they sit in a menu that has room for a sentence each.

@@ -1,6 +1,6 @@
 import { askFolder, askSave, canAsk, savedAt, savedIn, systemPlaces } from '../io/dialog';
 import { baseName } from '../io/recent';
-import { commands, keyLabel, type WindowCommand } from './commands';
+import { commands, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
 import { el, q, setDisabled, setHidden, setText, store, stored } from './dom';
@@ -299,10 +299,4 @@ export function openPicture(): void {
 const cmd: WindowCommand = { id: 'file.picture', title: T.cmd.title, summary: T.cmd.summary, icon: 'picture', group: S.group.file, keys: 'Mod+Shift+P', run: openPicture };
 commands.add(cmd);
 
-onShellMounted(({ hosts }) => {
-  frame = frameOver(hosts.viewport);
-  const b = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="file.picture">${icon('picture')}</button>`);
-  b.title = `${cmd.title} · ${keyLabel(cmd.keys)}`;
-  b.setAttribute('aria-label', cmd.title);
-  hosts.fileTools.append(b);
-});
+onShellMounted(({ hosts }) => { frame = frameOver(hosts.viewport); });

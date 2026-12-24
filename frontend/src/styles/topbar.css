@@ -3,18 +3,29 @@
 .ui-topbar > .ui-wsw { grid-column: 2; }
 .ui-topbar-stop { grid-column: 3; display: flex; align-items: center; gap: var(--space-2); min-width: 0; height: 100%; }
 .ui-topbar-start > :not(.ui-docname, .ui-menu-wrap), .ui-topbar-stop > :not(.ui-topbar-fill) { flex: none; }
-.ui-app[data-tight~="extras"] .ui-file-tools > :nth-child(n + 4), .ui-app[data-tight~="files"] .ui-file-tools, .ui-app[data-tight~="brand"] .ui-brand, .ui-app[data-tight~="name"] .ui-docname { display: none; }
+.ui-app[data-tight~="labels"] .ui-file-tools .ui-top-name, .ui-app[data-tight~="share"] .ui-share-btn > :not(.ui-icon), .ui-app[data-tight~="files"] .ui-file-tools > :is(.is-file, .ui-top-rule), .ui-app[data-tight~="brand"] .ui-brand, .ui-app[data-tight~="name"] .ui-docname { display: none; }
 .ui-mark { display: block; width: var(--mark); height: var(--mark); }
 .ui-brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-size: var(--fs-13); font-weight: var(--fw-bold); }
 .ui-docname { display: inline-flex; flex: 1 1 0; align-items: center; gap: var(--space-2); min-width: var(--docname-min); max-width: var(--docname-w); contain: inline-size; padding-left: var(--space-3); border-left: var(--line-w) solid var(--line-2); color: var(--text-primary); font-size: var(--fs-13); }
 .ui-docname-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-docname-dot { width: var(--space-2); height: var(--space-2); flex: none; border-radius: var(--radius-pill); background: var(--warn); }
 .ui-docname-dot[hidden] { display: none; }
-.ui-file-tools { display: flex; align-items: center; gap: var(--space-1); padding-left: var(--space-2); }
+.ui-file-tools { display: flex; align-items: center; gap: var(--hair-gap); padding-left: var(--space-2); }
+.ui-top-btn { display: inline-flex; align-items: center; justify-content: center; column-gap: var(--space-2); min-width: var(--ctl-md); height: var(--ctl-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-12); font-weight: var(--fw-medium); white-space: nowrap; cursor: pointer; }
+.ui-top-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ui-top-btn:focus-visible, .ui-share-btn:focus-visible { outline: var(--focus-w) solid var(--accent-color); outline-offset: calc(var(--focus-w) * -1); }
+.ui-app[data-tight~="labels"] .ui-top-btn { padding: 0; }
+.ui-top-rule { flex: none; width: var(--line-w); height: var(--icon); margin: 0 var(--space-1); background: var(--line-2); }
+.ui-share-btn { padding: 0 var(--space-2); font-weight: var(--fw-medium); }
+.ui-share-btn[aria-expanded="true"] { background: var(--surface-raised); }
+.ui-share-more { display: inline-flex; margin-left: calc(var(--space-1) * -1); color: var(--text-muted); }
+.ui-share-more .ui-icon { width: var(--swatch); height: var(--swatch); }
+@media (pointer: coarse) { .ui-top-btn, .ui-share-btn { min-width: var(--touch-min); height: var(--touch-min); } }
+:root:is([data-form="tablet"], [data-form="phone"]) :is(.ui-top-btn, .ui-share-btn) { min-width: var(--touch-min); height: var(--touch-min); }
 .ui-topbar-fill { display: flex; flex: 1 1 0; align-items: center; justify-content: flex-end; align-self: stretch; min-width: 0; contain: inline-size; }
-.ui-menu-item.is-on .ui-menu-icon { color: var(--accent-color); }
+.ui-menu-item.is-on .ui-menu-icon { color: var(--accent-ink); }
 .ui-topbar-tools { display: flex; align-items: center; gap: var(--space-1); }
-.ui-topbar-gap { width: var(--space-2); }
+.ui-topbar-tools .ui-icon-btn.is-on { border-color: transparent; background: var(--bg-hover); color: var(--text-primary); }
 .ui-menu-wrap { position: relative; display: flex; }
 .ui-menubar { display: flex; align-items: center; gap: 0; }
 .ui-menubar-item { height: var(--ctl-sm); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-13); cursor: default; }

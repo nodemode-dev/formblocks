@@ -9,7 +9,7 @@
 :root[data-platform="android"]:is([data-form="tablet"], [data-form="phone"]) .ui-menubar-item { height: var(--ctl-lg); padding: 0 var(--space-3); font-size: var(--fs-14); }
 :root[data-platform="android"]:is([data-form="tablet"], [data-form="phone"]) .ui-menu-item { height: var(--ctl-lg); font-size: var(--fs-14); }
 :root[data-platform="android"]:is([data-form="tablet"], [data-form="phone"]) .ui-topbar .ui-icon-btn { width: var(--ctl-lg); height: var(--ctl-lg); }
-:root[data-platform="android"][data-form="phone"] .ui-brand, :root[data-platform="android"][data-form="phone"] .ui-file-tools { display: none; }
+:root[data-platform="android"][data-form="phone"] .ui-brand, :root[data-platform="android"][data-form="phone"] .ui-file-tools > :is(.is-file, .ui-top-rule) { display: none; }
 .ui-termux-body { min-height: 0; overflow: auto; }
 .ui-termux-steps { margin: 0 0 var(--space-2); padding-left: var(--space-5); color: var(--text-secondary); font-size: var(--fs-12); }
 .ui-termux-steps[hidden] { display: none; }

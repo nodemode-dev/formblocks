@@ -1,13 +1,11 @@
 import { askSave, savedAt } from '../io/dialog';
 import { baseName } from '../io/recent';
-import { commands, keyLabel, type WindowCommand } from './commands';
+import { commands, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
 import { el } from './dom';
-import { icon } from './icons';
 import { notice, noticeError } from './notice';
 import { runFor } from './run';
-import { onShellMounted } from './shell';
 import { S, fill } from './strings';
 
 const T = S.exportModel;
@@ -114,15 +112,3 @@ commands.add(
   cmd('file.sendFormShot', T.send, 'sendShot', 'Mod+Shift+E', () => { void sendToFormShot(); }),
   cmd('file.formshotSync', T.sync, 'sendShot', '', () => { void toggleSync(); }),
 );
-
-function button(id: string): HTMLButtonElement {
-  const c = commands.get(id);
-  const b = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="${id}">${icon(c?.icon ?? 'info')}</button>`);
-  b.title = c ? `${c.title} · ${keyLabel(c.keys)}` : id;
-  b.setAttribute('aria-label', c?.title ?? id);
-  return b;
-}
-
-onShellMounted(({ hosts }) => {
-  hosts.fileTools.append(button('file.export'), button('file.sendFormShot'));
-});
