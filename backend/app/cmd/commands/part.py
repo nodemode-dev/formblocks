@@ -338,7 +338,7 @@ def pivot_reset(doc, ids: list | None = None) -> dict:
     chosen = args.ids(doc, ids)
     cleared = [pid for pid in chosen if args.placement(doc, pid).get("pivot")]
     if not cleared:
-        raise CommandError("ids: none of these placements has a kept pivot.")
+        raise CommandError("None of these parts has a pivot of its own to forget.")
     for pid in cleared:
         doc.model.edit_placement(pid).pop("pivot", None)
     doc.label = "Reset Pivot"
