@@ -9,6 +9,7 @@ import { StandIn, type PlayStage } from './play-stand';
 import type { PlayPart } from './model-scene';
 import { makeSequence, PlanStore, PREVIEW_HOLD, previewMaker, sameParts, type ClipTime, type Sequence } from './sequence';
 import type { SceneInk } from './tokens';
+import { videoType } from './video-type';
 
 export interface PlayerHost {
   renderer: THREE.WebGLRenderer;
@@ -294,8 +295,8 @@ export class Player {
   record(source: PlaySource | Sequence,options: PlayOptions & { fps?: number }): Promise<Blob> {
     const canvas = this.host.renderer.domElement;
     if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') return Promise.reject(new Error('This window cannot record video; save the frames as pictures instead.'));
-    const type = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t));
-    if (!type) return Promise.reject(new Error('This window cannot write WebM video; save the frames as pictures instead.'));
+    const type = videoType();
+    if (!type) return Promise.reject(new Error('This window cannot record video; save the frames as pictures instead.'));
     if (this.recording) return Promise.reject(new Error('A recording is already being made.'));
     const loop = this.loop;
     this.ready(source, { ...options, loop: false });
@@ -339,7 +340,7 @@ export class Player {
     await stopped;
     for (const track of stream.getTracks()) track.stop();
     if (!chunks.length) throw new Error('The recording came out empty.');
-    return new Blob(chunks, { type: 'video/webm' });
+    return new Blob(chunks, { type: type.split(';')[0] });
   }
 
   private backdrop(): THREE.Color {

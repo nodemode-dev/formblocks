@@ -6,6 +6,7 @@
 .an-form > label { display: grid; gap: var(--space-1); color: var(--text-secondary); font-size: var(--fs-12); }
 .an-form textarea { height: auto; padding: var(--space-2); resize: vertical; }
 .an-form .ui-note { margin: 0; }
+.an-form > [hidden] { display: none; }
 
 .an-lib { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; }
 .an-lib-top { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: var(--line-w) solid var(--line-1); }

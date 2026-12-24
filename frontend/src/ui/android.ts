@@ -14,6 +14,8 @@ export interface MobileBridge {
   termuxStart(token: string, id: string): void;
   filesAccess(token: string): void;
   filesAllow(token: string): void;
+  /** 'yes' keeps the screen on, an empty text lets it go dark again. No answer comes; Android's app has none. */
+  keepAwake?(on: string): void;
 }
 export interface Sent { files?: number; of?: number; name?: string; folder?: string; kept?: boolean }
 

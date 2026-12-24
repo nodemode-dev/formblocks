@@ -1,6 +1,9 @@
 import { api } from '../../io/api';
 import { askFolder, askSave, canAsk, inDesktop, savedAt, savedIn } from '../../io/dialog';
+import { videoFile } from '../../view/video-type';
+import { mobile } from '../android';
 import { AN } from '../anim-strings';
+import { awake, stayAwake } from '../awake';
 import { Dialog } from '../dialogs';
 import { el, setDisabled, setHidden, setText } from '../dom';
 import { notice, noticeError } from '../notice';
@@ -32,7 +35,7 @@ class VideoDialog extends Dialog {
 
   constructor() {
     super(T.title);
-    const kind = segmented<What>({ label: T.what, options: (['view', 'file', 'frames'] as const).map((v) => ({ value: v, label: T.kinds[v] })), value: this.what, onChange: (v) => { this.what = v; this.paint(); } });
+    const kind = segmented<What>({ label: T.what, options: (['view', 'file', 'frames'] as const).filter((v) => v !== 'file' || !mobile()).map((v) => ({ value: v, label: T.kinds[v] })), value: this.what, onChange: (v) => { this.what = v; this.paint(); } });
     const form = el('<div class="an-form"></div>');
     form.append(kind.node, this.note, this.rows.size.node, this.rows.fps.node, this.folderRow.node);
     const cancel = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.cancel}</button>`);
@@ -72,6 +75,7 @@ class VideoDialog extends Dialog {
     stopStage();
     this.busy = true;
     this.paint();
+    const rest = stayAwake();
     try {
       const got = (await api.runLong('play.frames', { folder, animation: studio.anim.id, speed: linkSpeed(), fps: Number(this.fps.value()), width, height, view: 'current', ground: false, keep_frames: this.what === 'frames', ...(this.what === 'file' ? { video: `${stem}.mp4` } : {}) })).result as { frames: number; folder: string };
       notice(fill(T.saved, { n: got.frames, name: await savedIn(got.folder) }), 'ok');
@@ -80,6 +84,7 @@ class VideoDialog extends Dialog {
     } catch (err) {
       tellRefusal('play.frames', err);
     }
+    rest();
     this.busy = false;
     this.paint();
   }
@@ -87,16 +92,17 @@ class VideoDialog extends Dialog {
 
 async function recordView(title: string): Promise<void> {
   try {
-    const blob = await record(sequence());
-    const name = `${title.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'animation'}.webm`;
+    const blob = await awake(() => record(sequence()));
+    const made = videoFile(blob);
+    const name = `${title.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'animation'}.${made.extension}`;
     if (!canAsk()) {
       download(blob, name);
       notice(fill(S.play.downloaded, { name }), 'ok');
       return;
     }
-    const asked = await askSave(T.title, [{ name: 'WebM', extensions: ['webm'] }], name);
+    const asked = await askSave(T.title, [{ name: made.name, extensions: [made.extension] }], name);
     if (asked.kind !== 'path') return;
-    const path = /\.webm$/i.test(asked.path) ? asked.path : `${asked.path}.webm`;
+    const path = asked.path.toLowerCase().endsWith(`.${made.extension}`) ? asked.path : `${asked.path}.${made.extension}`;
     await writeVideo(blob, path);
     notice(fill(S.play.saved, { name: await savedAt(path) }), 'ok');
   } catch (err) { noticeError(err); }

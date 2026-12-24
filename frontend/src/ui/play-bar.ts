@@ -6,8 +6,10 @@ import { viewExtras, whenExtras } from '../view/extras';
 import { END_HOLD, PLAY_KINDS, type PlayKind } from '../view/play';
 import type { PlayOptions, PlayStatus } from '../view/player';
 import type { Sequence } from '../view/sequence';
+import { videoFile } from '../view/video-type';
 import { AN } from './anim-strings';
 import { animateKind, animating, showAnimation, togglePlay } from './animate';
+import { awake } from './awake';
 import { commands, keyLabel, type WindowCommand } from './commands';
 import { docStore } from './doc-store';
 import { el, q, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
@@ -207,12 +209,13 @@ async function record(): Promise<void> {
   const seq = chainNow();
   try {
     const { speed, hold } = options();
-    const blob = seq ? await x.player.recordAnimation(seq, { speed, hold }) : await x.player.record(kind, options());
-    const name = `build-${seq ? seq.animation.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || CHAIN : kind}.webm`;
+    const blob = await awake(() => (seq ? x.player.recordAnimation(seq, { speed, hold }) : x.player.record(kind, options())));
+    const made = videoFile(blob);
+    const name = `build-${seq ? seq.animation.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || CHAIN : kind}.${made.extension}`;
     if (canAsk()) {
-      const asked = await askSave(T.record, [{ name: 'WebM', extensions: ['webm'] }], name);
+      const asked = await askSave(T.record, [{ name: made.name, extensions: [made.extension] }], name);
       if (asked.kind !== 'path') return;
-      const path = /\.webm$/i.test(asked.path) ? asked.path : `${asked.path}.webm`;
+      const path = asked.path.toLowerCase().endsWith(`.${made.extension}`) ? asked.path : `${asked.path}.${made.extension}`;
       await writeVideo(blob, path);
       notice(fill(T.saved, { name: await savedAt(path) }), 'ok');
       return;

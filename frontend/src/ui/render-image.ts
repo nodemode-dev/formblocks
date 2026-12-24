@@ -3,6 +3,7 @@ import { askSave, canAsk, savedAt, systemPlaces } from '../io/dialog';
 import { settings } from '../io/settings';
 import { viewExtras } from '../view/extras';
 import { SAMPLES_MAX, TraceCancelled, type TraceProgress, type TraceSpec } from '../view/path-trace';
+import { awake } from './awake';
 import { commands, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
 import { displayNow, setDisplay } from './display';
@@ -43,7 +44,7 @@ export async function renderView(spec: TraceSpec): Promise<Blob> {
   jobs.push(job);
   if (jobs.length === 1) shown({ done: 0, of: spec.samples });
   try {
-    return await extras.render(spec, (p) => { current = job; shown(p); }, job.signal);
+    return await awake(() => extras.render(spec, (p) => { current = job; shown(p); }, job.signal));
   } finally {
     jobs.splice(jobs.indexOf(job), 1);
     if (current === job) current = null;

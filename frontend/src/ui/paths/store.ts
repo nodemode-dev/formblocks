@@ -5,6 +5,7 @@ import { cameraLink } from '../../view/camera-link';
 import { pathEditor, whenPathEditor, type KeyPart } from '../../view/path-edit';
 import { pathSeconds } from '../../view/path-curve';
 import type { MadePath, ReadyPath } from '../../view/path-make';
+import { awake } from '../awake';
 import { commands } from '../commands';
 import { docStore } from '../doc-store';
 import { store, stored } from '../dom';
@@ -356,7 +357,7 @@ export async function record(): Promise<void> {
   recording = true;
   recorded = 0;
   tell('state');
-  const made = await e.record((s) => { recorded = s; tell('state'); });
+  const made = await awake(() => e.record((s) => { recorded = s; tell('state'); }));
   recording = false;
   tell('state');
   if (!made) { notice(CP.nothing, 'info'); return; }

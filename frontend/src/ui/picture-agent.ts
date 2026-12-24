@@ -1,5 +1,6 @@
 import { live } from '../io/live';
 import type { ViewName } from '../view/doc-types';
+import { awake } from './awake';
 import { docStore } from './doc-store';
 import { viewExtras } from '../view/extras';
 import { END_HOLD, PLAY_KINDS, type PlayKind } from '../view/play';
@@ -131,5 +132,5 @@ async function serve(id: string, asked: Asked): Promise<void> {
 live.on('picture', (m) => {
   const id = typeof m.id === 'string' ? m.id : '';
   const spec = m.spec && typeof m.spec === 'object' ? m.spec as Asked : null;
-  if (id && spec) void serve(id, spec);
+  if (id && spec) void awake(() => serve(id, spec));
 });

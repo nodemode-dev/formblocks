@@ -1,5 +1,6 @@
 import { askFolder, askSave, canAsk, savedAt, savedIn, systemPlaces } from '../io/dialog';
 import { baseName } from '../io/recent';
+import { awake } from './awake';
 import { commands, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
@@ -199,7 +200,7 @@ class PictureDialog extends Dialog {
     this.busy = true;
     this.paint();
     try {
-      return await job();
+      return await awake(job);
     } catch (err) {
       noticeError(err);
       setText(this.note, err instanceof Error ? err.message : String(err));

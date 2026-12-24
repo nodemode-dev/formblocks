@@ -2,6 +2,7 @@ import { api } from '../../io/api';
 import { catalogue } from '../../io/catalogue';
 import { askFolder, canAsk, savedIn, systemPlaces } from '../../io/dialog';
 import { live } from '../../io/live';
+import { stayAwake } from '../awake';
 import { docStore } from '../doc-store';
 import { el, q, setClass, setDisabled, setHidden, setText, store, stored } from '../dom';
 import { findFormDesign, formDesign, formDesignLine, onFormDesign, openInFormDesign } from '../formdesign-status';
@@ -69,7 +70,9 @@ export function exportBox(): HTMLElement {
   folder.value = kept().folder;
   const place = panelRow(T.folder, folder, { stack: true }).node;
   setHidden(place, canAsk());
-  more.body.append(place, panelRow(T.animation, film, { note: T.animationNote }).node, panelRow(T.all, every, { note: T.allNote }).node);
+  const filmRow = panelRow(T.animation, film, { note: T.animationNote }).node;
+  setHidden(filmRow, systemPlaces());
+  more.body.append(place, filmRow, panelRow(T.all, every, { note: T.allNote }).node);
   node.append(more.node);
   const keep = (): void => store(KEY, JSON.stringify({ folder: folder.value.trim(), animation: film.value() } satisfies Kept));
 
@@ -142,7 +145,7 @@ export function exportBox(): HTMLElement {
       await book.settled();
       const params: Record<string, unknown> = { folder: to, formats: [id === 'formdesign' ? 'fdes' : id] };
       if (all) params.style = 'all';
-      if (film.value() && id === 'html') params.animation = film.value();
+      if (film.value() && id === 'html' && !systemPlaces()) params.animation = film.value();
       const made = (await api.runLong('manual.make', params)).result as Made;
       const told = [...new Set(made.manuals.flatMap((m) => [m.formdesign?.error, ...(m.formdesign?.warnings ?? [])]).filter((t): t is string => !!t))];
       const seen = systemPlaces() ? await savedIn(to) : made.folder;
@@ -158,8 +161,9 @@ export function exportBox(): HTMLElement {
     end();
   };
   let stopping = false;
-  const begin = (): void => { busy = true; stopping = false; progress(0, 0); paint(); };
-  const end = (): void => { busy = false; paint(); book.refresh(); };
+  let rest: (() => void) | null = null;
+  const begin = (): void => { rest = stayAwake(); busy = true; stopping = false; progress(0, 0); paint(); };
+  const end = (): void => { rest?.(); busy = false; paint(); book.refresh(); };
   const fail = (err: unknown): void => { if (stopping) notice(MN.stopped); else notice(err instanceof Error ? err.message : String(err), 'error'); };
   const progress = (done: number, of: number): void => {
     meter.style.transform = `scaleX(${of ? done / of : 0})`;

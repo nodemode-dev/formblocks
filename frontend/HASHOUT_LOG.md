@@ -15,6 +15,12 @@ Why the window is the way it is. Newest entry first.
 - `slide` is the last word the top bar can take (topbar-fit.ts): the menu row scrolls. Without it the gear was past the edge of a window 600 to 700 px wide.
 - Build Tools closes when Build is left and opens Build when asked for elsewhere (build-panel.ts). It drew its preview over the other workspaces.
 - The guide's card stands below the placing hint (guide.ts), because in the step that says where to click it covered the hint that says the same live.
+## The screen stays on for long work, and recordings on an iPhone · 0.36.0 (src/ui/awake.ts, src/view/video-type.ts, src/view/player.ts, src/ui/play-bar.ts, src/ui/animate/video.ts, src/ui/picture-agent.ts, src/ui/render-image.ts, src/ui/picture.ts, src/ui/paths/store.ts, src/ui/manual/export.ts, src/styles/animate.css)
+
+- `awake()` asks the app around the window to keep the screen on, through `keepAwake` of the bridge. Only the iPhone and iPad app has it; everywhere else the call does nothing. It counts the work under way and lets go 8 seconds after the last, so pictures drawn one after another do not switch it for each. `picture-agent.ts` holds it for every picture the engine asks for, so frames, manuals and what the Assistant starts are covered too.
+- Record knew WebM only, which a web view on an iPhone or iPad may not be able to write, and which its own apps are not made for. MP4 comes first there. Elsewhere WebM stays first and MP4 is the way out, so a desktop window without WebM can record too. The file's ending follows what was recorded (`videoFile`), never the other way round. Not tried on a device.
+- On a phone or tablet Save Video no longer offers a video at a size, and the manual no animation: without FFmpeg both only left hundreds of pictures in the folder.
+- `.an-form > [hidden]` was missing: the rows of that dialog are grids, which beat the attribute, so Save Video showed size, smoothness and a folder path where they do not belong, also on a computer.
 
 ## The Scene workspace · 0.33.0 (src/ui/scene/, src/ui/scene-strings.ts, src/styles/scene.css, src/ui/view-menu.ts, src/ui/display.ts, src/ui/picture-core.ts, src/ui/picture.ts, src/ui/render-image.ts)
 
