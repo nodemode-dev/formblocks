@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.30.0 · 2026-12-24
+
+The thirtieth version makes FormBlocks work on Android tablets and phones: exports arrive where you put them, the keyboard stays open, the window keeps up with the engine, and the building tools and touch keys have room of their own (issues 42 and 43).
+
+Added
+
+- **Tool rail:** Select, Move, Turn, Join, Paint, Stamp, Pick Colour, Hide and Build Tools stand beside the 3D view at every window size, each with its icon and name. Hold Select, or right-click it, to choose what a click selects. View, Tool Rail hides it (issue 43).
+- **Nine touch keys** in two groups: Up, Down, Duplicate, Delete and Cancel on one side, four arrows on the other. Preferences sets their side and size, or hides them (issue 43).
+- **Height of Up and Down:** the grid step, one plate (8 LDU), 10 LDU or one brick (24 LDU) (issue 43).
+- **Stick speed and handle size:** the on-screen stick turns at the speed you set, also with a mouse if you want it, and the move handles can be drawn from half to two and a half times their size (issue 43).
+- **Export to a folder on Android:** exports that make several files ask for a folder once and put every file there (issue 42).
+
+Changed
+
+- After every export and save, FormBlocks says the name of the file and where it is.
+- Theme, accent, density, language and panel layout stay as you left them after Android closes the app, from the first frame.
+
+Fixed
+
+- On Android, recordings, pictures, renders, manuals, parts lists and favourites are written through Android's own save sheet. Before, some of them went to a folder no file manager could open, and nothing said so (issue 42).
+- Typing in the right column no longer closes the keyboard. The section you type in stays open and in view while the keyboard is up (issue 43).
+- New tabs and dropped parts show at once after the app was in the background. A live link that has died without a word is found and replaced in about three seconds (issue 43).
+- Touch keys, view buttons, the step strip and the Play Build bar no longer cover each other (issue 43).
+- Each touch key ran its command twice; it now runs once.
+- The stick turned the view faster on screens with a higher refresh rate; it now turns alike on all of them.
+
 ## v0.29.1 · 2026-12-23
 
 A small fix: right-click belongs to FormBlocks, not to the browser underneath it.
