@@ -1,6 +1,8 @@
 # Manual: Agents and the Assistant
 
-FormBlocks can be driven by language models and agent programs, and everything they do is an ordinary command you can undo. Full text for the dock and outside agents: `docs/MANUAL.md`, "The agent dock", and `docs/AGENT_DOCK.md`.
+You can ask a language model or an agent program to build for you. Everything it does can be undone with Ctrl+Z.
+
+**The quick way:** turn on the Assistant in Preferences, **Providers**, choose a provider, save its key, then open **Window**, **Assistant** and say what to build. The full text is in `docs/MANUAL.md`, "The agent dock".
 
 ## Providers
 
