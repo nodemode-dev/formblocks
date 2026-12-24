@@ -2,6 +2,18 @@
 
 Living record of decisions for FormBlocks for Android, newest first. Read before editing.
 
+## Every export reaches the person's place, and says so · 0.30.0 (Files.kt, MainActivity.kt; ticket 42)
+
+- `pickFolder` opens Android's folder chooser (`ACTION_OPEN_DOCUMENT_TREE`), keeps the grant and answers a fresh staging folder. `folderDone` copies that folder out as one new folder in the chosen place, with plain `DocumentsContract` calls, so `androidx.documentfile` is not needed. A new folder rather than loose files because a provider renames a file that is already there, and a manual's page links to its pictures by name.
+- `fileDone` copies on the io thread and answers what happened, so the window's notice is true. The `FileObserver` stays for writes no window asks about (an agent's save); size and time of the last copy stop the two copying the same writing twice.
+- An export's staging folder is deleted once it is out, and its document grant released; before, every picture stayed in the app's private storage for ever. A model's stays, since the engine works on that file.
+- Which document a model's file belongs to is kept in the preferences file `saved-places`, because the observers die with the app: a model reopened from the recent list used to be saved only privately. A model opened through the open sheet is linked the same way when Android grants writing. One handed over by another app is usually read only, so `fileDone` answers `kept` and the window says so.
+- The staging file takes the name the person left in the save sheet, so changing `.fblk` to `.ldr` there writes LDraw.
+- The unused staging folder now waits a day, not 15 minutes: Render Image asks for the place first and can draw for longer than that.
+- The open sheet also takes `.json`, for the favourites file. Files from other apps are still models only.
+- No `share`: it would need a `FileProvider` in the manifest, and the save sheet already reaches every app that stores files.
+
+
 ## All files access and the library in Documents/FormBlocks · 0.28.0 (AndroidManifest.xml, Engine.kt, Files.kt, MainActivity.kt; issue #37 follow-up)
 
 - The manifest declares `MANAGE_EXTERNAL_STORAGE` (with `tools:ignore="ScopedStorage"`, the lint note about Google Play's policy; these APKs are sideloaded). Declaring it grants nothing: the person turns on All files access for FormBlocks in Android's settings, and until then the app behaves exactly as 0.27.0.

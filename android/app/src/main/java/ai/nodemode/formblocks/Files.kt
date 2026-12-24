@@ -4,7 +4,9 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -16,6 +18,7 @@ object Files {
     private const val SIZE_MAX = 1L shl 30
     private val unsafe = Regex("[^A-Za-z0-9 ._()-]")
     private val known = listOf(".fblk", ".ldr", ".mpd", ".dat")
+    private val written = setOf("fblk", "ldr", "mpd", "dat", "glb", "obj", "stl", "png", "webm", "mp4", "csv", "tsv", "json", "html", "pdf")
     private val byType = mapOf(
         "application/x-formblocks" to ".fblk",
         "application/x-ldraw" to ".ldr",
@@ -60,12 +63,13 @@ object Files {
     }
 
     /** A model handed over by another app or picked in Android's open sheet, copied into the app's Inbox: content:
-     * addresses only, never file:, at most 1 GiB, and only FormBlocks' own and LDraw files. */
-    fun bringIn(context: Context, uri: Uri): File? = runCatching {
+     * addresses only, never file:, at most 1 GiB, and only FormBlocks' own and LDraw files, with .json lists too when
+     * the person picked the file themselves. */
+    fun bringIn(context: Context, uri: Uri, picked: Boolean = false): File? = runCatching {
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) return null
         val given = displayName(context, uri)?.let { safeName(it, "") }.orEmpty()
         val type = context.contentResolver.getType(uri)?.lowercase()
-        val ending = known.firstOrNull { given.lowercase().endsWith(it) }
+        val ending = (if (picked) known + ".json" else known).firstOrNull { given.lowercase().endsWith(it) }
         val name = when {
             ending != null -> given
             byType[type] != null -> given.ifEmpty { "Model" } + byType[type]
@@ -99,7 +103,87 @@ object Files {
         return File(folder, safeName(name, "FormBlocks"))
     }
 
+    fun isModel(path: String): Boolean = known.any { path.lowercase().endsWith(it) }
+
+    /** The name the person left in the save sheet, with the ending asked for when they took it away. */
+    fun chosenName(context: Context, uri: Uri, asked: String): String {
+        val shown = displayName(context, uri)?.let { safeName(it, "") }.orEmpty()
+        val ending = asked.substringAfterLast('.', "")
+        return when {
+            shown.isEmpty() -> asked
+            shown.substringAfterLast('.', "").lowercase() in written -> shown
+            ending.isEmpty() -> shown
+            else -> "$shown.$ending"
+        }
+    }
+
     fun copyOut(context: Context, file: File, uri: Uri): Boolean = runCatching {
         context.contentResolver.openOutputStream(uri, "wt")?.use { out -> FileInputStream(file).use { it.copyTo(out) } } != null
     }.getOrDefault(false)
+
+    /** The path of a document on the device's storage, as a file manager shows it, or nothing when its provider does
+     * not say. */
+    private fun shownPath(document: Uri): String {
+        val id = runCatching { DocumentsContract.getDocumentId(document) }.getOrNull().orEmpty()
+        val inside = id.substringAfter(':', "")
+        return when {
+            document.authority == "com.android.providers.downloads.documents" -> "Download/"
+            document.authority != "com.android.externalstorage.documents" -> ""
+            id.startsWith("home:") -> "Documents/$inside"
+            else -> inside
+        }
+    }
+
+    fun folderOf(document: Uri): String = shownPath(document).substringBeforeLast('/', "")
+
+    class Copied(val done: Int, val of: Int, val name: String, val folder: String)
+
+    /** Copies a finished folder into the place the person chose, as a new folder there, through document calls only. */
+    fun copyTree(context: Context, from: File, tree: Uri): Copied {
+        val of = from.walkTopDown().count { it.isFile }
+        val resolver = context.contentResolver
+        val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val name = freeName(from.name, childNames(context, tree))
+        val top = runCatching { DocumentsContract.createDocument(resolver, root, DocumentsContract.Document.MIME_TYPE_DIR, name) }.getOrNull()
+            ?: return Copied(0, of, name, "")
+        var done = 0
+        fun into(folder: File, parent: Uri) {
+            for (child in folder.listFiles().orEmpty().sortedBy { it.name }) {
+                val mime = if (child.isDirectory) DocumentsContract.Document.MIME_TYPE_DIR else mimeOf(child.name)
+                val made = runCatching { DocumentsContract.createDocument(resolver, parent, mime, child.name) }.getOrNull() ?: continue
+                if (child.isDirectory) into(child, made) else if (copyOut(context, child, made)) done++
+            }
+        }
+        into(from, top)
+        return Copied(done, of, displayName(context, top) ?: name, shownPath(top).trimEnd('/'))
+    }
+
+    private fun mimeOf(name: String): String =
+        MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
+
+    private fun childNames(context: Context, tree: Uri): Set<String> = runCatching {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        context.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { cursor ->
+            generateSequence { if (cursor.moveToNext()) cursor.getString(0).orEmpty() else null }.map { it.lowercase() }.toSet()
+        }
+    }.getOrNull().orEmpty()
+
+    private fun freeName(name: String, taken: Set<String>): String {
+        var free = name
+        var n = 2
+        while (free.lowercase() in taken) free = "$name (${n++})"
+        return free
+    }
+
+    private fun links(context: Context) = context.getSharedPreferences("saved-places", Context.MODE_PRIVATE)
+
+    /** Remembers which document a model's working copy belongs to, so Save still reaches it after the app restarts. */
+    fun link(context: Context, file: File, uri: Uri) {
+        val kept = links(context)
+        val change = kept.edit()
+        kept.all.keys.filterNot { File(it).exists() || it == file.path }.forEach { change.remove(it) }
+        change.putString(file.path, uri.toString()).apply()
+    }
+
+    fun linked(context: Context, path: String): Uri? = links(context).getString(path, null)?.let { Uri.parse(it) }
 }
