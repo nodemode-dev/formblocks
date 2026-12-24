@@ -6,7 +6,7 @@ import { S } from '../strings';
 import { openWorkspace } from '../workspaces';
 import { typeIcon } from './names';
 import { buildForMe, hasParts, onStudio, studio, usePreset } from './studio';
-import { playFrom } from './stage';
+import { onStage, playFrom, previewing } from './stage';
 
 const T = AN.start;
 const FIRST = ['showcase', 'step-tour', 'build-and-back'];
@@ -43,10 +43,12 @@ export function mountStart(centre: HTMLElement): { open(on: boolean): void } {
     setHidden(q(node, '.an-start-cards'), !parts);
     setHidden(q(node, '.an-start-note'), !parts);
     setHidden(q(node, '.an-start-close'), !studio.anim);
-    setHidden(node, !(studio.loaded && docStore.ready && (wanted || !studio.anim) && (studio.presets.length > 0 || !parts)));
+    setHidden(node, previewing() || !(studio.loaded && docStore.ready && (wanted || !studio.anim) && (studio.presets.length > 0 || !parts)));
     setClass(node, 'is-empty', !parts);
   }
   onStudio((what) => { if (what !== 'pick') { if (what === 'anim' && studio.anim && !studio.anim.id) wanted = false; paint(); } });
+  let covered = false;
+  onStage(() => { if (previewing() !== covered) { covered = !covered; paint(); } });
   centre.append(node);
   paint();
   return { open: (on) => { wanted = on; paint(); if (on) go.focus({ preventScroll: true }); } };

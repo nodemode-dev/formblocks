@@ -48,7 +48,7 @@
 .an-ghost { position: fixed; top: 0; left: 0; display: flex; align-items: center; gap: var(--space-2); height: var(--ctl-lg); padding: 0 var(--space-3); border: var(--line-w) solid var(--accent-line); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text-primary); font-size: var(--fs-12); font-weight: var(--fw-medium); box-shadow: var(--shadow-md); z-index: var(--z-menu); opacity: 0.85; pointer-events: none; }
 .an-ghost.is-over { opacity: 1; background: var(--accent-soft); }
 
-.an-page[hidden] { display: none; }
+.an-page[hidden], .an-page-body[hidden], .ui-app[data-workspace="animate"] .ui-start-card { display: none; }
 .an-page-head { display: flex; align-items: center; gap: var(--space-3); min-height: calc(var(--thumb-sm) + var(--space-2)); padding: var(--space-2) var(--space-3); border-bottom: var(--line-w) solid var(--line-1); }
 .an-page-icon { display: grid; flex: none; place-items: center; width: var(--ctl-lg); height: var(--ctl-lg); border: var(--line-w) solid var(--accent-line); border-radius: var(--radius); background: var(--accent-soft); color: var(--accent-color); }
 .an-page-icon .ui-icon { width: var(--icon-lg); height: var(--icon-lg); }

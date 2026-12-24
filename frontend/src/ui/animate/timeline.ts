@@ -10,7 +10,7 @@ import { SM } from '../submodel-strings';
 import { bindDrop } from './drag';
 import { moveIcon, moveName, scopeName, time, typeIcon } from './names';
 import { linkSpeed, setLinkSpeed, setLoop } from './player-link';
-import { headAt, onStage, playFrom, playing, recording, seek, staged, stopStage, toggle } from './stage';
+import { headAt, onStage, playFrom, playing, previewing, recording, seek, staged, stopStage, toggle } from './stage';
 import { addMove, canRemove, canSplit, choose, duplicateAnimation, duplicatePick, edit, editClip, editMove, follow, freeStart, layout, moveClip, nameOf, onStudio, openAnimation, removeAnimation, removePick, show, splitPick, studio, type Pick } from './studio';
 import { secs, tenth, type Slot } from './time';
 
@@ -86,7 +86,7 @@ export function mountTimeline(host: HTMLElement, acts: TimelineActions): void {
     setHtml(play, icon(on ? 'pause' : 'play'), on ? 'pause' : 'play');
     setTitle(play, `${on ? S.play.pause : S.play.play} · ${S.keys.Space}`);
     setAttr(play, 'aria-label', on ? S.play.pause : S.play.play);
-    setDisabled(get('stop'), !staged());
+    setDisabled(get('stop'), !staged() && !previewing());
     setClass(tl.node, 'is-recording', recording());
     speed.value = SPEEDS.find((v) => Number(v) >= linkSpeed()) ?? '4';
     if (on && !drag) {

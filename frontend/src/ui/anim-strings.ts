@@ -151,7 +151,6 @@ export const AN = {
     surprise: 'Surprise Me',
     saveNew: 'Save as New',
     saved: 'Saved the type {name}',
-    showing: 'Previewing {name}',
     studs: 'studs',
     turns: 'turns',
   },
@@ -189,7 +188,6 @@ export const AN = {
     exported: 'Saved the preset file {name}',
     imported: 'Added the preset {name}',
     file: 'Animation preset',
-    chooseFile: 'Choose File...',
   },
   cmd: {
     fromPlay: 'Open in Animate',

@@ -44,7 +44,8 @@ export function mountInspector(host: HTMLElement, o: { opened(): void }): Inspec
   const changeType = (type: string): void => {
     const copy = type.startsWith('copy:');
     const from = copy ? type.slice(5) : type;
-    const r = recipeOf(from) ?? studio.normal;
+    const plain = studio.normal;
+    const r = recipeOf(from) ?? (plain ? { ...plain, from: { ...plain.from, up: 200 }, opacity: 0 } : null);
     if (!r) return;
     const own = !copy && isMine(from);
     form.open({ id: own ? from.slice(7) : null, name: own ? nameOf(from) : '', from, recipe: r, reverse: studio.kinds.find((k) => k.id === from)?.reverse === true });

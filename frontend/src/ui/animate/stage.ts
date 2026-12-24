@@ -23,7 +23,8 @@ const tell = (): void => {
 export const headAt = (): number => head;
 export const playing = (): boolean => link.linkStatus().playing;
 export const staged = (): boolean => link.linkStatus().on;
-export const recording = (): boolean => link.linkStatus().recording;
+export const previewing = (): boolean => link.linkStatus().previewing;
+export const recording =(): boolean => link.linkStatus().recording;
 
 export const sequence = (): Sequence => ({ animation: studio.anim as Animation, types: [...studio.types, ...studio.guests], paths: studio.paths, views: studio.views.filter((v) => v.scene) as unknown as Sequence['views'] });
 
