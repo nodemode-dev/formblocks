@@ -41,7 +41,7 @@ export const menuAreas = (): string[] => Object.values(S.group);
 
 export function areaCommands(area: string): WindowCommand[] {
   const areas = menuAreas();
-  return commands.all().filter((c) => c.group === area || (area === S.group.window && !areas.includes(c.group)));
+  return commands.all().filter((c) => c.listed?.() !== false && (c.group === area || (area === S.group.window && !areas.includes(c.group))));
 }
 
 onShellMounted(({ hosts }) => {

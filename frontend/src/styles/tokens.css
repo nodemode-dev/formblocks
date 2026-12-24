@@ -163,15 +163,18 @@
   --tool-rail-item: 42px;
   --tool-rail-bare: 36px;
   --sec-head-h: 28px;
-  --colours-h: 264px;
-  --colours-min: 236px;
-  --colours-max: 432px;
+  --dp-head-h: var(--tab-h);
+  --dp-strip-w: 45px;
+  --colours-h: 236px;
+  --colours-min: 208px;
+  --colours-max: 404px;
   --swatch-step: 28px;
-  --details-h: 205px;
-  --details-min: 121px;
-  --details-max: 205px;
+  --details-h: 176px;
+  --details-min: 92px;
+  --details-max: 176px;
   --details-row-h: 28px;
-  --tabs-min: 276px;
+  --tabs-min: 244px;
+  --parts-min: 240px;
   --split-h: 6px;
   --tab-h: 32px;
   --strip-h: 40px;
@@ -237,6 +240,8 @@
 
 :root[data-density="compact"] { --ctl-sm: 22px; --ctl-md: 24px; --ctl: 28px; --ctl-lg: 32px; --topbar-h: 36px; --doctabs-h: 28px; --status-h: 24px; --strip-h: 36px; --tab-h: 28px; --row-h: 30px; --tree-row-h: 24px; --plist-row-h: 34px; }
 :root[data-density="roomy"] { --ctl: 36px; --ctl-lg: 40px; --topbar-h: 44px; --doctabs-h: 36px; --status-h: 28px; --strip-h: 44px; --tab-h: 36px; --row-h: 40px; --tree-row-h: 32px; --plist-row-h: 46px; }
+
+@media (pointer: coarse) { :root:root { --dp-head-h: 40px; --dp-strip-w: 49px; } }
 
 :root[data-motion="reduced"] { --transition-fast: 0s; }
 @media (prefers-reduced-motion: reduce) { :root { --transition-fast: 0s; } }

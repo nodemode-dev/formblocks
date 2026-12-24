@@ -2,6 +2,11 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The arrangement of the window's panels · 0.31.0 (app/core/panel_layout.py, app/core/settings.py)
+
+- `panel_layout` holds what a person arranged per workspace, so a phone whose web view lost its storage gets it back. The engine checks the shape, the ids and the size (32 KB) but not whether a panel exists: panels are the window's, and a layout may name one that this version does not have.
+- `null` means never arranged; the window then carries over `right_column`, which stays readable for that.
+
 ## One Exports folder on phones and tablets, and iOS beside Android · 0.30.0 (app/services/export_place.py, app/routers/exports.py, app/core/config.py, app/doc/export.py; ticket 42)
 
 - `POST /api/exports/place` answers a path nothing uses in the person's Exports folder. The engine makes the name, not the app, so Android and iOS share it. Names handed out in this run are remembered, since a render can take minutes before its file exists. It is not a command: an agent has its own output folder.

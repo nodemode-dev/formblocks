@@ -1,18 +1,7 @@
-import { q } from './dom';
+import { el, q } from './dom';
 import { icon } from './icons';
-import { S, fill } from './strings';
+import { S } from './strings';
 import { W } from './workspace-strings';
-
-const head = (sec: 'colours' | 'details', label: string): string => [
-  `<section class="ui-sec" data-sec="${sec}" data-fold="open" aria-label="${label}">`,
-  '<h2 class="ui-sec-head">',
-  `<button class="ui-sec-toggle" type="button" data-fold="${sec}" aria-expanded="true" aria-controls="ui-sec-${sec}" title="${fill(S.column.fold, { name: S.column[sec] })}">`,
-  `<span class="ui-sec-chev">${icon('chevronDown')}</span>`,
-  `<span class="ui-sec-name">${S.column[sec]}</span>`,
-  '<span class="ui-sec-sum"></span>',
-  '</button>',
-  '</h2>',
-].join('');
 
 const SPACES = [['build', 'wsBuild'], ['scene', 'wsScene'], ['animate', 'wsAnimate'], ['manual', 'wsManual']] as const;
 const switcher = `<div class="ui-wsw" role="tablist" aria-label="${W.bar}">${SPACES.map(([id, glyph]) => `<button class="ui-wsw-btn" type="button" role="tab" data-ws="${id}" aria-label="${W.names[id]}">${icon(glyph)}<span class="ui-wsw-name">${W.names[id]}</span></button>`).join('')}</div>`;
@@ -41,13 +30,9 @@ ${switcher}
 </div>
 </header>
 <nav class="ui-doctabs" aria-label="${S.region.doctabs}"></nav>
-<aside class="ui-panel ui-parts" aria-label="${S.region.parts}"></aside>
+<aside class="ui-panel ui-parts" aria-label="${W.part.left}"></aside>
 <main class="ui-main" aria-label="${S.region.viewport}"><div class="ui-viewport"></div><p class="ui-no-webgl" role="status" hidden>${S.noWebgl}</p><div class="ui-hud"></div></main>
-<aside class="ui-right" aria-label="${S.region.right}">
-${head('colours', S.region.colours)}<div class="ui-sec-body ui-colours" id="ui-sec-colours"></div></section>
-<section class="ui-sec" data-sec="tabs" data-fold="open" aria-label="${S.region.tabs}"><div class="ui-sec-body ui-tabs" id="ui-sec-tabs"></div></section>
-${head('details', S.region.details)}<div class="ui-sec-body ui-details" id="ui-sec-details"></div></section>
-</aside>
+<aside class="ui-right" aria-label="${W.part.right}"></aside>
 <nav class="ui-strip" aria-label="${S.region.strip}"></nav>
 ${spaces}
 <div class="ui-ws-sides">${sideButton('left')}${sideButton('right')}</div>
@@ -71,9 +56,10 @@ export interface ShellHosts {
   main: HTMLElement;
   viewport: HTMLElement;
   hud: HTMLElement;
+  left: HTMLElement;
   right: HTMLElement;
   colours: HTMLElement;
-  tabs: HTMLElement;
+  tabPanes: Record<'model' | 'steps' | 'parts' | 'info', HTMLElement>;
   details: HTMLElement;
   summaries: { colours: HTMLElement; details: HTMLElement };
   strip: HTMLElement;
@@ -92,6 +78,8 @@ export function onShellMounted(fn: (ctx: AppContext) => void): void {
   else mountHooks.push(fn);
 }
 
+const box = (name: string): HTMLElement => el(`<div class="${name}"></div>`);
+
 export function mountShell(appHost: HTMLElement): AppContext {
   if (appHost.childElementCount > 0) throw new Error('the shell is already mounted');
   appHost.innerHTML = SHELL;
@@ -107,15 +95,16 @@ export function mountShell(appHost: HTMLElement): AppContext {
     docName: q(root, '.ui-docname'),
     fileTools: q(root, '.ui-file-tools'),
     tools: q(root, '.ui-topbar-tools'),
-    panel: q(root, '.ui-parts'),
+    panel: box('ui-parts-box'),
     main: q(root, '.ui-main'),
     viewport: q(root, '.ui-viewport'),
     hud: q(root, '.ui-hud'),
+    left: q(root, '.ui-parts'),
     right: q(root, '.ui-right'),
-    colours: q(root, '.ui-colours'),
-    tabs: q(root, '.ui-tabs'),
-    details: q(root, '.ui-details'),
-    summaries: { colours: q(root, '[data-sec="colours"] .ui-sec-sum'), details: q(root, '[data-sec="details"] .ui-sec-sum') },
+    colours: box('ui-colours'),
+    tabPanes: { model: box('ui-tabpanel'), steps: box('ui-tabpanel'), parts: box('ui-tabpanel'), info: box('ui-tabpanel') },
+    details: box('ui-details'),
+    summaries: { colours: el('<span class="ui-sec-sum"></span>'), details: el('<span class="ui-sec-sum"></span>') },
     strip: q(root, '.ui-strip'),
     status: q(root, '.ui-status'),
   };

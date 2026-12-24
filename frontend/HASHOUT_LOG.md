@@ -17,6 +17,13 @@ Why the window is the way it is. Newest entry first.
 - A small brick in three quarter view lost its side at 16 px and looked like a cup, so its side is 4.5 wide and every edge is on the grid. In a frame or a scene the brick is seen head-on.
 - Plus, pencil and the arrow out always sit at the bottom right; the arrow out means export or send.
 - The owner's review: the gear stays the released filled one, the only icon with its own `<svg>`, and Joint Limits, Custom Animation, Hold the End, Ready-made Lights, Softness and Note with Arrow were redrawn. The note's arrow runs down and along into the part, because a short bend above it closed into a blob at 16 px.
+## Panels a person arranges · 0.31.0 (src/ui/dock-panels/*, src/styles/dock-panels.css, src/ui/shell.ts, src/ui/tabs.ts, src/ui/workspaces.ts, src/ui/side-widths.ts, src/styles/shell.css, src/styles/tokens.css; removed: src/ui/splits.ts, src/styles/tabs.css)
+
+- Every panel has one pane and one tab button for its whole life. An arrangement is data (`layout.ts`), `apply()` compares it with the page and moves only what stands elsewhere, with `moveBefore` where the browser has it (scroll, focus and typing survive by themselves) and else by keeping scroll, focus and selection around `insertBefore`.
+- `splits.ts` knew three fixed sections. `fit.ts` is its rule for any list of groups: one group that grows takes the rest, the others shrink to their least and then fold, last opened folds last, and the group being typed in never folds. Heights are of the body without the header, so the tokens lost the 28 px they counted for it.
+- `right_column` and its mirror are read once and turned into the new arrangement (`carryOver`, `oldColumn`), then left alone. `panel_layout` is null until something was kept, so a reset is not mistaken for a first start.
+- `hosts.panel`, `hosts.colours`, `hosts.details` and the four tab boxes are made detached and put into their panes in the first mount hook, before the lists and palettes fill them. `hosts.tabs` is gone, nobody read it. `currentTab()` became `tabOn(name)`: several of the four can be in view at once now.
+- A column shown as icons keeps its groups laid out but hidden beside the strip, and the one opened is made visible over the view: nothing moves in the page, so opening is instant and keeps its scroll.
 
 ## The tool rail · 0.30.0 (issue 43: src/ui/tool-rail.ts, src/styles/tool-rail.css, src/ui/rail-strings.ts, src/ui/topbar.ts, src/ui/edit-keys.ts, src/ui/step-strip.ts, src/styles/tokens.css)
 

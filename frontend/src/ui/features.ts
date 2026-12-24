@@ -1,3 +1,4 @@
+import './dock-panels';
 import './colours-host';
 import './placing';
 import './edit-keys';
@@ -16,7 +17,6 @@ import './start-card';
 import './view-keys';
 import './about';
 import './prefs';
-import './splits';
 import './side-widths';
 import './build-panel';
 import './picture-agent';

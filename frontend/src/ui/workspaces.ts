@@ -73,7 +73,7 @@ export function onFirstShow(id: PanelWorkspace, fn: (hosts: WorkspaceHosts) => v
 
 export function setPlaceholder(fn: typeof placeholder): void { placeholder = fn; }
 
-const filled = (id: WorkspaceId, area: typeof AREAS[number]): boolean => id !== 'build' && !!hosts.get(id)?.[area].querySelector(':scope > :not(.ui-side-grip)');
+const filled = (id: WorkspaceId, area: typeof AREAS[number]): boolean => id !== 'build' && !!hosts.get(id)?.[area].querySelector(':scope > :not(.ui-side-grip, .dp-box[data-empty="yes"])');
 
 function setInert(node: HTMLElement, on: boolean): void {
   if (node.inert !== on) node.inert = on;
@@ -88,7 +88,7 @@ function settle(): void {
   setAttr(root, 'data-ws-filled', AREAS.filter((a) => filled(now, a)).join(' '));
   setAttr(root, 'data-drawer', drawer);
   const building = now === 'build';
-  setInert(shell.panel, !building);
+  setInert(shell.left, !building);
   setInert(shell.right, !building);
   setInert(shell.strip, filled(now, 'bottom'));
   setInert(shell.viewport, now === 'manual');
@@ -97,6 +97,7 @@ function settle(): void {
   for (const side of ['left', 'right'] as const) setAttr(sideButton(side), 'aria-expanded', String(drawer === side));
 }
 
+export const refreshAreas = settle;
 
 function paintSides(): void {
   if (!shell || now === 'build') return;

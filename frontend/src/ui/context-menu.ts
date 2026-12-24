@@ -9,7 +9,7 @@ import { peeking } from './join-tool';
 import { closeRowMenu, openRowMenu, rule, type RowAction } from './row-menu';
 import { runCommand } from './run';
 import { onShellMounted, type ShellHosts } from './shell';
-import { openSection } from './splits';
+import { showPanel } from './dock-panels';
 import { HS } from './hide-strings';
 import { S, fill } from './strings';
 
@@ -49,7 +49,7 @@ function engineAction(id: string, label: string, icon: string, keys: string | un
 
 function showDetails(): void {
   if (document.documentElement.dataset.clear === 'on') commands.run('view.clear');
-  openSection('details');
+  showPanel('details');
   const box = hosts?.details;
   box?.scrollIntoView({ block: 'nearest' });
   box?.querySelector<HTMLElement>('input, button, [tabindex="0"]')?.focus();

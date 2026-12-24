@@ -5,7 +5,7 @@ import threading
 import time
 from pathlib import Path
 
-from app.core import config
+from app.core import config, panel_layout
 
 FILE_NAME = "settings.json"
 FORMAT = 1
@@ -260,6 +260,17 @@ def _sides(name: str, value) -> dict:
 
 DEFAULTS["side_widths"] = {side: None for side in SIDE_NAMES}
 CHECKS["side_widths"] = _sides
+
+
+def _panels(name: str, value) -> dict | None:
+    try:
+        return panel_layout.check(name, value)
+    except panel_layout.Wrong as exc:
+        raise SettingsError(str(exc)) from None
+
+
+DEFAULTS["panel_layout"] = None
+CHECKS["panel_layout"] = _panels
 
 DISPLAY_CHOICES = {
     "background": ("theme", "white", "solid", "gradient"),

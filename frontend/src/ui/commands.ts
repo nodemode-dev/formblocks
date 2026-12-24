@@ -10,6 +10,7 @@ export interface WindowCommand {
   keys?: string;
   also?: string[];
   native?: boolean;
+  listed?(): boolean;
   enabled?(): boolean;
   checked?(): boolean;
   run(): void;

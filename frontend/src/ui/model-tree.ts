@@ -315,6 +315,6 @@ tabHost('model', (host) => {
 
   docStore.onChange(paint);
   onColours(schedule);
-  onTabShown((tab) => { if (tab === 'model') { lastSelection = ''; paint(); } });
+  onTabShown('model', () => { lastSelection = ''; paint(); });
   paint();
 });
