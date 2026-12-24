@@ -4,6 +4,7 @@ import { onShellMounted } from '../shell';
 import { S } from '../strings';
 import { onFirstShow, openWorkspace, showSide, sidesAreDrawers, workspace, type WorkspaceId } from '../workspaces';
 import './actions';
+import './drag';
 import { addBuildPanels } from './build';
 import { groupOf, placeOf, type PanelGroup, type PanelLayouts, type PanelSpace } from './layout';
 import { addSpec, allSpecs, change, dropSpec, isLocked, livesIn, resetSpace, setLocked, snapshot, specOf, spaceOf, useLayouts, type PanelSpec } from './state';

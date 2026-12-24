@@ -195,7 +195,7 @@ function paintFold(v: GroupView, g: PanelGroup, fold: 'open' | 'closed' | 'squee
   const tabs = shownTabs(s, g);
   const only = tabs.length === 1 ? panes.get(tabs[0] as string)?.tab : undefined;
   if (only && only.closest('.dp-tabs') === v.tabs) setAttr(only, 'aria-expanded', String(!shut));
-  for (const t of tabs) { const p = panes.get(t); if (p) setTitle(p.tab, tabs.length > 1 ? specOf(t)?.title ?? '' : hint); }
+  for (const t of tabs) { const p = panes.get(t); if (p) setTitle(p.tab, `${tabs.length > 1 ? specOf(t)?.title ?? '' : hint}${isLocked() ? '' : ` · ${DP.hint}`}`); }
   const on = specOf(activeTab(s, g));
   if (!shut && on) mountPane(on, makePane(on));
 }
@@ -281,7 +281,7 @@ export function resizeGroup(edge: Edge, side: PanelSide, body: number, done: boo
   }, items.length * headHeight());
   const room = Math.max(item.least, (boxOf(side)?.stack.clientHeight ?? 0) - others);
   const to = Math.round(Math.max(item.least, Math.min(item.most, room, body)));
-  const fixed = elasticOf(items).filter((id) => id !== edge.keep && id !== edge.grow).map((id) => [id, bodyOf(id)] as const);
+  const fixed = elasticOf(items).filter((id) => id !== edge.keep && id !== edge.grow).map((id) => [id, bodyOf(id)] as const).filter(([, tall]) => tall > 0);
   if (done) {
     change((next) => {
       for (const g of next[side].groups) {

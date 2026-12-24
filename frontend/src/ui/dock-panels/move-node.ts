@@ -2,8 +2,13 @@ interface Mover { moveBefore?(node: Node, child: Node | null): void }
 
 export function moveNode(parent: HTMLElement, node: HTMLElement, before: Element | null = null): void {
   if (node.parentElement === parent && node.nextElementSibling === before) return;
+  if (!node.isConnected || !parent.isConnected) { parent.insertBefore(node, before); return; }
+  const spots: Array<[HTMLElement, number, number]> = [];
+  for (const n of [node, ...node.querySelectorAll<HTMLElement>('*')]) if (n.scrollTop || n.scrollLeft) spots.push([n, n.scrollTop, n.scrollLeft]);
+  const back = (): void => { for (const [n, top, left] of spots) { if (n.scrollTop !== top) n.scrollTop = top; if (n.scrollLeft !== left) n.scrollLeft = left; } };
+  if (spots.length) requestAnimationFrame(() => { back(); requestAnimationFrame(back); });
   const mover = parent as unknown as Mover;
-  if (typeof mover.moveBefore === 'function' && node.isConnected && parent.isConnected) {
+  if (typeof mover.moveBefore === 'function') {
     try { mover.moveBefore(node, before); return; } catch { void 0; }
   }
   const at = document.activeElement;
@@ -11,10 +16,8 @@ export function moveNode(parent: HTMLElement, node: HTMLElement, before: Element
   const text = held instanceof HTMLInputElement || held instanceof HTMLTextAreaElement ? held : null;
   let range: [number | null, number | null] | null = null;
   try { if (text) range = [text.selectionStart, text.selectionEnd]; } catch { range = null; }
-  const spots: Array<[HTMLElement, number, number]> = [];
-  for (const n of [node, ...node.querySelectorAll<HTMLElement>('*')]) if (n.scrollTop || n.scrollLeft) spots.push([n, n.scrollTop, n.scrollLeft]);
   parent.insertBefore(node, before);
-  for (const [n, top, left] of spots) { n.scrollTop = top; n.scrollLeft = left; }
+  back();
   if (!held) return;
   held.focus({ preventScroll: true });
   if (text && range && range[0] !== null) try { text.setSelectionRange(range[0], range[1]); } catch { return; }
