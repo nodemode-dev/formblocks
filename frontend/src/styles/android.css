@@ -1,7 +1,7 @@
 /* FormBlocks for Android: no titlebar; the top bar keeps every top-level menu on every form factor, touch-sized on
    tablets and phones, the menu row scrolling sideways when it does not fit. */
-:root[data-platform="android"] .ui-topbar { grid-template-columns: var(--mark) auto minmax(0, max-content) minmax(0, var(--docname-w)) auto minmax(0, 1fr) auto auto; }
-:root[data-platform="android"] .ui-menu-wrap { min-width: 0; }
+:root[data-platform="android"] .ui-topbar { grid-template-columns: minmax(0, 1fr) auto minmax(min-content, auto); }
+:root[data-platform="android"] .ui-menu-wrap { flex: 0 1 auto; min-width: calc(var(--ctl-lg) * 1.5); }
 :root[data-platform="android"] .ui-menubar { min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 :root[data-platform="android"] .ui-menubar::-webkit-scrollbar { display: none; }
 :root[data-platform="android"] .ui-menubar-item { flex: none; }

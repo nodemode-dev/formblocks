@@ -9,6 +9,7 @@ import { fitView, setView, viewport, whenViewport } from './model-view';
 import { runCommand } from './run';
 import type { Layout, ViewName } from './mounts';
 import { S } from './strings';
+import { onDrawer, onWorkspace, openDrawer, toggleSides, workspace } from './workspaces';
 
 const T = S.view;
 const KEY = 'formblocks.clearView';
@@ -39,6 +40,7 @@ function clearState(): 'on' | 'off' | null {
 function narrow(): boolean { return window.matchMedia('(max-width: 1023px)').matches; }
 
 function toggleClear(): void {
+  if (narrow() && workspace() !== 'build') { toggleSides(); return; }
   const shownNow = clearState() === 'off' || (clearState() === null && !narrow());
   const next = shownNow ? 'on' : 'off';
   document.documentElement.dataset.clear = next;
@@ -91,11 +93,13 @@ onShellMounted(({ hosts }) => {
   b.setAttribute('aria-label', T.clear.title);
   hosts.tools.prepend(b);
   const paint = (): void => {
-    const open = clearState() === 'off' || (clearState() === null && !narrow());
+    const open = narrow() && workspace() !== 'build' ? openDrawer() !== '' : clearState() === 'off' || (clearState() === null && !narrow());
     setClass(b, 'is-on', open);
     setAttr(b, 'aria-pressed', String(open));
   };
   new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-clear'] });
   window.matchMedia('(max-width: 1023px)').addEventListener('change', paint);
+  onWorkspace(paint);
+  onDrawer(paint);
   paint();
 });

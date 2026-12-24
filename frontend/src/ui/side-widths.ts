@@ -139,4 +139,6 @@ onShellMounted(({ hosts }) => {
   };
   grip('parts', hosts.panel, 1);
   grip('right', hosts.right, -1);
+  for (const host of hosts.root.querySelectorAll<HTMLElement>('.ui-ws-left')) grip('parts', host, 1);
+  for (const host of hosts.root.querySelectorAll<HTMLElement>('.ui-ws-right')) grip('right', host, -1);
 });

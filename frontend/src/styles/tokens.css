@@ -145,6 +145,17 @@
   --mark: 24px;
   --traffic-lights-w: 78px;
   --docname-w: 220px;
+  --docname-min: 96px;
+  --wsw-foot-h: 50px;
+  --touch-min: 36px;
+  --timeline-h: 256px;
+  --timeline-min: 152px;
+  --timeline-max: 60vh;
+  --timeline-names-w: 184px;
+  --scene-bottom-h: 40px;
+  --manual-bottom-h: 104px;
+  --drawer-w: min(328px, 88vw);
+  --pp-label-w: 96px;
   --parts-w: 272px;
   --right-w: 296px;
   --viewport-min-w: 320px;
@@ -210,6 +221,7 @@
   --z-base: 0;
   --z-raised: 8;
   --z-hud: 20;
+  --z-drawer: 60;
   --z-chrome: 100;
   --z-menu: 200;
   --z-modal: 1000;

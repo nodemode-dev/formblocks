@@ -11,9 +11,11 @@ button { font: inherit; }
   --ui-dock-w: 0px;
   --ui-left-w: var(--parts-w);
   --ui-right-w: var(--right-w);
+  --ui-bottom-h: var(--strip-h);
+  --ui-foot-h: 0px;
   display: grid;
   grid-template-columns: var(--ui-left-w) minmax(var(--viewport-min-w), 1fr) var(--ui-right-w) var(--ui-dock-w);
-  grid-template-rows: var(--topbar-h) var(--doctabs-h) minmax(0, 1fr) var(--strip-h) var(--ui-dock-h) var(--status-h);
+  grid-template-rows: var(--topbar-h) var(--doctabs-h) minmax(0, 1fr) var(--ui-bottom-h) var(--ui-dock-h) var(--ui-foot-h) var(--status-h);
   height: 100%;
   overflow: clip;
   background: var(--bg-primary);
@@ -26,7 +28,7 @@ button { font: inherit; }
 .ui-app > .ui-main { grid-area: 3 / 2 / 4 / 3; }
 .ui-app > .ui-strip { grid-area: 4 / 2 / 5 / 3; }
 .ui-app > .ui-right { grid-area: 3 / 3 / 5 / 4; }
-.ui-app > .ui-status { grid-area: 6 / 1 / 7 / -1; }
+.ui-app > .ui-status { grid-area: 7 / 1 / 8 / -1; }
 .ui-app > .ui-home { grid-area: 3 / 1 / 6 / -1; }
 
 .ui-parts { min-width: 0; min-height: 0; overflow: hidden; border-right: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }

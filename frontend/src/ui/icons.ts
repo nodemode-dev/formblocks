@@ -85,6 +85,8 @@ export const ICONS: Record<string, string> = {
   playBuild: s('<rect x="4" y="15" width="7" height="4.5" rx="1"/><rect x="13" y="15" width="7" height="4.5" rx="1"/><rect x="8.5" y="4" width="7" height="4.5" rx="1"/><path d="M12 9.5v3.5M10 11l2 2 2-2"/>'),
   book: s('<path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h5.5v15H6a1.5 1.5 0 0 0-1.5 1.5z"/><path d="M19.5 5.5A1.5 1.5 0 0 0 18 4h-5.5v15H18a1.5 1.5 0 0 1 1.5 1.5z"/>'),
   build: s('<rect x="3.5" y="14" width="7" height="5" rx="1"/><rect x="13.5" y="14" width="7" height="5" rx="1"/><rect x="8.5" y="7" width="7" height="5" rx="1"/><path d="M10.5 7V5.5h3V7"/>'),
+  wsScene: s('<path d="M9 17.5h6M10 20.5h4"/><path d="M9.2 17.5c0-2-.8-2.9-1.9-4a6.3 6.3 0 1 1 9.4 0c-1.1 1.1-1.9 2-1.9 4"/>'),
+  wsAnimate: s('<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7.5 5v14M16.5 5v14M3.5 9.7h4M3.5 14.3h4M16.5 9.7h4M16.5 14.3h4"/>'),
   pick: s('<path d="M6 4.5l12 6.2-5.2 1.6-2.3 5.2z"/><path d="M13 13l5 5"/>'),
   pointer: s('<path d="M6 3.8l12.2 9.6-5.6.7 3.2 5.8-2.3 1.2-3.1-5.8L6 19z"/>'),
   corner: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 6h8v8z"/></svg>',

@@ -53,6 +53,19 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 - The status bar runs along the bottom: on the left what is selected and a hint for whatever is under the pointer, in the middle the current step and submodel, on the right the pointer's position on the grid in LDU, the snap and overlap states, and progress of long work. [S13, S14, S15]
 - Below the status bar the family dock can be opened for terminals and agents; it is closed by default. [our own design]
 
+### 1.1a Workspaces
+
+Decided in 0.31.0. [our own design]
+
+- The window has four workspaces: Build (the panels above), Scene (lights, cameras and display), Animate (playing the build) and Manual (the building manual). A switch with an icon and a name for each stands in the middle of the top bar and always shows which one is open.
+- Mod+1 to Mod+4 open them, as do four commands at the top of the View menu. Arrow keys move along the switch when it has the focus.
+- A workspace other than Build may fill a left panel, a right panel, an area along the bottom and a layer over the 3D view. A panel it does not use takes no room, and the step strip stays until the bottom area is used. The left and right panels have the widths of Build's side panels and the same grips.
+- The 3D view stays the same view in all four: the camera, the selection, scroll positions and typed text are unchanged by a switch, and the view changes size at most once. In Manual the 3D view is covered, so the plain keys of the Edit menu (Delete, arrows, R and so on) do nothing there; undo and redo work.
+- The workspace is remembered for the window it is open in; a new window starts in Build. Esc never changes it. Opening a workspace closes the home page. Search Parts, and any command that opens a section of the right column, goes to Build first.
+- A keyboard person is never left without a focus: when what had the focus is hidden by the switch, the focus goes to the workspace's first panel, or to the switch.
+- The top bar gives way in this order when it is short of room: the file icons after New, Open and Save, the app's name, the remaining file icons, the names on the switch except the open one's (always under 1100 pixels), and last the switch moves to a full-width row above the status bar. Phones always have that row, with targets at least 44 pixels high. The file icons stay in the File menu.
+- Below 1024 pixels a workspace's side panels are drawers over the 3D view, opened one at a time by named buttons above it; Esc closes the open one.
+
 ### 1.2 Rules
 
 - Panels are resized by dragging the separators between them; the viewport takes whatever room is left. [S15]
@@ -99,6 +112,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 | `tabs.list`, `tabs.new`, `tabs.switch` (id), `tabs.close` (id, discard), `tabs.next`, `tabs.prev` | tab row, Window menu, Mod+T, Mod+Shift+W, Mod+Alt+Right and Left; built in 0.21.0 | reads only, file [our own design] |
 | `model.examples` | home page Examples; built in 0.21.0 | reads only [our own design] |
 | `app.home` | Home button, Window menu, Mod+Shift+H; a window command since 0.21.0 | none [our own design] |
+| `workspace.show` (name: build, scene, animate or manual) | the switch in the top bar, View menu, Mod+1 to Mod+4 (window commands `workspace.build`, `workspace.scene`, `workspace.animate`, `workspace.manual`); decided in 0.31.0; refused when no window is open | reads only [our own design] |
 
 - From the command line the panel commands change the layout the window will use at its next start or, when a window is running, the live layout. [our own design]
 

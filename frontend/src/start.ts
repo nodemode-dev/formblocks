@@ -1,4 +1,5 @@
 import './ui/boot-scale';
+import './ui/workspace-commands';
 import { startApp } from './app';
 import './ui/themes';
 import './ui/topbar';
@@ -15,7 +16,9 @@ import './ui/mobile-notice';
 import './ui/desktop-entry';
 import './ui/interface-size';
 import './ui/overlaps';
+import './ui/workspace-switch';
 import './dock-adapter';
+import './ui/topbar-fit';
 import { claimKey } from './io/api';
 import { onShellMounted } from './ui/shell';
 import { mobile, startAndroid } from './ui/android';

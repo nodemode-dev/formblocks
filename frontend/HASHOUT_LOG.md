@@ -44,6 +44,17 @@ Why the window is the way it is. Newest entry first.
 - A new link abandons a load that has hung for over 2 s (`turn`), or the 30 s request limit would hold the fresh one back.
 - `frame` in `view/index.ts` is an animation frame id that stays set until the frame runs. If the browser drops the frame during a pause nothing would draw again, so a request over a second old is cancelled and asked for anew, and coming back clears it.
 - A lost WebGL context that is not restored reloads the page rather than rebuilding the viewport: some 20 modules hold the viewport or its scene, and the engine has the model, the tabs, the selection and the camera. `formblocks-view-again` in sessionStorage limits it to once a minute, so a device with no graphics left does not reload in a loop.
+## Four workspaces and the shared panel parts · 0.31.0 (src/ui/workspaces.ts, src/ui/workspace-commands.ts, src/ui/workspace-switch.ts, src/ui/topbar-fit.ts, src/ui/panel-parts.ts, src/styles/workspaces.css, src/styles/panels.css, src/ui/shell.ts, src/styles/shell.css, src/styles/topbar.css, src/view/index.ts)
+
+- Every host is in the shell's markup, so a switch changes attributes on `.ui-app` and nothing is built or moved. Hidden hosts use `visibility: hidden` with `opacity: 0`, not `display: none`: scroll positions, measured sizes and typed text stay, and the resize observers of the palettes do not run. `content-visibility: hidden` was tried and dropped: the browser reported a layout shift for every panel it brought back. The opacity is there because a few rows inside Build set `visibility: visible` themselves.
+- `data-ws-filled` names the areas that hold something. An empty area takes no room, so a workspace can use only what it needs. Side grips do not count.
+- The view's `resize` cleared the canvas even when nothing had changed size, and it is called by two observers and the window. It now returns when the size is the same, and `setWorkspace` calls it in the same task as the attribute change, so the next frame is drawn at the new size and no blank frame is shown.
+- The switcher exists twice, in the top bar and in the foot row, and CSS shows one. Moving one element would lose the focus.
+- `topbar-fit.ts` measures the parts of the bar once, then works out by arithmetic what must fold, because the width depends on the language, the interface's look and which menus and window buttons there are. The document's name has a fixed box, so a new name never moves the switcher.
+- `workspace-commands.ts` imports nothing heavy and is loaded first, so its commands lead the View menu; `workspaces.ts` binds what they do.
+- In Manual the 3D view is hidden, so a plain Delete or arrow would change parts nobody can see. `app.ts` skips the Edit group's plain keys there.
+- `sessionStorage` holds the workspace: it lasts for one window and a reload, and a new window starts in Build.
+- The parts in `panel-parts.ts` reuse the classes of Display, Preferences and the right column where one existed. Reordering uses pointer events, not HTML drag, so it works with a finger.
 
 ## Right-click no longer opens the browser's menu · 0.29.1 (src/ui/browser-menu.ts, src/main.ts, src/ui/context-menu.ts, public/splash.html, ../src-tauri/src/window_state.rs)
 

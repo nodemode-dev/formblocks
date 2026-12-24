@@ -1,6 +1,7 @@
 import { q } from './dom';
 import { icon } from './icons';
 import { S, fill } from './strings';
+import { W } from './workspace-strings';
 
 const head = (sec: 'colours' | 'details', label: string): string => [
   `<section class="ui-sec" data-sec="${sec}" data-fold="open" aria-label="${label}">`,
@@ -13,16 +14,31 @@ const head = (sec: 'colours' | 'details', label: string): string => [
   '</h2>',
 ].join('');
 
-const SHELL = `<div class="ui-app">
+const SPACES = [['build', 'brick'], ['scene', 'wsScene'], ['animate', 'wsAnimate'], ['manual', 'book']] as const;
+const switcher = `<div class="ui-wsw" role="tablist" aria-label="${W.bar}">${SPACES.map(([id, glyph]) => `<button class="ui-wsw-btn" type="button" role="tab" data-ws="${id}" aria-label="${W.names[id]}">${icon(glyph)}<span class="ui-wsw-name">${W.names[id]}</span></button>`).join('')}</div>`;
+const spaces = SPACES.slice(1).map(([id]) => [
+  `<aside class="ui-ws-left" data-ws="${id}" tabindex="-1" aria-label="${W.part.left}" inert></aside>`,
+  `<aside class="ui-ws-right" data-ws="${id}" tabindex="-1" aria-label="${W.part.right}" inert></aside>`,
+  `<section class="ui-ws-bottom" data-ws="${id}" aria-label="${W.names[id]}" inert></section>`,
+  `<section class="ui-ws-centre" data-ws="${id}" aria-label="${W.names[id]}" inert></section>`,
+].join('')).join('');
+const sideButton = (side: 'left' | 'right'): string => `<button class="ui-btn ui-ws-side-btn" type="button" data-side="${side}" aria-expanded="false"><span class="ui-ws-side-icon"></span><span class="ui-ws-side-name"></span></button>`;
+
+const SHELL = `<div class="ui-app" data-workspace="build" data-ws-filled="" data-drawer="" data-tight="">
 <header class="ui-topbar">
+<div class="ui-topbar-start" data-tauri-drag-region>
 <img class="ui-mark" src="/mark.png" width="24" height="24" alt="" decoding="sync">
-<span class="ui-brand">${S.app}</span>
+<span class="ui-brand" data-tauri-drag-region>${S.app}</span>
 <div class="ui-menu-wrap"><nav class="ui-menubar" role="menubar" aria-label="${S.menu}"></nav><div class="ui-menu" role="menu" aria-label="${S.menu}" hidden></div></div>
 <span class="ui-docname"><span class="ui-docname-text">${S.untitled}</span><span class="ui-docname-dot" title="${S.unsaved}" aria-label="${S.unsaved}" hidden></span></span>
 <div class="ui-file-tools" role="toolbar" aria-label="${S.region.fileTools}"></div>
+</div>
+${switcher}
+<div class="ui-topbar-stop">
 <span class="ui-topbar-fill"></span>
 <div class="ui-topbar-tools" role="toolbar" aria-label="${S.region.editTools}"></div>
 <div class="ui-topbar-end"></div>
+</div>
 </header>
 <nav class="ui-doctabs" aria-label="${S.region.doctabs}"></nav>
 <aside class="ui-panel ui-parts" aria-label="${S.region.parts}"></aside>
@@ -33,6 +49,9 @@ ${head('colours', S.region.colours)}<div class="ui-sec-body ui-colours" id="ui-s
 ${head('details', S.region.details)}<div class="ui-sec-body ui-details" id="ui-sec-details"></div></section>
 </aside>
 <nav class="ui-strip" aria-label="${S.region.strip}"></nav>
+${spaces}
+<div class="ui-ws-sides">${sideButton('left')}${sideButton('right')}</div>
+<nav class="ui-ws-foot" aria-label="${W.bar}">${switcher}</nav>
 <footer class="ui-status" aria-label="${S.region.status}"></footer>
 <section class="ui-home" aria-label="${S.region.home}" hidden></section>
 </div>`;

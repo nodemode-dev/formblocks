@@ -279,9 +279,12 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     for (const fn of layoutWatchers) fn(next);
   };
   const resize = (): void => {
-    fullWidth = Math.max(1, host.clientWidth);
-    fullHeight = Math.max(1, host.clientHeight);
+    const wide = Math.max(1, host.clientWidth);
+    const tall = Math.max(1, host.clientHeight);
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (panes.length && wide === fullWidth && tall === fullHeight && renderer.getPixelRatio() === ratio) return;
+    fullWidth = wide;
+    fullHeight = tall;
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     renderer.setSize(fullWidth, fullHeight, false);
     if (panes.length) arrange();

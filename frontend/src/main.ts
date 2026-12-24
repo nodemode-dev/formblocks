@@ -12,11 +12,18 @@ import { RL } from './ui/rail-strings';
 import { R } from './ui/render-strings';
 import { SM } from './ui/submodel-strings';
 import { TK } from './ui/touch-strings';
+import { W } from './ui/workspace-strings';
 import { WORDS } from './ui/palette/strings';
 import { STRINGS } from './dock/strings';
 
 hideBrowserMenu();
 void startLanguage()
-  .then(() => { for (const s of [S, A, FS, HS, MB, I, LV, P, RL, R, SM, TK, WORDS, STRINGS]) translateStrings(s); })
+  .then(() => {
+    for (const s of [
+      S, A, FS, HS, MB, I, LV, P, RL, R, SM, TK,
+      W,
+      WORDS, STRINGS,
+    ]) translateStrings(s);
+  })
   .then(() => import('./start'))
   .then(startPageTranslator);

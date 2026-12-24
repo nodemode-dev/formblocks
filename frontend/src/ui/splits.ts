@@ -5,6 +5,7 @@ import { setAttr, setHidden, setTitle, store, stored } from './dom';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
 import { isField, revealField, typingIn, whenHandsOff } from './typing';
+import { setWorkspace } from './workspaces';
 
 export type Section = 'colours' | 'tabs' | 'details';
 type Sized = 'colours' | 'details';
@@ -68,6 +69,7 @@ export function keepTab(tab: string): void {
 }
 
 export function openSection(s: Section): void {
+  setWorkspace('build');
   if (!isFolded(s)) return;
   opened.splice(0, opened.length, ...opened.filter((o) => o !== s), s);
   if (layout.closed.includes(s)) keep({ ...layout, closed: layout.closed.filter((c) => c !== s) });
