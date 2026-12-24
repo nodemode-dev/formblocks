@@ -21,8 +21,13 @@ PATHS = {
     "workspace.import": ("path", "read"),
     "picture.save": ("path", "write"),
     "picture.steps": ("folder", "write"),
+    "picture.render": ("path", "write"),
+    "play.frame": ("path", "write"),
+    "play.frames": ("folder", "write"),
+    "manual.make": ("folder", "write"),
 }
-ASK_EVERY_TIME = frozenset({"formshot.send", "manual.open_in_formdesign"})
+FILLS = frozenset({"play.frames", "manual.make"})
+ASK_EVERY_TIME = frozenset({"formshot.send", "manual.open_in_formdesign", "manual.install_templates"})
 _opened: set[Path] = set()
 _lock = threading.Lock()
 
@@ -85,7 +90,18 @@ def _outside(target: Path, mode: str) -> str:
             "ask the person to open or save the model in the folder you need, or use the agent folder." % (target, mode, ", ".join(str(f) for f in folders())))
 
 
+def _holds_something(folder: Path) -> bool:
+    try:
+        return folder.exists() and (not folder.is_dir() or any(folder.iterdir()))
+    except OSError:
+        return True
+
+
 def _taken(name: str, target: Path, params: dict) -> str | None:
+    if name in FILLS:
+        if _holds_something(target):
+            return "%s already holds files, and an agent never writes over a file: name a new folder in it." % target
+        return None
     if name == "picture.steps":
         stem = " ".join((params.get("name") or "step").split()).strip(". ") or "step"
         if glob.glob(os.path.join(glob.escape(str(target)), glob.escape(stem) + "-*.png")):
@@ -115,6 +131,6 @@ def refusal(name: str, params) -> str | None:
     if given != given.strip() or ".." in target.parts or not target.is_absolute():
         return "%s of %s must be a full path inside a folder an agent may use: %s." % (field, name, ", ".join(str(f) for f in folders()))
     target = target.resolve()
-    if not _granted(target if field == "folder" else target.parent):
+    if not _granted(target if field == "folder" else target.parent) and not (name in FILLS and _granted(target.parent)):
         return _outside(target, mode)
     return _taken(name, target, params) if mode == "write" else None

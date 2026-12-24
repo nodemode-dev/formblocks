@@ -56,7 +56,7 @@ Use `view: "current"` only to see what the person sees. Tell the person each pat
 
 ## Approval and refusals
 
-These commands write a file, so from outside the window they wait for the person like a save (`sub-skills/working-with-the-person/SUB-SKILL.md`); the question names the command and the path. `picture.save` and `picture.steps` write only into the folders `formblocks_folders` lists, never over a file: any other path is refused at once, before the person is asked, and so is a wrong argument. Your own scratch pictures belong in the agent folder it names under `output`. An agent in a dock tab is not asked.
+These commands write a file, so from outside the window they wait for the person like a save (`sub-skills/working-with-the-person/SUB-SKILL.md`); the question names the command and the path. All of them write only into the folders `formblocks_folders` lists, never over a file: any other path is refused at once, before the person is asked, and so is a wrong argument. Your own scratch pictures belong in the agent folder it names under `output`. An agent in a dock tab is not asked.
 
 | Refusal | Cause |
 | --- | --- |

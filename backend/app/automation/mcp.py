@@ -123,7 +123,7 @@ FIXED = [
      forms.hints(title="List the commands", **READ), t_list_commands),
     ("formblocks_get_doc", "Read the whole open model: {model: {main, submodels, data}, selection, step, steps, submodel, editing, path, kind, dirty, undo, redo, revision}, each submodel with its steps and placements (id, part, colour, position, rotation, hidden). The revision rises with every change, undo and redo included.", _obj({}),
      forms.hints(title="Read the open model", **READ), t_get_doc),
-    ("formblocks_folders", "List the folders an outside agent may use: the open model's folder and the agent folder in the data folder (created private to this user). model.open, model.insert, parts.favourites_import, anim.preset_import and workspace.import read, and model.save_as, model.export, parts.list_save, parts.favourites_export, anim.preset_export, workspace.export, picture.save and picture.steps write, only there; a write never replaces an existing file.", _obj({}),
+    ("formblocks_folders", "List the folders an outside agent may use: the open model's folder and the agent folder in the data folder (created private to this user). model.open, model.insert, parts.favourites_import, anim.preset_import and workspace.import read, and model.save_as, model.export, parts.list_save, parts.favourites_export, anim.preset_export, workspace.export, picture.save, picture.steps, picture.render, play.frame, play.frames and manual.make write, only there; a write never replaces an existing file, and play.frames and manual.make take a new or empty folder.", _obj({}),
      forms.hints(title="List the folders an agent may use", **READ), t_folders),
     (
         "formblocks_execute",

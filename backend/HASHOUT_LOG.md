@@ -2,6 +2,13 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Every command that writes keeps to the granted folders · 0.36.0 (app/automation/granted.py, app/automation/mcp.py, app/cmd/runner.py)
+
+- `picture.render`, `play.frame`, `play.frames` and `manual.make` came after the list of 0.11.0 and were never added to it, so an agent the person had allowed could write over any file. A new command of kind `file` with a path or folder belongs in `PATHS`.
+- `play.frames` and `manual.make` write many files with names of their own choosing, so checking single names would miss some. They need a folder that is new or empty (`FILLS`), and it may be a new one inside the model's folder, which `picture.steps` may not make.
+- `manual.install_templates` has no path to check: it writes into FormDesign's folder. It asks every time instead.
+- A command that needs the parts library answered with a traceback on the command line when there was none, unless it caught that itself. `runner.run` now turns it into the one sentence for all of them.
+
 ## Phones and tablets have no FFmpeg, and a recording may be an MP4 · 0.36.0 (app/cmd/commands/play.py, app/services/play.py, app/routers/picture.py)
 
 - iOS starts no other program and Android's app has none to start, so `play.kinds` answers `ffmpeg: false` there without looking, and `play.frames` says which app it is and that pictures were written.
