@@ -20,7 +20,9 @@
 .ui-scene-off { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 
 .ui-scene-head { padding-left: var(--space-1); }
-.ui-scene-head[hidden], .ui-scene-pane[hidden] { display: none; }
+.ui-scene-sign { display: grid; flex: none; place-items: center; width: var(--ctl-md); height: var(--ctl-md); color: var(--accent-color); }
+.ui-scene-pane[hidden], .ui-scene-head > [hidden] { display: none; }
+@media (pointer: coarse) { .ui-scene-sign { width: var(--touch-min); height: var(--touch-min); } }
 .ui-scene-head > .ui-pp-title { flex: 1 1 0; min-width: 0; }
 .ui-scene-pane .ui-btn { flex: none; }
 .ui-scene-pane .ui-pp-row[hidden] { display: none; }

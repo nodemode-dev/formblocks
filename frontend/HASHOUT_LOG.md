@@ -2,6 +2,18 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Scene workspace · 0.33.0 (src/ui/scene/, src/ui/scene-strings.ts, src/styles/scene.css, src/ui/view-menu.ts, src/ui/display.ts, src/ui/picture-core.ts, src/ui/picture.ts, src/ui/render-image.ts)
+
+- Ready-made lighting comes first at the left, before the list of lights: one press lights the model, and everything after it is adjusting. Lights and Cameras share a group as tabs, because at 800 px of height three groups left one row of lights in view, and the cameras are at the bottom as pictures anyway.
+- `store.ts` shows what was asked for before the engine answers (`send` patches its copy), so a slider or a dragged mark never jumps back for the length of a round trip; a refusal reads the truth again. The things are known by name, as in the engine, so a rename carries the choice along.
+- The place of a light is given around what it points at, not as X, Y and Z: "in front, to the left, a bit higher" is what a person thinks. X, Y and Z are one fold away, in the axes and units of Details.
+- Look Through holds the view at first: a camera that moved with every touch of the wheel would lose the framing it exists to keep. A try to move it shakes the switch that allows it.
+- The camera pictures are drawn one at a time after 700 ms of rest, only those in sight, and each waits eight times as long as the last one took (at most 4 s), so a large model is not slowed by its own thumbnails.
+- `pictureEye` in `picture-core.ts` lets the two picture dialogs take the camera looked through without knowing the Scene workspace. The size Render Image keeps is not overwritten by a camera's shape.
+- Settings always has its second header, "Scene" when nothing is chosen, so choosing a light moves nothing below it and the person sees what the controls are for.
+- While the view is followed, a camera is changed when the button is let go, not at each pause of the hand, so one drag is one undo step.
+- The view menu read `views.list` by itself and could be behind; it now shows the same list as the workspace.
+- Colours of light sources in the cards are tokens (`--lamp-*`), the same in every theme, because sunset is orange in a light window too.
 ## One brick in true perspective, and a flame for favourites · 0.31.0 (src/ui/icon-set.ts, src/ui/palette/strings.ts, src/ui/palette/tile.css, src/ui/palette/category-list.css, src/styles/menu.css)
 
 - The owner chose the brick from seven. `Brick` holds its corners and studs once, measured from a real projection, and scales them to a place and width, so 33 icons show the same brick; Build Tools carries its brick as drawn with its spanner.

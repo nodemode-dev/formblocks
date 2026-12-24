@@ -264,12 +264,10 @@ function scenePane(): { node: HTMLElement; paint(): void } {
   };
 }
 
-export interface SettingsHead { title: HTMLElement; back: HTMLButtonElement; actions: HTMLElement }
-
 export function mountSettings(host: HTMLElement): void {
-  const head = el(`<header class="ui-pp-head ui-scene-head"><button class="ui-icon-btn ui-scene-back" type="button" title="${escapeHtml(SC.back)}" aria-label="${escapeHtml(SC.back)}">${icon('chevronLeft')}</button><h2 class="ui-pp-title" data-no-i18n></h2><span class="ui-pp-note"></span><div class="ui-pp-acts"></div></header>`);
+  const head = el(`<header class="ui-pp-head ui-scene-head"><button class="ui-icon-btn ui-scene-back" type="button" title="${escapeHtml(SC.back)}" aria-label="${escapeHtml(SC.back)}">${icon('chevronLeft')}</button><span class="ui-scene-sign">${icon('wsScene')}</span><h2 class="ui-pp-title" data-no-i18n></h2><div class="ui-pp-acts"></div></header>`);
   const title = q(head, '.ui-pp-title');
-  const note = q(head, '.ui-pp-note');
+  const sign = q(head, '.ui-scene-sign');
   const back = q<HTMLButtonElement>(head, '.ui-scene-back');
   const acts = q(head, '.ui-pp-acts');
   const withChosen = (fn: (t: SceneThing) => void) => () => { const t = chosenThing(); if (t) fn(t); };
@@ -290,9 +288,11 @@ export function mountSettings(host: HTMLElement): void {
     setHidden(light.node, !l);
     setHidden(camera.node, !c);
     setHidden(plain.node, !!l || !!c);
-    setHidden(head, !l && !c);
+    const own = !!l || !!c;
+    setHidden(back, !own);
+    setHidden(sign, own);
+    setHidden(acts, !own);
     setText(title, l?.name ?? c?.name ?? SC.scene.title);
-    setText(note, '');
     if (l) light.paint(l);
     if (c) camera.paint(c);
     plain.paint();
