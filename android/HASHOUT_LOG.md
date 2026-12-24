@@ -2,6 +2,10 @@
 
 Living record of decisions for FormBlocks for Android, newest first. Read before editing.
 
+## File names keep their own letters · 0.36.0 (Files.kt)
+
+- `safeName` kept only plain Latin letters, so a model called in Japanese, Arabic or Greek was offered to the save sheet, and shown afterwards, as a row of underscores. It now takes out only what a file name cannot hold. Names are cut at 200 bytes instead of 120 letters, because Android's limit is 255 bytes and other scripts take two to four each, and the ending always stays. Not compiled here: no Android SDK on this machine.
+
 ## Every export reaches the person's place, and says so · 0.30.0 (Files.kt, MainActivity.kt; ticket 42)
 
 - `pickFolder` opens Android's folder chooser (`ACTION_OPEN_DOCUMENT_TREE`), keeps the grant and answers a fresh staging folder. `folderDone` copies that folder out as one new folder in the chosen place, with plain `DocumentsContract` calls, so `androidx.documentfile` is not needed. A new folder rather than loose files because a provider renames a file that is already there, and a manual's page links to its pictures by name.

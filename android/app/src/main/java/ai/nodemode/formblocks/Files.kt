@@ -14,9 +14,9 @@ import java.io.InputStream
 import java.io.OutputStream
 
 object Files {
-    private const val NAME_MAX = 120
+    private const val NAME_BYTES = 200
     private const val SIZE_MAX = 1L shl 30
-    private val unsafe = Regex("[^A-Za-z0-9 ._()-]")
+    private val unsafe = Regex("[\\p{Cntrl}/\\\\:*?\"<>|]")
     private val known = listOf(".fblk", ".ldr", ".mpd", ".dat")
     private val written = setOf("fblk", "ldr", "mpd", "dat", "glb", "obj", "stl", "png", "webm", "mp4", "csv", "tsv", "json", "html", "pdf")
     private val byType = mapOf(
@@ -41,8 +41,13 @@ object Files {
         return file.takeIf { it.isFile && it.path.startsWith(root.path + File.separator) }
     }
 
-    fun safeName(given: String, fallback: String): String =
-        unsafe.replace(given, "_").trim('.', ' ').take(NAME_MAX).ifEmpty { fallback }
+    fun safeName(given: String, fallback: String): String {
+        val clean = unsafe.replace(given, "_").trim('.', ' ')
+        val ending = clean.substringAfterLast('.', "").let { if (it.length in 1..5) ".$it" else "" }
+        var stem = clean.removeSuffix(ending)
+        while (stem.toByteArray().size > NAME_BYTES) stem = stem.dropLast(if (stem.last().isLowSurrogate()) 2 else 1)
+        return (stem.trimEnd('.', ' ') + ending).ifEmpty { fallback }
+    }
 
     fun displayName(context: Context, uri: Uri): String? = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
