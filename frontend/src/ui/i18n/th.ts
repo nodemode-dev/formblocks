@@ -994,7 +994,7 @@ export const table: Record<string, string> = {
   'Build': 'ต่อ',
   'Build Tools': 'เครื่องมือต่อ',
   'Build video': 'วิดีโอการต่อ',
-  'Building': 'กำลังต่อ',
+  'Building': 'การต่อ',
   'Cancel': 'ยกเลิก',
   'Categories': 'หมวดหมู่',
   'Category': 'หมวดหมู่',
