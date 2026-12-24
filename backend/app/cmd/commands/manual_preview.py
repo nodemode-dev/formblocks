@@ -3,6 +3,7 @@ from __future__ import annotations
 import time
 
 from app.cmd.registry import CommandError, Param, command
+from app.doc import manual_layout
 from app.manual import arrange, custom, drawing, maker
 from app.services.picture import NO_WINDOW, broker
 
@@ -11,9 +12,9 @@ WAIT_MAX = 600.0
 HIDDEN = ("shot", "plane", "part")
 
 LOOK = (
-    Param("style", "string", "A style id from manual.styles; instruction when left out.", False, 40),
+    Param("style", "string", "A style id from manual.styles; the look kept in the model (manual.look) when style and values are left out, else instruction.", False, 40),
     Param("values", "object", "Style values to try without saving them, as manual.style_save takes them, on top of style.", False),
-    Param("title", "string", "The manual's title; the submodel's title when left out.", False, 120),
+    Param("title", "string", "The manual's title; the one kept in the model, else the submodel's title, when left out.", False, 120),
     Param("view", "string", "corner, back-corner, front, back, left, right, top, step or current, as manual.make takes it; the style's own when left out.", False, 12),
     Param("angle", "object", "The angle all pictures are drawn from, in place of the view's own: turn (degrees around the model, 0 from the front, 90 from the right) and tilt (degrees above it).", False),
     Param("flat", "boolean", "Draw front, back, left and right straight on, without their slight tilt.", False),
@@ -26,21 +27,17 @@ LOOK = (
 
 
 def _style(style, values) -> dict:
-    base = custom.get((style or "instruction").strip().lower())
-    if base is None:
-        raise CommandError("style is one of %s." % ", ".join(s["id"] for s in custom.every()))
-    if not values:
-        return base
     try:
-        return custom.build("manual-preview", base["name"], base["id"], values) | {"id": base["id"]}
+        return custom.looked((style or "instruction").strip().lower(), values)
     except custom.StyleProblem as err:
         raise CommandError(str(err)) from None
 
 
 def _laid(doc, given: dict) -> tuple[dict, dict, dict, str]:
-    st = _style(given.get("style"), given.get("values"))
+    held = manual_layout.look(doc.model, doc.editing)
+    st = custom.kept(held) if given.get("style") is None and given.get("values") is None else _style(given.get("style"), given.get("values"))
     opts = maker.options(st, given.get("view"), given.get("angle"), given.get("flat"), given.get("projection"), given.get("outline"), given.get("explode"), given.get("final_views"), given.get("part_pictures"))
-    title = maker.title_for(doc, given.get("title"))
+    title = maker.title_for(doc, given.get("title") if given.get("title") is not None else held.get("title"))
     return st, opts, maker.laid(doc, st, opts, title), title
 
 
@@ -90,7 +87,7 @@ def preview(doc, page=None, to=None, width=None, draw=None, wait=None, **given) 
                 jobs.setdefault(got[0], got[1])
                 out["picture"] = got[0]
             items.append(out)
-        pages.append({"number": p["number"], "kind": p["kind"], "steps": p["steps"], "items": items})
+        pages.append({"number": p["number"], "kind": p["kind"], "steps": p["steps"], "items": items, "rooms": p.get("rooms", [])})
     missing = [pid for pid in jobs if not drawing.ready(pid)]
     if missing and draw is not False:
         if not broker.window_open():
@@ -129,8 +126,6 @@ def preview_cancel(doc, making=None) -> dict:
 
 @command("manual.layout_options", "Manual Layout Options", "List every page element a manual style can place and size (values.layout of manual.style_save) with its choices or its smallest and largest value and its default, and the views, places, shapes and zooms of a step's own view, details and notes. Reads only.", kind="read")
 def layout_options(doc) -> dict:
-    from app.doc import manual_layout
-
     return {"layout": arrange.options(), "views": list(maker.VIEWS), "places": list(arrange.AUTO), "shapes": list(arrange.SHAPES),
             "zoom": {"from": manual_layout.ZOOM_MIN, "to": manual_layout.ZOOM_MAX}, "detail_zoom": {"from": manual_layout.DETAIL_MIN, "to": manual_layout.DETAIL_MAX},
             "detail_size": {"from": arrange.RANGES["details.size"][0], "to": arrange.RANGES["details.size"][1]}, "note_letters": manual_layout.NOTE_MAX, "label_letters": manual_layout.LABEL_MAX}

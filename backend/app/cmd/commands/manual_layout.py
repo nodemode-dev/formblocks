@@ -80,7 +80,7 @@ def describe(doc, key: str) -> dict:
     for n, s in enumerate(layout["steps"], 1):
         marks = {pid: g for g in s["explode"] for pid in g["parts"]}
         steps.append({"number": n, "parts": [part(pid, marks) for pid in s["parts"]], "break": s["break"], "per_page": s["per_page"], "parts_list": s["parts_list"],
-                      "view": s["view"], "angle": s["angle"], "flat": s["flat"], "zoom": s["zoom"],
+                      "view": s["view"], "angle": s["angle"], "flat": s["flat"], "zoom": s["zoom"], "layout": s["layout"],
                       "details": [_told(doc, key, x, i) for i, x in enumerate(s["details"], 1)], "notes": [_told(doc, key, x, i) for i, x in enumerate(s["notes"], 1)]})
     callouts = []
     for sub, ids in used.items():
@@ -96,7 +96,7 @@ def _store(doc, key: str, layout: dict, label: str) -> dict:
     return describe(doc, key)
 
 
-@command("manual.layout", "Manual Layout", "Read the building manual's layout for a submodel: automatic (the manual follows the model's own steps) or manual, and in manual mode its steps with their parts, the parts drawn exploded (axis and distance), each step's page choices (break, per_page, parts_list), its own view, angle and zoom, its detail callouts and notes, and the submodels used here with whether each gets its own pages and the step it goes in at. Reads only.",
+@command("manual.layout", "Manual Layout", "Read the building manual's layout for a submodel: automatic (the manual follows the model's own steps) or manual, and in manual mode its steps with their parts, the parts drawn exploded (axis and distance), each step's page choices (break, per_page, parts_list), its own view, angle and zoom, what it places and sizes for itself (layout), its detail callouts and notes, and the submodels used here with whether each gets its own pages and the step it goes in at. Reads only.",
          params=(args.submodel_param(),), kind="read")
 def layout(doc, submodel=None) -> dict:
     return describe(doc, _key(doc, submodel))
@@ -128,7 +128,7 @@ def layout_mode(doc, mode: str, submodel=None) -> dict:
 def layout_reset(doc, submodel=None) -> dict:
     key = _key(doc, submodel)
     old = ml.stored(doc.model, key) or {}
-    fresh = ml.reconcile(doc.model, key, {"mode": "manual", "steps": [], "callouts": old.get("callouts") or []})
+    fresh = ml.reconcile(doc.model, key, {"mode": "manual", "steps": [], "callouts": old.get("callouts") or [], "look": old.get("look")})
     return _store(doc, key, fresh, "Reset the manual layout")
 
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from contextlib import contextmanager
 from functools import lru_cache
 
 from . import arrange, fitting, measure
@@ -98,7 +99,7 @@ class Cell:
 class Pager:
     def __init__(self, style: dict, book: Manual) -> None:
         self.s, self.book = style, book
-        self.lay = arrange.of(style)
+        self.lay = self.base = arrange.of(style)
         self.w, self.h = (float(v) for v in style["page"])
         self.m = float(style["margin"])
         self.k = float(style["scale"])
@@ -107,6 +108,15 @@ class Pager:
         self.gap = float(self.lay["gap"])
         self.count = 0
         self.bands = self._bands()
+
+    @contextmanager
+    def of_step(self, step: Step):
+        if step.layout:
+            self.lay = arrange.settled(arrange.merged(self.base, step.layout), {})
+        try:
+            yield
+        finally:
+            self.lay = self.base
 
     def face(self, font: str):
         return self.s["display"] if font == "display" else self.s["text"]
@@ -383,6 +393,10 @@ class Pager:
         return self.picture((x - spare, y - spare, w + 2 * spare, h + 2 * spare), shot, plane, el=el, **more)
 
     def cell(self, rect, step: Step) -> Cell:
+        with self.of_step(step):
+            return self._cell(rect, step)
+
+    def _cell(self, rect, step: Step) -> Cell:
         pad = float(self.lay["padding"]) if self.s["frame"] else min(float(self.lay["padding"]), 2.0)
         inner = fitting.grown(rect, -pad)
         x, y, w, h = inner
@@ -437,6 +451,11 @@ class Pager:
         order = sorted(stacks, key=lambda p: p in arrange.COLUMNS)
         for place in order:
             boxes = stacks[place]
+            if isinstance(place, tuple):
+                for b in boxes:
+                    left, top, _w, _h = arrange.set_in(inner, b.w, b.h, place)
+                    b.put(left, top)
+                continue
             side = "left" if "left" in place else "right" if "right" in place else "mid"
             if place in arrange.COLUMNS:
                 at = y + tops.get(side, 0.0)
@@ -474,18 +493,33 @@ class Pager:
         spare_w, spare_h = w * (1 - fill) / 2, h * (1 - fill) / 2
         return x + spare_w, y + spare_h, w - 2 * spare_w, h - 2 * spare_h
 
+    def side(self) -> str:
+        place = self.lay["picture"]["place"]
+        return place if isinstance(place, str) else "centre"
+
+    def set_by_hand(self, cell: Cell, shot) -> fitting.Pose:
+        x, y, w, h = cell.region
+        across, down = self.lay["picture"]["place"]
+        sw, sh = shot.size[0] * cell.scale, shot.size[1] * cell.scale
+        hold = lambda v, low, size, own: min(max(low + v * size, low + own / 2), low + size - own / 2) if own <= size else low + size / 2
+        return fitting.Pose(cell.scale, hold(across, x, w, sw), hold(down, y, h, sh))
+
     def fit(self, cell: Cell) -> float:
+        with self.of_step(cell.step):
+            return self._fit(cell)
+
+    def _fit(self, cell: Cell) -> float:
         shot = cell.step.shot
         if shot is None:
             return 0.0
         room = self.room(cell.region)
         gap = float(self.lay["picture"]["gap"])
         walls = cell.walls(gap)
-        key = (self.lay["picture"]["place"], *(round(v, 2) for r in [room, cell.region, *walls] for v in r))
+        key = (self.side(), *(round(v, 2) for r in [room, cell.region, *walls] for v in r))
         if key not in shot.fits:
             if len(shot.fits) > 32:
                 shot.fits.clear()
-            shot.fits[key] = fitting.largest(shot, room, walls, self.lay["picture"]["place"]) or self._squeeze(cell, shot, gap)
+            shot.fits[key] = fitting.largest(shot, room, walls, self.side()) or self._squeeze(cell, shot, gap)
         cell.fit = shot.fits[key]
         return cell.fit.scale
 
@@ -527,6 +561,9 @@ class Pager:
             w, h = box[0], box[1]
             target = self.target(cell, spec, pose)
             got = None
+            if not isinstance(place, str):
+                boxes.append((spec, arrange.set_in(cell.inner, w, h, place), kind, n, auto))
+                continue
             for k in (1.0, 0.86, 0.74):
                 size = (w * k, h * k) if kind == "detail" else (w, h)
                 got = fitting.free_spot(shot, pose, cell.region if place == "auto" else cell.inner, walls, *size, gap, target, place)
@@ -548,6 +585,8 @@ class Pager:
 
     def _make_room(self, cell, shot, pose, walls, w, h, gap, place, target, least) -> tuple:
         best, held = None, None
+        if not isinstance(self.lay["picture"]["place"], str):
+            return None, None
         places = arrange.EDGES if place == "auto" else (place,)
         spare = float(self.lay["picture"]["gap"])
         for p in places:
@@ -557,7 +596,7 @@ class Pager:
                 if rect is None:
                     continue
             around = [fitting.grown(o, spare) for o in [*walls, rect]]
-            got = fitting.place_at(shot, self.room(cell.region), around, pose.scale, self.lay["picture"]["place"]) or fitting.largest(shot, self.room(cell.region), around, self.lay["picture"]["place"], pose.scale)
+            got = fitting.place_at(shot, self.room(cell.region), around, pose.scale, self.side()) or fitting.largest(shot, self.room(cell.region), around, self.side(), pose.scale)
             if got is None or got.scale < pose.scale * least:
                 continue
             away = math.hypot(rect[0] + w / 2 - target[0], rect[1] + h / 2 - target[1]) if target else 0.0
@@ -644,7 +683,8 @@ class Pager:
         else:
             items += [_rect(small, stroke="paper", weight=weight + 2, corner=3.0, **tag, halo=True), _rect(small, stroke=color, weight=weight, corner=3.0, ring=True, **tag), _rect(box, fill="paper", corner=corner, **tag)]
         plane = (focus[0] - half, focus[1] - half, focus[0] + half, focus[1] + half)
-        items.append(self.picture(box, shot, plane, **tag, clip="round" if round_ else "rounded", corner=0.0 if round_ else corner, zoomed=round(zoom, 2)))
+        about = {"about": list(spec.get("parts") or [])} if auto else {}
+        items.append(self.picture(box, shot, plane, **tag, **about, clip="round" if round_ else "rounded", corner=0.0 if round_ else corner, zoomed=round(zoom, 2)))
         items.append(_ellipse(box, stroke=color, weight=weight + 0.4, **tag) if round_ else _rect(box, stroke=color, weight=weight + 0.4, corner=corner, **tag))
         if spec.get("label"):
             told = measure.cut(spec["label"], max(w, side) * 1.2, lay["label"], self.face("text"), True)
@@ -696,7 +736,6 @@ class Pager:
 
     def step_page(self, cells: list[Cell], title: str, page_no: int, done: int) -> dict:
         items = self.decorate()
-        gap = float(self.lay["picture"]["gap"])
         for cell in cells:
             tag = {"step": cell.step.index or cell.step.number, "submodel": cell.step.submodel}
             own: list[dict] = []
@@ -704,27 +743,33 @@ class Pager:
                 own.append(_rect(cell.rect, stroke="ink", weight=2.5 if self.heavy else 0.9, corner=self.corner, el="frame"))
             elif self.s["rules"] and len(cells) > 1 and cell is not cells[0]:
                 own.append(_line(cell.rect[0], cell.rect[1] - 14.0 * min(1.0, self.k), cell.rect[0] + cell.rect[2], cell.rect[1] - 14.0 * min(1.0, self.k), "muted", 0.5, el="rule"))
-            shot = cell.step.shot
-            if shot is None:
-                x, y, w, h = self.room(fitting.carve(cell.region, cell.walls(gap)))
-                k = min(w / SAMPLE[0], h / SAMPLE[1])
-                own.append(self.picture((x + (w - SAMPLE[0] * k) / 2, y + (h - SAMPLE[1] * k) / 2, SAMPLE[0] * k, SAMPLE[1] * k), None, None, main=True))
-                extra = []
-            elif cell.scale > cell.fit.scale * 1.02:
-                pose, drawn = self.close_up(cell)
-                own.append(drawn)
-                pose, extra = self.callouts(cell, pose)
-            else:
-                pose = fitting.place_at(shot, self.room(cell.region), cell.walls(gap), cell.scale, self.lay["picture"]["place"]) or cell.fit
-                pose, extra = self.callouts(cell, pose)
-                x0, y0, x1, y1 = shot.bounds
-                spare = BLEED / pose.scale
-                own.append(self.picture(pose.rect(shot, BLEED), shot, (x0 - spare, y0 - spare, x1 + spare, y1 + spare), main=True, scaled=round(pose.scale, 4)))
+            with self.of_step(cell.step):
+                drawn, extra = self.pictured(cell)
+            own.append(drawn)
             for b in cell.boxes:
                 own += b.drawn()
             items += [i | tag for i in own + extra]
         items += self.folio(title, page_no, done)
-        return {"kind": "steps", "steps": [{"number": c.step.number, "step": c.step.index or c.step.number, "submodel": c.step.submodel, "group": c.step.group} for c in cells], "items": items}
+        return {"kind": "steps", "steps": [{"number": c.step.number, "step": c.step.index or c.step.number, "submodel": c.step.submodel, "group": c.step.group} for c in cells], "items": items,
+                "rooms": [{"step": c.step.index or c.step.number, "submodel": c.step.submodel, "room": [_r(v) for v in c.inner]} for c in cells]}
+
+    def pictured(self, cell: Cell) -> tuple[dict, list]:
+        shot, gap = cell.step.shot, float(self.lay["picture"]["gap"])
+        if shot is None:
+            x, y, w, h = self.room(fitting.carve(cell.region, cell.walls(gap)))
+            k = min(w / SAMPLE[0], h / SAMPLE[1])
+            return self.picture((x + (w - SAMPLE[0] * k) / 2, y + (h - SAMPLE[1] * k) / 2, SAMPLE[0] * k, SAMPLE[1] * k), None, None, main=True), []
+        if cell.scale > cell.fit.scale * 1.02:
+            pose, drawn = self.close_up(cell)
+            return drawn, self.callouts(cell, pose)[1]
+        if isinstance(self.lay["picture"]["place"], str):
+            pose = fitting.place_at(shot, self.room(cell.region), cell.walls(gap), cell.scale, self.side()) or cell.fit
+        else:
+            pose = self.set_by_hand(cell, shot)
+        pose, extra = self.callouts(cell, pose)
+        x0, y0, x1, y1 = shot.bounds
+        spare = BLEED / pose.scale
+        return self.picture(pose.rect(shot, BLEED), shot, (x0 - spare, y0 - spare, x1 + spare, y1 + spare), main=True, scaled=round(pose.scale, 4)), extra
 
     def heading(self, text: str, size: float) -> dict:
         x, y, w, _h = self.content()

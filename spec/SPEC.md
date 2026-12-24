@@ -1344,6 +1344,9 @@ Where this section and 19.5 to 19.5b differ, this section holds. [our own design
 - A step's own view, angle and zoom are kept in the manual layout. A zoom above the largest that fits closes in on the new parts.
 - Detail callouts: a round or square picture of chosen parts or of a spot, 1.5 to 6 times as large as the step's picture, with a ring on the picture, a line and a label if wanted, at a chosen side or corner or in the nearest free place. A style with `auto_details` adds one when a new part would be under about 30 points long on the page.
 - Notes: up to 120 letters in a small box, with an arrow to parts or a spot. A step holds at most 8 details and 8 notes.
+- Anywhere: the picture, the parts box, the step number, the sub-assembly, a detail and a note can also stand at any point, written as two numbers from 0 to 1, across and down: of the room left free for a box, of the whole room for the middle of the picture. What is set by hand stays exactly there, over the model too; the model still moves aside for a parts box, a step number or a sub-assembly unless the picture is set by hand as well.
+- One step can place and size its picture, parts box, step number and sub-assembly for itself, over the style (`manual.step_layout`). The page number and the title are the style's.
+- The look: the model keeps the style chosen for its manual, the values changed on top of it and the title (`manual.look_set`), one undoable change each, without switching the layout to manual. The preview and `manual.make` use it when no style is given. A style of one's own that is missing on another computer gives the first style with the same changes.
 - Submodel pages are drawn without entering the submodel, so making a manual never changes what is being edited.
 - The preview answers the same laid out pages as `manual.make` writes. Its pictures are drawn after the answer, kept in the data folder's `manual_cache` (at most about 400 MB, the oldest go first) by what they show, and read at `/api/manual/picture/<id>` with the window's key. A new preview stops the one before.
 - `manual.html` has a list of its pages beside them, needs no script and no network, and prints one page to a sheet.
@@ -1354,6 +1357,9 @@ Where this section and 19.5 to 19.5b differ, this section holds. [our own design
 | `manual.detail_add`, `manual.detail_set`, `manual.detail_remove` | a step's details | changes the manual layout |
 | `manual.note_add`, `manual.note_set`, `manual.note_remove` | a step's notes | changes the manual layout |
 | `manual.step_view` (step, view, angle, flat, zoom, clear) | a step's view | changes the manual layout |
+| `manual.step_layout` (step, layout, clear) | moving or sizing on the page, This step | changes the manual layout |
+| `manual.look` | the Manual workspace | read only |
+| `manual.look_set` (style, values, title, reset) | the Manual workspace's right panel; moving or sizing on the page, Every step | changes the manual's look in the model |
 | `manual.make` (adds angle, flat), `manual.style_save` (adds view, angle, flat, auto_details, margin, corner, layout) | Make Building Manual, Customise | writes files |
 
 ### 19.6 Play Build (0.18.0)

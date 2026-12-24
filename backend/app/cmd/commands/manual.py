@@ -7,7 +7,7 @@ from app.cmd import anim_tools
 from app.cmd.commands import play as play_commands
 from app.cmd.registry import CommandError, Param, command, precheck
 from app.core import settings
-from app.doc import files
+from app.doc import files, manual_layout
 from app.manual import arrange, custom, formdesign, html, maker
 from app.manual.book import Manual, Row, Step
 from app.manual.pages import paginate
@@ -17,8 +17,10 @@ FORMATS = ("html", "formdesign", "fdes", "pdf")
 DEFAULT_STYLE = "instruction"
 
 
-def _style_list(value: str) -> list[dict]:
-    text = (value or DEFAULT_STYLE).strip().lower()
+def _style_list(doc, value: str) -> list[dict]:
+    if not value:
+        return [custom.kept(manual_layout.look(doc.model, doc.editing))]
+    text = value.strip().lower()
     if text == "all":
         return custom.every()
     found = custom.get(text)
@@ -119,13 +121,13 @@ def style_from_formdesign(doc, id: str, name=None, brand=None, template=None, ba
 @command(
     "manual.make",
     "Make Building Manual",
-    "Make step by step building instructions for the submodel being edited: a cover with the finished model, every step's picture (orthographic by default, the step's new parts outlined in the style's highlight colour, parts that go in from the side or below pulled out with an insertion arrow, sub-assemblies built first in a callout) with a callout of the parts that step adds (as pictures with counts, or as a list of count, name and colour, by style), a finished model page from three sides, and a parts list at the end, in one of the 14 built-in styles of manual.styles (Instruction when left out), in a custom style, or in all of them."
+    "Make step by step building instructions for the submodel being edited: a cover with the finished model, every step's picture (orthographic by default, the step's new parts outlined in the style's highlight colour, parts that go in from the side or below pulled out with an insertion arrow, sub-assemblies built first in a callout) with a callout of the parts that step adds (as pictures with counts, or as a list of count, name and colour, by style), a finished model page from three sides, and a parts list at the end, in one of the 14 built-in styles of manual.styles (Instruction when left out), in a custom style, or in all of them. Without a style it follows the look the model keeps (manual.look)."
     " When the submodel's manual layout is manual (manual.layout_mode), the manual follows it instead: its steps, the parts it pulls out with guide lines, the submodels it builds first on pages of their own, and its page breaks, steps a page and parts boxes."
     " Writes a folder holding the pictures and manual.html, which any browser shows and prints. With FormDesign found (manual.formdesign_status says where), also writes manual.fdes, an editable FormDesign document with real text, named styles, swatches and layers (manual.open_in_formdesign opens it), and manual.pdf. A manual.fdes or manual.pdf changed since FormBlocks made it is left alone and the new one is named manual-2. Needs the FormBlocks window open, which draws the pictures.",
     params=(
         Param("folder", "string", "The full path of the folder to write; made when it does not exist, in a folder that does.", True, 4096),
-        Param("style", "string", "A style id from manual.styles, or all for every style, each in its own folder; instruction when left out.", False, 40),
-        Param("title", "string", "The manual's title; the submodel's title when left out.", False, 120),
+        Param("style", "string", "A style id from manual.styles, or all for every style, each in its own folder; the look the model keeps, else instruction, when left out.", False, 40),
+        Param("title", "string", "The manual's title; the one the model keeps, else the submodel's title, when left out.", False, 120),
         Param("view", "string", "corner (the default), back-corner, front, back, left, right or top fitted to the model, step for each step's own camera, or current for the camera as the person left it.", False, 12),
         Param("formats", "array", "Which to make: html, formdesign (manual.fdes and manual.pdf), or fdes or pdf alone; all of them when left out, the FormDesign ones only when FormDesign is found.", False, 4, items="string", min_items=1),
         Param("part_pictures", "boolean", "Draw each part in its colour for the HTML callouts and parts list; true when left out.", False),
@@ -140,7 +142,7 @@ def style_from_formdesign(doc, id: str, name=None, brand=None, template=None, ba
     kind="file",
 )
 def make(doc, folder: str, style=None, title=None, view=None, formats=None, part_pictures=None, animation=None, projection=None, outline=None, explode=None, final_views=None, angle=None, flat=None) -> dict:
-    chosen = [(st, maker.options(st, view, angle, flat, projection, outline, explode, final_views, part_pictures)) for st in _style_list(style)]
+    chosen = [(st, maker.options(st, view, angle, flat, projection, outline, explode, final_views, part_pictures)) for st in _style_list(doc, style)]
     playing = anim_tools.kind_or_animation(doc, animation, play_commands._kind) if animation else None
     where = _folder(folder)
     shown = chosen[0][1]["view"]
@@ -151,7 +153,7 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
     tool = formdesign.launcher(settings.store().get().get("formdesign_path"))
     if formats and endings and tool is None:
         raise CommandError("formats: %s Ask for html only to go on without it." % formdesign.why_not())
-    name = maker.title_for(doc, title)
+    name = maker.title_for(doc, title if title is not None else manual_layout.look(doc.model, doc.editing).get("title"))
     laid = [(st, opts, maker.laid(doc, st, opts, name)) for st, opts in chosen]
     book = laid[0][2]["held"]
     where.mkdir(exist_ok=True)
@@ -189,7 +191,7 @@ def make(doc, folder: str, style=None, title=None, view=None, formats=None, part
 
 @precheck("manual.make")
 def make_first(doc, folder: str, style=None, title=None, view=None, formats=None, part_pictures=None, animation=None, projection=None, outline=None, explode=None, final_views=None, angle=None, flat=None) -> None:
-    for st in _style_list(style):
+    for st in _style_list(doc, style):
         maker.options(st, view, angle, flat, projection, outline, explode, final_views, part_pictures)
     _folder(folder)
     if animation:

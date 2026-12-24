@@ -32,6 +32,7 @@ class Step:
     notes: list = field(default_factory=list)
     submodel: str | None = None
     index: int = 0
+    layout: dict = field(default_factory=dict)
 
 
 @dataclass

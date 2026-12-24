@@ -47,6 +47,26 @@ WHOLE = ("picture.size", "parts.size", "parts.columns", "sub.size", "details.siz
 CALLOUT = {"top-left": "top-left", "left": "left-column", "right": "right-column", "bottom": "bottom"}
 CALLOUT_OF = {"top-left": "top-left", "top": "top-left", "left": "left", "left-column": "left", "bottom-left": "bottom", "bottom": "bottom", "bottom-right": "bottom", "right": "right", "right-column": "right", "top-right": "right"}
 FRAME_PADDING = 10.0
+ANYWHERE = ("picture.place", "parts.place", "number.place", "sub.place", "details.place", "notes.place")
+STEP_PARTS = ("picture", "parts", "number", "sub")
+
+
+def spot(value) -> tuple | None:
+    if not isinstance(value, (list, tuple)) or len(value) != 2 or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1 for v in value):
+        return None
+    return tuple(round(float(v), 4) + 0.0 for v in value)
+
+
+def nearest(place) -> str:
+    if isinstance(place, str):
+        return place
+    across, down = (("left", "", "right")[round(place[0] * 2)], ("top", "", "bottom")[round(place[1] * 2)])
+    return "-".join(p for p in (down, across) if p) or "centre"
+
+
+def set_in(region, w: float, h: float, at) -> tuple[float, float, float, float]:
+    x, y, rw, rh = region
+    return x + at[0] * max(0.0, rw - w), y + at[1] * max(0.0, rh - h), w, h
 
 
 def merged(base: dict, over: dict | None) -> dict:
@@ -80,6 +100,11 @@ def checked(given, problem) -> dict:
 
 def _one(path: str, value, problem):
     if path in PICKS:
+        if path in ANYWHERE and not isinstance(value, str):
+            at = spot(value)
+            if at is None:
+                raise problem("values.layout.%s is one of %s, or [x, y] from 0 to 1 of the free room." % (path, ", ".join(PICKS[path])))
+            return at
         if value not in PICKS[path]:
             raise problem("values.layout.%s is one of %s." % (path, ", ".join(PICKS[path])))
         return value
@@ -102,6 +127,8 @@ def options() -> dict:
             entry = {"default": start}
             if path in PICKS:
                 entry["choices"] = list(PICKS[path])
+                if path in ANYWHERE:
+                    entry["anywhere"] = True
             elif path in RANGES:
                 entry["from"], entry["to"] = RANGES[path]
                 entry["whole"] = path in WHOLE
@@ -134,7 +161,13 @@ def plain(style: dict) -> dict:
 
 
 def of(style: dict) -> dict:
-    out = merged(plain(style), style.get("layout"))
+    return settled(merged(plain(style), style.get("layout")), style)
+
+
+def settled(out: dict, style: dict) -> dict:
+    for part in out.values():
+        if isinstance(part, dict) and isinstance(part.get("place"), list):
+            part["place"] = tuple(part["place"])
     if style.get("frame"):
         out["padding"] = max(FRAME_PADDING, float(out["padding"]))
     return out

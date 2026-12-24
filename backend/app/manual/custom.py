@@ -21,7 +21,7 @@ CHOICES = {
     "look": ("shaded", "flat"),
     "callout_look": ("pictures", "list"),
     "cover": ("hero", "band", "minimal", "framed"),
-    "view": ("corner", "back-corner", "front", "back", "left", "right", "top", "step"),
+    "view": ("corner", "back-corner", "front", "back", "left", "right", "top", "step", "current"),
 }
 SWITCHES = ("fade", "outline", "explode", "final_views", "rules", "grid", "frame", "part_numbers", "flat", "auto_details")
 SCALED = (("number", "size"), ("parts", "picture"), ("parts", "count"), ("notes", "size"), ("details", "label"), ("page_number", "size"), ("title", "size"))
@@ -178,7 +178,7 @@ def build(sid: str, name: str, based_on: str | None, values: dict | None) -> dic
     if min(out["page"]) < 4 * out["margin"]:
         out["margin"] = round(min(out["page"]) * 0.06, 1)
     if "place" in placed.get("parts", {}):
-        out["callout"] = arrange.CALLOUT_OF[placed["parts"]["place"]]
+        out["callout"] = arrange.CALLOUT_OF.get(arrange.nearest(placed["parts"]["place"]), "top-left")
     out["layout"] = _moved(base, out, placed)
     out["id"] = key
     out["name"] = " ".join((name or key).split())[:NAME_MAX]
@@ -186,6 +186,24 @@ def build(sid: str, name: str, based_on: str | None, values: dict | None) -> dic
         out["description"] = "A custom style made from %s." % base["name"]
     out["based_on"] = base["id"]
     return out
+
+
+def looked(style: str | None, values: dict | None) -> dict:
+    base = get(style or "instruction")
+    if base is None:
+        raise StyleProblem("style is one of %s." % ", ".join(s["id"] for s in every()))
+    if not values:
+        return base
+    return build("manual-preview", base["name"], base["id"], values) | {"id": base["id"], "custom": bool(base.get("custom"))}
+
+
+def kept(look: dict | None) -> dict:
+    look = look or {}
+    sid = look.get("style") if get(look.get("style")) else None
+    try:
+        return looked(sid, look.get("values"))
+    except StyleProblem:
+        return looked(sid, None)
 
 
 def save(style: dict) -> Path:

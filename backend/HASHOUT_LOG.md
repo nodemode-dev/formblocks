@@ -22,6 +22,13 @@ Living record of decisions and removed context for the engine, newest first. Rea
 
 - The setups' powers and ambient were reasoned before anything drew them. Seen on a 95 part house, plain, realistic and rendered, most were too dark: blue and red bricks give back little light, so a warm sun alone turned a blue roof black. Every ambient but the stage's and the night's went up, the sun and the evening sky are paler, and the night lamp stands lower and nearer so it reads as a lamp.
 - `play.frame` and `play.frames` take `camera` as `picture.save` does. It is a second way to say where to look, so `view` and `camera` together are refused.
+## A manual keeps its look, and a step its own places · 0.34.0 (app/cmd/commands/manual_look.py, app/doc/manual_layout.py, app/manual/{arrange,pages,custom,maker}.py)
+
+- The changes made in the Manual workspace had nowhere to live but a style of one's own, so a manual forgot them. The look (style, values, title) now sits beside the layout in the same `MANUAL` line. It must not switch the layout to manual, or changing a colour would freeze the steps: an automatic layout with a look keeps an empty step list, on reading too, or later model steps would be laid over an old copy.
+- The look is left out of the key of the kept book, so a colour change does not build every step's shape again.
+- Two numbers instead of points for a place: they mean the same on every page size, and 0, 0.5 and 1 are the nine named places. For the picture they are its middle in the whole room, since a picture that fills the room has no free room to divide.
+- A box set by hand is not pushed off the model. The person put it there and sees it; moving it, or the model, afterwards is what made placing feel broken.
+- An automatic detail says which parts it is about (`about`), so the window can turn it into one of the person's own.
 
 ## One Exports folder on phones and tablets, and iOS beside Android · 0.30.0 (app/services/export_place.py, app/routers/exports.py, app/core/config.py, app/doc/export.py; ticket 42)
 

@@ -288,7 +288,7 @@ def title_for(doc, title: str | None) -> str:
 
 def book(doc, opts: dict) -> Manual:
     chain = list(doc.view["editing"])
-    layouts = json.dumps([manual_layout.stored(doc.model, k) for k in doc.model.keys()], sort_keys=True, default=list)
+    layouts = json.dumps([{f: v for f, v in (manual_layout.stored(doc.model, k) or {}).items() if f != "look"} for k in doc.model.keys()], sort_keys=True, default=list)
     cam = camera.held(doc.model) if opts["view"] == "current" or opts["view"] == "step" else None
     key = (stamp(doc), tuple(chain), hashlib.sha256(layouts.encode("utf-8")).hexdigest(), json.dumps([cam, *[opts[k] for k in ("view", "angle", "flat", "orthographic", "explode", "part_pictures")]], default=list))
     return _kept(_books, key, lambda: _book(doc, chain, opts), 6)
@@ -347,7 +347,7 @@ def _book(doc, chain: list[str], opts: dict) -> Manual:
             side = geometry.Shot(own, view if view.framed is None else own.view(*geometry.PRESETS["corner"], opts["orthographic"], "corner"), plan.sub["only"], [], plan.sub["offsets"], plan.sub["arrows"])
         spots = lambda rows_: [dict(x, scene=_in_scene(here.turn @ np.array(x["spot"], dtype=float) + here.move) if x.get("spot") else None) for x in rows_ or []]
         name = None if sub is None else views.title_of(m.submodel(sub)) or m.name_of(sub)
-        made.append(Step(r["number"], shot, rows, side, count, name, s["break"], s["per_page"], s.get("zoom"), spots(s.get("details")), spots(s.get("notes")), None if sub is None else m.name_of(sub), r["index"]))
+        made.append(Step(r["number"], shot, rows, side, count, name, s["break"], s["per_page"], s.get("zoom"), spots(s.get("details")), spots(s.get("notes")), None if sub is None else m.name_of(sub), r["index"], s.get("layout") or {}))
     bom = [_row(x, library, lib_key) for x in model_info.rows_for(m, key, 0, None)]
     for row in bom:
         row.pictured = opts["part_pictures"]

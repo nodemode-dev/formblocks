@@ -4,7 +4,7 @@ from app.cmd import args
 from app.cmd.commands.manual_layout import _ids, _key, _manual_step, _store, _working
 from app.cmd.registry import CommandError, Param, command
 from app.doc import manual_layout as ml
-from app.manual import maker
+from app.manual import arrange, maker
 
 STEP = Param("step", "integer", "The manual step, from 1.", True)
 SHAPE = Param("shape", "string", "round or square; the style's own when left out.", False, 6)
@@ -12,8 +12,10 @@ WHERE = (
     args.ids_param("The placements it is about; the step's new parts when ids and spot are left out."),
     Param("spot", "array", "A place on the model as [x, y, z] in LDraw axes, in place of ids; manual.pick answers one for a point of a page.", False, 3, items="number", min_items=3),
 )
+AT = Param("at", "array", "Exactly where, in place of place: [x, y] from 0 to 1 of the room the step leaves free, 0, 0 at its top left and 1, 1 at its bottom right. It stays there, over the picture too.", False, 2, items="number", min_items=2)
 DETAIL = (
     SHAPE,
+    AT,
     Param("zoom", "number", "How many times larger than the step's picture, 1.5 to 6; 2.5 when left out. Drawn smaller when the parts would not fit.", False),
     Param("place", "string", "auto for the nearest free place (the default), or top-left, top, top-right, left, right, bottom-left, bottom or bottom-right of the step.", False, 12),
     Param("size", "integer", "How large, 10 to 60 percent of the step's shorter side; the style's own when left out.", False),
@@ -21,6 +23,7 @@ DETAIL = (
     Param("line", "boolean", "Draw the line from the ring on the picture to it; true when left out.", False),
 )
 NOTE = (
+    AT,
     Param("place", "string", "auto for the nearest free place (the default), or top-left, top, top-right, left, right, bottom-left, bottom or bottom-right of the step.", False, 12),
     Param("arrow", "boolean", "Draw an arrow from the note to its parts or spot; true when left out.", False),
 )
@@ -47,6 +50,12 @@ def _picked(given: dict) -> dict:
         if given["place"] not in ml.PLACES:
             raise CommandError("place is one of %s." % ", ".join(ml.PLACES))
         out["place"] = given["place"]
+    if given.get("at") is not None:
+        if given.get("place") is not None:
+            raise CommandError("place and at: give one of them, not both.")
+        if arrange.spot(given["at"]) is None:
+            raise CommandError("at is [x, y], each from 0 to 1.")
+        out["place"] = given["at"]
     for name, low, high in (("zoom", ml.DETAIL_MIN, ml.DETAIL_MAX), ("size", ml.SIZE_MIN, ml.SIZE_MAX)):
         if given.get(name) is not None:
             if not low <= given[name] <= high:
