@@ -18,6 +18,8 @@ usage: ./formblocks [command] [options]
   serve                 serve the built window from the engine on 127.0.0.1:8410
   freeze                freeze the engine (PyInstaller onedir) into src-tauri/engine
   desktop dev|build     run or bundle the desktop app; build passes --config <file> on to the bundler
+  ios [--no-open|--clean]
+                        put the iPhone and iPad app together and open it in Xcode (macOS only)
   doctor                check the toolchain, installs and ports
   run mcp [--check]     the engine's MCP server over stdio (also: mcp, --mcp); --check prints its name, version and tool count
   cli [command] [args]  run a catalogue command from the command line
@@ -55,6 +57,7 @@ case "$cmd" in
       build) exec setup/desktop_build "$@" ;;
       *) usage; exit 2 ;;
     esac ;;
+  ios) exec setup/ios "$@" ;;
   doctor) exec setup/doctor "$@" ;;
   mcp|--mcp) exec setup/mcp "$@" ;;
   cli) exec setup/cli "$@" ;;

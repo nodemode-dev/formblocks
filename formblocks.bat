@@ -27,6 +27,7 @@ if /i "%CMD%"=="desktop" (
   if /i "%ARG%"=="build" ( call setup\desktop_build.bat %3 %4 %5 %6 %7 %8 %9 ) else ( call setup\desktop_dev.bat %3 %4 %5 %6 %7 %8 %9 )
   goto :done
 )
+if /i "%CMD%"=="ios" ( echo [formblocks] error: the iPhone and iPad app is put together on a Mac with Xcode: run ./formblocks ios there 1>&2 & exit /b 1 )
 if /i "%CMD%"=="doctor" ( call setup\doctor.bat & goto :done )
 if /i "%CMD%"=="agents" ( call setup\agents.bat %2 %3 %4 %5 %6 %7 %8 %9 & goto :done )
 if /i "%CMD%"=="clean" ( call setup\clean.bat %ARG% & goto :done )

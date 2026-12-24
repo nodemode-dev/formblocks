@@ -1,0 +1,5 @@
+liblzma, the part of XZ Utils linked into Python's lzma module, is under 0BSD from 5.6 on.
+Repository: https://github.com/tukaani-project/xz
+Ref: v5.6.4
+Files:
+  COPYING.0BSD: https://raw.githubusercontent.com/tukaani-project/xz/v5.6.4/COPYING.0BSD

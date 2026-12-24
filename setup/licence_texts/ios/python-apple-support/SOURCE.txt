@@ -1,0 +1,5 @@
+Upstream licence file of the support package that carries CPython for iPhone and iPad.
+Repository: https://github.com/beeware/Python-Apple-support
+Ref: main (fetched 2026-12-24)
+Files:
+  LICENSE: https://raw.githubusercontent.com/beeware/Python-Apple-support/main/LICENSE
