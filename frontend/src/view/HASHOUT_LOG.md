@@ -2,6 +2,16 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Paths drawn and edited in the view · 0.32.0 (scene-tool.ts, path-edit.ts, path-marks.ts, path-make.ts, path-window.ts, move-handles.ts, gestures.ts, index.ts)
+
+- `scene-tool.ts` is the one place for things drawn over the model and worked by hand. Each has a scene of its own, rendered after the model with the same depth, so pictures, renders and thumbnails, which draw the model's scene, cannot hold it. A tool that `leads` turns a plain drag into orbiting and rests the parts' handles.
+- The view's near and far limits are fitted to the model; a path lies far outside it, so tools may widen the box they are fitted to.
+- `MoveHandles` takes an own `port`, so the same arrows move something that is not a part, without touching the selection's.
+- The line is drawn twice: solid where it is in front, faint through the model.
+- An unmoved press on a handle was swallowed; tools need it as a tap.
+- The small window draws the model a second time only when its own camera or the model changed; while the person orbits, the last picture is shown again. The test is that the view moved since the last frame.
+- Looking through a path ends when the view is no longer where the path put it, whatever moved it.
+
 ## Camera paths and moves as functions of time · 0.32.0 (ease.ts, path-curve.ts, camera-track.ts)
 
 - The curve through a path's points is centripetal, since even spacing loops and swings wide where two points lie close together. The spacing counts the target's own way too, so a camera that turns on the spot has a curve.

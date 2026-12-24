@@ -27,6 +27,8 @@ import { attachDial } from './turn-wire';
 import { MoveHandles } from './move-handles';
 import { attachJoystick } from './joystick';
 import { JoinMarks, joinPort, ringPort } from './join-marks';
+import { attachPathEdit } from './path-edit';
+import { SceneTools, TOOL_HANDLE } from './scene-tool';
 import { othersOf, paneRects, passiveRig, ViewCube, type CubeWords, type Layout, type Pane, type Rect } from './panes';
 
 export type { CubeWords, Layout } from './panes';
@@ -133,6 +135,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
 
   function draw(): void {
     frame = 0;
+    tools.before();
     pace.before(performance.now());
     if (renderer.getPixelRatio() !== Math.min(window.devicePixelRatio || 1, 2)) resize();
     if (boundsDirty) {
@@ -140,8 +143,9 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       const box = model.visibleBox();
       const bounds = box.isEmpty() ? EMPTY_PLATE : box;
       real.setBounds(bounds);
+      const reach = tools.reach(model.playReach ?? bounds);
       for (const p of panes) {
-        p.rig.setBounds(model.playReach ?? bounds);
+        p.rig.setBounds(reach);
         if (p.auto && p.rig !== rig) {
           const aim = aimOf(p.auto);
           p.rig.look(aim.from, aim.up, frameBox(), false);
@@ -158,6 +162,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     if (model.playing) for (const o of marks) o.visible = false;
     const dialShown = dial.group.visible;
     const handlesShown = handles.group.visible;
+    const led = tools.leads();
     renderer.setScissorTest(false);
     if (several) {
       renderer.setClearColor(ink.grid, 1);
@@ -169,16 +174,18 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       const live = p.rig === rig;
       renderer.setViewport(r.x, fullHeight - r.y - r.h, r.w, r.h);
       renderer.setScissor(r.x, fullHeight - r.y - r.h, r.w, r.h);
-      dial.group.visible = live && dialShown;
-      handles.group.visible = live && handlesShown;
+      dial.group.visible = live && dialShown && !led;
+      handles.group.visible = live && handlesShown && !led;
       ground.follow(p.rig.target, p.rig.camera, p.rig.distance);
       lights.aim(p.rig.camera, p.rig.target);
       if (real.on) real.render(p.rig.camera, r.x, fullHeight - r.y - r.h, r.w, r.h);
       else renderer.render(scene, p.rig.camera);
+      tools.draw(renderer, p.rig.camera, r.w, r.h, live, !real.on);
       p.cube.turn(p.rig.camera);
     }
     marks.forEach((o, i) => { o.visible = marksShown[i] ?? true; });
     renderer.setScissorTest(false);
+    tools.after();
   }
 
   let pose = '';
@@ -358,6 +365,15 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const joins = new JoinMarks(ink, invalidate);
   scene.add(joins.group);
   marks.push(drags.group, dial.group, handles.group, joins.group);
+  const tools = new SceneTools();
+  tools.add(attachPathEdit({
+    renderer, scene, host, canvas, rig, model, lights, ground, invalidate, touched,
+    ink: () => ink,
+    size: () => ({ width, height }),
+    whole: () => ({ width: fullWidth, height: fullHeight }),
+    box: () => frameBox(),
+    aids: () => [ghost.group, dial.group, handles.group, joins.group, drags.group],
+  }));
   const rayOf = (x: number, y: number): PointerRay => {
     rig.ray(x, y, ray);
     return { origin: [ray.origin.x, ray.origin.y, ray.origin.z], dir: [ray.direction.x, ray.direction.y, ray.direction.z] };
@@ -365,14 +381,19 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
 
   const gestures = new Gestures(canvas, {
     partAt: (x, y) => (ghost.active || joinPort() ? null : hitAt(x, y)?.id ?? null),
-    ringAt: (x, y) => (ghost.active || model.playing ? null : dial.ringAt(x, y)),
+    ringAt: (x, y) => (ghost.active || model.playing || tools.leads() ? null : dial.ringAt(x, y)),
+    turnsView: () => tools.leads(),
     handleAt: (x, y) => {
+      if (!ghost.active && !model.playing && tools.hit(x, y)) return TOOL_HANDLE;
+      if (tools.leads()) return null;
       const near = ghost.active || model.playing ? null : handles.nearest(x, y);
       if (!near) return null;
       return near.away > nearReach() && dial.ringAway(x, y) < near.away ? null : near.index;
     },
     byFinger,
     handle: (phase, index, x, y) => {
+      if (index === TOOL_HANDLE) return tools.handle(phase, x, y);
+      if (phase === 'tap') return false;
       if (phase === 'begin') return handles.begin(index, x, y);
       if (phase === 'move') handles.move(x, y);
       else if (phase === 'drop') handles.drop();
@@ -425,12 +446,14 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       openMenuAt({ id: ghost.active ? null : hitAt(x, y)?.id ?? null, clientX, clientY, from: canvas });
     },
     hover: (x, y) => {
+      tools.hover(x, y);
       hoverAt = { x, y };
       if (!hoverFrame) hoverFrame = requestAnimationFrame(hoverNow);
     },
     leave: () => {
       hoverAt = null;
       setHovered(null);
+      tools.leave();
       ringPort()?.leave();
       ghost.setInside(false);
     },
@@ -527,6 +550,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     ghost.setInk(ink);
     handles.setInk(ink);
     joins.setInk(ink);
+    tools.ink(ink);
     invalidate();
   });
   themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
@@ -656,6 +680,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       stick?.dispose();
       handles.dispose();
       joins.dispose();
+      tools.dispose();
       model.dispose();
       ghost.dispose();
       ground.dispose();
