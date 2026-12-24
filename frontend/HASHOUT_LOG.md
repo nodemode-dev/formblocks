@@ -2,6 +2,25 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The tool rail · 0.30.0 (issue 43: src/ui/tool-rail.ts, src/styles/tool-rail.css, src/ui/rail-strings.ts, src/ui/topbar.ts, src/ui/edit-keys.ts, src/ui/step-strip.ts, src/styles/tokens.css)
+
+- The tool row was all or nothing in what the top bar had left, which is 0 px at 1280, so below 1620 px (1820 on a tablet) every tool was one more menu. A column has the room the bar never will.
+- It stands beside the 3D view, not over it: `.ui-viewport` and `.ui-hud` start at its right edge, so the model stays centred and nothing on the view has to know about it. `.ui-main` carries `--rail-w`, the width the rail takes (0 when hidden); inside the viewport and the HUD it is 0, because they already start clear of it, so a rule that offsets by `var(--rail-w)` is right in either place.
+- The width does not change when the names go: a change would resize the 3D view each time a keyboard opens. The natural height is measured once with the names on and compared with the room, so there is no size at which it flips back and forth.
+- The state comes from `editTool()` and `pickModeNow()` instead of reading the notices' words, as the row did.
+- From the rail, choosing a tool ends the brush, stamp or sampler that waits, and choosing those ends Turn, Join and Move, so one button is lit; Move with Turn stays, since the pivot tool works with the handles. The keys do what they did.
+- No arrow key moves along the rail: after a click on a tool the arrows must still turn or nudge the parts.
+- On touch the corner mark is only a sign, too small for a finger; hold Select, or tap it when it is already on. The menu opens before the finger lifts, so the touch's end is prevented, else its click would take the focus and close the menu.
+- Play Build's lit state moved to its button on the step strip.
+
+## The keyboard stays open while typing · 0.30.0 (issue 43: src/ui/splits.ts, src/ui/typing.ts, src/ui/row-menu.ts, src/ui/menu.ts, src/ui/context-menu.ts, src/ui/dialogs.ts, src/ui/prefs.ts, src/styles/dialogs.css)
+
+- On Android the keyboard shrinks the window. The right column answered by folding Details, folding sets `inert`, `inert` takes the focus, and losing the focus closes the keyboard, at the first 100 px. The section being typed in is now held open and the others fold, the tab section as well, which never folded for room before.
+- The hold outlives the focus by 450 ms and by any finger still down, and starts again on each resize: folding at once moved what the finger was about to press, and folding while the keyboard was still sliding away showed Details closed and then open again.
+- The menus closed on every resize, so a menu opened while typing closed as the keyboard went. They close only when the width changes and otherwise fit themselves again; the context menu's own listener was a second copy of the same rule.
+- Preferences goes back to the spot it was dragged to on a resize, which can be under the keyboard, so it waits at its first place while a field in it has the focus.
+- Under 520 px of height dialogs start at the top and use the whole height; 14vh above and 6vh below left too little to type in.
+
 ## Right-click no longer opens the browser's menu · 0.29.1 (src/ui/browser-menu.ts, src/main.ts, src/ui/context-menu.ts, public/splash.html, ../src-tauri/src/window_state.rs)
 
 - The window is a web page in a web view, so a right-click outside the 3D view and FormBlocks' own menus opened the browser's Back, Refresh, Save as and Print. `browser-menu.ts` is the family's module, unchanged, and `main.ts` calls it before the language loads, so it holds before the shell is drawn. It listens on `document` as the event bubbles: the app's own menus run first and open as before.

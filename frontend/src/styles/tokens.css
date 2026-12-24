@@ -148,6 +148,9 @@
   --parts-w: 272px;
   --right-w: 296px;
   --viewport-min-w: 320px;
+  --tool-rail-w: 56px;
+  --tool-rail-item: 42px;
+  --tool-rail-bare: 36px;
   --sec-head-h: 28px;
   --colours-h: 264px;
   --colours-min: 236px;

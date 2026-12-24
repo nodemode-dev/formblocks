@@ -2,6 +2,7 @@ import './ui/boot-scale';
 import { startApp } from './app';
 import './ui/themes';
 import './ui/topbar';
+import './ui/tool-rail';
 import './ui/menu';
 import './ui/desktop';
 import './ui/doc-tabs';

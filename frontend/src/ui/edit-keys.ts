@@ -165,7 +165,7 @@ document.addEventListener('paste', (e) => {
   pasteText(partLines(text) ? text : copiedHere);
 });
 
-const PICK_MODES = ['one', 'colour', 'part', 'both', 'attached'] as const;
+export const PICK_MODES = ['one', 'colour', 'part', 'both', 'attached'] as const;
 export type PickMode = (typeof PICK_MODES)[number];
 let pickMode: PickMode = 'one';
 
@@ -178,10 +178,12 @@ function byKind(mode: PickMode, ids: string[], add: boolean): void {
   else if (mode === 'attached') void runCommand('select.attached', { ids, ...extra });
 }
 
-function nextPickMode(): void {
-  pickMode = PICK_MODES[(PICK_MODES.indexOf(pickMode) + 1) % PICK_MODES.length] ?? 'one';
+export function setPickMode(mode: PickMode): void {
+  pickMode = mode;
   notice(fill(E.pickModeNow, { mode: E.pickModes[pickMode] ?? pickMode }));
 }
+
+const nextPickMode = (): void => setPickMode(PICK_MODES[(PICK_MODES.indexOf(pickMode) + 1) % PICK_MODES.length] ?? 'one');
 
 let sampling = false;
 

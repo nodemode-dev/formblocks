@@ -86,6 +86,8 @@ export const ICONS: Record<string, string> = {
   book: s('<path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h5.5v15H6a1.5 1.5 0 0 0-1.5 1.5z"/><path d="M19.5 5.5A1.5 1.5 0 0 0 18 4h-5.5v15H18a1.5 1.5 0 0 1 1.5 1.5z"/>'),
   build: s('<rect x="3.5" y="14" width="7" height="5" rx="1"/><rect x="13.5" y="14" width="7" height="5" rx="1"/><rect x="8.5" y="7" width="7" height="5" rx="1"/><path d="M10.5 7V5.5h3V7"/>'),
   pick: s('<path d="M6 4.5l12 6.2-5.2 1.6-2.3 5.2z"/><path d="M13 13l5 5"/>'),
+  pointer: s('<path d="M6 3.8l12.2 9.6-5.6.7 3.2 5.8-2.3 1.2-3.1-5.8L6 19z"/>'),
+  corner: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 6h8v8z"/></svg>',
   tools: s('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
   assistant: s('<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>'),
   key: s('<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>'),
