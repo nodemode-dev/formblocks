@@ -68,7 +68,7 @@ export class PathEditor implements SceneTool {
   constructor(private readonly h: ToolHost) {
     this.marks = new PathMarks(h.ink());
     this.window = new CameraWindow(h);
-    this.handles = new MoveHandles({ scene: this.overlay, canvas: h.canvas, rig: h.rig, model: h.model, ink: h.ink(), size: h.size, invalidate: h.invalidate, port: { begin: (handle) => this.session(handle) } });
+    this.handles = new MoveHandles({ scene: this.overlay, canvas: h.canvas, rig: h.rig, model: h.model, ink: h.ink(), size: h.size, invalidate: h.invalidate, own: { port: () => ({ begin: (handle) => this.session(handle) }) } });
     this.overlay.add(this.marks.group);
     whenExtras((x) => x.player.onChange(() => this.playChanged()));
   }

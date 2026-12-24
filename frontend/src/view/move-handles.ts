@@ -41,8 +41,8 @@ export interface HandlesHost {
   ink: SceneInk;
   size(): { width: number; height: number };
   invalidate(): void;
-  /** Handles for something other than the parts: shown by `show` and moved through this, whatever the selection. */
-  port?: MovePort;
+  /** Handles of something other than parts: where they stand (`stand`, `show`) and what they move come from here, not from the turn dial. */
+  own?: { port(): MovePort | null; cursor?: string };
 }
 
 interface Grip { index: number; x: number; y: number; dir: THREE.Vector2; perUnit: number; session: MoveSession; plane: THREE.Plane | null; start: THREE.Vector3 }
@@ -118,7 +118,7 @@ export class MoveHandles {
       frame = 0;
       const found = hoverAt ? this.hit(hoverAt.x, hoverAt.y) : null;
       this.hover(found);
-      h.canvas.classList.toggle(ON_HANDLE, found !== null);
+      h.canvas.classList.toggle(h.own?.cursor ?? ON_HANDLE, found !== null);
     };
     this.moved = (e: PointerEvent): void => {
       if (e.buttons || (!this.group.visible && this.hovered === null)) return;
@@ -127,8 +127,8 @@ export class MoveHandles {
       if (!frame) frame = requestAnimationFrame(look);
     };
     h.canvas.addEventListener('pointermove', this.moved);
-    if (!h.port) {
-      onDial((spec) => { this.spec = spec; this.place(); });
+    if (!h.own) {
+      onDial((spec) => this.stand(spec));
       onHandles(() => this.place());
     }
     this.offFeel = onTouchFeel(() => { if (!this.grip) this.place(); this.paint(); });
@@ -139,16 +139,25 @@ export class MoveHandles {
     return this.grip !== null;
   }
 
-  show(point: number[] | null): void {
-    this.spec = point ? { point, axes: [], reach: 0 } : null;
-    this.place();
-  }
-
   /** Arrows of this length in scene units, for handles that keep one size on the screen. */
   stretch(length: number): void {
     if (this.grip || Math.abs(length - this.whole) < length * 1e-3) return;
     this.whole = length;
     this.fit(1);
+  }
+
+  /** The same arrows at another point, or none. */
+  show(point: number[] | null): void {
+    this.stand(point ? { point, axes: [], reach: this.whole / touchFeel().handleScale } : null);
+  }
+
+  private get port(): MovePort | null {
+    return this.h.own ? this.h.own.port() : movePort();
+  }
+
+  stand(spec: DialSpec | null): void {
+    this.spec = spec;
+    this.place();
   }
 
   roomFor(): number {
@@ -214,7 +223,7 @@ export class MoveHandles {
     const plane = PLANES[index - 3];
     if (plane) return this.beginPlane(index, plane, x, y);
     const axis = this.axes[index];
-    const session = axis ? (this.h.port ?? movePort())?.begin(index) ?? null : null;
+    const session = axis ? this.port?.begin(index) ?? null : null;
     if (!axis || !session) return false;
     this.screen(a.copy(this.centre), sa);
     this.screen(b.copy(this.centre).addScaledVector(axis, this.length), sb);
@@ -230,7 +239,7 @@ export class MoveHandles {
     if (this.edgeOn(plane)) return false;
     const flat = new THREE.Plane().setFromNormalAndCoplanarPoint(this.axes[plane.normal] as THREE.Vector3, this.centre);
     const start = this.h.rig.ray(x, y, ray).intersectPlane(flat, new THREE.Vector3());
-    const session = start ? (this.h.port ?? movePort())?.begin(index) ?? null : null;
+    const session = start ? this.port?.begin(index) ?? null : null;
     if (!start || !session) return false;
     this.grip = { index, x, y, dir: new THREE.Vector2(), perUnit: 1, session, plane: flat, start };
     this.paint();
@@ -257,7 +266,7 @@ export class MoveHandles {
     }
     this.group.position.copy(shift);
     this.matrix.makeTranslation(shift.x, shift.y, shift.z);
-    if (!this.h.port) this.h.model.setTurn(g.session.ids, shift.lengthSq() ? this.matrix : null);
+    if (!this.h.own) this.h.model.setTurn(g.session.ids, shift.lengthSq() ? this.matrix : null);
     this.h.invalidate();
   }
 
@@ -289,18 +298,18 @@ export class MoveHandles {
   private end(g: Grip): void {
     if (this.grip !== g) return;
     this.grip = null;
-    if (!this.h.port) this.h.model.setTurn([], null);
+    if (!this.h.own) this.h.model.setTurn([], null);
     this.group.position.set(0, 0, 0);
     this.paint();
   }
 
   private place(): void {
     const spec = this.spec;
-    const show = (this.h.port !== undefined || handlesOn()) && spec !== null;
+    const show = (this.h.own !== undefined || handlesOn()) && spec !== null;
     this.group.visible = show;
     if (show && spec) {
       this.centre.set(spec.point[0] ?? 0, spec.point[1] ?? 0, spec.point[2] ?? 0);
-      this.whole = Math.max(SHORTEST, spec.reach * LONGER) * touchFeel().handleScale;
+      this.whole = (this.h.own ? spec.reach : Math.max(SHORTEST, spec.reach * LONGER)) * touchFeel().handleScale;
       this.length = this.whole;
       const f = spec.frame;
       const cols = f && f.length === 3 ? f.map((v) => new THREE.Vector3(v[0] ?? 0, v[1] ?? 0, v[2] ?? 0)) : AXES;

@@ -33,6 +33,8 @@ export class CameraRig {
   orthographic = false;
   fov = FOV;
   onChange: () => void = () => undefined;
+  /** Set while the view may not be moved by hand; called at each try. */
+  blocked: (() => void) | null = null;
   private room = 1;
   private frameShape: number | null = null;
   private width = 1;
@@ -87,6 +89,7 @@ export class CameraRig {
   }
 
   orbit(dx: number, dy: number): void {
+    if (this.blocked) { this.blocked(); return; }
     this.stop();
     const speed = (2 * Math.PI) / Math.max(this.height, 400);
     this.q.setFromAxisAngle(Y, -dx * speed);
@@ -98,6 +101,7 @@ export class CameraRig {
   }
 
   pan(dx: number, dy: number): void {
+    if (this.blocked) { this.blocked(); return; }
     this.stop();
     const scale = this.unitsPerPixel();
     this.target.addScaledVector(this.v.set(1, 0, 0).applyQuaternion(this.turn), -dx * scale);
@@ -106,6 +110,7 @@ export class CameraRig {
   }
 
   zoom(factor: number, towards: THREE.Vector3 | null): void {
+    if (this.blocked) { this.blocked(); return; }
     this.stop();
     const next = THREE.MathUtils.clamp(this.distance * factor, MIN_DISTANCE, MAX_DISTANCE);
     const k = next / this.distance;
@@ -120,6 +125,7 @@ export class CameraRig {
   }
 
   focusOn(point: THREE.Vector3, animate: boolean): void {
+    if (this.blocked) { this.blocked(); return; }
     const position = this.camera.position.clone();
     if (this.orthographic) {
       this.moveTo({ target: point.clone(), turn: this.turn.clone(), distance: this.distance }, animate);

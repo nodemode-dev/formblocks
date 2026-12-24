@@ -36,6 +36,14 @@ Why the 3D view is the way it is. Newest entry first.
 - In Wireframe two builds of the same code can differ by 246 pixels on the house: edge lines of touching parts lie on each other, and the part that loaded last wins. The build before this one does the same.
 - The frame widens what the view shows (`CameraRig.setRoom`) without touching the lens, so `camera.get`, the reported pose and the pictures stay what they were.
 - Render Image picks one light per bounce by how much it could add there, so 8 lights are no noisier than 2 and cost one shadow ray.
+## Lights and cameras as things in the view · 0.33.0 (scene-objects.ts, move-handles.ts, camera.ts, index.ts, ../styles/scene-marks.css)
+
+- The badges are buttons over the canvas, not sprites in the scene: sharp at every size, constant on screen, named for a screen reader, with a finger's reach, and never in a picture, a video or a thumbnail, which read the WebGL canvas. They are children of the pointer surface, so the wheel and a right drag on a badge still turn and zoom the view; only a left press is kept.
+- What shows direction (cone, pyramid, rays, aim line) is in the scene, so parts cover it as they should. The shapes are unit shapes and only their matrices change, so nothing is uploaded while the view turns. The group is on the picture's `hide` list.
+- A light is usually outside a view fitted to the model, so its badge waits at the edge, smaller, on the side where the light is. Cameras do not, up to a hundred would crowd the edge; the chosen one does.
+- `MoveHandles` takes `own` so a second set of arrows can move something that is not parts, without the turn dial, the grid step or the port of the first set. Gestures tell the sets apart by the index (100 and up).
+- Dragging a badge moves it in the plane that faces the eye, the one movement that keeps it under the pointer. Dragging the aim mark takes the surface under the pointer, so one drops it on the part to light.
+- `CameraRig.blocked` stops turning, panning and zooming by hand while a camera is looked through; moves by a command still work, and the window then ends the look.
 
 ## The stick by time, handles in any size, room for a finger · 0.30.0 (issue 43: joystick.ts, touch-hub.ts, handle-fit.ts, move-handles.ts, turn-dial.ts, turn-wire.ts, gestures.ts, index.ts, viewport.css)
 

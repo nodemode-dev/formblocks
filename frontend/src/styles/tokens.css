@@ -152,7 +152,16 @@
   --timeline-min: 152px;
   --timeline-max: 60vh;
   --timeline-names-w: 184px;
-  --scene-bottom-h: 40px;
+  --scene-bottom-h: 112px;
+  --lamp-white: #ffffff;
+  --lamp-warm: #ffb46b;
+  --lamp-gold: #ffe08a;
+  --lamp-cool: #a9c4ff;
+  --lamp-pink: #ff5cc6;
+  --lamp-sky: #4cc2ff;
+  --lamp-room: #aeb2ba;
+  --lamp-night: #14151c;
+  --lamp-brick: #d8322a;
   --manual-bottom-h: 104px;
   --drawer-w: min(328px, 88vw);
   --pp-label-w: 96px;

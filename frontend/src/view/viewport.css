@@ -140,7 +140,8 @@
   cursor: grabbing;
 }
 
-.fb-view-canvas.is-on-handle {
+.fb-view-canvas.is-on-handle,
+.fb-view-canvas.is-on-mark {
   cursor: move;
 }
 

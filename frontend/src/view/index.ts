@@ -28,6 +28,7 @@ import { readInk } from './tokens';
 import { byFinger, nearReach } from './touch-hub';
 import { attachDial } from './turn-wire';
 import { MoveHandles } from './move-handles';
+import { SceneObjects } from './scene-objects';
 import { attachJoystick } from './joystick';
 import { JoinMarks, joinPort, ringPort } from './join-marks';
 import { attachPathEdit } from './path-edit';
@@ -78,6 +79,7 @@ export interface Viewport {
   dispose(): void;
 }
 
+const SCENE_HANDLE = 2 * TOOL_HANDLE;
 const STUCK_MS = 1000;
 const LOST_MS = 4000;
 const EMPTY_PLATE = new THREE.Box3(new THREE.Vector3(-320, 0, -320), new THREE.Vector3(320, 8, 320));
@@ -165,10 +167,13 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       dial.fit(room);
     }
     const several = panes.length > 1;
+    objects.frame();
     const marksShown = marks.map((o) => o.visible);
     if (model.playing) for (const o of marks) o.visible = false;
     const dialShown = dial.group.visible;
     const handlesShown = handles.group.visible;
+    const objectsShown = objects.group.visible;
+    const arrowsShown = objects.handles.group.visible;
     const led = tools.leads();
     renderer.setScissorTest(false);
     if (several) {
@@ -184,6 +189,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       renderer.setScissor(r.x, fullHeight - r.y - r.h, r.w, r.h);
       dial.group.visible = live && dialShown && !led;
       handles.group.visible = live && handlesShown && !led;
+      objects.group.visible = live && objectsShown;
+      objects.handles.group.visible = live && arrowsShown && !led;
       ground.follow(p.rig.target, p.rig.camera, p.rig.distance);
       lights.aim(p.rig.camera, p.rig.target);
       const cut = live ? guide.rect() : null;
@@ -374,10 +381,11 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   scene.add(drags.group);
   const dial = attachDial({ host, canvas, scene, rig, model, ink, size: () => ({ width, height }), invalidate });
   const handles = new MoveHandles({ scene, canvas, rig, model, ink, size: () => ({ width, height }), invalidate });
+  const objects = new SceneObjects({ scene, canvas, rig, model, ink, size: () => ({ width, height }), surfaceAt: (x, y) => hitAt(x, y)?.point ?? null, invalidate });
   const stick = attachJoystick(host, { orbit: (dx, dy) => rig.orbit(dx, dy), invalidate });
   const joins = new JoinMarks(ink, invalidate);
   scene.add(joins.group);
-  marks.push(drags.group, dial.group, handles.group, joins.group);
+  marks.push(drags.group, dial.group, handles.group, joins.group, objects.group, objects.handles.group);
   const tools = new SceneTools();
   tools.add(attachPathEdit({
     renderer, scene, host, canvas, rig, model, lights, ground, invalidate, touched,
@@ -400,6 +408,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       if (!ghost.active && !model.playing && tools.hit(x, y)) return TOOL_HANDLE;
       if (tools.leads()) return null;
       const near = ghost.active || model.playing ? null : handles.nearest(x, y);
+      const mine = ghost.active || model.playing ? null : objects.handleAt(x, y);
+      if (mine && (!near || mine.away <= near.away)) return SCENE_HANDLE + mine.index;
       if (!near) return null;
       return near.away > nearReach() && dial.ringAway(x, y) < near.away ? null : near.index;
     },
@@ -407,10 +417,11 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     handle: (phase, index, x, y) => {
       if (index === TOOL_HANDLE) return tools.handle(phase, x, y);
       if (phase === 'tap') return false;
-      if (phase === 'begin') return handles.begin(index, x, y);
-      if (phase === 'move') handles.move(x, y);
-      else if (phase === 'drop') handles.drop();
-      else handles.cancel();
+      const held = index >= SCENE_HANDLE ? objects.handles : handles;
+      if (phase === 'begin') return held.begin(index % SCENE_HANDLE, x, y);
+      if (phase === 'move') held.move(x, y);
+      else if (phase === 'drop') held.drop();
+      else held.cancel();
       return true;
     },
     turn: (phase, ring, x, y, free) => dial.turn(phase, ring, x, y, free),
@@ -440,7 +451,10 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       const hit = hitAt(x, y);
       if (hit && !mods.toggle && clickPart(hit.id, mods.shift)) return;
       if (hit) deps.onPick([hit.id], pickMode(mods));
-      else if (!mods.shift && !mods.toggle) deps.onPick([], 'set');
+      else if (!mods.shift && !mods.toggle) {
+        objects.pressedNothing();
+        deps.onPick([], 'set');
+      }
     },
     boxing: (rect) => {
       if (rect && boxEl.hidden) boxStartX = rect.x0;
@@ -564,6 +578,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     model.setInk(ink);
     ghost.setInk(ink);
     handles.setInk(ink);
+    objects.setInk(ink);
     joins.setInk(ink);
     tools.ink(ink);
     invalidate();
@@ -697,6 +712,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       dial.dispose();
       stick?.dispose();
       handles.dispose();
+      objects.dispose();
       joins.dispose();
       tools.dispose();
       model.dispose();
