@@ -76,6 +76,12 @@
   cursor: pointer;
 }
 
+.ui-play-studio {
+  height: var(--ctl-sm);
+  padding: 0 var(--space-2);
+  font-size: var(--fs-12);
+}
+
 .ui-play-bar .ui-icon-btn.ui-on {
   color: var(--accent-color);
 }

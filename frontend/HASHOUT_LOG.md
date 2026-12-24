@@ -15,6 +15,18 @@ Why the window is the way it is. Newest entry first.
 - Turn and tip commands name their direction, so the palette's long list of turns can be read by picture. Copy, Cut, Paste and Duplicate each have their own; three of them shared one.
 - Step Back on the touch keys was a cross beside the bin, which read as another delete.
 - `--icon-lg` goes from 18 to 20 pixels, and the workspace switch and the status switches from 14 to 16: at 14 and 18 the lines fall between pixels. The gap between the status switches gives back the width that costs.
+## The Animate workspace · 0.32.0 (src/ui/animate/*, src/ui/anim-strings.ts, src/styles/animate.css, src/ui/play-bar.ts, src/ui/play-bar.css, src/start.ts, src/main.ts)
+
+- `studio.ts` holds a working copy of the open animation. An edit changes it at once and is sent 180 ms later, whole and with its id, one save at a time; the engine's message about a change is answered with a fresh list only when nothing is waiting to be saved, or an older answer would overwrite newer edits.
+- While a pointer drags, the changed copy is only shown. On release the copy from before the drag is put back and the change made once, so that one drag is one undo step.
+- The playhead is the player's own time. Nothing is loaded into the player until the person plays or scrubs, so the finished model stands in the view at first and not the empty floor of second 0.
+- The timeline's layout is worked out in `time.ts` for the screen, with each type's own length asked from the player (`bindMeasure`) and kept by type, parts and model revision.
+- Split cuts the parts of a clip and not its time: a clip has no in and out point, and two halves of the same parts would build them twice.
+- Camera moves are kept clear of each other. The track allows them to overlap, but on one row the lower one could not be reached.
+- The cards' pictures are a drawn wall of eight bricks moved by the recipe itself, so an own type shows what it does without a picture to store. One animation frame loop serves them all and runs only while a card is pointed at or has the focus.
+- `player-link.ts` is the only module that calls the player.
+
+## Panels a person arranges · 0.31.0 (src/ui/dock-panels/*, src/styles/dock-panels.css, src/ui/shell.ts, src/ui/tabs.ts, src/ui/workspaces.ts, src/ui/side-widths.ts, src/styles/shell.css, src/styles/tokens.css; removed: src/ui/splits.ts, src/styles/tabs.css)
 
 ## One drawn set of 213 icons · 0.31.0 (src/ui/icon-set.ts, src/ui/icons.ts)
 

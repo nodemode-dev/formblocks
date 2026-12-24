@@ -1346,6 +1346,19 @@ Decided in 0.31.0. It replaces the fixed right column of 1.2; what a person had 
 
 `play.start`, `play.frame` and `play.frames` take `animation`, a saved animation's name or id, instead of `kind`; `manual.make`'s `animation` takes either. [our own design]
 
+### 19.9 The Animate workspace (Decided in 0.32.0)
+
+- With no animation in the model, a card over the 3D view offers three presets and Build It for Me, which makes an animation to suit the model: from four steps on, the first half rains down and the rest pops in; otherwise one type; then a turn round the finished model. A model without parts gets a button to Build instead. New Animation shows the same card. [our own design]
+- The Library panel lists every type and preset with a sentence each, searchable; a type's picture moves while it is pointed at. Tapping a type puts it at the end of the chain and plays from there; dragging it to the timeline puts it where it is dropped (on touch after a short hold). Tapping a preset makes a new animation from it. A type can be previewed, copied and changed, and one's own changed or deleted. [our own design]
+- The timeline shows the clips in a row, the camera moves under them and the end hold as its own block. Clips are dragged to another place, their right edge for their length; camera moves are dragged to another time and stretched at both ends, stay clear of each other, and snap to the ends of clips and moves and to the playhead. On touch the first tap chooses a block and the next drag moves it. Zoom, or fit to the width. [our own design]
+- Without dragging: the buttons under the timeline move, split, duplicate and delete the chosen block. On a block the Left and Right arrows choose the next one, with Alt they move it, with Shift they change its length by 0.1 s; Ctrl+D duplicates, S splits, Delete removes. Space plays and pauses, and Shift+P does in this workspace. An animation keeps at least one clip. [our own design]
+- Split makes two clips of one: the earlier steps, colours or parts in the first and the others in the second, cut at the playhead when it is inside the clip, else in the middle. [our own design]
+- The Settings panel shows what is chosen: a clip (type, which parts, time, how it starts), a camera move (what it does and its values, time, pace, glide), or with nothing chosen the animation (name, total length, end hold, loop, Save as Preset). Changing the total length stretches every clip and move alike. [our own design]
+- The type form changes an own type or a copy, in the groups Order, Where from, Motion and Look, with the result looping on the model. Distances are in studs. Surprise Me fills it at random. Nothing is kept until Save. A copy made from a clip takes that clip's place when saved. [our own design]
+- Changes show at once and are kept in the model a moment later; what one drag or one control changes is one undo step. An edit of the model's parts stops the playback. [our own design]
+- Save Video records the view as WebM, or draws every frame at a chosen size as an MP4 or as pictures through `play.frames`. [our own design]
+- The Play Build bar's Open in Animate makes a new animation of the kind chosen there. `play.start` with an animation opens Animate and plays it. [our own design]
+
 ## 20. Later, described but not in this plan
 
 These are outside FormBlocks 0.x. Each is described here so a later plan can pick it up from the same public sources; none of it is built in this pass. Each would be new commands in the same catalogue, reaching the window, the command line and the MCP tools together. [our own design]

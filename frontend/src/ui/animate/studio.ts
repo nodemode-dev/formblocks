@@ -257,7 +257,7 @@ export function startStudio(): void {
   live.on('animation-library', (m) => { if (m.what === 'presets') void loadPresets(); else void loadTypes(); });
   docStore.onChange(() => {
     const now = docStore.state.tab ?? '';
-    if (now !== tab) { tab = now; anim = null; list = []; loaded = false; picked = { what: 'none' }; tell('list', 'anim', 'pick'); refresh(); void loadTypes(); }
+    if (now !== tab) { tab = now; window.clearTimeout(timer); timer = 0; dirty = false; anim = null; list = []; loaded = false; picked = { what: 'none' }; tell('list', 'anim', 'pick'); refresh(); void loadTypes(); }
     tell('doc');
   });
   void loadTypes();
@@ -277,6 +277,14 @@ export async function openAnimation(id: string): Promise<void> {
   openOf.set(docStore.state.tab ?? '', id);
   picked = { what: 'none' };
   tell('list', 'anim', 'pick');
+}
+
+/** Opens an animation by its id, asking the engine first when the window does not know it yet. */
+export async function openSaved(id: string): Promise<boolean> {
+  startStudio();
+  if (!list.some((a) => a.id === id)) { await flush(); await load(); }
+  await openAnimation(id);
+  return anim?.id === id;
 }
 
 const freeName = (): string => {

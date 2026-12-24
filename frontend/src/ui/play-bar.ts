@@ -5,6 +5,8 @@ import { live } from '../io/live';
 import { viewExtras, whenExtras } from '../view/extras';
 import { END_HOLD, PLAY_KINDS, type PlayKind } from '../view/play';
 import type { PlayOptions, PlayStatus } from '../view/player';
+import { AN } from './anim-strings';
+import { animateKind, animating, togglePlay } from './animate';
 import { commands, keyLabel, type WindowCommand } from './commands';
 import { docStore } from './doc-store';
 import { el, q, setDisabled, setHidden, setText, setTitle, store, stored } from './dom';
@@ -14,6 +16,7 @@ import { writeVideo } from './picture-core';
 import { PL } from './play-strings';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
+import { onWorkspace } from './workspaces';
 
 const T = S.play;
 const KEY = 'formblocks.play';
@@ -194,7 +197,7 @@ async function record(): Promise<void> {
   }
 }
 
-const cmd: WindowCommand = { id: 'view.playBuild', title: T.cmd.title, summary: T.cmd.summary, icon: 'playBuild', group: S.group.view, keys: 'Shift+P', run: () => { if (opened) closePlay(); else void openPlay(); } };
+const cmd: WindowCommand = { id: 'view.playBuild', title: T.cmd.title, summary: T.cmd.summary, icon: 'playBuild', group: S.group.view, keys: 'Shift+P', run: () => { if (animating()) togglePlay(); else if (opened) closePlay(); else void openPlay(); } };
 commands.add(cmd);
 
 onShellMounted(({ hosts }) => {
@@ -216,6 +219,7 @@ onShellMounted(({ hosts }) => {
     <label class="ui-play-opt" title="${PL.lengthHint}"><span>${PL.length}</span><select class="ui-input" data-f="length"><option value="">${PL.auto}</option>${LENGTHS.map((v) => `<option value="${v}">${fill(PL.seconds, { n: v })}</option>`).join('')}</select></label>
     <label class="ui-play-opt" title="${PL.holdHint}"><span>${PL.hold}</span><select class="ui-input" data-f="hold">${HOLDS.map((v) => `<option value="${v}">${fill(PL.seconds, { n: v })}</option>`).join('')}</select></label>
     <label class="ui-play-opt"><input type="checkbox" data-f="loop"><span>${T.loop}</span></label>
+    <button type="button" class="ui-btn ui-play-studio" data-a="studio" title="${AN.cmd.fromPlayHint}">${icon('wsAnimate')}<span>${AN.cmd.fromPlay}</span></button>
   </div>
 </div>
 </section>`);
@@ -246,6 +250,8 @@ onShellMounted(({ hosts }) => {
   e.speed.addEventListener('change', () => { save(); viewExtras()?.player.setSpeed(Number(e.speed.value)); });
   e.loop.addEventListener('change', () => { save(); viewExtras()?.player.setLoop(e.loop.checked); });
   e.record.addEventListener('click', () => { void record(); });
+  q(bar, '[data-a="studio"]').addEventListener('click', () => { void animateKind(e.kind.value as PlayKind, { loop: e.loop.checked, length: Number(e.length.value) || null }); });
+  onWorkspace((id) => { if (id === 'animate') closePlay(); });
   q(bar, '[data-a="close"]').addEventListener('click', closePlay);
   bar.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closePlay(); }
@@ -265,7 +271,7 @@ onShellMounted(({ hosts }) => {
 
 live.on('play', (m) => {
   if (m.action === 'stop') { closePlay(); return; }
-  if (m.action !== 'start') return;
+  if (m.action !== 'start' || m.kind === 'animation') return;
   const kind = typeof m.kind === 'string' && (PLAY_KINDS as readonly string[]).includes(m.kind) ? m.kind as PlayKind : 'rain';
   void (async () => {
     if (!bar) return;

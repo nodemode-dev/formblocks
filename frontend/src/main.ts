@@ -2,6 +2,7 @@ import { hideBrowserMenu } from './ui/browser-menu';
 import { startLanguage, startPageTranslator, translateStrings } from './ui/i18n';
 import { S } from './ui/strings';
 import { A } from './ui/suite-strings';
+import { AN } from './ui/anim-strings';
 import { DP } from './ui/dock-panels/strings';
 import { FS } from './ui/favourites-strings';
 import { HS } from './ui/hide-strings';
@@ -24,6 +25,7 @@ void startLanguage()
     for (const s of [
       S, A, FS, HS, MB, I, LV, P, RL, R, SM, TK,
       W, PL, DP,
+      AN,
       WORDS, STRINGS,
     ]) translateStrings(s);
   })

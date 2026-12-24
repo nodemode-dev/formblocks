@@ -107,10 +107,11 @@ export const AN = {
   eases: { linear: 'Even', in: 'Starts slowly', out: 'Ends softly', 'in-out': 'Smooth', bounce: 'Bounce', spring: 'Spring', back: 'Overshoot' },
   whole: {
     title: 'Animation',
+    panel: 'Settings',
+    paths: 'Camera Paths',
     name: 'Name',
     total: 'Total length',
     totalNote: 'Changing this makes every clip and camera move longer or shorter together.',
-    loop: 'Play again and again',
     end: 'Stay at the end',
     preset: 'Save as Preset...',
     presetNote: 'A preset works on every model.',
