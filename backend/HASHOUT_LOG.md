@@ -132,6 +132,15 @@ Living record of decisions and removed context for the engine, newest first. Rea
 **Themes.** Nearly every FormDesign template names a theme and holds no palette, a paper name or millimetres and no points. `sources` left all of those out. The 18 themes are copied into `formdesign_look.py`, because the installed app keeps them inside its engine.
 
 `manual.formdesign_status` takes no path: an agent could otherwise have any folder's `formdesign-core` run.
+## The engine on iPhone and iPad · 0.36.0 (formblocks_ios.py, app/core/ios_system.py, app/services/keys.py, app/core/config.py)
+
+- `formblocks_ios.py` is `formblocks_android.py`'s pattern with `resume()`. iOS may take the listening socket away while the app is suspended; afterwards connections are refused although the server still thinks it listens. `resume()` asks `/api/health`: a refused or broken connection means a new listener, a slow answer means a busy engine and is asked once more. The new server is the same FastAPI object in the same process, so the open model, undo and the window key are kept.
+- The port is written to `ios-port.txt` and used again, because the web view keeps the window's own settings by address. The bound socket is handed to uvicorn, so nothing can take the port between looking and serving.
+- Provider keys: `cryptography` has no iPhone build, so the key store's sealed file cannot work there. `form_secrets.py` already asks `keyring` first, so `ios_system.install()` gives keyring a backend over the iOS Keychain (generic passwords, `WhenUnlockedThisDeviceOnly`: never in a backup, never on another device). When the Keychain refuses, as it does for an app without a signed identity, `keys.ready()` raises one sentence and no key is saved; the sealed file is never tried and nothing is written in clear.
+- iOS has no list of certificates Python can read, so every https fetch would fail: `SSL_CERT_FILE` names certifi's.
+- `library/`, `shadow/`, `meshes/` and `Logs/` are marked as left out of backups at each start (`kCFURLIsExcludedFromBackupKey` on the folders, which a fetch never replaces); the person's own parts, settings and Documents are backed up.
+- HOME becomes the folder above Documents, which is the app's container on iOS, so `~/Documents` is the app's own.
+- Memory, measured on Linux with 24,000 stand-in parts: 177 MB at the peak of the index build and 212 MB after a search and an unpack. Nothing here needed a smaller limit for phones.
 
 ## A status check never opens a saved key · 0.29.0 (app/core/key_index.py, app/services/keys.py, app/services/providers.py)
 

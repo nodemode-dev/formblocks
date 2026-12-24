@@ -11,11 +11,28 @@ _started: dict = {"done": False}
 
 
 def start(android_key=None) -> None:
+    if config.is_ios():
+        from app.core import ios_system
+
+        ios_system.install()
     form_secrets.configure(config.APP_ID, config.data_dir(), android_key=android_key)
     _started["done"] = True
 
 
+def _ios_ready() -> None:
+    from app.core import ios_system
+
+    if _started["done"] and form_secrets.store().mode() == "keychain":
+        return
+    start()
+    if form_secrets.store().mode() != "keychain":
+        raise SecretsError(ios_system.OFF)
+
+
 def ready() -> None:
+    if config.is_ios():
+        _ios_ready()
+        return
     if _started["done"]:
         return
     if config.is_mobile():
