@@ -14,7 +14,8 @@
 .ui-menu-item { display: grid; grid-template-columns: var(--icon-lg) minmax(0, 1fr) auto; align-items: center; flex: none; column-gap: 10px; height: 30px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-primary); font-size: var(--fs-13); text-align: left; cursor: pointer; }
 .ui-menu-item:hover, .ui-menu-item:focus-visible { outline: none; background: color-mix(in srgb, var(--text-primary) 10%, transparent); }
 .ui-menu-item:disabled { opacity: 0.45; cursor: default; }
-.ui-menu-icon { display: inline-flex; color: var(--text-muted); }
+.ui-menu-icon { display: inline-flex; color: var(--text-secondary); }
+.ui-menu-icon .ui-icon { width: var(--icon-lg); height: var(--icon-lg); }
 .ui-menu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-menu-meta { color: var(--text-muted); font-size: var(--fs-11); }
 .ui-row-menu { position: fixed; top: 0; left: 0; width: auto; min-width: calc(var(--menu-w) * 0.8); max-width: var(--menu-w); }

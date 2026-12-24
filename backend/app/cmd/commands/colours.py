@@ -52,16 +52,16 @@ def current(doc, colour: int) -> dict:
 @command(
     "colours.favourite",
     "Favourite Colour",
-    "Star or unstar a colour: a starred colour is listed among the favourite colours, newest first. Left out, on turns the star the other way. Kept as the person's setting; it changes no model.",
+    "Add a colour to the favourite colours, listed newest first, or remove it. Left out, on switches it the other way. Kept as the person's setting; it changes no model.",
     params=(
         Param("colour", "integer", "An LDraw colour code from 0, such as 4 for red; not 16 or 24."),
-        Param("on", "boolean", "true to star, false to unstar; left out, the star is turned the other way.", False),
+        Param("on", "boolean", "true to add, false to remove; left out, it is switched the other way.", False),
     ),
     kind="view",
 )
 def favourite(doc, colour: int, on: bool | None = None) -> dict:
     if colour in settings.NOT_SWATCHES:
-        raise CommandError("Colours 16 and 24 stand for the colour of whatever uses a part and are never starred.")
+        raise CommandError("Colours 16 and 24 stand for the colour of whatever uses a part and are never favourites.")
     held = settings.store()
     kept = [code for code in held.get()["favourite_colours"] if code != colour]
     star = colour not in held.get()["favourite_colours"] if on is None else on

@@ -64,8 +64,8 @@
   opacity: 0;
 }
 
-.pp-cat-star .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.pp-cat-star .ui-icon { width: var(--icon); height: var(--icon); }
 .pp-cat:hover .pp-cat-star, .pp-cats:focus .pp-cat.is-active .pp-cat-star, .pp-cat.is-starred .pp-cat-star { opacity: 1; }
 .pp-cat-star:hover { color: var(--text-primary); }
-.pp-cat.is-starred .pp-cat-star { color: var(--warn); }
+.pp-cat.is-starred .pp-cat-star { color: var(--accent-color); }
 .pp-cat.is-starred .pal-star-fill { fill: currentColor; }

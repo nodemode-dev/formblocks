@@ -171,6 +171,7 @@ Decided in 0.31.0. It replaces the fixed right column of 1.2; what a person had 
 ### 2.4 Favourites, recent and hidden parts
 
 - A star on any thumbnail adds the part to Favourites; the star again removes it. [S17, S21]
+  Decided in 0.31.0: the mark of a favourite, on parts, categories and colours, is a flame in place of the star, an outline when off and filled in the accent when on, and the words say favourite, never star. The S key and the commands stay. [our own design]
 - Recent lists the last thirty parts placed, newest first; a pin keeps a part at the top. [S20; our own design]
 - A part can be hidden from the palette; Hidden lists such parts and restores them one at a time or all at once. [S17, S18]
 - Favourites, recent and hidden parts belong to the person, not to the model: they are kept in the app's settings and are the same for every model. [our own design]

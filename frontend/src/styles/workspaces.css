@@ -4,7 +4,7 @@
 .ui-wsw-btn.is-on { background: var(--accent-soft); color: var(--text-primary); box-shadow: inset 0 0 0 var(--line-w) var(--accent-line); }
 .ui-wsw-btn.is-on .ui-icon { color: var(--accent-color); }
 .ui-wsw-btn:focus-visible { outline: var(--focus-w) solid var(--accent-color); outline-offset: 0; }
-.ui-wsw-btn .ui-icon { width: var(--icon); height: var(--icon); }
+.ui-wsw-btn .ui-icon { width: var(--icon-lg); height: var(--icon-lg); }
 .ui-app[data-tight~="small"] .ui-topbar .ui-wsw-btn:not(.is-on) .ui-wsw-name { display: none; }
 .ui-app[data-tight~="small"] .ui-topbar .ui-wsw-btn.is-on .ui-wsw-name { min-width: var(--ui-wsw-name-w, 0px); text-align: center; }
 .ui-app[data-tight~="foot"] .ui-topbar .ui-wsw, .ui-app[data-tight~="theme"] .ui-topbar [data-part="theme"] { display: none; }

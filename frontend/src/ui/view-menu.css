@@ -6,6 +6,8 @@
   background: var(--hud-bg);
 }
 
+.ui-view-menu-btn .ui-icon { width: var(--icon-lg); height: var(--icon-lg); }
+
 .ui-hud > .ui-layout-group {
   position: absolute;
   right: calc(var(--hud-pad) + var(--ctl-md) + var(--line-w) * 2 + var(--space-2));

@@ -11,7 +11,8 @@
   height: var(--ctl-sm);
 }
 
-.pp-bar-btn .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.pp-bar-btn .ui-icon { width: var(--icon); height: var(--icon); }
+.pp-bar-printed .ui-icon { width: var(--icon-lg); height: var(--icon-lg); }
 .pp-bar-btn.is-absent { visibility: hidden; }
 .pp-bar-restore.is-absent, .pp-bar-fav.is-absent { display: none; }
 
