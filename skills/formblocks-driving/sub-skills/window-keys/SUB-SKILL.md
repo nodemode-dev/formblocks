@@ -5,15 +5,15 @@ description: Reads and changes the keys the FormBlocks window answers to with ke
 
 # The window's keys
 
-Every window command, such as Next Pick Mode, Hide Tool or Save Picture, has the keys it answers to. The person changes them on the Keys page of Preferences; the engine keeps the changes in its `keys` setting in the data folder and the window applies each one at once. The three commands below do the same from the command line or MCP. They are `read` or `view` commands, so they do not wait for the person's approval, but a key is the person's setting like the grid step: read freely, change only when asked.
+Every window command, such as Hide Tool or Save Picture, has the keys it answers to. The person changes them on the Keys page of Preferences; the engine keeps the changes in its `keys` setting in the data folder and the window applies each one at once. The three commands below do the same from the command line or MCP. Reading never waits; `keys.set` and `keys.reset` are of kind `setting`, so an outside agent waits for the person. Change a key only when asked.
 
 ## The commands
 
 | Command | Kind | What it does |
 | --- | --- | --- |
 | `keys.list` | read | Every window command with the keys it answers to now, its first keys, and whether the person changed them. |
-| `keys.set` | view | `command`, `keys` (a list written like `Mod+Shift+S`, or an empty list for no key), and `swap`. A key another command has is refused unless `swap` is true, which gives that other command this command's present key. |
-| `keys.reset` | view | `command` puts one command's first keys back; with none, every command's. Refused when another command now has one of that command's first keys: change that one first. |
+| `keys.set` | setting | `command`, `keys` (a list written like `Mod+Shift+S`, or an empty list for no key), and `swap`. A key another command has is refused unless `swap` is true, which gives that other command this command's present key. |
+| `keys.reset` | setting | `command` puts one command's first keys back; with none, every command's. Refused when another command now has one of that command's first keys: change that one first. |
 
 Keys are written as the window writes them: `Mod` is Ctrl, or Cmd on a Mac, and `Alt` is Option on a Mac. Command ids are the window's own (`select.pickMode`, `edit.hideTool`), which `keys.list` shows; they are not the engine's catalogue ids.
 
@@ -23,11 +23,21 @@ L starts the join tool and Shift+L switches Show Connection Points; Shift+G and 
 
 Since 0.14.0 Ctrl+Shift+D (window id `edit.duplicateInPlace`, also in the right-click menu over a part) copies the selection exactly where it stands; its engine command is `part.duplicate` with no `delta`. Ctrl+D still holds copies under the pointer. Smooth Shading (window id `view.smooth`, the Display panel's Surfaces row) has no key; it is `view.display` with `smooth`. Reset Panel Widths (window id `view.panelWidthsReset`) has no key; it is `view.panel_widths` with `parts` 0 and `right` 0.
 
-Since 0.16.0 Shift+B (window id `build.panel`, also the Build Tools button in the top bar) opens the Build Tools panel, and Array, Stack and Chain in the right-click menu open it on that tab (`build.arrayTool`, `build.stackTool`, `build.chainTool`; `build.wallTool` and `build.checkTool` from Search Commands). The panel's engine commands are in the building-in-bulk sub-skill.
+Since 0.16.0 Shift+B (window id `build.panel`, also Build Tools on the tool rail) opens the Build Tools panel, and Repeat Parts, Stack and Chain in the right-click menu open it on that tab (`build.arrayTool`, `build.stackTool`, `build.chainTool`; `build.wallTool` and `build.checkTool` from Search Commands). The panel's engine commands are in the building-in-bulk sub-skill.
 
-Since 0.17.0 Ctrl+Shift+M (window id `file.manual`) opens Make Building Manual; its engine commands are in the building-manuals sub-skill.
+Ctrl+Shift+M (window id `file.manual`) opens the Manual workspace; its engine commands are in the building-manuals and manual-pages sub-skills. Shift+P (window id `view.playBuild`) opens and closes the Play Build bar, and in the Animate workspace plays and pauses the animation there.
 
-Since 0.18.0 Shift+P (window id `view.playBuild`) opens and closes the Play Build bar; Esc closes it. Its engine commands are in the play-build sub-skill.
+## Keys of the workspaces
+
+| Key | Window id | What it does | Engine command |
+| --- | --- | --- | --- |
+| Ctrl+1 to Ctrl+4 | `workspace.build`, `workspace.scene`, `workspace.animate`, `workspace.manual` | Opens that workspace | `workspace.show` |
+| F1 | `help.here` | What Can I Do Here?, a card about the open workspace | none |
+| `?` | `help.keys` | Keys and Gestures, every key grouped by task | `keys.list` |
+| V | `edit.selectTool` | Back to the Select tool | none needed |
+| Shift+K | `path.addPoint` | Add Point Here, on a camera path in Animate | `path.save` |
+
+Panels, What Shows on the View (`view.shows`), Lights and Cameras in the View (`scene.marks`), Add Camera From This View (`scene.addCamera`), Record My Moves (`path.record`) and New Panel (`panel.new`) have no key at first; give one with `keys.set` if the person asks. In the timeline and on a manual page the arrow keys, plus, minus, Delete and Esc act on what is chosen there; those are not in `keys.list`.
 
 ## What to know
 

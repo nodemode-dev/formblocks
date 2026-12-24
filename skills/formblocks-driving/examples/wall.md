@@ -52,6 +52,8 @@ From the root of the FormBlocks checkout, with the app running (or not: the comm
 
 `step=2` on the first brick of course 2 is one past the last step, so it starts step 2; the same holds for steps 3 and 4.
 
+The last line writes to `/tmp` only while no app is running. With the app open, a save goes into the open model's folder or the agent folder: put the folder `formblocks_folders` answers under `output` in its place.
+
 ## The same through MCP
 
 Each `run` line is one tool call. The first brick:
@@ -60,7 +62,7 @@ Each `run` line is one tool call. The first brick:
 {"name": "cmd_part_place", "arguments": {"part": "3001", "colour": 4, "position": [0, -24, 0], "step": 1}}
 ```
 
-`cmd_model_new` takes no arguments, `cmd_overlap_check` and `cmd_step_list` none either, and `cmd_model_save_as` takes `{"path": "/tmp/wall.fblk"}` (a full path; ask the person where they want it). From outside the window the first change waits for the person (`sub-skills/working-with-the-person/SUB-SKILL.md`). `scripts/build_wall.py` makes exactly these calls against a running app.
+`cmd_model_new` takes no arguments, `cmd_overlap_check` and `cmd_step_list` none either, and `cmd_model_save_as` takes `path`, a full path in a folder `formblocks_folders` lists. From outside the window the first change waits for the person (`sub-skills/working-with-the-person/SUB-SKILL.md`). `scripts/build_wall.py` makes exactly these calls against a running app.
 
 ## What you should see
 

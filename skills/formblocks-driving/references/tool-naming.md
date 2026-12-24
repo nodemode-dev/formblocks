@@ -3,7 +3,7 @@
 ## Contents
 
 - One catalogue, three ways in
-- The six fixed tools
+- The seven fixed tools
 - The cmd_ tools
 - The command line
 - The same call three ways
@@ -20,15 +20,17 @@ Each command has a kind, which decides what it may do:
 | `read` | Reads only. | No | No |
 | `view` | Changes the selection, the step shown or the submodel being edited. | No | No |
 | `change` | Changes the model, hiding and showing included. | One, however many parts it touches | Yes |
-| `file` | Starts, opens or writes a model file. | Never; new and open start a new history | Yes |
+| `file` | Starts, opens or writes a file. | Never; new and open start a new history | Yes |
+| `setting` | Changes something the person keeps for every model: a key, an animation type or preset, favourites, saved workspaces. | Never | Yes |
 
-## The six fixed tools
+## The seven fixed tools
 
 | Tool | What it does |
 | --- | --- |
 | `formblocks_status` | Version, revision, placement count, file, unsaved mark, command count, data folder, whether the window's engine is running, and the person's standing choice for outside agents. Call it first. |
 | `formblocks_list_commands` | The catalogue: name, title, summary, typed parameters, kind and the `cmd_` tool; `filter` keeps commands whose name, title or summary holds a word. |
 | `formblocks_get_doc` | The whole open model, the view and the revision. Large on a big model; `cmd_model_tree` answers one submodel. |
+| `formblocks_folders` | The folders an outside agent may read model files from and write files to: the open model's own and, under `output`, the agent folder. |
 | `formblocks_execute` | Runs any command by id: `{"command": "part.place", "params": {...}}`. |
 | `formblocks_undo` | Takes back the newest changes, one per command; `steps` for more than one. |
 | `formblocks_redo` | Puts back what undo took back. |
@@ -39,11 +41,11 @@ A program started from a tab of the window's agent dock sees the same tools unde
 
 Each command is also a tool of its own, named `cmd_` and the id with every dot and dash made an underscore: `part.place` is `cmd_part_place`, `step.break_after` is `cmd_step_break_after`, `overlap.check` is `cmd_overlap_check`. Its arguments are the command's parameters, checked against the schema before the call runs: a missing required argument, an argument the command does not take, or a value of the wrong type is refused with one sentence and nothing runs.
 
-The tool's description ends with its kind in words: "Only reads", "Changes only the view", "Changes the model; one undo step" or "Opens, starts or writes a model file". Its annotations say the same: `readOnlyHint` true for `read` commands only.
+The tool's description ends with its kind in words: "Only reads", "Changes only the view", "Changes the model; one undo step", "Opens, starts or writes a model file" or "Changes a setting the person keeps". Its annotations say the same: `readOnlyHint` true for `read` commands only.
 
 ## The command line
 
-`./formblocks cli run [id] [name=value ...]` runs one command and prints one JSON object. Values are read as JSON when they are JSON and as text otherwise: `colour=4`, `position=[0,-24,0]`, `snap=false`, `part=3001`. Quote a value that holds brackets or spaces for the shell: `'position=[0,-24,0]'`. One JSON object can stand for all the parameters instead. `--compact` prints the answer on one line.
+`./formblocks cli run [id] [name=value ...]` runs one command and prints one JSON object. Values are read as JSON when they are JSON and as text otherwise: `colour=4`, `position=[0,-24,0]`, `snap=false`, `part=3001`. Quote a value that holds brackets or spaces for the shell: `'position=[0,-24,0]'`. One JSON object can stand for all the parameters instead, the easier way for a whole animation or a manual's look: `./formblocks cli run manual.look_set '{"style":"classic","values":{"view":"front"}}'`. `--compact` after the words prints the answer on one line.
 
 Beside `run` the command line has its own subcommands for what is not a catalogue command: `commands`, `doc`, `undo`, `redo`, `mcp`, `parts search`, `parts show`, `part-mesh`, `library status`, `library use`, `library fetch`, `library check-update` and `colours`. `./formblocks cli --help` lists them.
 

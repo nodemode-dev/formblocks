@@ -38,7 +38,7 @@ From the root of the FormBlocks checkout, after checking `formblocks_status` for
 ./formblocks cli run model.save_as path=/tmp/table.fblk
 ```
 
-`on=p1` assumes the first brick answered id `p1`, as it does in a model started with `model.new`. In any other model, use the ids the four lower bricks answered.
+`on=p1` assumes the first brick answered id `p1`, as it does in a model started with `model.new`. In any other model, use the ids the four lower bricks answered. With the app open, save into a folder `formblocks_folders` lists instead of `/tmp`.
 
 ## What you should see
 

@@ -13,11 +13,11 @@ FormBlocks' window has an agent dock: a panel at the bottom or the right with te
 | --- | --- | --- |
 | How it reaches the engine | The MCP server `formblocks_tab`, over HTTP at the engine's `/mcp`, with a token made for that tab | The MCP server `formblocks`, which is `./formblocks mcp` on stdio, a bridge to the running engine |
 | Whose it is | The person's own: they opened the tab | Another program on the computer |
-| A change or file command | Runs at once, unless the person has blocked agents | Waits for the person's answer in the window, unless the standing choice is allowed (or your program is allowed by name) or blocked |
+| A change, file or setting command | Runs at once, unless the person has blocked agents | Waits for the person's answer in the window, unless the standing choice is allowed (or that tool is always allowed) or blocked |
 | Where the person sees your calls | Your own tab | The read-only Outside agents tab, one line per call with `done`, `refused` or `failed`, made at your first call |
-| With no window open | There is no tab | Reading works; a change is refused, or waits for an answer nobody can give |
+| With no window open | There is no tab | Reading works; a change is refused at once |
 
-The tools are the same either way: the six `formblocks_*` tools and one `cmd_*` tool per command. Start with `formblocks_status`; its `engine` says `running` or `headless`, and `outside_agents` the standing choice (`ask`, `allowed`, `blocked`).
+The tools are the same either way: the seven `formblocks_*` tools and one `cmd_*` tool per command. Start with `formblocks_status`; its `engine` says `running` or `headless`, and `outside_agents` the standing choice (`ask`, `allowed`, `blocked`).
 
 ## What each program is given in a tab
 
@@ -30,7 +30,7 @@ The tools are the same either way: the six `formblocks_*` tools and one `cmd_*` 
 | Grok Build | The folder's `.mcp.json`, holding `formblocks_tab` as `http` with the token, removed when the tab closes | `AGENTS.md` and `.agents/skills/formblocks-driving` | `agent-tabs/grok` in the data folder |
 | OpenCode | `OPENCODE_CONFIG` names a private file holding `formblocks_tab` as a remote server whose header reads the token's variable | `AGENTS.md` and `.agents/skills/formblocks-driving` | `agent-tabs/opencode` in the data folder |
 
-The Ollama tab runs `ollama run` with the model chosen for the Ollama provider; it has no MCP and cannot change the model. The Assistant tab is FormBlocks' own: the model chosen in Preferences, Providers runs FormBlocks' tools as a tab named Assistant, off until the person turns it on. On Android the dock has no terminals: it offers the Assistant, Ollama by address, and Claude Code, Codex, OpenCode or Grok Build only when Termux has them; Cursor and Antigravity never appear there.
+The Ollama tab runs `ollama run` with the model chosen for the Ollama provider; it has no MCP and cannot change the model. The Assistant tab is FormBlocks' own: the model chosen in Preferences, Providers runs FormBlocks' tools as a tab named Assistant, off until the person turns it on. On Android the dock has no terminals: it offers the Assistant, Ollama by address, and Claude Code, Codex, OpenCode or Grok Build only when Termux has them; Cursor and Antigravity never appear there. On iPhone and iPad there is no terminal and no other program either: the Assistant and Ollama by address only.
 
 Every tab has `FORMBLOCKS_MCP_URL` and `FORMBLOCKS_TAB_TOKEN` in its environment and never in its arguments. The token opens `/mcp` and nothing else: any other route of the engine refuses it (403), and it stops working (401) when the tab closes. Do not try other routes with it; a refusal there is the design, so report it. A plain shell tab has no token and no MCP address.
 
@@ -42,7 +42,7 @@ Every tab has `FORMBLOCKS_MCP_URL` and `FORMBLOCKS_TAB_TOKEN` in its environment
 
 ## The person's question, which only the person answers
 
-When an outside agent sends a change, the window shows a question in the middle of the view: "Allow an agent calling itself [name] to make changes in FormBlocks?", then what it asked for ("It asked to run Save Picture, writing to [path]."), with Deny, Allow once, and Always allow any agent named [name]. The person can also set the standing choice, and forget an agent allowed by name, in the Outside agents dialog from the dock's menu.
+When an outside agent sends a change, the window shows a question in the middle of the view: "Allow an agent calling itself [name] to make changes in FormBlocks?", then what it asked for ("It asked to run Save Picture, writing to [path]."), with every argument in full, and Deny, Allow once and, for most tools, Always allow, which covers that one tool for any outside agent. The person can also set the standing choice, and take back what was always allowed, in the Outside agents dialog from the dock's menu.
 
 Never answer that question yourself, and never change the standing choice: not by clicking in the window, not by posting to the engine's routes with a key read from the data folder, not through a shell in a dock tab, and not by asking another agent to. An answer is the person's consent to your change; given by you it is no consent at all. If a change waits, say what you asked for and let the person decide. If it is declined, it stays declined (`sub-skills/working-with-the-person/SUB-SKILL.md`).
 

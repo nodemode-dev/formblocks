@@ -70,7 +70,7 @@ From the root of the FormBlocks checkout:
 ./formblocks cli run model.save_as path=/tmp/house.ldr
 ```
 
-Through MCP each line is one `cmd_` call with the same parameters: `cmd_part_place` with `{"part": "3004", "colour": 15, "position": [-50, -24, 0], "rotation": [0,0,1,0,1,0,-1,0,0], "step": 1}`, and so on.
+Through MCP each line is one `cmd_` call with the same parameters: `cmd_part_place` with `{"part": "3004", "colour": 15, "position": [-50, -24, 0], "rotation": [0,0,1,0,1,0,-1,0,0], "step": 1}`, and so on. With the app open, save into a folder `formblocks_folders` lists instead of `/tmp`.
 
 ## What you should see
 
