@@ -171,7 +171,9 @@ class MainActivity : AppCompatActivity() {
             return
         }
         (application as FormblocksApp).engine.whenReady { result ->
-            result.onSuccess { open(it) }.onFailure {
+            result.onSuccess { address ->
+                (application as FormblocksApp).engine.windowScript { kept -> if (!isDestroyed && web == null) open(address, kept) }
+            }.onFailure {
                 if (it is SecretKeyError) say(it.message.orEmpty())
                 else say(getString(R.string.engine_failed, it.message ?: it.javaClass.simpleName))
             }
@@ -191,10 +193,19 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         (getSystemService(INPUT_SERVICE) as InputManager).registerInputDeviceListener(devices, null)
+        web?.onResume()
         reform()
     }
 
+    override fun onResume() {
+        super.onResume()
+        web?.evaluateJavascript("window.dispatchEvent(new CustomEvent('form-resume'));", null)
+    }
+
+    /** The web view pauses only once nothing of the window can be seen, so split screen and permission sheets leave it
+     * drawing. WebView.pauseTimers is never called: it stops the page's timers for the whole app. */
     override fun onStop() {
+        web?.onPause()
         (getSystemService(INPUT_SERVICE) as InputManager).unregisterInputDeviceListener(devices)
         super.onStop()
     }
@@ -367,7 +378,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun open(address: Engine.Address) {
+    private fun open(address: Engine.Address, kept: String) {
         origin = address.origin
         val view = WebView(this)
         web = view
@@ -386,6 +397,7 @@ class MainActivity : AppCompatActivity() {
             mediaPlaybackRequiresUserGesture = true
             userAgentString = "$userAgentString FormBlocks-Android/${BuildConfig.VERSION_NAME}"
         }
+        if (kept.isNotEmpty()) WebViewCompat.addDocumentStartJavaScript(view, kept, setOf(address.origin))
         WebViewCompat.addDocumentStartJavaScript(view, "window.__FORMBLOCKS_TOKEN = ${JSONObject.quote(address.key)};", setOf(address.origin))
         form = formFactor()
         platform = WebViewCompat.addDocumentStartJavaScript(view, platformScript(), setOf(address.origin))

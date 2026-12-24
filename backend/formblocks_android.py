@@ -1,24 +1,17 @@
 """The engine inside FormBlocks for Android: Chaquopy imports this module and Engine.kt calls start().
 
-The same FastAPI service as the desktop, served on a free port of 127.0.0.1 for the app's WebView. start() answers the
+The same FastAPI service as the desktop, served on 127.0.0.1 for the app's WebView, on the last start's port when it is free.start() answers the
 address and the window key on two lines; nothing is printed and no other program is started.
 """
 
 import logging
 import os
-import socket
 import threading
 import time
 from pathlib import Path
 
 START_LIMIT = 120.0
 _HELD: dict = {}
-
-
-def _free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
 
 
 def _environment(home: str, here: Path) -> Path:
@@ -45,7 +38,6 @@ def start(home: str, secret_key=None, documents: str = "", access: bool = False)
     if secret_key is None:
         raise RuntimeError("the app gave the engine no data key from the Android Keystore, so saved keys cannot be opened")
     here = Path(__file__).resolve().parent
-    port = _free_port()
     data = _environment(home, here)
     data.mkdir(parents=True, exist_ok=True)
 
@@ -55,6 +47,7 @@ def start(home: str, secret_key=None, documents: str = "", access: bool = False)
     from app.services import keys, library_place
 
     runtime.claim(data)
+    port = runtime.steady_port(data)
     library_place.choose(data, str(documents or ""), bool(access))
     keys.start(android_key=bytes(secret_key))
     log = logging.getLogger("formblocks")
@@ -84,8 +77,18 @@ def start(home: str, secret_key=None, documents: str = "", access: bool = False)
             raise RuntimeError(f"the engine did not start within {int(START_LIMIT)} seconds")
         time.sleep(0.05)
     log.info("android engine serving on 127.0.0.1:%s with data in %s", port, data)
-    _HELD.update(server=server, thread=thread, address=f"http://127.0.0.1:{port}\n{guard.WINDOW_KEY}")
+    _HELD.update(server=server, thread=thread, data=data, address=f"http://127.0.0.1:{port}\n{guard.WINDOW_KEY}")
     return _HELD["address"]
+
+
+def window_script() -> str:
+    """What the app runs at document start in each new web view, before the page's own scripts: it puts the window's
+    saved settings back and sends later changes to the engine. Empty while no engine runs."""
+    if not _HELD.get("address"):
+        return ""
+    from app.services import window_store
+
+    return window_store.script(_HELD["data"], _HELD["address"].split("\n", 1)[0])
 
 
 def stop() -> None:

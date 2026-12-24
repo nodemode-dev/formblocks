@@ -1048,6 +1048,7 @@ This file says what a person can do with FormBlocks 0.x and what they see. It de
 ### 17.3 Rules
 
 - Preferences belong to the person on this computer and are kept in FormBlocks' own settings file, never in a model. [our own design]
+- Decided in 0.30.0: on a phone or tablet the window's own settings (theme, accent, density, language, view layout, panel sizes) come back at every start and hold before the first frame, whatever address the engine has that day. They are kept in `window-store.json` in the data folder, saved a quarter of a second after a change and at once when the app leaves the screen, and never hold a key. [issue 43; our own design]
 - Changing a key warns when the key is already used and offers to swap or cancel. [S21]
 - The library is never fetched or checked for updates over the network unless the person asks, on the library card or with "Check for an update"; this is FormBlocks' only network use. [S6, S7; our own design]
 

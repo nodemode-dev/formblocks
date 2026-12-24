@@ -21,6 +21,7 @@ mimetypes.add_type("text/css", ".css")
 ROUTERS = [
     ("app.routers.system", "/api"),
     ("app.routers.live", "/api"),
+    ("app.routers.window_store", "/api"),
     ("app.routers.commands", "/api/commands"),
     ("app.routers.doc", "/api"),
     ("app.routers.terminal", "/api"),

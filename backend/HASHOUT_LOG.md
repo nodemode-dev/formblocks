@@ -12,6 +12,15 @@ Living record of decisions and removed context for the engine, newest first. Rea
 ## Touch, handle and lift settings · 0.30.0 (issue 43: app/core/settings.py)
 
 `lift_step`, `touch_keys`, `touch_side`, `touch_size`, `stick_speed`, `stick_mouse` and `handle_size` are kept here and not in the window's storage, which Android lost between starts. `handle_size` is null until the person chooses, because the first size depends on the pointer, which only the window knows.
+## The phone apps keep the window's settings · 0.30.0 (app/services/window_store.py, app/routers/window_store.py, app/core/runtime.py, formblocks_android.py; issue 43)
+
+- Web storage belongs to an address with its port and `start()` took a free port each time, so every restart began with first values. The desktop's shell mends this in Rust; here the engine does it, so the Android and iOS shells only run one script at document start (`window_script()`) and hold no logic of their own.
+- The script carries the saved entries and the window key in a closure, the same trust as the script that hands over the key. The key is needed because saving is a `PUT /api/window/store` behind the window key. Nothing goes into `index.html`, which any program on the device can fetch without a key.
+- A web view keeps its document start script across reloads, so the entries in it grow old. `formblocks-store-run` in sessionStorage lets them in once per web view; a new web view must be given a new script.
+- On entry the page's storage is cleared first: with a port seen before it holds what an earlier start left, and the file is newer.
+- Saves are numbered per page, and one that arrives after a newer one is dropped: the last save goes out with `keepalive` beside one that may still be on its way. Entries whose name reads as a key or token, or whose value holds one of this run's keys, are never written.
+- `runtime.steady_port` tries the last start's port first (`window-port.txt`), so storage usually survives even without the script. The probe sets SO_REUSEADDR as uvicorn does, or a port in TIME_WAIT would count as taken after a quick restart.
+
 ## One slow window no longer holds up the others · 0.30.0 (app/routers/live.py, app/cmd/runner.py, app/core/settings.py; issue 43)
 
 - `Hub.send` awaited the windows one after another with no limit, so a frozen page whose buffer was full stopped the news for every other window, and a window it gave up on was forgotten with its socket still open, so that page never knew to connect again. Each `Client` now has its own queue (512 messages) and writer; a message that takes over 5 s, or a full queue, ends the client and closes its socket (4408).

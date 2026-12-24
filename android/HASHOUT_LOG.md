@@ -13,6 +13,11 @@ Living record of decisions for FormBlocks for Android, newest first. Read before
 - The open sheet also takes `.json`, for the favourites file. Files from other apps are still models only.
 - No `share`: it would need a `FileProvider` in the manifest, and the save sheet already reaches every app that stores files.
 
+## The window's settings, and coming back to the app · 0.30.0 (Engine.kt, MainActivity.kt; issue 43)
+
+- `Engine.windowScript` asks the engine's `window_script()` for a new script each time a web view is made, `recreate()` after a lost renderer included, and it is added before the page loads; see `../backend/HASHOUT_LOG.md` for what it does.
+- `WebView.onPause` is called in `onStop`, not `onPause`: in split screen, and under a permission sheet, the app is paused but its window can be seen and must go on drawing. `pauseTimers` is never called, since it stops the timers of every web view in the app and the page's saves and link checks use them. The engine is Python in this process and neither call touches it.
+- `onResume` sends the page a `form-resume` event: a return from a sheet or from split screen changes no page visibility, and the page then checks its link and draws a frame.
 
 ## All files access and the library in Documents/FormBlocks · 0.28.0 (AndroidManifest.xml, Engine.kt, Files.kt, MainActivity.kt; issue #37 follow-up)
 
