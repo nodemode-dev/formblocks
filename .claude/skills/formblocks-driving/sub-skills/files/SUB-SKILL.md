@@ -1,6 +1,6 @@
 ---
 name: files
-description: Opens, starts, saves and exports FormBlocks models, and says what .fblk, .ldr, .mpd and .dat files each keep; exports GLB, OBJ and STL, keeps lights, and sends a model to FormShot. Use when asked to save, save as, export to LDraw or a 3D format, add lights, render in FormShot, open or import a model file, start a new model, insert one model into another, or when a save or open is refused or asks the person.
+description: Opens, starts, saves and exports FormBlocks models, and says what .fblk, .ldr, .mpd and .dat files each keep; exports GLB, OBJ and STL, sends a model to FormShot, and explains where files go on Android, iPhone and iPad. Use when asked to save, save as, export to LDraw or a 3D format, render in FormShot, open or import a model file, start a new model, insert one model into another, when a save or open is refused or asks the person, or when a file saved on a phone or tablet cannot be found.
 ---
 
 # Files
@@ -10,7 +10,7 @@ description: Opens, starts, saves and exports FormBlocks models, and says what .
 | File | What it is | What it keeps |
 | --- | --- | --- |
 | `.fblk` | FormBlocks' project file. | The whole model as an LDraw multi-part document (every submodel, placement, colour, position, rotation, step and step name) plus FormBlocks' own state in `0 !FORMBLOCKS` lines: the step shown, hidden parts, open tree rows, snap and grid, current colour, camera and the library update. Renamed to `.mpd` it opens in any LDraw program that reads multi-part files. |
-| `.ldr` | An LDraw model. | Parts, colours, positions, rotations, steps and step names. No hidden marks, no view state. It may hold submodels too. |
+| `.ldr` | An LDraw model. | Parts, colours, positions, rotations, steps, step names and step cameras, and as FormBlocks lines other programs skip: cameras, lights, scene settings, animations, camera paths and the manual's layout and look. No hidden marks, plan, parts bin or view state. It may hold submodels too. |
 | `.mpd` | An LDraw multi-part document. | The same as `.ldr`, with each submodel in its own `0 FILE` block; the usual name for a model with submodels. |
 | `.dat` | An LDraw part file from the library. | Opened, it becomes a new model holding one placement of that part. Never written. |
 
@@ -30,11 +30,11 @@ A saved file holds references to parts (`3001.dat`), never a part's own lines. F
 | `model.info` | read | `table` | The model's name, title, author, licence, file, library update, counts, size and missing parts, with its parts list unless `table` is false (`sub-skills/model-information/SUB-SKILL.md`). |
 | `model.set_info` | change | `title`, `author`, `licence` | Changes the main model's header: the title (its file's first line), the author, and the licence, empty or one of the Creative Commons licences the parameter lists. |
 
-Two other commands write files of their own and wait for the person like a save: `parts.list_save` (a CSV, `sub-skills/parts-list/SUB-SKILL.md`) and `picture.save` with `picture.steps` (PNG pictures, `sub-skills/pictures/SUB-SKILL.md`).
+Other commands write files of their own and wait for the person like a save: `parts.list_save` (a CSV), the `picture.*` commands (PNG), `play.frame` and `play.frames` (pictures and a video), `manual.make`, `anim.preset_export`, `parts.favourites_export` and `workspace.export` (JSON). Each is in its own sub-skill.
 
 ## Paths
 
-- Through MCP, give a full path. Ask the person where they want the file when they have not said.
+- Through MCP, give a full path. Ask the person where they want the file when they have not said. An outside agent may use only the open model's folder and the agent folder (`formblocks_folders` lists both) and never writes over a file.
 - On the command line a relative `path` is read from the folder the command was run in.
 - A `.fblk` and an LDraw copy are separate writes: `model.save_as` with `/home/me/models/house.fblk`, then with `/home/me/models/house.ldr`.
 
@@ -56,7 +56,7 @@ The window opens a file into a new tab unless the active tab is empty. `model.op
 
 ## The person's approval
 
-File commands sent from outside the window wait for the person, like changes (`sub-skills/working-with-the-person/SUB-SKILL.md`). `model.save_as` to a path outside the folder of the model's own file asks every time, even when the person has allowed your program always; a model with no file yet has no folder, so its first `model.save_as` always asks. Say where you are about to write before you send it.
+File commands sent from outside the window wait for the person, like changes (`sub-skills/working-with-the-person/SUB-SKILL.md`). A path outside the folders `formblocks_folders` lists is refused before anything is asked, even when the person has allowed your program always. A model with no file yet has no folder of its own, so its first `model.save_as` goes into the agent folder; tell the person where it is, or ask them to save the model themselves where they want it, after which its folder is open to you too. A model you opened is saved under a new name, never over the person's file. Say where you are about to write before you send it.
 
 ## Opening files from elsewhere
 
@@ -66,14 +66,23 @@ File commands sent from outside the window wait for the person, like changes (`s
 - A file over 64 MB is refused before it is read. A file with more than 25,000 part lines (every submodel counted) is answered with a sentence that says how many it holds and that opening may take minutes and much memory; the open model stays as it was until you ask again with `large: true`. Ask the person before you do: the window offers them Open anyway or Cancel for the same file.
 - An empty file opens as an empty model named after the file. A submodel that uses itself opens, with the closing use kept as a marked box and named in `model.report`.
 - Every refusal names the file and says what to do next. A path that is not there says it may have been moved or deleted; ask the person for the right path.
-- The hide tool's hidden parts, the camera, the plan and the parts bin are kept in a `.fblk` and left out of an exported `.ldr` or `.mpd`. Since 0.11.0 the saved views (`0 !FORMBLOCKS VIEW`) and lights (`0 !FORMBLOCKS LIGHT`) are written into `.ldr` and `.mpd` too.
+- The hide tool's hidden parts, the camera, the plan and the parts bin are kept in a `.fblk` and left out of an exported `.ldr` or `.mpd`. Cameras, lights, scene settings, animations, camera paths and the manual's layout are written into all three.
 
 ## After saving
 
 Read the answer: `written` (the path), `writtenKind`, `bytes`, and `dirty` false after a `.fblk` save. Exporting `.ldr` or `.mpd` does not clear `dirty`, because the project itself was not saved.
 
-## 3D export, lights and FormShot
+## Phones and tablets
 
-- `model.export` with `path` ending `.glb`, `.obj` or `.stl` (and `quality` `low`, `standard` or `high`). GLB keeps submodels as nodes, one material per LDraw colour, saved views and step cameras as cameras, and lights; it is in metres with +Y up. OBJ writes a `.mtl` beside it, in metres. STL is one mesh in millimetres with +Z up, for printing. Hidden parts are left out; `missing` names parts the library lacks. Writing outside the model's folder asks the person, like any file.
-- `lights.add` with `name`, `kind` (`point`, `spot`, `sun`), `position` and `target` in LDraw units (-Y is up), `intensity` in candela (lux for the sun; at model scale 1 to 5 is plenty), `colour` `#RRGGBB` and `angle` for a spot. `lights.set` changes fields, `lights.remove` removes, `lights.list` reads. Each change is one undo step.
+FormBlocks for Android, iPhone and iPad never shows or asks for a path, so do not tell the person to type one. A command with a path of its own writes inside the app, where no file manager looks; have the person use the window's menus there instead, which hand the file to the system.
+
+- The first export asks where exports go: a place chosen each time, or always one folder (`Documents/FormBlocks/Exports` on Android, the Exports folder of FormBlocks in the Files app on iPhone and iPad). Preferences, General, "Where exports are saved" changes it.
+- On Android the one folder needs All files access. Refused, FormBlocks asks for a place each time instead; nothing else needs it.
+- The notice after a save names the file and its folder. "I cannot find my file" starts there: ask what the notice said, then look in that folder.
+- Exports of several files (a manual, one picture per step, an OBJ) arrive as a new folder. A name already taken becomes `name (2)`; nothing is replaced.
+- Terminals, FormShot and FormDesign are not available there, and videos from commands are frames without an MP4.
+
+## 3D export and FormShot
+
+- `model.export` with `path` ending `.glb`, `.obj` or `.stl` (and `quality` `low`, `standard` or `high`). GLB keeps submodels as nodes, one material per LDraw colour, saved views and step cameras as cameras, and lights; it is in metres with +Y up. OBJ writes a `.mtl` beside it, in metres. STL is one mesh in millimetres with +Z up, for printing. Hidden parts are left out; `missing` names parts the library lacks. Only lights that are on are exported (`sub-skills/lights-and-scene/SUB-SKILL.md`).
 - `formshot.send` exports a GLB into the GoF hand-off folder, writes its entry in `gof.json` and starts FormShot with it; `open: false` skips starting it, `sync: true` re-sends after every change until `sync: false`. `formshot.status` says where the folder is and whether FormShot was found. Tell the person when `started` is false and why.

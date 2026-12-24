@@ -457,10 +457,13 @@
       "name": "formblocks-driving",
       "sub_skills": [
         "agent-dock",
+        "animation-types",
+        "animations",
         "building-in-bulk",
         "building-in-order",
         "building-manuals",
         "camera-and-views",
+        "camera-paths",
         "changing-parts",
         "checking-a-model",
         "clipboard",
@@ -470,6 +473,8 @@
         "files",
         "finding-parts",
         "joining-parts",
+        "lights-and-scene",
+        "manual-pages",
         "model-information",
         "moving-parts",
         "parts-library",
@@ -485,7 +490,8 @@
         "submodels",
         "turning-parts",
         "window-keys",
-        "working-with-the-person"
+        "working-with-the-person",
+        "workspaces"
       ]
     },
     {
@@ -500,12 +506,16 @@
         "clean-room-and-spec",
         "freeze-and-ship",
         "install-and-boot",
+        "ios-app",
         "laws-and-logs",
+        "manual-maker",
         "packages",
         "parts-library-and-scratch",
         "parts-list-rows",
         "picture-round-trip",
-        "verify"
+        "scene-and-animation",
+        "verify",
+        "window-text"
       ]
     },
     {
@@ -520,6 +530,7 @@
         "planning-session",
         "step-design",
         "step-pictures",
+        "styled-manual",
         "submodel-callouts"
       ]
     }

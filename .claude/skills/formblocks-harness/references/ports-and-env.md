@@ -35,6 +35,12 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `FORMBLOCKS_PORTABLE` | engine | `1` keeps the data beside the app, in `FormBlocksData`. |
 | `FORMBLOCKS_DIST` | engine, `setup/serve` | A built window folder to serve instead of `frontend/dist`. |
 | `FORMBLOCKS_DESKTOP` | engine | `1` when the desktop shell started the engine. |
+| `FORMBLOCKS_PLATFORM` | engine (`config.is_android`, `is_ios`, `is_mobile`) | `android` or `ios`, set by the two mobile entries. Set it on a computer to see what the engine refuses there. |
+| `FORMBLOCKS_DOCUMENTS_DIR` | engine, on a phone or tablet only | The person's own folder, where the Exports folder is. Set by the app. |
+| `FORMBLOCKS_LIBRARY_HOME` | engine, on Android | Where the parts library may be kept in the person's Documents. Set by the app. |
+| `FORMBLOCKS_FORMDESIGN` | engine (`services/formdesign_link.py`) | A FormDesign to use when the settings name none. |
+| `FORMBLOCKS_WINDOW_CLAIM` | engine, set by the launcher | The one-time code a browser window trades for the window key. |
+| `FORMBLOCKS_VERSION` | `setup/ios`, handed to XcodeGen | Build only: the version of the iPhone and iPad app. |
 | `FORMBLOCKS_CORS_ORIGINS` | engine guard | Extra window origins accepted, for development only. A window on a port other than 5410 needs its origin here (`http://localhost:[window]`), or the engine refuses it with 403. |
 | `FORMBLOCKS_API_DOCS` | engine | `1` turns on the generated API pages. |
 | `FORMBLOCKS_LOG_LEVEL`, `FORMBLOCKS_LOG_BYTES` | engine | The log's level and size before it rotates. |
@@ -49,11 +55,14 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | --- | --- |
 | `open-model.json`, `open-history.json` | The open model (format `formblocks-open-model`: its table, view, file, revision and serials) and its undo history, written after every change and moved into place. The engine's working files, never the person's model file, which only a save writes. |
 | `recent.json` | The last ten model files opened or saved. |
-| `settings.json` | The person's settings: library folder, primitive quality, palette lists, grid step, snap and overlap switches. |
+| `settings.json` | The person's settings: library folder, primitive quality, palette lists, grid step, snap and overlap switches, touch keys, display, keys, the panels' arrangement (`panel_layout`), their own panels, tool rail and saved workspaces, providers. |
+| `window-store.json` | What the window keeps for itself (theme, density, language), on Android and iOS, put back before the page's first script. |
+| `animation_types/`, `animation_presets/` | The person's own animation types and presets, one file each. |
+| `manual_styles/`, `manual_cache/` | The person's own manual styles; drawn pictures of manual previews, at most about 400 MB. |
 | `library/` | The fetched parts library with its `manifest.json` and saved index, present only after the person consented to a fetch. |
 | `meshes/`, `cache/connectors/` | Part meshes and derived connectors, keyed by the library update, so a part is flattened and derived once. |
 | `agent.token` | The agent key of this start, mode 0600, sent as the header `x-formblocks-token` by `./formblocks mcp` and `cli`; the engine takes it on `/mcp` only. The window's own key is never written to disk: the desktop shell reads it from the engine's output, and a browser window takes it once per engine start with `POST /api/window/key` and the launcher's one-time code (`FORMBLOCKS_WINDOW_CLAIM`, printed at the end of the window's address as `#claim=...`). |
-| `agent-output/` | Mode 0700. With the open model's folder, the only place an outside agent may read model files from or write files to; a write never replaces an existing file (`formblocks_folders` lists them). |
+| `agent-output/` | Mode 0700. With the open model's folder, the only place an outside agent may read or write with the commands of `automation/granted.py`; such a write never replaces an existing file (`formblocks_folders` lists the folders). |
 | `engine.lock` | Held by the running engine with a lock of the system's own (`flock`, or a byte lock on Windows), so a second engine on the same folder refuses to start; the lock ends with the process however it ends, so a leftover file never blocks a start. The pid inside only names the holder in the refusal. |
 | `engine.port` | The running engine's pid and port; the stdio MCP server and `cli` read it to bridge to that engine. Written only by `formblocks_engine.py`, not by `setup/boot_backend`'s uvicorn. |
 | `agent-tabs/cursor/`, `agent-tabs/antigravity/` | The working folders of Cursor's and Antigravity's dock tabs (mode 0700), with their MCP file, `AGENTS.md`, Cursor's rule and a copy of the driving pack, written at each open. |

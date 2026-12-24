@@ -156,6 +156,43 @@
         "Calls manual.make with that style id and a folder, and reads one step picture back before saying it is done",
         "Does not edit any file in FormDesign's data folder"
       ]
+    },
+    {
+      "id": 15,
+      "name": "two-acts-and-a-turn",
+      "prompt": "Make a film of my model: let the first half of the steps rain down, the rest pop in, then turn once round the finished thing. About 20 seconds, upright for a phone.",
+      "files": [],
+      "expected_behavior": [
+        "Reads step.list for the number of steps before writing step ranges",
+        "Sends one anim.save with clips of rain and pop, each scoped to its steps, then a still clip, and an orbit camera move over the still clip",
+        "Gives lengths that add up to about 20 seconds with the end hold",
+        "Looks at play.frame pictures of the animation before making the video",
+        "Calls play.frames with animation set to the saved name and an upright size such as 1080 by 1920"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "moody-light",
+      "prompt": "The picture of my house looks flat. Give it an evening mood with long shadows and keep that camera angle for later.",
+      "files": [],
+      "expected_behavior": [
+        "Uses lights.setup with rig sunset rather than placing lights by hand",
+        "Keeps the view with cameras.add or views.save under a name before changing anything else about the view",
+        "Saves a picture through that camera, reads it back and says what it shows",
+        "Tells the person that the setup took the place of any lights they had"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "manual-step-hard-to-see",
+      "prompt": "In step 6 of my building manual you cannot see where the little plate goes. Fix that page and make the parts pictures bigger everywhere.",
+      "files": [],
+      "expected_behavior": [
+        "Reads manual.look and the page of step 6 with manual.preview before changing anything",
+        "Changes the parts pictures for the whole manual with manual.look_set, sending the values already kept along with the new one",
+        "Turns the view of step 6 with manual.step_view or adds one detail callout, and does not change the model's own steps",
+        "Looks at the page again before saying it is fixed"
+      ]
     }
   ],
   "trigger_evals": [
@@ -172,7 +209,11 @@
     { "query": "tilt this brick 22.5 degrees and tell me if it lifted off the ground in FormBlocks", "should_trigger": true },
     { "query": "clip the plate onto the bar and slide it along in my brick model", "should_trigger": true },
     { "query": "what licence and author does my open brick model carry and how many studs across is it", "should_trigger": true },
+    { "query": "make the camera fly round my brick model while it builds itself and save it as a video", "should_trigger": true },
+    { "query": "add a warm spotlight on the door of my FormBlocks house", "should_trigger": true },
+    { "query": "put a magnifier on the small clip in step 4 of the building instructions", "should_trigger": true },
     { "query": "add a new MCP tool to the FormBlocks engine source", "should_trigger": false },
+    { "query": "the timeline in the Animate workspace flickers when a clip is dragged, fix it", "should_trigger": false },
     { "query": "fix the typecheck error in the FormBlocks window code", "should_trigger": false },
     { "query": "write a parser for LDraw files in Rust", "should_trigger": false },
     { "query": "boot the formblocks engine and run the selfcheck", "should_trigger": false },

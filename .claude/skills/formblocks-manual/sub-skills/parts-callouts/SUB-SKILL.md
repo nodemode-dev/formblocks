@@ -23,13 +23,13 @@ For every part and colour: the sum of its counts over every parts box of the mai
 
 ## Part pictures
 
-The engine draws only the open model, so a picture of one part needs a model holding just that part. Do it on a saved model only, and tell the person first, because it opens a new model and opens theirs again:
+The engine draws only the open model, so a picture of one part needs a model holding just that part. Make it in a tab of its own, so the person's model stays open and untouched, and tell them first, because they see the tab:
 
-1. Save the model (`model.save`, or `model.save_as` to a `.fblk`) and note the path.
-2. `model.new`, then `model.save_as` to `parts-scratch.fblk` in the manual's folder. A picture written outside the open model's folder asks the person every time, and a new model has no folder, so without this save every part would ask; with it, only the save asks once. Then, for each part and colour of the bill of materials: `part.place` at `[0, 0, 0]` with that colour, `picture.save` with `view: "corner"`, `width` and `height` 240, `background: "white"`, `ground: false`, then `part.delete`.
-3. `model.open` the saved path.
+1. `tabs.list`, and note `active`. Then `tabs.new`, whose answer's `active` is the new tab.
+2. For each part and colour of the bill of materials: `part.place` at `[0, 0, 0]` with that colour, `picture.save` with `view: "corner"`, `width` and `height` 240, `background: "white"`, `ground: false`, then `part.delete`. The pictures go into the agent folder (`formblocks_folders`, `output`), since the new model has no folder of its own.
+3. `tabs.close` the new tab with `discard: true`, which is right here because you made it, and `tabs.switch` back to the first.
 
-`scripts/collect_manual.py --callouts --model PATH` does exactly this and names the pictures `part-{number}-{colour}.png`. Without part pictures the boxes show a colour swatch from `colourValue` and the number; say so in the report.
+`scripts/collect_manual.py --callouts` does exactly this and names the pictures `part-{number}-{colour}.png`. Without part pictures the boxes show a colour swatch from `colourValue` and the number; say so in the report.
 
 ## Traps
 

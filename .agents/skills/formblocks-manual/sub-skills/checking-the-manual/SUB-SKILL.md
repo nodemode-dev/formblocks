@@ -20,4 +20,14 @@ Run every check and report each with a number or a yes or no. A failed check is 
 | Pages | open the PDF or HTML and look at a step page and the bill of materials | nothing overlaps or is cut off |
 | Window restored | `step.list` `shown` and `camera.get` against what you noted at the start | as the person left them |
 
-Then report: files written, pages, steps per submodel, part total, the pictures you looked at, the checks that failed and what you did, and anything left for the person (a step that needs their judgement, part pictures skipped because they declined the scratch model).
+For a manual in the app's own styles there is no manifest. Check these instead, and the rest of the table as it stands:
+
+| Check | How | Pass |
+| --- | --- | --- |
+| Every step has a page | `outline` of `manual.preview` against `manual.layout` | each manual step once |
+| Every part is in | `parts` in `manual.make`'s answer against `parts.list` `scope: "model"` `count` | equal |
+| Nothing left out by the layout | with a manual layout, `auto_steps` against the number of `steps` in `manual.layout` | equal, or you merged steps on purpose |
+| Details and notes | read back every page that has one | the ring is on the right part, the words are right, nothing covers a new part |
+| FormDesign | `formdesign.warnings` of the answer | empty, or passed on to the person |
+
+Then report: files written, pages, steps per submodel, part total, the pictures you looked at, the checks that failed and what you did, and anything left for the person (a step that needs their judgement, part pictures skipped because they declined the tab for them).
