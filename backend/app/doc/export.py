@@ -10,7 +10,7 @@ import numpy as np
 
 from app.mesh.scene import TO_SCENE, placement_to_scene
 
-from . import camera
+from . import camera, lights
 from .model import Model
 
 MAIN_COLOUR = 16
@@ -190,8 +190,7 @@ def cameras_of(model: Model) -> list[dict]:
 
 
 def lights_of(model: Model) -> list[dict]:
-    found = (model.meta.get("project") or {}).get("lights")
-    return list(found) if isinstance(found, list) else []
+    return [v for v in lights.lights_of(model) if v["enabled"]]
 
 
 class Glb:
@@ -281,22 +280,26 @@ def write_glb(model: Model, builder: Builder, title: str, version: str) -> tuple
     for cam in cameras_of(model):
         translation, rotation = aim(cam["position"], cam["focus"], cam.get("up", (0.0, -1.0, 0.0)))
         fov = math.radians(float(cam.get("fov", 30.0)))
+        wide = camera.ratio_of(cam)
         if str(cam.get("projection", "perspective")).lower() == "orthographic":
             reach = float(np.linalg.norm(np.asarray(cam["position"]) - np.asarray(cam["focus"]))) * METRES_PER_LDU * math.tan(fov / 2)
-            cams.append({"name": cam["name"], "type": "orthographic", "orthographic": {"xmag": round(reach, 6), "ymag": round(reach, 6), "znear": 0.001, "zfar": 100.0}})
+            cams.append({"name": cam["name"], "type": "orthographic", "orthographic": {"xmag": round(reach * (wide or 1.0), 6), "ymag": round(reach, 6), "znear": 0.001, "zfar": 100.0}})
         else:
-            cams.append({"name": cam["name"], "type": "perspective", "perspective": {"yfov": round(fov, 6), "znear": 0.001, "zfar": 100.0}})
+            cams.append({"name": cam["name"], "type": "perspective", "perspective": ({"aspectRatio": round(wide, 6)} if wide else {}) | {"yfov": round(fov, 6), "znear": 0.001, "zfar": 100.0}})
         nodes.append({"name": cam["name"], "camera": len(cams) - 1, "translation": translation, "rotation": rotation})
         scene_nodes.append(len(nodes) - 1)
-    lights = []
+    lamps = []
     for light in lights_of(model):
         kind = LIGHT_KINDS.get(light.get("kind", "point"), "point")
-        made = {"name": light.get("name", "Light"), "type": kind, "color": [round(c, 4) for c in hex_rgb(light.get("colour", "#ffffff"))], "intensity": float(light.get("intensity", 1.0))}
+        made = {"name": light.get("name", "Light"), "type": kind, "color": [round(srgb_to_linear(c), 4) for c in hex_rgb(light.get("colour", "#ffffff"))], "intensity": float(light.get("intensity", 1.0))}
         if kind == "spot":
-            made["spot"] = {"innerConeAngle": 0.0, "outerConeAngle": round(math.radians(float(light.get("angle", 45.0)) / 2), 6)}
-        lights.append(made)
+            outer = math.radians(float(light.get("angle", 45.0)) / 2)
+            made["spot"] = {"innerConeAngle": round(outer * lights.core_of(light), 6), "outerConeAngle": round(outer, 6)}
+        if kind != "directional" and light["range"] > 0:
+            made["range"] = max(round(light["range"] * METRES_PER_LDU, 6), 1e-6)
+        lamps.append(made)
         translation, rotation = aim(light["position"], light.get("target", (0.0, 0.0, 0.0)))
-        nodes.append({"name": made["name"], "extensions": {"KHR_lights_punctual": {"light": len(lights) - 1}}, "translation": translation, "rotation": rotation})
+        nodes.append({"name": made["name"], "extensions": {"KHR_lights_punctual": {"light": len(lamps) - 1}}, "translation": translation, "rotation": rotation})
         scene_nodes.append(len(nodes) - 1)
     counts["vertices"] = counts["triangles"] * 3
     doc: dict = {
@@ -312,15 +315,15 @@ def write_glb(model: Model, builder: Builder, title: str, version: str) -> tuple
     }
     if cams:
         doc["cameras"] = cams
-    if lights:
+    if lamps:
         doc["extensionsUsed"] = ["KHR_lights_punctual"]
-        doc["extensions"] = {"KHR_lights_punctual": {"lights": lights}}
+        doc["extensions"] = {"KHR_lights_punctual": {"lights": lamps}}
     text = json.dumps(doc, separators=(",", ":")).encode("utf-8")
     text += b" " * (-len(text) % 4)
     blob = bytes(glb.blob) + b"\0" * (-len(glb.blob) % 4)
     total = 12 + 8 + len(text) + 8 + len(blob)
     data = struct.pack("<III", GLB_MAGIC, 2, total) + struct.pack("<II", len(text), JSON_CHUNK) + text + struct.pack("<II", len(blob), BIN_CHUNK) + blob
-    counts["cameras"], counts["lights"] = len(cams), len(lights)
+    counts["cameras"], counts["lights"] = len(cams), len(lamps)
     return data, counts
 
 

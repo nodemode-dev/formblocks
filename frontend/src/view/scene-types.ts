@@ -7,6 +7,7 @@ export interface SceneLight {
   position: number[];
   target: number[];
   intensity: number;
+  power: number;
   colour: string;
   angle: number;
   enabled: boolean;
@@ -23,11 +24,13 @@ export interface SceneCamera {
   name: string;
   projection: 'perspective' | 'orthographic';
   fov: number;
+  lens: number;
   position: number[];
   focus: number[];
   up: number[];
   roll: number;
   aperture: number;
+  opening: number;
   focus_distance: number;
   aspect: Aspect;
   scene: { position: number[]; target: number[]; up: number[] };
@@ -39,6 +42,7 @@ export interface SceneSettings {
   exposure: number;
   shadows: 'off' | 'low' | 'medium' | 'high';
   background: 'display' | 'studio' | 'sky' | 'dark' | 'white';
+  lights: boolean;
 }
 
 export interface SceneState { lights: SceneLight[]; cameras: SceneCamera[]; settings: SceneSettings }

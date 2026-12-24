@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import json
 import math
 
 import numpy as np
 
 from app.ldraw import parse_line
-from app.ldraw.formblocks import ORTHOGRAPHIC, PERSPECTIVE, Camera, SavedView, StepCamera
+from app.ldraw.formblocks import ORTHOGRAPHIC, PERSPECTIVE, Camera, SavedView, StepCamera, ViewMore
 from app.mesh import from_scene, to_scene
 
 from . import events
@@ -22,6 +23,14 @@ PROJECTIONS = ("perspective", "orthographic")
 VIEWS = ("corner", "front", "back", "left", "right", "top", "bottom")
 NAME_MAX = 80
 VIEWS_MAX = 100
+FILM_HALF_HEIGHT = 12.0
+LENS_MIN, LENS_MAX = 10.0, 138.0
+MM_PER_LDU = 0.4
+ROLL_MAX = 180.0
+APERTURE_MIN, APERTURE_MAX = 0.7, 128.0
+SHAPES = {"free": None, "16:9": 16 / 9, "9:16": 9 / 16, "1:1": 1.0, "4:3": 4 / 3, "page": 210 / 297}
+MORE = {"aperture": 0.0, "focus_distance": 0.0, "shape": "free"}
+OVERHEAD = np.array((0.0, 0.0, 1.0))
 PLATE = (np.array((-320.0, 0.0, -320.0)), np.array((320.0, 8.0, 320.0)))
 AIMS = {
     "front": ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
@@ -127,8 +136,149 @@ def views_of(model) -> list[dict]:
     return list(found) if isinstance(found, list) else []
 
 
-def views_from_state(records) -> list[dict]:
+def lens_of(fov: float) -> float:
+    return round(FILM_HALF_HEIGHT / math.tan(math.radians(fov) / 2), 1)
+
+
+def fov_of(lens: float) -> float:
+    if not LENS_MIN <= lens <= LENS_MAX:
+        raise CameraProblem("lens is %g to %g millimetres." % (LENS_MIN, LENS_MAX))
+    return min(max(math.degrees(2 * math.atan(FILM_HALF_HEIGHT / lens)), FOV_MIN), FOV_MAX)
+
+
+def _level(position, focus) -> tuple[np.ndarray, np.ndarray]:
+    sight = _unit(_vec(focus, "focus") - _vec(position, "position"))
+    top = np.array((0.0, -1.0, 0.0))
+    top = top - sight * float(np.dot(top, sight))
+    if float(np.linalg.norm(top)) < 1e-3:
+        top = OVERHEAD - sight * float(np.dot(OVERHEAD, sight))
+    top = _unit(top)
+    return top, np.cross(sight, top)
+
+
+def rolled(position, focus, roll: float) -> list[float]:
+    if not -ROLL_MAX <= roll <= ROLL_MAX:
+        raise CameraProblem("roll is -%g to %g degrees." % (ROLL_MAX, ROLL_MAX))
+    top, right = _level(position, focus)
+    a = math.radians(roll)
+    return (top * math.cos(a) - right * math.sin(a)).tolist()
+
+
+def roll_of(cam: dict) -> float:
+    top, right = _level(cam["position"], cam["focus"])
+    up = np.asarray(cam["up"], dtype=np.float64)
+    turned = round(math.degrees(math.atan2(-float(np.dot(up, right)), float(np.dot(up, top)))), 1) + 0.0
+    return 180.0 if turned == -180.0 else turned
+
+
+def shape_name(value) -> str:
+    chosen = str(value).strip().lower()
+    if chosen not in SHAPES:
+        raise CameraProblem("aspect is one of %s, not %s." % (", ".join(SHAPES), chosen[:40]))
+    return chosen
+
+
+def _amount(value, field: str, low: float, high: float) -> float:
+    try:
+        number = math.nan if isinstance(value, bool) else float(value)
+    except (TypeError, ValueError, OverflowError):
+        number = math.nan
+    if number != 0 and not low <= number <= high:
+        raise CameraProblem("%s is %g to %g, or 0 for %s." % (field, low, high, "everything sharp" if field == "aperture" else "the point the camera looks at"))
+    return round(number, 3) + 0.0
+
+
+def extra(field: str, value):
+    if field == "aperture":
+        return _amount(value, field, APERTURE_MIN, APERTURE_MAX)
+    if field == "focus_distance":
+        return _amount(value, field, NEAREST, FARTHEST)
+    return shape_name(value)
+
+
+def with_extras(view: dict, given: dict) -> dict:
+    out = {k: v for k, v in view.items() if k not in MORE}
+    for field, usual in MORE.items():
+        value = extra(field, given[field]) if given.get(field) is not None else view.get(field, usual)
+        if value != usual:
+            out[field] = value
+    return out
+
+
+def ratio_of(view: dict) -> float | None:
+    return SHAPES.get(view.get("shape", "free"))
+
+
+def opening_of(view: dict) -> float:
+    stop = view.get("aperture", 0.0)
+    return round(lens_of(view["fov"]) / stop / MM_PER_LDU, 3) if stop else 0.0
+
+
+def view_answer(view: dict) -> dict:
+    return {
+        "name": view["name"],
+        "projection": view["projection"],
+        "fov": view["fov"],
+        "lens": lens_of(view["fov"]),
+        "position": view["position"],
+        "focus": view["focus"],
+        "up": view["up"],
+        "roll": roll_of(view),
+        "aperture": view.get("aperture", 0.0),
+        "opening": opening_of(view),
+        "focus_distance": view.get("focus_distance", 0.0),
+        "aspect": view.get("shape", "free"),
+        "scene": scene_pose(view),
+    }
+
+
+def picture_pose(view: dict) -> dict:
+    return scene_pose(view) | {
+        "fov": view["fov"],
+        "orthographic": view["projection"] == "orthographic",
+        "name": view["name"],
+        "aperture": view.get("aperture", 0.0),
+        "opening": opening_of(view),
+        "focus_distance": view.get("focus_distance", 0.0),
+    }
+
+
+def more_records(model) -> list[ViewMore]:
     out = []
+    for view in views_of(model):
+        said = {("aspect" if k == "shape" else k): view[k] for k in MORE if k in view}
+        if said:
+            out.append(ViewMore(text=json.dumps({"name": view["name"]} | said, ensure_ascii=False, separators=(",", ":"))))
+    return out
+
+
+def extras_by_name(records) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for record in records:
+        try:
+            raw = json.loads(record.text)
+        except (ValueError, RecursionError):
+            continue
+        if isinstance(raw, dict) and isinstance(raw.get("name"), str):
+            out.setdefault(" ".join(raw["name"].split()).casefold(), raw)
+    return out
+
+
+def _said(raw: dict) -> dict:
+    out = {}
+    for field in MORE:
+        value = raw.get("aspect" if field == "shape" else field)
+        try:
+            if value is not None:
+                out[field] = extra(field, value)
+        except CameraProblem:
+            continue
+    return out
+
+
+def views_from_state(records, more=()) -> list[dict]:
+    out = []
+    said = extras_by_name(more)
     for record in records:
         cam = from_record(record)
         try:
@@ -137,8 +287,12 @@ def views_from_state(records) -> list[dict]:
             continue
         if cam is not None and len(out) < VIEWS_MAX and find(out, name) < 0:
             cam.pop("aspect", None)
-            out.append({"name": name} | cam)
+            out.append(with_extras({"name": name} | cam, _said(said.get(name.casefold(), {}))))
     return out
+
+
+def scene_point(v) -> list[float]:
+    return _round(scene(v))
 
 
 def scene_pose(cam: dict) -> dict:
@@ -154,9 +308,11 @@ def answer(cam: dict, stored: bool) -> dict:
     return {
         "projection": cam["projection"],
         "fov": cam["fov"],
+        "lens": lens_of(cam["fov"]),
         "position": cam["position"],
         "focus": cam["focus"],
         "up": cam["up"],
+        "roll": roll_of(cam),
         "distance": round(float(np.linalg.norm(p - f)), 3),
         "stored": stored,
         "scene": scene_pose(cam),
@@ -260,11 +416,11 @@ def find(views: list[dict], name: str) -> int:
     return next((i for i, v in enumerate(views) if v["name"].casefold() == folded), -1)
 
 
-def next_name(views: list[dict]) -> str:
+def next_name(views: list[dict], word: str = "View") -> str:
     n = len(views) + 1
-    while find(views, "View %d" % n) >= 0:
+    while find(views, "%s %d" % (word, n)) >= 0:
         n += 1
-    return "View %d" % n
+    return "%s %d" % (word, n)
 
 
 def set_views(model, views: list[dict]) -> None:

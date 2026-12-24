@@ -239,16 +239,54 @@ class Light(Record):
     line_type = 0
 
     def to_text(self) -> str:
-        return _line("LIGHT", self.kind, format_fixed(self.intensity), self.colour, *_vec(self.position), *_vec(self.target), format_fixed(self.angle), clean_name(self.name))
+        return _line("LIGHT", self.kind, format_fixed(self.intensity, 6), self.colour, *_vec(self.position), *_vec(self.target), format_fixed(self.angle), clean_name(self.name))
 
 
-STATE_TYPES = (FblkMark, LibraryRelease, Camera, SavedView, Snap, CurrentColour, Show, PlanLine, BinPart, Light, ManualLine)
+@dataclass(frozen=True)
+class LightMore(Record):
+    text: str = "{}"
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("LIGHTX", clean_name(self.text))
+
+
+@dataclass(frozen=True)
+class ViewMore(Record):
+    text: str = "{}"
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("VIEWX", clean_name(self.text))
+
+
+@dataclass(frozen=True)
+class SceneLine(Record):
+    text: str = "{}"
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("SCENE", clean_name(self.text))
+
+
+SCENE_WORDS = {"LIGHTX": LightMore, "VIEWX": ViewMore, "SCENE": SceneLine}
+STATE_TYPES = (FblkMark, LibraryRelease, Camera, SavedView, Snap, CurrentColour, Show, PlanLine, BinPart, Light, ManualLine, LightMore, ViewMore, SceneLine)
 STATE_TYPES += (PathLine, AnimationLine)
 OWN_TYPES = (StepName, StepCamera, NextPlacement, *STATE_TYPES)
 
 
 def _fail(line_no: int | None, expected: str, found: str) -> LineError:
     return LineError(line_no, expected, found)
+
+
+def _is_object(text: str) -> bool:
+    try:
+        return isinstance(json.loads(text), dict)
+    except (ValueError, RecursionError):
+        return False
 
 
 def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | None = None) -> Record | None:
@@ -326,6 +364,10 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
             raise _fail(line_no, "POINT, SPOT or SUN, an intensity, a colour #RRGGBB, six numbers, an angle and a name after LIGHT", after)
         n = [parse_number(t, line_no) for t in (found[1], *found[3:])]
         return Light(kind=found[0], intensity=n[0], colour=found[2].upper(), position=(n[1], n[2], n[3]), target=(n[4], n[5], n[6]), angle=n[7], name=" ".join(name.split()), **common)
+    if word in SCENE_WORDS:
+        if not _is_object(after):
+            raise _fail(line_no, "one JSON object after %s" % word, after[:80])
+        return SCENE_WORDS[word](text=after.strip(), **common)
     if word == "NEXT":
         if words[:1] == ["PIVOT"]:
             if len(words) != 4:
@@ -351,6 +393,9 @@ class ProjectState:
     lights: list[Light] = field(default_factory=list)
     manual: list[ManualLine] = field(default_factory=list)
     animations: list[AnimationLine | PathLine] = field(default_factory=list)
+    views_more: list[ViewMore] = field(default_factory=list)
+    lights_more: list[LightMore] = field(default_factory=list)
+    scene: SceneLine | None = None
 
     @property
     def is_project(self) -> bool:
@@ -384,12 +429,22 @@ def read_state(records: Iterable[Record]) -> ProjectState:
             state.manual.append(record)
         elif isinstance(record, (AnimationLine, PathLine)):
             state.animations.append(record)
+        elif isinstance(record, ViewMore):
+            state.views_more.append(record)
+        elif isinstance(record, LightMore):
+            state.lights_more.append(record)
+        elif isinstance(record, SceneLine) and state.scene is None:
+            state.scene = record
     return state
 
 
 def scene_records(state: ProjectState) -> list[Record]:
     """The lines an LDraw export keeps of the project: saved views and lights for other renderers, and the manual layout."""
-    return [*state.views, *state.lights, *state.manual, *state.animations]
+    return [*state.views, *state.lights, *state.manual, *state.animations, *scene_extras(state)]
+
+
+def scene_extras(state: ProjectState) -> list[Record]:
+    return [*state.views_more, *state.lights_more, *([state.scene] if state.scene is not None else [])]
 
 
 def state_records(state: ProjectState) -> list[Record]:
@@ -410,4 +465,5 @@ def state_records(state: ProjectState) -> list[Record]:
     out.extend(state.lights)
     out.extend(state.manual)
     out.extend(state.animations)
+    out.extend(scene_extras(state))
     return out
