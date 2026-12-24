@@ -1,6 +1,7 @@
 from app.cmd.commands import picture as pictures
 from app.cmd.registry import CommandError, Param, command, precheck
 from app.core import settings
+from app.doc import camera as cameras
 from app.services.picture import PictureProblem, broker
 
 SAMPLES_MAX = 4096
@@ -20,14 +21,22 @@ def realistic_toggle(doc) -> dict:
     return held.update({"display": now})["display"]
 
 
+def _shaped(doc, saved) -> bool:
+    views = cameras.views_of(doc.model)
+    at = -1 if saved is None else cameras.find(views, saved)
+    return at >= 0 and cameras.ratio_of(views[at]) is not None
+
+
 def _render_spec(doc, width, height, samples, background, ground, view, saved) -> dict:
     shown = settings.store().get()["display"]
-    w = shown["render_width"] if width is None else width
-    h = shown["render_height"] if height is None else height
     n = shown["render_samples"] if samples is None else samples
     if not 1 <= n <= SAMPLES_MAX:
         raise CommandError("samples is 1 to %d, not %d." % (SAMPLES_MAX, n))
-    spec = pictures._spec(doc, w, h, None, background, ground, view, None, saved)
+    w, h = width, height
+    if not _shaped(doc, saved):
+        w = shown["render_width"] if width is None else width
+        h = shown["render_height"] if height is None else height
+    spec = pictures._spec(doc, w, h, None, background, ground, view, None, saved, short=min(shown["render_width"], shown["render_height"]))
     return spec | {"render": {"samples": n}}
 
 
@@ -44,12 +53,13 @@ def _render_spec(doc, width, height, samples, background, ground, view, saved) -
         Param("ground", "boolean", "Draw the ground's shadow under the model; true when left out.", False),
         Param("view", "string", "current for the camera as the person left it, or front, back, left, right, top, bottom, corner or back-corner fitted to the model; current when left out.", False, 12),
         Param("saved", "string", "A saved view's name, to render from that view; not given together with view.", False, 80),
+        Param("camera", "string", "A camera's name, to render through it: the same as saved. With a picture shape of its own and no width and height, the image takes that shape, its short side that of the Render Image setting.", False, 80),
     ),
     kind="file",
 )
-def render(doc, path: str, width=None, height=None, samples=None, background=None, ground=None, view=None, saved=None) -> dict:
+def render(doc, path: str, width=None, height=None, samples=None, background=None, ground=None, view=None, saved=None, camera=None) -> dict:
     target = pictures._target(path, "path")
-    spec = _render_spec(doc, width, height, samples, background, ground, view, saved)
+    spec = _render_spec(doc, width, height, samples, background, ground, view, pictures._chosen(saved, camera))
     asked = dict(spec, step="shown", revision=doc.revision)
     try:
         with pictures._unlocked(doc):
@@ -60,7 +70,7 @@ def render(doc, path: str, width=None, height=None, samples=None, background=Non
 
 
 @precheck("picture.render")
-def render_first(doc, path: str, width=None, height=None, samples=None, background=None, ground=None, view=None, saved=None) -> None:
+def render_first(doc, path: str, width=None, height=None, samples=None, background=None, ground=None, view=None, saved=None, camera=None) -> None:
     pictures._target(path, "path")
-    _render_spec(doc, width, height, samples, background, ground, view, saved)
+    _render_spec(doc, width, height, samples, background, ground, view, pictures._chosen(saved, camera))
     pictures._window()

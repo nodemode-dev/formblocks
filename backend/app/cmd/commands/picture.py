@@ -10,6 +10,7 @@ BACKGROUNDS = ("scene", "white", "transparent")
 VIEWS = ("current", "front", "back", "left", "right", "top", "bottom", "corner", "back-corner", "step")
 SCALES = (1, 2, 4)
 STEPS_MAX = 999
+CAMERA_SHORT_SIDE = 1080
 
 SIZE = (
     Param("width", "integer", "The picture's width in pixels, %d to %d; the view's own width times scale when left out." % (SIDE_MIN, SIDE_MAX), False),
@@ -22,6 +23,7 @@ LOOK = (
     Param("view", "string", "current for the camera as the person left it, front, back, left, right, top, bottom, corner or back-corner (the opposite corner) fitted to the model, or step for the step's own camera (the camera as left when the step has none); current when left out.", False, 12),
     Param("fade", "boolean", "Draw the parts of earlier steps faded so the step's own parts stand out; the window's own choice when left out.", False),
     Param("saved", "string", "A saved view's name, to draw from that view; not given together with view.", False, camera.NAME_MAX),
+    Param("camera", "string", "A camera's name, to draw through it: the same as saved. With a picture shape of its own and no width and height, the picture takes that shape, 1080 pixels on its short side times scale.", False, camera.NAME_MAX),
     Param("alone", "boolean", "While a submodel is being edited, draw it by itself without the rest of the model.", False),
     Param("see", "array", "Placement ids to draw see-through, as an instruction booklet shows a part that sits behind or inside the new ones.", False, args.ID_MAX, items="string", min_items=0),
 )
@@ -51,8 +53,21 @@ def _pose(doc, view, saved) -> dict | None:
     at = camera.find(views, saved)
     if at < 0:
         raise CommandError("saved: there is no saved view called %s; the saved views are %s." % (" ".join(str(saved).split()), ", ".join(v["name"] for v in views) or "none yet"))
-    found = views[at]
-    return camera.scene_pose(found) | {"fov": found["fov"], "orthographic": found["projection"] == "orthographic", "name": found["name"]}
+    return camera.picture_pose(views[at]) | {"ratio": camera.ratio_of(views[at])}
+
+
+def _chosen(saved, named):
+    if saved is not None and named is not None:
+        raise CommandError("saved and camera: give one of them, not both; they name the same cameras.")
+    return saved if named is None else named
+
+
+def _fitted(w: int | None, h: int | None, ratio: float, short: float) -> tuple[int, int]:
+    if w is None and h is None:
+        w, h = (short * ratio, short) if ratio >= 1 else (short, short / ratio)
+    wide, high = (h * ratio, h) if w is None else (w, w / ratio if h is None else h)
+    shrink = min(1.0, SIDE_MAX / max(wide, high))
+    return max(SIDE_MIN, round(wide * shrink)), max(SIDE_MIN, round(high * shrink))
 
 
 def _step_pose(doc, spec: dict, number) -> dict:
@@ -65,17 +80,20 @@ def _step_pose(doc, spec: dict, number) -> dict:
     return spec | {"view": "current", "pose": camera.scene_pose(cam) | {"fov": cam["fov"], "orthographic": cam["projection"] == "orthographic", "name": "step %d" % shown}}
 
 
-def _spec(doc, width, height, scale, background, ground, view, fade, saved=None, alone=None, see=None) -> dict:
+def _spec(doc, width, height, scale, background, ground, view, fade, saved=None, alone=None, see=None, short=None) -> dict:
     if see:
         for pid in see:
             if doc.model.where(pid) is None:
                 raise CommandError("see: there is no placement %s." % pid)
     w, h = _side(width, "width"), _side(height, "height")
-    if (w is None) != (h is None):
-        raise CommandError("width and height: give both, or neither for the view's own size.")
     if scale is not None and scale not in SCALES:
         raise CommandError("scale is 1, 2 or 4, not %d." % scale)
     pose = _pose(doc, view, saved)
+    ratio = pose.pop("ratio") if pose else None
+    if ratio and (w is None or h is None):
+        w, h = _fitted(w, h, ratio, short or CAMERA_SHORT_SIDE * (scale or 1))
+    if (w is None) != (h is None):
+        raise CommandError("width and height: give both, or neither for the view's own size.")
     return {
         "pose": pose,
         "width": w,
@@ -154,9 +172,9 @@ def _target(given: str, field: str):
     ),
     kind="file",
 )
-def save(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None, alone=None, see=None) -> dict:
+def save(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None, camera=None, alone=None, see=None) -> dict:
     target = _target(path, "path")
-    spec = _spec(doc, width, height, scale, background, ground, view, fade, saved, alone, see)
+    spec = _spec(doc, width, height, scale, background, ground, view, fade, _chosen(saved, camera), alone, see)
     chosen = _step(doc, step)
     spec = _step_pose(doc, spec, chosen)
     data = _draw(doc, spec, chosen)
@@ -176,7 +194,7 @@ def save(doc, path: str, step=None, width=None, height=None, scale=None, backgro
     ),
     kind="file",
 )
-def steps(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None, alone=None, see=None) -> dict:
+def steps(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None, camera=None, alone=None, see=None) -> dict:
     try:
         where = files.resolve(folder, "folder")
     except files.FileProblem as err:
@@ -186,8 +204,8 @@ def steps(doc, folder: str, name=None, width=None, height=None, scale=None, back
     stem = " ".join((name or "step").split()).strip(". ") or "step"
     if any(c in stem for c in '/\\:*?"<>|'):
         raise CommandError("name cannot hold / \\ : * ? \" < > or |.")
-    spec = _spec(doc, width, height, scale, background, ground, view, fade, saved, alone, see)
-    count = doc.model.step_count(doc.editing)
+    spec = _spec(doc, width, height, scale, background, ground, view, fade, _chosen(saved, camera), alone, see)
+    count =doc.model.step_count(doc.editing)
     if count > STEPS_MAX:
         raise CommandError("This submodel has %d steps; at most %d pictures are written at once." % (count, STEPS_MAX))
     digits = max(2, len(str(count)))
@@ -205,15 +223,15 @@ def _window() -> None:
 
 
 @precheck("picture.save")
-def save_first(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None, alone=None, see=None) -> None:
+def save_first(doc, path: str, step=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None, camera=None, alone=None, see=None) -> None:
     _target(path, "path")
-    _spec(doc, width, height, scale, background, ground, view, fade, saved, alone, see)
+    _spec(doc, width, height, scale, background, ground, view, fade, _chosen(saved, camera), alone, see)
     _step(doc, step)
     _window()
 
 
 @precheck("picture.steps")
-def steps_first(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None, alone=None, see=None) -> None:
+def steps_first(doc, folder: str, name=None, width=None, height=None, scale=None, background=None, ground=None, view=None, fade=None, saved=None, camera=None, alone=None, see=None) -> None:
     try:
         where = files.resolve(folder, "folder")
     except files.FileProblem as err:
@@ -222,7 +240,7 @@ def steps_first(doc, folder: str, name=None, width=None, height=None, scale=None
         raise CommandError("folder is not an existing folder: %s." % where)
     if any(c in (name or "") for c in '/\\:*?"<>|'):
         raise CommandError("name cannot hold / \\ : * ? \" < > or |.")
-    _spec(doc, width, height, scale, background, ground, view, fade, saved, alone, see)
+    _spec(doc, width, height, scale, background, ground, view, fade, _chosen(saved, camera), alone, see)
     if doc.model.step_count(doc.editing) > STEPS_MAX:
         raise CommandError("This submodel has more than %d steps; at most %d pictures are written at once." % (STEPS_MAX, STEPS_MAX))
     _window()
