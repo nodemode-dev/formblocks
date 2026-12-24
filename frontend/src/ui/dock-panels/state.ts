@@ -15,6 +15,7 @@ export interface PanelSpec {
   grows?: boolean;
   away?: boolean;
   eager?: boolean;
+  named?: boolean;
   mount(host: HTMLElement): void;
   summary?: HTMLElement;
 }

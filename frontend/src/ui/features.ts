@@ -30,3 +30,4 @@ import './view-menu';
 import './display';
 import './hide-tool';
 import './context-menu';
+import './my-panels';

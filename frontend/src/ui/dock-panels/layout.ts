@@ -141,5 +141,6 @@ export function forget(s: PanelSpace, panel: string): void {
   s.hidden = s.hidden.filter((h) => h !== panel);
   if (!g) return;
   g.tabs = g.tabs.filter((t) => t !== panel);
+  if (g.on === panel) g.on = '';
   if (!g.tabs.length) pull(s, g.id);
 }

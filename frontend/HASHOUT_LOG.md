@@ -32,6 +32,19 @@ Why the window is the way it is. Newest entry first.
 - "Every step" is the first choice for moving, since a parts box that jumps from page to page is the mistake a beginner would make. Picking something a step has set for itself shows "This step".
 - Pages with the swatch behind a part's picture hide it by a style rule, not by script: a node is filled before it is in the page, so it cannot look at its neighbour.
 - Printing clones nothing: the pages are drawn once more, large, in a box only the print sheet shows, and it stays until the print window closes, as some web views print after `print()` returns.
+## A workspace of one's own · 0.35.0 (src/ui/my-panels/*, src/styles/my-panels.css, src/ui/tool-rail.ts, src/styles/tool-rail.css, src/ui/dock-panels/*, src/ui/prefs.ts, src/ui/mobile-notice.ts, src/ui/workspace-switch.ts, src/ui/command-palette.ts, src/ui/commands.ts, src/styles/tokens.css)
+
+- One store (`my-panels/store.ts`) holds the four settings, with a copy in the window's storage that is read at import, so own panels and the rail are there in the first frame. An answer from the engine is ignored while a change of ours is on its way, or an older answer would undo it for a moment.
+- An own panel is registered with the dock as `my.<id>`, in every workspace and hidden, then shown where it was made. Its view is kept by the dock's pane and patched, so it keeps its scroll place and its typed note wherever it is moved. `named` in `PanelSpec` marks a title the person wrote, which is patched when it changes and never translated.
+- `forget()` in the dock left the group's shown tab naming the panel it had taken out. The engine refuses such a layout, so after deleting the tab in front nothing was saved any more. Only panels that can be deleted could show it.
+- A saved workspace is worn over one of the four: `own` keeps what was there and gets it back. The four answer to a press or a key through their commands, which take the saved one off; code that calls `openWorkspace` for its own reasons (Search Parts, an agent) must not, or Ctrl+F would put the arrangement away.
+- Whether a saved workspace was changed is told from the places alone: which tab is in front and what is hidden are left out, since a glance at another tab is no change.
+- The tool rail is one of the things that show or not, per workspace, in place of one switch for the window. Building tools mean nothing in Animate and Manual. The attribute changes in the workspace watcher, before `setWorkspace` measures the view, so a switch is one resize; a rail that left on its own timer would be two.
+- `--rail-room` moved from `.ui-main` to `.ui-app`, because Manual's cover is beside `.ui-main` and has to leave the rail its room. On the right side `--rail-w` is 0, so what others place with `left: var(--rail-w)` stays right.
+- `sortable()` moves the dragged node itself and reads the order back at the end, as the family's tool bar editor does: nothing is built twice and Esc puts the node back where it was. By finger it waits 280 ms, as the dock does, so a swipe still scrolls.
+- The status bar is where every sentence is said, so hiding it would hide refusals and the way back after a delete. The notice of phones is then shown at the bottom of the window, with its button.
+- On a phone the Preferences pages were a strip 106 pixels wide beside their list. Under 600 pixels the list is a row over the dialog.
+- Engine commands had one picture between them, which made a panel of icons useless, so `entries.ts` gives each area its own and an added button keeps its name and icon, editable by the person.
 
 ## Every tool and command shows its own icon · 0.31.0 (src/ui/tool-rail.ts, src/ui/touch-keys.ts, src/ui/edit-keys.ts, src/ui/context-menu.ts, src/ui/status.ts, src/ui/shell.ts, src/ui/workspace-commands.ts, src/ui/build-panel.ts, src/ui/icon-set.ts, src/styles/tokens.css, src/styles/status.css, src/styles/workspaces.css)
 

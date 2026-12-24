@@ -1,5 +1,5 @@
 import { LOOK_EVENT } from '../app-look';
-import { el, escapeHtml, patchList, q, setAttr, setClass, setHidden, setHtml, setTitle } from '../dom';
+import { el, escapeHtml, patchList, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from '../dom';
 import { icon } from '../icons';
 import { settleRoving } from '../roving';
 import { onShellMounted, type ShellHosts } from '../shell';
@@ -99,10 +99,18 @@ function makePane(spec: PanelSpec): PaneView {
   const pane = el(`<div class="dp-pane" role="tabpanel" id="dp-pane-${spec.id}" aria-labelledby="dp-tab-${spec.id}"></div>`);
   const tab = el<HTMLButtonElement>(`<button class="dp-tab" type="button" id="dp-tab-${spec.id}" data-panel="${spec.id}"><span class="dp-tab-name">${name}</span></button>`);
   if (spec.summary) tab.append(spec.summary);
+  if (spec.named) tab.dataset.noI18n = '';
   const made = { pane, tab, mounted: false };
   panes.set(spec.id, made);
   if (spec.eager) mountPane(spec, made);
   return made;
+}
+
+export function dropPane(id: string): void {
+  const view = panes.get(id);
+  view?.pane.remove();
+  view?.tab.remove();
+  panes.delete(id);
 }
 
 function mountPane(spec: PanelSpec, view: PaneView): void {
@@ -152,6 +160,7 @@ function paintGroup(v: GroupView, g: PanelGroup, at: PanelSide | 'float', first:
   all.forEach((spec, i) => {
     const { pane, tab } = views[i] as PaneView;
     const here = spec.id === on;
+    if (spec.named) setText(q(tab, '.dp-tab-name'), spec.title);
     setHidden(tab, !tabs.includes(spec.id));
     setHidden(pane, !here);
     if (many) {
@@ -316,12 +325,16 @@ function paintStrip(box: Box, list: PanelGroup[]): void {
     key: (i) => i.id,
     create: (i) => {
       const spec = specOf(i.id);
-      const b = el(`<button class="dp-icon" type="button" data-panel="${i.id}">${icon(spec?.icon ?? 'info')}</button>`);
-      setTitle(b, spec?.title ?? i.id);
-      setAttr(b, 'aria-label', spec?.title ?? i.id);
+      const b = el(`<button class="dp-icon" type="button" data-panel="${i.id}"></button>`);
+      if (spec?.named) b.dataset.noI18n = '';
       return b;
     },
     update: (b, i) => {
+      const spec = specOf(i.id);
+      const glyph = spec?.icon ?? 'info';
+      setHtml(b, icon(glyph), glyph);
+      setTitle(b, spec?.title ?? i.id);
+      setAttr(b, 'aria-label', spec?.title ?? i.id);
       b.dataset.group = i.group;
       setClass(b, 'is-first', i.first);
       const g = list.find((x) => x.id === i.group);

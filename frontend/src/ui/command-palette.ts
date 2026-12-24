@@ -136,6 +136,7 @@ export class CommandPalette extends Dialog {
     setText(q(n, '.ui-palette-name'), h.label);
     setText(q(n, '.ui-palette-meta'), h.meta);
     setClass(n, 'is-off', !h.enabled);
+    n.dataset.entry = h.key;
     setTitle(n, h.why);
     setAttr(n, 'aria-disabled', String(!h.enabled));
     setHtml(q(n, '.ui-palette-icon'), icon(h.icon), h.icon);

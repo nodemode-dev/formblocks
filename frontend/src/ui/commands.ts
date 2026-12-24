@@ -89,6 +89,13 @@ export class Commands {
     }
   }
 
+  remove(id: string): void {
+    const at = this.list.findIndex((c) => c.id === id);
+    if (at < 0) return;
+    this.list.splice(at, 1);
+    this.firsts.delete(id);
+  }
+
   firstKeys(id: string): string[] { return this.firsts.get(id) ?? []; }
 
   changedKeys(): KeyMap { return this.changed; }

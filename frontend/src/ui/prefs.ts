@@ -17,6 +17,8 @@ import { el, isMac, patchList, q, setAttr, setClass, setHidden, setText, setTitl
 import { findFormDesign, formDesign, formDesignLine, onFormDesign } from './formdesign-status';
 import { FD } from './formdesign-strings';
 import { icon } from './icons';
+import { workspacePage } from './my-panels/prefs-page';
+import { MP } from './my-panels/strings';
 import { notice, noticeError } from './notice';
 import { keepHolding, setKeepHolding } from './placing';
 import { roving, settleRoving } from './roving';
@@ -37,10 +39,10 @@ import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCA
 
 const T = S.prefs;
 
-export type Page = 'general' | 'building' | 'space' | 'touch' | 'appearance' | 'keys' | 'library' | 'providers';
-const PAGES: Page[] = ['general', 'building', 'space', 'touch', 'appearance', 'keys', 'library', 'providers'];
-const pageName = (p: Page): string => (p === 'touch' ? TK.page : T.pages[p] ?? p);
-const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', space: 'cube', touch: 'touch', appearance: 'palette', keys: 'keyboard', library: 'folder', providers: 'assistant' };
+export type Page = 'general' | 'building' | 'workspace' | 'space' | 'touch' | 'appearance' | 'keys' | 'library' | 'providers';
+const PAGES: Page[] = ['general', 'building', 'workspace', 'space', 'touch', 'appearance', 'keys', 'library', 'providers'];
+const pageName = (p: Page): string => (p === 'touch' ? TK.page : p === 'workspace' ? MP.page : T.pages[p] ?? p);
+const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', workspace: 'columns', space: 'cube', touch: 'touch', appearance: 'palette', keys: 'keyboard', library: 'folder', providers: 'assistant' };
 const SPOT_KEY = 'formblocks.dialogSpots';
 const ANGLES = ['90', '45', '22.5', '15', '5', '1'] as const;
 const WINDOW_KEYS = new Set(['Tab', 'Shift+Tab', 'Mod+J', 'Shift+F10', 'ContextMenu', 'Mod+R', 'Mod+Shift+R', 'F5', 'F12']);
@@ -162,6 +164,9 @@ class Preferences extends Dialog {
     this.keys();
     this.library();
     providersPage(this.rows('providers'), row, toggle);
+    const own = workspacePage(this.rows('workspace'), row, () => this.close());
+    this.reset('workspace', own.reset);
+    this.onShowPage.set('workspace', () => requestAnimationFrame(own.paint));
     this.show('general');
     window.addEventListener('resize', () => { if (this.isOpen) this.toSpot(); this.queueWire(); });
     this.nav.addEventListener('scroll', () => this.queueWire(), { passive: true });
@@ -956,6 +961,13 @@ commands.add({
   icon: 'cube',
   group: S.group.view,
   run: () => openPreferences('space'),
+}, {
+  id: 'workspace.customise',
+  title: MP.pageCmd.title,
+  summary: MP.pageCmd.summary,
+  icon: 'columns',
+  group: S.group.window,
+  run: () => openPreferences('workspace'),
 });
 
 commands.add({

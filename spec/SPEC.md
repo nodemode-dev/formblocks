@@ -82,6 +82,20 @@ Decided in 0.31.0. It replaces the fixed right column of 1.2; what a person had 
 - Moving a panel moves it as it is: scroll position, typed text, focus and what is drawn in it stay.
 - Each workspace has its own arrangement, column widths are shared. It is kept in the window and in the engine's settings (`panel_layout`, checked, at most 32 KB), applied before the first frame, and when the engine's differs it is used from the next start.
 
+### 1.1c A workspace of one's own
+
+Decided in 0.35.0. [the owner's request; our own design, after the Form apps]
+
+- A person makes panels of their own: New Panel in the Window menu, in the small menu after the four workspaces and in Preferences. A panel has a name, an icon, and any of four things: buttons for commands, shown as icons, as icons with names or large; parts, where a press holds the part and a drag takes it to the view; colours, where a press does what a press in the Colours panel does; and a note. It is a panel like every other: it docks, makes tabs, floats, folds and hides, and can be shown in every workspace. It is first shown under the left column of the workspace it was made in, and nowhere else.
+- It is edited where it stands. Edit, at the end of its content, in its panel menu and on a right click, brings the name, the icon, the look and an Add button for each kind; Done or Esc ends it. Things are dragged into another order, by finger after a short hold; a press on one offers its name and icon (for buttons), Move Back, Move On and Remove; Alt and the arrow keys move it and Delete removes it. Add Buttons searches the window's commands and the engine's, as Search Commands does. A command that needs values opens its form.
+- A right click on a command in a menu, in Search Commands, or on a button of the top bar, the step strip or the status bar offers Add to each panel of the person's, Add to a New Panel and Add to the Tool Rail. A part dragged from the Parts panel onto a panel of one's own is added to it.
+- Customise Tool Rail shows what is on the rail beside what is not. Rows are dragged up, down and across, with the keys too, or moved by the button on each. Any command can be added, lines divide the groups, the rail stands at the left or the right of the view, and its names can be left out. A right click on the rail takes one tool off or opens this.
+- What Shows on the View has a switch each for the tool rail, the view cube, the layout buttons, the display and view buttons, the step strip, the status bar and the touch keys, for the workspace that is open. Only what the workspace has is listed. The tool rail is first shown in Build and in Scene and hidden in Animate and Manual; in Scene it holds Select, Move, Turn and whatever the person added, since the other tools change the build. Tool Rail in the View menu is the same switch, which until 0.35.0 was one for the whole window. With the status bar hidden, what it would say is shown for a moment over the bottom of the window, with its button.
+- Save Workspace As keeps the panels' places, the tool rail and what shows, under a name, on top of the workspace that is open. Saved workspaces stand in the menu after the four, in the View menu and in Search Commands, where each can be given a key. Choosing one puts it back as it was saved. Changes made in it last until another workspace is chosen, or are kept with Update. The menu's button shows its name while it is open. Choosing one of the four, its own included, brings back what that one had before.
+- Saved workspaces are renamed, put in order, deleted, exported and imported in Preferences, Workspace, which also has the person's panels, the panels of the open workspace with a switch each, Lock Panels, the tool rail and what shows. Deleting a panel or a workspace offers to bring it back.
+- One file holds workspaces and the person's panels. Importing it adds them and changes nothing already there; what this FormBlocks does not have is left out, and one sentence says how many.
+- All of it is kept in the window and in the engine's settings (`my_panels` at most 40 panels and 96 KB, `tool_rail`, `view_shows`, `my_workspaces` at most 24 and 192 KB), checked there, and applied before the first frame. A switch of workspace still changes the 3D view's size at most once.
+
 ### 1.2 Rules
 
 - Panels are resized by dragging the separators between them; the viewport takes whatever room is left. [S15]
@@ -1106,6 +1120,7 @@ Decided in 0.31.0. It replaces the fixed right column of 1.2; what a person had 
 | Building | Fade earlier steps while walking | on | [S37; our own design] |
 | General | How far Nudge Up and Nudge Down go (`lift_step`), since 0.30.0 (5.3) | the grid step; 8, 10 or 24 LDU | [issue 43; our own design] |
 | Touch and handles | Touch keys, their side and size, stick speed, stick with a mouse, handle size, since 0.30.0 (15.1a, 5.3) | on touch screens, right, medium, 100%, off, 100% or 150% on touch | [issue 43; our own design] |
+| Workspace | Workspaces and panels of one's own, the panels of the open workspace, Lock Panels, the tool rail, what shows on the view, since 0.35.0 (1.1c); Reset this page puts back all but the person's own workspaces and panels | as in 1.1b and 1.1c | [our own design] |
 | Appearance | Theme | dark; light, or follow the system | [S21; our own design] |
 | Appearance | Edge lines on parts | on | [S1; our own design] |
 | Appearance | Ground shown | on | [S28] |

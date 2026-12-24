@@ -6,7 +6,7 @@ import { emptyState } from './panel-parts';
 import { roving, settleRoving } from './roving';
 import { onShellMounted } from './shell';
 import { W } from './workspace-strings';
-import { onOpenWorkspace, onWorkspace, openWorkspace, setPlaceholder, workspace, WORKSPACES, WORKSPACE_ICONS, type PanelWorkspace, type WorkspaceId } from './workspaces';
+import { onOpenWorkspace, onWorkspace, openWorkspace, setPlaceholder, workspace, WORKSPACES, WORKSPACE_ICONS, type PanelWorkspace } from './workspaces';
 
 onOpenWorkspace(closeHome);
 
@@ -44,10 +44,10 @@ onShellMounted(({ hosts }) => {
   };
   for (const bar of bars) {
     bar.addEventListener('click', (e) => {
-      const id = (e.target as HTMLElement).closest<HTMLElement>('[data-ws]')?.dataset.ws as WorkspaceId | undefined;
-      if (id) openWorkspace(id);
+      const id = (e.target as HTMLElement).closest<HTMLElement>('[data-ws]')?.dataset.ws;
+      if (id) commands.run(`workspace.${id}`);
     });
-    roving(bar, () => tabs(bar), (b) => openWorkspace(b.dataset.ws as WorkspaceId), false);
+    roving(bar, () => tabs(bar), (b) => { commands.run(`workspace.${b.dataset.ws}`); }, false);
   }
   onWorkspace(paint);
   commands.onKeys(name);

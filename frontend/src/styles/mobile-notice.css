@@ -1,4 +1,7 @@
 .ui-mobile-notice { position: absolute; left: 50%; top: var(--space-3); z-index: var(--z-hud); display: flex; justify-content: center; width: max-content; max-width: calc(100% - var(--space-6)); padding: var(--space-2) var(--space-4); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-sm); background: var(--bg-secondary); box-shadow: var(--shadow-md); color: var(--text-primary); font-size: var(--fs-14); overflow-wrap: anywhere; pointer-events: none; opacity: 0; visibility: hidden; transform: translateX(-50%); }
 .ui-mobile-notice[data-on="true"] { opacity: 1; visibility: visible; }
+.ui-app > .ui-mobile-notice { top: auto; bottom: var(--space-4); z-index: var(--z-menu); }
+.ui-mobile-notice > .ui-btn { flex: none; margin-inline-start: var(--space-3); pointer-events: auto; }
+.ui-mobile-notice > .ui-btn[hidden] { display: none; }
 .ui-mobile-notice[data-tone="error"] { border-color: var(--danger); }
 .ui-mobile-notice[data-tone="ok"] { border-color: var(--ok); }

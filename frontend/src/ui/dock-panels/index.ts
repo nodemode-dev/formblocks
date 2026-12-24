@@ -9,11 +9,12 @@ import { addBuildPanels } from './build';
 import { groupOf, placeOf, type PanelGroup, type PanelLayouts, type PanelSpace } from './layout';
 import { addSpec, allSpecs, change, dropSpec, isLocked, livesIn, resetSpace, setLocked, snapshot, specOf, spaceOf, useLayouts, type PanelSpec } from './state';
 import { DP } from './strings';
-import { apply, columnsAreDrawers, inIcons, later, markOpened, panelVisible, setFly } from './view';
+import { apply, columnsAreDrawers, dropPane, inIcons, later, markOpened, panelVisible, setFly } from './view';
 
 export type { FloatBox, PanelColumn, PanelGroup, PanelHome, PanelLayouts, PanelSide, PanelSpace } from './layout';
 export type { PanelSpec } from './state';
 export { onPanels, onPanelShown, panelOn, panelVisible } from './view';
+export { onPanelMenu } from './actions';
 
 const claimed = new Set<WorkspaceId>();
 
@@ -28,7 +29,19 @@ export function registerPanel(spec: PanelSpec): void {
   later();
 }
 
-export function unregisterPanel(id: string): void { dropSpec(id); }
+export function unregisterPanel(id: string): void {
+  dropSpec(id);
+  dropPane(id);
+  commands.remove(`panel.${id}`);
+}
+
+export function renamePanel(id: string, title: string, icon: string): void {
+  const spec = specOf(id);
+  if (!spec || (spec.title === title && spec.icon === icon)) return;
+  Object.assign(spec, { title, icon });
+  addCommand(spec);
+  later();
+}
 
 function addCommand(spec: PanelSpec): void {
   commands.add({
@@ -68,10 +81,18 @@ export function hidePanel(id: string): void {
   change((s) => { if (!s.hidden.includes(id)) s.hidden.push(id); });
 }
 
+export const panelsHere = (): Array<{ id: string; title: string; hidden: boolean }> =>
+  allSpecs().filter((x) => livesIn(x, workspace())).map((x) => ({ id: x.id, title: x.title, hidden: spaceOf().hidden.includes(x.id) }));
 export const panelLayouts = (): PanelLayouts => snapshot();
 export const panelSpace = (ws: WorkspaceId = workspace()): PanelSpace => JSON.parse(JSON.stringify(spaceOf(ws))) as PanelSpace;
 export function setPanelLayouts(all: PanelLayouts): void { useLayouts(all); }
-export function setPanelSpace(space: PanelSpace, ws: WorkspaceId = workspace()): void { useLayouts({ ...snapshot(), [ws]: space }); }
+export function setPanelSpace(space: PanelSpace | null, ws: WorkspaceId = workspace()): void {
+  const all = snapshot();
+  if (space) all[ws] = space;
+  else delete all[ws];
+  setFly(null);
+  useLayouts(all);
+}
 export { isLocked as panelsLocked, setLocked as lockPanels };
 
 commands.add(

@@ -10,6 +10,7 @@ import { HS } from './ui/hide-strings';
 import { MN } from './ui/manual-strings';
 import { MB } from './ui/mobile-strings';
 import { I } from './ui/model-info-strings';
+import { MP } from './ui/my-panels/strings';
 import { LV } from './ui/live-strings';
 import { P } from './ui/panel-strings';
 import { CP } from './ui/path-strings';
@@ -34,6 +35,7 @@ void startLanguage()
       SC,
       FD,
       MN,
+      MP,
       WORDS, STRINGS,
     ]) translateStrings(s);
   })

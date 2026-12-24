@@ -109,6 +109,9 @@ function stepTab(s: PanelSpace, g: PanelGroup, panel: string, by: 1 | -1): Panel
   return { kind: 'tab', group: g.id, before: (by < 0 ? tabs[next] : tabs[next + 1]) ?? null };
 }
 
+const extras: Array<(panel: string) => RowAction[]> = [];
+export function onPanelMenu(fn: (panel: string) => RowAction[]): void { extras.push(fn); }
+
 export function openMenu(id: string, from: HTMLElement, at: { x: number; y: number; end?: boolean }, picked?: string): void {
   const s = spaceOf();
   const g = findGroup(id);
@@ -154,6 +157,7 @@ export function openMenu(id: string, from: HTMLElement, at: { x: number; y: numb
     rule('all'),
     { id: 'lock', label: DP.lock.title, icon: 'layoutLock', hint: DP.lock.summary, on: isLocked(), run: () => setLocked(!isLocked()) },
     { id: 'reset', label: DP.reset.title, icon: 'layoutReset', hint: DP.reset.summary, run: () => { commands.run('view.layout_reset'); } },
+    ...extras.flatMap((fn) => fn(panel)),
   );
   openRowMenu(list, at, from, fill(DP.actions, { name: specOf(panel)?.title ?? '' }));
 }

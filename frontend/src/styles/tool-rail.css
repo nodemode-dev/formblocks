@@ -1,8 +1,15 @@
-.ui-main { --rail-room: var(--tool-rail-w); --rail-w: var(--rail-room); }
-:root[data-tool-rail="off"] .ui-main { --rail-room: 0px; }
+.ui-app { --rail-room: var(--tool-rail-w); }
+:root[data-tool-rail="off"] .ui-app { --rail-room: 0px; }
+.ui-main { --rail-w: var(--rail-room); }
 .ui-main > .ui-viewport, .ui-main > .ui-hud, .ui-main > .ui-no-webgl { --rail-w: 0px; left: var(--rail-room); }
+.ui-ws-centre[data-ws="manual"] { margin-left: var(--rail-room); }
 
-.ui-rail { position: absolute; top: 0; bottom: 0; left: 0; z-index: var(--z-hud); width: var(--rail-w); border-right: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
+.ui-rail { position: absolute; top: 0; bottom: 0; left: 0; z-index: var(--z-hud); width: var(--rail-room); border-right: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
+:root[data-rail-side="right"] .ui-main { --rail-w: 0px; }
+:root[data-rail-side="right"] .ui-main > :is(.ui-viewport, .ui-hud, .ui-no-webgl) { left: 0; right: var(--rail-room); }
+:root[data-rail-side="right"] .ui-ws-centre[data-ws="manual"] { margin-left: 0; margin-right: var(--rail-room); }
+:root[data-rail-side="right"] .ui-rail { left: auto; right: 0; border-right: 0; border-left: var(--line-w) solid var(--line-1); }
+:root[data-rail-names="off"] .ui-app { --tool-rail-w: var(--tool-rail-slim); }
 :root[data-tool-rail="off"] .ui-rail { display: none; }
 .ui-rail-list { height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .ui-rail-list::-webkit-scrollbar { display: none; }
@@ -11,6 +18,9 @@
 .ui-rail-list.has-above.has-below { mask-image: linear-gradient(to bottom, transparent, #000000 var(--space-6), #000000 calc(100% - var(--space-6)), transparent); }
 .ui-rail-tools { padding: var(--space-1); }
 .ui-rail-group { display: grid; row-gap: var(--hair-gap); }
+.ui-rail-group[hidden] { display: none; }
+.ui-rail-icon { display: inline-flex; }
+.ui-rail-btn[aria-disabled="true"] { opacity: 0.45; }
 .ui-rail-group + .ui-rail-group { margin-top: var(--space-1); padding-top: var(--space-1); border-top: var(--line-w) solid var(--line-2); }
 .ui-rail-spot { position: relative; display: grid; }
 
@@ -29,9 +39,9 @@
 .ui-rail-corner.is-on { color: var(--accent-color); }
 .ui-rail-corner .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
 
-:root:is([data-form="tablet"], [data-form="phone"]) { --tool-rail-w: 60px; --tool-rail-item: 48px; --tool-rail-bare: 44px; }
+:root:is([data-form="tablet"], [data-form="phone"]) { --tool-rail-slim: 54px; --tool-rail-w: 60px; --tool-rail-item: 48px; --tool-rail-bare: 44px; }
 :root:is([data-form="tablet"], [data-form="phone"]) .ui-rail-corner { pointer-events: none; }
 @media (pointer: coarse) {
-  :root { --tool-rail-w: 60px; --tool-rail-item: 48px; --tool-rail-bare: 44px; }
+  :root { --tool-rail-slim: 54px; --tool-rail-w: 60px; --tool-rail-item: 48px; --tool-rail-bare: 44px; }
   .ui-rail-corner { pointer-events: none; }
 }
