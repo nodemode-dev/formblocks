@@ -4,6 +4,7 @@ import { rule, openRowMenu, type RowAction } from '../row-menu';
 import { onShellMounted } from '../shell';
 import { S, fill } from '../strings';
 import { W } from '../workspace-strings';
+import { showSide } from '../workspaces';
 import { allGroups, groupOf, moveGroup, movePanel, placeOf, type FloatBox, type PanelGroup, type PanelSide, type PanelSpace, type PanelTarget } from './layout';
 import { activeTab, change, goHome, isLocked, setLocked, shownGroups, shownTabs, spaceOf, specOf } from './state';
 import { DP } from './strings';
@@ -220,6 +221,7 @@ onShellMounted(({ hosts: { root } }) => {
     if (act === 'icons') { setIcons(side, true); return; }
     if (act === 'full') { setIcons(side, false); groupView(shownGroups(spaceOf(), spaceOf()[side])[0]?.id ?? '')?.fold.focus({ preventScroll: true }); return; }
     if (act === 'dock') { dropFloat(id); return; }
+    if (act === 'shut') { showSide(''); return; }
     const tab = at.closest<HTMLElement>('.dp-tab')?.dataset.panel;
     if (tab) {
       const g = findGroup(id);

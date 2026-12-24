@@ -171,7 +171,12 @@
   --lamp-night: #14151c;
   --lamp-brick: #d8322a;
   --manual-bottom-h: 44px;
-  --drawer-w: min(328px, 88vw);
+  --drawer-w: 328px;
+  --drawer-move: 0.18s ease;
+  --drawer-gone: 0.18s;
+  --edge-tab-w: 56px;
+  --edge-tab-h: 56px;
+  --sheet-grip-h: 18px;
   --pp-label-w: 96px;
   --parts-w: 272px;
   --right-w: 296px;
@@ -270,6 +275,6 @@
 
 @media (pointer: coarse) { :root:root { --dp-head-h: 40px; --dp-strip-w: 49px; } }
 
-:root[data-motion="reduced"] { --transition-fast: 0s; }
-@media (prefers-reduced-motion: reduce) { :root { --transition-fast: 0s; } }
+:root[data-motion="reduced"] { --transition-fast: 0s; --drawer-move: 0s; --drawer-gone: 0s; }
+@media (prefers-reduced-motion: reduce) { :root { --transition-fast: 0s; --drawer-move: 0s; --drawer-gone: 0s; } }
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }

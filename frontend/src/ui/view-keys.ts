@@ -9,7 +9,7 @@ import { fitView, setView, viewport, whenViewport } from './model-view';
 import { runCommand } from './run';
 import type { Layout, ViewName } from './mounts';
 import { S } from './strings';
-import { onDrawer, onWorkspace, openDrawer, toggleSides, workspace } from './workspaces';
+import { onDrawer, onWorkspace, openDrawer, sidesAreDrawers, toggleSides } from './workspaces';
 
 const T = S.view;
 const KEY = 'formblocks.clearView';
@@ -37,12 +37,9 @@ function clearState(): 'on' | 'off' | null {
   return v === 'on' || v === 'off' ? v : null;
 }
 
-function narrow(): boolean { return window.matchMedia('(max-width: 1023px)').matches; }
-
 function toggleClear(): void {
-  if (narrow() && workspace() !== 'build') { toggleSides(); return; }
-  const shownNow = clearState() === 'off' || (clearState() === null && !narrow());
-  const next = shownNow ? 'on' : 'off';
+  if (sidesAreDrawers()) { toggleSides(); return; }
+  const next = clearState() === 'on' ? 'off' : 'on';
   document.documentElement.dataset.clear = next;
   store(KEY, next);
 }
@@ -93,7 +90,7 @@ onShellMounted(({ hosts }) => {
   b.setAttribute('aria-label', T.clear.title);
   hosts.tools.prepend(b);
   const paint = (): void => {
-    const open = narrow() && workspace() !== 'build' ? openDrawer() !== '' : clearState() === 'off' || (clearState() === null && !narrow());
+    const open = sidesAreDrawers() ? openDrawer() !== '' : clearState() !== 'on';
     setClass(b, 'is-on', open);
     setAttr(b, 'aria-pressed', String(open));
   };

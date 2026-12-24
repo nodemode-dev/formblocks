@@ -19,7 +19,7 @@ import { makeRing, seen, type Ring } from './point-at';
 import { runCommand } from './run';
 import { onShellMounted, type ShellHosts } from './shell';
 import { S, fill } from './strings';
-import { onWorkspace, openWorkspace, workspace } from './workspaces';
+import { onWorkspace, openWorkspace, showSide, workspace } from './workspaces';
 
 const T = GD.guide;
 const KEY = 'formblocks.guide';
@@ -47,14 +47,8 @@ let timer = 0;
 let moving = 0;
 let card: HTMLElement | null = null;
 let spot = '';
-const watchers = new Set<() => void>();
 
-export const guideOpen = (): boolean => open;
-export function onGuide(fn: () => void): void { watchers.add(fn); }
-const tell = (): void => {
-  document.documentElement.dataset.guide = open ? 'on' : 'off';
-  for (const fn of watchers) fn();
-};
+const tell = (): void => { document.documentElement.dataset.guide = open ? 'on' : 'off'; };
 
 const find = (sel: string): HTMLElement | null => {
   const all = shell ? Array.from(shell.root.querySelectorAll<HTMLElement>(sel)) : [];
@@ -62,7 +56,7 @@ const find = (sel: string): HTMLElement | null => {
 };
 const partsShown = (): boolean => seen(shell?.root.querySelector<HTMLElement>('.pp-root') ?? null);
 const coloursShown = (): boolean => seen(shell?.root.querySelector<HTMLElement>('.cp-root') ?? null);
-const edgeButton = (side: 'left' | 'right'): HTMLElement | null => find(`.ui-edge-tab[data-side="${side}"]`);
+const edgeButton = (side: 'left' | 'right'): HTMLElement | null => find(`.ui-ws-side-btn[data-side="${side}"]`);
 
 const STEPS: Record<StepId, Step> = {
   library: { id: 'library', title: T.library.title, icon: 'download', text: () => T.library.text, target: () => find('.ui-library-card') },
@@ -156,7 +150,7 @@ function place(target: DOMRect | null): void {
       ['bottom', target.bottom + GAP + h + EDGE <= H],
     ];
     if (target.width > target.height * 1.5 || W < 600) room.push(...room.splice(0, 2));
-    side = room.find(([, ok]) => ok)?.[0] ?? 'none';
+    side = W < 600 && target.height > H / 5 ? 'none' : room.find(([, ok]) => ok)?.[0] ?? 'none';
     const tall = target.height > H / 2;
     const midY = tall ? target.top + H / 5 : target.top + target.height / 2 - h / 2;
     const midX = target.left + target.width / 2 - w / 2;
@@ -202,6 +196,7 @@ function finish(id: StepId): void {
   moving = window.setTimeout(() => {
     moving = 0;
     while (at < steps.length && done.has(steps[at]!.id)) at++;
+    if (current()?.id !== 'colour') showSide('');
     if (ended() && holding()) cancelPick();
     paint();
     tick();
@@ -226,7 +221,7 @@ function close(): void {
 
 function mount(): HTMLElement {
   const node = el(FACE);
-  q(node, '.ui-guide-close').addEventListener('click', () => { store(KEY, 'seen'); close(); });
+  q(node, '.ui-guide-close').addEventListener('click', close);
   q(node, '.ui-guide-first').addEventListener('click', close);
   q(node, '.ui-guide-second').addEventListener('click', () => {
     if (ended()) { close(); openHelp(); return; }
@@ -236,7 +231,6 @@ function mount(): HTMLElement {
     if (e.key !== 'Escape') return;
     e.preventDefault();
     e.stopPropagation();
-    store(KEY, 'seen');
     close();
   });
   document.body.append(node);

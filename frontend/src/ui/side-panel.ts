@@ -28,6 +28,8 @@ commands.add({
   keys: 'Mod+F',
   run: () => {
     openWorkspace('build');
+    const panel = commands.get('panel.parts');
+    if (panel?.checked && !panel.checked()) panel.run();
     parts?.focusSearch();
   },
 });

@@ -1,4 +1,5 @@
 import '../styles/workspaces.css';
+import '../styles/drawers.css';
 import { q, setAttr, setHtml, setText } from './dom';
 import { icon } from './icons';
 import { viewport } from './model-view';
@@ -12,7 +13,9 @@ export interface WorkspaceHosts { left: HTMLElement; right: HTMLElement; bottom:
 
 const PANELS: PanelWorkspace[] = ['scene', 'animate', 'manual'];
 const AREAS = ['left', 'right', 'bottom', 'centre'] as const;
+const SIDES = ['left', 'right'] as const;
 const KEY = 'formblocks.workspace';
+const NARROW = window.matchMedia('(max-width: 1023px)');
 
 let shell: ShellHosts | null = null;
 let now: WorkspaceId = 'build';
@@ -73,7 +76,13 @@ export function onFirstShow(id: PanelWorkspace, fn: (hosts: WorkspaceHosts) => v
 
 export function setPlaceholder(fn: typeof placeholder): void { placeholder = fn; }
 
-const filled = (id: WorkspaceId, area: typeof AREAS[number]): boolean => id !== 'build' && !!hosts.get(id)?.[area].querySelector(':scope > :not(.ui-side-grip, .dp-box[data-empty="yes"])');
+export function sideHost(id: WorkspaceId, side: WorkspaceSide): HTMLElement | undefined {
+  return id === 'build' ? shell?.[side] : hosts.get(id)?.[side];
+}
+
+const areaHost = (id: WorkspaceId, area: typeof AREAS[number]): HTMLElement | undefined => (area === 'left' || area === 'right' ? sideHost(id, area) : id === 'build' ? undefined : hosts.get(id)?.[area]);
+
+const filled = (id: WorkspaceId, area: typeof AREAS[number]): boolean => !!areaHost(id, area)?.querySelector(':scope > :not(.ui-side-grip, .dp-box[data-empty="yes"])');
 
 function setInert(node: HTMLElement, on: boolean): void {
   if (node.inert !== on) node.inert = on;
@@ -94,15 +103,22 @@ function settle(): void {
   setInert(shell.viewport, now === 'manual');
   setInert(shell.hud, now === 'manual');
   for (const id of PANELS) for (const area of AREAS) setInert(workspaceHosts(id)[area], id !== now);
-  for (const side of ['left', 'right'] as const) setAttr(sideButton(side), 'aria-expanded', String(drawer === side));
+  for (const side of SIDES) {
+    setAttr(sideButton(side), 'aria-expanded', String(drawer === side));
+    for (const id of WORKSPACES) {
+      const host = sideHost(id, side);
+      if (host) setAttr(host, 'data-open', String(id === now && drawer === side));
+    }
+  }
 }
 
 export const refreshAreas = settle;
 
 function paintSides(): void {
-  if (!shell || now === 'build') return;
-  for (const side of ['left', 'right'] as const) {
-    const host = workspaceHosts(now)[side];
+  if (!shell) return;
+  for (const side of SIDES) {
+    const host = sideHost(now, side);
+    if (!host) continue;
     const b = sideButton(side);
     const glyph = host.dataset.icon ?? 'columns';
     setHtml(q(b, '.ui-ws-side-icon'), icon(glyph), glyph);
@@ -110,24 +126,25 @@ function paintSides(): void {
   }
 }
 
-export function nameSide(id: PanelWorkspace, side: WorkspaceSide, label: string, glyph: string): void {
-  const host = workspaceHosts(id)[side];
+export function nameSide(id: WorkspaceId, side: WorkspaceSide, label: string, glyph: string): void {
+  const host = sideHost(id, side);
+  if (!host) return;
   setAttr(host, 'aria-label', label);
   host.dataset.icon = glyph;
   if (id === now) paintSides();
 }
 
-export const sidesAreDrawers = (): boolean => window.matchMedia('(max-width: 1023px)').matches;
+export const sidesAreDrawers = (): boolean => NARROW.matches;
 
 export const openDrawer = (): WorkspaceSide | '' => drawer;
 
 export function onDrawer(fn: () => void): void { drawerWatchers.add(fn); }
 
 export function showSide(side: WorkspaceSide | ''): void {
-  const next = side && !filled(now, side) ? '' : side;
+  const next = side && !(sidesAreDrawers() && filled(now, side)) ? '' : side;
   if (next === drawer) return;
   const before = drawer;
-  const held = before !== '' && now !== 'build' && workspaceHosts(now)[before].contains(document.activeElement);
+  const held = before !== '' && !!sideHost(now, before)?.contains(document.activeElement);
   drawer = next;
   settle();
   if (held && !next && before) sideButton(before).focus({ preventScroll: true });
@@ -190,8 +207,11 @@ onShellMounted(({ hosts: found }) => {
   paintSides();
   q(found.root, '.ui-ws-sides').addEventListener('click', (e) => {
     const side = (e.target as HTMLElement).closest<HTMLElement>('[data-side]')?.dataset.side as WorkspaceSide | undefined;
-    if (side) showSide(drawer === side ? '' : side);
+    if (!side) return;
+    showSide(drawer === side ? '' : side);
+    if (e.detail === 0) sideHost(now, side)?.querySelector<HTMLElement>('.dp-tab:not([hidden])')?.focus({ preventScroll: true });
   });
+  NARROW.addEventListener('change', () => showSide(''));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !drawer || e.defaultPrevented || !sidesAreDrawers()) return;
     e.preventDefault();

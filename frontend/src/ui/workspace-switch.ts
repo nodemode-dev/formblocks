@@ -1,12 +1,12 @@
 import { live } from '../io/live';
 import { commands, keyLabel } from './commands';
 import { setAttr, setClass, setTitle } from './dom';
-import { closeHome } from './home';
+import { closeHome, homeOpen } from './home';
 import { emptyState } from './panel-parts';
 import { roving, settleRoving } from './roving';
 import { onShellMounted } from './shell';
 import { W } from './workspace-strings';
-import { onOpenWorkspace, onWorkspace, openWorkspace, setPlaceholder, workspace, WORKSPACES, WORKSPACE_ICONS, type PanelWorkspace } from './workspaces';
+import { onOpenWorkspace, onWorkspace, openWorkspace, setPlaceholder, sidesAreDrawers, toggleSides, workspace, WORKSPACES, WORKSPACE_ICONS, type PanelWorkspace } from './workspaces';
 
 onOpenWorkspace(closeHome);
 
@@ -45,7 +45,10 @@ onShellMounted(({ hosts }) => {
   for (const bar of bars) {
     bar.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-ws]')?.dataset.ws;
-      if (id) commands.run(`workspace.${id}`);
+      if (!id) return;
+      const again = id === workspace() && sidesAreDrawers() && !homeOpen();
+      commands.run(`workspace.${id}`);
+      if (again) toggleSides();
     });
     roving(bar, () => tabs(bar), (b) => { commands.run(`workspace.${b.dataset.ws}`); }, false);
   }

@@ -30,5 +30,6 @@ import './display';
 import './hide-tool';
 import './context-menu';
 import './my-panels';
+import './drawers';
 import './guide';
 import './about';

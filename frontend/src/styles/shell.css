@@ -65,10 +65,7 @@ button { font: inherit; }
 .ui-sec-sum .ui-tree-swatch { flex: none; }
 .ui-strip { min-width: 0; overflow: hidden; border-top: var(--line-w) solid var(--line-1); background: var(--surface-1); }
 
-:root[data-clear="on"] .ui-app { --ui-left-w: 0px; --ui-right-w: 0px; }
-:root[data-clear="on"] .ui-parts, :root[data-clear="on"] .ui-right { visibility: hidden; }
-
-@media (max-width: 1023px) {
-  :root:not([data-clear="off"]) .ui-app { --ui-left-w: 0px; --ui-right-w: 0px; }
-  :root:not([data-clear="off"]) .ui-parts, :root:not([data-clear="off"]) .ui-right { visibility: hidden; }
+@media (min-width: 1024px) {
+  :root[data-clear="on"] .ui-app { --ui-left-w: 0px; --ui-right-w: 0px; }
+  :root[data-clear="on"] .ui-parts, :root[data-clear="on"] .ui-right { visibility: hidden; }
 }

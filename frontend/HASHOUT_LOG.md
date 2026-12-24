@@ -89,6 +89,17 @@ Why the window is the way it is. Newest entry first.
 - `pictureEye` in `picture-core.ts` lets the two picture dialogs take the camera looked through without knowing the Scene workspace. The size Render Image keeps is not overwritten by a camera's shape.
 - The view menu read `views.list` by itself and could be behind; it now shows the same list as the workspace.
 - Colours of light sources in the cards are tokens (`--lamp-*`), the same in every theme, because sunset is orange in a light window too.
+## One kind of drawer in every workspace · 0.35.0 (src/ui/drawers.ts, workspaces.ts, dock-panels/view.ts, dock-panels/actions.ts, view-keys.ts, side-panel.ts, workspace-switch.ts, placing.ts, styles/drawers.css, workspaces.css, shell.css)
+
+- Build's columns vanished under 1024 px while the other workspaces had drawers under a bar that took 44 px from the view. Now `workspaces.ts` keeps one `drawer` for all four, `sideHost(ws, side)` names the column, and `data-open` on that column is all the style sheet needs. `showSide`, `openDrawer`, `sidesAreDrawers` and `onDrawer` mean what they meant.
+- The buttons stand on the edges and not in a bar, because every bar on a phone is a tenth of the model's height. `--edge-left` is measured from the viewport, so the left one stands beside the tool rail whatever its width.
+- A sheet from the bottom on a phone: 45 percent of 412 px is 185 px, narrower than any panel can be laid out for.
+- `visibility` waits for the end of the slide only when closing. When opening it is set at once, else the search field cannot take the focus in the same turn.
+- In a drawer `fitColumn` treats the group opened last as the held one. Without that the group that grows, the model tree, won over Colours, which the button had just promised.
+- The tap outside is judged at the release and only when it did not move, so orbiting and box selection beside an open drawer work. The tap itself is not swallowed: it also selects what it hit, as there is no shade over the view.
+- A swipe is left to a list or slider under the finger that can still scroll that way.
+- A tap placed nothing: `drop()` needs a place that only a moving pointer asks for, and a finger does not move before it taps. `dropUnder` asks first. With a mouse nothing changed: the part goes where its ghost is seen.
+
 ## The guide, help and Home's first choice · 0.35.0 (src/ui/guide.ts, help-card.ts, shortcuts.ts, point-at.ts, home.ts, home-art.ts, start-card.ts, commands.ts, styles/guide.css, styles/home.css)
 
 - The guide listens to what happened, not to its own buttons: `onPick`, the document's changes, `commands.onRun` for the turn keys, the current colour and `onPlayOpen`. So a key, a touch key, a menu or an agent all move it on, and it adds nothing to those modules. `commands.onRun` is new because a turn of a held part changes no document.

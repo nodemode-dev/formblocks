@@ -65,6 +65,8 @@ Decided in 0.31.0. [our own design]
 - A keyboard person is never left without a focus: when what had the focus is hidden by the switch, the focus goes to the workspace's first panel, or to the switch.
 - The top bar gives way in this order when it is short of room: the file icons after New, Open and Save, the app's name, the remaining file icons, the names on the switch except the open one's (always under 1100 pixels), and last the switch moves to a full-width row above the status bar. Phones always have that row, with targets at least 44 pixels high. The file icons stay in the File menu.
 - Below 1024 pixels a workspace's side panels are drawers over the 3D view, opened one at a time by named buttons above it; Esc closes the open one.
+  Decided in 0.35.0, one behaviour in all four workspaces, Build too, where the side columns used to vanish. The 3D view has the whole width. A button with an icon and a name stands on each side edge of it, named after the first panel of that column; it opens the column as a drawer 328 pixels wide, or 45 percent of the window when that is less. Under 600 pixels the column rises from the bottom instead, over 45 percent of the height, so that at least 55 percent of the view stays free; a swipe up on it, or typing in one of its fields, makes it as tall as the work area, and a swipe down makes it low again. In a window under 520 pixels high the drawer takes the height of the tab row and the step strip too.
+  A press on the workspace already shown in the switch, and Clear View, open and close the left drawer. A drawer is closed by its cross, by a swipe toward its edge, by a tap outside it, by Esc or by its button. A tap outside does not close it while a part is held on a tablet, so several parts can be placed beside the open list, and turning the view by a drag never closes it. On a phone choosing a part closes the drawer, so the view is free to place it. When the drawer is too short for its panels, the one opened last keeps the room and the others show their headers. Nothing in a drawer is built again: scroll positions, open folders and typed text stay.
 
 ### 1.1b Panels a person arranges
 
@@ -139,7 +141,7 @@ Decided in 0.35.0. [our own design]
 
 ### 1.4 Edge cases
 
-- When the window is narrower than 1024 pixels both side columns start collapsed; the viewport never gets narrower than 320 pixels. [our own design]
+- When the window is narrower than 1024 pixels both side columns start collapsed; the viewport never gets narrower than 320 pixels. [our own design] Since 0.35.0 they are drawers there (1.1a), and hiding both columns in a wide window has no effect on them.
 - A panel never jumps or reflows when its content arrives; it shows a quiet placeholder of the same size until then. [our own design]
 
 ### 1.5 Commands
@@ -305,6 +307,7 @@ Decided in 0.35.0. [our own design]
 ### 4.3 Drop
 
 - A left click, or Space, drops the ghost: the part becomes a placement in the model at the ghost's place, rotation and colour. [S22]
+- Decided in 0.35.0: a finger has no pointer that hovers, so a tap asks for the place under the finger first and puts the part there, by the same rules. Until then a tap placed nothing, or placed the part where the finger had last been dragged. [our own design]
 - After a drop, another ghost of the same part in the same rotation waits under the pointer, so a row of parts is a row of clicks; a preference turns this off. [S22]
 - Esc or a right click drops nothing and ends the pick. [S22]
 - The new placement goes into the submodel being edited and into the step being shown; when the last step is shown it goes into the last step. [our own design]

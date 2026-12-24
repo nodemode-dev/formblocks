@@ -41,7 +41,7 @@ export const paneView = (id: string): PaneView | undefined => panes.get(id);
 export const rootNode = (): HTMLElement | null => shell?.root ?? null;
 export const mainNode = (): HTMLElement | null => shell?.main ?? null;
 
-export const columnsAreDrawers = (): boolean => workspace() !== 'build' && sidesAreDrawers();
+export const columnsAreDrawers = sidesAreDrawers;
 export const inIcons = (side: PanelSide): boolean => side !== 'bottom' && spaceOf()[side].icons && !columnsAreDrawers();
 
 export function onPanels(fn: () => void): () => void {
@@ -177,7 +177,7 @@ function paintGroup(v: GroupView, g: PanelGroup, at: PanelSide | 'float', first:
   setTitle(v.more, fill(DP.actions, { name }));
   setAttr(v.more, 'aria-label', fill(DP.actions, { name }));
   setHidden(v.fold, at === 'bottom');
-  const act = at === 'float' ? ['dock', 'panelDock', DP.dock] : first && at !== 'bottom' && !columnsAreDrawers() && !inIcons(at) ? ['icons', 'columnCollapse', DP.icons] : null;
+  const act = at === 'float' ? ['dock', 'panelDock', DP.dock] : !first || at === 'bottom' ? null : columnsAreDrawers() ? ['shut', 'close', S.close] : !inIcons(at) ? ['icons', 'columnCollapse', DP.icons] : null;
   setHidden(v.act, !act);
   if (act) {
     const [what, glyph, label] = act as [string, string, string];
@@ -228,7 +228,8 @@ export const headHeight = (): number => px('--dp-head-h', 32);
 
 function heldGroup(list: PanelGroup[]): string | null {
   const typed = list.find((g) => { const v = groupView(g.id); return !!v && !!typingIn(v.body); });
-  return typed?.id ?? (left && list.some((g) => g.id === left) ? left : null);
+  const last = columnsAreDrawers() ? [...opened].reverse().find((id) => list.some((g) => g.id === id && !g.closed)) : undefined;
+  return typed?.id ?? (left && list.some((g) => g.id === left) ? left : last ?? null);
 }
 
 export function fitColumn(side: PanelSide): void {
@@ -385,7 +386,7 @@ export function apply(): void {
     setAttr(box.node, 'data-mode', inIcons(side) ? 'icons' : 'full');
     setAttr(shell.root, `data-dp-${side}`, !list.length ? 'none' : inIcons(side) ? 'icons' : 'full');
     if (side !== 'bottom') paintStrip(box, list);
-    if (ws !== 'build' && side !== 'bottom' && list[0]) nameSide(ws, side, groupName(list[0]), specOf(activeTab(s, list[0]))?.icon ?? 'columns');
+    if (side !== 'bottom' && list[0]) nameSide(ws, side, groupName(list[0]), specOf(activeTab(s, list[0]))?.icon ?? 'columns');
   }
   const layer = layerOf(ws);
   if (layer) {
@@ -469,6 +470,13 @@ onShellMounted(({ hosts }) => {
   }
   onWorkspace(() => { fly = null; apply(); });
   onDrawer(() => { for (const fn of watchers) fn(); });
+  hosts.root.addEventListener('click', (e) => {
+    const side = (e.target as HTMLElement).closest<HTMLElement>('.ui-ws-side-btn')?.dataset.side as PanelSide | undefined;
+    const first = side && openDrawer() === side ? shownGroups(spaceOf(), spaceOf()[side])[0] : undefined;
+    if (!side || !first) return;
+    markOpened(first.id);
+    fitColumn(side);
+  });
   window.matchMedia('(max-width: 1023px)').addEventListener('change', () => apply());
   document.addEventListener(LOOK_EVENT, () => apply());
   const release = whenHandsOff(() => { left = null; for (const side of SIDES) fitColumn(side); });
