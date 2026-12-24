@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## An animation type whose id is no text is refused in words · 0.36.0 (app/services/anim_library.py)
+
+- `anim.type_save` looked the id up among the built-in ones before checking it, so a list there ended in a `TypeError`. The check that says what an id is now gets to answer. The only crash left after 18,000 random calls of the animation, path, light, camera, scene and manual commands; every change among them came back whole through undo and redo.
+
 ## A bent manual line no longer stops a model from opening · 0.36.0 (app/doc/manual_layout.py)
 
 - `MANUAL` lines whose steps, parts, explosions or callouts were a number or an object instead of a list ended in a `TypeError`, so the whole model could not be opened. A field that is no list is now read as an empty one, as animations and scenes already did. Found by changing one value at a time in each JSON line of a saved model, 2,000 files.

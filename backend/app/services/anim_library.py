@@ -157,7 +157,7 @@ def save_type(raw: dict) -> tuple[dict, bool]:
     with _lock:
         own = own_types()[0]
         tid = raw.get("id") or ""
-        if tid in BUILT_TYPES:
+        if isinstance(tid, str) and tid in BUILT_TYPES:
             raise AnimationProblem("%s is built in and stays as it is; save it under a new name to change it." % BUILT_TYPES[tid]["name"])
         made = anims.clean_type(raw | {"id": tid or new_id(anims.clean_name(raw.get("name")), {t["id"] for t in own})})
         if _RESERVED.fullmatch(made["id"]):
