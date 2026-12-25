@@ -10,6 +10,7 @@ import { noticeError } from './notice';
 import { pick } from './placing';
 import { onShellMounted } from './shell';
 import { S } from './strings';
+import { openWorkspace } from './workspaces';
 
 const palettes = import.meta.glob<PaletteModule>('./palette/index.ts', { eager: true });
 
@@ -25,7 +26,12 @@ commands.add({
   icon: 'search',
   group: S.group.edit,
   keys: 'Mod+F',
-  run: () => { parts?.focusSearch(); },
+  run: () => {
+    openWorkspace('build');
+    const panel = commands.get('panel.parts');
+    if (panel?.checked && !panel.checked()) panel.run();
+    parts?.focusSearch();
+  },
 });
 
 onShellMounted(({ hosts }) => {

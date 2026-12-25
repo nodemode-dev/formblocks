@@ -20,7 +20,8 @@
   --border-soft: rgba(255, 255, 255, 0.08);
   --text-primary: #f7f7f7;
   --text-secondary: #a4a4a4;
-  --text-muted: #717072;
+  --text-muted: #8f8e92;
+  --view-grid-strong: #717072;
   --text-on-accent: #ffffff;
 
   --surface-0: var(--bg-primary);
@@ -59,7 +60,8 @@
   --border-soft: rgba(70, 60, 30, 0.10);
   --text-primary: #26241d;
   --text-secondary: #4c4a40;
-  --text-muted: #8b887a;
+  --text-muted: #625f54;
+  --accent-ink: color-mix(in srgb, var(--accent-color) 45%, var(--text-primary));
 
   --surface-2: #f4f3ed;
   --line-0: color-mix(in srgb, var(--bg-primary) 80%, #000000);
@@ -73,6 +75,8 @@
   --shadow-md: 0 4px 14px rgba(96, 90, 70, 0.16);
   --shadow-window: 0 18px 48px rgba(96, 90, 70, 0.22);
 }
+
+:root[data-theme="light"] { --view-grid-strong: #8b887a; }
 
 :root {
   --space-1: 4px;
@@ -117,7 +121,8 @@
   --ctl-lg: 36px;
   --icon-sm: 14px;
   --icon: 16px;
-  --icon-lg: 18px;
+  --icon-lg: 20px;
+  --switch-w: 36px;
   --line-w: 1px;
   --hair-gap: 2px;
   --focus-w: 2px;
@@ -132,6 +137,14 @@
   --home-card-w: 208px;
   --home-pic-ratio: 8 / 5;
   --home-hero-icon: 56px;
+  --home-choice-h: 96px;
+  --guide-w: 304px;
+  --help-w: 368px;
+  --keys-w: 1160px;
+  --keys-col-w: 236px;
+  --art-green: #2f8f4e;
+  --art-blue: #2f6fc4;
+  --art-yellow: #f2c230;
   --brick-green: #237841;
   --brick-grey: #a0a5a9;
   --fs-28: 28px;
@@ -145,19 +158,59 @@
   --mark: 24px;
   --traffic-lights-w: 78px;
   --docname-w: 220px;
+  --docname-min: 96px;
+  --wsw-foot-h: 50px;
+  --touch-min: 36px;
+  --timeline-h: 256px;
+  --timeline-min: 152px;
+  --timeline-max: 60vh;
+  --timeline-names-w: 184px;
+  --scene-bottom-h: 112px;
+  --lamp-white: #ffffff;
+  --lamp-warm: #ffb46b;
+  --lamp-gold: #ffe08a;
+  --lamp-cool: #a9c4ff;
+  --lamp-pink: #ff5cc6;
+  --lamp-sky: #4cc2ff;
+  --lamp-room: #aeb2ba;
+  --lamp-night: #14151c;
+  --lamp-brick: #d8322a;
+  --manual-bottom-h: 44px;
+  --drawer-w: 328px;
+  --drawer-move: 0.18s ease;
+  --drawer-gone: 0.18s;
+  --edge-tab-w: 60px;
+  --edge-tab-h: 56px;
+  --sheet-grip-h: 18px;
+  --pp-label-w: 96px;
   --parts-w: 272px;
   --right-w: 296px;
   --viewport-min-w: 320px;
+  --tool-rail-w: 56px;
+  --tool-rail-slim: 46px;
+  --tool-rail-item: 42px;
+  --tool-rail-bare: 36px;
   --sec-head-h: 28px;
-  --colours-h: 264px;
-  --colours-min: 236px;
-  --colours-max: 432px;
+  --dp-head-h: var(--tab-h);
+  --dp-strip-w: 45px;
+  --mp-name-w: 112px;
+  --mp-large-w: 84px;
+  --mp-large-h: 72px;
+  --mp-large-icon: 28px;
+  --mp-part-w: 56px;
+  --mp-pick-part-w: 76px;
+  --mp-wsw-w: 112px;
+  --mp-pref-cell: 200px;
+  --colours-h: 236px;
+  --colours-min: 208px;
+  --colours-max: 404px;
   --swatch-step: 28px;
-  --details-h: 205px;
-  --details-min: 121px;
-  --details-max: 205px;
+  --details-h: 204px;
+  --details-min: 92px;
+  --details-max: 204px;
   --details-row-h: 28px;
-  --tabs-min: 276px;
+  --tabs-min: 244px;
+  --parts-min: 240px;
   --split-h: 6px;
   --tab-h: 32px;
   --strip-h: 40px;
@@ -181,6 +234,13 @@
   --hud-bg: color-mix(in srgb, var(--surface-2) 88%, transparent);
   --cube-size: 56px;
   --cube-room: calc(var(--cube-size) * 1.4);
+  --cube-top: 0px;
+  --cube-below: calc(var(--cube-room) + var(--space-2));
+  --bar-h: calc(var(--tool-rail-item) + var(--space-2) + var(--line-w) * 2);
+  --over-opacity: 1;
+  --touch-key: 48px;
+  --touch-key-small: 40px;
+  --touch-key-large: 60px;
   --swatch-line: color-mix(in srgb, var(--text-primary) 22%, transparent);
   --row-selected: var(--accent-color-dim);
   --row-dim: 0.45;
@@ -204,6 +264,8 @@
   --z-base: 0;
   --z-raised: 8;
   --z-hud: 20;
+  --z-drawer: 60;
+  --z-guide: 90;
   --z-chrome: 100;
   --z-menu: 200;
   --z-modal: 1000;
@@ -220,6 +282,16 @@
 :root[data-density="compact"] { --ctl-sm: 22px; --ctl-md: 24px; --ctl: 28px; --ctl-lg: 32px; --topbar-h: 36px; --doctabs-h: 28px; --status-h: 24px; --strip-h: 36px; --tab-h: 28px; --row-h: 30px; --tree-row-h: 24px; --plist-row-h: 34px; }
 :root[data-density="roomy"] { --ctl: 36px; --ctl-lg: 40px; --topbar-h: 44px; --doctabs-h: 36px; --status-h: 28px; --strip-h: 44px; --tab-h: 36px; --row-h: 40px; --tree-row-h: 32px; --plist-row-h: 46px; }
 
-:root[data-motion="reduced"] { --transition-fast: 0s; }
-@media (prefers-reduced-motion: reduce) { :root { --transition-fast: 0s; } }
+@media (pointer: coarse) {
+  :root:root {
+    --ctl-sm: var(--touch-min); --ctl-md: var(--touch-min); --ctl: var(--touch-min);
+    --topbar-h: 44px; --doctabs-h: 46px; --dp-head-h: 40px; --dp-strip-w: 49px; --strip-h: 44px;
+    --swatch-step: 40px; --step-chip-w: var(--touch-min); --tree-row-h: var(--touch-min); --details-row-h: 40px;
+    --colours-h: 296px; --colours-min: 256px; --tabs-min: 200px;
+  }
+}
+@media (pointer: coarse) and (max-height: 520px) { :root:root { --topbar-h: 40px; --doctabs-h: 36px; --strip-h: 38px; } }
+
+:root[data-motion="reduced"] { --transition-fast: 0s; --drawer-move: 0s; --drawer-gone: 0s; }
+@media (prefers-reduced-motion: reduce) { :root { --transition-fast: 0s; --drawer-move: 0s; --drawer-gone: 0s; } }
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }

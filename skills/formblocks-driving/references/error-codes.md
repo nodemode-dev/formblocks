@@ -35,7 +35,7 @@ A failed call changes nothing: the model, the selection and the history are as t
 
 ## Refusals by the person
 
-These come back only for `change` and `file` commands and for undo and redo, sent from outside the window.
+These come back only for `change`, `file` and `setting` commands and for undo and redo, sent from outside the window.
 
 | The sentence says | Why | What to do |
 | --- | --- | --- |
@@ -43,6 +43,11 @@ These come back only for `change` and `file` commands and for undo and redo, sen
 | "Nobody answered in the FormBlocks window within 90 seconds" | Nobody was looking. | Ask the person to look at the window, then send it once more. |
 | "The person has blocked outside agents in FormBlocks." | Their standing choice is `blocked`. | Stop changing the model; reading still works. |
 | "FormBlocks is not open, so nobody can allow this change." | The server is headless and the person has not allowed this program always. | Ask the person to start the app. |
+| "No FormBlocks window is open, so nobody can allow this change." | The engine runs without a window. | Ask the person to open the window. |
+| "... is outside the folders an agent may use, so nothing was asked and nothing changed." | The path is not in the open model's folder or the agent folder. | Use a folder `formblocks_folders` lists, or ask the person to save there themselves. |
+| "... already exists, and an agent never writes over a file" | The name is taken. | Choose a new name. |
+| "The arguments of this call are too long to show the person in full, so it was not asked" | An argument over 400 characters, or more than 16 of them. | Split the call. For long `ids`, select the parts with `select.set` and leave `ids` out; for an animation, save the clips first and the camera after, by `id`. |
+| "An agent opened this model, so it may not save over the person's file" | `model.save` on a model you opened. | `model.save_as` with a new name. |
 
 ## Refusals by a command
 
@@ -75,7 +80,12 @@ A command's sentence starts with the parameter it is about (`part:`, `on:`, `ids
 | "index must be from 1 to ..." or "step.goto takes a step number in index or one of first, previous, next, last in to, not both or neither." | Give exactly one of `index` and `to` (`sub-skills/step-walking/SUB-SKILL.md`). |
 | "scope is one of model, submodel, step, this_step." | `parts.list` and `parts.list_save` take those four words only. |
 | "path must end in .csv, .tsv or .txt, not ..." | `parts.list_save` writes those three kinds of file. |
-| "No FormBlocks window is open, and the engine cannot draw by itself" | `picture.save` and `picture.steps` need the window. Ask the person to open FormBlocks (`sub-skills/pictures/SUB-SKILL.md`). |
+| "No FormBlocks window is open, and the engine cannot draw by itself" | Pictures, renders, `play.*`, `manual.make`, `workspace.show` and `manual.preview` without `draw: false` need the window. Ask the person to open FormBlocks. |
+| "name: there is no light called ...; the lights are ..." | The sentence lists the names there are; use one of them. The same holds for cameras, animations and paths. |
+| "name: an animation is already called ..." | Give another name, the saved one's `id` to change it, or `replace: true` to overwrite it. |
+| "values.layout... is a whole number from ... to ..." | A manual's look has limits: read `manual.layout_options`. Nothing of the call was kept. |
+| "formats: FormDesign was not found on this computer." | Leave `formats` out or ask for `html` (`sub-skills/building-manuals/SUB-SKILL.md`). |
+| "There is nothing to export yet" | The person has saved no workspace and made no panel. |
 | "path must end in .png, not ..." or "width and height: give both, or neither" | Fix the picture's path or size. |
 | "folder is not an existing folder: ..." | `picture.steps` writes into a folder that exists; ask the person for one. |
 | "grab: ... is a use of a submodel, which has no connectors to seat by" | Move uses with `part.move` or `part.set_transform` (`sub-skills/moving-parts/SUB-SKILL.md`). |

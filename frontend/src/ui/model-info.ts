@@ -8,7 +8,7 @@ import { I } from './model-info-strings';
 import { noticeError } from './notice';
 import { runCommand } from './run';
 import { S, fill } from './strings';
-import { currentTab, onTabShown, showTab, tabHost } from './tabs';
+import { onTabShown, showTab, tabHost, tabOn } from './tabs';
 
 interface Size { studs: { across: number; deep: number }; bricks: number; plates: number; mm: { across: number; deep: number; high: number } }
 interface Missing { part: string; file: string; count: number }
@@ -192,7 +192,7 @@ tabHost('info', (host) => {
   };
 
   const refresh = (): void => {
-    if (currentTab() !== 'info' || !docStore.ready) return;
+    if (!tabOn('info') || !docStore.ready) return;
     if (want() !== loaded) void load();
   };
 
@@ -231,7 +231,7 @@ tabHost('info', (host) => {
   let planAsked = -1;
   const loadPlan = async (): Promise<void> => {
     const revision = docStore.state.revision;
-    if (currentTab() !== 'info' || revision === planAsked) return;
+    if (!tabOn('info') || revision === planAsked) return;
     planAsked = revision;
     try {
       const got = await api.run('plan.get');
@@ -247,9 +247,8 @@ tabHost('info', (host) => {
     refresh();
     void loadPlan();
   });
-  onTabShown((tab) => { if (tab === 'info') void loadPlan(); });
   library.onChange(() => refresh());
-  onTabShown((tab) => { if (tab === 'info') refresh(); });
+  onTabShown('info', () => { void loadPlan(); refresh(); });
   paint();
   refresh();
 });

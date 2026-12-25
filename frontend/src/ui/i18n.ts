@@ -52,6 +52,11 @@ export function t(english: string): string {
   return base === undefined ? english : `${base}${tail}`;
 }
 
+/** The engine's own things, such as animation types and manual styles, with their names and descriptions translated. What
+ *  `theirs` picks out was named by the person and stays as it is. */
+export const translated = <T extends { name: string; description?: string }>(list: readonly T[], theirs: (x: T) => boolean = () => false): T[] =>
+  list.map((x) => (theirs(x) ? x : { ...x, name: t(x.name), ...(x.description === undefined ? {} : { description: t(x.description) }) }));
+
 /** Every string inside `strings` (nested objects and arrays) replaced in place by its translation. Run once at start,
  *  before any module reads the strings, so each part of the interface is built in the chosen language. */
 export function translateStrings(strings: object): void {

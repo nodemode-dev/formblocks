@@ -1,0 +1,4 @@
+mpdecimal is linked into Python's decimal module.
+Release: https://www.bytereef.org/software/mpdecimal/releases/mpdecimal-4.0.0.tar.gz
+Files:
+  COPYRIGHT.txt: COPYRIGHT.txt in that archive

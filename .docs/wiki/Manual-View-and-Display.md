@@ -1,41 +1,65 @@
 # Manual: View and Display
 
-Changing the view never changes the model. Full text: `docs/MANUAL.md`, "Display: styles, background, highlight and lighting" and the sections after it.
+How to look at your model from any side, and how it is drawn. Changing the view never changes the model.
 
 ## Moving the camera
 
 | Do | What happens |
 |---|---|
-| Right drag, or Alt with left drag | Orbit |
-| Shift with right drag, Alt Shift with left drag, or middle drag | Pan |
-| Wheel | Zoom towards the pointer (Ctrl for faster) |
-| Two-finger scroll on a trackpad | Orbit; with Shift, pan |
-| Middle click | Centre the view on that point |
-| F, Shift+F | Fit every visible part, fit the selection |
-| Alt+1 to Alt+6, Alt+0 | Front, back, left, right, top, bottom, corner view |
-| P | Perspective or orthographic |
+| Right drag, or Alt with left drag | Turns the view |
+| Middle drag, or Shift with right drag | Slides the view |
+| Wheel | Zooms towards the pointer (Ctrl for faster) |
+| Two-finger scroll on a trackpad | Turns the view; with Shift, slides it |
+| Middle click | Puts that point in the middle |
+| F, Shift+F | Shows the whole model, shows only what is selected |
+| Alt+1 to Alt+6, Alt+0 | Front, back, left, right, top, bottom, corner |
+| P | With or without perspective |
 
-The **view cube** at the top right turns with the camera; click a face, edge or corner to look from there. **Single View** (Alt+7), **Quad View** (Alt+8), **Split Horizontal** (Alt+9) and **Split Vertical** show several views. The **view menu** at the bottom right lists the preset views, Fit, projection, your saved views with **Save this view**, and the snap, overlap and fade switches. Saved views are kept in the `.fblk` file. **Clear View** (Ctrl+\) hides both side columns.
+**Lost the model?** Press **F**.
 
-## The Display panel (D)
+Click a side, edge or corner of the **view cube** at the top right to look from there.
 
-- **Style**: Edges, Shaded, Flat, Wireframe (W), See-through (X); E toggles edge lines.
-- **Background**: the theme's, White, Solid or Gradient.
-- **Selection**: Tint, Outline or Off.
-- **Lighting**: Studio, Bright or Dramatic.
-- **Ground**: Grid and Axes.
-- **Surfaces**: Smooth shading of curved parts.
+By finger: push the round stick to turn the view, drag two fingers to slide it, and pinch to zoom.
 
-**More settings** (or View, **3D Space Settings**) opens Preferences, **3D space**: gradient bottom, edge line colour, light strength 50 to 200%, grid colour, strength and stronger lines every 4, 8, 10, 16, 32 or 48 studs, a solid ground, the view cube, projection and field of view.
+The buttons named below stand at the bottom right of the view. On a phone they stand under the cube, and the choice of several views is in the menu of the last one. You can move them all · see [[Manual-Workspace]], "Move the buttons over the view".
 
-## The realistic viewport (since 0.26.0)
+## Several views at once
 
-**Realistic Viewport** (View menu, the Display panel, or Preferences, 3D space) adds soft contact shadows, light from a built-in studio environment, a soft shadow on the ground, and plastic, transparent, chrome, metallic, pearl and rubber surfaces, in low, medium or high quality (**Realistic quality**). It is off by default for building speed. It has been run on a software renderer only.
+The four small buttons at the bottom right show one view, four views, two views one above the other, or two side by side (Alt+7 to Alt+9).
+
+## Keep a view
+
+Press the button at the bottom right corner of the view and choose **Add camera from this view**. The camera is saved with the model and stands in that same menu. The **Scene** workspace shows a picture of each · see [[Manual-Lights-and-Cameras]].
+
+## Change how the model is drawn
+
+Press **D**, or the round half-filled button at the bottom right.
+
+| Setting | Choices |
+|---|---|
+| **Style** | **Edges**, **Shaded**, **Flat**, **Wireframe** (W), **See-through** (X). E turns the edge lines on and off |
+| **Background** | The theme's, white, one colour or a gradient |
+| **Selection** | How selected parts show: **Tint**, **Outline** or **Off** |
+| **Lighting** | **Studio**, **Bright** or **Dramatic** |
+| **Ground** | The **Grid** and the **Axes** |
+| **Surfaces** | **Smooth** curves, and **Realistic** |
+
+**Realistic** adds shadows, reflections and real materials such as chrome and rubber. It is slower, so turn it off while you build.
+
+**More settings** opens Preferences, **3D space**, with the colours of the grid and the edges, a solid ground, and more. **Reset display** puts everything back.
+
+For lights of your own, use the **Scene** workspace · see [[Manual-Lights-and-Cameras]].
 
 ## Steps and submodels in the view
 
-Earlier steps are drawn faded (**Dim Earlier Steps**). **Set Step Camera** (Shift+C) gives the shown step its own camera. **Show Submodel Alone** (Shift+O) hides the rest while you edit a submodel.
+- Earlier steps are drawn faded. **Dim Earlier Steps** in the **Step** menu turns that off.
+- **Keep This View for the Step** (Shift+C) gives the step shown a view of its own. The view goes there whenever you show the step.
+- **Show Submodel Alone** (Shift+O) hides the rest while you edit a submodel.
+
+## More room
+
+**Clear View** (Ctrl+\) hides both side columns, and brings them back. To hide other things on the view · see [[Manual-Workspace]].
 
 ## Related
 
-[[User-Manual]] · [[Manual-Manuals-Pictures-and-Play]] · [[Manual-Settings]]
+[[User-Manual]] · [[Manual-Lights-and-Cameras]] · [[Manual-Manuals-Pictures-and-Play]] · [[Manual-Settings]]

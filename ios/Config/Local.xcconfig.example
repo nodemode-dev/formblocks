@@ -1,0 +1,7 @@
+// Copy this file to Local.xcconfig in the same folder and put your own two values in it.
+//
+// DEVELOPMENT_TEAM: your Team ID, ten letters and digits. docs/ios/BUILD.md says where to find it.
+// PRODUCT_BUNDLE_IDENTIFIER: a name only you use, in small letters, digits and dots.
+
+DEVELOPMENT_TEAM = ABCDE12345
+PRODUCT_BUNDLE_IDENTIFIER = com.example.formblocks

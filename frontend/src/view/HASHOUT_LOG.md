@@ -2,6 +2,77 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Paths drawn and edited in the view · 0.32.0 (scene-tool.ts, path-edit.ts, path-marks.ts, path-make.ts, path-window.ts, move-handles.ts, gestures.ts, index.ts)
+
+- `scene-tool.ts` is the one place for things drawn over the model and worked by hand. Each has a scene of its own, rendered after the model with the same depth, so pictures, renders and thumbnails, which draw the model's scene, cannot hold it. A tool that `leads` turns a plain drag into orbiting and rests the parts' handles.
+- The view's near and far limits are fitted to the model; a path lies far outside it, so tools may widen the box they are fitted to.
+- `MoveHandles` takes an own `port`, so the same arrows move something that is not a part, without touching the selection's.
+- The line is drawn twice: solid where it is in front, faint through the model.
+- An unmoved press on a handle was swallowed; tools need it as a tap.
+- The small window draws the model a second time only when its own camera or the model changed; while the person orbits, the last picture is shown again. The test is that the view moved since the last frame.
+- Looking through a path ends when the view is no longer where the path put it, whatever moved it.
+
+## Camera paths and moves as functions of time · 0.32.0 (ease.ts, path-curve.ts, camera-track.ts)
+
+- The curve through a path's points is centripetal, since even spacing loops and swings wide where two points lie close together. The spacing counts the target's own way too, so a camera that turns on the spot has a curve.
+- A table of the way flown turns time into place. On a steady path the way grows evenly; on a timed one it follows a curve through the points' times that never runs backward, so a point repeated later is a pause and the camera eases into it. Turning on the spot counts as way, else a steady path would skip it.
+- A camera that passes right over what it looks at would turn half round in one frame, since "up" flips there. In that stretch only, the heading is spread over the whole steep part. Elsewhere "up" is exact, so a spiral that ends high does not sway.
+- Moves glide into each other as heading, tilt, distance and roll about a gliding target, not as two places on a line: a camera going from the front to the back passes round the model, never through it. The way round is chosen at the middle of the glide, so it cannot change sides half way.
+- The move before keeps rolling for a moment into the glide. Held still at its end, it stopped the camera in one frame at the join.
+- A flat view and a deep one meet through a 10 degree lens at the same picture size; the switch itself is not seen.
+- Measured on made-up chains at 60 frames a second: no jump in place, direction or up at any join, 3.5 microseconds a call.
+## The model's lights, shadows, scene settings and the camera's frame · 0.33.0 (scene-lights.ts, scene-link.ts, scene-floor.ts, soft-shadows.ts, backdrop.ts, trace-lights.ts, frame-guide.ts, lights.ts, materials.ts, realistic.ts, picture.ts, path-trace.ts, camera.ts, index.ts, extras.ts, player.ts)
+
+- One `SceneLights` holds the lights for every way of drawing, so the view, the Realistic Viewport and pictures cannot disagree; Render Image reads the same numbers through `lampOf`. An untouched model never enters that code: 12 pictures (five styles in the view and in `picture.save`, realistic, rendered) are the same byte for byte before and after.
+- Shadow maps are drawn again only when the model or a light changes, not when the camera moves: the lights stand still in the model. Four lights cast at most (two with a finger as the pointer), because each map is one more drawing of the model and one more texture of the 16 a shader may read; a point light draws six sides and counts as two. The rest light without a shadow and are named in `report()`.
+- The library's soft shadow takes 5 samples, grainy once it is wider than a few texels. `soft-shadows.ts` adds a 24 sample way for radii over 6 to its shader text, before any shader is built. If a later version of the library words that text differently nothing is added and the shadows are only grainier.
+- See-through parts let light through: `onBeforeShadow` turns the depth write off for their part of the mesh. A part's shadow is drawn from its back faces, so a wide blur does not darken the faces turned to the light.
+- The floor is not a plain shadow catcher: with several lights a catcher multiplies the shadows and forgets which light is strong. It works out the light that arrives with and without shadows, darkens the background by that ratio and adds the glow of point and spot lights. A light background gets shadows only, since adding light would wash it out.
+- Blending on the screen happens in sRGB, in a picture's target in linear light. The floor shader asks which one it is drawing to and answers for each.
+- The Flat style and manual pictures ignore the scene: they are even light by definition.
+- Edge lines are not lit, so in a dark scene they glowed. One uniform dims them with the light on the model; it is 1 without scene lights.
+- The backgrounds are one gradient texture over the whole picture. A large picture is drawn in tiles, so each tile shows its own part of it (`tileBackdrop`), and with a frame shown the gradient sits inside the frame as it will in the picture.
+- Over a scene background the grid takes quiet colours made from that background (`gridOver`), and the lines keep the canvas opaque (`Ground.setInk` with `whole`). Without that the canvas is partly see-through along the grid, so a light theme's white page shines through as thick white lines. The person's own backgrounds still have that fault, since an untouched model must draw as before 0.33.0.
+- In Wireframe two builds of the same code can differ by 246 pixels on the house: edge lines of touching parts lie on each other, and the part that loaded last wins. The build before this one does the same.
+- The frame widens what the view shows (`CameraRig.setRoom`) without touching the lens, so `camera.get`, the reported pose and the pictures stay what they were.
+- Render Image picks one light per bounce by how much it could add there, so 8 lights are no noisier than 2 and cost one shadow ray.
+## Lights and cameras as things in the view · 0.33.0 (scene-objects.ts, move-handles.ts, camera.ts, index.ts, ../styles/scene-marks.css)
+
+- The badges are buttons over the canvas, not sprites in the scene: sharp at every size, constant on screen, named for a screen reader, with a finger's reach, and never in a picture, a video or a thumbnail, which read the WebGL canvas. They are children of the pointer surface, so the wheel and a right drag on a badge still turn and zoom the view; only a left press is kept.
+- What shows direction (cone, pyramid, rays, aim line) is in the scene, so parts cover it as they should. The shapes are unit shapes and only their matrices change, so nothing is uploaded while the view turns. The group is on the picture's `hide` list.
+- A light is usually outside a view fitted to the model, so its badge waits at the edge, smaller, on the side where the light is. Cameras do not, up to a hundred would crowd the edge; the chosen one does.
+- `MoveHandles` takes `own` so a second set of arrows can move something that is not parts, without the turn dial, the grid step or the port of the first set. Gestures tell the sets apart by the index (100 and up).
+- Dragging a badge moves it in the plane that faces the eye, the one movement that keeps it under the pointer. Dragging the aim mark takes the surface under the pointer, so one drops it on the part to light.
+- `CameraRig.blocked` stops turning, panning and zooming by hand while a camera is looked through; moves by a command still work, and the window then ends the look.
+## A model without a saved camera is framed whole, once · 0.35.0 (index.ts)
+
+- The first fit waited for the part shapes only, but a shape is hung in the scene when the colour table is there too. With a late table the box was made of bare part origins, so a model opened close and cropped. It waits for `model.ready()` now, which is both.
+- The last picture stays until the camera is set, for at most 0.9 seconds, so a model does not appear in the old camera and then jump. After that it is drawn framed by its part origins plus 40 LDU, near enough that the last fit is hardly seen.
+- A resize ends the wait, because it empties the canvas.
+
+## The stick by time, handles in any size, room for a finger · 0.30.0 (issue 43: joystick.ts, touch-hub.ts, handle-fit.ts, move-handles.ts, turn-dial.ts, turn-wire.ts, gestures.ts, index.ts, viewport.css)
+
+- The stick turned 6 pixels of orbit a frame, so a 120 Hz screen turned twice as fast as a 60 Hz one. It is now 0.36 pixels a millisecond, the same at 60 Hz; a frame longer than 100 ms counts as 100, so the view does not jump after a stall.
+- `touch-hub.ts` holds the sizes and speeds the window sets, so the view reads no settings. A change resizes the handles in place.
+- `handle-fit.ts` finds one factor by halving, for the arrows and rings together so their proportions stay, in `draw()` because every camera move changes it. It does not run while a handle is held: the drag's pixels to units are fixed at the press.
+- With 22 pixels of reach a finger could never take a square, which lies about that far from two arrows. Beyond a mouse's reach the nearest of arrow, square and ring wins; within it the arrow wins as before.
+- A press on a ring or an arrow used to swallow a tap. With a finger's reach that would block every part beside the dial, so an unmoved finger press over a part selects it.
+- `.fb-view-host` is a size container, so the touch rules follow the view's own size and not the window's. Left offsets start from `--rail-w`, the tool rail's width.
+## Play Build: holds, real see-through and the kinds redone · 0.31.0 (issue 45: play.ts, play-kinds.ts, play-tools.ts, player.ts, materials.ts, batch.ts, model-scene.ts, realistic.ts, index.ts, picture.ts, extras.ts)
+
+- The end hold was 0.8 s of plan time, so speed divided it (0.08 s of finished model at 4 times), and the recorder stopped in the tick that drew the last frame. Holds are now the player's, in real seconds, outside the plan: `runLength` and `planTime` turn a clock into plan time, a plan ends when its last part stands, and the tick stops exactly on that moment so a slow frame cannot eat into the hold. While recording, held frames are redrawn because a canvas stream only sends a frame when the canvas changes; the recorder starts after the first frame is drawn (the stream would otherwise begin with the canvas as it was, selection and all) and stops 120 ms after the last. While recording, the hold begins two ticks after the finished pose is set, because the draw follows the tick and a slow computer lost that time from the hold.
+- Fading by mixing toward the theme's background only works over the theme's background. `PlayState.opacity` is alpha instead. Each fading part is a batch of its own with three draws: its depth alone, its faces, its edges, all by alpha, and `ModelScene.arrange` orders those batches far to near before every render (`scene.onBeforeRender`, so panes, pictures and the Realistic Viewport are all covered). The depth draw hides a part's own inside; the order lets fading parts be seen through each other. The depth draw uses the same shader program as the faces so the two depths are equal to the bit.
+- Tried on paper and left: alpha to coverage with a dither (five levels at four samples, grainy in a recording), and depth peeling (shows the tubes inside every brick). Past 400 fading parts one instanced batch per part and colour is used, all depths first: cheaper, and the parts then hide each other instead of blending. When nothing fades no such batch exists and nothing is drawn or uploaded for it; `setPlay(null)` disposes them.
+- Fading batches share geometry through `sharedGeometry`, so 95 parts coming and going do not build 95 colour buffers. See-through LDraw colours join the ordered parts during play, without the depth draw, as they are drawn otherwise.
+- In the Realistic Viewport a fading part casts a shadow through a depth material that drops texels by an even pattern; the soft shadow filter smooths it.
+- `PlayState.outline` draws the part where it belongs as edges over a depth draw of all outlines, so it reads as a line drawing and not a tangle. Outlines are drawn last: before the fading parts their depth would hide them.
+- `playReach` gives the camera's near plane the whole space the parts travel, and `visibleBox` is the finished model while playing, so nothing is clipped and the shadow's frame does not breathe.
+- `liftOrder` takes a part off only when nothing stands over it (bounds, studs allowed for). It looks at every pair, so above 1500 parts it goes by layers.
+- `heldInView` samples 40 moments, asks `posedAround` for the least pull-back that holds every part and softens the result. Framing only the widest moment and easing home cut the last parts off.
+- Macro followed one part at a time for 1.05 s, 100 s for 95 parts, from inside walls. It now follows a weighted middle of the parts arriving, for at most 40 s, from a side no standing part blocks (`clearWays`).
+- `index.ts` keeps `marks`, the objects that are for editing only. They are hidden while playing and in pictures; a new kind of mark belongs in that list.
+- `play.ts` stays the seam. `Player.start`, `record`, `info` and `framePose` take a kind or any function that makes a `PlayPlan`.
+
 ## Outlines stay on in Play Build, and Pace goes by what the person sees move · 0.26.0 (issue 33: pace.ts, index.ts, model-scene.ts, batch.ts)
 
 - Pace (0.4.0) hid every edge and optional line while the camera moved and frames were slower than 60 ms, and it read motion from `camera.matrixWorld`. In Play Build every frame changes the model, the bounds are refitted, and `CameraRig.apply` backs an orthographic camera off by the bounding sphere, so a part that grew the bounds moved the camera along its own line of sight: the picture stayed still, Pace saw motion, and the outlines went off and on every few hundred milliseconds (the issue's recording). Orbit and macro, which move the camera, lost their outlines for the whole animation. Pace now compares the rig's turn, focus point, distance, projection and field of view, which a refit does not change, and never hides lines while the model is playing. It keeps whether lines were shown before it hid them, so it no longer turns edges on in the Shaded style when it settles. Measured headless under 6x CPU on a 240-part stand-in whose bounds grow with each part: frames with every outline went from 29 of 272 to 357 of 357 (orthographic spiral) and from 2 of 99 to 88 of 88 (orbit); a slow right-drag orbit outside playback still hides and restores the lines. (pace.ts was written whole for this, against the single-region rule; its diff is 29 lines added and 5 removed in a 44-line file, the old lines kept.)

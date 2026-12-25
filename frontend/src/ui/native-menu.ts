@@ -1,6 +1,6 @@
 import { commands, type WindowCommand } from './commands';
 import { anyDialogOpen } from './dialogs';
-import { areaCommands, menuAreas } from './menu';
+import { arranged, menuAreas, type Row } from './menu-order';
 import { S } from './strings';
 
 const NAMES: Record<string, string> = { Mod: 'CmdOrCtrl', Alt: 'Alt', Shift: 'Shift', Plus: 'Plus', '=': '=', '-': '-', '[': '[', ']': ']', ',': ',', '.': '.', '/': '/', ';': ';', "'": "'", '\\': '\\', '`': '`', Delete: 'Delete', Backspace: 'Backspace', Escape: 'Escape', Enter: 'Enter', Tab: 'Tab', Space: 'Space', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown' };
@@ -51,7 +51,8 @@ export class NativeMenus {
   }
 
   private signature(): string {
-    return JSON.stringify(menuAreas().map((a) => areaCommands(a).map((c) => [c.id, c.title, c.keys ?? ''])));
+    const line = (c: WindowCommand): string[] => [c.id, c.title, c.keys ?? ''];
+    return JSON.stringify(menuAreas().map((a) => arranged(a).map((r) => (r.kind === 'command' ? line(r.cmd) : r.kind === 'fold' ? [r.id, r.name, r.rows.map(line)] : r.id))));
   }
 
   async build(): Promise<void> {
@@ -76,6 +77,11 @@ export class NativeMenus {
         items.push({ id: cmd.id, item });
         return item;
       };
+      const place = async (row: Row): Promise<unknown> => {
+        if (row.kind === 'rule') return sep();
+        if (row.kind === 'command') return row.cmd.id === 'prefs.open' ? null : make(row.cmd);
+        return api.Submenu.new({ text: row.name, items: await Promise.all(row.rows.map(make)) as never[] });
+      };
       const prefs = commands.get('prefs.open');
       const top: unknown[] = [await api.Submenu.new({ text: S.app, items: [
         await api.PredefinedMenuItem.new({ item: { About: { name: S.app, copyright: 'Copyright 2026 NodeAgentc, Inc.', license: 'Apache-2.0' } }, text: `${S.native.about} ${S.app}` }),
@@ -92,8 +98,7 @@ export class NativeMenus {
       ] as never[] })];
       let help: { setAsHelpMenuForNSApp(): Promise<void> } | null = null;
       for (const area of menuAreas()) {
-        const own = areaCommands(area).filter((c) => c.id !== 'prefs.open');
-        const list = (await Promise.all(own.map(make))).filter(Boolean);
+        const list = (await Promise.all(arranged(area).map(place))).filter(Boolean);
         if (area === S.group.window) {
           const win = await api.Submenu.new({ text: area, items: [
             await api.PredefinedMenuItem.new({ item: 'Minimize' }),

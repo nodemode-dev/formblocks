@@ -56,6 +56,14 @@ class Engine(private val context: Context) {
         }
     }
 
+    /** The document start script that keeps the window's own settings across starts; a new one for each web view. */
+    fun windowScript(done: (String) -> Unit) {
+        worker.execute {
+            val script = runCatching { Python.getInstance().getModule(MODULE).callAttr("window_script").toString() }.getOrDefault("")
+            main.post { done(script) }
+        }
+    }
+
     fun stop() {
         EngineProvider.clear()
         worker.execute { runCatching { Python.getInstance().getModule(MODULE).callAttr("stop") } }

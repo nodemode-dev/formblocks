@@ -1,17 +1,17 @@
 import '../styles/render.css';
-import { askSave, inDesktop } from '../io/dialog';
-import { baseName } from '../io/recent';
+import { askSave, canAsk, savedAt, systemPlaces } from '../io/dialog';
 import { settings } from '../io/settings';
 import { viewExtras } from '../view/extras';
 import { SAMPLES_MAX, TraceCancelled, type TraceProgress, type TraceSpec } from '../view/path-trace';
-import { commands, keyLabel, type WindowCommand } from './commands';
+import { awake } from './awake';
+import { commands, type WindowCommand } from './commands';
 import { Dialog } from './dialogs';
 import { displayNow, setDisplay } from './display';
 import { docStore } from './doc-store';
 import { el, q, setDisabled, setHidden, setText } from './dom';
 import { icon } from './icons';
 import { notice, noticeError } from './notice';
-import { SIDE_MAX, SIDE_MIN, writePicture, type PictureSpec } from './picture-core';
+import { SIDE_MAX, SIDE_MIN, inShape, pictureEye, writePicture, type PictureSpec } from './picture-core';
 import { R } from './render-strings';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
@@ -44,7 +44,7 @@ export async function renderView(spec: TraceSpec): Promise<Blob> {
   jobs.push(job);
   if (jobs.length === 1) shown({ done: 0, of: spec.samples });
   try {
-    return await extras.render(spec, (p) => { current = job; shown(p); }, job.signal);
+    return await awake(() => extras.render(spec, (p) => { current = job; shown(p); }, job.signal));
   } finally {
     jobs.splice(jobs.indexOf(job), 1);
     if (current === job) current = null;
@@ -83,7 +83,8 @@ class RenderDialog extends Dialog {
     q(groundRow, '.ui-pic-switch').append(this.ground, el(`<span>${R.ground}</span>`));
     const file = el(`<div class="ui-pic-row"><span class="ui-pic-label">${R.file}</span><div class="ui-pic-file"></div></div>`);
     q(file, '.ui-pic-file').append(this.path, this.choose);
-    setHidden(this.choose, !inDesktop());
+    setHidden(this.choose, !canAsk());
+    setHidden(file, systemPlaces());
     this.body.append(size, count, this.backgrounds, groundRow, file, this.note);
     const cancel = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.cancel}</button>`);
     this.foot.append(cancel, this.go);
@@ -96,13 +97,14 @@ class RenderDialog extends Dialog {
 
   show(): void {
     const d = displayNow();
-    this.width.value = String(d.render_width);
-    this.height.value = String(d.render_height);
+    const size = inShape({ width: d.render_width, height: d.render_height });
+    this.width.value = String(size.width);
+    this.height.value = String(size.height);
     this.samples.value = String(d.render_samples);
     const bg = this.backgrounds.querySelector<HTMLInputElement>(`input[value="${this.background() || 'scene'}"]`);
     if (bg) bg.checked = true;
     if (!this.ground.dataset.set) { this.ground.checked = true; this.ground.dataset.set = '1'; }
-    if (!this.path.value || this.path.dataset.auto === '1') {
+    if (!systemPlaces() && (!this.path.value || this.path.dataset.auto === '1')) {
       this.path.value = suggested();
       this.path.dataset.auto = '1';
     }
@@ -143,7 +145,11 @@ class RenderDialog extends Dialog {
     const v = this.values();
     if (!v) return;
     let path = this.path.value.trim();
-    if (!path && inDesktop()) {
+    if (systemPlaces()) {
+      const asked = await askSave(R.title, [{ name: 'PNG', extensions: ['png'] }], suggested() || undefined);
+      if (asked.kind !== 'path') return;
+      path = asked.path;
+    } else if (!path && canAsk()) {
       await this.chooseFile();
       path = this.path.value.trim();
     }
@@ -155,13 +161,16 @@ class RenderDialog extends Dialog {
     if (!/\.png$/i.test(path)) path = `${path}.png`;
     this.path.dataset.auto = '0';
     const d = displayNow();
-    if (d.render_width !== v.width || d.render_height !== v.height || d.render_samples !== v.samples) setDisplay({ render_width: v.width, render_height: v.height, render_samples: v.samples });
-    const spec: TraceSpec = { ...v, background: this.background() || 'scene', ground: this.ground.checked, view: 'current' };
+    const eye = pictureEye();
+    if (eye?.ratio) {
+      if (d.render_samples !== v.samples) setDisplay({ render_samples: v.samples });
+    } else if (d.render_width !== v.width || d.render_height !== v.height || d.render_samples !== v.samples) setDisplay({ render_width: v.width, render_height: v.height, render_samples: v.samples });
+    const spec: TraceSpec = { ...v, background: this.background() || 'scene', ground: this.ground.checked, view: 'current', pose: eye?.pose ?? null };
     this.close();
     try {
       const blob = await renderView(spec);
-      const done = await writePicture(blob, path);
-      notice(fill(R.saved, { name: baseName(done.written) }), 'ok');
+      await writePicture(blob, path);
+      notice(fill(R.saved, { name: await savedAt(path) }), 'ok');
     } catch (err) {
       if (err instanceof TraceCancelled) notice(R.cancelled, 'info');
       else noticeError(err);
@@ -188,10 +197,6 @@ commands.add(renderCmd, {
 });
 
 onShellMounted(({ hosts }) => {
-  const b = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="file.render">${icon('render')}</button>`);
-  b.title = renderCmd.keys ? `${renderCmd.title} · ${keyLabel(renderCmd.keys)}` : renderCmd.title;
-  b.setAttribute('aria-label', renderCmd.title);
-  hosts.fileTools.append(b);
   const root = el(`<div class="ui-render-strip" role="status" aria-live="polite" hidden><span class="ui-render-text"></span><span class="ui-render-bar"><span class="ui-render-fill"></span></span><button class="ui-btn ui-render-stop" type="button">${R.cancel}</button></div>`);
   const stop = q<HTMLButtonElement>(root, '.ui-render-stop');
   strip = { root, text: q(root, '.ui-render-text'), fill: q(root, '.ui-render-fill'), stop };

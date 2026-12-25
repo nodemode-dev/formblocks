@@ -1,0 +1,2 @@
+.ui-pref-fd { min-height: calc(var(--fs-11) * var(--lh) * 2); margin-top: var(--space-1); overflow-wrap: anywhere; }
+.ui-pref-fd.is-bad { color: var(--warn); }

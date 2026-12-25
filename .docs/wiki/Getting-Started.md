@@ -8,6 +8,7 @@ There are two ways to use FormBlocks: install the desktop app, or run the engine
 |---|---|
 | macOS, Windows, Linux | The README's Download table (`https://formai.tools/get/formblocks/<platform>`), or the FormBlocks releases on formcompiler |
 | Android 14 or later, 64-bit Arm | The `formblocks-<version>-android-arm64.apk` asset of the release, when formcompiler's experimental Android extra produced one · see [[Android]] |
+| iPhone and iPad, iOS or iPadOS 17 or newer | No download: a person builds it on a Mac with `./formblocks ios` · see [[Manual-iPhone-and-iPad]] and, for developers, [[iOS]] |
 
 The app needs a webview with WebGL 2. Updates come through FormPortal or a new download.
 

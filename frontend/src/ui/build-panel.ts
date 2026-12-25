@@ -10,6 +10,7 @@ import { heldPick } from './placing';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
+import { onWorkspace, openWorkspace, workspace } from './workspaces';
 
 type Tab = 'array' | 'stack' | 'chain' | 'wall' | 'check';
 type Mode = 'line' | 'grid' | 'ring';
@@ -182,7 +183,11 @@ ${seg('tab', TABS.map((t) => [t, B.tabs[t]]))}
     }
     soon();
   };
-  opener = (t?: Tab) => show(t ? true : !open, t);
+  opener = (t?: Tab) => {
+    if (workspace() !== 'build') openWorkspace('build');
+    show(t ? true : !open, t);
+  };
+  onWorkspace((id) => { if (open && id !== 'build') show(false); });
 
   panel.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('.ui-build-opt');
@@ -220,9 +225,9 @@ ${seg('tab', TABS.map((t) => [t, B.tabs[t]]))}
 
 commands.add(
   { id: 'build.panel', title: B.title, summary: B.summary, group: S.group.edit, icon: 'build', keys: 'Shift+B', run: () => opener?.() },
-  { id: 'build.arrayTool', title: B.cmd.array, summary: B.cmdSummary.array, group: S.group.edit, icon: 'build', run: () => opener?.('array') },
-  { id: 'build.stackTool', title: B.cmd.stack, summary: B.cmdSummary.stack, group: S.group.edit, icon: 'build', run: () => opener?.('stack') },
-  { id: 'build.chainTool', title: B.cmd.chain, summary: B.cmdSummary.chain, group: S.group.edit, icon: 'build', run: () => opener?.('chain') },
-  { id: 'build.wallTool', title: B.cmd.wall, summary: B.cmdSummary.wall, group: S.group.edit, icon: 'build', run: () => opener?.('wall') },
-  { id: 'build.checkTool', title: B.cmd.check, summary: B.cmdSummary.check, group: S.group.edit, icon: 'build', run: () => opener?.('check') },
+  { id: 'build.arrayTool', title: B.cmd.array, summary: B.cmdSummary.array, group: S.group.edit, icon: 'array', run: () => opener?.('array') },
+  { id: 'build.stackTool', title: B.cmd.stack, summary: B.cmdSummary.stack, group: S.group.edit, icon: 'stack', run: () => opener?.('stack') },
+  { id: 'build.chainTool', title: B.cmd.chain, summary: B.cmdSummary.chain, group: S.group.edit, icon: 'chain', run: () => opener?.('chain') },
+  { id: 'build.wallTool', title: B.cmd.wall, summary: B.cmdSummary.wall, group: S.group.edit, icon: 'wall', run: () => opener?.('wall') },
+  { id: 'build.checkTool', title: B.cmd.check, summary: B.cmdSummary.check, group: S.group.edit, icon: 'checkModel', run: () => opener?.('check') },
 );

@@ -1,0 +1,49 @@
+name: ios
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: XcodeGen
+        run: command -v xcodegen || brew install xcodegen
+      - name: Install the window's packages
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Put the app together
+        run: setup/ios --no-open
+      - name: Build it for a device, unsigned
+        run: |
+          xcodebuild -version
+          xcodebuild build -project ios/FormBlocks.xcodeproj -scheme FormBlocks -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ios" CODE_SIGNING_ALLOWED=NO
+      - name: Look inside the app
+        run: |
+          app="$RUNNER_TEMP/ios/Build/Products/Release-iphoneos/FormBlocks.app"
+          for part in Info.plist shell.js Assets.car PrivacyInfo.xcprivacy app/formblocks_ios.py app/formblocks_dist/index.html \
+            app_packages/numpy Frameworks/Python.framework python/lib; do
+            [ -e "$app/$part" ] || { echo "missing in the app: $part"; exit 1; }
+          done
+          if find "$app" -name '*.so' | grep .; then echo "these must be frameworks"; exit 1; fi
+          du -sh "$app"

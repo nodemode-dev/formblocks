@@ -1,44 +1,45 @@
 # The window in short
 
-The full walk through is `docs/MANUAL.md` in the repository. This page is the map: what the window has, where to find it, and the keys that matter most. Everything here was seen working in the running window.
+This page is the map of the window: what is where, and which page says more. Every panel can be moved · see [[Manual-Workspace]].
 
-## Where things are
+## The top bar
 
-- **Left:** the parts palette. Type to search; `brick 2 x 4` puts 3001 first.
-- **Middle:** the 3D view, the step strip under it, and the status bar at the bottom with the switches **Snap**, the grid step, the **angle step**, **Overlap** and **Nested**.
-- **Right:** three sections that fold to their headers. **Colours** at the top; the tabs **Model**, **Steps**, **Parts** and **Info** in the middle, which take whatever height the others leave; **Details** at the bottom. Drag a divider to change a height, double-click it to put it back, click a header to fold a section, and use Reset Right Column in Search Commands (Ctrl+K) to go back to the first layout. Heights and folds are kept from one start to the next.
+From left to right:
 
-## Tools, hiding and menus
+- **The menus:** File, Edit, View, Select, Model, Step, Window and Help, each with its commands and their keys. A row with a small arrow, such as Move or Turn in Edit, unfolds more commands under itself. F10 opens the first menu, and letters you type in an open menu jump to a row. On a Mac, in the desktop app, they are in the menu bar at the top of the screen.
+- **New**, **Open** and **Save**, then Undo and Redo.
+- **The workspaces:** **Build**, **Scene**, **Animate** and **Manual**. The small arrow after them has your own workspaces and what shows on the view.
+- **Share:** everything you can make from the model · see [[Manual-Manuals-Pictures-and-Play]].
+- **The small buttons:** Clear View, Search Commands (Ctrl+K), light or dark, the agent dock, help (F1) and the Settings gear.
 
-- **Menu bar (since 0.20.0):** File, Edit, View, Select, Model, Step, Window and Help, each listing its commands in groups with their keys. Alt goes to the bar, F10 opens the first menu, Alt with a menu's first letter opens it (Alt+H stays with the hide command), and letters typed in an open menu jump to a row. Search Commands (Ctrl+K) finds any command, the window's and the engine's. On macOS in the desktop app the menus are in the system menu bar; on Linux and Windows FormBlocks draws its own titlebar with the menus and window buttons.
-- **Tabs and Home (since 0.21.0):** a tab per open model (Ctrl+T, up to 24), each with its own undo; the house button or Ctrl+Shift+H opens Home with recent models, starters and examples. The arrow on Home's side panel hides and shows it; drag the panel's edge to resize it.
-- **Top bar:** beside the file buttons sits a row of tool buttons: Stamp (C), Brush (B), Sampler (I), Move Handles (M), Pivot Tool (J), Hide Tool (K) and Next Pick Mode (Q). Below 1152 pixels wide the row folds into one Tools button with the same list.
-- **Hide tool:** press K, then click parts or drag a box to hide what it touches; K, V or Esc stops. **Show all (n)** at the viewport's top right brings them all back. A `.fblk` file keeps what is hidden; `.ldr` and `.mpd` do not.
-- **Right-click menu:** a right click without a drag opens actions for the part (copy, cut, paste here, duplicate, delete, hide, hide others, select attached, select same part and colour, take its colour, details) or, over empty space, for the view. Shift+F10 or the menu key opens it from the keyboard.
-- **View menu:** the small button at the viewport's bottom right lists the corner and six preset views, fit, perspective or orthographic, your saved views with **Save this view**, and the snap, overlap and fade switches. Saved views are written in the `.fblk` file.
-- **Keys:** Preferences, Keys, changes any command's key; a key already in use asks Swap or Cancel. On a Mac the window writes Cmd and Option.
-- **Details:** type a turn in degrees about X, Y or Z, or choose a colour, each one undo step. **Recent** in the palette keeps a pinned part at the top.
+Under it stands a tab for each open model, up to 24, with the house button for **Home** at the left.
 
-## Turning parts
+## The Build workspace
 
-Select parts and a pivot dial shows: one ring about the up axis. Drag along it to turn in angle steps, Shift for whole degrees, Esc to put the parts back. Press **A** for the next angle step (90, 45, 22.5, 15, 5 or 1 degrees), **J** for the pivot tool with three rings and a click to set the pivot, and hold Alt with **R**, **T** or **Y** to turn by the angle step. With the pivot tool on (**J**), type a number of degrees into the box at the foot of the view and press Enter to turn by exactly that (a minus sign turns the other way). A turn never leaves a part under the ground. A hinge half turns about its hinge.
+- **Left: Parts.** Search, categories, favourites and recent parts · see [[Manual-Parts-and-Colours]].
+- **The tool rail:** Select, Move, Turn, Join, Paint, Stamp, Pick colour, Hide and Build tools.
+- **Middle: the 3D view.** The cube at the top right turns it. The buttons at the bottom right are for how it is drawn, several views, and the view menu with your cameras · see [[Manual-View-and-Display]].
+- **The bar over the view** shows what you can do with the selected parts. While you hold a part, it says what to do next.
+- **Under the view: the step strip.** Go from step to step, add a step, play the build, or open the manual · see [[Manual-Steps-and-Submodels]].
+- **Right:** **Colours**; then the tabs **Model** (every part and submodel), **Steps**, **Parts list** (what you need, with counts) and **Info** (name, size, author); then **Details**, where you type an exact place, turn or colour for the selected part.
+- **Bottom: the status bar.** What is selected, messages, and the controls **Snap**, **Grid**, **Angle** and **Building rules** · see [[Manual-Placing-and-Editing]].
 
-## Clips and hinges
+## The other workspaces
 
-A clip seats on a bar and slides along it in grid steps; two hinge halves of one family seat on one pivot line once the half is turned the right way round. The manual's "Clips, bars and hinges" lists the five hinge families and what is not built yet (ball joints, hinge limits, a pin that holds its angle).
+| Workspace | Left | Middle and bottom | Right |
+|---|---|---|---|
+| **Scene** | Ready-made lighting, Lights, Cameras | The view with marks for lights and cameras; pictures of your cameras | Settings of the light or camera you chose, or of the whole scene |
+| **Animate** | Library of types and presets | The view; the timeline | Settings, Camera Paths |
+| **Manual** | Pages, Steps | The page as it will print | Saving, the style and every setting of the look |
 
-## Pins and axles
+## The right-click menu
 
-A pin seats in the round hole of a beam, and a beam over an upright pin takes the hole's line; an axle goes through a pin hole or a cross-shaped hole such as a bush's. Turn the part first, since snapping never turns a part. A beam on a pin turns about the pin. The manual's "Pins and axles" says more.
+Right-click a part for what you can do with it, or an empty place for the view. Shift+F10 or the menu key opens it from the keyboard.
 
-## Overlaps and nested pairs
+## Hidden parts
 
-The overlap check compares the parts' real shapes: parts overlap when they cut more than 1 LDU into each other. A part resting in a hollow it fits, such as a rim in its tyre, is a nested pair: never a block, counted apart, and listed only when **Nested** is on. **Show Overlaps** in the Model menu selects the parts of every overlap and says the count in the status bar.
+While parts are hidden, **Show all** at the top right of the view brings them back.
 
-## The Info tab
+## Related
 
-The model's name, description, author and licence (editable, each change one undo step), its counts and size, its file, and the parts the library lacks.
-
-## Later additions
-
-Build Tools (Shift+B), Play Build (Shift+P), Make Building Manual (Ctrl+Shift+M) with its manual layout, the Realistic Viewport, Render Image, the Floor, Grid, Limits and Absolute or Relative switches in the status bar, Mirror Copy and Favourite folders came after the walk above; the manual pages ([[User-Manual]]) cover them.
+[[User-Manual]] · [[Manual-Workspace]] · [[Manual-Shortcuts]]

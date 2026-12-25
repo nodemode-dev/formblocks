@@ -89,8 +89,29 @@ def is_android() -> bool:
     return os.environ.get("FORMBLOCKS_PLATFORM") == "android" or hasattr(sys, "getandroidapilevel")
 
 
+def is_ios() -> bool:
+    return os.environ.get("FORMBLOCKS_PLATFORM") == "ios" or sys.platform == "ios"
+
+
+def is_mobile() -> bool:
+    return is_android() or is_ios()
+
+
+def system_name() -> str:
+    if is_android():
+        return "Android"
+    if is_ios():
+        return "iPhone and iPad"
+    return {"darwin": "macOS", "win32": "Windows"}.get(sys.platform, "Linux")
+
+
 def not_on_android(what: str) -> str:
-    return f"{what} is not available in FormBlocks for Android. Use FormBlocks on a computer for it."
+    return f"{what} is not available in FormBlocks for {system_name()}. Use FormBlocks on a computer for it."
+
+
+def documents_dir() -> Path | None:
+    raw = os.environ.get("FORMBLOCKS_DOCUMENTS_DIR", "").strip()
+    return Path(raw) if raw and is_mobile() else None
 
 
 def cors_origins() -> list[str]:

@@ -22,7 +22,7 @@ export const HS = {
     partColour: 'Select Same Part and Colour',
     partColourHint: 'Select every part of the same number and colour.',
     takeColour: 'Take Its Colour',
-    takeColourHint: 'Make this part\'s colour the current colour, as the sampler does.',
+    takeColourHint: 'Make this part\'s colour the current colour.',
     details: 'Details',
     detailsHint: 'Open the Details panel for this part.',
     enter: 'Edit Submodel',

@@ -2,6 +2,34 @@
 
 Living record of decisions for FormBlocks for Android, newest first. Read before editing.
 
+## File names keep their own letters · 0.36.0 (Files.kt)
+
+- `safeName` kept only plain Latin letters, so a model called in Japanese, Arabic or Greek was offered to the save sheet, and shown afterwards, as a row of underscores. It now takes out only what a file name cannot hold. Names are cut at 200 bytes instead of 120 letters, because Android's limit is 255 bytes and other scripts take two to four each, and the ending always stays.
+
+## Built and started on an emulated tablet · 0.36.0 (setup/build_android)
+
+- The APK was built with SDK 35, build tools 35.0.0 and NDK 28.2, and checked with formcompiler's android-emulation-engine on Google's Android 14 x86_64 image without KVM. The package, the install, the start, the window and the settings passed, and Save As put its file into Downloads. The keyboard and the return after 95 seconds frozen were tried by hand and work. It found two faults a browser had not shown: a screen that also takes a pen counted as a mouse, and the dock covered the field being typed in.
+- Without KVM that image's WebView 113 cannot open any page. V8 checks its start data with an Adler-32 sum, the sum is taken with SSSE3 instructions, and the emulated processor gets it wrong, so the renderer stops itself. One byte of the image's own WebView library was changed on the throwaway device, to take the plain sum instead. The app under test was not changed. With KVM none of this is needed.
+- The image's Bluetooth app stops and restarts all the time without KVM and takes most of the processor. With it switched off (`pm disable-user com.google.android.bluetooth`) the start took 6 minutes in place of 23.
+- Not told there: Export Model, because the check does not press Continue in Where to Save; a recording, because there was no parts library and so nothing to play; a file handed over by another app, because Android's media index was too slow.
+
+## Every export reaches the person's place, and says so · 0.30.0 (Files.kt, MainActivity.kt; ticket 42)
+
+- `pickFolder` opens Android's folder chooser (`ACTION_OPEN_DOCUMENT_TREE`), keeps the grant and answers a fresh staging folder. `folderDone` copies that folder out as one new folder in the chosen place, with plain `DocumentsContract` calls, so `androidx.documentfile` is not needed. A new folder rather than loose files because a provider renames a file that is already there, and a manual's page links to its pictures by name.
+- `fileDone` copies on the io thread and answers what happened, so the window's notice is true. The `FileObserver` stays for writes no window asks about (an agent's save); size and time of the last copy stop the two copying the same writing twice.
+- An export's staging folder is deleted once it is out, and its document grant released; before, every picture stayed in the app's private storage for ever. A model's stays, since the engine works on that file.
+- Which document a model's file belongs to is kept in the preferences file `saved-places`, because the observers die with the app: a model reopened from the recent list used to be saved only privately. A model opened through the open sheet is linked the same way when Android grants writing. One handed over by another app is usually read only, so `fileDone` answers `kept` and the window says so.
+- The staging file takes the name the person left in the save sheet, so changing `.fblk` to `.ldr` there writes LDraw.
+- The unused staging folder now waits a day, not 15 minutes: Render Image asks for the place first and can draw for longer than that.
+- The open sheet also takes `.json`, for the favourites file. Files from other apps are still models only.
+- No `share`: it would need a `FileProvider` in the manifest, and the save sheet already reaches every app that stores files.
+
+## The window's settings, and coming back to the app · 0.30.0 (Engine.kt, MainActivity.kt; issue 43)
+
+- `Engine.windowScript` asks the engine's `window_script()` for a new script each time a web view is made, `recreate()` after a lost renderer included, and it is added before the page loads; see `../backend/HASHOUT_LOG.md` for what it does.
+- `WebView.onPause` is called in `onStop`, not `onPause`: in split screen, and under a permission sheet, the app is paused but its window can be seen and must go on drawing. `pauseTimers` is never called, since it stops the timers of every web view in the app and the page's saves and link checks use them. The engine is Python in this process and neither call touches it.
+- `onResume` sends the page a `form-resume` event: a return from a sheet or from split screen changes no page visibility, and the page then checks its link and draws a frame.
+
 ## All files access and the library in Documents/FormBlocks · 0.28.0 (AndroidManifest.xml, Engine.kt, Files.kt, MainActivity.kt; issue #37 follow-up)
 
 - The manifest declares `MANAGE_EXTERNAL_STORAGE` (with `tools:ignore="ScopedStorage"`, the lint note about Google Play's policy; these APKs are sideloaded). Declaring it grants nothing: the person turns on All files access for FormBlocks in Android's settings, and until then the app behaves exactly as 0.27.0.

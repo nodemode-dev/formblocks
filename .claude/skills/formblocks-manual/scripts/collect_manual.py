@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect an instruction manual from a running FormBlocks through its MCP server. Standard library only.
 
-usage: collect_manual.py --out FOLDER [--model PATH.fblk] [--callouts] [--root DIR] [--connect HOST:PORT|auto]
+usage: collect_manual.py --out FOLDER [--callouts] [--root DIR] [--connect HOST:PORT|auto]
                          [--width W] [--height H] [--scale S] [--views SUBMODEL:STEP=VIEW ...]
                          [--turns SUBMODEL:STEP=TURN ...] [--title T] [--author A] [--ages A]
 For the main model and each submodel with uses: each step's own parts (parts.list scope this_step, submodel uses as
@@ -9,8 +9,10 @@ rows) and its picture (picture.save, white, no ground, full colour unless --fade
 has one, earlier parts that hide its connections drawn see-through from step.covering unless --no-see); a turn
 callout comes from the change of direction between step cameras unless --turns says otherwise. Submodels are entered
 and drawn alone, with a finished picture. Then a cover picture, the bill of materials (parts.list scope model), the
-plan (plan.get) and the parts bin (bin.list). With --callouts the model must be saved at --model: a scratch model
-saved as FOLDER/parts-scratch.fblk draws one picture per part and colour, and the saved model is opened again.
+plan (plan.get) and the parts bin (bin.list). With --callouts an empty model in a tab of its own draws one picture
+per part and colour; the tab is closed after and the person's model is shown again, untouched.
+FOLDER is a new folder inside the agent folder that formblocks_folders answers as output: FormBlocks lets an agent
+write nowhere else but the open model's own folder, and never over a file.
 Writes FOLDER/manifest.json (references/manifest-format.md). The window must be open, since the
 engine cannot draw by itself; each change waits for the person in the window when they have asked to be asked.
 The step shown and the submodel being edited are put back at the end.
@@ -266,15 +268,24 @@ def built(models, main):
 
 
 def part_pictures_alone(session, bom, opts):
-    if not opts.model or not opts.model.lower().endswith(".fblk") or not os.path.isfile(opts.model):
-        raise Failed("part pictures need --model with the full path of the model saved as .fblk, to open again afterwards")
-    print("A scratch model saved as parts-scratch.fblk in the manual folder draws each part; then %s is opened again." % opts.model)
-    session.call("cmd_model_new")
-    session.call("cmd_model_save_as", {"path": os.path.join(opts.out, "parts-scratch.fblk")})
+    home = session.call("cmd_tabs_list")["active"]
+    print("An empty model in a tab of its own draws each part; then the tab is closed and the model is shown again.")
+    scratch = session.call("cmd_tabs_new")["active"]
     try:
         return part_pictures(session, bom, opts)
     finally:
-        session.call("cmd_model_open", {"path": opts.model, "discard": True})
+        session.call("cmd_tabs_close", {"id": scratch, "discard": True})
+        session.call("cmd_tabs_switch", {"id": home})
+
+
+def check_folder(session, opts):
+    held = session.call("formblocks_folders")
+    out, output = os.path.realpath(opts.out), os.path.realpath(held["output"])
+    inside = out == output or out.startswith(output + os.sep)
+    if not inside and (opts.callouts or out not in [os.path.realpath(f) for f in held["folders"]]):
+        raise Failed("FormBlocks lets an agent write only in its own folder: give --out %s" % os.path.join(output, os.path.basename(out) or "manual"))
+    if any(f.lower().endswith(".png") for f in os.listdir(opts.out)):
+        raise Failed("%s already holds pictures, and an agent never writes over a file: give --out a new folder" % opts.out)
 
 
 def part_pictures(session, bom, opts):
@@ -300,6 +311,7 @@ def collect(session, opts):
         raise Failed("FormBlocks is not running; start the app first")
     if not session.call("cmd_library_status").get("found"):
         raise Failed("no parts library is in use; only the person can find or fetch it")
+    check_folder(session, opts)
     views = pairs(opts.views, VIEWS, "view")
     turns = pairs(opts.turns, TURNS, "turn")
     listed = session.call("cmd_submodel_list")
@@ -329,8 +341,6 @@ def collect(session, opts):
     pictures = {}
     if opts.callouts:
         pictures = part_pictures_alone(session, bom, opts)
-        if shown:
-            session.call("cmd_step_goto", {"index": shown})
     times = built(models, main)
     manifest = {
         "format": "formblocks-manual",
@@ -354,14 +364,14 @@ def collect(session, opts):
 
 def main():
     parser = argparse.ArgumentParser(description="Collect an instruction manual from a running FormBlocks.")
-    parser.add_argument("--out", required=True, help="a folder for the pictures and manifest.json")
+    parser.add_argument("--out", required=True, help="a new folder for the pictures and manifest.json, inside the agent folder of formblocks_folders")
     parser.add_argument("--root", default=os.getcwd(), help="the FormBlocks checkout")
     parser.add_argument("--connect", default="auto", help="HOST:PORT of the running engine, or auto")
     parser.add_argument("--width", type=int, default=1200)
     parser.add_argument("--height", type=int, default=900)
     parser.add_argument("--scale", type=int, default=1, choices=(1, 2, 4))
-    parser.add_argument("--callouts", action="store_true", help="one picture per part and colour (opens a new model, then --model again)")
-    parser.add_argument("--model", default="", help="the full path of the model saved as .fblk, for --callouts")
+    parser.add_argument("--callouts", action="store_true", help="one picture per part and colour, drawn in a tab of its own")
+    parser.add_argument("--model", default="", help="no longer needed; the open model stays open")
     parser.add_argument("--views", nargs="*", help="SUBMODEL:STEP=corner|front|...|saved:NAME")
     parser.add_argument("--turns", nargs="*", help="SUBMODEL:STEP=quarter-left|quarter-right|half|over")
     parser.add_argument("--title", default="")

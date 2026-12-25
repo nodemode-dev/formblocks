@@ -1,7 +1,7 @@
 .ui-doctabs { display: flex; align-items: stretch; gap: var(--space-1); min-width: 0; padding: 0 var(--space-2); border-bottom: var(--line-w) solid var(--line-0); background: var(--bg-primary); }
 .ui-doctab-home, .ui-doctab-add { flex: none; display: inline-grid; place-items: center; align-self: center; width: var(--ctl-md); height: var(--ctl-sm); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); cursor: pointer; }
 .ui-doctab-home:hover, .ui-doctab-add:hover { background: var(--bg-hover); color: var(--text-primary); }
-.ui-doctab-home.is-on { color: var(--accent-color); }
+.ui-doctab-home.is-on { color: var(--accent-ink); }
 .ui-doctab-list { display: flex; align-items: stretch; gap: var(--hair-gap); min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .ui-doctab-list[hidden] { display: none; }
 .ui-doctab { position: relative; flex: 0 1 auto; width: var(--doctab-w); display: grid; grid-template-columns: var(--icon) minmax(0, 1fr) var(--space-2) var(--ctl-sm); align-items: center; column-gap: var(--space-2); min-width: var(--doctab-min-w); margin-top: var(--space-1); padding: 0 var(--space-1) 0 var(--space-3); border: var(--line-w) solid transparent; border-bottom: 0; border-radius: var(--radius-md) var(--radius-md) 0 0; background: transparent; color: var(--text-secondary); font-size: var(--fs-12); cursor: default; }
@@ -11,7 +11,7 @@
 .ui-doctab:focus-visible { outline: var(--focus-w) solid var(--accent-color); outline-offset: calc(var(--focus-w) * -1); }
 .ui-doctab-icon { display: inline-flex; color: var(--text-muted); }
 .ui-doctab-icon svg { width: var(--icon); height: var(--icon); }
-.ui-doctab[aria-selected="true"] .ui-doctab-icon { color: var(--accent-color); }
+.ui-doctab[aria-selected="true"] .ui-doctab-icon { color: var(--accent-ink); }
 .ui-doctab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-doctab-dot { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--warn); visibility: hidden; }
 .ui-doctab.is-dirty .ui-doctab-dot { visibility: visible; }
@@ -19,3 +19,7 @@
 .ui-doctab:hover .ui-doctab-close, .ui-doctab[aria-selected="true"] .ui-doctab-close, .ui-doctab-close:focus-visible { opacity: 1; }
 .ui-doctab-close:hover { background: var(--bg-hover); color: var(--text-primary); }
 .ui-doctab-close svg { width: var(--icon-sm); height: var(--icon-sm); }
+@media (pointer: coarse) {
+  .ui-doctab { grid-template-columns: var(--icon) minmax(0, 1fr) var(--space-2) var(--touch-min); padding-inline-end: 0; }
+  .ui-doctab-home, .ui-doctab-add, .ui-doctab-close { width: var(--touch-min); height: 100%; }
+}

@@ -15,7 +15,7 @@ Full colour is the default because a faded model hides colours the builder must 
 
 ## A camera per step
 
-`step.camera_set` keeps a camera with a step (in the window: frame the view, then Shift+C). `step.goto` then shows the step from it, and `picture.save` with `view: "step"` draws from it. Give a step its own camera when the corner view hides the new parts: parts at the back, on the right, underneath or inside. `step.camera_clear` removes it. A camera is a change to the model (one undo step), so it asks the person. Read the picture back and check that every part of the step's parts box can be seen.
+`step.camera_set` keeps a camera with a step (in the window: frame the view, then Shift+C). `step.goto` then shows the step from it, and `picture.save` with `view: "step"` draws from it. Give a step its own camera when the corner view hides the new parts: parts at the back, on the right, underneath or inside. `step.camera_clear` removes it. A camera is a change to the model (one undo step), so it asks the person. Read the picture back and check that every part of the step's parts box can be seen. In the app's own manual a step can also have a view that belongs to the manual only (`manual.step_view`, `styled-manual`), which leaves the camera of the step alone.
 
 ## See-through joins
 

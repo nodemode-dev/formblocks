@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { TEX_W, buildTrace, type TraceData, type TraceInput } from './bvh';
-import { CameraRig, type CameraPose } from './camera';
+import { CameraRig } from './camera';
 import type { ColourTable } from './colours';
 import { ENV_GLSL, ENV_PER_SKY, NEUTRAL_GLSL, SUN_PER_KEY, sunFrom } from './env-light';
 import type { Rig } from './lights';
@@ -9,6 +9,8 @@ import { aimOf } from './named-views';
 import type { PartShape } from './part-shape';
 import type { ViewName } from './doc-types';
 import { smoothNormals } from './smooth-normals';
+import type { SceneLights } from './scene-lights';
+import { LIGHT_GLSL, traceLook, type LensPose } from './trace-lights';
 import type { SceneInk } from './tokens';
 
 export const SAMPLES_MAX = 4096;
@@ -22,7 +24,7 @@ export interface TraceSpec {
   background: 'scene' | 'white' | 'transparent';
   ground: boolean;
   view?: ViewName | 'current';
-  pose?: CameraPose | null;
+  pose?: LensPose | null;
 }
 
 export interface TraceHost {
@@ -31,6 +33,7 @@ export interface TraceHost {
   rig: CameraRig;
   model: ModelScene;
   lights: Rig;
+  scenes?: SceneLights;
   table: ColourTable;
   ink(): SceneInk;
   smooth(): boolean;
@@ -171,6 +174,7 @@ function cameraFor(host: TraceHost, spec: TraceSpec, box: THREE.Box3): THREE.Per
     }
   }
   const camera = rig.camera.clone();
+  camera.fov = rig.fov;
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
   rig.shape(camera, rig.distance);
@@ -339,24 +343,29 @@ vec4 matOf(int tri, out float finish) {
   return fetch(uMats, id * 2);
 }
 vec3 tintOf(vec4 m) { return mix(vec3(1.0), m.rgb, clamp(m.a * 1.6, 0.0, 0.95)); }
-vec3 shadow(vec3 o, vec3 L) {
-  if (!trace(o, L, 1e30, true)) return vec3(1.0);
+vec3 shadow(vec3 o, vec3 L, float far) {
+  if (!trace(o, L, far, true)) return vec3(1.0);
   float f;
   if (matOf(hitTri, f).a >= 1.0) return vec3(0.0);
   vec3 T = vec3(1.0);
   for (int i = 0; i < 8; i++) {
-    if (!trace(o, L, 1e30, false)) return T;
+    if (!trace(o, L, far, false)) return T;
     vec4 m = matOf(hitTri, f);
     if (m.a >= 1.0) return vec3(0.0);
     T *= tintOf(m) * 0.92;
     o += L * (hitT + uEps);
+    if (far < 1e29) far -= hitT + uEps;
   }
   return T;
 }
+vec3 shadow(vec3 o, vec3 L) { return shadow(o, L, 1e30); }
 float floorAt(vec3 o, vec3 d) {
   if (uFloorOn < 0.5 || d.y >= -1e-6 || o.y <= uFloorY) return 1e30;
   return (uFloorY - o.y) / d.y;
 }
+uniform float uLens;
+uniform float uFocus;
+${LIGHT_GLSL}
 void main() {
   vec2 px = gl_FragCoord.xy;
   rng = uint(px.x) * 1973u + uint(px.y) * 9277u + uint(uFrame) * 26699u + 1u;
@@ -367,6 +376,14 @@ void main() {
   vec4 p1 = uInvProj * vec4(ndc, 1.0, 1.0);
   vec3 o = (uCamWorld * vec4(p0.xyz / p0.w, 1.0)).xyz;
   vec3 d = normalize((uCamWorld * vec4(p1.xyz / p1.w, 1.0)).xyz - o);
+  if (uLens > 0.0) {
+    vec3 eye = uCamWorld[3].xyz;
+    vec3 sharp = eye + d * (uFocus / max(dot(d, -normalize(uCamWorld[2].xyz)), 1e-4));
+    float r = uLens * sqrt(rnd());
+    float phi = 6.2831853 * rnd();
+    o = eye + normalize(uCamWorld[0].xyz) * cos(phi) * r + normalize(uCamWorld[1].xyz) * sin(phi) * r;
+    d = normalize(sharp - o);
+  }
   vec4 back = texture(uBack, px / uSize);
   vec4 prev = texelFetch(uPrev, ivec2(px), 0);
   vec3 through = vec3(1.0);
@@ -380,6 +397,11 @@ void main() {
     if (tf < hitT) {
       vec3 p = o + d * tf;
       vec3 n = vec3(0.0, 1.0, 0.0);
+      if (i == 0 && uLightCount > 0) {
+        sampleOut = floorSeen(p, back);
+        done = true;
+        break;
+      }
       if (i == 0) {
         float sunW = dot(uSun, vec3(0.333));
         float skyW = uEnvScale * 2.4;
@@ -391,6 +413,7 @@ void main() {
       }
       vec3 L = sunDir();
       if (L.y > 0.0) radiance += through * shadow(p + n * uEps, L) * uSun * uFloorAlbedo / PI * L.y;
+      if (uLightCount > 0) radiance += through * lightsAt(p, n, n, -d, 1.0, vec3(uFloorAlbedo), vec3(0.0), 0.0);
       through *= uFloorAlbedo;
       d = cosDir(n);
       o = p + n * uEps;
@@ -448,6 +471,7 @@ void main() {
           radiance += through * T * uSun * (albedo * (1.0 - F) / PI + spec) * nl;
         }
       }
+      if (uLightCount > 0) radiance += through * lightsAt(p, n, ng, v, nv, albedo, f0, a);
       vec3 Fv = schlick(f0, nv);
       float ps = metal > 0.99 ? 1.0 : clamp(max(Fv.r, max(Fv.g, Fv.b)), 0.08, 0.92);
       if (rnd() < ps) {
@@ -559,7 +583,12 @@ async function run(host: TraceHost, spec: TraceSpec, progress: (p: TraceProgress
   for (const child of host.lights.group.children) if (child instanceof THREE.HemisphereLight) skyIntensity = child.intensity;
   const key = host.lights.key.intensity * SUN_PER_KEY;
   const sunCone = 0.06;
+  const eye = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
+  const sphere = gathered.box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), radius) : gathered.box.getBoundingSphere(new THREE.Sphere());
+  const sharp = spec.pose ? eye.distanceTo(new THREE.Vector3().fromArray(spec.pose.target)) : eye.distanceTo(sphere.center);
+  const look = traceLook(host.scenes, skyIntensity, sphere, spec.pose ?? null, camera, sharp);
   const uniforms: Record<string, THREE.IUniform> = {
+    ...look.uniforms,
     uTris: { value: tris }, uNodes: { value: nodes }, uMats: { value: mats }, uPrev: { value: null }, uBack: { value: back.texture },
     uInvProj: { value: camera.projectionMatrixInverse.clone() }, uCamWorld: { value: camera.matrixWorld.clone() },
     uSize: { value: new THREE.Vector2(W, H) }, uFrame: { value: 0 },
@@ -629,6 +658,7 @@ async function run(host: TraceHost, spec: TraceSpec, progress: (p: TraceProgress
     renderer.autoClear = autoClear;
     renderer.setRenderTarget(null);
     renderer.setClearColor(clearColour, clearAlpha);
+    look.dispose();
     for (const t of [nodes, tris, mats]) t.dispose();
     for (const t of [...sums, back, out]) t.dispose();
     traceMat.dispose();

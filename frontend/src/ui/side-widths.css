@@ -1,5 +1,8 @@
 .ui-parts { position: relative; }
 .ui-side-grip { position: absolute; top: 0; bottom: 0; width: var(--split-h); z-index: var(--z-raised); cursor: col-resize; touch-action: none; }
-.ui-side-grip-parts { right: calc(var(--split-h) / -2 + var(--line-w)); }
-.ui-side-grip-right { left: calc(var(--split-h) / -2); }
+.ui-side-grip-parts { inset-inline-end: calc(var(--split-h) / -2 + var(--line-w)); }
+.ui-side-grip-right { inset-inline-start: calc(var(--split-h) / -2); }
+.ui-app { position: relative; }
+.ui-side-line { position: absolute; top: 0; left: calc(var(--focus-w) / -2); width: var(--focus-w); z-index: var(--z-drawer); background: var(--accent-color); pointer-events: none; }
+.ui-side-line[hidden], [data-dp-locked="true"] .ui-side-grip { display: none; }
 .ui-side-grip:hover, .ui-side-grip:focus-visible, .ui-side-grip.is-dragging { background: var(--accent-line); outline: none; }

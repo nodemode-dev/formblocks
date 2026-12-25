@@ -14,13 +14,14 @@ The server is the launcher's `run mcp` command: `[checkout]/formblocks run mcp` 
 ## The first calls
 
 1. `formblocks_status`: `app`, `version`, `revision`, `placements` (the count in the whole model), `path` (the model's file, or null), `dirty` (unsaved changes), `commands`, `data_folder`, `engine` (`running` when the window's engine answers, `headless` when this server works alone), and `outside_agents`, the person's standing choice: `ask`, `allowed` or `blocked`.
-2. `formblocks_list_commands`: every command with its name, title, summary, parameters, kind (`read`, `view`, `change` or `file`) and its `cmd_` tool. This is the catalogue the window's palette shows.
+2. `formblocks_list_commands`: every command with its name, title, summary, parameters, kind (`read`, `view`, `change`, `file` or `setting`) and its `cmd_` tool. This is the catalogue the window's palette shows.
 3. `cmd_model_tree`, or `formblocks_get_doc` for everything: the submodels, their steps and placements, the selection and the revision. The revision rises with every change, undo and redo included, whoever made it.
 4. `cmd_library_status`: whether a parts library is in use. Without one nothing can be placed, and only the person can fetch it.
+5. `formblocks_folders`, before the first file you write.
 
 ## When a change waits
 
-Reading and view commands never wait. A change or file command (and undo and redo) from an outside agent waits for the person in the window, or is refused when nobody can be asked. `sub-skills/working-with-the-person/SUB-SKILL.md` says when the window asks, what each answer does, and what to do after a decline.
+Reading and view commands never wait. A change, file or setting command (and undo and redo) from an outside agent waits for the person in the window, or is refused when nobody can be asked. `sub-skills/working-with-the-person/SUB-SKILL.md` says when the window asks, what each answer does, and what to do after a decline.
 
 ## Results and errors
 

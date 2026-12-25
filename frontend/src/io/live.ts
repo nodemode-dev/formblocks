@@ -1,11 +1,29 @@
 import { socketUrl } from './api';
 
-export interface DocEvent { type: 'doc'; revision: number }
+export interface DocEvent { type: 'doc'; revision: number; tab?: string }
 export type LiveEvent = DocEvent;
 export type LinkState = 'idle' | 'connecting' | 'open' | 'closed';
 
 const BACKOFF_MIN = 500;
 const BACKOFF_MAX = 10000;
+const BEAT_MS = 20000;
+const PONG_MS = 3000;
+const LATE_MS = 1000;
+const OPEN_MS = 6000;
+
+/** Calls fn each time the person comes back to the window: shown again, thawed, focused, or resumed by the phone's app. */
+export function onReturn(fn: () => void): () => void {
+  const seen = (): void => { if (document.visibilityState === 'visible') fn(); };
+  const names = ['pageshow', 'focus', 'online', 'form-resume'];
+  document.addEventListener('visibilitychange', seen);
+  document.addEventListener('resume', seen);
+  for (const n of names) window.addEventListener(n, seen);
+  return () => {
+    document.removeEventListener('visibilitychange', seen);
+    document.removeEventListener('resume', seen);
+    for (const n of names) window.removeEventListener(n, seen);
+  };
+}
 
 export class LiveChannel {
   private socket: WebSocket | null = null;
@@ -13,6 +31,11 @@ export class LiveChannel {
   private delay = BACKOFF_MIN;
   private wanted = false;
   private link: LinkState = 'idle';
+  private beat: number | undefined;
+  private probe: number | undefined;
+  private opening: number | undefined;
+  private asked = 0;
+  private unbind: (() => void) | null = null;
   private readonly docListeners = new Set<(e: DocEvent) => void>();
   private readonly watchers = new Set<(s: LinkState) => void>();
 
@@ -20,6 +43,8 @@ export class LiveChannel {
 
   connect(): void {
     this.wanted = true;
+    this.unbind ??= onReturn(() => this.check());
+    this.beat ??= window.setInterval(() => { if (document.visibilityState === 'visible') this.check(); }, BEAT_MS);
     if (this.socket || this.timer !== undefined) return;
     this.open();
   }
@@ -28,10 +53,52 @@ export class LiveChannel {
     this.wanted = false;
     window.clearTimeout(this.timer);
     this.timer = undefined;
-    const s = this.socket;
-    this.socket = null;
-    s?.close();
+    window.clearInterval(this.beat);
+    this.beat = undefined;
+    this.unbind?.();
+    this.unbind = null;
+    this.forget();
     this.setState('idle');
+  }
+
+  /** Asks the engine for an answer over the link now; a link that stays silent is replaced at once. */
+  check(): void {
+    if (!this.wanted) return;
+    const ws = this.socket;
+    if (!ws || ws.readyState >= WebSocket.CLOSING) {
+      this.renew();
+      return;
+    }
+    if (ws.readyState === WebSocket.OPEN && this.probe === undefined) this.ping(ws);
+  }
+
+  private ping(ws: WebSocket): void {
+    const n = ++this.asked;
+    const sent = performance.now();
+    this.probe = window.setTimeout(() => {
+      this.probe = undefined;
+      if (this.socket !== ws) return;
+      if (performance.now() - sent > PONG_MS + LATE_MS) this.ping(ws);
+      else this.renew();
+    }, PONG_MS);
+    try { ws.send(JSON.stringify({ type: 'ping', n })); } catch { this.renew(); }
+  }
+
+  private forget(): void {
+    window.clearTimeout(this.probe);
+    window.clearTimeout(this.opening);
+    this.probe = this.opening = undefined;
+    const ws = this.socket;
+    this.socket = null;
+    ws?.close();
+  }
+
+  private renew(): void {
+    this.forget();
+    window.clearTimeout(this.timer);
+    this.timer = undefined;
+    this.delay = BACKOFF_MIN;
+    this.open();
   }
 
   onDoc(fn: (e: DocEvent) => void): () => void {
@@ -70,14 +137,23 @@ export class LiveChannel {
       return;
     }
     this.socket = ws;
-    ws.addEventListener('open', () => { this.delay = BACKOFF_MIN; this.setState('open'); });
-    ws.addEventListener('message', (m) => this.receive(m.data));
-    ws.addEventListener('close', () => {
-      if (this.socket === ws) this.socket = null;
+    const lost = (): void => {
+      if (this.socket !== ws) return;
+      this.forget();
       this.setState('closed');
       this.retry();
+    };
+    this.opening = window.setTimeout(lost, OPEN_MS);
+    ws.addEventListener('open', () => {
+      if (this.socket !== ws) return;
+      window.clearTimeout(this.opening);
+      this.opening = undefined;
+      this.delay = BACKOFF_MIN;
+      this.setState('open');
     });
-    ws.addEventListener('error', () => ws.close());
+    ws.addEventListener('message', (m) => { if (this.socket === ws) this.receive(m.data); });
+    ws.addEventListener('close', lost);
+    ws.addEventListener('error', lost);
   }
 
   private retry(): void {
@@ -92,10 +168,14 @@ export class LiveChannel {
     let msg: unknown;
     try { msg = JSON.parse(data); } catch { return; }
     if (!msg || typeof msg !== 'object') return;
-    const m = msg as { type?: unknown; revision?: unknown };
+    const m = msg as { type?: unknown; revision?: unknown; tab?: unknown; n?: unknown };
+    if (m.type === 'pong') {
+      if (m.n === this.asked) { window.clearTimeout(this.probe); this.probe = undefined; }
+      return;
+    }
     if (typeof m.type === 'string' && m.type !== 'doc') for (const fn of this.typed.get(m.type) ?? []) fn(msg as Record<string, unknown>);
     if (m.type === 'doc' && typeof m.revision === 'number') {
-      const e: DocEvent = { type: 'doc', revision: m.revision };
+      const e: DocEvent = { type: 'doc', revision: m.revision, ...(typeof m.tab === 'string' ? { tab: m.tab } : {}) };
       for (const fn of this.docListeners) fn(e);
     }
   }

@@ -1,6 +1,6 @@
 # Android
 
-FormBlocks for Android (since v0.25.0) is the same window and engine as the desktop app, packaged as an APK for Android 14 or later on 64-bit Arm: tablets, Samsung DeX, Chromebooks and phones. Chaquopy runs the engine's Python inside the app on 127.0.0.1, and an Android WebView with WebGL 2 shows the window. It is built by formcompiler's **experimental** `android` extra; the APK has not been run on a device in this repository, so treat it as in testing. The app's own notes are `android/README.md`.
+FormBlocks for Android (since v0.25.0) is the same window and engine as the desktop app, packaged as an APK for Android 14 or later on 64-bit Arm: tablets, Samsung DeX, Chromebooks and phones. Chaquopy runs the engine's Python inside the app on 127.0.0.1, and an Android WebView with WebGL 2 shows the window. It is built by formcompiler's **experimental** `android` extra; the APK was started on an emulated Android 14 tablet for v0.36.0 and has not been run on a real device here, so treat it as in testing. formcompiler runs its Android check on every APK it builds. The app's own notes are `android/README.md`.
 
 ## Layout
 
@@ -11,6 +11,8 @@ FormBlocks for Android (since v0.25.0) is the same window and engine as the desk
 | `android/app/src/main/java/ai/nodemode/formblocks/MainActivity.kt` | The WebView, opening files (`ACTION_OPEN_DOCUMENT`, View and Send), saving (`ACTION_CREATE_DOCUMENT`), the Termux bridge |
 | `android/app/src/main/java/ai/nodemode/formblocks/Engine.kt`, `EngineProvider.kt` | Starts Python once per process; publishes the engine's address, key and MCP path to Form apps signed with the same key |
 | `android/app/src/main/java/ai/nodemode/formblocks/Files.kt`, `SecretKey.kt`, `Termux.kt`, `FormblocksApp.kt` | Files in and out, the Keystore-wrapped data key, the shared Termux bridge, the application class |
+| `frontend/src/ui/android.ts`, `frontend/src/io/dialog.ts`, `frontend/src/ui/save-ask.ts` | The window's side: the bridge (shared with iOS), asking for a place, and what the message after an export says |
+| `backend/app/services/export_place.py`, `backend/app/services/window_store.py` | The person's Exports folder; the window's own settings, kept across starts |
 | `backend/formblocks_android.py`, `backend/requirements_android.txt` | The engine's start in the app; numpy, cryptography and cffi from Chaquopy's index, the rest pure Python |
 | `android/HASHOUT_LOG.md` | The app's log |
 
@@ -22,28 +24,32 @@ FormBlocks for Android (since v0.25.0) is the same window and engine as the desk
 
 | Area | On Android |
 |---|---|
-| Finding, placing, snapping, turning and colouring parts; steps, submodels, the parts list, pictures, Play Build, the HTML manual, `.fblk` and LDraw files, Preferences, Providers and the Assistant | Works (per `android/README.md`; not run on a device here) |
-| The parts library | Fetched in the app after your consent, kept in the app's private data folder (FormBlocks under the app's files) |
-| Opening files | `.fblk` and LDraw files from other apps (View, Send) or the open sheet, copied in from `content:` addresses only, at most 1 GiB, into an Inbox folder |
-| Saving and exporting | Every save goes through `ACTION_CREATE_DOCUMENT`, Android's save sheet; the engine writes into a staging folder and the app copies the finished file to the place chosen |
-| Layouts | `window.__FORM_PLATFORM__`: desktop (1024 dp or wider with a mouse), tablet (600 dp), phone; touch-sized controls on tablet and phone; the menu row scrolls sideways |
-| Touch in the 3D view | Up to v0.26.0 the camera controls are the mouse and trackpad ones. From v0.27.0 (issue 37): two-finger pinch zooms and two-finger drag pans (`frontend/src/view/gestures.ts`); on a coarse pointer an orbit stick turns the view (joystick.ts beside gestures.ts) and touch keys run Turn, Tip Up, Duplicate, Delete and Step Back (touch-keys.ts in frontend/src/ui) |
+| Finding, placing, snapping, turning and colouring parts; steps, submodels, the parts list, the Scene, Animate and Manual workspaces, pictures, the HTML manual, `.fblk` and LDraw files, Preferences, Providers and the Assistant | Works (per `android/README.md`; not run on a real device here) |
+| The parts library | Fetched in the app after your consent, kept in the app's private data folder, or in `Documents/FormBlocks` when the person chooses that and allows All files access |
+| Opening files | `.fblk` and LDraw files from other apps (View, Send) or the open sheet, copied in from `content:` addresses only, at most 1 GiB, into an Inbox folder. Save writes back to the file the open sheet gave, also after a restart, when Android allows it |
+| Saving a model | `ACTION_CREATE_DOCUMENT`, Android's save sheet; the engine writes into a staging folder and the app copies the finished file to the place chosen |
+| Exporting (since v0.30.0, issue 42) | The person's choice, asked at the first export: the save sheet each time, or always `Documents/FormBlocks/Exports` with All files access. An export of several files is copied out as one new folder (`ACTION_OPEN_DOCUMENT_TREE`). `fileDone` and `folderDone` answer what arrived where, and the window says it |
+| Layouts | `window.__FORM_PLATFORM__`: desktop (1024 dp or wider with a mouse), tablet (600 dp), phone; touch-sized controls on tablet and phone; the side columns are drawers under 1024 pixels |
+| Touch in the 3D view | Two-finger pinch zooms and two-finger drag slides (`frontend/src/view/gestures.ts`); a stick turns the view (joystick.ts beside it); nine touch keys (`frontend/src/ui/touch-keys.ts`), their sizes and speeds in `frontend/src/view/touch-hub.ts` |
+| Coming back to the app (since v0.30.0, issue 43) | The page checks its link, replaces a dead one and redraws on `form-resume` (`frontend/src/io/live.ts`); theme, language and layout are back before the first frame |
 | Files you add | From v0.27.0 (issue 37): Preferences, Library, Add Parts and the shadow library's Choose Zip take files through the system picker, because the library sits in the app's private folder, which needs root to reach |
 | Language | From v0.27.0: Preferences, General, Language, 30 languages, or the device's language when there is a table for it |
 | Agents | Claude Code, Codex, OpenCode and Grok Build in Termux (Run commands permission and `allow-external-apps=true`); Ollama by its address; the Assistant |
-| Not available, each saying so | Terminal tabs and agent programs in the dock, Chat with Claude Code, Send to FormShot, laying out a manual with FormDesign; the build movie is saved as PNG frames |
+| Not available, each saying so | Terminal tabs and agent programs in the dock, Chat with Claude Code, Send to FormShot, laying out a manual with FormDesign; there is no ffmpeg, so frames are saved as pictures and a recording as WebM |
 
 ## The contract
 
 1. `Termux.kt`, `EngineProvider.kt` and `SecretKey.kt` are the family's shared files, copied with only the package line changed.
 2. Files come in from `content:` addresses only, never `file:`.
 3. If the Keystore-wrapped key cannot be unwrapped the engine does not start, and the app says why.
+4. A new export asks `askSave` or `askFolder` in `io/dialog.ts` for its path and then awaits `savedAt` or `savedIn`: on a phone the file leaves the app only in that call.
 
 ## Gotchas
 
-- Custom parts and a custom shadow library cannot be added by hand to the app's private data folder on a device that is not rooted (issue 37).
-- numpy on Android is 1.26.2 from Chaquopy; it has not been run with the engine here.
+- For v0.36.0 the APK was built with Gradle and started on an emulated Android 14 tablet with WebView 113. The engine, with numpy 1.26.2 from Chaquopy, started and served the window. No real device was used.
+- Android 14 ships WebView 113, from 2023, and a device keeps it until its owner updates it. CSS and script newer than that need a fallback: `round()` in a height left whole lists empty there.
+- On an emulator without KVM, Google's x86_64 image cannot show any web page: its WebView stops at a checksum that the emulated processor gets wrong. That is not the app's fault; Android's own HTML viewer stops the same way.
 
 ## Related
 
-[[Releasing]] · [[Agents-and-MCP]] · [[Manual-Android]]
+[[iOS]] · [[Releasing]] · [[Agents-and-MCP]] · [[Manual-Android]]

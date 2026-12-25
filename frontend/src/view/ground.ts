@@ -90,7 +90,7 @@ export class Ground {
     this.uniforms.majorStep.value = look.majorStuds * STUD;
     this.uniforms.fillAlpha.value = look.fill ? 1 : 0;
     if (look.fill) this.uniforms.fillInk.value.set(look.fill);
-    if (this.ink) this.setInk(this.ink);
+    if (this.ink) this.setInk(this.ink, this.mesh.material.blendSrcAlpha !== null);
     this.mesh.visible = this.uniforms.showGrid.value > 0 || this.uniforms.showAxes.value > 0 || this.uniforms.fillAlpha.value > 0;
   }
 
@@ -114,8 +114,11 @@ export class Ground {
     this.setInk(ink);
   }
 
-  setInk(ink: SceneInk): void {
+  /** `whole` keeps the picture opaque under the lines, so the page behind the view does not shine through them. */
+  setInk(ink: SceneInk, whole = false): void {
     this.ink = ink;
+    this.mesh.material.blendSrcAlpha = whole ? THREE.OneFactor : null;
+    this.mesh.material.blendDstAlpha = whole ? THREE.OneMinusSrcAlphaFactor : null;
     if (this.gridColour) {
       this.uniforms.majorInk.value.set(this.gridColour);
       this.uniforms.minorInk.value.set(this.gridColour).lerp(ink.background, 0.35);

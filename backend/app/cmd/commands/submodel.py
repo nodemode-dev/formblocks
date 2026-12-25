@@ -1,6 +1,6 @@
 from app.cmd import args
 from app.cmd.registry import CommandError, Param, command
-from app.doc import manual_layout, transform, views
+from app.doc import animations, manual_layout, transform, views
 from app.doc.model import PLACE, SUB, key_of, new_placement, new_submodel
 
 GRID = 20.0
@@ -185,6 +185,7 @@ def rename(doc, name: str, new_name: str) -> dict:
             m.edit_placement(pid)["part"] = block
     m.reindex()
     manual_layout.rename(m, old, new)
+    animations.rename(m, old, new)
     doc.view["editing"] = [new if k == old else k for k in doc.view["editing"]]
     if old in doc.view["shown"]:
         doc.view["shown"][new] = doc.view["shown"].pop(old)

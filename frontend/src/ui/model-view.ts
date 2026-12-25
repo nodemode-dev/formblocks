@@ -2,7 +2,8 @@ import { onShellMounted } from './shell';
 import { api, type Ray } from '../io/api';
 import { colourTable, onColours } from '../io/lookup';
 import { docStore } from './doc-store';
-import { store, stored } from './dom';
+import { setText, store, stored } from './dom';
+import { LV } from './live-strings';
 import type { Ghost, Layout, PointerPhase, ViewModule, Viewport, ViewName } from './mounts';
 import { noticeError } from './notice';
 import { runCommand } from './run';
@@ -77,6 +78,29 @@ function feed(v: Viewport): void {
   v.setStep(stepShown());
 }
 
+const AGAIN_KEY = 'formblocks-view-again';
+const AGAIN_MS = 60000;
+
+/** The 3D view's graphics are gone for good: loads the page again from the engine, which holds the model, at most once a minute. */
+async function startAgain(host: HTMLElement): Promise<void> {
+  try {
+    await api.doc();
+    const last = Number(sessionStorage.getItem(AGAIN_KEY)) || 0;
+    if (Math.abs(Date.now() - last) > AGAIN_MS) {
+      sessionStorage.setItem(AGAIN_KEY, String(Date.now()));
+      location.reload();
+      return;
+    }
+  } catch (err) {
+    noticeError(err);
+  }
+  const none = host.parentElement?.querySelector<HTMLElement>('.ui-no-webgl');
+  if (!none) return;
+  setText(none, LV.viewLost);
+  none.hidden = false;
+  host.querySelector('canvas')?.addEventListener('webglcontextrestored', () => { none.hidden = true; }, { once: true });
+}
+
 onShellMounted(({ hosts }) => {
   const m = views['../view/index.ts'];
   if (typeof m?.createViewport !== 'function') return;
@@ -88,6 +112,7 @@ onShellMounted(({ hosts }) => {
       onPick: pick,
       onHover: (id) => { for (const fn of hover) fn(id); },
       onPointer: (ray, phase) => { for (const fn of pointer) if (fn(ray, phase)) return; },
+      onLost: () => { void startAgain(host); },
       layout: keptLayout(),
       cube: S.cube,
     });

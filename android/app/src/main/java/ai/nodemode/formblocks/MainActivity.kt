@@ -38,6 +38,7 @@ import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
@@ -58,7 +59,8 @@ class MainActivity : AppCompatActivity() {
     private var asking: String? = null
 
     companion object {
-        private const val SAVE_WAIT_MS = 15 * 60 * 1000L
+        private const val SAVE_WAIT_MS = 24 * 60 * 60 * 1000L
+        private const val TELL_AFTER_MS = 5000L
         private const val BRIDGE = "FormblocksAndroid"
     }
 
@@ -102,10 +104,12 @@ class MainActivity : AppCompatActivity() {
             done(token, "")
             return@registerForActivityResult
         }
+        val writable = (result.data?.flags ?: 0) and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0
         io.execute {
-            val file = Files.bringIn(this, uri)
+            val file = Files.bringIn(this, uri, picked = true)
             runOnUiThread {
                 if (file == null) Toast.makeText(this, R.string.open_failed, Toast.LENGTH_LONG).show()
+                else if (writable && Files.isModel(file.path)) watch(file, uri)
                 done(token, file?.path ?: "")
             }
         }
@@ -119,9 +123,31 @@ class MainActivity : AppCompatActivity() {
             done(token, "")
             return@registerForActivityResult
         }
-        val target = Files.staging(this, name)
+        val target = Files.staging(this, Files.chosenName(this, uri, name))
         watch(target, uri)
+        discardUnused(target)
         done(token, target.path)
+    }
+
+    private var foldering: Pair<String, String>? = null
+    private val places = ConcurrentHashMap<String, Uri>()
+    private val sent = ConcurrentHashMap<String, String>()
+    private val answering: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val watchers = mutableMapOf<String, FileObserver>()
+
+    private val folderer = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val (token, name) = foldering ?: return@registerForActivityResult
+        foldering = null
+        val uri = result.data?.data
+        if (result.resultCode != RESULT_OK || uri == null) {
+            done(token, "")
+            return@registerForActivityResult
+        }
+        val both = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        runCatching { contentResolver.takePersistableUriPermission(uri, both) }
+        val folder = Files.staging(this, name).apply { mkdirs() }
+        places[folder.path] = uri
+        done(token, folder.path)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -145,7 +171,9 @@ class MainActivity : AppCompatActivity() {
             return
         }
         (application as FormblocksApp).engine.whenReady { result ->
-            result.onSuccess { open(it) }.onFailure {
+            result.onSuccess { address ->
+                (application as FormblocksApp).engine.windowScript { kept -> if (!isDestroyed && web == null) open(address, kept) }
+            }.onFailure {
                 if (it is SecretKeyError) say(it.message.orEmpty())
                 else say(getString(R.string.engine_failed, it.message ?: it.javaClass.simpleName))
             }
@@ -165,10 +193,19 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         (getSystemService(INPUT_SERVICE) as InputManager).registerInputDeviceListener(devices, null)
+        web?.onResume()
         reform()
     }
 
+    override fun onResume() {
+        super.onResume()
+        web?.evaluateJavascript("window.dispatchEvent(new CustomEvent('form-resume'));", null)
+    }
+
+    /** The web view pauses only once nothing of the window can be seen, so split screen and permission sheets leave it
+     * drawing. WebView.pauseTimers is never called: it stops the page's timers for the whole app. */
     override fun onStop() {
+        web?.onPause()
         (getSystemService(INPUT_SERVICE) as InputManager).unregisterInputDeviceListener(devices)
         super.onStop()
     }
@@ -256,37 +293,92 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Copies the file the engine writes at target to the place the person chose in Android's save sheet each time the
-     * engine finishes writing it (closed, or moved into place), so a later Save of the same model reaches it too. A
-     * staging folder nothing was written to is removed after a while. */
+     * engine finishes writing it (closed, or moved into place), so a later Save of the same model reaches it too. */
     private fun watch(target: File, uri: Uri) {
         val folder = target.parentFile ?: return
         runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
-        var written = false
+        places[target.path] = uri
+        if (Files.isModel(target.path)) Files.link(this, target, uri)
         val mask = FileObserver.CLOSE_WRITE or FileObserver.MOVED_TO
         val observer = object : FileObserver(folder, mask) {
             override fun onEvent(event: Int, path: String?) {
                 if (path != target.name) return
-                written = true
                 io.execute {
-                    val ok = target.isFile && Files.copyOut(this@MainActivity, target, uri)
-                    if (!ok) runOnUiThread {
-                        Toast.makeText(this@MainActivity, getString(R.string.save_failed, Files.displayName(this@MainActivity, uri) ?: target.name), Toast.LENGTH_LONG).show()
-                    }
+                    if (places[target.path] == null || send(target, uri)) return@execute
+                    main.postDelayed({ if (!answering.remove(target.path)) saveFailed(target, uri) }, TELL_AFTER_MS)
                 }
             }
         }
         watching.add(observer)
+        watchers[target.path] = observer
         observer.startWatching()
-        main.postDelayed({
-            if (!written && watching.remove(observer)) {
-                observer.stopWatching()
-                folder.deleteRecursively()
+    }
+
+    private fun saveFailed(target: File, uri: Uri) =
+        Toast.makeText(this, getString(R.string.save_failed, Files.displayName(this, uri) ?: target.name), Toast.LENGTH_LONG).show()
+
+    /** On the io thread: copies a finished file out, unless this same writing of it went out already. */
+    private fun send(target: File, uri: Uri): Boolean {
+        val stamp = "${target.lastModified()} ${target.length()}"
+        if (sent[target.path] == stamp) return true
+        val ok = target.isFile && Files.copyOut(this, target, uri)
+        if (ok) sent[target.path] = stamp
+        return ok
+    }
+
+    /** An export is not worked on again, so its working copy and its hold on the document go once it is out. */
+    private fun forget(target: File, uri: Uri) {
+        places.remove(target.path)
+        sent.remove(target.path)
+        watchers.remove(target.path)?.let {
+            it.stopWatching()
+            watching.remove(it)
+        }
+        runCatching { contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
+        target.parentFile?.deleteRecursively()
+    }
+
+    /** A staging folder nothing was written to is removed after a day. */
+    private fun discardUnused(target: File) {
+        main.postDelayed({ if (!target.exists()) places[target.path]?.let { forget(target, it) } }, SAVE_WAIT_MS)
+    }
+
+    private fun fileSent(token: String, path: String) {
+        val file = File(path)
+        val uri = places[path] ?: Files.linked(this, path)
+        if (uri == null) {
+            done(token, JSONObject().put("kept", true).toString())
+            return
+        }
+        io.execute {
+            val ok = send(file, uri)
+            if (ok) answering.remove(path) else answering.add(path)
+            val answer = JSONObject().put("files", if (ok) 1 else 0).put("of", 1)
+                .put("name", Files.displayName(this, uri) ?: file.name).put("folder", Files.folderOf(uri))
+            runOnUiThread {
+                if (ok && !Files.isModel(path)) forget(file, uri)
+                done(token, answer.toString())
             }
-        }, SAVE_WAIT_MS)
+        }
+    }
+
+    private fun folderSent(token: String, path: String) {
+        val tree = places.remove(path)
+        if (tree == null) {
+            done(token, "")
+            return
+        }
+        io.execute {
+            val folder = File(path)
+            val got = Files.copyTree(this, folder, tree)
+            folder.parentFile?.deleteRecursively()
+            val answer = JSONObject().put("files", got.done).put("of", got.of).put("name", got.name).put("folder", got.folder)
+            runOnUiThread { done(token, answer.toString()) }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun open(address: Engine.Address) {
+    private fun open(address: Engine.Address, kept: String) {
         origin = address.origin
         val view = WebView(this)
         web = view
@@ -305,6 +397,7 @@ class MainActivity : AppCompatActivity() {
             mediaPlaybackRequiresUserGesture = true
             userAgentString = "$userAgentString FormBlocks-Android/${BuildConfig.VERSION_NAME}"
         }
+        if (kept.isNotEmpty()) WebViewCompat.addDocumentStartJavaScript(view, kept, setOf(address.origin))
         WebViewCompat.addDocumentStartJavaScript(view, "window.__FORMBLOCKS_TOKEN = ${JSONObject.quote(address.key)};", setOf(address.origin))
         form = formFactor()
         platform = WebViewCompat.addDocumentStartJavaScript(view, platformScript(), setOf(address.origin))
@@ -409,6 +502,24 @@ class MainActivity : AppCompatActivity() {
                 done(token, "")
             }
         }
+
+        @JavascriptInterface
+        fun pickFolder(token: String, name: String) = onOurs(token) {
+            foldering?.let { done(it.first, "") }
+            foldering = token to Files.safeName(name, "FormBlocks")
+            try {
+                folderer.launch(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE))
+            } catch (_: ActivityNotFoundException) {
+                foldering = null
+                done(token, "")
+            }
+        }
+
+        @JavascriptInterface
+        fun fileDone(token: String, path: String) = onOurs(token) { fileSent(token, path) }
+
+        @JavascriptInterface
+        fun folderDone(token: String, folder: String) = onOurs(token) { folderSent(token, folder) }
 
         @JavascriptInterface
         fun termuxProbe(token: String) = onOurs(token) {

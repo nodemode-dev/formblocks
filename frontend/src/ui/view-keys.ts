@@ -9,6 +9,8 @@ import { fitView, setView, viewport, whenViewport } from './model-view';
 import { runCommand } from './run';
 import type { Layout, ViewName } from './mounts';
 import { S } from './strings';
+import { viewTools } from './view-tools';
+import { onDrawer, onWorkspace, openDrawer, sidesAreDrawers, toggleSides } from './workspaces';
 
 const T = S.view;
 const KEY = 'formblocks.clearView';
@@ -36,11 +38,9 @@ function clearState(): 'on' | 'off' | null {
   return v === 'on' || v === 'off' ? v : null;
 }
 
-function narrow(): boolean { return window.matchMedia('(max-width: 1023px)').matches; }
-
 function toggleClear(): void {
-  const shownNow = clearState() === 'off' || (clearState() === null && !narrow());
-  const next = shownNow ? 'on' : 'off';
+  if (sidesAreDrawers()) { toggleSides(); return; }
+  const next = clearState() === 'on' ? 'off' : 'on';
   document.documentElement.dataset.clear = next;
   store(KEY, next);
 }
@@ -54,11 +54,11 @@ const cmd = (id: string, words: { title: string; summary: string }, ic: string, 
 commands.add(
   cmd('view.fit', T.fit, 'fit', 'F', fitView, has),
   cmd('view.fitSelection', S.walk.fitSelection, 'fit', 'Shift+F', () => { viewExtras()?.fitTo(docStore.state.selection); }, () => has() && docStore.state.selection.length > 0),
-  ...views.map(([name, keys, words]) => cmd(`view.${name}`, words, 'brick', keys, () => setView(name), has)),
+  ...views.map(([name, keys, words]) => cmd(`view.${name}`, words, 'cube', keys, () => setView(name), has)),
   cmd('view.clear', T.clear, 'columns', 'Mod+\\', toggleClear),
-  cmd('submodel.alone', T.alone, 'view', 'Shift+O', () => { const v = viewport(); if (v) v.setAlone(!v.alone()); }, () => has() && docStore.state.editing.length > 1),
-  cmd('step.cameraSet', T.stepCamera, 'view', 'Shift+C', () => { void cameraReported().then(() => runCommand('step.camera_set')); }, has),
-  cmd('step.cameraClear', T.stepCameraClear, 'view', '', () => { void runCommand('step.camera_clear'); }, has),
+  cmd('submodel.alone', T.alone, 'isolate', 'Shift+O', () => { const v = viewport(); if (v) v.setAlone(!v.alone()); }, () => has() && docStore.state.editing.length > 1),
+  cmd('step.cameraSet', T.stepCamera, 'cameraAdd', 'Shift+C', () => { void cameraReported().then(() => runCommand('step.camera_set')); }, has),
+  cmd('step.cameraClear', T.stepCameraClear, 'camera', '', () => { void runCommand('step.camera_clear'); }, has),
   ...LAYOUT_COMMANDS.map(([layout, id, ic, keys]) => ({ ...cmd(id, T[layout], ic, keys, () => viewport()?.setLayout(layout), has), ...(keys ? {} : { keys: undefined }) })),
 );
 
@@ -72,7 +72,7 @@ onShellMounted(({ hosts }) => {
     group.append(b);
     return [layout, b] as const;
   });
-  hosts.hud.append(group);
+  viewTools(hosts.hud).append(group);
   const paint = (now: Layout): void => {
     for (const [layout, b] of buttons) {
       setClass(b, 'is-on', layout === now);
@@ -91,11 +91,13 @@ onShellMounted(({ hosts }) => {
   b.setAttribute('aria-label', T.clear.title);
   hosts.tools.prepend(b);
   const paint = (): void => {
-    const open = clearState() === 'off' || (clearState() === null && !narrow());
+    const open = sidesAreDrawers() ? openDrawer() !== '' : clearState() !== 'on';
     setClass(b, 'is-on', open);
     setAttr(b, 'aria-pressed', String(open));
   };
   new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-clear'] });
   window.matchMedia('(max-width: 1023px)').addEventListener('change', paint);
+  onWorkspace(paint);
+  onDrawer(paint);
   paint();
 });

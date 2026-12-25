@@ -8,6 +8,8 @@ import { docStore } from './ui/doc-store';
 import { revealApp } from './ui/dom';
 import { tellFirstKeys } from './ui/prefs';
 import { mountShell, runMountHooks } from './ui/shell';
+import { S } from './ui/strings';
+import { workspace } from './ui/workspaces';
 import './ui/features';
 
 export { appContext, onShellMounted, type AppContext, type ShellHosts } from './ui/shell';
@@ -20,6 +22,7 @@ function bindCommandButtons(root: HTMLElement): void {
 }
 
 const TEXT_KEYS = /^Mod\+(Shift\+)?([ACXVZYI]|Backspace|Delete|Arrow\w+|Home|End)$/;
+const ALWAYS = new Set(['edit.undo', 'edit.redo', 'edit.escape', 'parts.focus']);
 
 function bindShortcuts(): void {
   window.addEventListener('keydown', (e) => {
@@ -31,6 +34,7 @@ function bindShortcuts(): void {
     if (!cmd || (typing && !combo.startsWith('Mod+'))) return;
     if (typing && (TEXT_KEYS.test(combo) || e.altKey)) return;
     if ((combo === 'Enter' || combo === 'Space') && t instanceof Element && t.closest('button, a[href], summary, [role="button"], [role="menuitem"], [role="option"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"]')) return;
+    if (workspace() === 'manual' && cmd.group === S.group.edit && !ALWAYS.has(cmd.id)) return;
     if (commands.run(cmd.id)) e.preventDefault();
   });
 }

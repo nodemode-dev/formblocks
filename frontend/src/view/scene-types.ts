@@ -1,0 +1,50 @@
+export type LightKind = 'point' | 'spot' | 'sun';
+
+/** A light of the model, as `lights.list` answers it; `scene` holds the same places in the view's axes. */
+export interface SceneLight {
+  name: string;
+  kind: LightKind;
+  position: number[];
+  target: number[];
+  intensity: number;
+  power: number;
+  colour: string;
+  angle: number;
+  enabled: boolean;
+  shadow: boolean;
+  softness: number;
+  range: number;
+  scene: { position: number[]; target: number[] };
+}
+
+export type Aspect = 'free' | '16:9' | '9:16' | '1:1' | '4:3' | 'page';
+
+/** A camera of the model: a saved view with what a camera adds. */
+export interface SceneCamera {
+  name: string;
+  projection: 'perspective' | 'orthographic';
+  fov: number;
+  lens: number;
+  position: number[];
+  focus: number[];
+  up: number[];
+  roll: number;
+  aperture: number;
+  opening: number;
+  focus_distance: number;
+  aspect: Aspect;
+  scene: { position: number[]; target: number[]; up: number[] };
+}
+
+export interface SceneSettings {
+  studio: boolean;
+  ambient: number;
+  exposure: number;
+  shadows: 'off' | 'low' | 'medium' | 'high';
+  background: 'display' | 'studio' | 'sky' | 'dark' | 'white';
+  lights: boolean;
+}
+
+export interface SceneState { lights: SceneLight[]; cameras: SceneCamera[]; settings: SceneSettings }
+
+export type SceneThing = { what: 'light' | 'camera'; name: string };

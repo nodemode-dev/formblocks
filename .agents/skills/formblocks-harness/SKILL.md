@@ -1,16 +1,16 @@
 ---
 name: formblocks-harness
-description: "Use when asked to install, boot, verify, debug, extend or release the FormBlocks repository itself: its engine code (the LDraw reader, parts library, meshes, connections, command catalogue), its window, its setup scripts, its agent dock wiring or its skill packs. Works on the checkout as a developer agent: the ./formblocks launcher, boot and ports, doctor, selfcheck, contract and agents checks, the window looked at headless under throttling with layout shift recorded, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens, no emoji, HASHOUT logs, one commit identity), the clean room with spec/ as the authority, where code lives, and adding a command, a connector kind, a router, a pane, or an agent program to the dock. Also the picture round trip, the parts list's rows, the library's scratch copy, freezing the engine and the release. Not for building models in a running FormBlocks through its MCP tools or command line; that is formblocks-driving."
+description: "Use when asked to install, boot, verify, debug, extend or release the FormBlocks repository itself: its engine code (LDraw reader, parts library, meshes, connections, command catalogue, manual maker, animations), its window and panels, its Android, iPhone and iPad apps, its setup scripts, its agent dock wiring or its skill packs. Works on the checkout as a developer agent: the ./formblocks launcher, boot and ports, doctor, selfcheck, contract and agents checks, the window looked at headless under throttling, the CLAUDE.md laws (hand-made edits, zero DOM flash, tokens, no emoji, HASHOUT logs, one commit identity), the clean room with spec/ as the authority, where code lives, and adding a command, connector kind, router, panel, window text or dock program. Also pictures, lists, translations, the library's scratch copy, freezing and the release. Not for building models in a running FormBlocks through its MCP tools or command line; that is formblocks-driving."
 license: Apache-2.0
 metadata:
   product: FormBlocks
-  pack-version: "0.12.1"
+  pack-version: "0.36.0"
   audience: developer agent
 ---
 
 # FormBlocks harness
 
-FormBlocks is an open brick building app made from FormAnything's template: a vanilla TypeScript and Vite window in `frontend/`, a Python and FastAPI engine in `backend/` that owns the LDraw parts library, part meshes, the connection model, the one open model with its command catalogue, undo and redo, and a Tauri 2 shell in `src-tauri/`. What it does is written in `spec/`, which is the authority over any plan or task. This pack is the operating manual for an agent that works on the checkout: the order of operations, the checks that prove a change, and the rules every change keeps.
+FormBlocks is an open brick building app made from FormAnything's template: a vanilla TypeScript and Vite window in `frontend/`, a Python and FastAPI engine in `backend/` that owns the LDraw parts library, part meshes, the connection model, the one open model with its command catalogue, undo and redo, a Tauri 2 shell in `src-tauri/`, and two small apps around the same engine and window, `android/` and `ios/`. What it does is written in `spec/`, which is the authority over any plan or task. This pack is the operating manual for an agent that works on the checkout: the order of operations, the checks that prove a change, and the rules every change keeps.
 
 The pack never repeats what the code can tell you. Command names come from the catalogue (`backend/app/cmd/commands/`), routes from `backend/app/routers/`, tool names from the MCP server. When this pack and the tree disagree, the tree wins and the pack needs a fix.
 
@@ -27,12 +27,16 @@ The pack never repeats what the code can tell you. Command names come from the c
 | Adding a connector kind (pins, axles, clips, hinges) as a registered module, or fixing a kind's data | `sub-skills/add-connector-kind/SUB-SKILL.md` |
 | The parts library: where the engine finds it, the consent-gated fetch, the scratch copy for checks, its caches | `sub-skills/parts-library-and-scratch/SUB-SKILL.md` |
 | Adding an engine route under `/api`, its guard and where it is mounted | `sub-skills/add-router/SUB-SKILL.md` |
-| Adding a pane or another part of the window without a flash | `sub-skills/add-pane/SUB-SKILL.md` |
+| Adding a panel, a tool, a view over the page or another part of the window without a flash; workspaces, the panel system, drawers | `sub-skills/add-pane/SUB-SKILL.md` |
+| Words in the window: strings files, their registration, translations, empty states, icons and help for a new control | `sub-skills/window-text/SUB-SKILL.md` |
+| Lights, scene settings, cameras, Play Build kinds, chained animations, own types, presets, camera paths, videos | `sub-skills/scene-and-animation/SUB-SKILL.md` |
+| Building manuals: fitting and arranging pages, styles, details, notes, the preview, manual.html, the FormDesign document and link | `sub-skills/manual-maker/SUB-SKILL.md` |
 | Adding an agent program or a tab kind to the dock and the launcher, its token, MCP entry, instructions and skills folder, checked with stand-ins | `sub-skills/add-dock-program/SUB-SKILL.md` |
 | Pictures: the window draws, the engine writes; the picture routes, the broker, the lock, tiles, and anything else the engine asks the window to compute | `sub-skills/picture-round-trip/SUB-SKILL.md` |
 | The parts list: how the engine counts rows, how the Parts tab and the other windowed lists patch rows in place by key, when the window asks again | `sub-skills/parts-list-rows/SUB-SKILL.md` |
 | Freezing the engine, desktop builds, data files the freeze carries, dependencies, versions and the release | `sub-skills/freeze-and-ship/SUB-SKILL.md` |
-| FormBlocks for Android, providers and the Assistant, the shared key store, the dock's programs per platform, the titlebar and menus on each system | `sub-skills/android-providers-menus/SUB-SKILL.md` |
+| FormBlocks for iPhone and iPad: the Swift app, Python inside it, `./formblocks ios`, what can be checked without a Mac | `sub-skills/ios-app/SUB-SKILL.md` |
+| FormBlocks for Android, exports and saves on phones and tablets, providers and the Assistant, the shared key store, the dock's programs per platform, the titlebar and menus on each system | `sub-skills/android-providers-menus/SUB-SKILL.md` |
 
 For any task that edits files, load `laws-and-logs` as well as the specialist. It is short and its rules are not negotiable.
 

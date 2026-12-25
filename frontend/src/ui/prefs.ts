@@ -1,7 +1,9 @@
 import { openOutsideAgents } from '../dock-outside';
 import { dockView } from '../dock-tour';
 import { api, type GridStep, type LibraryPlace, type LibraryPlaceName, type OwnParts, type ShadowStatus } from '../io/api';
-import { ask, bridge, onAndroid } from './android';
+import { ask, bridge, mobile, onAndroid } from './android';
+import { MB } from './mobile-strings';
+import { savePlaceSelect } from './save-ask';
 import { library } from '../io/library';
 import { GRID_STEPS, settings } from '../io/settings';
 import { chordsOf, comboOf, commands, keyLabel, keySpoken, systemKey, type KeyMap, type WindowCommand } from './commands';
@@ -12,7 +14,11 @@ import { displayNow, previewDisplay, setDisplay } from './display';
 import type { Display } from './mounts';
 import { arrowTurnKeys } from './edit-keys';
 import { el, isMac, patchList, q, setAttr, setClass, setHidden, setText, setTitle, store, stored } from './dom';
+import { findFormDesign, formDesign, formDesignLine, onFormDesign } from './formdesign-status';
+import { FD } from './formdesign-strings';
 import { icon } from './icons';
+import { workspacePage } from './my-panels/prefs-page';
+import { MP } from './my-panels/strings';
 import { notice, noticeError } from './notice';
 import { keepHolding, setKeepHolding } from './placing';
 import { roving, settleRoving } from './roving';
@@ -26,13 +32,17 @@ import { S, fill } from './strings';
 import { A } from './suite-strings';
 import { ACCENTS, accentHex, DEFAULT_ACCENT, DEFAULT_THEME, FAMILY_THEMES, MORE_LOOKS, THEMES } from './theme-list';
 import { currentAccent, currentTheme, onTheme, setAccent, setTheme, type Theme } from './themes';
+import { liftRow, touchPage } from './touch-prefs';
+import { TK } from './touch-strings';
+import { typingIn } from './typing';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
 const T = S.prefs;
 
-export type Page = 'general' | 'building' | 'space' | 'appearance' | 'keys' | 'library' | 'providers';
-const PAGES: Page[] = ['general', 'building', 'space', 'appearance', 'keys', 'library', 'providers'];
-const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', space: 'cube', appearance: 'palette', keys: 'command', library: 'folder', providers: 'assistant' };
+export type Page = 'general' | 'building' | 'workspace' | 'space' | 'touch' | 'appearance' | 'keys' | 'library' | 'providers';
+const PAGES: Page[] = ['general', 'building', 'workspace', 'space', 'touch', 'appearance', 'keys', 'library', 'providers'];
+const pageName = (p: Page): string => (p === 'touch' ? TK.page : p === 'workspace' ? MP.page : T.pages[p] ?? p);
+const PAGE_ICONS: Record<Page, string> = { general: 'gear', building: 'brick', workspace: 'columns', space: 'cube', touch: 'touch', appearance: 'palette', keys: 'keyboard', library: 'folder', providers: 'assistant' };
 const SPOT_KEY = 'formblocks.dialogSpots';
 const ANGLES = ['90', '45', '22.5', '15', '5', '1'] as const;
 const WINDOW_KEYS = new Set(['Tab', 'Shift+Tab', 'Mod+J', 'Shift+F10', 'ContextMenu', 'Mod+R', 'Mod+Shift+R', 'F5', 'F12']);
@@ -134,7 +144,7 @@ class Preferences extends Dialog {
     this.frame.append(this.rail, this.wire, this.port);
     const holder = q(layout, '.ui-pref-pages');
     for (const p of PAGES) {
-      const tab = el<HTMLButtonElement>(`<button class="ui-pref-tab" type="button" role="tab" id="ui-pref-tab-${p}" aria-controls="ui-pref-page-${p}" title="${T.pages[p]}"><span class="ui-pref-tabicon">${icon(PAGE_ICONS[p])}</span><span class="ui-pref-tablabel">${T.pages[p]}</span></button>`);
+      const tab = el<HTMLButtonElement>(`<button class="ui-pref-tab" type="button" role="tab" id="ui-pref-tab-${p}" aria-controls="ui-pref-page-${p}" title="${pageName(p)}"><span class="ui-pref-tabicon">${icon(PAGE_ICONS[p])}</span><span class="ui-pref-tablabel">${pageName(p)}</span></button>`);
       tab.addEventListener('click', () => this.show(p));
       this.nav.append(tab);
       this.tabs.set(p, tab);
@@ -149,10 +159,14 @@ class Preferences extends Dialog {
     this.general();
     this.building();
     this.space();
+    this.reset('touch', touchPage(this.rows('touch'), row, toggle, choice, slider));
     this.appearance();
     this.keys();
     this.library();
     providersPage(this.rows('providers'), row, toggle);
+    const own = workspacePage(this.rows('workspace'), row, () => this.close());
+    this.reset('workspace', own.reset);
+    this.onShowPage.set('workspace', () => requestAnimationFrame(own.paint));
     this.show('general');
     window.addEventListener('resize', () => { if (this.isOpen) this.toSpot(); this.queueWire(); });
     this.nav.addEventListener('scroll', () => this.queueWire(), { passive: true });
@@ -198,6 +212,7 @@ class Preferences extends Dialog {
     try { kept = JSON.parse(stored(SPOT_KEY) ?? '{}') as typeof kept; } catch { kept = {}; }
     this.offset = { x: 0, y: 0 };
     this.frame.style.translate = '';
+    if (typingIn(this.frame)) return;
     if (typeof kept.x === 'number' && typeof kept.y === 'number') this.moveTo(kept.x, kept.y);
   }
 
@@ -271,10 +286,12 @@ class Preferences extends Dialog {
       row('drop', T.keep.label, T.keep.note, keep),
       row('snap', T.snap.label, T.snap.note, snap),
       row('grid', T.grid.label, T.grid.note, grid),
+      liftRow(row, choice),
       row('overlap', T.overlap.label, T.overlap.note, overlap),
       row('overlap nested hollow', T.nested.label, T.nested.note, nested),
     );
-    if (!onAndroid()) {
+    if (mobile()) this.rows('general').append(row('save export picture video manual documents folder place', MB.prefLabel, MB.prefNote, savePlaceSelect()));
+    if (!mobile()) {
       const again = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.dockTour.again}</button>`);
       const tour = row('agent dock tour guide help', T.dockTour.label, T.dockTour.later, again);
       const note = q(tour, '.ui-pref-note');
@@ -311,7 +328,7 @@ class Preferences extends Dialog {
     paint();
     this.reset('general', () => {
       setKeepHolding(true);
-      void Promise.all([runCommand('snap.set', { on: true }), runCommand('grid.step', { step: 'stud' }), runCommand('overlap.set', { on: false }), runCommand('overlap.nested', { on: false })]).then(() => settings.refresh());
+      void Promise.all([runCommand('snap.set', { on: true }), runCommand('grid.step', { step: 'stud' }), runCommand('overlap.set', { on: false }), runCommand('overlap.nested', { on: false }), settings.set({ lift_step: 'grid' })]).then(() => settings.refresh());
       paint();
     });
   }
@@ -325,19 +342,29 @@ class Preferences extends Dialog {
     rings.addEventListener('change', () => { void runCommand('view.connectors', { on: rings.checked }).then(() => settings.refresh()); });
     const limits = toggle(T.limits.label);
     limits.addEventListener('change', () => { void runCommand('joint.ball_limits', { on: limits.checked }).then(() => settings.refresh()); });
-    const fdPath = el<HTMLInputElement>(`<input class="ui-input ui-pref-path" type="text" spellcheck="false" autocomplete="off" placeholder="${T.formdesign.placeholder}" aria-label="${T.formdesign.label}">`);
-    const fdUse = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${S.library.use}</button>`);
-    const fdBox = el('<div class="ui-card-row"></div>');
-    fdBox.append(fdPath, fdUse);
-    const fdSave = (): void => { void settings.set({ formdesign_path: fdPath.value.trim() || null }); };
-    fdUse.addEventListener('click', fdSave);
-    fdPath.addEventListener('keydown', (e) => { if (e.key === 'Enter') fdSave(); });
+    const fdPath = el<HTMLInputElement>(`<input class="ui-input ui-pref-path" type="text" spellcheck="false" autocomplete="off" placeholder="${FD.placeholder}" aria-label="${FD.placeholder}">`);
+    const fdFind = el<HTMLButtonElement>(`<button class="ui-btn" type="button" title="${FD.findHint}">${FD.find}</button>`);
+    const fdLine = el('<div class="ui-note ui-pref-fd" role="status"></div>');
+    const fdRow = el('<div class="ui-card-row"></div>');
+    const fdBox = el('<div></div>');
+    fdRow.append(fdPath, fdFind);
+    fdBox.append(fdRow, fdLine);
+    const fdSay = (): void => { setText(fdLine, formDesignLine()); setClass(fdLine, 'is-bad', Boolean(formDesign()?.reason)); };
+    const fdSave = async (): Promise<void> => {
+      const chosen = fdPath.value.trim() || null;
+      if (chosen === (settings.value['formdesign_path'] ?? null) || await settings.set({ formdesign_path: chosen })) await findFormDesign();
+    };
+    onFormDesign(fdSay);
+    fdSay();
+    void findFormDesign();
+    fdFind.addEventListener('click', () => { void fdSave(); });
+    fdPath.addEventListener('keydown', (e) => { if (e.key === 'Enter') void fdSave(); });
     this.rows('building').append(
       row('angle step turn rotate degrees', T.angle.label, T.angle.note, angle),
       row('fade dim earlier steps walk', T.fade.label, T.fade.note, fade),
       row('connection points connectors rings hover join snap', T.rings.label, T.rings.note, rings),
       row('ball socket joint limit swing slot turn', T.limits.label, T.limits.note, limits),
-      row('formdesign building manual instructions pdf layout', T.formdesign.label, T.formdesign.note, fdBox),
+      row('formdesign building manual instructions pdf layout', FD.label, FD.note, fdBox),
     );
     const paint = (): void => {
       const v = String(settings.value['angle_step'] ?? 90);
@@ -934,6 +961,13 @@ commands.add({
   icon: 'cube',
   group: S.group.view,
   run: () => openPreferences('space'),
+}, {
+  id: 'workspace.customise',
+  title: MP.pageCmd.title,
+  summary: MP.pageCmd.summary,
+  icon: 'columns',
+  group: S.group.window,
+  run: () => openPreferences('workspace'),
 });
 
 commands.add({

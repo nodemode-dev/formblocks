@@ -97,10 +97,14 @@
 
 .cp-scroll {
   align-self: start;
-  height: round(down, 100%, var(--swatch-step));
+  height: 100%;
   padding: 0 var(--space-3);
   overscroll-behavior: contain;
   scroll-snap-type: y mandatory;
+}
+
+@supports (height: round(down, 9px, 2px)) {
+  .cp-scroll { height: round(down, 100%, var(--swatch-step)); }
 }
 
 .cp-mark {
@@ -130,9 +134,18 @@
   cursor: pointer;
 }
 
+@media (pointer: coarse) {
+  .cp-root { grid-template-rows: auto minmax(0, 1fr); }
+  .cp-current { display: none; }
+  .cp-hues { height: var(--touch-min); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .cp-hues::-webkit-scrollbar { display: none; }
+  .cp-hue { flex: none; width: var(--touch-min); height: var(--touch-min); max-width: none; }
+  .cp-quick-tab { height: var(--touch-min); }
+}
+
 .cp-quick-tab:first-child { margin-left: calc(var(--space-1) * -1); }
 .cp-quick-tab:hover { color: var(--text-primary); }
-.cp-quick-tab.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-color); }
+.cp-quick-tab.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
 .cp-quick-tab:focus-visible { outline: var(--focus-w) solid var(--accent-line); outline-offset: 0; }
 
 .cp-quick-note {

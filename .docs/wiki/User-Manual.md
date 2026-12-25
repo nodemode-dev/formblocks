@@ -1,46 +1,58 @@
 # FormBlocks User Manual
 
-This manual is for the person building with FormBlocks. The full walk through, with every key and every message, is `docs/MANUAL.md` in the repository; these pages follow it area by area, link to its sections, and add what came after it was last revised (Build Tools, Play Build, building manuals and their manual layout, the realistic viewport, Render Image, providers and the Assistant, Android). Words in **bold** are what you see on screen. On a Mac read Ctrl as Cmd and Alt as Option.
+This manual is for the person building with FormBlocks. Find what you want to do below and follow the link. Words in **bold** are what you see on screen. On a Mac read Ctrl as Cmd and Alt as Option.
 
-## The pages
+## Start here
 
-| Page | What it covers |
+New to FormBlocks? Open **Help**, **First Build Guide**. It builds your first model with you in five short steps.
+
+Stuck? Press **F1**. It says what you can do in the place you are in. **Search Commands** (Ctrl+K) finds any command by name.
+
+## I want to
+
+| Do this | Go to |
 |---|---|
-| [[Window]] | The window in short: where everything is |
-| [[Manual-Parts-and-Colours]] | The parts library card, the palette, favourites and folders, colours |
-| [[Manual-Placing-and-Editing]] | Placing and snapping, grid steps, clips, hinges, pins, balls, turning, the pivot, the join tool, Build Tools, Mirror Copy, hiding, selecting |
-| [[Manual-View-and-Display]] | The camera, views, the Display panel, the 3D space page, the realistic viewport |
-| [[Manual-Steps-and-Submodels]] | Steps, submodels, the model tree, the Parts tab and its CSV, the Info tab |
-| [[Manual-Manuals-Pictures-and-Play]] | Save Picture, Render Image, Make Building Manual and its layout, Play Build, 3D export, Send to FormShot |
-| [[Manual-Files]] | Tabs and Home, opening and saving `.fblk`, `.ldr` and `.mpd`, when a file will not open |
-| [[Manual-Agents-and-Assistant]] | Providers, the Assistant, the agent dock, outside agents |
-| [[Manual-Settings]] | Every page of Preferences |
-| [[Manual-Shortcuts]] | Every key and the mouse |
-| [[Manual-Android]] | FormBlocks on Android tablets, Chromebooks and phones |
+| Get the parts, find a brick, choose a colour | [[Manual-Parts-and-Colours]] |
+| Put bricks together, turn, copy or hide them | [[Manual-Placing-and-Editing]] |
+| Look at the model from another side, or change how it is drawn | [[Manual-View-and-Display]] |
+| Divide the build into steps, or count the bricks I need | [[Manual-Steps-and-Submodels]] |
+| Make a building manual to print or share | [[Manual-Building-Manuals]] |
+| Make a video of the model building itself | [[Manual-Animation]] |
+| Light the model and keep the best views | [[Manual-Lights-and-Cameras]] |
+| Save a picture, print in 3D, or send the model on | [[Manual-Manuals-Pictures-and-Play]] |
+| Open, save and find my models | [[Manual-Files]] |
+| Move the panels, or make my own | [[Manual-Workspace]] |
+| Change the theme, the language or a setting | [[Manual-Settings]] |
+| Learn the keys | [[Manual-Shortcuts]] |
+| Let an agent or the Assistant build | [[Manual-Agents-and-Assistant]] |
+| Use an Android tablet, Chromebook or phone | [[Manual-Android]] |
+| Use an iPhone or iPad | [[Manual-iPhone-and-iPad]] |
+| Fix something that went wrong | [[Troubleshooting]] |
 
 ## The window at a glance
 
 | Region | What it holds |
 |---|---|
-| Top bar | The menus **File**, **Edit**, **View**, **Select**, **Model**, **Step**, **Window**, **Help**, the tool buttons, Clear View, Undo and Redo, the Settings gear |
-| Tabs | One tab per open model, **+** for a new one, the house button for Home |
-| Left | The parts palette |
-| Middle | The 3D view, the step strip under it, the status bar with its switches |
-| Right | **Colours**, the tabs **Model**, **Steps**, **Parts** and **Info**, and **Details** |
+| Top bar | The menus, **New**, **Open** and **Save**, Undo and Redo, the four workspaces **Build**, **Scene**, **Animate** and **Manual**, **Share**, help and the Settings gear |
+| Tabs | One tab for each open model, **+** for a new one, the house for Home |
+| Left | **Parts** |
+| Middle | The tool rail, the 3D view, and the step strip under it |
+| Right | **Colours**, the tabs **Model**, **Steps**, **Parts list** and **Info**, and **Details** |
+| Status bar | What is selected, **Snap**, **Grid**, **Angle** and **Building rules** |
 
-**Search Commands** (Ctrl+K) finds any command by name, the engine's own included.
+[[Window]] says a little more about each. You can move every panel · see [[Manual-Workspace]].
 
-## A first model
+## A longer first model
 
-`docs/MANUAL.md`, "A first model: a little car", builds a small car in six steps: a base plate, a cab, a roof, a hinged hood, a clip on a bar and four wheels, then saves it, walks the steps, counts the parts and takes a picture. It is the best place to start.
+`docs/MANUAL.md`, "A first model: a little car", builds a small car in six steps: a base plate, a cab, a roof, a hinged hood, a clip on a bar and four wheels, then saves it, counts the parts and takes a picture. That file is the full walk through, with every key and message.
 
-## Common tasks
+## Three quick answers
 
-**Count the bricks a model needs:** open the **Parts** tab, choose **Whole model**, and press **Save as CSV**.
+**Count the bricks a model needs:** open **Parts list**, choose **Whole model**, and press **Save as CSV**.
 
-**Make printed instructions:** build in steps (Ctrl+Enter for each new step), then **File**, **Make Building Manual** (Ctrl+Shift+M), choose a style and press make. The manual opens in your browser and prints.
+**Make printed instructions:** build in steps (Ctrl+Enter for each new step), press **Manual** at the top, choose a style, and press **PDF** or **Print or PDF...**.
 
-**Show the build as a video:** Shift+P opens Play Build; choose one of 15 animations and press **Record** to save it as WebM.
+**Show the build as a video:** press **Share**, **Record Video**, choose an animation and press the round button.
 
 ## Related
 

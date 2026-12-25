@@ -10,6 +10,8 @@ import { R } from './render-strings';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
 import { S } from './strings';
+import { APART, EDGE } from '../view/spot';
+import { viewTools } from './view-tools';
 
 const T = S.display;
 
@@ -46,13 +48,17 @@ const flip = (key: 'style', on: Display['style']): void => {
 };
 
 let panelOpen: (() => void) | null = null;
+let elsewhere: () => boolean = () => false;
+
+/** Lets a workspace that holds these settings in a panel of its own show that instead; fn answers whether it did. */
+export function setDisplayPlace(fn: () => boolean): void { elsewhere = fn; }
 
 commands.add(
-  { id: 'view.displayPanel', title: T.panel.title, summary: T.panel.summary, group: S.group.view, icon: 'view', keys: 'D', run: () => panelOpen?.() },
-  { id: 'view.wireframe', title: T.wireframe.title, summary: T.wireframe.summary, group: S.group.view, icon: 'view', keys: 'W', run: () => flip('style', 'wireframe') },
-  { id: 'view.xray', title: T.xray.title, summary: T.xray.summary, group: S.group.view, icon: 'view', keys: 'X', run: () => flip('style', 'xray') },
-  { id: 'view.edges', title: T.edges.title, summary: T.edges.summary, group: S.group.view, icon: 'view', keys: 'E', run: () => setDisplay({ style: displayNow().style === 'shaded' ? 'edges' : 'shaded' }) },
-  { id: 'view.smooth', title: T.smooth.title, summary: T.smooth.summary, group: S.group.view, icon: 'view', run: () => setDisplay({ smooth: !displayNow().smooth }) },
+  { id: 'view.displayPanel', title: T.panel.title, summary: T.panel.summary, group: S.group.view, icon: 'shading', keys: 'D', run: () => { if (!elsewhere()) panelOpen?.(); } },
+  { id: 'view.wireframe', title: T.wireframe.title, summary: T.wireframe.summary, group: S.group.view, icon: 'cube', keys: 'W', run: () => flip('style', 'wireframe') },
+  { id: 'view.xray', title: T.xray.title, summary: T.xray.summary, group: S.group.view, icon: 'eye', keys: 'X', run: () => flip('style', 'xray') },
+  { id: 'view.edges', title: T.edges.title, summary: T.edges.summary, group: S.group.view, icon: 'outline', keys: 'E', run: () => setDisplay({ style: displayNow().style === 'shaded' ? 'edges' : 'shaded' }) },
+  { id: 'view.smooth', title: T.smooth.title, summary: T.smooth.summary, group: S.group.view, icon: 'render', run: () => setDisplay({ smooth: !displayNow().smooth }) },
 );
 
 settings.onChange(() => whenViewport((v) => v.setDisplay(displayNow())));
@@ -71,7 +77,8 @@ ${rows}
 <div class="ui-display-foot"><button class="ui-btn ui-display-reset" type="button">${T.reset}</button><button class="ui-btn ui-display-more" type="button" data-cmd="prefs.space">${icon('gear')}${T.more}</button></div>
 </section>`);
   const colour = q<HTMLInputElement>(panel, '.ui-display-colour');
-  hosts.hud.append(panel, button);
+  hosts.hud.append(panel);
+  viewTools(hosts.hud).append(button);
   const paint = (): void => {
     const d = displayNow();
     for (const [key] of CHOICES) {
@@ -88,18 +95,34 @@ ${rows}
     }
     if (colour.value !== d.colour) colour.value = d.colour;
   };
+  const stand = (): void => {
+    const room = hosts.hud.getBoundingClientRect();
+    const seen = button.offsetWidth > 0;
+    const b = seen ? button.getBoundingClientRect() : { left: room.right - EDGE, right: room.right - EDGE, top: room.bottom - EDGE, bottom: room.bottom - EDGE };
+    const [w, h] = [panel.offsetWidth, panel.offsetHeight];
+    const above = b.top - room.top - h - APART;
+    const below = b.bottom - room.top + APART;
+    const over = above >= EDGE ? above : below + h <= room.height - EDGE ? below : null;
+    const left = b.left - room.left - w - APART;
+    const x = over !== null ? b.right - room.left - w : left >= 0 ? left : b.right - room.left + APART;
+    const within = (v: number, size: number, full: number): number => Math.round(Math.max(EDGE, Math.min(v, full - size - EDGE)));
+    panel.style.left = `${within(x, w, room.width)}px`;
+    panel.style.top = `${within(over ?? b.top - room.top, h, room.height)}px`;
+  };
+  new ResizeObserver(() => { if (!panel.hidden) stand(); }).observe(hosts.hud);
   const show = (open: boolean): void => {
     setHidden(panel, !open);
     setAttr(button, 'aria-expanded', String(open));
     setClass(button, 'is-on', open);
     if (open) {
       paint();
+      stand();
       panel.querySelector<HTMLElement>('.ui-display-opt.is-on')?.focus();
     }
   };
   const closed = (): boolean => panel.hidden !== false;
   panelOpen = () => show(closed());
-  button.addEventListener('click', () => show(closed()));
+  button.addEventListener('click', () => { if (!closed() || !elsewhere()) show(closed()); });
   panel.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('.ui-display-more')) { show(false); return; }
     if ((e.target as HTMLElement).closest('.ui-display-close')) { show(false); button.focus(); return; }

@@ -24,18 +24,15 @@
 .ui-library-progress { display: grid; flex: 1 1 auto; row-gap: var(--hair-gap); min-width: 0; color: var(--text-secondary); font-size: var(--fs-11); visibility: hidden; }
 .ui-library-progress[data-on="true"] { visibility: visible; }
 .ui-library-error:empty { display: none; }
-.ui-start-card { width: min(calc(var(--card-w) * 0.8), calc(100% - var(--space-8))); }
+.ui-start-card { width: min(calc(var(--card-w) * 0.86),calc(100% - var(--space-8))); }
 .ui-start-brand { display: flex; align-items: center; gap: var(--space-2); height: var(--ctl-lg); color: var(--text-primary); font-size: var(--fs-14); font-weight: var(--fw-bold); }
 .ui-start-brand span { color: var(--text-muted); font-size: var(--fs-12); font-weight: var(--fw-regular); }
 .ui-start-mark { width: var(--mark); height: var(--mark); flex: none; }
-.ui-start-card .ui-btn .ui-icon { color: var(--accent-color); }
+.ui-start-card .ui-btn:not(.ui-btn-primary) .ui-icon { color: var(--accent-color); }
+.ui-start-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ui-start-acts .ui-btn { min-height: var(--ctl-lg); padding: 0 var(--space-4); }
 .ui-start-recent-box[hidden] { display: none; }
-.ui-start-can { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
-.ui-start-can-row { display: grid; grid-template-columns: var(--icon) minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); height: var(--ctl-md); padding: 0 var(--space-2); border: var(--line-w) solid var(--line-1); border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); font-size: var(--fs-12); text-align: left; cursor: pointer; }
-.ui-start-can-row:hover { background: var(--surface-1); }
-.ui-start-can-row svg { width: var(--icon); height: var(--icon); color: var(--accent-color); }
-.ui-start-can-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-start-can-key { color: var(--text-muted); font-family: inherit; font-size: var(--fs-11); white-space: nowrap; }
+:root[data-guide="on"] .ui-start-card { display: none; }
 
 .ui-hud-path { position: absolute; top: var(--hud-pad); left: var(--hud-pad); display: flex; align-items: center; max-width: calc(100% - var(--hud-pad) * 2 - var(--cell-w) * 2); padding: var(--hair-gap); border: var(--line-w) solid var(--line-2); border-radius: var(--radius); background: var(--hud-bg); }
 .ui-hud-path[hidden] { display: none; }

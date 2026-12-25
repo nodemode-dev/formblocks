@@ -10,6 +10,7 @@ export interface WindowCommand {
   keys?: string;
   also?: string[];
   native?: boolean;
+  listed?(): boolean;
   enabled?(): boolean;
   checked?(): boolean;
   run(): void;
@@ -29,7 +30,7 @@ export function comboOf(e: KeyboardEvent): string {
   if (isMac ? e.ctrlKey : e.metaKey) parts.push('Other');
   if (isMac ? e.metaKey : e.ctrlKey) parts.push('Mod');
   if (e.altKey) parts.push('Alt');
-  if (e.shiftKey) parts.push('Shift');
+  if (e.shiftKey && e.key !== '?') parts.push('Shift');
   parts.push(keyName(e));
   return parts.join('+');
 }
@@ -75,6 +76,7 @@ export class Commands {
   private readonly firsts = new Map<string, string[]>();
   private changed: KeyMap = {};
   private readonly keyWatchers = new Set<() => void>();
+  private readonly runWatchers = new Set<(id: string) => void>();
 
   add(...cmds: WindowCommand[]): void {
     for (const given of cmds) {
@@ -86,6 +88,13 @@ export class Commands {
       if (at >= 0) this.list[at] = c;
       else this.list.push(c);
     }
+  }
+
+  remove(id: string): void {
+    const at = this.list.findIndex((c) => c.id === id);
+    if (at < 0) return;
+    this.list.splice(at, 1);
+    this.firsts.delete(id);
   }
 
   firstKeys(id: string): string[] { return this.firsts.get(id) ?? []; }
@@ -126,7 +135,13 @@ export class Commands {
     const c = this.get(id);
     if (!c || !this.enabled(c)) return false;
     c.run();
+    for (const fn of this.runWatchers) fn(id);
     return true;
+  }
+
+  onRun(fn: (id: string) => void): () => void {
+    this.runWatchers.add(fn);
+    return () => { this.runWatchers.delete(fn); };
   }
 }
 

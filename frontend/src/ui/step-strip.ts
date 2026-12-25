@@ -4,6 +4,7 @@ import { docStore } from './doc-store';
 import { viewExtras, whenExtras } from '../view/extras';
 import { el, patchList, q, setAttr, setClass, setDisabled, setText, setTitle, store, stored } from './dom';
 import { icon } from './icons';
+import { onPlayOpen, playOpen } from './play-bar';
 import { roving, settleRoving } from './roving';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
@@ -98,7 +99,14 @@ onShellMounted(({ hosts }) => {
   };
   fadeWatchers.add(paintFade);
   paintFade();
-  q(strip, '.ui-strip-tools').append(fade, brk, button('view.playBuild'), button('file.manual'));
+  const play = button('view.playBuild');
+  const paintPlay = (): void => {
+    setClass(play, 'is-on', playOpen());
+    setAttr(play, 'aria-pressed', String(playOpen()));
+  };
+  onPlayOpen(paintPlay);
+  paintPlay();
+  q(strip, '.ui-strip-tools').append(fade, brk, play, button('file.manual'));
   setAttr(chips, 'aria-label', S.region.strip);
 
   chips.addEventListener('click', (e) => {

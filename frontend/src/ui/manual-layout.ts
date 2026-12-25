@@ -1,3 +1,4 @@
+import '../styles/manual-steps.css';
 import { api } from '../io/api';
 import { docStore } from './doc-store';
 import { el, patchList, q, setClass, setDisabled, setText, setTitle } from './dom';
@@ -24,7 +25,7 @@ function options(select: HTMLSelectElement, values: Array<[string, string]>): vo
 }
 
 export class ManualLayoutPanel {
-  readonly root = el<HTMLDetailsElement>(`<details class="ui-man-custom ui-man-layout"><summary class="ui-man-sum">${T.title}</summary><div class="ui-man-custom-body"></div></details>`);
+  readonly root = el('<div class="ui-man-layout"></div>');
   private readonly auto = el<HTMLInputElement>('<input type="radio" name="man-layout-mode" value="auto">');
   private readonly manual = el<HTMLInputElement>('<input type="radio" name="man-layout-mode" value="manual">');
   private readonly reset = el<HTMLButtonElement>(`<button class="ui-btn" type="button" title="${T.resetNote}">${T.reset}</button>`);
@@ -39,16 +40,12 @@ export class ManualLayoutPanel {
   private readonly pull = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${icon('explode')}<span>${T.pullDo}</span></button>`);
   private readonly inPlace = el<HTMLButtonElement>(`<button class="ui-btn" type="button" title="${T.inPlaceNote}">${T.inPlace}</button>`);
   private readonly subs = el('<div class="ui-man-lay-subs"></div>');
-  private readonly noSubs = el(`<p class="ui-note ui-man-lay-blank">${T.noSubs}</p>`);
   private readonly chosen = new Set<string>();
   private data: Layout | null = null;
   private sending = false;
-  private locked = false;
-  private stale = false;
   private stop: (() => void) | null = null;
 
-  constructor() {
-    const body = q(this.root, '.ui-man-custom-body');
+  constructor(private readonly show: (step: number) => void) {
     const row = (label: string, ...kids: HTMLElement[]): HTMLElement => {
       const r = el('<div class="ui-man-row"><span class="ui-man-label"></span><div class="ui-man-field ui-man-lay-tools"></div></div>');
       setText(q(r, '.ui-man-label'), label);
@@ -63,16 +60,18 @@ export class ManualLayoutPanel {
       seg.append(l);
     }
     options(this.axis, Object.entries(T.axes));
-    body.append(
-      el(`<p class="ui-note ui-man-custom-note">${T.note}</p>`),
-      row(T.mode, seg, this.reset),
-      row(T.steps, this.list, this.status),
+    seg.title = T.note;
+    const head = el('<div class="ui-man-lay-top"></div>');
+    head.append(seg, this.reset);
+    const tools = el('<div class="ui-man-lay-foot"></div>');
+    tools.append(
+      this.status,
       row(T.moveTo, this.moveTo, this.move, this.moveNew),
       row(T.pull, this.axis, this.distance, this.pull, this.inPlace),
-      row(T.subs, this.subs),
+      this.subs,
     );
+    this.root.append(head, this.list, tools);
     this.list.append(this.blank);
-    this.subs.append(this.noSubs);
     seg.addEventListener('change', () => { void this.send('manual.layout_mode', { mode: this.manual.checked ? 'manual' : 'auto' }); });
     this.reset.addEventListener('click', () => { void this.send('manual.layout_reset', {}); });
     this.move.addEventListener('click', () => {
@@ -91,15 +90,12 @@ export class ManualLayoutPanel {
       if (this.chosen.size) void this.send('manual.layout_explode', params);
     });
     this.inPlace.addEventListener('click', () => { if (this.chosen.size) void this.send('manual.layout_explode', { ids: [...this.chosen], off: true }); });
-    this.root.addEventListener('toggle', () => { if (this.root.open) void this.load(); });
   }
 
   attach(): void {
-    this.stop ??= docStore.onChange(() => {
-      if (!this.root.open) { this.stale = true; return; }
-      if (!this.sending && !this.locked) void this.load();
-    });
-    if (this.root.open || this.stale) void this.load();
+    if (this.stop) return;
+    this.stop = docStore.onChange(() => { if (!this.sending) void this.load(); });
+    void this.load();
   }
 
   detach(): void {
@@ -107,13 +103,7 @@ export class ManualLayoutPanel {
     this.stop = null;
   }
 
-  setBusy(on: boolean): void {
-    this.locked = on;
-    this.root.classList.toggle('ui-man-off', on);
-  }
-
   async load(): Promise<void> {
-    this.stale = false;
     try {
       this.paint((await api.run('manual.layout', {})).result as Layout);
     } catch (err) {
@@ -122,7 +112,7 @@ export class ManualLayoutPanel {
   }
 
   private async send(name: string, params: Record<string, unknown>): Promise<void> {
-    if (this.sending || this.locked) return;
+    if (this.sending) return;
     this.sending = true;
     try {
       this.paint((await api.run(name, params)).result as Layout);
@@ -145,7 +135,6 @@ export class ManualLayoutPanel {
     this.blank.hidden = alive.size > 0;
     this.moveTo.max = String(Math.max(1, d.steps.length));
     patchList(this.subs, d.callouts, { key: (c) => c.submodel, create: () => this.subRow(), update: (node, c) => this.fillSub(node, c, d.steps.length) });
-    this.noSubs.hidden = d.callouts.length > 0;
     this.paintChoice();
   }
 
@@ -156,17 +145,19 @@ export class ManualLayoutPanel {
     }
     const none = this.chosen.size === 0;
     for (const b of [this.move, this.moveNew, this.pull, this.inPlace]) setDisabled(b, none);
+    setClass(this.root, 'has-choice', !none);
     setText(this.status, none ? T.noneChosen : fill(T.chosen, { n: this.chosen.size }));
   }
 
   private stepRow(): HTMLElement {
-    const r = el(`<div class="ui-man-lay-step" role="listitem"><div class="ui-man-lay-head"><span class="ui-man-lay-num"></span>` +
-      `<label class="ui-man-switch"><input type="checkbox" data-f="break"><span>${T.newPage}</span></label>` +
-      `<label class="ui-man-switch"><input type="checkbox" data-f="parts_list"><span>${T.partsBox}</span></label>` +
-      `<span class="ui-man-lay-perlabel">${S.manual.perPageLabel}</span><select class="ui-input ui-man-lay-per" aria-label="${T.perPage}" title="${T.perPage}"></select>` +
+    const r = el(`<div class="ui-man-lay-step" role="listitem"><div class="ui-man-lay-head"><button class="ui-man-lay-num" type="button"></button>` +
       `<button class="ui-icon-btn" type="button" data-f="up" title="${T.up}" aria-label="${T.up}">${icon('chevronUp')}</button>` +
       `<button class="ui-icon-btn" type="button" data-f="down" title="${T.down}" aria-label="${T.down}">${icon('chevronDown')}</button></div>` +
-      `<div class="ui-man-lay-parts"></div></div>`);
+      `<div class="ui-man-lay-parts"></div>` +
+      `<div class="ui-man-lay-opts"><label class="ui-man-switch"><input type="checkbox" data-f="break"><span>${T.newPage}</span></label>` +
+      `<label class="ui-man-switch"><input type="checkbox" data-f="parts_list"><span>${T.partsBox}</span></label>` +
+      `<label class="ui-man-switch" title="${T.perPage}"><span>${S.manual.perPageLabel}</span><select class="ui-input ui-man-lay-per" aria-label="${T.perPage}"></select></label></div></div>`);
+    q(r, '.ui-man-lay-num').addEventListener('click', () => this.show(number()));
     const per = q<HTMLSelectElement>(r, 'select');
     options(per, [['0', T.perPageOwn], ...Array.from({ length: PER_PAGE_MAX }, (_, i): [string, string] => [String(i + 1), String(i + 1)])]);
     const number = (): number => Number(r.dataset.number);

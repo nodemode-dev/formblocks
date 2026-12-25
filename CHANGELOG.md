@@ -1,5 +1,188 @@
 # Changelog
 
+## v0.36.0 · 2026-12-25
+
+The thirty-sixth version brings FormBlocks to iPhone and iPad for people who build it themselves, speaks every language again, and has a user manual that answers what you want to do. It is the one release that carries everything since 0.30.0.
+
+Added
+
+- **iPhone and iPad:** an app you build with a Mac, Xcode and your own Apple Account, from this repository. `./formblocks ios` puts it together and `docs/ios/BUILD.md` explains every step. The engine runs on the device, keys go into the Keychain, exports show in the Files app, and videos are saved as MP4. It is not signed, not in the App Store, and it has not been compiled or run on a device yet.
+- **A user manual by task:** pages for building, workspaces, animations, light and cameras, building manuals, phones and tablets, with today's names and places. The developer pages in the wiki cover the same ground from the inside.
+- **Every language again:** all texts since 0.30.0 in the 29 translations, with the names of animation types, presets and manual styles.
+- **Agent skill packs:** the driving, manual and harness packs cover workspaces, light, cameras, animations, camera paths, manual pages and the panel system.
+
+Changed
+
+- The menus start with what is used most: Undo and the clipboard in Edit, New and Open in File. Move, Turn, Build Tools, Display, Grid, Cameras and other long families unfold under one row.
+- An agent program from outside can write pictures, videos and manuals only as new files, in the open model's folder, the agent folder or a folder you granted. Installing manual templates asks every time.
+- `play.start` and `workspace.show` say so when no window is open, in place of doing nothing.
+- The screen of an iPhone or iPad stays on while a video is recorded or a picture is rendered.
+
+Fixed
+
+- A tablet or phone whose screen also takes a pen gets the stick, the round keys and the finger sized controls. Until now it was taken for a computer with a mouse.
+- With the agent dock open, the field you type in no longer lies behind it when the keyboard of a tablet comes up.
+- An Android device whose WebView was never updated shows the colours, the model tree, the steps, the parts list and Details. They were empty there, and page pictures were cut off.
+- Android keeps the letters of a file name in any script.
+- A phone held sideways has a 3D view in every workspace, and the cube, the selection bar and Play Build's bar stand clear of each other.
+- Delete and the arrow keys no longer reach the model while buttons are being arranged.
+- A model with a damaged manual line opens, and an animation type with a damaged id is refused in words.
+- On a tablet or phone every button, tab, colour, list row and field is at least 36 pixels, and none covers another; only the model tabs and the status bar are a little lower on a phone held sideways. Share and Building Rules no longer print their rows over each other on Android.
+- The manual's styles and the animation library no longer push what is under them when they arrive.
+
+## v0.35.0 · 2026-12-24
+
+The thirty-fifth version makes FormBlocks easier to start with and yours to arrange: a first build guide, a bar for what is selected, panels and workspaces of your own, and buttons over the view that you can move.
+
+Added
+
+- **First Build Guide:** five short steps from an empty grid to a model that builds itself. Each step points at the control to use, moves on when you have done it, or does it for you.
+- **A bar for what is selected** at the top of the view: Colour, Turn, Tip, Up, Down, Duplicate, Join, Hide, Group, Delete and More. While you hold a part, the same place tells you what to do next and says when there is no room.
+- **Arrange View Buttons:** drag the view cube, the selection bar, the stick, the touch keys and the other buttons over the view to where they suit your hands. They snap to the edges and to each other and never overlap. Set their size and opacity, or hide what you do not use. Computers, tablets and phones each remember their own places, also for upright and sideways.
+- **Panels of your own:** New Panel makes a panel with buttons for any command, favourite parts, colours and a note. A right click on a command adds it to a panel or to the tool rail.
+- **Your tool rail:** choose its tools and their order, the side it stands on, and whether names show.
+- **Saved workspaces:** keep the panels, the tool rail and what shows on the view under a name, and carry them to another computer in a file.
+- **What Shows on the View:** a switch each for the tool rail, selection bar, view cube, layout buttons, touch keys and the rest, for each workspace.
+- **Help where you are:** What Can I Do Here (F1) offers four things to try in the open workspace and shows where they are. Keys and Gestures (?) has every key on one page.
+- **Share:** one menu for pictures, videos, manuals, 3D files, parts lists and sending to FormShot.
+- **For agents:** new commands `workspace.export` and `workspace.import`, and the settings `my_panels`, `tool_rail`, `view_shows`, `view_buttons` and `my_workspaces`.
+
+Changed
+
+- On a tablet the selection bar has the top row of the view to itself and the view cube stands below it. On a phone the view buttons stand under the cube, and Parts and Colours are at the top left.
+- The touch keys stand low beside the stick, off the model, and are away while nothing is selected or held.
+- On narrow windows the side panels are drawers in every workspace. On a phone they rise from the bottom.
+- The status bar holds Snap, Grid, Angle and one Building Rules menu, with a sentence for each rule, in place of ten switches.
+- New, Open and Save show their names where there is room, and Undo and Redo stand beside them.
+- Details shows units and explains each row. Categories have pictures, and empty panels say what to do next.
+- Plainer names: Paint has one name everywhere, and Transform Space is now Move Along the Part. Keys and command names for agents are as they were.
+- The tool rail is hidden at first in Animate and Manual, where its tools have no use.
+
+Fixed
+
+- A tap with a held part puts it where you tap. It did nothing before, or used the last place your finger had slid to.
+- A model opened without a saved camera is shown whole. It could open close up and cropped.
+- Muted and accent text is easier to read in the FORM-DARK, Dark and Light themes.
+- The top bar no longer runs past the edge of a narrow window.
+
+## v0.34.0 · 2026-12-24
+
+The thirty-fourth version turns building manuals into a workspace: see every page as it will print, move and size anything on it, call out details, and open the result in FormDesign.
+
+Added
+
+- **The Manual workspace** (Ctrl+4 or Ctrl+Shift+M) shows the finished manual page by page as soon as you open it, with nothing to set first.
+- **Move and size anything on a page:** the picture, parts box, step number, sub-assembly, details, notes, page number and title. They hold to nine places with guide lines, or stand anywhere with Ctrl held, for every step or for this one only.
+- **Detail callouts and notes:** press Add Detail or Add Note and click a spot on the model. A detail is a magnified round or square picture with a line to its place; a note is a line of text with an arrow. With Show small parts larger, which five of the styles have on, small parts get a detail by themselves.
+- **Any view:** front, back, left, right, top or corner, a small cube to turn to any angle, and a view and zoom of its own for a single step.
+- **Save as My Style,** and a Reset for each group of settings. The manual's look is kept in the model file.
+- **FormDesign:** FormBlocks finds the installed FormDesign app, makes the PDF with it and opens the manual there as an editable document, with real text, named styles and layers. A document you have edited is never overwritten.
+- **For agents:** new commands `manual.preview`, `manual.preview_cancel`, `manual.pick`, `manual.look`, `manual.look_set`, `manual.step_layout`, `manual.step_view`, `manual.layout_options`, `manual.detail_add`, `manual.detail_set`, `manual.detail_remove`, `manual.note_add`, `manual.note_set`, `manual.note_remove`, `manual.formdesign_status` and `manual.open_in_formdesign`.
+
+Changed
+
+- All 14 styles fill their pages: each picture is fitted to the model, and no box covers it.
+- Front, back and side views show the studs and some depth instead of a flat strip. Flat gives the straight view.
+- The dialog Make Building Manual is gone; everything it did is in the workspace.
+- `manual.html` has a list of its pages and prints one page to a sheet.
+
+Fixed
+
+- The outline of new parts can be seen on parts of the same colour, with a pale edge round it.
+- FormDesign was only found as a folder of source code. The installed app has no such folder, so the connection could not work.
+
+## v0.33.0 · 2026-12-24
+
+The thirty-third version fills the Scene workspace: lights that really light the model, cameras with a lens and a frame, and ready-made lighting in one click (issue 45).
+
+Added
+
+- **Ready-made lighting:** Built-in, Three point, Soft studio, Window, Sunset, Top light, Night and Stage. One click lights the model, whatever its size, and Undo brings your own lights back.
+- **Lights of your own:** bulbs, spots and suns with brightness, colour, cone width, softness and shadow. Each stands in the 3D view as a round mark in its own colour that you drag, move with arrows or aim at a part, or place it on a pad seen from above.
+- **Cameras:** keep any view as a camera, look through it, and let it follow the view while you move. Each has a lens (wide, normal, close-up or in millimetres), a tilt, a picture shape with a frame over the view, and a blurred background with the part in focus that you choose. Small pictures of all cameras stand along the bottom.
+- **Scene settings:** the built-in light, light all around, overall brightness, shadows in three qualities, and a background of its own such as a sky.
+- Save Picture, Render Image and Play Build frames and videos can be taken through a camera, in its shape and with its blur.
+- **For agents:** new commands `scene.get`, `scene.set`, `scene.state`, `lights.aim`, `lights.duplicate`, `lights.setup`, `cameras.list`, `cameras.add`, `cameras.set`, `cameras.aim` and `cameras.duplicate`, and more fields on `lights.add`, `lights.set` and `camera.set`.
+
+Changed
+
+- Saved views are called cameras now, and hold the lens, tilt, blur and shape. Views you saved before are there as before.
+
+Fixed
+
+- Lights of a model were kept in its file but never drawn. They now light the 3D view, the Realistic Viewport, pictures, videos and Render Image, with shadows (issue 45).
+
+## v0.32.0 · 2026-12-24
+
+The thirty-second version fills the Animate workspace: chain animations on a timeline, make types of your own, fly the camera along a path and save the result as a preset (issue 45).
+
+Added
+
+- **Chained animations:** put several animation types one after another on a timeline. Each clip has its own length, speed and waits, plays forwards or backwards, moves all parts, some steps, some colours or the parts you choose, and follows the clip before it with a cut, a fade or an overlap.
+- **A library of 26 types,** each with a small moving picture: the 15 of Play Build and 11 new ones, among them Domino and Whirl.
+- **Types of your own:** copy a type or start a new one, then set where parts come from, in which order, how they move and how they look, in plain words, with the result playing on your model as you change it. Surprise Me makes one for you. Your types are there for every model.
+- **Presets:** nine ready-made animations, and Save as Preset for your own. A preset fits any model and can be exported and imported as one file.
+- **Camera moves:** a camera track under the clips, with orbits, saved views, follow the build and paths of your own.
+- **Camera paths:** turn the view and press Add Point Here, and again, and the camera flies through your points. Or take a ready-made path (ring, fly over, low sweep, spiral up, zoom in, my cameras), or record your own moves. Points and what they look at can be dragged in the 3D view, and a small window shows what the camera sees.
+- **Build It for Me** makes a whole animation that suits the model in one click.
+- **Save Video** from the timeline, as WebM of the view, as MP4 at a size you choose, or as numbered pictures.
+- **For agents:** 19 commands in the areas `anim` and `path`, and `play.start`, `play.frame`, `play.frames` and `manual.make` take a saved animation by name.
+
+Changed
+
+- Animations and camera paths are saved in the model (`.fblk`, `.ldr` and `.mpd`), with undo. Other LDraw programs ignore them.
+- The Play Build bar has Open in Animate, which takes the type you chose along.
+
+## v0.31.0 · 2026-12-24
+
+The thirty-first version gives the window four workspaces, panels you arrange yourself and a new set of icons, and redraws the Play Build animations of issue 45.
+
+Added
+
+- **Workspaces:** Build, Scene, Animate and Manual, switched in the middle of the top bar or with Ctrl+1 to Ctrl+4 (Cmd on a Mac). The camera, the selection and every scroll position stay as they are.
+- **Panels you arrange:** drag a panel by its heading to move it up, down or to the other side, drop it on another panel to put both in tabs, or drop it over the 3D view to let it float. The menu in each heading does the same without dragging, and Alt with the arrow keys moves a panel from the keyboard.
+- **Room for the view:** shrink a side column to a strip of icons, each of which opens its panel over the view, and open it again with one click. The Window menu shows and hides each panel, Lock Panels keeps them where they are, and Reset Panels puts them back. Each workspace keeps its own arrangement.
+- **New icons:** 213 icons drawn as one set, so every tool, menu row and switch has a picture of its own that says what it does.
+- **Hold and Length in Play Build:** how long the finished model stays at the end, 0 to 5 seconds, and how long the building takes, 5 to 120 seconds. Agents have both as `hold` and `length` (issue 45).
+
+Changed
+
+- Favourites have a flame in place of the star, and texts that said "starred" say "favourite".
+- Step by Step, Exploded View, Manual Flipbook, Layer Sweep, Wireframe to Solid, Colour Sort, Rewind and Pop In are redone (issue 45).
+
+Fixed
+
+- The finished model stays on screen for two seconds at the end of an animation, at any speed, in recordings too. Before, a recording at 4x cut it off almost at once (issue 45).
+- Parts fade in and out truly see-through on any background, their edges with them, instead of turning grey (issue 45).
+- Colour Sort no longer leaves parts floating in the air: colours still to come show as thin outlines. Rewind ends on the first step instead of an empty view (issue 45).
+- Selection colours, turn rings and move handles no longer show in recordings (issue 45).
+
+## v0.30.0 · 2026-12-24
+
+The thirtieth version makes FormBlocks work on Android tablets and phones: exports arrive where you put them, the keyboard stays open, the window keeps up with the engine, and the building tools and touch keys have room of their own (issues 42 and 43).
+
+Added
+
+- **Tool rail:** Select, Move, Turn, Join, Paint, Stamp, Pick Colour, Hide and Build Tools stand beside the 3D view at every window size, each with its icon and name. Hold Select, or right-click it, to choose what a click selects. View, Tool Rail hides it (issue 43).
+- **Nine touch keys** in two groups: Up, Down, Duplicate, Delete and Cancel on one side, four arrows on the other. Preferences sets their side and size, or hides them (issue 43).
+- **Height of Up and Down:** the grid step, one plate (8 LDU), 10 LDU or one brick (24 LDU) (issue 43).
+- **Stick speed and handle size:** the on-screen stick turns at the speed you set, also with a mouse if you want it, and the move handles can be drawn from half to two and a half times their size (issue 43).
+- **Export to a folder on Android:** exports that make several files ask for a folder once and put every file there (issue 42).
+
+Changed
+
+- After every export and save, FormBlocks says the name of the file and where it is.
+- Theme, accent, density, language and panel layout stay as you left them after Android closes the app, from the first frame.
+
+Fixed
+
+- On Android, recordings, pictures, renders, manuals, parts lists and favourites are written through Android's own save sheet. Before, some of them went to a folder no file manager could open, and nothing said so (issue 42).
+- Typing in the right column no longer closes the keyboard. The section you type in stays open and in view while the keyboard is up (issue 43).
+- New tabs and dropped parts show at once after the app was in the background. A live link that has died without a word is found and replaced in about three seconds (issue 43).
+- Touch keys, view buttons, the step strip and the Play Build bar no longer cover each other (issue 43).
+- Each touch key ran its command twice; it now runs once.
+- The stick turned the view faster on screens with a higher refresh rate; it now turns alike on all of them.
+
 ## v0.29.1 · 2026-12-23
 
 A small fix: right-click belongs to FormBlocks, not to the browser underneath it.

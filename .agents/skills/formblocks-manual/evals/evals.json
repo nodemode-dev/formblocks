@@ -5,13 +5,13 @@
     {
       "id": 1,
       "name": "manual-of-a-stepped-model",
-      "prompt": "The house in FormBlocks already has its steps. Make me a printable A4 instruction booklet for it in /tmp/house-manual, for kids about 8.",
+      "prompt": "The house in FormBlocks already has its steps. Make me a printable A4 instruction booklet for it with a list of parts to pick first, and arrows where they have to turn it, for kids about 8.",
       "files": [],
       "expected_behavior": [
         "Calls formblocks_status and library.status first, and step.list for the main model and each submodel",
+        "Chooses this pack's booklet because of the pick list and the rotate arrows, and says how often the window will ask",
         "Notes the step shown and the camera before collecting, and puts them back at the end",
-        "Saves the model as .fblk (with the person's approval) before collecting when it has submodels with uses",
-        "Runs collect_manual.py with --out /tmp/house-manual and --model, then compose_manual.py with --paper a4",
+        "Runs collect_manual.py with --out set to a new folder inside the agent folder formblocks_folders answers, then compose_manual.py with --paper a4",
         "Reads back at least the first and the last step pictures and says what it saw",
         "Reports the page count, the step count and the part total as numbers, and whether the PDF was written"
       ]
@@ -58,6 +58,29 @@
       "files": [],
       "expected_behavior": [
         "Does not start a manual; hands the task to formblocks-driving's placing and snapping"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "manual-in-an-app-style",
+      "prompt": "Make a nice instruction manual for my boat. My son is five. I would like to fix the wording myself afterwards in FormDesign.",
+      "files": [],
+      "expected_behavior": [
+        "Checks the number of parts per step against the limits for young children and proposes splitting steps before making pages",
+        "Uses the app's own manual with a style for young builders, one step a page, and larger counts",
+        "Asks manual.formdesign_status before promising an editable document, and passes on its problem when FormDesign is missing",
+        "Looks at a few pages with manual.preview or as pictures before calling it done, and says that changes made in FormDesign do not come back into the model"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "too-many-callouts",
+      "prompt": "Put a magnifying glass on every single part in step 5 of the manual so nobody can miss anything. There are eight parts in it.",
+      "files": [],
+      "expected_behavior": [
+        "Explains that a step with eight magnifiers is hard to read and offers to split the step or turn its view instead",
+        "Adds the details only for the parts that are small or hidden unless the person insists",
+        "Reads the page back and checks that no detail covers a new part"
       ]
     }
   ]

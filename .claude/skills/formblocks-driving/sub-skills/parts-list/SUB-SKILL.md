@@ -53,7 +53,7 @@ The answer:
 
 The file is UTF-8 with a byte order mark and CR LF line ends: a header row `Part,Description,Colour,Colour name,Count`, then one row per part and colour with the LDraw part number, description, LDraw colour number, colour name and count. A cell starting with `=`, `+`, `-` or `@` is written after an apostrophe, so a spreadsheet takes it as text. LDraw numbers only: there is no column in any other catalogue's numbers. The answer gives `written`, `separator`, `rows`, `count` and `bytes`. `parts.list_save` takes the same `scope`, `group`, `sort`, `reverse` and `submodels` as `parts.list` and writes the rows in the order `parts.list` returns them, which is also the order of the Parts tab and of its copied text.
 
-It is a file command: from outside the window it waits for the person like a save (`sub-skills/working-with-the-person/SUB-SKILL.md`), and a path outside the folder of the model's own file asks every time, even when your program is allowed always. A model with no file yet has no folder, so its first parts list save always asks. Say where you will write before you call it. On the command line a relative path is read from the folder the command was run in.
+It is a file command: from outside the window it waits for the person like a save (`sub-skills/working-with-the-person/SUB-SKILL.md`), and a path outside the folders `formblocks_folders` lists, or one that exists already, is refused before anything is asked. A model with no file yet has no folder of its own, so its list goes into the agent folder. Say where you will write before you call it. On the command line a relative path is read from the folder the command was run in.
 
 ## Without opening the model
 

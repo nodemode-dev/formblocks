@@ -3,6 +3,7 @@ import type { CameraRig } from './camera';
 import type { TurnPhase } from './gestures';
 import type { ModelScene } from './model-scene';
 import { readInk, type SceneInk } from './tokens';
+import { onTouchFeel, watchFinger } from './touch-hub';
 import { TurnDial } from './turn-dial';
 import { DIAL_CENTRE, DIAL_SHIFT, movePivot, onPivotStep, pickPoint, pivotStep, setDialState, setDialView, showPivotShift, turnPort, type TurnPreview, type TurnSession } from './turn-hub';
 
@@ -20,6 +21,10 @@ export interface DialHost {
 export interface DialHandle {
   group: THREE.Group;
   ringAt(x: number, y: number): number | null;
+  ringAway(x: number, y: number): number;
+  held(): boolean;
+  roomFor(): number;
+  fit(factor: number): void;
   turn(phase: TurnPhase, ring: number, x: number, y: number, free: boolean): boolean;
   dispose(): void;
 }
@@ -33,6 +38,8 @@ const shifted = new THREE.Vector3();
 export function attachDial(h: DialHost): DialHandle {
   const dial = new TurnDial(h.ink, h.invalidate);
   h.scene.add(dial.group);
+  const fingerOff = watchFinger(h.canvas);
+  const feelOff = onTouchFeel(() => dial.resized());
   const ray = new THREE.Ray();
   const matrix = new THREE.Matrix4();
   const spin = new THREE.Matrix4();
@@ -180,8 +187,14 @@ export function attachDial(h: DialHost): DialHandle {
   return {
     group: dial.group,
     ringAt,
+    ringAway: (x, y) => dial.ringNear(x, y, h.rig.camera, h.size().width, h.size().height)?.away ?? Infinity,
+    held: () => dial.held,
+    roomFor: () => dial.roomFor({ camera: h.rig.camera, ...h.size() }),
+    fit: (factor) => dial.fit(factor),
     turn,
     dispose() {
+      fingerOff();
+      feelOff();
       if (hoverFrame) cancelAnimationFrame(hoverFrame);
       h.canvas.removeEventListener('pointermove', moved);
       themeWatch.disconnect();

@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Puts FormBlocks for iPhone and iPad together on a Mac and opens it in Xcode:
+#
+#   ./formblocks ios                 build the window, fetch Python for iOS, stage the engine, write the project, open Xcode
+#   ./formblocks ios --no-open       the same, without opening Xcode
+#   ./formblocks ios --prebuilt      no Rust: take pydantic-core ready-made from a third party, unchecked by FormBlocks
+#   ./formblocks ios --stage-only    everything but the Xcode project; with --prebuilt it also runs on Linux
+#   ./formblocks ios --clean         remove everything this command made
+#
+# Nothing is signed here: choose your own team in Xcode, under Signing & Capabilities, and press Run.
+set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+cd "$FORMBLOCKS_ROOT"
+STAGE="ios/staged"
+open_it=1
+stage_only=0
+wheels=()
+
+usage() { sed -n '2,10s/^# \{0,1\}//p' "$FORMBLOCKS_ROOT/setup/ios"; }
+for arg in "$@"; do
+  case "$arg" in
+    --no-open) open_it=0 ;;
+    --stage-only) stage_only=1 ;;
+    --prebuilt) wheels+=(--prebuilt) ;;
+    --clean)
+      rm -rf ios/Frameworks ios/staged ios/wheels ios/downloads
+      find ios -maxdepth 1 -name '*.xcodeproj' -exec rm -rf {} + 2>/dev/null || true
+      app_say "removed what ./formblocks ios made"
+      exit 0 ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage; app_die "unknown option: $arg" ;;
+  esac
+done
+
+if [ "$stage_only" = 0 ]; then
+  [ "$(app_os)" = macos ] || app_die "the iPhone and iPad app is put together on a Mac with Xcode; this computer is not a Mac"
+  [ "$(uname -m)" = arm64 ] || app_say "this Mac has an Intel processor: the app runs on an iPhone or iPad from here, not in the simulator"
+  command -v xcodebuild >/dev/null 2>&1 && xcodebuild -version >/dev/null 2>&1 ||
+    app_die "Xcode is not ready. Install Xcode from the App Store, open it once, then run: sudo xcode-select -s /Applications/Xcode.app"
+  xcrun --sdk iphoneos --show-sdk-path >/dev/null 2>&1 ||
+    app_die "Xcode has no iOS platform yet. Open Xcode, Settings, Components and install iOS"
+  command -v xcodegen >/dev/null 2>&1 || app_die "XcodeGen is not installed. Install it with: brew install xcodegen"
+  [ -f ios/project.yml ] || app_die "ios/project.yml is missing; get the whole FormBlocks folder again"
+fi
+app_node_ok || app_die "Node 22.12 or newer is needed. Install it with: brew install node"
+command -v npm >/dev/null 2>&1 || app_die "npm is not installed. Install it with: brew install node"
+if command -v python3.13 >/dev/null 2>&1; then py=python3.13
+else py="$(app_python)" || app_die "Python is needed. Install it with: brew install python@3.13"; fi
+[ ! -d "$HOME/.cargo/bin" ] || PATH="$HOME/.cargo/bin:$PATH"
+"$py" setup/ios_wheels.py check ${wheels[@]+"${wheels[@]}"}
+
+app_say "1 of 5: the window"
+setup/build_frontend
+
+app_say "2 of 5: Python for iOS"
+mkdir -p "$STAGE"
+if ! "$STAGE/venv/bin/python" -c '' >/dev/null 2>&1; then
+  rm -rf "$STAGE/venv"
+  "$py" -m venv "$STAGE/venv" || app_die "Python could not make its own folder in $STAGE/venv. Install Python again with: brew install python@3.13"
+fi
+tool="$STAGE/venv/bin/python"
+"$tool" setup/ios_wheels.py python
+
+app_say "3 of 5: the engine's packages"
+"$tool" setup/ios_wheels.py packages ${wheels[@]+"${wheels[@]}"}
+
+app_say "4 of 5: the engine and the window"
+rm -rf "$STAGE/app"
+mkdir -p "$STAGE/app/formblocks_dist"
+tar -C backend --exclude='__pycache__' --exclude='*.pyc' --exclude='tests' -cf - app formblocks_ios.py | tar -C "$STAGE/app" -xf -
+tar -C frontend/dist --exclude='*.map' -cf - . | tar -C "$STAGE/app/formblocks_dist" -xf -
+"$tool" setup/ios_wheels.py compile
+"$tool" setup/notices_ios.py --site "$STAGE/app_packages.iphoneos" --out "$STAGE/app/formblocks_dist/THIRD-PARTY-NOTICES.txt"
+cp LICENSE NOTICE.md "$STAGE/app/formblocks_dist/"
+
+if [ "$stage_only" = 1 ]; then
+  app_say "staged in ios/; the Xcode project is made on a Mac"
+  exit 0
+fi
+
+app_say "5 of 5: the Xcode project"
+export FORMBLOCKS_VERSION="$(app_version)"
+xcodegen generate --quiet --spec ios/project.yml --project ios || app_die "XcodeGen could not write the project (its lines above say why)"
+project="$(find ios -maxdepth 1 -name '*.xcodeproj' | head -1)"
+[ -n "$project" ] || app_die "XcodeGen wrote no project"
+if [ "$open_it" = 1 ]; then
+  open "$project"
+  app_say "Xcode is opening $project. Choose your team under Signing & Capabilities, pick your device and press Run"
+else
+  app_say "$project is ready. Open it in Xcode, choose your team under Signing & Capabilities, pick your device and press Run"
+fi

@@ -2,6 +2,7 @@ import json
 import logging
 import os
 import re
+import socket
 import sys
 import time
 from logging.handlers import RotatingFileHandler
@@ -10,6 +11,7 @@ from pathlib import Path
 LOG_NAME = "formblocks-engine.log"
 LOCK_NAME = "engine.lock"
 PORT_NAME = "engine.port"
+STEADY_NAME = "window-port.txt"
 LOG_BYTES = 1_048_576
 LOG_KEEP = 3
 STARTED = time.time()
@@ -91,6 +93,31 @@ def stop_logging() -> None:
             if handler.get_name() == "formblocks-file":
                 log.removeHandler(handler)
                 handler.close()
+
+
+def _free(port: int) -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        if port and sys.platform != "win32":
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        probe.bind(("127.0.0.1", port))
+        return probe.getsockname()[1]
+
+
+def steady_port(data: Path) -> int:
+    """The port of the last start when it is free, else a new free one, kept for the next start."""
+    kept = data / STEADY_NAME
+    try:
+        port = int(kept.read_text(encoding="utf-8"))
+        if 1024 <= port <= 65535:
+            return _free(port)
+    except (OSError, ValueError):
+        pass
+    port = _free(0)
+    try:
+        kept.write_text(str(port), encoding="utf-8")
+    except OSError:
+        pass
+    return port
 
 
 LOCK_AT = 1 << 30

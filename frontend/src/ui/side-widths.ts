@@ -1,7 +1,7 @@
 import './side-widths.css';
 import { settings } from '../io/settings';
 import { commands } from './commands';
-import { store, stored } from './dom';
+import { el, setHidden, store, stored } from './dom';
 import { onShellMounted } from './shell';
 import { S } from './strings';
 
@@ -63,8 +63,10 @@ function room(side: Side): number {
   return Math.max(MIN, Math.min(MAX, root.clientWidth - otherW - least));
 }
 
+const within = (side: Side, px: number): number => Math.round(Math.min(room(side), Math.max(MIN, px)));
+
 function set(side: Side, px: number | null, save: boolean): void {
-  const value = px === null ? null : Math.round(Math.min(room(side), Math.max(MIN, px)));
+  const value = px === null ? null : within(side, px);
   paint(side, value);
   if (save && widths[side] !== value) keep({ ...widths, [side]: value });
 }
@@ -97,6 +99,8 @@ onShellMounted(({ hosts }) => {
   root = hosts.root;
   paint('parts', widths.parts);
   paint('right', widths.right);
+  const line = el('<div class="ui-side-line" aria-hidden="true" hidden></div>');
+  hosts.root.append(line);
   const grip = (side: Side, host: HTMLElement, grows: 1 | -1): void => {
     const node = document.createElement('div');
     node.className = `ui-side-grip ui-side-grip-${side}`;
@@ -108,23 +112,35 @@ onShellMounted(({ hosts }) => {
     host.appendChild(node);
     let start = 0;
     let from = 0;
+    let want = 0;
+    let edge = 0;
     node.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
       event.preventDefault();
       node.setPointerCapture(event.pointerId);
       start = event.clientX;
       from = host.offsetWidth;
+      want = from;
+      const box = host.getBoundingClientRect();
+      const base = hosts.root.getBoundingClientRect();
+      edge = (grows > 0 ? box.right : box.left) - base.left;
+      line.style.top = `${box.top - base.top}px`;
+      line.style.height = `${box.height}px`;
+      line.style.transform = `translateX(${edge}px)`;
+      setHidden(line, false);
       node.classList.add('is-dragging');
     });
     node.addEventListener('pointermove', (event) => {
       if (!node.hasPointerCapture(event.pointerId)) return;
-      set(side, from + (event.clientX - start) * grows, false);
+      want = within(side, from + (event.clientX - start) * grows);
+      line.style.transform = `translateX(${edge + (want - from) * grows}px)`;
     });
     const end = (event: PointerEvent): void => {
       if (!node.hasPointerCapture(event.pointerId)) return;
       node.releasePointerCapture(event.pointerId);
       node.classList.remove('is-dragging');
-      set(side, host.offsetWidth, true);
+      setHidden(line, true);
+      if (event.type === 'pointerup' && want !== from) set(side, want, true);
     };
     node.addEventListener('pointerup', end);
     node.addEventListener('pointercancel', end);
@@ -137,6 +153,9 @@ onShellMounted(({ hosts }) => {
       set(side, host.offsetWidth + by * grows, true);
     });
   };
-  grip('parts', hosts.panel, 1);
-  grip('right', hosts.right, -1);
+  const [near, far]: [1 | -1, 1 | -1] = document.documentElement.dir === 'rtl' ? [-1, 1] : [1, -1];
+  grip('parts', hosts.left, near);
+  grip('right', hosts.right, far);
+  for (const host of hosts.root.querySelectorAll<HTMLElement>('.ui-ws-left')) grip('parts', host, near);
+  for (const host of hosts.root.querySelectorAll<HTMLElement>('.ui-ws-right')) grip('right', host, far);
 });

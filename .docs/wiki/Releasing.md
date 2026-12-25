@@ -10,6 +10,8 @@ Nothing in this repository pushes, signs or publishes a release. formcompiler (t
 4. **What formcompiler builds.** Desktop builds for `macos-arm64`, `macos-x64`, `linux-x64` and `windows-x64` in contract mode, from a fresh checkout: `./formblocks install --lite`, `./formblocks install-desktop`, `./formblocks desktop build --config <file>` (Windows in Git Bash). The installers are signed by formcompiler; `setup/freeze_backend` signs the frozen engine on macOS with `APPLE_SIGNING_IDENTITY` when set. The **experimental android extra** runs `setup/build_android "$FORMCOMPILER_VERSION"` with Python 3.13 and Java 17 and attaches `release-dist/*.apk` · see [[Android]]. formcompiler also ships a form-app.json file and a skills zip beside the installers.
 5. **Publish.** An owner reviews the draft `vX.Y.Z` release and publishes it.
 
+The iPhone and iPad app is in no release. The `ios` workflow (`.github/workflows/ios.yml`) builds it unsigned to check that it compiles; it starts only by hand, under Actions, and blocks nothing · see [[iOS]].
+
 ## Version sites
 
 From the last release commit (`git show --stat 2fae4ff`) and `docs/RELEASE.md`:
@@ -23,6 +25,8 @@ From the last release commit (`git show --stat 2fae4ff`) and `docs/RELEASE.md`:
 | `README.md` | The version badge and the status badge (`status-Live%20--%20vX.Y.Z`) |
 | `CHANGELOG.md` | The new section |
 
+`ios/` is not a version site: nothing in it holds a number, `./formblocks ios` gives Xcode the version of this checkout. `docs/ios/BUILD.md` names the version once, in its note that the app has not been compiled; take that note away after a real build.
+
 A version is three numbers `x.yy.z`: the first and last one digit, the middle 0 to 99; after 0.9.9 comes 0.10.0.
 
 ## Checks before a release
@@ -33,4 +37,4 @@ A version is three numbers `x.yy.z`: the first and last one digit, the middle 0 
 
 ## Related
 
-[[Development-Workflow]] · [[Desktop-Shell]] · [[Android]] · [[Building]]
+[[Development-Workflow]] · [[Desktop-Shell]] · [[Android]] · [[iOS]] · [[Building]]

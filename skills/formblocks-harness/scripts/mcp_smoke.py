@@ -2,8 +2,8 @@
 """Smoke-run the FormBlocks MCP server over stdio. Standard library only.
 
 usage: mcp_smoke.py [--root DIR] [--timeout SECONDS]
-Starts "./formblocks mcp --headless" with a throwaway data folder in which the person has allowed this one client (as the
-window's "always allow" would), runs initialize, tools/list, formblocks_status,
+Starts "./formblocks mcp --headless" with a throwaway data folder of its own in which outside agents are allowed (the
+standing choice a person sets in the window; never do this to a folder anyone uses), runs initialize, tools/list, formblocks_status,
 formblocks_get_doc, the step.break_after tool (a change that needs no parts library), formblocks_get_doc, formblocks_undo
 and formblocks_get_doc, then closes stdin.
 exit 0 every step passed, 1 a step failed, 2 the server could not be started.
@@ -20,7 +20,7 @@ import tempfile
 import threading
 
 DEFAULT_TIMEOUT = 60.0
-FIXED_TOOLS = ("formblocks_status", "formblocks_list_commands", "formblocks_execute", "formblocks_undo", "formblocks_redo", "formblocks_get_doc")
+FIXED_TOOLS = ("formblocks_status", "formblocks_list_commands", "formblocks_folders", "formblocks_execute", "formblocks_undo", "formblocks_redo", "formblocks_get_doc")
 CHANGE_TOOL = "cmd_step_break_after"
 CLIENT = "mcp_smoke"
 
@@ -73,9 +73,9 @@ class Session:
             self.proc.kill()
 
 
-def allow_in(folder, client):
+def allow_in(folder):
     key = secrets.token_urlsafe(32)
-    body = {"choice": "ask", "clients": [client]}
+    body = {"choice": "allowed", "clients": []}
     text = json.dumps(body, sort_keys=True, separators=(",", ":"))
     body["seal"] = hmac.new(key.encode("utf-8"), text.encode("utf-8"), hashlib.sha256).hexdigest()
     with open(os.path.join(folder, "agents.key"), "w", encoding="utf-8") as f:
@@ -100,7 +100,7 @@ def main():
         print("FAIL no formblocks launcher at %s; pass --root with the checkout folder" % launcher)
         return 2
     folder = tempfile.mkdtemp(prefix="formblocks-smoke-")
-    allow_in(folder, CLIENT)
+    allow_in(folder)
     env = dict(os.environ, FORMBLOCKS_DATA_DIR=folder)
     try:
         session = Session([launcher, "mcp", "--headless"], env, opts.timeout)

@@ -2,6 +2,180 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Two tables nothing read are gone · 0.36.0 (app/services/anim_library.py, app/services/anim_presets.py)
+
+- `BUILT_PRESETS` and `KIND_NAMES`: presets are found by name through `find_preset`, and the kinds' names come from `play.KINDS`.
+
+## An animation type whose id is no text is refused in words · 0.36.0 (app/services/anim_library.py)
+
+- `anim.type_save` looked the id up among the built-in ones before checking it, so a list there ended in a `TypeError`. The check that says what an id is now gets to answer. The only crash left after 18,000 random calls of the animation, path, light, camera, scene and manual commands; every change among them came back whole through undo and redo.
+
+## A bent manual line no longer stops a model from opening · 0.36.0 (app/doc/manual_layout.py)
+
+- `MANUAL` lines whose steps, parts, explosions or callouts were a number or an object instead of a list ended in a `TypeError`, so the whole model could not be opened. A field that is no list is now read as an empty one, as animations and scenes already did. Found by changing one value at a time in each JSON line of a saved model, 2,000 files.
+
+## Every command that writes keeps to the granted folders · 0.36.0 (app/automation/granted.py, app/automation/mcp.py, app/cmd/runner.py)
+
+- `picture.render`, `play.frame`, `play.frames` and `manual.make` came after the list of 0.11.0 and were never added to it, so an agent the person had allowed could write over any file. A new command of kind `file` with a path or folder belongs in `PATHS`.
+- `play.frames` and `manual.make` write many files with names of their own choosing, so checking single names would miss some. They need a folder that is new or empty (`FILLS`), and it may be a new one inside the model's folder, which `picture.steps` may not make.
+- `manual.install_templates` has no path to check: it writes into FormDesign's folder. It asks every time instead.
+- A command that needs the parts library answered with a traceback on the command line when there was none, unless it caught that itself. `runner.run` now turns it into the one sentence for all of them.
+
+## Phones and tablets have no FFmpeg, and a recording may be an MP4 · 0.36.0 (app/cmd/commands/play.py, app/services/play.py, app/routers/picture.py)
+
+- iOS starts no other program and Android's app has none to start, so `play.kinds` answers `ffmpeg: false` there without looking, and `play.frames` says which app it is and that pictures were written.
+- `/api/picture/video` took WebM only. A web view on iOS may record nothing but MP4, so both are taken, told apart by their first bytes, and the path must end in what the file is.
+## Showing something with no window open is refused · 0.36.0 (app/cmd/commands/play.py, app/cmd/commands/workspace.py)
+
+- `play.start` and `workspace.show` are of kind `read`, and the check before a command runs only for the kinds that ask the person. With no window they answered ok and nothing played or changed, so an agent told the person to look at nothing. Both now look for the window themselves.
+
+## What an agent reads about a command says only what is true of that command · 0.36.0 (app/cmd/commands/{anim,play,scene,lights,workspace,saved_views,manual_details}.py, app/automation/mcp.py)
+
+- `manual.detail_set` and `manual.note_set` shared the parameters of `_add`, so an agent read "2.5 when left out" for a value that stays as it is when left out. The `_set` commands have parameter texts of their own (`WHERE_NOW`, `DETAIL_NOW`, `NOTE_NOW`).
+- `anim.type_save` names the words and units each recipe field takes, from the same tuples the check uses; before, an agent had to be refused to learn them. `anim.save` says what a scope and a camera source hold.
+- No text holds an angle bracket: these sentences are copied into the driving pack, where tag-shaped text is not allowed. A placeholder is written `[id]`.
+- The server's instructions name the fifth kind, `setting`, which waits for the person like a change.
+
+## A new animation stays two seconds at its end · 0.32.0 (app/doc/animations.py, ../frontend/src/ui/animate/studio.ts)
+
+- `END_HOLD` is 2 seconds, as for a Play Build kind. It was 0.8 while the chains were built, the length ticket 45 called too short; the window now takes the one value from `view/play.ts` instead of a number of its own.
+
+## The arrangement of the window's panels · 0.31.0 (app/core/panel_layout.py, app/core/settings.py)
+
+- `panel_layout` holds what a person arranged per workspace, so a phone whose web view lost its storage gets it back. The engine checks the shape, the ids and the size (32 KB) but not whether a panel exists: panels are the window's, and a layout may name one that this version does not have.
+- `null` means never arranged; the window then carries over `right_column`, which stays readable for that.
+## Built-in types and presets tuned by eye · 0.32.0 (app/services/anim_presets.py; issue 45)
+
+- Drawn on a 95 part house and changed where they looked wrong. Curtain let each layer fall through the ones above it, so layers now slip out from under each other. Magnet's parts were too far out and too few to seem to hang. Whirl's parts were specks.
+- Close-up assembly used follow with an order from the middle, which put the camera inside the model; the macro kind looks for a clear way to each part, so the preset uses that and only pulls back with a move of its own.
+- `in-out` runs three times as fast in its middle, so a whole turn with it whips round. Showcase turns evenly and stops with a short `out` move that begins at the same speed; the others turn less.
+- The first camera move has no blend: a video should not begin with a sweep from wherever the view was.
+- An orbit's distance of 1 leaves room round the sphere that holds the model, so finished models stand at 0.95. Less would cut a tall one.
+- `play.frames` draws one picture for a whole hold. That is right for saved animations too, because their end hold begins only when the last camera move is over.
+## Setups tuned by eye, Play Build through a camera · 0.33.0 (app/doc/lights.py, app/cmd/commands/play.py)
+
+- The setups' powers and ambient were reasoned before anything drew them. Seen on a 95 part house, plain, realistic and rendered, most were too dark: blue and red bricks give back little light, so a warm sun alone turned a blue roof black. Every ambient but the stage's and the night's went up, the sun and the evening sky are paler, and the night lamp stands lower and nearer so it reads as a lamp.
+- `play.frame` and `play.frames` take `camera` as `picture.save` does. It is a second way to say where to look, so `view` and `camera` together are refused.
+## A manual keeps its look, and a step its own places · 0.34.0 (app/cmd/commands/manual_look.py, app/doc/manual_layout.py, app/manual/{arrange,pages,custom,maker}.py)
+
+- The changes made in the Manual workspace had nowhere to live but a style of one's own, so a manual forgot them. The look (style, values, title) now sits beside the layout in the same `MANUAL` line. It must not switch the layout to manual, or changing a colour would freeze the steps: an automatic layout with a look keeps an empty step list, on reading too, or later model steps would be laid over an old copy.
+- The look is left out of the key of the kept book, so a colour change does not build every step's shape again.
+- Two numbers instead of points for a place: they mean the same on every page size, and 0, 0.5 and 1 are the nine named places. For the picture they are its middle in the whole room, since a picture that fills the room has no free room to divide.
+- A box set by hand is not pushed off the model. The person put it there and sees it; moving it, or the model, afterwards is what made placing feel broken.
+- An automatic detail says which parts it is about (`about`), so the window can turn it into one of the person's own.
+
+## Details and page numbers in the FormDesign document · 0.34.0 (app/manual/formdesign_doc.py, app/manual/pages.py)
+
+- Round details came out square: the pages say `clip: round`, and only `round` and `shape` were read.
+- The pale line under a note's arrow had a head of its own, and heads grow with the weight, so a white triangle hid the real one. The wide pale line has no head now, and a thinner one with a head (`RIM`) leaves a pale edge round the real head, or a red arrow is lost on red bricks.
+- The page number 7 was missing from the PDF while its neighbours were there. Its frame was only as wide as the figure; made as wide as three figures it shows. Why the 7 alone was lost was not looked into, a figure too wide for its frame is the likely reason. One width on every page also lets the number go on the parent page.
+## A person's own panels, tool rail and workspaces · 0.35.0 (app/core/my_panels.py, app/core/settings.py, app/cmd/commands/my_workspaces.py, app/automation/granted.py, app/automation/mcp.py)
+
+- Four settings, `my_panels`, `tool_rail`, `view_shows` and `my_workspaces`, each with its own check and size limit, because the window saves each one alone and a refusal must not lose the others.
+- A button names its command as `window:<id>` or `engine:<name>`. The engine knows only its own commands; the window's come from the list the window leaves at each start (`first_keys`). So a setting may name a command nobody knows, and only an import takes such names out: a setting is kept as given, since a later version, or the window once it has started, may know the name.
+- A list in `view_shows` holds what is hidden, and an absent workspace means the window's own first choice. An empty list is kept, because it says something else: everything is shown, also where the first choice hides the tool rail.
+- `my_workspaces.own` is the arrangement a saved workspace was put on top of. Without it, leaving a saved workspace could not give the built-in one back, and a window closed in between would lose it.
+- Import never replaces: a panel or workspace equal to one already there is left out, another with the same name gets a number, and an id in use gets a new one with every mention of it in the file changed. One broken entry is left out and counted, not a reason to refuse the rest.
+- `view_buttons` holds a corner and a distance per button, not a pixel place, and one set per kind of window. The engine does not check that two are apart: that depends on the size of a view it cannot see, so the window settles it.
+- `view_shows` got `bar`, `angle` and `stick`; `touch` no longer hides the stick. Both are new in this version, so no kept list changes its meaning.
+
+## A part to show for each category · 0.35.0 (app/library/index.py)
+
+- `categories()` answers `sample`, the number of one part that looks like the category: "Brick 2 x 4" before "Brick 2 x 2" before the shortest description, since the first in natural order is a 1 x 1 that looks like nothing in particular. It is chosen in the loop that counts, so the window needs no request per category.
+
+## The arrangement of the window's panels · 0.31.0 (app/core/panel_layout.py, app/core/settings.py)
+
+- `panel_layout` holds what a person arranged per workspace, so a phone whose web view lost its storage gets it back. The engine checks the shape, the ids and the size (32 KB) but not whether a panel exists: panels are the window's, and a layout may name one that this version does not have.
+- `null` means never arranged; the window then carries over `right_column`, which stays readable for that.
+
+## One Exports folder on phones and tablets, and iOS beside Android · 0.30.0 (app/services/export_place.py, app/routers/exports.py, app/core/config.py, app/doc/export.py; ticket 42)
+
+- `POST /api/exports/place` answers a path nothing uses in the person's Exports folder. The engine makes the name, not the app, so Android and iOS share it. Names handed out in this run are remembered, since a render can take minutes before its file exists. It is not a command: an agent has its own output folder.
+- `Exports` sits beside the library's folders in Documents/FormBlocks; `library_place.py` copies only the folders it names, so moving the library never touches it.
+- `config.is_mobile()` replaces `is_android()` where iOS has the same limit: no child processes, and a key handed in by the app. `library_place.documents()` stays Android only. `not_on_android` keeps its name, as many modules call it, and names the system it runs on.
+- An STL export counts its parts, so the notice no longer says 0 parts.
+
+## Touch, handle and lift settings · 0.30.0 (issue 43: app/core/settings.py)
+
+`lift_step`, `touch_keys`, `touch_side`, `touch_size`, `stick_speed`, `stick_mouse` and `handle_size` are kept here and not in the window's storage, which Android lost between starts. `handle_size` is null until the person chooses, because the first size depends on the pointer, which only the window knows.
+## The phone apps keep the window's settings · 0.30.0 (app/services/window_store.py, app/routers/window_store.py, app/core/runtime.py, formblocks_android.py; issue 43)
+
+- Web storage belongs to an address with its port and `start()` took a free port each time, so every restart began with first values. The desktop's shell mends this in Rust; here the engine does it, so the Android and iOS shells only run one script at document start (`window_script()`) and hold no logic of their own.
+- The script carries the saved entries and the window key in a closure, the same trust as the script that hands over the key. The key is needed because saving is a `PUT /api/window/store` behind the window key. Nothing goes into `index.html`, which any program on the device can fetch without a key.
+- A web view keeps its document start script across reloads, so the entries in it grow old. `formblocks-store-run` in sessionStorage lets them in once per web view; a new web view must be given a new script.
+- On entry the page's storage is cleared first: with a port seen before it holds what an earlier start left, and the file is newer.
+- Saves are numbered per page, and one that arrives after a newer one is dropped: the last save goes out with `keepalive` beside one that may still be on its way. Entries whose name reads as a key or token, or whose value holds one of this run's keys, are never written.
+- `runtime.steady_port` tries the last start's port first (`window-port.txt`), so storage usually survives even without the script. The probe sets SO_REUSEADDR as uvicorn does, or a port in TIME_WAIT would count as taken after a quick restart.
+
+## One slow window no longer holds up the others · 0.30.0 (app/routers/live.py, app/cmd/runner.py, app/core/settings.py; issue 43)
+
+- `Hub.send` awaited the windows one after another with no limit, so a frozen page whose buffer was full stopped the news for every other window, and a window it gave up on was forgotten with its socket still open, so that page never knew to connect again. Each `Client` now has its own queue (512 messages) and writer; a message that takes over 5 s, or a full queue, ends the client and closes its socket (4408).
+- The greeting takes the document's lock, which a long command can hold while it waits for the window to draw a picture. Taken on the event loop that stopped the whole engine until the picture timed out, so it is read in the thread pool.
+- `tabs.*` answered the revision of the tab that was left, since `runner.run` read it from the document it began with. The answer now names the shown document's `revision` and `tab`, undo and redo too. `settings: true` comes from `Store.serial`, a count of real changes, not of calls.
+## An agent can open a workspace · 0.31.0 (app/cmd/commands/workspace.py)
+
+`workspace.show` tells the open windows over the live channel, as `play.start` does, and keeps no state: the workspace belongs to a window, not to the model. It is of kind `read`, so an outside agent is not made to ask before showing something.
+## Play Build's hold and length · 0.31.0 (app/services/play.py, app/cmd/commands/play.py; issue 45)
+
+`hold` (0 to 5 real seconds, 2 when left out) and `length` (1 to 120 seconds of movement at speed 1) go to the window with every frame asked for, since the window owns the timing. It answers `duration`, the movement at speed 1, and `run`, the real seconds with both holds; the frame count comes from `run`. Frames inside a hold are the same picture, so `play.frames` asks for the first of each and writes its bytes again: two seconds at 60 frames a second would otherwise be 120 renders of one image. `manual.make` gets the default hold through `render_video`.
+## Chained animations, own types, presets and camera paths · 0.32.0 (app/doc/animations.py, app/services/anim_library.py, app/services/anim_presets.py, app/cmd/anim_tools.py, app/cmd/commands/anim.py, app/cmd/commands/paths.py, app/doc/document.py)
+
+- `animations.follow` runs once at the end of every `Document.change`, not in each step or part command, so a command added later cannot forget it and its correction is in the same undo step. It works from what steps hold before and after: a new step comes from the old step most of its parts were in, and a range becomes the stretch that holds most of its old steps, so one step dragged far away does not stretch it over everything between.
+- Unknown types, paths and views never stop a save or an opening; `sequence()` puts `still` or `free` in their place and says so in `notes`. The window gets that one resolved object (`play.start`'s event, a picture's `play`, `anim.get`) and needs no second question.
+- An animation carries a snapshot of the own types it uses. The library's copy wins when both are there, so editing a type changes every animation; ids end in random hex, so two people's types do not meet by accident. The snapshot is refreshed when a file is written.
+- Orbit and follow distances are shares of the fitted distance, not LDU, because a preset must suit a tiny and a huge model. Paths and views in a preset are divided by half the model's diagonal round its middle for the same reason.
+- Built-in presets give every clip a length: the camera moves are in seconds, and a kind's own length depends on the number of parts. A clip whose share has no step stays as a `still` clip for no parts, so the camera stays in time with the rest.
+- Files are read with a 1 MB limit checked before reading and a JSON reader that refuses NaN and Infinity. Unknown fields are kept in the model (a later version may have written them; at most 8 KB and 6 levels each) and dropped from a preset, which can come from anyone. Deep nesting is refused because the model copies its data recursively.
+- `Document._bump` compares animations and paths with what it last told, so undo, redo and opening a file also send the `animations` event.
+## Lights, cameras and scene settings the window can draw · 0.33.0 (app/doc/lights.py, app/doc/scene.py, app/doc/camera.py, app/cmd/aiming.py, app/cmd/commands/lights.py, app/cmd/commands/scene.py, app/cmd/commands/saved_views.py, app/cmd/commands/picture.py, app/cmd/commands/render.py, app/doc/export.py, app/ldraw/formblocks.py)
+
+- **Lines of their own, not longer lines.** The 0.29 reader splits a `LIGHT` line after ten fields and a `VIEW` line after eleven and takes the rest as the name, so a trailing token would have become part of the name. A word it does not know it keeps in place, so `LIGHTX`, `VIEWX` and `SCENE` survive a save by 0.29. Only values that differ from the usual are written, so a file that uses nothing new is the same bytes.
+- **Intensity to six places.** Physical candela at brick scale are tiny: a light 0.1 m from one brick needs about 0.03. Three places turned dim lights into none. 0.29 reads any number of places; files it wrote have at most three, so they do not change.
+- **`lights` in the scene settings.** Lights could be stored since 0.11.0 but nothing drew them. Drawing them at once would change how an old model looks, and storing them as off would drop them from glTF, so the model says whether its lights are in use, and only a change turns that on.
+- **Power is measured at the target.** A slider in candela is useless when a brick needs 0.007 and a baseplate city 5000. Light at the target is the same number for every size and kind, squared so the low half of the slider is fine. 50 is pi lux, which with a Lambert surface is exactly full white.
+- **Roll lives in the up direction.** A second number for it could disagree with `up`, which the window, pictures, step cameras, orbiting and glTF already follow. It is worked out against level to 0.1 degree, which is what three places in `up` hold.
+- **`camera.set` with only a lens or projection** used to level a tilted camera because `up` fell back to -Y. It now keeps `up` unless the camera is moved.
+- **glTF colours are linear.** The exporter wrote the sRGB numbers of a light's colour; `KHR_lights_punctual` asks for linear ones, so coloured lights came out pale. The spot's core also follows softness instead of always 0.
+- **The `scene` message** compares the lights, views and settings after every `doc` or `tabs` message, so undo and opening a file are covered without each command announcing itself. It reads the open tab without the tabs lock: the message comes while the model's lock is held, and `Tabs.listing` takes the two in the other order.
+## Manuals are laid out from the model's own shape · 0.34.0 (app/manual/geometry.py, fitting.py, arrange.py, pages.py, maker.py, drawing.py, measure.py, book.py, app/cmd/commands/manual*.py, app/routers/manual.py)
+
+- The engine now knows where everything lies on the page before a picture is drawn. `geometry.py` keeps about 170 outermost points of each part, projects them, and paints the silhouettes into a coarse grid; `fitting.py` asks that grid whether a box touches the model. Bounding boxes were not enough: a square baseplate seen from a corner leaves all four corners of its box free, which is where the parts box goes.
+- A picture is asked for with `manual.frame`: the camera and a rectangle in the plane through its target. Parallel and perspective pictures, details and close-ups are all rectangles of one view, so a detail is a magnified part of the same picture and rings land where they should. In perspective the frustum is off centre, so parts do not change shape between steps.
+- `layout.py` is gone; `pages.py` lays out and `book.py` holds the data. Every element is a box with a place; boxes come first and the model is fitted around them, which is why nothing needs a fixed column.
+- Smart scale runs from the last step back, because only the finished build says how small the model must become.
+- Pictures are keyed by what they show (a hash of parts, colours and places, not the revision): adding a note raises the revision and must not redraw 60 pictures. The order in `Artist.job` matters: anything that changes a pixel has to be in `look`.
+- The preview draws on one thread and tells the window over the live socket. Holding the picture request open instead would use up the browser's six connections, and the window needs one to answer with the picture.
+- Submodel pages used to enter the submodel, which moved the person's view and raised the revision. `within` names the use instead.
+- Widths come from a table measured from Inter, scaled for the other faces, because the engine has no font library. Four percent is added; text wider than its box shows past it and is not cut.
+## A FormDesign connection that works with the installed app · 0.34.0 (app/services/formdesign_link.py, app/manual/formdesign_doc.py, app/manual/formdesign_look.py, app/manual/formdesign.py, app/manual/custom.py, app/cmd/commands/manual_formdesign.py, app/cmd/commands/manual.py, app/core/settings.py, app/automation/granted.py)
+
+**What was wrong (FormDesign 0.99.1).** Only a source folder has a `formdesign make`. The installed app's engine answers `--selfcheck`, MCP and its own shell, nothing else, so everyone with the app read "not found". On a deb or rpm `formdesign` on the PATH is the app itself, so it would have been started with `make` and waited on for ten minutes. `make` also fills image slots by how near each picture's shape is, with a small weight for order, so detail pictures and sub-assemblies could land on the wrong step.
+
+**The core, not `make`.** Every FormDesign carries `formdesign-core` beside its program, and it speaks JSON lines on stdin and stdout. `formdesign_link.Core` drives it, `formdesign_doc.build` sends the same commands FormDesign's window does, and `_packed` writes the `.fdes` as its `Documents.serialize_fdes` does. No template is written for each manual any more; `manual.install_templates` still writes the gallery ones. The core holds the four families the styles use; a style with another font uses the person's `Fonts` folder, or the answer names the missing font.
+
+**An AppImage** has the core inside, so `--appimage-extract usr/bin/formdesign-core` copies it to `formdesign-core/<hash>/` in the data folder once for each file size and time.
+
+**Opening.** FormDesign has no single-instance hand-over on Windows and Linux: a second start ends in "already running". So an open FormDesign is asked through `/mcp` with the key it writes in its data folder. It asks the person, up to 90 seconds, so the request runs in a thread and the command answers `waiting`. On macOS `open -a` hands the file over either way.
+
+**`HAIR`.** FormDesign does not draw an exactly level or upright line that lies on a parent page. A thousandth of a point of slope is enough.
+
+**Layers and order.** A layer is drawn whole, so a shape goes to the layer its kind suggests and is raised when a shape under it is on a higher one.
+
+**`formdesign-made.json`** in the data folder holds the sum of each file written. A file that differs is the person's and is never written over.
+
+**Themes.** Nearly every FormDesign template names a theme and holds no palette, a paper name or millimetres and no points. `sources` left all of those out. The 18 themes are copied into `formdesign_look.py`, because the installed app keeps them inside its engine.
+
+`manual.formdesign_status` takes no path: an agent could otherwise have any folder's `formdesign-core` run.
+## The engine on iPhone and iPad · 0.36.0 (formblocks_ios.py, app/core/ios_system.py, app/services/keys.py, app/core/config.py)
+
+- `formblocks_ios.py` is `formblocks_android.py`'s pattern with `resume()`. iOS may take the listening socket away while the app is suspended; afterwards connections are refused although the server still thinks it listens. `resume()` asks `/api/health`: a refused or broken connection means a new listener, a slow answer means a busy engine and is asked once more. The new server is the same FastAPI object in the same process, so the open model, undo and the window key are kept.
+- The port is `runtime.steady_port`'s, as on Android, at the start and in `resume()`, so an open page finds the engine again where it was; another port comes only when some other program took it meanwhile, and the app then loads the page anew. `window_script()` is Android's too: the engine alone keeps the window's settings.
+- Provider keys: `cryptography` has no iPhone build, so the key store's sealed file cannot work there. `form_secrets.py` already asks `keyring` first, so `ios_system.install()` gives keyring a backend over the iOS Keychain (generic passwords, `WhenUnlockedThisDeviceOnly`: never in a backup, never on another device). When the Keychain refuses, as it does for an app without a signed identity, `keys.ready()` raises one sentence and no key is saved; the sealed file is never tried and nothing is written in clear.
+- iOS has no list of certificates Python can read, so every https fetch would fail: `SSL_CERT_FILE` names certifi's.
+- `library/`, `shadow/`, `meshes/`, `cache/`, `manual_cache/` and `Logs/` are marked as left out of backups at each start (`kCFURLIsExcludedFromBackupKey` on the folders, which a fetch never replaces); the person's own parts, settings and Documents are backed up.
+- HOME becomes the folder above Documents, which is the app's container on iOS, so `~/Documents` is the app's own.
+- Memory, measured on Linux with 24,000 stand-in parts: 177 MB at the peak of the index build and 212 MB after a search and an unpack. Nothing here needed a smaller limit for phones.
+
 ## A status check never opens a saved key · 0.29.0 (app/core/key_index.py, app/services/keys.py, app/services/providers.py)
 
 Preferences, Providers read every provider's key from the system keychain only to show its last four characters, so macOS could ask for a password for each. `key_index.py` is the family's module over `form_secrets.py`: `keys.json` (0600, in the data folder) lists which keys are saved and their last four, never a key, and answers every status check; a key is read when a request uses it and held for the session. A refusal raises, changes nothing and is asked again at the next use.

@@ -4,19 +4,22 @@ import { anyDialogOpen } from './dialogs';
 import { el, isMac, patchList, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { MENU_PAD, menuCap, MORE_PILL, moreHint, typeAhead } from './menu-fit';
-import { S } from './strings';
+import { arranged, menuAreas } from './menu-order';
 
-interface Item { key: string; label: string; meta: string; icon: string; why: string; enabled: boolean; on?: boolean; rule?: boolean; run: () => void }
+interface Item { key: string; label: string; meta: string; icon: string; why: string; enabled: boolean; on?: boolean; rule?: boolean; fold?: string; inside?: boolean; run: () => void }
 
 const ITEM = '<button class="ui-menu-item" type="button" role="menuitem"><span class="ui-menu-icon"></span><span class="ui-menu-label"></span><span class="ui-menu-meta"></span></button>';
+const FOLD = `<button class="ui-menu-item ui-menu-fold" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false"><span class="ui-menu-icon"></span><span class="ui-menu-label"></span><span class="ui-menu-turn">${icon('chevronRight')}</span></button>`;
 const RULE = '<div class="ui-menu-sep" role="separator"></div>';
 
 function fill(node: HTMLElement, item: Item): void {
   const glyph = item.on ? 'check' : item.icon;
   setHtml(q(node, '.ui-menu-icon'), icon(glyph), glyph);
   setText(q(node, '.ui-menu-label'), item.label);
+  if (item.fold) return;
   setText(q(node, '.ui-menu-meta'), item.meta);
   setTitle(node, item.why);
+  setClass(node, 'is-inside', item.inside === true);
   setClass(node, 'is-on', item.on === true);
   setAttr(node, 'role', item.on === undefined ? 'menuitem' : 'menuitemcheckbox');
   if (item.on !== undefined) setAttr(node, 'aria-checked', String(item.on));
@@ -25,24 +28,14 @@ function fill(node: HTMLElement, item: Item): void {
 
 const fromWindow = (c: WindowCommand): Item => ({ key: c.id, label: c.title, meta: keyLabel(c.keys), icon: c.icon, why: c.summary, enabled: commands.enabled(c), on: c.checked?.(), run: () => { commands.run(c.id); } });
 
-function grouped(list: WindowCommand[]): Item[] {
-  const families = new Map<string, WindowCommand[]>();
-  for (const c of list) {
-    const family = c.id.split('.')[0] ?? '';
-    families.set(family, [...families.get(family) ?? [], c]);
-  }
-  return [...families].flatMap(([family, own], i) => [
-    ...(i ? [{ key: `rule:${family}`, label: '', meta: '', icon: '', why: '', enabled: false, rule: true, run: () => undefined }] : []),
-    ...own.map(fromWindow),
-  ]);
-}
+const still = { label: '', meta: '', icon: '', why: '', enabled: false, run: () => undefined };
 
-export const menuAreas = (): string[] => Object.values(S.group);
-
-export function areaCommands(area: string): WindowCommand[] {
-  const areas = menuAreas();
-  return commands.all().filter((c) => c.group === area || (area === S.group.window && !areas.includes(c.group)));
-}
+const itemsOf = (area: string, unfolded: Set<string>): Item[] => arranged(area).flatMap((row): Item[] => {
+  if (row.kind === 'rule') return [{ ...still, key: `rule:${row.id}`, rule: true }];
+  if (row.kind === 'command') return [fromWindow(row.cmd)];
+  const head = { ...still, key: `fold:${row.id}`, label: row.name, icon: row.icon, enabled: true, fold: row.id };
+  return unfolded.has(row.id) ? [head, ...row.rows.map((c) => ({ ...fromWindow(c), inside: true }))] : [head];
+});
 
 onShellMounted(({ hosts }) => {
   const { menu, menubar } = hosts;
@@ -53,17 +46,29 @@ onShellMounted(({ hosts }) => {
   const list = q(menu, '.ui-menu-list');
   const items = new Map<string, Item>();
   let area = -1;
+  let wide = 0;
   let back: HTMLElement | null = null;
   const hold = (): void => {
     const at = document.activeElement;
     if (at instanceof HTMLElement && at !== document.body && !menubar.contains(at) && !menu.contains(at)) back = at;
   };
 
+  const unfolded = new Set<string>();
   const paint = (): void => {
-    const own = grouped(areaCommands(areas[area] ?? ''));
+    const own = itemsOf(areas[area] ?? '', unfolded);
     items.clear();
     for (const i of own) if (!i.rule) items.set(i.key, i);
-    patchList(list, own, { key: (i) => i.key, create: (i) => el(i.rule ? RULE : ITEM), update: (node, i) => { if (!i.rule) fill(node, i); } });
+    patchList(list, own, { key: (i) => i.key, create: (i) => el(i.rule ? RULE : i.fold ? FOLD : ITEM), update: (node, i) => { if (!i.rule) fill(node, i); if (i.fold) setAttr(node, 'aria-expanded', String(unfolded.has(i.fold))); } });
+  };
+  const fold = (node: HTMLElement, id: string, show: boolean): void => {
+    if (unfolded.has(id) === show) return;
+    if (show) unfolded.add(id); else unfolded.delete(id);
+    paint();
+    let last: Element | null = null;
+    for (let n = node.nextElementSibling; n?.classList.contains('is-inside'); n = n.nextElementSibling) last = n;
+    if (show) last?.scrollIntoView({ block: 'nearest' });
+    node.scrollIntoView({ block: 'nearest' });
+    moreHint(menu, list, true);
   };
 
   const buttons = (): HTMLButtonElement[] => Array.from(list.querySelectorAll<HTMLButtonElement>('.ui-menu-item:not(:disabled)'));
@@ -83,6 +88,8 @@ onShellMounted(({ hosts }) => {
     hold();
     b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     area = n;
+    wide = window.innerWidth;
+    unfolded.clear();
     paint();
     for (const x of bar) setAttr(x, 'aria-expanded', String(x === b));
     menu.style.visibility = 'hidden';
@@ -111,7 +118,8 @@ onShellMounted(({ hosts }) => {
   menu.addEventListener('click', (e) => {
     const node = (e.target as HTMLElement).closest<HTMLElement>('.ui-menu-item');
     const item = node?.dataset.key ? items.get(node.dataset.key) : undefined;
-    if (!item?.enabled) return;
+    if (!node || !item?.enabled) return;
+    if (item.fold) { fold(node, item.fold, !unfolded.has(item.fold)); return; }
     close(false);
     item.run();
   });
@@ -147,6 +155,11 @@ onShellMounted(({ hosts }) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return false;
     const rows = buttons();
     const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+    const head = rows.slice(0, at + 1).reverse().find((r) => !r.classList.contains('is-inside'));
+    const id = head ? items.get(head.dataset.key ?? '')?.fold : undefined;
+    const [into, out] = document.documentElement.dir === 'rtl' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+    if (head && id && e.key === into && !unfolded.has(id)) { fold(head, id, true); return true; }
+    if (head && id && e.key === out && unfolded.has(id)) { fold(head, id, false); head.focus(); return true; }
     if (e.key === 'Escape' || e.key === 'Tab') close(true);
     else if (e.key === 'ArrowDown') step(rows, at, 1);
     else if (e.key === 'ArrowUp') step(rows, at < 0 ? 0 : at, -1);
@@ -182,7 +195,12 @@ onShellMounted(({ hosts }) => {
     altLone = false;
     if (!menu.hidden && !menu.contains(e.target as Node) && !menubar.contains(e.target as Node)) close(false);
   }, true);
-  window.addEventListener('resize', () => close(false));
+  window.addEventListener('resize', () => {
+    const b = bar[area];
+    if (!b || window.innerWidth !== wide) { close(false); return; }
+    menu.style.maxHeight = `${menuCap(b.getBoundingClientRect().bottom + MENU_PAD)}px`;
+    moreHint(menu, list, true);
+  });
   window.addEventListener('blur', () => {
     close(false);
     altLone = false;

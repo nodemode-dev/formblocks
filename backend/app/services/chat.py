@@ -241,7 +241,7 @@ def _drop_token() -> None:
 def start(mode: str = "ask", fresh: bool = False, port: int | None = None) -> dict:
     if mode not in MODES:
         raise ValueError("The mode is ask, auto-edits or plan.")
-    if config.is_android():
+    if config.is_mobile():
         raise LookupError(config.not_on_android("Chat with Claude Code"))
     found = agent_programs.usable("claude")
     if found.state != "runs" or not found.path:

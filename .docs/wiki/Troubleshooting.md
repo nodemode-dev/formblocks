@@ -28,11 +28,27 @@ Real failure modes from `CHANGELOG.md`, `docs/MANUAL.md` and the HASHOUT logs, e
 
 | Symptom | Cause and fix |
 |---|---|
-| A part will not seat | Snapping never turns a part: turn it first (R, T, Y). Seen from above, a raised part's studs sit off the pointer; move a stud or two and watch the status bar |
-| A ball joint will not turn freely | Turn off Floor, Overlap and Limits in the status bar; a stopped turn says which switch stopped it (v0.26.0) |
-| The pivot bounces while turning | Turn off Floor in the status bar (v0.24.0) |
-| A moved pivot is lost after saving as `.ldr` | Fixed in v0.26.0: pivots are kept in `.ldr` and `.mpd` too |
-| Outlines flicker during Play Build | Fixed in v0.26.0 |
+| A part will not snap | Look whether **Snap** in the status bar is on. Snapping never turns a part: turn it first (R, T, Y), or use the join tool (L) |
+| A ball joint will not turn freely | In **Building rules** in the status bar turn off **Floor**, **Overlap Check** and **Ball Socket Limits**; a stopped turn says which of them stopped it |
+| The pivot bounces while turning | Turn off **Floor** in **Building rules** |
+| A panel, the tool rail or the step strip is gone | A panel: choose its name in the **Window** menu, or **Reset Panels**. The rest: the small arrow after the four workspaces, **What Shows on the View...** |
+| A button over the view is in the way or gone | The small arrow after the four workspaces, **Arrange View Buttons**: drag it, or press **Reset** |
+| The round keys are gone on a tablet or phone | They come when a part is selected or held |
+| The side columns are gone in a small window | They are drawers there: press the named button at the edge of the view |
+| Colours change although only a new part should have the colour | Parts were selected. Press Esc before you choose a colour, and Ctrl+Z to take it back |
+| The model has vanished from the view | Press F. If it stays away, press Shift+H, since parts may be hidden |
+
+## Lights, animations and manuals
+
+| Symptom | Cause and fix |
+|---|---|
+| The model is dark | **Scene**: turn on **Built-in light**, or press **Built-in** under **Ready-made lighting** |
+| A light casts no shadow | Look whether **Shadows** is off for the scene. At most four lights cast a shadow at once in the view, and a bulb counts as two; **Render Image** has no such limit |
+| **Save Video...** gives only pictures | An MP4 needs the program ffmpeg on your computer. Without it, record the view as WebM |
+| Background blur does not show | It is seen in **Render Image** only |
+| The manual shows only part of the model | It shows the submodel you are editing; leave the submodel (Esc) |
+| FormDesign was not found | Press **Find** in the Manual workspace, or give the app or its folder in Preferences, Building. Print or PDF and Web page work without it |
+| A new manual is called `manual-2.fdes` | You had changed `manual.fdes` in FormDesign, so it was left alone |
 
 ## Files
 
@@ -44,13 +60,17 @@ Real failure modes from `CHANGELOG.md`, `docs/MANUAL.md` and the HASHOUT logs, e
 | Hidden parts are gone after saving | `.ldr` and `.mpd` leave hidden parts out; `.fblk` keeps them |
 | A picture is refused from the command line | Pictures are drawn by the window; open the window first |
 
-## Android
+## Android, iPhone and iPad
 
 | Symptom | Cause and fix |
 |---|---|
-| Custom parts cannot be added to the library on the device | The data folder is the app's private storage, closed to file managers on a device that is not rooted; issue 37 asks for a way |
+| An export cannot be found | Read the message after saving: it names the file and the folder. More in [[Manual-Android]], "I cannot find my file" |
+| Exports ask for a place each time | Preferences, General, **Where exports are saved**. The other choice needs access to all files, which Android asks you for |
+| Parts of your own cannot be added | Preferences, Library and agents, **Add Parts...** |
+| The library is not in the file manager | It is kept inside the app. On Android, Preferences, Library and agents can keep it in Documents/FormBlocks |
 | The view does not draw | It needs WebGL 2; without it the rest of the window works and the view says why |
+| The iPhone app no longer opens after a week | With a free Apple Account an app runs for 7 days: build it again · see [[Manual-iPhone-and-iPad]] |
 
 ## Related
 
-[[Getting-Started]] · [[Parts-Library]] · [[Desktop-Shell]] · [[Android]]
+[[User-Manual]] · [[Getting-Started]] · [[Parts-Library]] · [[Desktop-Shell]] · [[Android]] · [[iOS]]

@@ -1,5 +1,6 @@
 import { setClass } from '../dom';
 import { glyph } from './glyphs';
+import { UX } from '../ux-strings';
 import { WORDS } from './strings';
 import './search-box.css';
 
@@ -21,7 +22,7 @@ export class SearchBox {
       + `<input class="ui-input pp-search-field" type="search" spellcheck="false" autocomplete="off">`
       + `<button type="button" class="ui-icon-btn pp-search-clear">${glyph('close')}</button>`;
     this.field = this.node.querySelector('input') as HTMLInputElement;
-    this.field.placeholder = WORDS.parts.search;
+    this.field.placeholder = UX.parts.search;
     this.field.setAttribute('aria-label', WORDS.parts.search);
     this.field.title = WORDS.parts.searchHint;
     this.field.maxLength = 200;

@@ -27,6 +27,7 @@ KIND_SUBPART = "subpart"
 KIND_PRIMITIVE = "primitive"
 LISTED_KINDS = frozenset({KIND_PART})
 PRINTED_WORDS = frozenset({"pattern", "patterned", "print", "printed", "sticker", "stickers", "decorated"})
+SAMPLE_SIZES = {"2 x 4": 0, "2 x 2": 1}
 
 
 @dataclass(slots=True)
@@ -203,10 +204,16 @@ class PartIndex:
         starred: Collection[str] = (),
     ) -> list[dict[str, object]]:
         counts: dict[str, int] = {}
+        samples: dict[str, tuple[int, int, str, str]] = {}
         for entry in self.listed():
             if entry.printed and not include_printed:
                 continue
-            counts[entry.category] = counts.get(entry.category, 0) + 1
+            name = entry.category
+            counts[name] = counts.get(name, 0) + 1
+            text = " ".join(entry.description.lower().split())
+            rank = (SAMPLE_SIZES.get(text.removeprefix(name.lower()).strip(), len(SAMPLE_SIZES)), len(text), text, entry.number)
+            if name not in samples or rank < samples[name]:
+                samples[name] = rank
         approved = {name.lower() for name in self.approved}
         place = {name.lower(): position for position, name in enumerate(order)}
         stars = {name.lower() for name in starred}
@@ -216,7 +223,7 @@ class PartIndex:
             return (lowered not in stars, place.get(lowered, len(place)), lowered)
 
         return [
-            {"name": name, "count": counts[name], "approved": name.lower() in approved, "starred": name.lower() in stars}
+            {"name": name, "count": counts[name], "sample": samples[name][3], "approved": name.lower() in approved, "starred": name.lower() in stars}
             for name in sorted(counts, key=key)
         ]
 

@@ -8,6 +8,8 @@ import { onPivotShown, pivotShown, setPivotAt } from './placing';
 import { onShellMounted } from './shell';
 import { P } from './panel-strings';
 import { S, fill, plural } from './strings';
+import { UX } from './ux-strings';
+import { WORDS } from './palette/strings';
 
 const T = { ...S.details, ...P.details };
 const AXES = ['x', 'y', 'z'] as const;
@@ -86,17 +88,24 @@ function centreOf(list: Placement[]): number[] {
   return sum.map((v) => round(v / Math.max(1, list.length)));
 }
 
+const HELP = 'ui-details-help';
+type Topic = 'colour' | 'position' | 'height' | 'turn' | 'step' | 'pivot';
+const row = (topic: Topic, label: string, content: string, unit = '', cls = ''): string =>
+  `<div class="ui-details-row" data-topic="${topic}" title="${UX.details[topic]}"><span class="ui-details-label ${cls}">${label}</span>${content}<span class="ui-details-unit">${unit}</span></div>`;
+const fields = (kind: string, label: string): string =>
+  `<span class="ui-details-fields">${AXES.map((a) => `<label class="ui-details-field"><span>${a.toUpperCase()}</span><input class="ui-input" type="number" step="any" data-${kind}="${a}" aria-label="${fill(label, { axis: a.toUpperCase() })}" aria-describedby="${HELP}"></label>`).join('')}</span>`;
+
 const VIEW = `<div class="ui-details-box">
-<p class="ui-note ui-details-empty"></p>
+<p class="ui-details-empty">${UX.details.none}</p>
 <div class="ui-details-body">
-<div class="ui-details-row"><span class="ui-details-label">${T.colour}</span><span class="ui-details-colour"><span class="ui-tree-swatch"></span><select class="ui-input ui-details-pick" aria-label="${T.pickColour}"><option class="ui-details-mixed" value="" disabled></option></select></span></div>
-<div class="ui-details-row"><span class="ui-details-label ui-details-pos-label"></span><span class="ui-details-fields">${AXES.map((a) => `<label class="ui-details-field"><span>${a.toUpperCase()}</span><input class="ui-input" type="number" step="any" data-axis="${a}" aria-label="${fill(T.axis, { axis: a.toUpperCase() })}"></label>`).join('')}</span></div>
-<div class="ui-details-row"><span class="ui-details-label">${T.height}</span><span class="ui-details-height"></span></div>
-<div class="ui-details-row"><span class="ui-details-label">${T.rotation}</span>
-<span class="ui-details-turn"><span class="ui-details-fields">${AXES.map((a) => `<label class="ui-details-field"><span>${a.toUpperCase()}</span><input class="ui-input" type="number" step="any" data-turn="${a}" aria-label="${fill(T.turnAxis, { axis: a.toUpperCase() })}"></label>`).join('')}</span><span class="ui-details-rot"></span></span></div>
-<div class="ui-details-row"><span class="ui-details-label">${T.pivot}</span><span class="ui-details-fields">${AXES.map((a) => `<label class="ui-details-field"><span>${a.toUpperCase()}</span><input class="ui-input" type="number" step="any" data-pivot="${a}" aria-label="${fill(T.pivotAxis, { axis: a.toUpperCase() })}"></label>`).join('')}</span></div>
-<div class="ui-details-row"><span class="ui-details-label">${T.step}</span><span class="ui-details-step"></span></div>
+${row('colour', T.colour, `<span class="ui-details-colour"><span class="ui-tree-swatch"></span><select class="ui-input ui-details-pick" aria-label="${T.pickColour}"><option class="ui-details-mixed" value="" disabled></option></select></span>`)}
+${row('position', '', fields('axis', T.axis), 'LDU', 'ui-details-pos-label')}
+${row('height', T.height, '<span class="ui-details-height"></span>')}
+${row('turn', T.rotation, `<span class="ui-details-turn">${fields('turn', T.turnAxis)}<span class="ui-details-rot"></span></span>`, '°')}
+${row('step', T.step, '<span class="ui-details-step"></span>')}
+${row('pivot', T.pivot, fields('pivot', T.pivotAxis), 'LDU')}
 </div>
+<p class="ui-details-help" id="${HELP}">${UX.details.position}</p>
 </div>`;
 
 onShellMounted(({ hosts }) => {
@@ -118,6 +127,13 @@ onShellMounted(({ hosts }) => {
   const rot = q(box, '.ui-details-rot');
   const step = q(box, '.ui-details-step');
   const pivotInputs = AXES.map((a) => q<HTMLInputElement>(box, `input[data-pivot="${a}"]`));
+  const help = q(box, '.ui-details-help');
+  const explain = (e: Event): void => {
+    const topic = (e.target as HTMLElement).closest<HTMLElement>('.ui-details-row')?.dataset.topic as Topic | undefined;
+    if (topic) setText(help, UX.details[topic]);
+  };
+  body.addEventListener('pointerover', explain);
+  body.addEventListener('focusin', explain);
   let shownPivot: number[] | null = null;
   let shownAt: number[] = [0, 0, 0];
   let shownTurn: number[] | null = null;
@@ -132,7 +148,7 @@ onShellMounted(({ hosts }) => {
       const groups = new Map<string, HTMLOptGroupElement>();
       for (const c of chosen) {
         let g = groups.get(c.group);
-        if (!g) { g = document.createElement('optgroup'); g.label = c.group; groups.set(c.group, g); }
+        if (!g) { g = document.createElement('optgroup'); g.label = WORDS.colours.groups[c.group] ?? c.group; groups.set(c.group, g); }
         const o = document.createElement('option');
         o.value = String(c.code);
         o.textContent = `${c.label} (${c.code})`;
@@ -149,7 +165,7 @@ onShellMounted(({ hosts }) => {
     const list = selection();
     setHidden(empty, list.length > 0);
     setHidden(body, list.length === 0);
-    setText(empty, T.none);
+    setHidden(help, list.length === 0);
     if (!list.length) { setText(title, ''); setTitle(title, ''); setText(idText, ''); setTitle(idText, ''); return; }
     const one = list.length === 1 ? list[0] : undefined;
     if (one) {

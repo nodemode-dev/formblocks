@@ -1,8 +1,10 @@
 # Manual: Parts and Colours
 
-The parts are the LDraw Parts Library, about 20,000 parts by many authors, fetched once after you agree or read from a folder you already have. Details and the licence: [[Parts-Library]]; the full text: `docs/MANUAL.md`, "Starting and the parts library" and "Finding parts and colours".
+How to get the parts, find the brick you want, and choose a colour.
 
-## The parts library card
+The parts are the LDraw Parts Library: about 20,000 parts by many authors. They are not in the app. You fetch them once, after you agree · more in [[Parts-Library]].
+
+## Get the parts
 
 On the first start the view shows **The parts library** with two ways forward:
 
@@ -11,28 +13,36 @@ On the first start the view shows **The parts library** with two ways forward:
 
 The first use builds an index of the parts; the palette says "Reading the parts library" until it is done. **Check for an update** in Preferences asks the server whether a newer archive exists; nothing is checked by itself.
 
-## The parts palette
+## Find a part
 
-- **Search**: click the box (or press `/` or Ctrl+F) and type; word order does not matter, and `brick 2 x 4` puts 3001 first. A part number finds that part; a moved number follows to its new one.
-- **Categories**: the library's categories with counts; star a category to keep it near the top.
-- **Favourites**: parts you starred (the star at a thumbnail's corner, or S). Since 0.26.0 favourites can be put in **folders**: make, rename, reorder, open and close them, and move a favourite into one from its right-click menu or by dragging. **Export Favourites** and **Import Favourites** (File menu) take them to another computer without listing a part twice.
-- **Recent**: the parts you placed last; pin one (P) to keep it at the top.
-- **This build**: the parts gathered in the model's parts bin.
-- **Hidden**: parts you hid from the palette with the crossed eye.
-- Three thumbnail sizes, and a switch that shows or hides printed and stickered parts.
+Click the search box in **Parts** (or press `/`) and type, for example `brick 2 x 4` or `wheel`. The order of the words does not matter. A part number works too.
 
-Clicking a thumbnail **picks** the part: a ghost follows the pointer over the view · see [[Manual-Placing-and-Editing]].
+Then click the part, and click in the view to place it · see [[Manual-Placing-and-Editing]].
 
-## Colours
+| List | What is in it |
+|---|---|
+| **Categories** | Every kind of part, such as Brick, Plate and Slope |
+| **Favourites** | Parts you marked |
+| **Recent** | The parts you placed last. Press the pin on one to keep it at the top |
+| **This build** | Parts gathered for this model, when an agent builds for you |
 
-The **Colours** section at the top of the right column:
+**To keep a part as a favourite:** press the flame at the corner of its picture, or S. Right-click a favourite to put it in a folder. **Export Favourites** and **Import Favourites** in the File menu take them to another computer.
 
-- The **current colour**, the large swatch: the colour of the next part you place.
-- A colour search (the library spells grey with an e) and hue families.
-- A row showing **Recent**, **In this model** or **Starred** colours (S or a right click stars a swatch).
-- Every colour of the library by finish: **Solid**, **Transparent**, **Chrome**, **Pearl**, **Metallic**, **Rubber**, and **Glitter, speckle and fabric**.
+**A part is missing from the list?** Printed and stickered parts are hidden at first; press the brick button beside the size buttons to show them. A part you hid with the crossed eye comes back through the button for hidden parts in the same row.
 
-Clicking a swatch makes it the current colour **and recolours the selected parts**, as one undo step. The brush (B) recolours parts you click or stroke; the sampler (I) takes a part's colour.
+**Parts that are not in the library**, such as ones you made: Preferences, **Library and agents**, **Add Parts...**.
+
+## Choose a colour
+
+The large swatch in **Colours** is the colour of the next part you place. Click another swatch to change it.
+
+> If parts are selected, they take the colour you click too. Press Esc first if you do not want that. Ctrl+Z takes it back.
+
+- Search by name. The library writes grey with an e.
+- **Recent**, **In this model** and **Favourites** show fewer colours. Press S on a swatch, or right-click it, to make it a favourite.
+- Under them stand all colours, sorted into **Solid**, **Transparent**, **Chrome**, **Pearl**, **Metallic**, **Rubber**, and **Glitter, speckle and fabric**.
+
+**To colour many parts:** press **B** (**Paint**) and click or stroke them. **To take a colour from the model:** press **I** (**Pick colour**) and click a part.
 
 ## The shadow library
 

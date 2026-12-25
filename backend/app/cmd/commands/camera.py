@@ -1,4 +1,4 @@
-from app.cmd import args, fitting
+from app.cmd import aiming, args, fitting
 from app.cmd.registry import CommandError, Param, command
 from app.doc import camera
 from app.library import NoLibrary
@@ -52,6 +52,28 @@ def _made(fn, *values):
         raise CommandError(str(err)) from None
 
 
+def _fov(fov, lens):
+    if fov is not None and lens is not None:
+        raise CommandError("fov and lens: give one of them, not both.")
+    return fov if lens is None else _made(camera.fov_of, lens)
+
+
+def shaped(cam: dict, position=None, focus=None, up=None, fov=None, lens=None, projection=None, roll=None, axes=None) -> dict:
+    if up is not None and roll is not None:
+        raise CommandError("up and roll: give one of them, not both.")
+    moved = position is not None or focus is not None
+    position = aiming.placed(position, "position", axes) or cam["position"]
+    focus = aiming.placed(focus, "focus", axes) or cam["focus"]
+    if up is not None:
+        up = _made(camera.ldraw, up) if (axes or "").strip().lower() == "scene" else up
+    elif roll is not None or moved:
+        up = _made(camera.rolled, position, focus, camera.roll_of(cam) if roll is None else roll)
+    else:
+        up = cam["up"]
+    view = cam["fov"] if fov is None and lens is None else _fov(fov, lens)
+    return _made(camera.make, position, focus, up, view, cam["projection"] if projection is None else projection, cam.get("aspect"))
+
+
 def _within(value, field: str, low: float, high: float) -> float:
     if value is None:
         return 0.0
@@ -60,7 +82,7 @@ def _within(value, field: str, low: float, high: float) -> float:
     return float(value)
 
 
-@command("camera.get", "Camera", "Answer the camera of the open model: projection, field of view, position, focus point, up direction and distance in LDraw axes and LDU, whether it is stored, and the same pose in the window's scene axes.", read_only=True)
+@command("camera.get", "Camera", "Answer the camera of the open model: projection, field of view, lens, position, focus point, up direction, roll and distance in LDraw axes and LDU, whether it is stored, and the same pose in the window's scene axes.", read_only=True)
 def get(doc) -> dict:
     cam, stored = current(doc)
     return camera.answer(cam, stored)
@@ -74,21 +96,25 @@ def get(doc) -> dict:
         args.vector_param("position", "Where the camera stands, in LDU; the current place when left out.", False),
         args.vector_param("focus", "The point it looks at and orbits about, in LDU; the current focus point when left out.", False),
         args.vector_param("up", "The direction that is up on the screen; LDraw's up, [0,-1,0], when left out, or the camera's own up when it looks straight up or down.", False),
-        Param("fov", "number", "The field of view from top to bottom of the view, 10 to 100 degrees.", False),
+        Param("fov", "number", "The field of view from top to bottom of the view, 10 to 100 degrees; not with lens.", False),
+        Param("lens", "number", "The lens in millimetres on film 36 mm wide and 24 mm high, 10 to 138, instead of fov.", False),
         Param("projection", "string", "perspective or orthographic.", False, 12),
+        Param("roll", "number", "How far the picture is turned on the screen, -180 to 180 degrees, clockwise when positive; 0 is level. Not with up.", False),
         Param("axes", "string", "ldraw for LDraw's axes, -Y up (the default), or scene for the window's axes, +Y up, as a pointer ray is given.", False, 8),
     ),
     kind="view",
 )
-def set_camera(doc, position=None, focus=None, up=None, fov=None, projection=None, axes=None) -> dict:
+def set_camera(doc, position=None, focus=None, up=None, fov=None, lens=None, projection=None, roll=None, axes=None) -> dict:
     space = (axes or "ldraw").strip().lower()
     if space not in ("ldraw", "scene"):
         raise CommandError("axes is ldraw or scene, not %s." % axes)
     turn = camera.ldraw if space == "scene" else (lambda v: v)
     cam, _ = current(doc)
+    if roll is not None or up is None and position is None and focus is None:
+        return put(doc, shaped(cam, position, focus, up, fov, lens, projection, roll, axes))
     position = cam["position"] if position is None else _made(turn, position)
     focus = cam["focus"] if focus is None else _made(turn, focus)
-    fov = cam["fov"] if fov is None else fov
+    fov = cam["fov"] if fov is None and lens is None else _fov(fov, lens)
     projection = cam["projection"] if projection is None else projection
     if up is None:
         try:

@@ -5,7 +5,7 @@ import threading
 import time
 from pathlib import Path
 
-from app.core import config
+from app.core import config, my_panels, panel_layout
 
 FILE_NAME = "settings.json"
 FORMAT = 1
@@ -113,6 +113,20 @@ def _folder(name: str, value) -> str | None:
     return str(Path(value).expanduser())
 
 
+def _app_place(name: str, value) -> str | None:
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str) or len(value) > 4096:
+        raise SettingsError(f"{name} is the path of an app, a folder or a program, or null.")
+    text = value.strip().strip("\"'").strip()
+    if not text:
+        return None
+    path = Path(text).expanduser()
+    if not path.is_absolute():
+        raise SettingsError(f"{name} must be a full path (from / or a drive, or ~), not {text[:TEXT_LIMIT]}.")
+    return str(path)
+
+
 CHECKS = {
     "library_folder": _folder,
     "shadow_folder": _folder,
@@ -135,10 +149,44 @@ CHECKS = {
     "angle_step": _angle,
     "show_connectors": _switch,
     "ball_limits": _switch,
-    "formdesign_path": _folder,
+    "formdesign_path": _app_place,
     "floor": _switch,
     "transform_space": lambda n, v: _choice(n, v, TRANSFORM_SPACES),
 }
+
+LIFT_STEPS = ("grid", "plate", "half_stud", "brick")
+TOUCH_KEYS = ("auto", "on", "off")
+TOUCH_SIDES = ("right", "left")
+TOUCH_SIZES = ("small", "medium", "large")
+STICK_SPEED = (25, 300)
+HANDLE_SIZE = (50, 250)
+
+
+def _percent(name: str, value, limits: tuple[int, int]) -> int:
+    low, high = limits
+    if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
+        raise SettingsError(f"{name} is a whole number of percent from {low} to {high}.")
+    return value
+
+
+DEFAULTS.update({
+    "lift_step": "grid",
+    "touch_keys": "auto",
+    "touch_side": "right",
+    "touch_size": "medium",
+    "stick_speed": 100,
+    "stick_mouse": False,
+    "handle_size": None,
+})
+CHECKS.update({
+    "lift_step": lambda n, v: _choice(n, v, LIFT_STEPS),
+    "touch_keys": lambda n, v: _choice(n, v, TOUCH_KEYS),
+    "touch_side": lambda n, v: _choice(n, v, TOUCH_SIDES),
+    "touch_size": lambda n, v: _choice(n, v, TOUCH_SIZES),
+    "stick_speed": lambda n, v: _percent(n, v, STICK_SPEED),
+    "stick_mouse": _switch,
+    "handle_size": lambda n, v: None if v is None else _percent(n, v, HANDLE_SIZE),
+})
 
 COLUMN_SECTIONS = ("colours", "tabs", "details")
 COLUMN_TABS = ("model", "steps", "parts", "info")
@@ -226,6 +274,30 @@ def _sides(name: str, value) -> dict:
 
 DEFAULTS["side_widths"] = {side: None for side in SIDE_NAMES}
 CHECKS["side_widths"] = _sides
+
+
+def _panels(name: str, value) -> dict | None:
+    try:
+        return panel_layout.check(name, value)
+    except panel_layout.Wrong as exc:
+        raise SettingsError(str(exc)) from None
+
+
+DEFAULTS["panel_layout"] = None
+CHECKS["panel_layout"] = _panels
+
+
+def _mine(check):
+    def checked(name: str, value):
+        try:
+            return check(name, value)
+        except panel_layout.Wrong as exc:
+            raise SettingsError(str(exc)) from None
+    return checked
+
+
+DEFAULTS.update(my_panels.FIRST)
+CHECKS.update({name: _mine(check) for name, check in my_panels.CHECKS.items()})
 
 DISPLAY_CHOICES = {
     "background": ("theme", "white", "solid", "gradient"),
@@ -389,6 +461,7 @@ class Store:
         self.values: dict = {}
         self.extra: dict = {}
         self.notice = ""
+        self.serial = 0
         self.read()
 
     def read(self) -> None:
@@ -448,6 +521,7 @@ class Store:
             if changed:
                 self.values.update(checked)
                 self.write()
+                self.serial += 1
             now = self.get()
         if changed:
             from app.doc import events

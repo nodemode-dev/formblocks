@@ -1,10 +1,10 @@
-import { askOpen, askSave } from '../io/dialog';
+import { askOpen, askSave, savedAt } from '../io/dialog';
 import { baseName } from '../io/recent';
 import { commands } from './commands';
 import { Dialog } from './dialogs';
 import { el, setAttr, setText } from './dom';
 import { FS } from './favourites-strings';
-import { notice } from './notice';
+import { notice, noticeError } from './notice';
 import { runFor } from './run';
 import { S, fill, plural } from './strings';
 
@@ -80,7 +80,9 @@ export async function exportFavourites(): Promise<void> {
   const got = await runFor('parts.favourites_export', { path });
   if (!got) return;
   const r = got.result as Exported;
-  notice(fill(FS.exported, { parts: plural(r.parts, FS.part, FS.parts), folders: plural(r.folders, FS.folder, FS.folders), name: baseName(path) }), 'ok');
+  const name = await savedAt(path).catch(noticeError);
+  if (name === undefined) return;
+  notice(fill(FS.exported, { parts: plural(r.parts, FS.part, FS.parts), folders: plural(r.folders, FS.folder, FS.folders), name }), 'ok');
 }
 
 export async function importFavourites(): Promise<void> {

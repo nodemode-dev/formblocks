@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ENV_PER_SKY, NEUTRAL_GLSL, SUN_PER_KEY, studioEnvironment } from './env-light';
 import { FINISH } from './finish';
 import type { Rig } from './lights';
-import { FACE_TINT, type Materials } from './materials';
+import { FACE_TINT, fadeGlsl, type Materials } from './materials';
 
 export type RealQuality = 'low' | 'medium' | 'high';
 
@@ -23,8 +23,7 @@ else if (fbF == 4.0) { roughnessFactor = 0.3; metalnessFactor = 0.45; }
 else if (fbF == 5.0) { roughnessFactor = 0.85; metalnessFactor = 0.0; }
 `;
 
-function twin(from: THREE.MeshPhongMaterial): THREE.MeshPhysicalMaterial {
-  const clear = from.transparent;
+function twin(from: THREE.MeshPhongMaterial, clear: boolean, fading: boolean): THREE.MeshPhysicalMaterial {
   const m = new THREE.MeshPhysicalMaterial({
     vertexColors: true, side: from.side, roughness: clear ? 0.06 : 0.28, metalness: 0, ior: 1.5, specularIntensity: 1,
     polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
@@ -37,8 +36,10 @@ function twin(from: THREE.MeshPhongMaterial): THREE.MeshPhysicalMaterial {
       .replace('#include <common>', '#include <common>\nvarying vec4 vFbTint;\nvarying float vFbFinish;')
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vFbTint.rgb, vFbTint.a);')
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n${FINISH_GLSL}`);
+    if (fading) fadeGlsl(shader);
   };
-  m.customProgramCacheKey = () => 'fb-real';
+  m.colorWrite = from.colorWrite;
+  m.customProgramCacheKey = () => (fading ? 'fb-real-fade' : 'fb-real');
   return m;
 }
 
@@ -141,6 +142,7 @@ export interface RealHost {
   scene: THREE.Scene;
   materials: Materials;
   lights: Rig;
+  scenes?: { readonly active: boolean };
 }
 
 export class Realism {
@@ -162,7 +164,13 @@ export class Realism {
 
   constructor(private readonly host: RealHost) {
     const { materials } = host;
-    for (const set of [materials.faces, materials.ghostFaces]) for (const m of materials.faceList(set)) this.twins.set(m, twin(m as THREE.MeshPhongMaterial));
+    for (const set of [materials.faces, materials.ghostFaces, materials.fadeFaces, materials.maskFaces]) {
+      const fading = set === materials.fadeFaces || set === materials.maskFaces;
+      for (const m of [set.solid, set.solidTwo, set.clear, set.clearTwo]) {
+        const clear = fading ? m === set.clear || m === set.clearTwo : m.transparent;
+        this.twins.set(m, twin(m, clear, fading));
+      }
+    }
     this.composite = quad(compositeFragment, {
       tColor: { value: null }, tDepth: { value: null }, tAo: { value: null }, invProj: { value: new THREE.Matrix4() }, aoTexel: { value: new THREE.Vector2() }, strength: { value: 0.85 },
     });
@@ -209,7 +217,7 @@ export class Realism {
     scene.environment = studioEnvironment(renderer);
     scene.environmentIntensity = restoreLights.ambient;
     this.swap(scene);
-    scene.add(this.catcher);
+    if (!this.host.scenes?.active) scene.add(this.catcher);
     const background = scene.background;
     const clearColour = renderer.getClearColor(new THREE.Color());
     const clearAlpha = renderer.getClearAlpha();
@@ -382,7 +390,7 @@ export class Realism {
       });
       this.swapped.push([mesh, was, mesh.castShadow, mesh.receiveShadow]);
       mesh.material = Array.isArray(was) ? next : (next[0] as THREE.Material);
-      mesh.castShadow = true;
+      mesh.castShadow = !mesh.userData.noShadow;
       mesh.receiveShadow = true;
     });
   }

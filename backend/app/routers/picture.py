@@ -3,7 +3,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from app.doc import events, files
 from app.services.picture import PictureProblem, broker, png_size, write_png
-from app.services.play import PlayProblem, write_webm
+from app.services.play import PlayProblem, write_video
 
 router = APIRouter(tags=["picture"])
 BODY_MAX = 256 * 1024 * 1024
@@ -54,7 +54,7 @@ async def info(request: Request, rid: str, error: str | None = Query(None, max_l
 async def save_video(request: Request, path: str = Query(min_length=1, max_length=4096)) -> dict:
     data = await _body(request)
     try:
-        return await run_in_threadpool(write_webm, path, data)
+        return await run_in_threadpool(write_video, path, data)
     except (PlayProblem, files.FileProblem) as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 

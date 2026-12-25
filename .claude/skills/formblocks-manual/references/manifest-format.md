@@ -11,7 +11,6 @@
 | `cover.png` | The whole model, nothing faded |
 | `{submodel}-done.png` | Each sub-assembly finished, drawn alone, for the parts box of the step that attaches it |
 | `part-{number}-{colour}.png` | One picture per part and colour, only with `--callouts` |
-| `parts-scratch.fblk` | The scratch model that drew the part pictures, only with `--callouts`; safe to delete |
 | `manual.html`, `manual.pdf` | Written by the composer |
 
 ## manifest.json

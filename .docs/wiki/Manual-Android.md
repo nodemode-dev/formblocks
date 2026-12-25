@@ -1,47 +1,80 @@
 # Manual: Android and Touch
 
-FormBlocks for Android runs on Android 14 or newer with a 64-bit Arm processor: tablets, Samsung DeX, Chromebooks and phones. It is the same window and engine as on a computer, running inside the app. Install the `formblocks-<version>-android-arm64.apk` from the release when one is offered; the Android build is experimental and has not been checked on a device in this repository.
+FormBlocks runs on tablets, Samsung DeX, Chromebooks and phones with Android 14 or newer and a 64-bit Arm processor. It is the same app as on a computer.
 
-## Layouts
+Install the file `formblocks-<version>-android-arm64.apk` from the release, when one is offered. The Android app is still an experiment: the people who make it have started it on an emulated tablet and not yet on a real device, so please report what goes wrong.
 
-| Device | Layout |
+## Building with your fingers
+
+| Do this | What happens |
 |---|---|
-| A wide window (1024dp or more) with a mouse or touchpad, such as DeX or a Chromebook | The desktop layout |
-| A tablet (600dp or wider) by touch | Touch-sized menus and buttons |
-| A phone | Touch-sized controls; every menu stays in one row that scrolls sideways |
+| Tap a part in **Parts**, then tap the place | Puts the part there |
+| Tap a part in the view | Selects it |
+| Drag a part | Moves it |
+| Drag over an empty place | Selects several parts |
+| Push the round stick | Turns the view; push further to turn faster |
+| Drag two fingers | Slides the view |
+| Pinch | Zooms |
+| Tap the cube | Looks from that side |
+| Hold **Select** in the rail | Chooses what a tap selects |
 
-The 3D view needs WebGL 2; without it the rest of the window works and the view says why.
+When a part is selected or held, round keys appear. One group has **Nudge Up**, **Nudge Down**, **Duplicate in Place**, **Delete** and **Let Go**. The other is a cross to turn left and right and to tip away and towards you. With nothing selected they are away, so the view is free.
 
-## Touch in the 3D view
+**To move the keys, the stick or the cube:** press the small arrow after the four workspaces and choose **Arrange View Buttons**, then drag them · see [[Manual-Workspace]].
 
-Up to v0.26.0 the view's camera controls are the mouse and trackpad ones in [[Manual-Shortcuts]]. From v0.27.0:
+**To change the keys:** Preferences, **Touch and handles**. You can swap the sides, make the keys larger, hide them, set the speed of the stick, and make the arrows and rings on a part larger.
 
-- Pinch with two fingers to zoom, and drag with two fingers to pan.
-- Hold the round stick at the lower left and push it to turn the view; the further you push, the faster it turns.
-- The round keys at the lower right are Turn, Tip Up, Duplicate, Delete and Step Back, the same as their keyboard keys.
-- To add parts of your own, use Preferences, Library, **Add Parts...** and pick .dat, .ldr or .zip files; for the shadow library, **Choose Zip...**. Android keeps the library in the app's private folder, so these are the way in.
-- Preferences, General, **Language** sets the interface language at the next start, including Simplified and Traditional Chinese.
+**To change how far Nudge Up and Nudge Down go:** Preferences, **General**. Choose the grid step, one plate, 10 LDU or one brick.
 
-A mouse, touchpad or keyboard on DeX or a Chromebook gives the full set of controls.
+On a narrow screen, press **Parts** or **Colours** at the edge of the view to open the side panels. With a mouse or keyboard, everything works as on a computer.
+
+## Where your exports go
+
+The first time you save a picture, a video, a manual or another export, FormBlocks asks where such files should go:
+
+| Choice | What happens |
+|---|---|
+| **Choose a place each time** | Android's own window opens. You pick the place and the name |
+| **Always in Documents/FormBlocks** | Files go into the folder `Exports` there, without asking again |
+
+For the second choice Android asks you to allow access to all files. If you say no, FormBlocks still works and asks for a place each time.
+
+You can change your mind in Preferences, **General**, **Where exports are saved**.
+
+An export of several files, such as a manual or a picture of each step, arrives as one new folder.
+
+## I cannot find my file
+
+1. Read the message after saving. It names the file and the folder, for example "Saved house.png in Documents/FormBlocks/Exports".
+2. Open your file manager and go to that folder. **Documents** is on the internal storage.
+3. Not there? Save it again and choose **Download** in Android's window. Every file manager shows that folder.
+
+If a file could not be saved, the message says so. Try another place then.
+
+## Your models
+
+- **Open** a `.fblk`, `.ldr`, `.mpd` or `.dat` file with **Open**, or tap it in another app and choose FormBlocks.
+- **Save** writes back to the file you opened. If Android does not allow that, a message says so; use **Save As...** and choose a place.
+- Keep your own copy of a model you care about: if you remove the app, everything inside it goes too.
 
 ## The parts library
 
-Fetched in the app after your consent, as on a computer. It is kept in the app's private storage, which other apps and file managers cannot reach on a device that is not rooted, so custom parts and a custom shadow library cannot be added there by hand yet (issue 37).
+The library is fetched in the app after you agree. It is kept inside the app, where a file manager cannot see it.
 
-## Opening and saving
+**To add parts of your own:** Preferences, **Library and agents**, **Add Parts...**, then pick `.dat`, `.ldr` or `.zip` files.
 
-- Open `.fblk` and LDraw files shared from other apps, or through Android's open sheet.
-- Every save and export goes through Android's save sheet (`ACTION_CREATE_DOCUMENT`): you choose the place and the name.
-- A build movie is saved as PNG frames.
+**To reach the library with a file manager:** turn on **Keep the library in Documents/FormBlocks** on the same page and allow access to all files. It is copied there and used from the next start.
 
 ## Agents and the Assistant
 
-The dock has the **Assistant** (with the provider you chose), **Ollama** by its address (on another computer or in Termux), and **Claude Code**, **Codex**, **OpenCode** or **Grok Build** when Termux has them; otherwise it shows Termux's two setup steps (the Run commands permission and `allow-external-apps=true`).
+The **Assistant** works with the provider you choose in Preferences. **Ollama** works by its address, on another computer or in Termux. **Claude Code**, **Codex**, **OpenCode** and **Grok Build** work when you have them in Termux; the dock shows the two steps that Termux needs first.
 
-## Not on Android
+## What does not work on Android
 
-Terminal tabs and agent programs inside the dock, Chat with Claude Code, Send to FormShot, and laying out a manual with FormDesign. Each says so when chosen.
+- Terminal tabs and agent programs inside the dock, and Chat with Claude Code
+- Send to FormShot, and opening a manual in FormDesign. Use **Web page** for manuals
+- A video at a size you choose, and a video inside a manual. **Save Video...** records the view, or saves every frame as a picture. Keep the screen on during a long recording
 
 ## Related
 
-[[User-Manual]] · [[Android]] (for developers)
+[[User-Manual]] · [[Manual-iPhone-and-iPad]] · [[Android]] (for developers)

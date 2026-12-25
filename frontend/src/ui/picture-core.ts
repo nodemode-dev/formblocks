@@ -13,6 +13,21 @@ export function viewSize(scale: number): { width: number; height: number } {
   return { width: fit(size.width), height: fit(size.height) };
 }
 
+export interface PictureEye { pose: NonNullable<PictureSpec['pose']>; ratio: number | null }
+
+let eye: () => PictureEye | null = () => null;
+
+/** The camera of the model the view looks through, if any: pictures are then taken from it, in its shape. */
+export function setPictureEye(fn: () => PictureEye | null): void { eye = fn; }
+export const pictureEye = (): PictureEye | null => eye();
+
+export function inShape(size: { width: number; height: number }): { width: number; height: number } {
+  const ratio = eye()?.ratio;
+  if (!ratio) return size;
+  const short = Math.min(size.width, size.height, Math.floor(SIDE_MAX / Math.max(ratio, 1 / ratio)));
+  return ratio >= 1 ? { width: Math.round(short * ratio), height: short } : { width: short, height: Math.round(short / ratio) };
+}
+
 export function drawn(spec: PictureSpec): Promise<Blob> {
   const extras = viewExtras();
   if (!extras) return Promise.reject(new Error('The 3D view is not open in this window.'));

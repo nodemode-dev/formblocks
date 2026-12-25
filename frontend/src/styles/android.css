@@ -1,15 +1,18 @@
 /* FormBlocks for Android: no titlebar; the top bar keeps every top-level menu on every form factor, touch-sized on
    tablets and phones, the menu row scrolling sideways when it does not fit. */
-:root[data-platform="android"] .ui-topbar { grid-template-columns: var(--mark) auto minmax(0, max-content) minmax(0, var(--docname-w)) auto minmax(0, 1fr) auto auto; }
-:root[data-platform="android"] .ui-menu-wrap { min-width: 0; }
+:root[data-platform="android"] .ui-topbar { grid-template-columns: minmax(0, 1fr) auto minmax(min-content, auto); }
+:root[data-platform="android"] .ui-menu-wrap { flex: 0 1 auto; min-width: calc(var(--ctl-lg) * 1.5); }
 :root[data-platform="android"] .ui-menubar { min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 :root[data-platform="android"] .ui-menubar::-webkit-scrollbar { display: none; }
 :root[data-platform="android"] .ui-menubar-item { flex: none; }
-:root[data-platform="android"]:is([data-form="tablet"], [data-form="phone"]) { --topbar-h: calc(var(--ctl-lg) + var(--space-3)); --doctabs-h: var(--ctl-lg); }
+:root[data-platform="android"]:is([data-form="tablet"], [data-form="phone"]) { --topbar-h: calc(var(--touch-min) + var(--space-2)); --doctabs-h: calc(var(--touch-min) + var(--space-2) + var(--hair-gap)); }
+@media (max-height: 520px) { :root[data-platform="android"]:is([data-form="tablet"], [data-form="phone"]) { --topbar-h: calc(var(--touch-min) + var(--space-1)); --doctabs-h: var(--touch-min); } }
 :root[data-platform="android"]:is([data-form="tablet"], [data-form="phone"]) .ui-menubar-item { height: var(--ctl-lg); padding: 0 var(--space-3); font-size: var(--fs-14); }
-:root[data-platform="android"]:is([data-form="tablet"], [data-form="phone"]) .ui-menu-item { height: var(--ctl-lg); font-size: var(--fs-14); }
+@media (min-width: 640px) and (max-width: 1023px) { :root[data-platform="android"]:is([data-form="tablet"], [data-form="phone"]) .ui-menubar-item { padding: 0 var(--space-2); } }
+:root[data-platform="android"]:is([data-form="tablet"], [data-form="phone"]) .ui-menu-item { font-size: var(--fs-14); }
+:root[data-platform="android"]:is([data-form="tablet"], [data-form="phone"]) .ui-menu:not(.has-notes) .ui-menu-item { height: var(--ctl-lg); }
 :root[data-platform="android"]:is([data-form="tablet"], [data-form="phone"]) .ui-topbar .ui-icon-btn { width: var(--ctl-lg); height: var(--ctl-lg); }
-:root[data-platform="android"][data-form="phone"] .ui-brand, :root[data-platform="android"][data-form="phone"] .ui-file-tools { display: none; }
+:root[data-platform="android"][data-form="phone"] .ui-brand, :root[data-platform="android"][data-form="phone"] .ui-file-tools > :is(.is-file, .ui-top-rule) { display: none; }
 .ui-termux-body { min-height: 0; overflow: auto; }
 .ui-termux-steps { margin: 0 0 var(--space-2); padding-left: var(--space-5); color: var(--text-secondary); font-size: var(--fs-12); }
 .ui-termux-steps[hidden] { display: none; }

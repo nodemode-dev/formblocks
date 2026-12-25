@@ -1,8 +1,13 @@
-import { api, type GridStep, type Settings } from './api';
+import { api, onStanding, type GridStep, type Settings } from './api';
 import { live } from './live';
+
+const CATCH_UP_MS = 150;
 
 export const GRID_STEPS: GridStep[] = ['stud', 'plate', 'quarter', 'fine', 'free'];
 export const GRID_LDU: Record<GridStep, { across: number; up: number }> = { stud: { across: 20, up: 8 }, plate: { across: 10, up: 8 }, quarter: { across: 5, up: 4 }, fine: { across: 1, up: 1 }, free: { across: 1, up: 1 } };
+export const LIFT_STEPS = ['grid', 'plate', 'half_stud', 'brick'] as const;
+const LIFT_LDU: Record<string, number> = { plate: 8, half_stud: 10, brick: 24 };
+export const liftLdu = (): number => LIFT_LDU[String(settings.value['lift_step'])] ?? GRID_LDU[settings.value.grid_step].up;
 export const roundsTo = (step: GridStep, ldu: number): number => (step === 'free' ? 0.001 : ldu);
 
 const FIRST: Settings = { grid_step: 'stud', snap: true, overlap: false, quality: 'standard', favourite_colours: [] };
@@ -38,6 +43,11 @@ export class SettingsStore {
   start(): void {
     live.on('settings', () => { void this.refresh(); });
     live.onState((s) => { if (s === 'open') void this.refresh(); });
+    onStanding((s) => {
+      if (!s.settings) return;
+      const asked = this.asked;
+      window.setTimeout(() => { if (this.asked === asked) void this.refresh(); }, CATCH_UP_MS);
+    });
     void this.refresh();
   }
 

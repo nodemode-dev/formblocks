@@ -2,6 +2,352 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The dock steps aside while a panel is typed in · 0.36.0 (src/styles/dock-tokens.css, src/ui/palette/state-box.css)
+
+- Seen on the emulated tablet: with the dock open, Android's keyboard leaves 350 px, and the dock took all that was left under the tabs, so the field being typed in lay behind it. In a window up to 480 px high the dock now has no height while a field of a side panel has the cursor, and comes back when it has not.
+- The sentence of an empty parts list ran into the line at the panel's foot when the panel was short. It is cut at the panel's edge.
+
+## A tablet with a pen counts as a finger too · 0.36.0 (src/view/touch-hub.ts, src/ui/android.ts, src/view/scene-lights.ts)
+
+- Found on the emulated tablet: its screen tells Android it takes a finger and a stylus, and the WebView then answers `pointer: fine`, the same as for a mouse. A real tablet or phone with a pen can say the same. All that is made for fingers hung on `(pointer: coarse)`, so on such a device there was no stick, no round keys, and every control had its small size.
+- The app itself knows better: it calls the window a tablet or a phone unless a real mouse or trackpad is there. `coarse()` asks that first.
+- The style rules stay written as `@media (pointer: coarse)`, which is right for browsers and for iPad. On a tablet or phone `fitFinger` rewrites the condition of those rules before the window is drawn, and again when a mouse comes or goes. A second copy of 35 blocks under an attribute would have to be kept equal by hand.
+
+## Every control is 36 px for a finger · 0.36.0 (src/styles/tokens.css, android.css, status.css, tree.css, home.css, prefs.css, panels.css, menu.css, my-panels.css, drawers.css, src/view/viewport.css, src/view/panes.ts, src/ui/view-menu.css, src/ui/palette/colour-palette.css)
+
+- The Android check in formcompiler measures every button, tab, list and field and calls it a fault when one is under 36 px or two overlap. 42 kinds were: the step strip, the layout buttons, swatches, model tabs, tree rows, fields in Details. The size is now set once, in the size tokens under `(pointer: coarse)`, in place of a rule per part.
+- A phone on its side has 412 px of height, so there the top bar and the tabs keep their lower rows.
+- The view cube's 54 cells were buttons nobody could reach by keyboard, all with one name, inside a part hidden from screen readers. They are plain boxes now; the menu and keys give the same views.
+- Menus with a sentence under each row (Share, Building rules) were pressed into 36 px rows on Android, one over the other, because the rule for plain menus came later. It leaves them out now.
+- On a phone the drawer is 55% of the height, so Colours shows a row of colours and not only the last one used.
+- Preferences had the browser's check boxes, 16 px, where every panel has a switch. They are switches too.
+- The width of a switch was made from a control's height and grew with it. It is a token of its own.
+
+## The menus have an order of their own · 0.36.0 (src/ui/menu-order.ts, src/ui/menu.ts, src/ui/native-menu.ts, src/ui/strings.ts, src/styles/menu.css)
+
+- A menu listed its commands in the order their files are loaded. File began with Export Favourites, and Edit was 63 rows long with Undo near the end. The order is now a table that names command ids; a command the table does not know is still shown, at the end, by family as before.
+- Long families fold in place instead of opening a second menu beside the first: a flyout needs a pointer that can hover and room beside the menu, and a phone has neither. Folds stay open together, because closing one above the pointer moves the row that was just pressed.
+- The names of the folds are words the window already had, so every language has them.
+- The macOS menu bar is made from the same rows, with rules and submenus. It was not run on a Mac.
+
+## A WebView from 2023 draws every list and button · 0.36.0 (src/styles/shell.css, tree.css, steps.css, partslist.css, details.css, src/ui/palette/colour-palette.css)
+
+- Android 14 ships WebView 113 and a tablet keeps it until its owner updates it. In 113 the whole window was read beside a current browser, all four workspaces, and three things were wrong.
+- CSS `round()` came with 125. A `height` made with it is dropped, and a list that has `contain: strict` is then 0 px high: the colours, the model tree, the steps, the parts list and Details were empty. They are now 100% high, and `@supports` gives the browsers that know `round()` the whole rows. A list in an older one can end in half a row.
+- An older engine gives every `button` `align-items: flex-start`, so a button that is a grid did not stretch its children: the page pictures in Manual were 0 px high and Add camera was a 20 px strip. `button` now says `normal`, which is what the newer ones do by themselves, so nothing changes there.
+
+## The FormDesign line knows its answer before it is drawn · 0.36.0 (src/ui/formdesign-status.ts)
+
+- The line under the manual's buttons grew by 59 px when the engine had looked for FormDesign, and the styles below jumped. The last answer is kept and drawn first; the very first time it is asked for three seconds after the start, before most people open Manual. A kept answer never says that the app is running.
+
+## The engine's names in every language · 0.36.0 (src/ui/i18n.ts, src/ui/animate/studio.ts, src/ui/play-bar.ts, src/ui/manual/book.ts, src/ui/manual/export.ts, src/ui/palette/strings.ts)
+
+- Animation types, presets and manual styles come from the engine in English, which is what an agent reads. `translated` turns them where they arrive, so the library, its search, the timeline and the tooltips have the same word. A type, preset or style a person made is left as it is.
+- Texts put together in code (`3 parts`, `Folder Wheels, 3 parts, open`) never matched a table. They are now sentences with places in them, looked up when they are needed, because the tables are loaded after this file.
+- Two words had one key and two meanings: Manual is a workspace and was the way of ordering steps, now By hand; Window is a menu and was a lighting, now Window light.
+
+## Two lists no longer push what is under them when they arrive · 0.36.0 (src/ui/manual/styles-box.ts, src/ui/animate/library.ts)
+
+- Seen as layout shifts under 4x throttling, the first time each workspace opens. The manual's styles take their 14 places before the engine names them, so the sections below stay. The animation library showed Hold still alone and then pushed it out by the kinds; it waits for the kinds now.
+
+## The parts and colour panels and the model tabs fit a finger · 0.36.0 (src/ui/palette/, src/styles/doc-tabs.css)
+
+- Ticket 43 gave the newer panels finger sizes, but the ones a person uses most kept 20 to 24 px: colour swatches, colour groups, the list tabs, the size buttons, and closing or adding a model. On a coarse pointer they are 36 px (`--touch-min`), and the colours stand 32 px apart: 36 px pushed the Details panel shut on a tablet 800 px high. The colour grid measures its probe, so it lays itself out for the larger swatch without a word of code.
+- The larger rows left room for the recent colours only, so with a finger the line with the current colour goes; the panel's header says it already, as on a phone.
+
+## Code nothing calls is gone · 0.36.0 (src/ui/status.ts, src/ui/panel-parts.ts, src/ui/manual/artist.ts, src/ui/dock-panels/, src/view/frame-guide.ts, src/styles/formdesign.css)
+
+- `setAwayNote`, `panelHeader`, `drawingRank`, `onDrawing`, `hiddenHere`, `setPanelLayouts` and `frameGuide` were written for another piece of work of these releases that in the end did without them, and the `ui-man-fd` styles belonged to the manual's old dialog.
+
+## Nothing over the view lies on another in four views and in Play Build · 0.36.0 (src/styles/selection-bar.css, src/ui/play-bar.css)
+
+- With four views, or two beside each other, the left pane has a cube of its own in the middle of the view, under the selection bar. The cubes stand below the bar in those layouts whatever the width, as they already did in a narrow view.
+- The Play Build bar kept two rows free below it for the view buttons, which stand under the cube in a narrow view since 0.35.0. On a 360 by 740 phone that pushed it over them and the stick. It stands on the bottom edge there now.
+
+## Keys stay with the arranging while it is on · 0.36.0 (src/ui/arrange/index.ts)
+
+- Delete hides the button whose frame has the focus. With the focus on Done, where hiding by the eye puts it, Delete went on to the window's own keys and deleted the selected parts, and the arrows moved them. A key pressed on the frames, the bar or nothing now stops at the document. The side panels stay live, so their fields keep their keys.
+
+## A phone on its side has a view in every workspace · 0.36.0 (src/styles/drawers.css, src/styles/animate.css, src/styles/my-panels.css, src/view/viewport.css)
+
+- At 915 by 412 the timeline took all the height the bars left, so Animate had no 3D view at all, and the panel buttons lay on its controls, on the manual's bar and on the stick. In a window up to 520 px high the timeline takes a third at most, and outside Build the status bar goes, since what it holds is for building; notices stand over the view there already.
+- The status bar is `display: none` when it is away. With `visibility` the words Animate and Manual show in it came back, since a child may be visible in a hidden parent.
+- The start card of Animate squeezed its button; nothing in it shrinks now, and in a low window it keeps the title, the button and the three choices.
+
+## The buttons over the view, and moving them · 0.35.0 (src/ui/arrange/, src/view/spot.ts, src/ui/view-tools.ts, src/styles/arrange.css, src/styles/selection-bar.css, src/view/viewport.css)
+
+- They came from five pieces of work and met on a phone. The owner asked for the bar on top, the cube below it, and places a person can change. First places are plain CSS and follow `data-room`, the width of the view, because a tablet with both columns open has a phone's room in its middle.
+- `spot.ts` is the arithmetic and knows no window: a place is a corner plus a distance, and `nearestFree` finds the closest place off the others. It tries the places next to each box and at the edges, so an answer always looks lined up.
+- Only what the person moved gets inline styles (`place.ts`), so a window nobody arranged runs none of it. The view cube is moved by the viewport itself (`setCubeSpot`), because each pane has one.
+- The first move keeps all of them, not the one that moved. Otherwise moving the bar let the cube rise into its place, and the person saw a second thing move that they had not touched.
+- `my-panels/store.ts` holds it with the other personal things, since its copy in the browser is read before the first frame; from the settings alone the buttons would jump on every start.
+- The bar is placed by its room, which keeps the full width: placing the bar itself changed the width it measures to choose its words, and that changed its place.
+- The three groups at the bottom right share `.ui-view-tools`, so they move as one and need no sums about each other's size.
+- The turn read-out rests out of sight on a phone and comes while a part is turned. The step's name gives way before the last button of the strip is cut.
+- `slide` is the last word the top bar can take (topbar-fit.ts): the menu row scrolls. Without it the gear was past the edge of a window 600 to 700 px wide.
+- Build Tools closes when Build is left and opens Build when asked for elsewhere (build-panel.ts). It drew its preview over the other workspaces.
+- The guide's card stands below the placing hint (guide.ts), because in the step that says where to click it covered the hint that says the same live.
+## The screen stays on for long work, and recordings on an iPhone · 0.36.0 (src/ui/awake.ts, src/view/video-type.ts, src/view/player.ts, src/ui/play-bar.ts, src/ui/animate/video.ts, src/ui/picture-agent.ts, src/ui/render-image.ts, src/ui/picture.ts, src/ui/paths/store.ts, src/ui/manual/export.ts, src/styles/animate.css)
+
+- `awake()` asks the app around the window to keep the screen on, through `keepAwake` of the bridge. Only the iPhone and iPad app has it; everywhere else the call does nothing. It counts the work under way and lets go 8 seconds after the last, so pictures drawn one after another do not switch it for each. `picture-agent.ts` holds it for every picture the engine asks for, so frames, manuals and what the Assistant starts are covered too.
+- Record knew WebM only, which a web view on an iPhone or iPad may not be able to write, and which its own apps are not made for. MP4 comes first there. Elsewhere WebM stays first and MP4 is the way out, so a desktop window without WebM can record too. The file's ending follows what was recorded (`videoFile`), never the other way round. Not tried on a device.
+- On a phone or tablet Save Video no longer offers a video at a size, and the manual no animation: without FFmpeg both only left hundreds of pictures in the folder.
+- `.an-form > [hidden]` was missing: the rows of that dialog are grids, which beat the attribute, so Save Video showed size, smoothness and a folder path where they do not belong, also on a computer.
+
+## The Scene workspace · 0.33.0 (src/ui/scene/, src/ui/scene-strings.ts, src/styles/scene.css, src/ui/view-menu.ts, src/ui/display.ts, src/ui/picture-core.ts, src/ui/picture.ts, src/ui/render-image.ts)
+
+- Ready-made lighting comes first at the left, before the list of lights: one press lights the model, and everything after it is adjusting. Lights and Cameras share a group as tabs, because at 800 px of height three groups left one row of lights in view, and the cameras are at the bottom as pictures anyway.
+- `store.ts` shows what was asked for before the engine answers (`send` patches its copy), so a slider or a dragged mark never jumps back for the length of a round trip; a refusal reads the truth again. The things are known by name, as in the engine, so a rename carries the choice along.
+- The place of a light is given around what it points at, not as X, Y and Z: "in front, to the left, a bit higher" is what a person thinks. X, Y and Z are one fold away, in the axes and units of Details.
+- Look Through holds the view at first: a camera that moved with every touch of the wheel would lose the framing it exists to keep. A try to move it shakes the switch that allows it.
+- The camera pictures are drawn one at a time after 700 ms of rest, only those in sight, and each waits eight times as long as the last one took (at most 4 s), so a large model is not slowed by its own thumbnails.
+- `pictureEye` in `picture-core.ts` lets the two picture dialogs take the camera looked through without knowing the Scene workspace. The size Render Image keeps is not overwritten by a camera's shape.
+- Settings always has its second header, "Scene" when nothing is chosen, so choosing a light moves nothing below it and the person sees what the controls are for.
+- While the view is followed, a camera is changed when the button is let go, not at each pause of the hand, so one drag is one undo step.
+- The view menu read `views.list` by itself and could be behind; it now shows the same list as the workspace.
+- Colours of light sources in the cards are tokens (`--lamp-*`), the same in every theme, because sunset is orange in a light window too.
+
+## Plain names, and help that points · 0.35.0 (src/ui/strings.ts, submodel-strings.ts, hide-strings.ts, palette/strings.ts, help-card.ts)
+
+- A name changed only when it misled: one thing with two names (Brush in the menus, Paint on the rail), a word with another meaning here (Step Back beside building steps, Drop, Array, Pack), or a trade word (Running bond, Split Horizontal). Each costs 27 translations, so an odd but right name stayed. The identifiers and keys stay, so changed keys and agents are not touched.
+- A refusal ended in the command's identifier, `(part.place)`. It helps nobody who sees it in the status bar.
+- The help card's rows for Scene, Animate and Manual name a panel, a command or an element of those workspaces, and a row whose target is not there is left out. So the card needs nothing from those modules, and nothing in them must be told about it. A row that only points rings the control for 2.6 seconds.
+
+## One brick in true perspective, and a flame for favourites · 0.31.0 (src/ui/icon-set.ts, src/ui/palette/strings.ts, src/ui/palette/tile.css, src/ui/palette/category-list.css, src/styles/menu.css)
+
+- The owner chose the brick from seven. `Brick` holds its corners and studs once, measured from a real projection, and scales them to a place and width, so 33 icons show the same brick; Build Tools carries its brick as drawn with its spanner.
+- Under 15 wide the studs are four fifths as large and the two short back edges go: at 16 px they closed the top into a white lump. At 9 wide, the smallest used, the side has no tone. A form with plain dots for studs was tried there and read as a face or a crown.
+- Icons in menus, the workspace switch, the step strip's tools and the views button are drawn at 20 px, since a brick with a mark beside it needs the pixels. The buttons keep their size.
+- A favourite is a flame, filled in the accent when on. The class is still `pal-star-fill` and the names in code still say star, as do the settings and the S key.
+## The Manual workspace · 0.34.0 (src/ui/manual/, src/ui/manual-layout.ts, src/ui/manual-strings.ts, src/styles/manual-studio.css, src/styles/manual-steps.css)
+
+- The dialog asked for everything before it showed anything, so nobody could see that a front view had gone wrong until the manual was made. The page is now the first thing there, and every choice is made on it or beside it. `manual-dialog.ts` and `styles/manual.css` are gone; the part of the sheet the Steps panel used is `manual-steps.css`.
+- The page is drawn by the same rules as the engine's `html.py`, item for item, in points, and scaled as a whole. A second way of drawing would have drifted from the printed page.
+- `artist.ts` is the only place that asks for a preview. The engine drops the drawing before with each new one, so wants wait in one line by rank: the open page, the pages beside it, the small pages, the style cards. A nearer want breaks into a farther one, which is asked again later; its pictures are kept by then.
+- A picture stays until the next one is loaded and decoded, stretched into its new place meanwhile. Each page has a node of its own (six are kept), or the cover's picture would stand on the finished model's page while that one loads.
+- A drag only sets transforms; nothing is asked of the engine until it is let go, and an answer that comes in the middle waits. The transforms end in the same pass that sets the new places.
+- What the window itself just saved is known by its revision, so its own change does not read the look back over what the person is doing. The news of a change can come before the answer to the command that made it, so while a command is out the news waits; without that, one of six quick arrow presses was lost.
+- Another style keeps the view that was chosen: the view is about the model, the rest about the style.
+- "Every step" is the first choice for moving, since a parts box that jumps from page to page is the mistake a beginner would make. Picking something a step has set for itself shows "This step".
+- Pages with the swatch behind a part's picture hide it by a style rule, not by script: a node is filled before it is in the page, so it cannot look at its neighbour.
+- Printing clones nothing: the pages are drawn once more, large, in a box only the print sheet shows, and it stays until the print window closes, as some web views print after `print()` returns.
+## A workspace of one's own · 0.35.0 (src/ui/my-panels/*, src/styles/my-panels.css, src/ui/tool-rail.ts, src/styles/tool-rail.css, src/ui/dock-panels/*, src/ui/prefs.ts, src/ui/mobile-notice.ts, src/ui/workspace-switch.ts, src/ui/command-palette.ts, src/ui/commands.ts, src/styles/tokens.css)
+
+- One store (`my-panels/store.ts`) holds the four settings, with a copy in the window's storage that is read at import, so own panels and the rail are there in the first frame. An answer from the engine is ignored while a change of ours is on its way, or an older answer would undo it for a moment.
+- An own panel is registered with the dock as `my.<id>`, in every workspace and hidden, then shown where it was made. Its view is kept by the dock's pane and patched, so it keeps its scroll place and its typed note wherever it is moved. `named` in `PanelSpec` marks a title the person wrote, which is patched when it changes and never translated.
+- `forget()` in the dock left the group's shown tab naming the panel it had taken out. The engine refuses such a layout, so after deleting the tab in front nothing was saved any more. Only panels that can be deleted could show it.
+- A saved workspace is worn over one of the four: `own` keeps what was there and gets it back. The four answer to a press or a key through their commands, which take the saved one off; code that calls `openWorkspace` for its own reasons (Search Parts, an agent) must not, or Ctrl+F would put the arrangement away.
+- Whether a saved workspace was changed is told from the places alone: which tab is in front and what is hidden are left out, since a glance at another tab is no change.
+- The tool rail is one of the things that show or not, per workspace, in place of one switch for the window. Building tools mean nothing in Animate and Manual. The attribute changes in the workspace watcher, before `setWorkspace` measures the view, so a switch is one resize; a rail that left on its own timer would be two.
+- `--rail-room` moved from `.ui-main` to `.ui-app`, because Manual's cover is beside `.ui-main` and has to leave the rail its room. On the right side `--rail-w` is 0, so what others place with `left: var(--rail-w)` stays right.
+- `sortable()` moves the dragged node itself and reads the order back at the end, as the family's tool bar editor does: nothing is built twice and Esc puts the node back where it was. By finger it waits 280 ms, as the dock does, so a swipe still scrolls.
+- The status bar is where every sentence is said, so hiding it would hide refusals and the way back after a delete. The notice of phones is then shown at the bottom of the window, with its button.
+- On a phone the Preferences pages were a strip 106 pixels wide beside their list. Under 600 pixels the list is a row over the dialog.
+- Engine commands had one picture between them, which made a panel of icons useless, so `entries.ts` gives each area its own and an added button keeps its name and icon, editable by the person.
+- Engine commands had one picture between them, which made a panel of icons useless, so `entries.ts` gives each area its own and an added button keeps its name and icon, editable by the person. The engine's commands that only read are not offered: their answer goes to whoever asked, so a button for one looked broken.
+
+## Text that can be read in the dark, black and light themes · 0.35.0 (src/styles/tokens.css, src/styles/controls.css, src/styles/tool-rail.css, src/styles/dock-panels.css, src/styles/doc-tabs.css, src/styles/workspaces.css, src/ui/palette/colour-palette.css)
+
+- Measured over every word in the Build workspace: muted text stood at 3.3 to 3.7 to 1 in Dark and Light, the word on the chosen tool at 1.65 to 1 in Light with the orange accent. All of it is 4.5 to 1 or better now in FORM-DARK, Dark and Light, with the orange and the violet accent.
+- Accent coloured words and icons use `--accent-ink`, which leans to the text colour; `--accent-color` stays for fills, lines and focus rings. In Light the ink holds less of the accent, because no light orange can be read on paper.
+- `--view-grid-strong` followed `--text-muted`, so it got values of its own in Dark and Light: the grid under the model looks as it did.
+- The family's other themes keep the family's own colours. A quick measurement found some text below 4.5 to 1 in 22 of them, mostly the muted colour; that is the family's palette to change.
+- The grid step list had a sentence with another maker's product name in it. It has five plain sentences now, in `ux-strings.ts`.
+
+## Panels that say what to do and what a number means · 0.35.0 (src/ui/details.ts, src/ui/model-tree.ts, src/ui/palette/*, src/styles/details.css, src/styles/tree.css, src/styles/tokens.css)
+
+- Details had six rows of bare numbers. A unit at the end of the row and one line of explanation that follows the pointer or the focus cost 28 pixels; the panel's first and greatest height grew by one row for it. When the panel is too short for the line (a size container query) the rows' tooltips say the same.
+- The number fields lost their spin buttons: they took a third of a 40 pixel field, so "-67.5" was cut.
+- The Hidden list was a fifth tab that wrapped to a second row, kept empty for everybody who hides nothing. It is a button in the row below now, and the gap is gone.
+- A category is recognised by its picture long before its name is read. The engine names one usual part per category in the answer it gave anyway; the picture is a thumbnail like any other, drawn only in view and kept.
+- The grip of a category stands in the margin and only while pointed at, so names, search box and tabs share one left edge. The whole row can be dragged as before.
+- "No submodels" took three rows of every model's tree to say that something is not there. The selection bar's Group is where a person meets submodels first.
+
+## What you can do with it, over the view · 0.35.0 (src/ui/selection-bar.ts, src/ui/place-hint.ts, src/ui/colour-pop.ts, src/ui/placing.ts, src/ui/context-menu.ts, src/ui/hud.ts, src/styles/selection-bar.css)
+
+- One place at the top middle of the view answers "what now": the hint while something is held, the bar while something is selected, never both. After a drop the new part is selected and another is held, and the hint stays, since the person is still placing.
+- The words what is selected have a fixed width and the row of buttons is always the same, so Turn can be pressed four times without looking. Group and Ungroup share one button.
+- The bar measures itself in each of four forms and takes the first that fits (`data-fit`). Container queries need fixed widths, and the words are of different length in every language.
+- The grid's third column is at least as wide as the cube, so the bar stands in the middle while there is room and moves left instead of under the cube.
+- `holdNow()` tells what is held; the hint listens to signals that were there (`onPick`, `onPivotShown`, `onPointerPlace`), so placing needed no new ones. The five sentences "Holding ...", "Moving ..." went from the status bar to the hint.
+- A tap placed nothing: `drop()` used the ghost's last place, which exists only after a pointer moved. The commit now asks for its own ray when the ghost was not computed for it (`dropAt`), which also makes a very fast click land where it was pressed.
+- The colour panel under the bar exists because the palette may be folded, in a drawer or on the other side of a wide screen; it is short on purpose and links to the palette.
+- The field at the bottom of the view read "0° Y", which nobody could place. It reads "Turn 0° Y" at rest and the plain number while typing, and is away in Animate and Manual.
+- Show All moved under the view cube, out of the bar's way.
+
+## New, Open, Save in words, and one Share menu · 0.35.0 (src/ui/share.ts, src/ui/topbar.ts, src/ui/topbar-fit.ts, src/ui/file-actions.ts, src/ui/export-actions.ts, src/ui/picture.ts, src/ui/render-image.ts, src/styles/topbar.css, src/styles/android.css, src/styles/strip.css)
+
+- Eight file icons in a row had to be learned one tooltip at a time, and five of them were ways to get something out. Those are one menu now, and the room they left pays for words on the three that everybody needs.
+- `share.ts` looks each command up when the menu opens, so a workspace that takes over `file.manual` or `file.picture` needs no change here, and a command that is not there is left out.
+- The model's name is the first thing to go when the bar is short, because the tab right below says the same with the same dot for unsaved changes.
+- `topbar-fit.ts` measures the file tools with and without their words by setting the state and reading the width; the words differ in every language.
+- Undo and Redo stand beside Save: they were at the far end, among the window's own buttons.
+- Buttons that say "this is showing" (side panels, faded steps, the dock) are no longer in the accent colour. Orange means the tool, the workspace or the step in use, and with four lit icons at rest it meant nothing.
+
+## Four controls in the status bar instead of ten · 0.35.0 (src/ui/status.ts, src/ui/overlaps.ts, src/ui/row-menu.ts, src/ui/ux-strings.ts, src/styles/status.css, src/styles/menu.css)
+
+- Ten switches in one word each could not be understood, and below 1440 pixels four of them had no word at all. Snap, Grid and Angle change all the time while building; the other seven are set once, so they sit in a menu that has room for a sentence each.
+- The rows keep the titles of their commands, so a person who reads "Overlap Check" in the menu finds the same words in the View menu, the command palette and the notices that speak of Overlap and Floor.
+- `row-menu.ts` learned three things rather than a second menu being written: `note` (a sentence under the label), `stays` (a switch that leaves the menu open, patched in place by `patchRowMenu`), and pressing the button of an open menu closes it. Pressing it took the focus from the menu, which closed it, and the click then opened it again.
+- The Building rules button is lit when a rule is not at its first value: the usual question is why a part behaves oddly, and that points at the answer.
+- In Animate and Manual the words lie in the same grid cell as the hidden controls, so nothing in the bar moves on a switch. `setAwayNote()` lets those workspaces say something better.
+- The part under the pointer is named first and its id last: "Brick 2 x 4 · Red · p12".
+
+## Every tool and command shows its own icon · 0.31.0 (src/ui/tool-rail.ts, src/ui/touch-keys.ts, src/ui/edit-keys.ts, src/ui/context-menu.ts, src/ui/status.ts, src/ui/shell.ts, src/ui/workspace-commands.ts, src/ui/build-panel.ts, src/ui/icon-set.ts, src/styles/tokens.css, src/styles/status.css, src/styles/workspaces.css)
+
+- A tool has one icon wherever it is met: the rail, the right click list and the command palette show the same picture for Paint, Turn, Move, Pick colour and Hide.
+- Turn and tip commands name their direction, so the palette's long list of turns can be read by picture. Copy, Cut, Paste and Duplicate each have their own; three of them shared one.
+- Step Back on the touch keys was a cross beside the bin, which read as another delete.
+- `--icon-lg` goes from 18 to 20 pixels, and the workspace switch and the status switches from 14 to 16: at 14 and 18 the lines fall between pixels. The gap between the status switches gives back the width that costs.
+## The Animate workspace · 0.32.0 (src/ui/animate/*, src/ui/anim-strings.ts, src/styles/animate.css, src/ui/play-bar.ts, src/ui/play-bar.css, src/start.ts, src/main.ts)
+
+- `studio.ts` holds a working copy of the open animation. An edit changes it at once and is sent 180 ms later, whole and with its id, one save at a time; the engine's message about a change is answered with a fresh list only when nothing is waiting to be saved, or an older answer would overwrite newer edits.
+- While a pointer drags, the changed copy is only shown. On release the copy from before the drag is put back and the change made once, so that one drag is one undo step.
+- The playhead is the player's own time. Nothing is loaded into the player until the person plays or scrubs, so the finished model stands in the view at first and not the empty floor of second 0.
+- The timeline's layout is worked out in `time.ts` for the screen, with each type's own length asked from the player (`bindMeasure`) and kept by type, parts and model revision.
+- Split cuts the parts of a clip and not its time: a clip has no in and out point, and two halves of the same parts would build them twice.
+- Camera moves are kept clear of each other. The track allows them to overlap, but on one row the lower one could not be reached.
+- The cards' pictures are a drawn wall of eight bricks moved by the recipe itself, so an own type shows what it does without a picture to store. One animation frame loop serves them all and runs only while a card is pointed at or has the focus.
+- `player-link.ts` is the only module that calls the player.
+## Camera paths: panel and bar · 0.32.0 (src/ui/paths/*, src/ui/path-strings.ts, src/styles/paths.css, src/ui/features.ts, src/ui/icon-set.ts)
+
+- The engine keeps a path of two points or more, so the first point lives in the window until the second one comes.
+- Changes show at once and go to the engine one after another; an answer or a live message that arrives while one is under way is asked for again afterwards, so a slow answer never undoes a newer change.
+- What a path and a point look at (`look`) is sent along as an extra field, which the engine keeps in the file. The target alone cannot say whether the model's middle was meant.
+- The things done all the time stand in a bar over the view, because on tablets and phones the panel is a drawer that covers it. An action in the drawer closes it.
+- A path chosen through the timeline is shown without changing the panel, so the move's own settings stay in sight.
+- Delete goes to what was picked last, a point or a part. Esc is taken before the window's own handlers only while there is a path to step back from.
+
+## One kind of drawer in every workspace · 0.35.0 (src/ui/drawers.ts, workspaces.ts, dock-panels/view.ts, dock-panels/actions.ts, view-keys.ts, side-panel.ts, workspace-switch.ts, placing.ts, styles/drawers.css, workspaces.css, shell.css)
+
+- Build's columns vanished under 1024 px while the other workspaces had drawers under a bar that took 44 px from the view. Now `workspaces.ts` keeps one `drawer` for all four, `sideHost(ws, side)` names the column, and `data-open` on that column is all the style sheet needs. `showSide`, `openDrawer`, `sidesAreDrawers` and `onDrawer` mean what they meant.
+- The buttons stand on the edges and not in a bar, because every bar on a phone is a tenth of the model's height. `--edge-left` is measured from the viewport, so the left one stands beside the tool rail whatever its width.
+- A sheet from the bottom on a phone: 45 percent of 412 px is 185 px, narrower than any panel can be laid out for.
+- `visibility` waits for the end of the slide only when closing. When opening it is set at once, else the search field cannot take the focus in the same turn.
+- In a drawer `fitColumn` treats the group opened last as the held one. Without that the group that grows, the model tree, won over Colours, which the button had just promised.
+- The tap outside is judged at the release and only when it did not move, so orbiting and box selection beside an open drawer work. The tap itself is not swallowed: it also selects what it hit, as there is no shade over the view.
+- A swipe is left to a list or slider under the finger that can still scroll that way.
+- A tap placed nothing: `drop()` needs a place that only a moving pointer asks for, and a finger does not move before it taps. `dropUnder` asks first. With a mouse nothing changed: the part goes where its ghost is seen.
+
+## The guide, help and Home's first choice · 0.35.0 (src/ui/guide.ts, help-card.ts, shortcuts.ts, point-at.ts, home.ts, home-art.ts, start-card.ts, commands.ts, styles/guide.css, styles/home.css)
+
+- The guide listens to what happened, not to its own buttons: `onPick`, the document's changes, `commands.onRun` for the turn keys, the current colour and `onPlayOpen`. So a key, a touch key, a menu or an agent all move it on, and it adds nothing to those modules. `commands.onRun` is new because a turn of a held part changes no document.
+- Its card is a child of `body` at `--z-guide`, above the drawers and under the top bar, so menus open over it. The place is read again every 160 ms while it is open, and written only when it changed: panels, drawers and touch keys move for reasons no single event tells.
+- It starts by itself only for a person with no recent files. Someone who updates has built before and would only be in its way.
+- `?` needs Shift on some keyboards and not on others, so `comboOf` drops Shift for that one key; the command's key is `?` everywhere and prints as `?`.
+- The rows of the overlay are command titles and their present keys, so a changed key is right and no title is translated twice.
+- Home offered New and Open twice and Continue nowhere. The format names said nothing to a person who has no file, and are in the Open dialog anyway. The picture on the first-time button is drawn from a list of five bricks in `home-art.ts`, so it follows the accent colour.
+- `:root[data-guide]` hides the start card and the phone's notice while the guide says the same thing.
+
+## One drawn set of 213 icons · 0.31.0 (src/ui/icon-set.ts, src/ui/icons.ts)
+
+- The drawings live in `icon-set.ts`; `icons.ts` keeps `icon()` and the few that belong to one place, such as the rail's corner mark. `IconName` names every icon for editors, and `icon()` still takes any string, since commands carry theirs as text.
+- The line is 1.5 on a 24 grid because that is one whole pixel at 16 and two at 32, and the main lines sit on 3.75, 5.25 up to 20.25 so they fall on pixels at both. An icon that ignores that grid looks soft beside the others.
+- One second tone, `currentColor` at 0.28, marks the shaded side of the brick or the part of a panel meant. It follows every theme, as a fixed colour would not.
+- A small brick in three quarter view lost its side at 16 px and looked like a cup, so its side is 4.5 wide and every edge is on the grid. In a frame or a scene the brick is seen head-on.
+- Plus, pencil and the arrow out always sit at the bottom right; the arrow out means export or send.
+- The owner's review: the gear stays the released filled one, the only icon with its own `<svg>`, and Joint Limits, Custom Animation, Hold the End, Ready-made Lights, Softness and Note with Arrow were redrawn. The note's arrow runs down and along into the part, because a short bend above it closed into a blob at 16 px.
+## Panels a person arranges · 0.31.0 (src/ui/dock-panels/*, src/styles/dock-panels.css, src/ui/shell.ts, src/ui/tabs.ts, src/ui/workspaces.ts, src/ui/side-widths.ts, src/styles/shell.css, src/styles/tokens.css; removed: src/ui/splits.ts, src/styles/tabs.css)
+
+- Every panel has one pane and one tab button for its whole life. An arrangement is data (`layout.ts`), `apply()` compares it with the page and moves only what stands elsewhere, with `moveBefore` where the browser has it (scroll, focus and typing survive by themselves) and else by keeping scroll, focus and selection around `insertBefore`.
+- `splits.ts` knew three fixed sections. `fit.ts` is its rule for any list of groups: one group that grows takes the rest, the others shrink to their least and then fold, last opened folds last, and the group being typed in never folds. Heights are of the body without the header, so the tokens lost the 28 px they counted for it.
+- `right_column` and its mirror are read once and turned into the new arrangement (`carryOver`, `oldColumn`), then left alone. `panel_layout` is null until something was kept, so a reset is not mistaken for a first start.
+- `hosts.panel`, `hosts.colours`, `hosts.details` and the four tab boxes are made detached and put into their panes in the first mount hook, before the lists and palettes fill them. `hosts.tabs` is gone, nobody read it. `currentTab()` became `tabOn(name)`: several of the four can be in view at once now.
+- A drag reads the page once per pointer move and draws only on an overlay; the arrangement changes at the drop. A floating group is the exception, it follows the pointer, since moving it sizes nothing. The column width grips did size the 3D view on every move; they now move a line and apply it at the end. They also work in right to left languages, where they stood at the window's edge.
+- Pressing a header gives a tab button the focus, and Alt with the arrows then moved the panel instead of nudging parts. After a click or a drag the button lets the focus go; from the keyboard it keeps it.
+- The lists snap to whole rows, and after a change of height the browser could settle one row off, so a moved panel gets its scroll position again in the next two frames.
+- With a finger the drag waits 280 ms and gives up when the finger moves first. The header has `touch-action: none`, otherwise the browser takes the finger for scrolling before the hold is over.
+- Dropping a panel marks it as last opened before the heights are worked out, or a full column folded the very panel just dropped.
+- `listed` on a window command keeps it out of the menus while it does not apply: the Window menu shows the panels of the open workspace, the command palette all of them.
+- A column shown as icons keeps its groups laid out but hidden beside the strip, and the one opened is made visible over the view: nothing moves in the page, so opening is instant and keeps its scroll.
+## Animations play as chains · 0.32.0 (issue 45: src/view/sequence.ts, src/view/recipe.ts, src/view/play-stand.ts, src/view/play.ts, src/view/play-kinds.ts, src/view/player.ts, src/ui/play-bar.ts, src/ui/picture-agent.ts)
+
+- A chain is one `PlayPlan` built from the plans of its clips, so the player, recordings and pictures need no second way. The state rule falls out of one lookup: a part belongs to the last clip whose movement has begun, whose local time is clamped; the clamp gives the end of an earlier clip and the start of a later one.
+- A clip has its parts from the end of its delay, not from the start of it. Otherwise "rain, wait a second, pop" would empty the scene for that second.
+- Parts two clips share pass over during the join: an overlap moves from state to state, a fade goes out and in. A plan that already ended is not worked out again, so a long chain costs what its playing clips cost.
+- A saved animation has no start hold: its clips have delays, and the timeline's zero must be the run's zero. Its length is the later of the last clip and the last camera move, and the end hold is a still of both. The engine repeats one picture through a hold, which is only right when nothing moves in it; so the rule is that nothing does, and a turn round the finished model is a `still` clip.
+- A clip's length changes how close together its parts come, not how fast each one moves: stretching time made a pop of 0.4 s last two frames. The same goes for Length in the Play Build bar. A recipe's `overlap` says how far that goes: parts that wait for each other can only go faster.
+- Rewind leaves its last part standing on its own but not in a chain, where the next clip or the loop starts from nothing.
+- While the camera is free the person may move it. The next camera move then starts from where they left it, so the plan is made again at that moment; `PlanStore` keeps the clips' plans when only times change.
+- `EASING` in `play-tools.ts` moves parts and `ease.ts` moves the camera. They differ in bounce: a brick that jumps back a quarter of its fall looks like rubber.
+- A recipe never needs a part's own bounds after the start: middle, half size and place seen from the middle are kept, and a frame is one matrix product with nothing allocated.
+- A baseplate that came in the middle of a random, sideways or inside-out order cut through parts already there, so in those orders it comes first.
+- In a join each part's place is weighed by how solid it is in either clip, so a part that is only in one of them at first does not jump when the other takes it up. Whether a part fades through nothing is decided once from how the clip begins, not at each moment, or it would switch halfway.
+- The macro camera followed a sum of bumps whose speed jumped when the newest part was far from the last one, most of all in a short clip. It is now sampled, averaged twice over about half a second and drawn as a smooth curve, worked out when first asked for; the hardest jolt on the test model fell to a sixteenth. Exploded and scatter use the same curve.
+- The start card made way for nothing and hid the stand-in; it now hides while a type is shown on it (src/ui/start-card.ts).
+
+## The tool rail · 0.30.0 (issue 43: src/ui/tool-rail.ts, src/styles/tool-rail.css, src/ui/rail-strings.ts, src/ui/topbar.ts, src/ui/edit-keys.ts, src/ui/step-strip.ts, src/styles/tokens.css)
+
+- The tool row was all or nothing in what the top bar had left, which is 0 px at 1280, so below 1620 px (1820 on a tablet) every tool was one more menu. A column has the room the bar never will.
+- It stands beside the 3D view, not over it: `.ui-viewport` and `.ui-hud` start at its right edge, so the model stays centred and nothing on the view has to know about it. `.ui-main` carries `--rail-w`, the width the rail takes (0 when hidden); inside the viewport and the HUD it is 0, because they already start clear of it, so a rule that offsets by `var(--rail-w)` is right in either place.
+- The width does not change when the names go: a change would resize the 3D view each time a keyboard opens. The natural height is measured once with the names on and compared with the room, so there is no size at which it flips back and forth.
+- The state comes from `editTool()` and `pickModeNow()` instead of reading the notices' words, as the row did.
+- From the rail, choosing a tool ends the brush, stamp or sampler that waits, and choosing those ends Turn, Join and Move, so one button is lit; Move with Turn stays, since the pivot tool works with the handles. The keys do what they did.
+- No arrow key moves along the rail: after a click on a tool the arrows must still turn or nudge the parts.
+- On touch the corner mark is only a sign, too small for a finger; hold Select, or tap it when it is already on. The menu opens before the finger lifts, so the touch's end is prevented, else its click would take the focus and close the menu.
+- Play Build's lit state moved to its button on the step strip.
+
+## The keyboard stays open while typing · 0.30.0 (issue 43: src/ui/splits.ts, src/ui/typing.ts, src/ui/row-menu.ts, src/ui/menu.ts, src/ui/context-menu.ts, src/ui/dialogs.ts, src/ui/prefs.ts, src/styles/dialogs.css)
+
+- On Android the keyboard shrinks the window. The right column answered by folding Details, folding sets `inert`, `inert` takes the focus, and losing the focus closes the keyboard, at the first 100 px. The section being typed in is now held open and the others fold, the tab section as well, which never folded for room before.
+- The hold outlives the focus by 450 ms and by any finger still down, and starts again on each resize: folding at once moved what the finger was about to press, and folding while the keyboard was still sliding away showed Details closed and then open again.
+- The menus closed on every resize, so a menu opened while typing closed as the keyboard went. They close only when the width changes and otherwise fit themselves again; the context menu's own listener was a second copy of the same rule.
+- Preferences goes back to the spot it was dragged to on a resize, which can be under the keyboard, so it waits at its first place while a field in it has the focus.
+- Under 520 px of height dialogs start at the top and use the whole height; 14vh above and 6vh below left too little to type in.
+## Exports and saves on phones and tablets · 0.30.0 (src/io/dialog.ts, src/ui/android.ts, src/ui/save-ask.ts, src/ui/mobile-notice.ts, src/ui/picture.ts, src/ui/render-image.ts, src/ui/manual-dialog.ts, src/ui/play-bar.ts, src/ui/export-actions.ts, src/ui/parts-list-save.ts, src/ui/favourites-file.ts, src/ui/file-actions.ts, src/ui/command-palette.ts; ticket 42)
+
+- Each dialog tested `inDesktop()`, false on Android, so Record clicked a download link the app ignores and the picture dialogs offered a path in the app's private folder. `canAsk()` now says whether the system can be asked, `systemPlaces()` that no path is shown at all.
+- `savedAt()` and `savedIn()` are called after the engine wrote, wait for the app to have copied the file, and answer the words for the notice. A failure throws, so no notice claims a save that did not happen.
+- An OBJ comes with a material file, and a save sheet gives one document, so that kind goes through the folder chooser (`folder: true` on its filter).
+- `bridge()` answers Android's object or, on iOS, a stand-in that posts `{method, args}`. `data-platform` stays `android` on both, since the touch styles are keyed on it; `data-os` tells them apart.
+- The status bar cuts a notice to a word or two on a tablet and hides it on a phone, so on both it also shows over the 3D view. It is `aria-hidden`, as the status bar already reads it out.
+
+## Nine touch keys, and settings for touch and handles · 0.30.0 (issue 43: src/ui/touch-keys.ts, src/ui/touch-look.ts, src/ui/touch-prefs.ts, src/ui/touch-strings.ts, src/ui/prefs.ts, src/ui/edit-keys.ts, src/io/settings.ts, src/ui/icons.ts)
+
+- Every touch key ran its command twice: the root's `[data-cmd]` listener in `app.ts` and one of the bar's own. Turn made a half turn, Delete ended in an error. The bar now only stops a tap on a dimmed key and leaves the running to the root.
+- Keys are dimmed with `aria-disabled`, not `disabled`, so a focused key keeps its focus. Step Back is never dimmed: the tools it leaves (sampler, stamp, brush) tell nobody when they start.
+- While the Play Build bar is open the keys are `visibility: hidden`: an edit closes the play, and on a phone the bar takes their room. The stick is still useful, so it moves above the bar by `--play-lift`, measured from the bar, whatever its height.
+- The keys and the stick show only once the settings have arrived, so keys a person hid never flash.
+- `lift_step` is read in `liftLdu()` and used by `nudge` alone, so drags, typed values and one-LDU nudges are as before.
+## A window that catches up by itself after the app was away · 0.30.0 (src/io/live.ts, src/io/api.ts, src/io/settings.ts, src/ui/doc-store.ts, src/ui/doc-tabs.ts, src/ui/model-view.ts, src/ui/mounts.ts, src/ui/live-strings.ts, src/view/index.ts; issue 43)
+
+- The fault: a socket whose other end is gone stays `OPEN` in the page, with no `close` event. The window learned of its own changes only from that socket, so on Android a pressed + made a tab and a dropped part was placed, both in the engine alone. Measured with a relay that swallows the socket's bytes: stale 20 s later before, own changes shown in 0.02 to 0.32 s after.
+- `api.ts` is the one place that sees every command's answer, so it announces the answer (`onStanding`) and the store, the tabs and the settings each decide whether they are behind. No caller does anything. `order` is the order of sending: an answer to an older command never overrides a newer one.
+- The store waits 150 ms first because the socket nearly always brings the change sooner, and a load in flight already covers it. After any load that began with the claim in hand the claim is dropped, whether or not it was met: a tab switched elsewhere meanwhile would otherwise keep the store loading for ever.
+- A pong that is late because the page itself was frozen is not a dead link: when the 3 s timer fires more than a second late it asks once more instead.
+- A new link abandons a load that has hung for over 2 s (`turn`), or the 30 s request limit would hold the fresh one back.
+- `frame` in `view/index.ts` is an animation frame id that stays set until the frame runs. If the browser drops the frame during a pause nothing would draw again, so a request over a second old is cancelled and asked for anew, and coming back clears it.
+- A lost WebGL context that is not restored reloads the page rather than rebuilding the viewport: some 20 modules hold the viewport or its scene, and the engine has the model, the tabs, the selection and the camera. `formblocks-view-again` in sessionStorage limits it to once a minute, so a device with no graphics left does not reload in a loop.
+## Four workspaces and the shared panel parts · 0.31.0 (src/ui/workspaces.ts, src/ui/workspace-commands.ts, src/ui/workspace-switch.ts, src/ui/topbar-fit.ts, src/ui/panel-parts.ts, src/styles/workspaces.css, src/styles/panels.css, src/ui/shell.ts, src/styles/shell.css, src/styles/topbar.css, src/view/index.ts)
+
+- Every host is in the shell's markup, so a switch changes attributes on `.ui-app` and nothing is built or moved. Hidden hosts use `visibility: hidden` with `opacity: 0`, not `display: none`: scroll positions, measured sizes and typed text stay, and the resize observers of the palettes do not run. `content-visibility: hidden` was tried and dropped: the browser reported a layout shift for every panel it brought back. The opacity is there because a few rows inside Build set `visibility: visible` themselves.
+- `data-ws-filled` names the areas that hold something. An empty area takes no room, so a workspace can use only what it needs. Side grips do not count.
+- The view's `resize` cleared the canvas even when nothing had changed size, and it is called by two observers and the window. It now returns when the size is the same, and `setWorkspace` calls it in the same task as the attribute change, so the next frame is drawn at the new size and no blank frame is shown.
+- The switcher exists twice, in the top bar and in the foot row, and CSS shows one. Moving one element would lose the focus.
+- `topbar-fit.ts` measures the parts of the bar once, then works out by arithmetic what must fold, because the width depends on the language, the interface's look and which menus and window buttons there are. The document's name has a fixed box, so a new name never moves the switcher.
+- `workspace-commands.ts` imports nothing heavy and is loaded first, so its commands lead the View menu; `workspaces.ts` binds what they do.
+- In Manual the 3D view is hidden, so a plain Delete or arrow would change parts nobody can see. `app.ts` skips the Edit group's plain keys there.
+- `sessionStorage` holds the workspace: it lasts for one window and a reload, and a new window starts in Build.
+- The parts in `panel-parts.ts` reuse the classes of Display, Preferences and the right column where one existed. Reordering uses pointer events, not HTML drag, so it works with a finger.
+## Length and Hold in the Play Build bar · 0.31.0 (issue 45: src/ui/play-bar.ts, src/ui/play-bar.css, src/ui/play-strings.ts, src/ui/picture-agent.ts)
+
+- Speed, Length, Hold and Loop moved to the bar's second row, each with its name: one row could not take two more choices, and a bare "1x" beside a bare "2 s" said nothing. The bar is a size container, so the narrow layout follows its own width and not the window's.
+- Moving the slider paused first, and pausing repaints the bar, which put the old position back into a slider without focus, as on touch. The value is read first, and the bar leaves the slider alone until it is let go.
+- `play.start` may ask for a hold or length the lists do not have; the player gets the exact number and the list shows the nearest.
+- Record is off while recording, and so are the choices that would change the run under it. Pause ends the recording and saves what there is.
+- Beside the tool rail a phone's view is 352 px wide. There the bar takes the whole width and stands above the display buttons, with the choices in two columns; between 460 and 620 px of its own width it only drops the description. The touch keys measure the bar and move up by themselves. The typed-angle field is hidden while the bar is open, since it belongs to the hidden turn rings.
+## Manual pictures framed by the engine · 0.34.0 (src/view/picture.ts, src/view/model-scene.ts, src/ui/picture-agent.ts)
+
+- `ManualLook.frame` gives camera and rectangle; `cameraFor` and `aimTile` use them as they are. Every other picture keeps the old framing.
+- The outline is drawn from a distance field in points of the page (`unit` pixels to a point), so it is smooth and as wide on a preview as in print. The old one was two square passes in pixels and could not hold a halo.
+- `setShift` takes `within` (a use whose own parts the ids mean) and `dim` (parts to fade), so a submodel's pages and faded steps need neither the edited submodel nor the step shown.
+- A part picture asked for with `trim` is cut to the part, because the thumbnail fits a ball round it and long parts came out tiny.
+## FormDesign found or not, said where it is used · 0.34.0 (src/ui/formdesign-status.ts, src/ui/formdesign-strings.ts, src/ui/manual-dialog.ts, src/ui/prefs.ts, src/styles/formdesign.css)
+
+- `formdesign-status.ts` holds one answer of `manual.formdesign_status` for the manual dialog and Preferences, so both say the same and Find in one updates the other. Its lines reserve two lines, so nothing moves when the answer comes.
+- The dialog wiped a failed run's message in `paint()` straight after showing it. `told` keeps it until the next run, and the dialog stays open when FormDesign had something to say.
+- The FormDesign tick is kept when FormDesign is missing, only disabled, so it is back when FormDesign is found.
+
 ## Right-click no longer opens the browser's menu · 0.29.1 (src/ui/browser-menu.ts, src/main.ts, src/ui/context-menu.ts, public/splash.html, ../src-tauri/src/window_state.rs)
 
 - The window is a web page in a web view, so a right-click outside the 3D view and FormBlocks' own menus opened the browser's Back, Refresh, Save as and Print. `browser-menu.ts` is the family's module, unchanged, and `main.ts` calls it before the language loads, so it holds before the shell is drawn. It listens on `document` as the event bubbles: the app's own menus run first and open as before.

@@ -5,6 +5,8 @@ export interface Rig {
   key: THREE.DirectionalLight;
   aim(camera: THREE.Camera, target: THREE.Vector3): void;
   preset(name: LightPreset, strength?: number): void;
+  readonly flat: boolean;
+  scale(studio: number, ambient: number): void;
 }
 
 export type LightPreset = 'studio' | 'bright' | 'dramatic' | 'flat';
@@ -28,15 +30,34 @@ export function makeLights(): Rig {
   fill.position.set(0.6, -0.4, -1);
   group.add(sky, key, key.target, fill);
   const offset = new THREE.Vector3();
+  let named: LightPreset = 'studio';
+  let power = 1;
+  let studio = 1;
+  let ambient = 1;
+  const apply = (): void => {
+    const p = PRESETS[named];
+    const plain = named === 'flat';
+    const lamps = plain ? 1 : studio;
+    sky.intensity = p.sky * power * (plain ? 1 : ambient);
+    sky.groundColor.setHex(p.ground);
+    key.intensity = p.key * power * lamps;
+    fill.intensity = p.fill * power * lamps;
+    key.visible = fill.visible = lamps > 0;
+  };
   return {
     group,
     key,
+    get flat() { return named === 'flat'; },
     preset(name, strength = 1) {
-      const p = PRESETS[name];
-      sky.intensity = p.sky * strength;
-      sky.groundColor.setHex(p.ground);
-      key.intensity = p.key * strength;
-      fill.intensity = p.fill * strength;
+      named = name;
+      power = strength;
+      apply();
+    },
+    scale(lamps, around) {
+      if (lamps === studio && around === ambient) return;
+      studio = lamps;
+      ambient = around;
+      apply();
     },
     aim(camera, target) {
       offset.set(-0.35, 0.8, 0.45).applyQuaternion(camera.quaternion);

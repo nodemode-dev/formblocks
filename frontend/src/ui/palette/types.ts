@@ -22,7 +22,7 @@ export interface Hit { name: string; description: string; category: string; keyw
 
 export interface SearchPage { total: number; offset: number; hits: Hit[] }
 
-export interface Category { name: string; count: number; starred: boolean }
+export interface Category { name: string; count: number; starred: boolean; sample: string }
 
 export interface PartInfo { name: string; description: string; category: string; keywords: string[]; author: string; licence: string; follows: string }
 
@@ -48,7 +48,7 @@ export function readPage(raw: any): SearchPage {
 export function readCategories(raw: any): Category[] {
   const list = Array.isArray(raw?.categories) ? raw.categories : [];
   return list
-    .map((c: any): Category => ({ name: text(c?.name), count: num(c?.count), starred: c?.starred === true }))
+    .map((c: any): Category => ({ name: text(c?.name), count: num(c?.count), starred: c?.starred === true, sample: text(c?.sample) }))
     .filter((c: Category) => c.name !== '');
 }
 

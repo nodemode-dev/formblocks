@@ -1,0 +1,5 @@
+libffi is linked into Python's ctypes module.
+Repository: https://github.com/libffi/libffi
+Ref: v3.4.7
+Files:
+  LICENSE: https://raw.githubusercontent.com/libffi/libffi/v3.4.7/LICENSE

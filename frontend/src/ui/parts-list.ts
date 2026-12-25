@@ -10,7 +10,7 @@ import { saveList } from './parts-list-save';
 import { runCommand } from './run';
 import { thumbnail } from './side-panel';
 import { S, fill, plural } from './strings';
-import { currentTab, onTabShown, showTab, tabHost } from './tabs';
+import { onTabShown, showTab, tabHost, tabOn } from './tabs';
 
 const T = S.partsList;
 
@@ -100,8 +100,8 @@ export async function copyList(): Promise<void> {
 
 const G = S.group.model;
 commands.add(
-  { id: 'partslist.show', title: T.cmdShow.title, summary: T.cmdShow.summary, icon: 'brick', group: G, run: () => showTab('parts') },
-  { id: 'partslist.copy', title: T.cmdCopy.title, summary: T.cmdCopy.summary, icon: 'duplicate', group: G, run: () => { void copyList(); } },
+  { id: 'partslist.show', title: T.cmdShow.title, summary: T.cmdShow.summary, icon: 'partsList', group: G, run: () => showTab('parts') },
+  { id: 'partslist.copy', title: T.cmdCopy.title, summary: T.cmdCopy.summary, icon: 'copy', group: G, run: () => { void copyList(); } },
   { id: 'partslist.save', title: T.cmdSave.title, summary: T.cmdSave.summary, icon: 'save', group: G, run: () => { void saveList(params()); } },
 );
 
@@ -283,7 +283,7 @@ tabHost('parts', (host) => {
   };
 
   const refresh = (): void => {
-    if (currentTab() !== 'parts' || !docStore.ready) return;
+    if (!tabOn('parts') || !docStore.ready) return;
     if (want() !== loaded) void load();
   };
 
@@ -333,7 +333,7 @@ tabHost('parts', (host) => {
     refresh();
   });
   library.onChange(() => refresh());
-  onTabShown((tab) => { if (tab === 'parts') refresh(); });
+  onTabShown('parts', refresh);
   paintControls();
   paint();
   refresh();

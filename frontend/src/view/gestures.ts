@@ -28,7 +28,9 @@ export interface GestureHandlers {
   ringAt?(x: number, y: number): number | null;
   turn?(phase: TurnPhase, ring: number, x: number, y: number, free: boolean): boolean;
   handleAt?(x: number, y: number): number | null;
-  handle?(phase: 'begin' | 'move' | 'drop' | 'cancel', index: number, x: number, y: number): boolean;
+  byFinger?(): boolean;
+  handle?(phase: 'begin' | 'move' | 'drop' | 'cancel' | 'tap', index: number, x: number, y: number): boolean;
+  turnsView?(): boolean;
   menu?(x: number, y: number, clientX: number, clientY: number): void;
 }
 
@@ -243,6 +245,7 @@ export class Gestures {
     else if (e.button === 1) kind = 'pan';
     else if (handle !== null) kind = 'handle';
     else if (ring !== null) kind = 'ring';
+    else if (e.button === 0 && !e.altKey && !mods.toggle && !this.placing() && this.h.turnsView?.()) kind = e.shiftKey ? 'pan' : 'orbit';
     else if (grab) kind = 'part';
     else if (e.button === 0 && e.altKey) kind = e.shiftKey ? 'pan' : 'orbit';
     else if (e.button === 0) kind = this.placing() ? 'click' : 'box';
@@ -308,6 +311,11 @@ export class Gestures {
       const ray = this.ray(e);
       if (p.session && ray) p.session.drop(ray, e.ctrlKey || e.metaKey);
       else p.session?.cancel();
+      return;
+    }
+    if (p.kind === 'handle' && !p.moved && this.h.handle?.('tap', p.ring, x, y)) return;
+    if ((p.kind === 'ring' || p.kind === 'handle') && !p.moved && this.h.byFinger?.() && this.h.partAt?.(x, y)) {
+      this.h.click(x, y, p.mods);
       return;
     }
     if (p.kind === 'ring') {

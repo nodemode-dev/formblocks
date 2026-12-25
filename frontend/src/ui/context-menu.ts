@@ -6,10 +6,11 @@ import { docStore } from './doc-store';
 import { hiddenItems } from './hud';
 import { hideToolOn, setHideTool } from './hide-tool';
 import { peeking } from './join-tool';
+import { MENU_PAD } from './menu-fit';
 import { closeRowMenu, openRowMenu, rule, type RowAction } from './row-menu';
 import { runCommand } from './run';
 import { onShellMounted, type ShellHosts } from './shell';
-import { openSection } from './splits';
+import { showPanel } from './dock-panels';
 import { HS } from './hide-strings';
 import { S, fill } from './strings';
 
@@ -49,7 +50,7 @@ function engineAction(id: string, label: string, icon: string, keys: string | un
 
 function showDetails(): void {
   if (document.documentElement.dataset.clear === 'on') commands.run('view.clear');
-  openSection('details');
+  showPanel('details');
   const box = hosts?.details;
   box?.scrollIntoView({ block: 'nearest' });
   box?.querySelector<HTMLElement>('input, button, [tabindex="0"]')?.focus();
@@ -58,29 +59,29 @@ function showDetails(): void {
 function partActions(clicked: string, ids: string[]): RowAction[] {
   const one = docStore.placements.get(clicked);
   const list: RowAction[] = [
-    windowAction('edit.copy', '', 'duplicate'),
-    windowAction('edit.cut', '', 'delete'),
-    windowAction('edit.paste', T.pasteHere, 'duplicate'),
+    windowAction('edit.copy', '', 'copy'),
+    windowAction('edit.cut', '', 'split'),
+    windowAction('edit.paste', T.pasteHere, 'paste'),
     windowAction('edit.duplicate', '', 'duplicate'),
     windowAction('edit.duplicateInPlace', '', 'duplicate'),
-    windowAction('edit.mirror', '', 'duplicate'),
+    windowAction('edit.mirror', '', 'mirror'),
     rule('hide'),
     engineAction('delete', titled('edit.delete', T.del), 'delete', commands.get('edit.delete')?.keys, T.delHint, () => runCommand('part.delete', { ids })),
-    engineAction('hide', titled('edit.hide', T.hide), 'eyeOff', commands.get('edit.hide')?.keys, T.hideHint, () => runCommand('part.hide', { ids })),
-    engineAction('hideOthers', titled('edit.hideOthers', T.hideOthers), 'eyeOff', commands.get('edit.hideOthers')?.keys, T.hideOthersHint, () => runCommand('part.hide_others', { ids })),
+    engineAction('hide', titled('edit.hide', T.hide), 'hidePart', commands.get('edit.hide')?.keys, T.hideHint, () => runCommand('part.hide', { ids })),
+    engineAction('hideOthers', titled('edit.hideOthers', T.hideOthers), 'isolate', commands.get('edit.hideOthers')?.keys, T.hideOthersHint, () => runCommand('part.hide_others', { ids })),
     rule('select'),
-    engineAction('attached', titled('select.attached', T.attached), 'brick', undefined, T.attachedHint, () => runCommand('select.attached', { ids })),
+    engineAction('attached', titled('select.attached', T.attached), 'group', undefined, T.attachedHint, () => runCommand('select.attached', { ids })),
     engineAction('partColour', titled('select.samePartColour', T.partColour), 'brick', undefined, T.partColourHint, () => runCommand('select.by_part_colour', { ids })),
-    engineAction('takeColour', T.takeColour, 'palette', undefined, T.takeColourHint, () => runCommand('colours.current', { colour: one?.colour ?? 16 }), !!one),
+    engineAction('takeColour', T.takeColour, 'pickColour', undefined, T.takeColourHint, () => runCommand('colours.current', { colour: one?.colour ?? 16 }), !!one),
     rule('tools'),
-    windowAction('edit.pivotTool', '', 'pivot'),
+    windowAction('edit.pivotTool', '', 'turn'),
     windowAction('edit.pivotReset', '', 'pivot'),
     windowAction('edit.joinTool', '', 'join'),
-    windowAction('build.arrayTool', '', 'build'),
-    windowAction('build.stackTool', '', 'build'),
-    windowAction('build.chainTool', '', 'build'),
+    windowAction('build.arrayTool', '', 'array'),
+    windowAction('build.stackTool', '', 'stack'),
+    windowAction('build.chainTool', '', 'chain'),
     rule('details'),
-    { id: 'details', label: T.details, icon: 'info', hint: T.detailsHint, run: () => { void pending.then(showDetails); } },
+    { id: 'details', label: T.details, icon: 'details', hint: T.detailsHint, run: () => { void pending.then(showDetails); } },
   ];
   if (ids.length === 1 && one?.use) list.push(windowAction('submodel.enterSelected', T.enter, 'submodel'));
   return list;
@@ -89,14 +90,14 @@ function partActions(clicked: string, ids: string[]): RowAction[] {
 function emptyActions(): RowAction[] {
   const hidden = hiddenItems();
   const list: RowAction[] = [
-    windowAction('edit.paste', T.pasteHere, 'duplicate'),
-    engineAction('showAll', hidden ? fill(T.showAll, { n: hidden }) : titled('edit.showAll', T.showAllHint), 'eye', commands.get('edit.showAll')?.keys, T.showAllHint, () => runCommand('part.show'), hidden > 0),
-    windowAction('select.all', '', 'brick'),
+    windowAction('edit.paste', T.pasteHere, 'paste'),
+    engineAction('showAll', hidden ? fill(T.showAll, { n: hidden }) : titled('edit.showAll', T.showAllHint), 'showPart', commands.get('edit.showAll')?.keys, T.showAllHint, () => runCommand('part.show'), hidden > 0),
+    windowAction('select.all', '', 'select'),
     rule('views'),
     windowAction('view.fit', '', 'fit'),
-    ...VIEWS.map((v) => windowAction(`view.${v}`, '', 'brick')),
+    ...VIEWS.map((v) => windowAction(`view.${v}`, '', 'cube')),
     rule('show'),
-    { id: 'hideTool', label: hideToolOn() ? T.hideToolOff : T.hideTool, icon: 'eyeOff', keys: commands.get('edit.hideTool')?.keys, hint: commands.get('edit.hideTool')?.summary, run: () => setHideTool(!hideToolOn()) },
+    { id: 'hideTool', label: hideToolOn() ? T.hideToolOff : T.hideTool, icon: 'hidePart', keys: commands.get('edit.hideTool')?.keys, hint: commands.get('edit.hideTool')?.summary, run: () => setHideTool(!hideToolOn()) },
     { ...windowAction('view.connectorRings', '', 'join'), on: peeking() },
   ];
   if (docStore.state.editing.length > 1) list.push(windowAction('submodel.leaveLevel', '', 'submodel'));
@@ -124,6 +125,13 @@ function openMarked(at: MenuAt): void {
   shownLabel = document.querySelector<HTMLElement>('.ui-row-menu')?.getAttribute('aria-label') ?? '';
 }
 
+export function openSelectionMenu(from: HTMLElement): void {
+  const last = docStore.state.selection.at(-1);
+  if (!last) return;
+  const r = from.getBoundingClientRect();
+  openMarked({ id: last, clientX: r.left, clientY: r.bottom + MENU_PAD, from });
+}
+
 function dismiss(): void {
   const node = document.querySelector<HTMLElement>('.ui-row-menu');
   if (node && !node.hidden && shownLabel && node.getAttribute('aria-label') === shownLabel) closeRowMenu(false);
@@ -132,7 +140,6 @@ function dismiss(): void {
 setMenuPort(openMarked);
 onCameraMove(dismiss);
 document.addEventListener('wheel', (e) => { if (!(e.target instanceof Node && document.querySelector('.ui-row-menu')?.contains(e.target))) dismiss(); }, true);
-window.addEventListener('resize', dismiss);
 
 function fromKeys(): boolean {
   const v = hosts?.viewport;

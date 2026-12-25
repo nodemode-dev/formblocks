@@ -33,6 +33,11 @@ export class CameraRig {
   orthographic = false;
   fov = FOV;
   onChange: () => void = () => undefined;
+  /** Set while the view may not be moved by hand; called at each try. */
+  blocked: (() => void) | null = null;
+  private room = 1;
+  private frameShape: number | null = null;
+  private deep: THREE.Vector3[] = [];
   private width = 1;
   private height = 1;
   private centre = new THREE.Vector3();
@@ -63,6 +68,22 @@ export class CameraRig {
     this.apply();
   }
 
+  /** Shows `room` times the lens's height, and fits things to a frame of `shape` inside it; the lens itself stays. */
+  setRoom(room: number, shape: number | null): void {
+    const next = Math.max(1, room);
+    this.frameShape = shape;
+    if (next === this.room) return;
+    this.room = next;
+    this.apply();
+  }
+
+  /** Points beside the model that must not be cut off by the camera's near and far planes. */
+  keepDeep(points: THREE.Vector3[]): void {
+    if (!points.length && !this.deep.length) return;
+    this.deep = points;
+    this.apply();
+  }
+
   get right(): THREE.Vector3 {
     return new THREE.Vector3(1, 0, 0).applyQuaternion(this.turn);
   }
@@ -76,6 +97,7 @@ export class CameraRig {
   }
 
   orbit(dx: number, dy: number): void {
+    if (this.blocked) { this.blocked(); return; }
     this.stop();
     const speed = (2 * Math.PI) / Math.max(this.height, 400);
     this.q.setFromAxisAngle(Y, -dx * speed);
@@ -87,6 +109,7 @@ export class CameraRig {
   }
 
   pan(dx: number, dy: number): void {
+    if (this.blocked) { this.blocked(); return; }
     this.stop();
     const scale = this.unitsPerPixel();
     this.target.addScaledVector(this.v.set(1, 0, 0).applyQuaternion(this.turn), -dx * scale);
@@ -95,6 +118,7 @@ export class CameraRig {
   }
 
   zoom(factor: number, towards: THREE.Vector3 | null): void {
+    if (this.blocked) { this.blocked(); return; }
     this.stop();
     const next = THREE.MathUtils.clamp(this.distance * factor, MIN_DISTANCE, MAX_DISTANCE);
     const k = next / this.distance;
@@ -109,6 +133,7 @@ export class CameraRig {
   }
 
   focusOn(point: THREE.Vector3, animate: boolean): void {
+    if (this.blocked) { this.blocked(); return; }
     const position = this.camera.position.clone();
     if (this.orthographic) {
       this.moveTo({ target: point.clone(), turn: this.turn.clone(), distance: this.distance }, animate);
@@ -131,7 +156,7 @@ export class CameraRig {
     const centre = box.getCenter(new THREE.Vector3());
     const back = aim.clone().invert();
     const tanV = Math.tan(THREE.MathUtils.degToRad(this.fov) / 2);
-    const tanH = tanV * this.camera.aspect;
+    const tanH = tanV * (this.frameShape ?? this.camera.aspect);
     let distance = 0;
     const corner = new THREE.Vector3();
     for (let i = 0; i < 8; i++) {
@@ -174,7 +199,7 @@ export class CameraRig {
   }
 
   unitsPerPixel(): number {
-    return (2 * this.distance * Math.tan(THREE.MathUtils.degToRad(this.fov) / 2)) / this.height;
+    return (2 * this.distance * this.room * Math.tan(THREE.MathUtils.degToRad(this.fov) / 2)) / this.height;
   }
 
   pose(): CameraPose {
@@ -232,7 +257,7 @@ export class CameraRig {
 
   private apply(): void {
     const cam = this.camera;
-    cam.fov = this.fov;
+    cam.fov = this.room === 1 ? this.fov : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(this.fov) / 2) * this.room));
     cam.quaternion.copy(this.turn);
     cam.position.set(0, 0, this.distance).applyQuaternion(this.turn).add(this.target);
     const toCentre = cam.position.distanceTo(this.centre);
@@ -245,6 +270,11 @@ export class CameraRig {
       cam.position.set(0, 0, back).applyQuaternion(this.turn).add(this.target);
       cam.near = Math.max(0.5, back - spread * 2);
       cam.far = back + spread * 2 + reach;
+    }
+    for (const p of this.deep) {
+      const depth = this.v.copy(p).sub(cam.position).dot(this.w.set(0, 0, -1).applyQuaternion(this.turn));
+      cam.near = this.orthographic ? Math.min(cam.near, depth - this.radius * 0.2) : Math.min(cam.near, Math.max(0.5, this.distance * 0.002, depth * 0.6));
+      cam.far = Math.max(cam.far, depth * 1.1);
     }
     cam.updateProjectionMatrix();
     this.shape(cam, this.distance);

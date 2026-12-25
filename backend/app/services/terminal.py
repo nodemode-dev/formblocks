@@ -67,7 +67,7 @@ _port = {"value": config.BACKEND_PORT}
 
 
 def available() -> bool:
-    return PtyProcess is not None and not config.is_android()
+    return PtyProcess is not None and not config.is_mobile()
 
 
 def bind(loop: asyncio.AbstractEventLoop) -> None:
@@ -151,7 +151,7 @@ def _pump(session: Session, proc, gen: int) -> None:
 
 
 def _spawn(cwd: str, cols: int, rows: int, argv: list[str] | None = None, env: dict | None = None):
-    if config.is_android():
+    if config.is_mobile():
         raise OSError(config.not_on_android("The terminal"))
     if PtyProcess is None:
         raise OSError("the terminal needs ptyprocess (pywinpty on Windows); run ./formblocks install")
