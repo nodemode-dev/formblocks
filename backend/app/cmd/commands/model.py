@@ -1,6 +1,6 @@
 from app.cmd import args
 from app.cmd.registry import CommandError, Param, command, precheck
-from app.doc import convert, files, recent, views
+from app.doc import convert, files, manual_layout, recent, views
 from app.doc.document import digest_of
 from app.doc.model import META, PLACE, SUB, key_of, new_placement
 from app.core import config, settings
@@ -144,6 +144,7 @@ def insert(doc, path: str, position: list | None = None, submodel: str | None = 
     for inner, name in names.items():
         source = other.submodel(inner)
         steps = []
+        twins: dict[str, str] = {}
         for step in source["steps"]:
             items = []
             for item in step["items"]:
@@ -152,12 +153,16 @@ def insert(doc, path: str, position: list | None = None, submodel: str | None = 
                     used = other.find(p["part"])
                     if used is not None:
                         p["part"] = names[used]
-                    item = m.new_id()
+                    twins[item] = item = m.new_id()
                     m.put(PLACE + item, p)
                 items.append(item)
-            steps.append({"name": step["name"], "closed": step["closed"], "items": items})
+            camera = step.get("camera")
+            steps.append({"name": step["name"], "closed": step["closed"], "items": items} | ({"camera": dict(camera)} if isinstance(camera, dict) else {}))
         header = ["0 Name: %s" % name if isinstance(h, str) and h.startswith("0 Name:") else h for h in source["header"]]
         m.put(SUB + key_of(name), {"name": name, "header": header, "trailer": list(source["trailer"]), "steps": steps})
+        layout = manual_layout.stored(other, inner)
+        if layout is not None:
+            manual_layout.put(m, key_of(name), manual_layout.copied(layout, twins, {k: key_of(v) for k, v in names.items()}))
     skipped = []
     for block in other.meta["blocks"]:
         if "data" in block:
