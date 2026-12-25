@@ -333,8 +333,18 @@ def _placed(builder: Builder, model: Model):
         if shape is None:
             continue
         rot, move = item.matrix[:3, :3], item.matrix[:3, 3]
+        mirrored = np.linalg.det(rot) < 0
+        upright = np.linalg.pinv(rot)
         for code, sided, pos, nor in shape.groups:
-            yield item, code, sided, pos.astype(np.float64) @ rot.T + move, nor.astype(np.float64) @ rot.T
+            points = pos.astype(np.float64) @ rot.T + move
+            normals = nor.astype(np.float64) @ upright
+            length = np.linalg.norm(normals, axis=1, keepdims=True)
+            length[length == 0] = 1
+            normals = normals / length
+            if mirrored:
+                points = points.reshape(-1, 3, 3)[:, (0, 2, 1)].reshape(-1, 3)
+                normals = normals.reshape(-1, 3, 3)[:, (0, 2, 1)].reshape(-1, 3)
+            yield item, code, sided, points, normals
 
 
 def write_obj(model: Model, builder: Builder, title: str, version: str, mtl_name: str) -> tuple[bytes, bytes, dict]:
