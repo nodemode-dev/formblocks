@@ -6,7 +6,7 @@ import { docStore } from './doc-store';
 import { el, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from './dom';
 import { icon } from './icons';
 import { MB } from './mobile-strings';
-import { notice, noticeError } from './notice';
+import { notice, noticeAction, noticeError } from './notice';
 import { api, ApiError, type RunAnswer } from '../io/api';
 import { runCommand, tellRefusal } from './run';
 import { onShellMounted } from './shell';
@@ -169,7 +169,7 @@ async function arrived(path: string): Promise<boolean> {
   try {
     const name = await savedAt(path);
     if (name) notice(fill(T.saved, { name }), 'ok');
-    else notice(fill(MB.kept, { name: baseName(path) }), 'info');
+    else noticeAction(fill(MB.kept, { name: baseName(path) }), { label: T.cmdSaveAs.title, run: () => { void saveAs(); } });
     return true;
   } catch (err) {
     noticeError(err);
