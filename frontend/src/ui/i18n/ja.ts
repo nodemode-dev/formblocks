@@ -378,7 +378,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': '短いガイドがブロック 1 つずつ案内します',
   'Start with an empty grid': '空のグリッドから始めます',
   'From this device': 'このデバイスから',
-  'Or drop a file on the window': 'またはファイルをウィンドウにドロップ',
+  'The folder they came from is kept, so nothing is deleted.': '元のフォルダは残してあるので、何も削除されません。',
   'Look inside a finished model': '完成したモデルの中を見る',
   'Say what to build': '作りたいものを伝える',
   'Start on a baseplate': '基礎板から始める',

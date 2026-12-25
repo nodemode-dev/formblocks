@@ -378,7 +378,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': '简短的向导一块一块教你搭',
   'Start with an empty grid': '从空白网格开始',
   'From this device': '从此设备',
-  'Or drop a file on the window': '或将文件拖放到窗口上',
+  'The folder they came from is kept, so nothing is deleted.': '它们原来所在的文件夹会保留，因此不会删除任何内容。',
   'Look inside a finished model': '看看完成的模型',
   'Say what to build': '说出你想搭什么',
   'Start on a baseplate': '从底板开始',

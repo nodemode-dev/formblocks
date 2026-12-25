@@ -494,7 +494,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Короткий посібник покаже як, цеглинка за цеглинкою',
   'Start with an empty grid': 'Почати з порожньої сітки',
   'From this device': 'Із цього пристрою',
-  'Or drop a file on the window': 'Або перетягніть файл у вікно',
+  'The folder they came from is kept, so nothing is deleted.': 'Папка, з якої вони взяті, зберігається, тому нічого не видаляється.',
   'Look inside a finished model': 'Зазирнути в готову модель',
   'Say what to build': 'Скажіть, що зібрати',
   'Start on a baseplate': 'Почати на базовій пластині',

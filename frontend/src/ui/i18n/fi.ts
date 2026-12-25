@@ -869,7 +869,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Lyhyt opas näyttää, miten, palikka palikalta',
   'Start with an empty grid': 'Aloita tyhjältä ruudukolta',
   'From this device': 'Tältä laitteelta',
-  'Or drop a file on the window': 'Tai pudota tiedosto ikkunaan',
+  'The folder they came from is kept, so nothing is deleted.': 'Kansio, josta ne tulivat, säilytetään, joten mitään ei poisteta.',
   'Look inside a finished model': 'Tutki valmista mallia',
   'Say what to build': 'Kerro, mitä rakennetaan',
   'Start on a baseplate': 'Aloita pohjalevyltä',

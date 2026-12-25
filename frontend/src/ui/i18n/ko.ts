@@ -378,7 +378,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': '짧은 안내가 브릭 하나하나 방법을 알려 줍니다',
   'Start with an empty grid': '빈 격자에서 시작',
   'From this device': '이 기기에서',
-  'Or drop a file on the window': '또는 파일을 창에 끌어 놓으세요',
+  'The folder they came from is kept, so nothing is deleted.': '원래 있던 폴더를 그대로 두므로 아무것도 삭제되지 않습니다.',
   'Look inside a finished model': '완성된 모델 살펴보기',
   'Say what to build': '무엇을 만들지 말하세요',
   'Start on a baseplate': '밑판에서 시작',

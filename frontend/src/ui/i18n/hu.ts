@@ -494,7 +494,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Rövid bemutató vezeti végig, kockáról kockára',
   'Start with an empty grid': 'Kezdés üres ráccsal',
   'From this device': 'Erről az eszközről',
-  'Or drop a file on the window': 'Vagy dobjon egy fájlt az ablakra',
+  'The folder they came from is kept, so nothing is deleted.': 'A mappa, amelyből származnak, megmarad, így semmi sem törlődik.',
   'Look inside a finished model': 'Nézzen bele egy kész modellbe',
   'Say what to build': 'Mondja el, mit építsen',
   'Start on a baseplate': 'Kezdés alaplapon',

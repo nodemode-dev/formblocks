@@ -379,7 +379,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Un petit guide vous montre comment, brique par brique',
   'Start with an empty grid': 'Commencer avec une grille vide',
   'From this device': 'Depuis cet appareil',
-  'Or drop a file on the window': 'Ou déposez un fichier sur la fenêtre',
+  'The folder they came from is kept, so nothing is deleted.': 'Le dossier d\'où ils viennent est conservé, rien n\'est donc supprimé.',
   'Look inside a finished model': 'Explorer un modèle terminé',
   'Say what to build': 'Dites quoi construire',
   'Start on a baseplate': 'Commencer sur une plaque de base',

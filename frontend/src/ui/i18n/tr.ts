@@ -494,7 +494,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Kısa bir rehber tuğla tuğla nasıl yapılacağını gösterir',
   'Start with an empty grid': 'Boş bir ızgarayla başla',
   'From this device': 'Bu aygıttan',
-  'Or drop a file on the window': 'Veya pencereye bir dosya bırakın',
+  'The folder they came from is kept, so nothing is deleted.': 'Geldikleri klasör korunuyor, bu yüzden hiçbir şey silinmiyor.',
   'Look inside a finished model': 'Bitmiş bir modelin içine bak',
   'Say what to build': 'Ne yapılacağını söyleyin',
   'Start on a baseplate': 'Taban plakasında başla',

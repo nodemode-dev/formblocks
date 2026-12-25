@@ -869,7 +869,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'En kort guide visar dig hur, kloss för kloss',
   'Start with an empty grid': 'Börja med ett tomt rutnät',
   'From this device': 'Från den här enheten',
-  'Or drop a file on the window': 'Eller släpp en fil på fönstret',
+  'The folder they came from is kept, so nothing is deleted.': 'Mappen de kom från behålls, så inget raderas.',
   'Look inside a finished model': 'Titta inuti en färdig modell',
   'Say what to build': 'Säg vad som ska byggas',
   'Start on a baseplate': 'Börja på en basplatta',

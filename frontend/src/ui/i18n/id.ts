@@ -379,7 +379,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Panduan singkat menunjukkan caranya, bata demi bata',
   'Start with an empty grid': 'Mulai dengan kisi kosong',
   'From this device': 'Dari perangkat ini',
-  'Or drop a file on the window': 'Atau jatuhkan file ke jendela',
+  'The folder they came from is kept, so nothing is deleted.': 'Folder asalnya tetap disimpan, jadi tidak ada yang dihapus.',
   'Look inside a finished model': 'Lihat isi model yang sudah jadi',
   'Say what to build': 'Katakan apa yang akan dirakit',
   'Start on a baseplate': 'Mulai di atas pelat dasar',

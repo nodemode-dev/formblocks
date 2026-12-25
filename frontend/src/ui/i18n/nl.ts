@@ -869,7 +869,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Een korte uitleg laat zien hoe, steen voor steen',
   'Start with an empty grid': 'Begin met een leeg raster',
   'From this device': 'Vanaf dit apparaat',
-  'Or drop a file on the window': 'Of sleep een bestand naar het venster',
+  'The folder they came from is kept, so nothing is deleted.': 'De map waar ze vandaan kwamen blijft bewaard, dus er wordt niets verwijderd.',
   'Look inside a finished model': 'Bekijk een voltooid model',
   'Say what to build': 'Zeg wat er gebouwd moet worden',
   'Start on a baseplate': 'Begin op een grondplaat',

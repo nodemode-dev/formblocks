@@ -869,7 +869,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Ένας σύντομος οδηγός σας δείχνει πώς, τουβλάκι τουβλάκι',
   'Start with an empty grid': 'Ξεκινήστε με κενό πλέγμα',
   'From this device': 'Από αυτή τη συσκευή',
-  'Or drop a file on the window': 'Ή αφήστε ένα αρχείο στο παράθυρο',
+  'The folder they came from is kept, so nothing is deleted.': 'Ο φάκελος από τον οποίο προήλθαν διατηρείται, οπότε δεν διαγράφεται τίποτα.',
   'Look inside a finished model': 'Δείτε μέσα σε ένα έτοιμο μοντέλο',
   'Say what to build': 'Πείτε τι να χτιστεί',
   'Start on a baseplate': 'Ξεκινήστε σε πλάκα βάσης',

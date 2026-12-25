@@ -494,7 +494,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Kratak vodič vam pokazuje kako, kockicu po kockicu',
   'Start with an empty grid': 'Počni sa praznom mrežom',
   'From this device': 'Sa ovog uređaja',
-  'Or drop a file on the window': 'Ili spustite datoteku na prozor',
+  'The folder they came from is kept, so nothing is deleted.': 'Fascikla iz koje su došle se zadržava, pa se ništa ne briše.',
   'Look inside a finished model': 'Zaviri u gotov model',
   'Say what to build': 'Recite šta da se gradi',
   'Start on a baseplate': 'Počni na osnovnoj ploči',

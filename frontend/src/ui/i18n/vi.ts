@@ -379,7 +379,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Một chỉ dẫn ngắn cho bạn thấy cách làm, từng viên gạch một',
   'Start with an empty grid': 'Bắt đầu với lưới trống',
   'From this device': 'Từ thiết bị này',
-  'Or drop a file on the window': 'Hoặc thả tệp vào cửa sổ',
+  'The folder they came from is kept, so nothing is deleted.': 'Thư mục gốc của chúng được giữ lại, nên không có gì bị xóa.',
   'Look inside a finished model': 'Xem bên trong một mô hình hoàn chỉnh',
   'Say what to build': 'Nói xem cần lắp gì',
   'Start on a baseplate': 'Bắt đầu trên tấm nền',
