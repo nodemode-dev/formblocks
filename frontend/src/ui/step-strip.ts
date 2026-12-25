@@ -27,9 +27,7 @@ const notLast = (): boolean => docStore.state.step < docStore.state.steps;
 function moveSelection(by: number): void {
   const ids = docStore.state.selection;
   if (!ids.length) return;
-  const steps = ids.map((id) => docStore.placements.get(id)?.step ?? 1);
-  const to = Math.max(1, Math.min(...steps) + by);
-  void runCommand('step.move_parts', { ids, step: Math.min(to, docStore.state.steps + 1) });
+  void runCommand('step.move_parts', { ids, by });
 }
 
 const FADE_KEY = 'formblocks.fadeSteps';
