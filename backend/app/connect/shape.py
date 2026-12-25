@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 from .connector import Connector
 from .geometry import Box, Footprint, Mesh
-from .vec import Pose, Vec3
+from .vec import Pose, Vec3, determinant
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +81,10 @@ class PartInfo:
     found: bool = True
 
 
+def flat(pose: Pose) -> bool:
+    return abs(determinant(pose.rotation)) <= 1e-9
+
+
 @dataclass(frozen=True, slots=True)
 class Placed:
     key: str
@@ -91,6 +95,8 @@ class Placed:
 
     @classmethod
     def of(cls, key: str, order: int, pose: Pose, info: PartInfo) -> Placed:
+        if flat(pose):
+            info = PartInfo(name=info.name, connectors=(), shape=PartShape(None, None, None, None), description=info.description, found=False)
         return cls(key, order, pose, info, tuple(c.placed(pose) for c in info.connectors))
 
     @property

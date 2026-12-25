@@ -16,6 +16,7 @@ from app.ldraw import (
     Submodel,
     Title,
     Triangle,
+    line_warnings,
     parse_line,
     read_state,
     write_model_file,
@@ -124,6 +125,7 @@ def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model
             "steps": _steps_in(model, part.block.steps),
         }
         unseen += _shapes_in(name, part.block.steps)
+        unseen += ["%s: %s" % (name, w) for s in part.block.steps for w in line_warnings(s.lines)]
         blocks.append({"model": key})
     state = source.state
     model.items[META] = {
