@@ -113,7 +113,7 @@ Gears and flexible parts; a limit on how far a hinge or a beam turns (a ball in 
 ### Formats
 
 - **Native:** `.fblk` projects, which keep the model, hidden parts and everything below
-- **LDraw in and out:** `.ldr` and `.mpd`, read by other LDraw programs; a saved model holds references to parts, never a part file's own lines. Lights, cameras, animations and the manual's look are kept in lines other programs skip; hidden parts are left out
+- **LDraw in and out:** `.ldr` and `.mpd`, read by other LDraw programs; a saved model holds references to parts, never a part file's own lines. Lights, cameras, animations and the manual's look are kept in lines other programs skip; hidden parts are written like all others, without the mark that they were hidden
 - **Parts list:** CSV with LDraw part and colour numbers
 - **Pictures:** PNG of the view, of each step, or rendered
 - **Videos:** WebM of the view; MP4 with ffmpeg; or every frame as PNG

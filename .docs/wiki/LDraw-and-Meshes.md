@@ -27,7 +27,7 @@ When the window needs a part, the engine flattens it once (the walk also finds i
 ## The contract
 
 1. Unknown lines in a model are kept and written back; nothing in a file is dropped silently.
-2. FormBlocks' own data goes in its meta lines; `.ldr` and `.mpd` saves stay readable by other LDraw programs (hidden parts, the grid, the plan and the parts bin are left out of them; cameras, lights, scene settings, animations, camera paths, pivots and the manual are kept). A model that uses none of the newer things is written byte for byte as before.
+2. FormBlocks' own data goes in its meta lines; `.ldr` and `.mpd` saves stay readable by other LDraw programs (hidden parts are written like all others; which parts are hidden, the grid, the plan and the parts bin are left out; cameras, lights, scene settings, animations, camera paths, pivots and the manual are kept). A model that uses none of the newer things is written byte for byte as before.
 3. A change to the mesh layout bumps its version in `backend/app/mesh/FORMAT.md` and the cache key, and the window's reader changes with it.
 4. Texture numbers after the points of a triangle or quad line are kept when written back (v0.26.0).
 
