@@ -518,6 +518,25 @@ export class ModelScene {
     this.refreshAll();
   }
 
+  reshape(): void {
+    const parts = new Set([...this.batches.values()].map((batch) => batch.part));
+    void Promise.all([...[...parts].map((part) => this.shapes.load(part)), this.tableReady]).then(() => {
+      if (this.looks.size) {
+        for (const node of this.nodes.values()) {
+          if (node.batch?.look) this.hide(node);
+          this.hideOutline(node);
+        }
+        this.dropLooks();
+        this.refreshAll();
+      }
+      for (const batch of this.batches.values()) {
+        const shape = this.shapeNow(batch.part);
+        if (shape && shape !== batch.shape) batch.attach(shape, this.table);
+      }
+      this.changed();
+    });
+  }
+
   recolour(): void {
     if (this.looks.size) {
       for (const node of this.nodes.values()) {

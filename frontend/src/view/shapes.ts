@@ -5,6 +5,7 @@ export class ShapeStore {
   private readonly ready = new Map<string, PartShape>();
   private readonly waiting = new Map<string, Promise<PartShape | null>>();
   private readonly failed = new Map<string, string>();
+  private age = 0;
 
   constructor(private readonly fetchMesh: (part: string) => Promise<ArrayBuffer>) {}
 
@@ -23,20 +24,28 @@ export class ShapeStore {
     if (this.failed.has(key)) return Promise.resolve(null);
     let pending = this.waiting.get(key);
     if (!pending) {
+      const age = this.age;
       pending = this.fetchMesh(part)
         .then((bytes) => {
           const shape = new PartShape(decodeMesh(bytes));
-          this.ready.set(key, shape);
+          if (age === this.age) this.ready.set(key, shape);
           return shape;
         })
         .catch((err: unknown) => {
-          this.failed.set(key, err instanceof Error ? err.message : String(err));
+          if (age === this.age) this.failed.set(key, err instanceof Error ? err.message : String(err));
           return null;
         })
-        .finally(() => this.waiting.delete(key));
+        .finally(() => { if (age === this.age) this.waiting.delete(key); });
       this.waiting.set(key, pending);
     }
     return pending;
+  }
+
+  forget(): void {
+    this.age++;
+    this.ready.clear();
+    this.waiting.clear();
+    this.failed.clear();
   }
 
   get pending(): number {
