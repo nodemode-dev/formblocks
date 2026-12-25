@@ -1,3 +1,5 @@
+import { fitFinger, formChanged } from '../view/touch-hub';
+
 export type FormFactor = 'desktop' | 'tablet' | 'phone';
 
 interface Platform { os?: string; form?: string; keyboard?: boolean }
@@ -108,8 +110,11 @@ export function startAndroid(open: (path: string) => void): void {
   };
   window.addEventListener('form-platform', () => {
     const form = formFactor();
-    if (root.getAttribute('data-form') !== form) root.setAttribute('data-form', form);
+    if (root.getAttribute('data-form') === form) return;
+    root.setAttribute('data-form', form);
+    formChanged();
   });
+  fitFinger();
   const gpu = (navigator as Navigator & { gpu?: unknown }).gpu;
   const gl = document.createElement('canvas').getContext('webgl2');
   root.setAttribute('data-render', gpu ? 'webgpu' : gl ? 'webgl2' : 'none');

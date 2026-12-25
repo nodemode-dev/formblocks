@@ -287,7 +287,7 @@
     --ctl-sm: var(--touch-min); --ctl-md: var(--touch-min); --ctl: var(--touch-min);
     --topbar-h: 44px; --doctabs-h: 46px; --dp-head-h: 40px; --dp-strip-w: 49px; --strip-h: 44px;
     --swatch-step: 40px; --step-chip-w: var(--touch-min); --tree-row-h: var(--touch-min); --details-row-h: 40px;
-    --colours-h: 296px; --colours-min: 256px;
+    --colours-h: 296px; --colours-min: 256px; --tabs-min: 200px;
   }
 }
 @media (pointer: coarse) and (max-height: 520px) { :root:root { --topbar-h: 40px; --doctabs-h: 36px; --strip-h: 38px; } }

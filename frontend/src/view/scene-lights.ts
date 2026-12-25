@@ -5,6 +5,7 @@ import { setEdgeLight } from './materials';
 import { FLOOR_ALBEDO, floorAlbedo, SceneFloor } from './scene-floor';
 import type { SceneLight, SceneSettings, SceneState } from './scene-types';
 import { softShadows } from './soft-shadows';
+import { coarse } from './touch-hub';
 
 export const PLAIN_SETTINGS: SceneSettings = { studio: true, ambient: 100, exposure: 0, shadows: 'off', background: 'display', lights: true };
 export const LUX_PER_CANDELA = 1 / 0.0004 ** 2;
@@ -92,7 +93,7 @@ export class SceneLights {
     this.group.name = 'scene-lights';
     this.group.visible = false;
     this.group.add(this.floor.mesh);
-    this.most = window.matchMedia('(pointer: coarse)').matches ? MOST_TOUCH : MOST;
+    this.most = coarse() ? MOST_TOUCH : MOST;
     this.told = { most: this.most, casting: [], plain: [] };
   }
 

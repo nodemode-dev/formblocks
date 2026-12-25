@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A tablet with a pen counts as a finger too · 0.36.0 (src/view/touch-hub.ts, src/ui/android.ts, src/view/scene-lights.ts)
+
+- Found on the emulated tablet: a screen that also takes a pen, as many Samsung tablets and phones do, tells Android it is a touch screen and a stylus, and the WebView then answers `pointer: fine`, the same as for a mouse. All that is made for fingers hung on `(pointer: coarse)`, so on such a device there was no stick, no round keys, and every control had its small size.
+- The app itself knows better: it calls the window a tablet or a phone unless a real mouse or trackpad is there. `coarse()` asks that first.
+- The style rules stay written as `@media (pointer: coarse)`, which is right for browsers and for iPad. On a tablet or phone `fitFinger` rewrites the condition of those rules before the window is drawn, and again when a mouse comes or goes. A second copy of 35 blocks under an attribute would have to be kept equal by hand.
+
 ## Every control is 36 px for a finger · 0.36.0 (src/styles/tokens.css, android.css, status.css, tree.css, home.css, prefs.css, panels.css, menu.css, my-panels.css, drawers.css, src/view/viewport.css, src/view/panes.ts, src/ui/view-menu.css, src/ui/palette/colour-palette.css)
 
 - The Android check in formcompiler measures every button, tab, list and field and calls it a fault when one is under 36 px or two overlap. 42 kinds were: the step strip, the layout buttons, swatches, model tabs, tree rows, fields in Details. The size is now set once, in the size tokens under `(pointer: coarse)`, in place of a rule per part.
