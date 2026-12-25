@@ -14,12 +14,17 @@ class Wanted(BaseModel):
 
 
 class Asked(BaseModel):
-    path: str = Field(min_length=1, max_length=4096)
+    paths: list[str] = Field(min_length=1, max_length=20000)
 
 
-@router.post("/exists")
-def exists(asked: Asked) -> dict:
-    return {"exists": os.path.exists(asked.path)}
+def _is_there(path: str) -> bool:
+    full = os.path.expanduser(path.strip())
+    return os.path.isabs(full) and os.path.exists(full)
+
+
+@router.post("/there")
+def there(asked: Asked) -> dict:
+    return {"there": [path for path in asked.paths if _is_there(path)]}
 
 
 @router.post("/place")

@@ -2398,4 +2398,7 @@ export const table: Record<string, string> = {
   'Documents/FormBlocks is chosen, but FormBlocks no longer has All files access, so it uses its own folder. Allow it again in Android\'s settings, or turn this off.': 'Documents/FormBlocks가 선택되어 있지만 FormBlocks에 더 이상 모든 파일 액세스 권한이 없어 전용 폴더를 사용합니다. Android 설정에서 다시 허용하거나 이 옵션을 끄세요.',
   'The copy stopped: {why}': '복사가 중단되었습니다: {why}',
   '{n} files could not be read and were left out.': '파일 {n}개를 읽을 수 없어 제외했습니다.',
+  'Replace what is there?': '이미 있는 항목을 바꿀까요?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': '그 위치에 이미 있습니다: {name}. 바꾸면 지금 내용은 사라집니다.',
+  'Replace': '바꾸기',
 };

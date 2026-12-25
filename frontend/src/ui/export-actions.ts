@@ -1,6 +1,7 @@
 import { askSave, savedAt } from '../io/dialog';
 import { baseName } from '../io/recent';
 import { commands, type WindowCommand } from './commands';
+import { freePath } from './confirm';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
 import { el } from './dom';
@@ -72,8 +73,8 @@ export async function exportModel(): Promise<void> {
   let path: string | null = null;
   if (asked.kind === 'path') path = asked.path;
   else if (asked.kind === 'unavailable') {
-    asker ??= new ExportAsk();
-    path = await asker.ask(suggested());
+    const box = (asker ??= new ExportAsk());
+    path = await freePath((typed) => box.ask(typed), suggested(), /\.(glb|obj|stl)$/i, '.glb');
   }
   if (!path) return;
   if (!/\.(glb|obj|stl)$/i.test(path)) path = `${path}.glb`;

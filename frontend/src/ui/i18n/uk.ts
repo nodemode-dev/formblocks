@@ -2398,4 +2398,7 @@ export const table: Record<string, string> = {
   'Documents/FormBlocks is chosen, but FormBlocks no longer has All files access, so it uses its own folder. Allow it again in Android\'s settings, or turn this off.': 'Вибрано Documents/FormBlocks, але FormBlocks більше не має доступу до всіх файлів, тому використовує власну папку. Дозвольте його знову в налаштуваннях Android або вимкніть цей параметр.',
   'The copy stopped: {why}': 'Копіювання зупинено: {why}',
   '{n} files could not be read and were left out.': 'Не вдалося прочитати файли ({n}), їх пропущено.',
+  'Replace what is there?': 'Замінити те, що там є?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Там уже є: {name}. Після заміни теперішній вміст буде втрачено.',
+  'Replace': 'Замінити',
 };

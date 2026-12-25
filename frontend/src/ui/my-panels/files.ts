@@ -1,6 +1,7 @@
 import { askOpen, askSave, savedAt } from '../../io/dialog';
 import { settings } from '../../io/settings';
 import { commands } from '../commands';
+import { freePath } from '../confirm';
 import { FS } from '../favourites-strings';
 import { notice, noticeError } from '../notice';
 import { runFor } from '../run';
@@ -19,7 +20,8 @@ const fileName = (name: string): string => `${name.replace(/[^\p{L}\p{N} _-]+/gu
 export async function exportSpaces(name?: string): Promise<void> {
   const title = plain(T.export.title);
   const asked = await askSave(title, FILTERS, name ? fileName(name) : T.file);
-  let path = asked.kind === 'path' ? asked.path : asked.kind === 'cancelled' ? null : await askText({ title, label: FS.exportPlaceholder.replace('favourites', 'workspaces'), button: FS.exportButton, note: T.exportNote });
+  const box = (value: string): Promise<string | null> => askText({ title, label: FS.exportPlaceholder.replace('favourites', 'workspaces'), button: FS.exportButton, note: T.exportNote, value });
+  let path = asked.kind === 'path' ? asked.path : asked.kind === 'cancelled' ? null : await freePath(box, '', /\.json$/i, '.json');
   if (!path) return;
   if (!/\.json$/i.test(path)) path = `${path}.json`;
   await flushMine();

@@ -524,6 +524,9 @@ export const S = {
     largeText: '{name} holds {count} part lines. Opening it may take minutes and much of this computer\'s memory, and the view may be slow to move. Open it anyway?',
     openAnyway: 'Open anyway',
     openingLarge: 'Opening {name}; a model this large can take minutes.',
+    replaceTitle: 'Replace what is there?',
+    replaceText: 'Already in that place: {name}. What it holds now is lost when you replace it.',
+    replace: 'Replace',
     notSaved: 'Not saved yet',
   },
   details: {

@@ -1,4 +1,5 @@
 import { askSave, savedAt } from '../io/dialog';
+import { freePath } from './confirm';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
 import { el } from './dom';
@@ -63,8 +64,8 @@ export async function saveList(params: Record<string, unknown>): Promise<void> {
   let path: string | null = null;
   if (asked.kind === 'path') path = asked.path;
   else if (asked.kind === 'unavailable') {
-    asker ??= new PathAsk();
-    path = await asker.ask(suggested());
+    const box = (asker ??= new PathAsk());
+    path = await freePath((typed) => box.ask(typed), suggested(), /\.(csv|tsv|txt)$/i, '.csv');
   }
   if (!path) return;
   if (!/\.(csv|tsv|txt)$/i.test(path)) path = `${path}.csv`;

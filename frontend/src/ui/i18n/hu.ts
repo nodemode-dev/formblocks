@@ -2398,4 +2398,7 @@ export const table: Record<string, string> = {
   'Documents/FormBlocks is chosen, but FormBlocks no longer has All files access, so it uses its own folder. Allow it again in Android\'s settings, or turn this off.': 'A Documents/FormBlocks van kiválasztva, de a FormBlocks már nem fér hozzá az összes fájlhoz, ezért a saját mappáját használja. Engedélyezze újra az Android beállításaiban, vagy kapcsolja ki ezt.',
   'The copy stopped: {why}': 'A másolás leállt: {why}',
   '{n} files could not be read and were left out.': '{n} fájlt nem lehetett beolvasni, ezek kimaradtak.',
+  'Replace what is there?': 'Lecseréli, ami ott van?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Azon a helyen már megvan: {name}. Cserekor a mostani tartalma elvész.',
+  'Replace': 'Csere',
 };

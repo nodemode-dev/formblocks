@@ -56,6 +56,7 @@ export const table: Record<string, string> = {
   'Pick up copies of the selection under the pointer, or, with nothing selected, of the next part clicked; each click drops another set.': 'Prend des copies de la sélection sous le pointeur ou, sans sélection, de la prochaine pièce cliquée; chaque clic dépose un nouveau lot.',
   'Recoloured the parts inside {n} groups; {others} other uses of them changed too': 'Pièces recolorées dans {n} groupes; {others} autres usages de ceux-ci ont aussi changé',
   'Render cancelled; nothing was saved.': 'Rendu annulé; rien n\'a été enregistré.',
+  'Replace what is there?': 'Remplacer ce qui s\'y trouve?',
   'Save the model to its project file; a model from an LDraw file or never saved asks where.': 'Enregistre le modèle dans son fichier de projet; un modèle issu d\'un fichier LDraw ou jamais enregistré demande où.',
   'Saved as you press Save Key; never shown again.': 'Enregistrée quand vous appuyez sur Enregistrer la clé; jamais réaffichée.',
   'Shade curved surfaces smoothly across their facets, keeping the corners the parts mark with edge lines sharp; again to shade every facet flat.': 'Ombre les surfaces courbes en douceur sur leurs facettes, en gardant nets les angles que les pièces marquent par des lignes d\'arêtes; à nouveau pour ombrer chaque facette à plat.',

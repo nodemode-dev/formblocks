@@ -2398,4 +2398,7 @@ export const table: Record<string, string> = {
   'Documents/FormBlocks is chosen, but FormBlocks no longer has All files access, so it uses its own folder. Allow it again in Android\'s settings, or turn this off.': 'Έχει επιλεγεί το Documents/FormBlocks, αλλά το FormBlocks δεν έχει πλέον πρόσβαση σε όλα τα αρχεία, οπότε χρησιμοποιεί τον δικό του φάκελο. Επιτρέψτε την ξανά στις ρυθμίσεις του Android ή απενεργοποιήστε αυτή την επιλογή.',
   'The copy stopped: {why}': 'Η αντιγραφή σταμάτησε: {why}',
   '{n} files could not be read and were left out.': '{n} αρχεία δεν ήταν δυνατό να διαβαστούν και παραλείφθηκαν.',
+  'Replace what is there?': 'Αντικατάσταση αυτού που υπάρχει;',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Υπάρχει ήδη σε εκείνη τη θέση: {name}. Με την αντικατάσταση χάνεται το τωρινό περιεχόμενο.',
+  'Replace': 'Αντικατάσταση',
 };

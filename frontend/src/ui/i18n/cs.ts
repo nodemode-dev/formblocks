@@ -2398,4 +2398,7 @@ export const table: Record<string, string> = {
   'Documents/FormBlocks is chosen, but FormBlocks no longer has All files access, so it uses its own folder. Allow it again in Android\'s settings, or turn this off.': 'Je vybráno Documents/FormBlocks, ale FormBlocks už nemá přístup ke všem souborům, a proto používá vlastní složku. Povolte jej znovu v nastavení Androidu, nebo tuto volbu vypněte.',
   'The copy stopped: {why}': 'Kopírování se zastavilo: {why}',
   '{n} files could not be read and were left out.': '{n} souborů nešlo přečíst a byly vynechány.',
+  'Replace what is there?': 'Nahradit, co tam je?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Na tom místě už je: {name}. Nahrazením se ztratí, co teď obsahuje.',
+  'Replace': 'Nahradit',
 };

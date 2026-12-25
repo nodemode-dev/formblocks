@@ -179,7 +179,7 @@ async function computerSave(title: string, filters: FileFilter[], defaultPath: s
   const typed = asked.path.toLowerCase();
   if (filters.some((f) => f.extensions.some((e) => typed.endsWith(`.${e}`)))) return asked;
   const full = `${asked.path}.${filters[0]?.extensions[0] ?? 'fblk'}`;
-  const taken = await api.fileExists(full).then((a) => a.exists, () => true);
+  const taken = await api.filesThere([full]).then((a) => a.there.length > 0, () => true);
   return taken ? computerSave(title, filters, full) : { kind: 'path', path: full };
 }
 

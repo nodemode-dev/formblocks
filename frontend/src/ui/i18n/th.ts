@@ -2398,4 +2398,7 @@ export const table: Record<string, string> = {
   'Documents/FormBlocks is chosen, but FormBlocks no longer has All files access, so it uses its own folder. Allow it again in Android\'s settings, or turn this off.': 'เลือก Documents/FormBlocks ไว้ แต่ FormBlocks ไม่มีสิทธิ์เข้าถึงไฟล์ทั้งหมดแล้ว จึงใช้โฟลเดอร์ของตัวเอง อนุญาตอีกครั้งในการตั้งค่าของ Android หรือปิดตัวเลือกนี้',
   'The copy stopped: {why}': 'การคัดลอกหยุดลง: {why}',
   '{n} files could not be read and were left out.': 'อ่านไฟล์ไม่ได้ {n} ไฟล์ จึงข้ามไป',
+  'Replace what is there?': 'แทนที่สิ่งที่มีอยู่หรือไม่',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'มีอยู่แล้วในตำแหน่งนั้น: {name} เนื้อหาปัจจุบันจะหายไปเมื่อแทนที่',
+  'Replace': 'แทนที่',
 };
