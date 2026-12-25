@@ -2,6 +2,12 @@
 
 Reasons for the parts library service, newest first.
 
+## A library update that fails leaves the old library · 0.39.1 (fetch.py, unpack.py, service.py, ../services/library_host.py)
+
+- Two renames put a new library in place. On Windows a program that reads a file holds the folder for a moment, so each rename is tried five times over a second. When the second still fails, the old folder is put back.
+- A stop between the two leaves the old library as `old-...`. It is put back when the service starts and before a fetch, and such a folder is never removed while no library is in place.
+- Adding or removing parts of one's own also drops the located library, so the mesh code, which keeps a resolver for each located library, sees the new names.
+
 ## The library home apart from the data folder · 0.28.0 (service.py; issue #37 follow-up)
 
 `LibraryService` takes `cache_dir` beside `data_dir`. `data_dir` is now the library home (`config.library_dir()`: the fetched library, its manifest and saved index, `my-parts`), which on Android can be Documents/FormBlocks; the mesh cache is a cache, rebuilt at will and slow on shared storage, so it stays in the private data folder through `cache_dir`. Left out, `cache_dir` is `data_dir`, so every other caller and every test behaves as before.

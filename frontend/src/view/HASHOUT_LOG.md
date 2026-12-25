@@ -2,6 +2,12 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Shapes are read again when the library changes · 0.39.1 (shapes.ts, thumbnails.ts, model-scene.ts, index.ts, ../ui/model-view.ts)
+
+- A part that failed once stayed a marked box until the window was restarted, because a failure is remembered so as not to ask for it on every draw. `refreshShapes` does for shapes what `refreshColours` does for colours: it forgets them all, loads the parts in use and attaches the new shapes to the batches there are. The scene, the camera and the selection stay.
+- An answer that was on its way when the shapes were forgotten belongs to the old library. `age` keeps it out of the store.
+- Submodel names are compared as the engine compares them, with spaces, both slashes and case folded, and of two blocks with one name the first counts.
+
 ## Paths drawn and edited in the view · 0.32.0 (scene-tool.ts, path-edit.ts, path-marks.ts, path-make.ts, path-window.ts, move-handles.ts, gestures.ts, index.ts)
 
 - `scene-tool.ts` is the one place for things drawn over the model and worked by hand. Each has a scene of its own, rendered after the model with the same depth, so pictures, renders and thumbnails, which draw the model's scene, cannot hold it. A tool that `leads` turns a plain drag into orbiting and rests the parts' handles.

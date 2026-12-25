@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## An empty last step · 0.39.1 (steps.py)
+
+- A `0 STEP` with nothing after it ends the last step in files of other programs, so it cannot also mean one more empty step. The project file writes a `0 !FORMBLOCKS STEPNAME` line without a name into such a step, which the reader takes as content. `.ldr` and `.mpd` are written as before.
+
 ## ANIMATION and PATH lines · 0.32.0 (formblocks.py)
 
 - One JSON object a line, as MANUAL is, kept together in `ProjectState.animations` and written last, paths before the animations that use them, so a file without them is the same bytes as before. Both are in `scene_records`, so `.ldr` and `.mpd` keep them. The layout number stays as it was: an older FormBlocks keeps lines it does not know, checked with 0.29.1.

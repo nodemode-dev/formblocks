@@ -2,6 +2,17 @@
 
 Reasons behind the connection service, newest first.
 
+## What is remembered knows what it was made from · 0.39.1 (cache.py, walk.py, derive.py, service.py, solid.py, overlap.py)
+
+- The saved connectors of a part were checked against the library's update and the overrides, never against the part's own files, so a corrected part kept its old studs for good. Each entry now lists every file the walk read, with size and time, and the names it missed. A change in one, or a missed file that is there now, reads the part again. The cache's `VERSION` is 3, which drops entries without that list.
+- `library_key` has a count that rises with each new resolver, so the spatial index that holds these answers is built again too.
+- A solid is stored under a checksum of the triangles it was made from. The triangles come from the mesh cache, which checks its own files.
+- The memo of measured overlaps goes by name, which is enough for a library part and wrong for a submodel. The shapes of submodels are in its key; library parts are not hashed, for speed.
+
+## A flat placement takes no part in joining · 0.39.1 (shape.py, ../services/connect_host.py)
+
+- A matrix with determinant zero leaves a connector without an axis. That raised an error and ended the index of the whole model. Such a placement now has no connectors and no body; every other part works.
+
 ## The Free grid step · 0.24.0 (grid.py, vec.py, fit.py)
 
 - `GridStep.FREE` is a step of 0 across and up. `round_to` with a step of 0 keeps the value to 3 decimals (the precision files are written in) instead of dividing by it, so a free drag and a free nudge leave positions exactly where they land and nothing else changes. Snapping to connectors is untouched: Free is a step for the grid fallback and the arrow keys only.

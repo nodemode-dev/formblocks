@@ -2,6 +2,58 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Whether files are there, for the window's own path boxes · 0.39.1 (app/routers/exports.py)
+
+- `POST /api/exports/there` answers which of a list of full paths exist. It takes a list because Each Step writes one file per step and one question should cover them. It reads `~` as the save commands do; a relative path is never there, since every save refuses it. The window's key is needed, so an agent cannot ask it what is on the disk.
+- The commands themselves still write over a file. The question belongs to the person at the window; an agent is held by `granted.py`.
+
+## A file that changed on disk is not saved over · 0.39.1 (app/doc/document.py, app/cmd/commands/model.py)
+
+- A document keeps the SHA-256 of its file from the last open or save, and `model.save` compares. The content is compared and not the time, so a file that was only touched or copied back does not stop a save. A document kept from an older version has no checksum and saves as before.
+- There is no parameter to save anyway: Save As to the same name does that, and asks.
+
+## Files beside an LDraw model come in with it · 0.39.1 (app/doc/files.py)
+
+- `spec/LDRAW.md` puts the model's own folder second in the lookup, and nothing passed it on. The files are read once, when the model opens, and become submodels, so a saved `.fblk` is complete wherever it goes and nothing in the mesh or connector code has to know a model's folder.
+- Only `.ldr` and `.mpd`: a `.dat` beside a model has shapes of its own, which are not drawn from inside a model yet.
+- The limits count all the files together. The refusal over 25,000 lines is the same sentence for one file and for several, because the window reads the count out of it to offer Open anyway.
+
+## The undo history is appended to · 0.39.1 (app/doc/document.py)
+
+- Each selection change wrote the whole history, 54 MB in a model of 3,000 parts with 1,000 added. History and model now carry one mark that changes with every change of the history. The same mark means the file is left alone; one new entry is one more line, with the mark before and after it; undo, redo, clear and every thousandth line write it whole.
+- The model is written first. A stop between the two leaves marks that do not agree, and the history is dropped, as it was with the revision before.
+
+## Shapes inside a model file are named, not drawn · 0.39.1 (app/doc/convert.py)
+
+- A block with lines of type 2 to 5 is reported when a file opens. To draw it, the mesh, connector, parts list and export code must all look a part up in the open document first; the report is what can be true today.
+- A line with a flat matrix is reported at the same place, and is kept and saved as it is.
+
+## Steps, copies and Unpack keep what they carried · 0.39.1 (app/cmd/commands/step.py, submodel.py, model.py, app/doc/manual_layout.py)
+
+- `step.move_parts` takes `by`, because one target step cannot serve parts of several steps, and one call for each part would make several undo steps.
+- Insert and Make Independent carry the step cameras and the manual's layout, with the ids of the new placements.
+- Unpack moves the kept lines of type 0 with the parts. It refuses a submodel with shapes of its own: their points would have to be moved by the use's matrix.
+
+## An export has something in it and faces outward · 0.39.1 (app/cmd/commands/export.py, app/doc/export.py)
+
+- With no triangle to write, `build` refuses before the file is opened, so an export made earlier stays.
+- A matrix with a negative determinant turns the corner order over. STL and OBJ now turn it back; glTF defines that case itself and was right.
+- `formshot.send` with `sync` and `open` both false only turns the sync off. It sent the model first, so a failed export kept the sync on.
+
+## Copies and unpacking never remove the only copy · 0.39.1 (app/services/library_place.py, shadow_host.py, own_parts.py)
+
+- The app's folder is removed after a move to Documents only when no file was left out.
+- The shadow library is unpacked beside the one in use and takes its place when it is whole. An old copy set aside by a stopped swap is put back before anything is removed.
+- A zip with a damaged or locked entry is refused in words, before anything is written.
+
+## A video ends where its frames end · 0.39.1 (app/cmd/commands/play.py)
+
+- ffmpeg reads numbered frames as long as it finds them, so it is told how many there are. When frames are kept, those numbered past the end are removed, and no other file.
+
+## Folders for an agent's frames and manuals · 0.39.1 (app/automation/granted.py)
+
+- `play.frames` and `manual.make` made a folder inside the model's folder, which no other command of an agent may. They take a new or empty folder in the agent folder now, so one rule holds for all of them.
+
 ## Two tables nothing read are gone · 0.36.0 (app/services/anim_library.py, app/services/anim_presets.py)
 
 - `BUILT_PRESETS` and `KIND_NAMES`: presets are found by name through `find_preset`, and the kinds' names come from `play.KINDS`.

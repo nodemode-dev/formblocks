@@ -1,5 +1,47 @@
 # Changelog
 
+## v0.39.1 · 2026-12-25
+
+A version of repairs: your files, your parts library and your undo history are safer, parts of your own work at once, and large models answer quickly again.
+
+Added
+
+- **Fetch a newer library from Preferences:** when Check now finds one, its address, size, licence and the Fetch button appear under it, with progress and Cancel. It is not offered for a library folder you set yourself.
+- **Models made of several files:** an `.ldr` or `.mpd` that uses other model files in its folder opens with them, as submodels. The message names them, and a saved `.fblk` is complete.
+
+Changed
+
+- Where you type the path of a file to write, FormBlocks asks before it replaces a file that is already there: Save As, Export Model, Save Parts List, Export Favourites, Export Workspaces, Save Picture, Each Step and Render Image.
+- Save no longer writes over a file that something else changed since you opened it. It says so and opens Save As.
+- Opening a file that is already open shows its tab.
+- Select All, Invert and the other select commands take only the parts of the steps shown.
+- An agent program from outside makes the folders for frames and manuals in the agent folder only, no longer inside the open model's folder.
+- The home page and the manual no longer say that a file can be dropped on the desktop window. It never worked.
+- A file that holds shapes of its own says so when it opens. They are kept in the file, but not drawn, exported or counted.
+
+Fixed
+
+- A click in a large model no longer writes the whole undo history to disk again, which took a second and more.
+- On Linux, a name typed without its ending in the save window no longer replaces the file with the ending without a question.
+- On Android, the notice after a save that stayed inside the app has a Save As button.
+- On Android, files that could not be copied to Documents are no longer deleted at the next start.
+- A part of your own that you add later is drawn without a restart, and a corrected one gets its new studs and size.
+- Parts shown as marked boxes turn into parts when the library arrives.
+- A library update that fails keeps the library you had, and so does a wrong zip or a stopped fetch of the shadow library.
+- A damaged zip, or one with a password, in Add Parts is named in one sentence.
+- One part with a flat matrix no longer stops picking and placing in the whole model.
+- The overlap check sees a change inside a submodel at once.
+- A submodel named with a backslash and used with a slash is drawn.
+- An empty last step is still there after saving a `.fblk`.
+- Shift with comma or full stop moves each selected part one step from its own, in place of gathering them in one step.
+- Insert and Make Independent keep step cameras and the pages of the building manual.
+- Unpack keeps a submodel's comments and leaves one with shapes of its own as it is.
+- Mirrored parts face outward in STL and OBJ files.
+- Exporting a model with nothing to draw says so, in place of writing a file that other programs refuse.
+- Keep FormShot in Sync can be turned off after a reload or a failed export.
+- A shorter build video no longer ends with frames of the one before.
+- The manual, the wiki and the README say that hidden parts are written to `.ldr` and `.mpd`; only which ones are hidden is not kept. The description of `part.rotate` names the point the turn goes about.
+
 ## v0.36.0 · 2026-12-25
 
 The thirty-sixth version brings FormBlocks to iPhone and iPad for people who build it themselves, speaks every language again, and has a user manual that answers what you want to do. It is the one release that carries everything since 0.30.0.
