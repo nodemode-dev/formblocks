@@ -175,7 +175,7 @@ def centre_of(doc, chosen: list) -> list:
 @command(
     "part.rotate",
     "Rotate",
-    "Turn placements about an axis through a point: by whole quarter turns, or by an angle in degrees, about X, Y, Z or any direction in LDraw axes, about the centre of their box when no point is given."
+    "Turn placements about an axis through a point: by whole quarter turns, or by an angle in degrees, about X, Y, Z or any direction in LDraw axes, about the last placement's kept pivot, or else its own pivot, when no point is given."
     " What turned is lifted straight up when it would end below the ground, and with the overlap check on a turn into a part that does not turn is refused. One undo step.",
     params=(
         args.ids_param(),
@@ -183,7 +183,7 @@ def centre_of(doc, chosen: list) -> list:
         Param("quarter_turns", "integer", "How many quarter turns, right-handed about the positive axis; negative turns the other way. Give this or angle.", False),
         Param("angle", "number", "The angle in degrees, right-handed about the axis; negative turns the other way. Give this or quarter_turns.", False),
         args.vector_param("axis_vector", "A direction in LDraw axes to turn about, such as a hinge's axis, in place of axis.", False),
-        args.vector_param("about", "The point to turn about, in LDU; the centre of the box around the placements' shapes when left out.", False),
+        args.vector_param("about", "The point to turn about, in LDU; the last placement's kept pivot, or else its own pivot, when left out.", False),
     ),
 )
 def rotate(doc, axis: str | None = None, quarter_turns: int | None = None, ids: list | None = None, about: list | None = None, angle: float | None = None, axis_vector: list | None = None) -> dict:
