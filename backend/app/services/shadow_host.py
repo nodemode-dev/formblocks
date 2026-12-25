@@ -171,6 +171,7 @@ def _install(archive: Path, **how) -> bool:
     holds no shadow library."""
     target = fetched_folder()
     staging, old = target.with_name("staging"), target.with_name("previous")
+    _restore_previous()
     for left in (staging, old):
         shutil.rmtree(left, ignore_errors=True)
     try:
@@ -189,8 +190,20 @@ def _install(archive: Path, **how) -> bool:
             _HELD.update(folder=None, library=None)
         return True
     finally:
-        for left in (staging, old):
-            shutil.rmtree(left, ignore_errors=True)
+        shutil.rmtree(staging, ignore_errors=True)
+        # With nothing at the target, the previous folder is the only copy.
+        if target.exists():
+            shutil.rmtree(old, ignore_errors=True)
+
+
+def _restore_previous() -> None:
+    target = fetched_folder()
+    old = target.with_name("previous")
+    if old.is_dir() and not target.exists():
+        try:
+            old.rename(target)
+        except OSError:
+            pass
 
 
 def add_archive(data: bytes) -> dict:
