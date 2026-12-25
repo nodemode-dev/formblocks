@@ -54,7 +54,6 @@ class ExportAsk extends Dialog {
 }
 
 let asker: ExportAsk | null = null;
-let syncing = false;
 
 function suggested(): string {
   const path = docStore.state.path;
@@ -96,10 +95,11 @@ export async function sendToFormShot(): Promise<void> {
 }
 
 async function toggleSync(): Promise<void> {
-  const want = !syncing;
+  const status = await runFor('formshot.status');
+  if (!status) return;
+  const want = !(status.result as { sync: { on: boolean } }).sync.on;
   const answer = await runFor('formshot.send', { open: want, sync: want });
   if (!answer) return;
-  syncing = want;
   notice(want ? T.syncOn : T.syncOff, 'ok');
 }
 

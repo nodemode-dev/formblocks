@@ -116,6 +116,8 @@ def _send(doc, open_app: bool) -> dict:
 def formshot_send(doc, open=None, sync=None) -> dict:
     from app.services import formshot_link
 
+    if sync is False and open is False:
+        return {"sync": formshot_link.set_sync(False, None)}
     sent = _send(doc, open is not False)
     if sync is not None:
 
