@@ -44,12 +44,29 @@ def archive_path(data_dir: Path) -> Path:
     return Path(data_dir).joinpath(*ARCHIVE)
 
 
+def restore_old(data_dir: Path) -> None:
+    folder = Path(data_dir) / "library"
+    final = managed_folder(Path(data_dir))
+    if final.exists() or not folder.is_dir():
+        return
+    for path in folder.iterdir():
+        if path.name.startswith("old-") and not path.is_symlink() and check_folder(path).complete:
+            try:
+                os.replace(path, final)
+            except OSError:
+                pass
+            return
+
+
 def clean_leftovers(data_dir: Path) -> None:
     folder = Path(data_dir) / "library"
     if not folder.is_dir():
         return
+    restore_old(data_dir)
+    # Without a library in place, an old- folder may be the only copy.
+    keep = () if managed_folder(Path(data_dir)).exists() else ("old-",)
     for path in folder.iterdir():
-        if path.is_dir() and not path.is_symlink() and path.name.startswith(("staging-", "old-")):
+        if path.is_dir() and not path.is_symlink() and path.name.startswith(("staging-", "old-")) and not path.name.startswith(keep):
             shutil.rmtree(path, ignore_errors=True)
 
 
@@ -57,6 +74,32 @@ def _stage(progress: StageProgress | None, name: str) -> Callable[[int, int | No
     if progress is None:
         return None
     return lambda done, total: progress(name, done, total)
+
+
+def _rename(source: Path, target: Path) -> None:
+    for attempt in range(5):
+        try:
+            os.replace(source, target)
+            return
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(0.25)
+
+
+def _swap(staging: Path, final: Path, old: Path) -> None:
+    try:
+        if final.exists():
+            _rename(final, old)
+        _rename(staging, final)
+    except OSError as err:
+        if old.exists() and not final.exists():
+            try:
+                _rename(old, final)
+            except OSError:
+                pass
+        shutil.rmtree(staging, ignore_errors=True)
+        raise FetchError(f"the new library could not be put in place, so the library was not updated: {err.strerror or err}. Close any program that is reading the library folder and fetch again.") from None
 
 
 def install_archive(
@@ -88,9 +131,7 @@ def install_archive(
         raise
     final = managed_folder(Path(data_dir))
     old = library / f"old-{uuid.uuid4().hex[:12]}"
-    if final.exists():
-        os.replace(final, old)
-    os.replace(staging, final)
+    _swap(staging, final, old)
     shutil.rmtree(old, ignore_errors=True)
     manifest = Manifest(
         url=url,
