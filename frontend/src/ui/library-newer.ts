@@ -14,7 +14,7 @@ export function stageText(p: Progress): string {
 
 /** The consent, fetch and progress for Preferences, hidden until a check finds a newer library. */
 export function newerLibrary(): { node: HTMLElement; offer: (on: boolean) => void } {
-  const node = el(`<div hidden>
+  const node = el(`<div class="ui-pref-newer" hidden>
 <dl class="ui-card-facts"><dt>${T.from}</dt><dd class="ui-library-address"></dd><dt>${T.size}</dt><dd class="ui-library-size"></dd><dt>${T.licence}</dt><dd class="ui-library-licence"></dd></dl>
 <p class="ui-card-consent"></p>
 <div class="ui-card-row">
