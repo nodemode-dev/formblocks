@@ -2,6 +2,13 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The menus have an order of their own · 0.36.0 (src/ui/menu-order.ts, src/ui/menu.ts, src/ui/native-menu.ts, src/ui/strings.ts, src/styles/menu.css)
+
+- A menu listed its commands in the order their files are loaded. File began with Export Favourites, and Edit was 63 rows long with Undo near the end. The order is now a table that names command ids; a command the table does not know is still shown, at the end, by family as before.
+- Long families fold in place instead of opening a second menu beside the first: a flyout needs a pointer that can hover and room beside the menu, and a phone has neither. Folds stay open together, because closing one above the pointer moves the row that was just pressed.
+- The names of the folds are words the window already had, so every language has them.
+- The macOS menu bar is made from the same rows, with rules and submenus. It was not run on a Mac.
+
 ## A WebView from 2023 draws every list and button · 0.36.0 (src/styles/shell.css, tree.css, steps.css, partslist.css, details.css, src/ui/palette/colour-palette.css)
 
 - Android 14 ships WebView 113 and a tablet keeps it until its owner updates it. In 113 the whole window was read beside a current browser, all four workspaces, and three things were wrong.

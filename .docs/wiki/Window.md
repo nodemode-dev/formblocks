@@ -6,7 +6,7 @@ This page is the map of the window: what is where, and which page says more. Eve
 
 From left to right:
 
-- **The menus:** File, Edit, View, Select, Model, Step, Window and Help, each with its commands and their keys. F10 opens the first one, and letters you type in an open menu jump to a row. On a Mac, in the desktop app, they are in the menu bar at the top of the screen.
+- **The menus:** File, Edit, View, Select, Model, Step, Window and Help, each with its commands and their keys. A row with a small arrow, such as Move or Turn in Edit, unfolds more commands under itself. F10 opens the first menu, and letters you type in an open menu jump to a row. On a Mac, in the desktop app, they are in the menu bar at the top of the screen.
 - **New**, **Open** and **Save**, then Undo and Redo.
 - **The workspaces:** **Build**, **Scene**, **Animate** and **Manual**. The small arrow after them has your own workspaces and what shows on the view.
 - **Share:** everything you can make from the model · see [[Manual-Manuals-Pictures-and-Play]].

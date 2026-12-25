@@ -43,6 +43,7 @@ export const S = {
   keyMod: { mac: 'Cmd', other: 'Ctrl' },
   keyAlt: { mac: 'Option', other: 'Alt' },
   group: { file: 'File', edit: 'Edit', view: 'View', select: 'Select', model: 'Model', step: 'Step', window: 'Window', help: 'Help' },
+  folds: { tools: 'Tools', move: 'Move', turn: 'Turn', build: 'Build Tools', cube: 'View cube', layout: 'Layout', display: 'Display', grid: 'Grid', rules: 'Building rules', cameras: 'Cameras', size: 'Interface size', workspaces: 'Workspaces', tabs: 'Tabs', agents: 'More agents' },
   cmd: {
     searchParts: { title: 'Search Parts', summary: 'Put the cursor in the parts palette\'s search box.' },
   },
