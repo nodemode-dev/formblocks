@@ -4,7 +4,8 @@ import os
 import re
 from pathlib import Path
 
-from app.ldraw import new_model_file, parse_text, part_model_file, read_header, read_model_file
+from app.ldraw import ModelFile, Submodel, new_model_file, normalise_name, parse_text, part_model_file, read_header, read_model_file
+from app.library.resolve import DirectoryCache, is_absolute, split_reference
 
 from . import convert
 from .model import Model
@@ -79,10 +80,69 @@ def read(path: Path, field: str = "path", large: bool = True) -> tuple[Model, di
             model, info = convert.from_model_file(source, path.stem + ".ldr")
             info["part"] = inside or path.name
             return model, info
-    model, info = convert.from_model_file(read_model_file(data), path.stem + ".ldr" if kind == "fblk" else path.name)
+    source = read_model_file(data)
+    brought, unread = _bring_in(source, path, data, field, large) if kind in ("ldr", "mpd") else ([], [])
+    model, info = convert.from_model_file(source, path.stem + ".ldr" if kind == "fblk" else path.name)
     if model.meta["main"] is None:
         raise FileProblem("%s holds no model: there is no LDraw model in %s." % (field, path.name))
+    if brought:
+        info["issues"].insert(0, "Brought in from beside the model: %s." % ", ".join(brought))
+    info["issues"] += unread
     return model, info
+
+
+def _bring_in(source: ModelFile, path: Path, data: bytes, field: str, large: bool) -> tuple[list[str], list[str]]:
+    main = source.main
+    if main is None:
+        return [], []
+    folder = path.parent.resolve()
+    cache = DirectoryCache()
+    seen = {normalise_name(p.name) for p in source.parts if p.name is not None} | {normalise_name(path.name)}
+    waiting = list(source.submodels)
+    total, lines = len(data), len(PART_LINE.findall(data))
+    brought: list[str] = []
+    unread: list[str] = []
+    while waiting:
+        for _, _, ref in waiting.pop(0).block.placements():
+            key = normalise_name(ref.name)
+            if key in seen or not key.endswith((".ldr", ".mpd")):
+                continue
+            seen.add(key)
+            names = split_reference(ref.name)
+            if is_absolute(ref.name) or ".." in names:
+                continue
+            found = cache.find(folder, names)
+            # A link must not lead the read out of the model's folder.
+            if found is None or not found.resolve().is_relative_to(folder):
+                continue
+            try:
+                extra = _read_bytes(found, field)
+            except FileProblem as err:
+                unread.append(str(err))
+                continue
+            total += len(extra)
+            lines += len(PART_LINE.findall(extra))
+            if total > LARGEST:
+                raise FileProblem("%s and the files it uses are larger than %d MB together, which is more than a model holds, so it was not opened." % (field, LARGEST // (1024 * 1024)))
+            if not large and lines > MOST_PLACEMENTS:
+                raise FileProblem("%s and the files it uses hold more than the %s part lines that open quickly: opening may take minutes and much of this computer's memory. It was not opened yet; open it again with large true to open it anyway." % (field, f"{MOST_PLACEMENTS:,}"))
+            other = read_model_file(extra)
+            if other.main is None:
+                continue
+            if source.main.name is None:
+                source.main.name = path.name
+            other.main.name = ref.name
+            added = [other.main]
+            for part in other.parts:
+                if part is not other.main and part.name is not None and normalise_name(part.name) not in seen:
+                    seen.add(normalise_name(part.name))
+                    added.append(part)
+            source.parts += added
+            source.issues += other.issues
+            source.was_mpd = True
+            waiting += [p for p in added if isinstance(p, Submodel)]
+            brought.append(ref.name)
+    return brought, unread
 
 
 def blank() -> Model:
