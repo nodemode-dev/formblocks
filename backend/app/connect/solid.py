@@ -148,12 +148,13 @@ def _entry(name: str) -> str:
 
 
 class SolidStore:
-    def __init__(self, triangles: Triangles, folder: Path | None = None, key: Callable[[], str] = lambda: "", limit: int = 512) -> None:
+    def __init__(self, triangles: Triangles, folder: Path | None = None, key: Callable[[], str] = lambda: "", limit: int = 512, fresh: Callable[[], object] = lambda: None) -> None:
         self.triangles = triangles
         self.folder = folder
         self.key = key
         self.limit = limit
-        self._memory: OrderedDict[tuple[str, str], Solid | None] = OrderedDict()
+        self.fresh = fresh
+        self._memory: OrderedDict[tuple[str, object, str], Solid | None] = OrderedDict()
         self._lock = threading.Lock()
 
     def _path(self, key: str, name: str) -> Path | None:
@@ -188,21 +189,25 @@ class SolidStore:
     def get(self, name: str) -> Solid | None:
         try:
             key = self.key()
+            memo = (key, self.fresh(), name.lower())
         except Exception:
             return None
-        memo = (key, name.lower())
         with self._lock:
             if memo in self._memory:
                 self._memory.move_to_end(memo)
                 return self._memory[memo]
-        path = self._path(key, name)
-        found = self._read(path)
-        if found is None:
-            try:
-                made = self.triangles(name)
-            except Exception:
-                made = None
-            if made is not None:
+        try:
+            made = self.triangles(name)
+        except Exception:
+            made = None
+        found = None
+        if made is not None:
+            path = self._path(key, name)
+            if path is not None:
+                digest = hashlib.sha256(made[0].tobytes() + made[1].tobytes()).hexdigest()[:12]
+                path = path.with_name(f"{path.stem}-{digest}.npz")
+            found = self._read(path)
+            if found is None:
                 found = voxelise(*made)
                 self._write(path, found)
         with self._lock:
@@ -238,7 +243,7 @@ def for_library(library, data_dir: Path | None) -> SolidStore:
         return library_key(library, library.require())
 
     folder = Path(data_dir).joinpath(*FOLDER) if data_dir is not None else None
-    return SolidStore(triangles, folder, key)
+    return SolidStore(triangles, folder, key, fresh=library.resolver)
 
 
 def _matrix(pose: Pose) -> tuple[np.ndarray, np.ndarray]:

@@ -55,6 +55,7 @@ class ConnectService:
         self._resolver: Resolver | None = None
         self._walker: Walker | None = None
         self._key: str | None = None
+        self._generation = 0
         self.shadow: ShadowLibrary | None = None
 
     def overrides(self) -> Overrides:
@@ -125,11 +126,12 @@ class ConnectService:
                 self._resolver = resolver
                 self._walker = Walker(FileSource(locate), self.registry, self._lookup)
                 self._key = self._library_key(resolver.library, resolver)
+                self._generation += 1
             assert self._key is not None
             return self._walker, self._key
 
     def library_key(self) -> str:
-        key = self.walker()[1]
+        key = f"{self.walker()[1]}-{self._generation}"
         return key if self.shadow is None else f"{key}-shadow-{self.shadow.stamp}"
 
     def use_shadow(self, shadow: ShadowLibrary | None) -> None:
@@ -148,12 +150,12 @@ class ConnectService:
         shadow = self.shadow if self.shadow is not None and self.shadow.covers(reference) else None
         if shadow is not None:
             key = f"{key}-shadow-{shadow.stamp}"
-        found = self.cache.get(key, reference, overrides, versions)
+        found = self.cache.get(key, reference, overrides, versions, walker.source.locate)
         if found is not None:
             return found
         derivation = derive(walker, self.registry, reference, overrides, shadow)
         if derivation.info.found:
-            self.cache.put(key, derivation.info, derivation.visited, versions)
+            self.cache.put(key, derivation.info, derivation.visited, versions, derivation.files)
         return derivation.info
 
     def connectors(self, part: str) -> list[Connector]:

@@ -31,9 +31,19 @@ class FileData:
     refs: list[tuple[str, Pose]]
     description: str
     release: str | None
+    stamp: tuple[int, int] = (0, 0)
+
+
+def stamp_of(path: Path) -> tuple[int, int]:
+    try:
+        info = path.stat()
+    except OSError:
+        return (-1, -1)
+    return (info.st_size, info.st_mtime_ns)
 
 
 def read_file(reference: str, path: Path) -> FileData:
+    stamp = stamp_of(path)
     records = parse_text(path.read_bytes())
     triangles: list[Tri] = []
     refs: list[tuple[str, Pose]] = []
@@ -49,7 +59,7 @@ def read_file(reference: str, path: Path) -> FileData:
             refs.append((record.name, Pose.from_ldraw(record.position, record.matrix)))
     header = read_header(records)
     release = header.ldraw_org.release_name if header.ldraw_org is not None else None
-    return FileData(normalise_reference(reference), path, triangles, refs, header.description, release)
+    return FileData(normalise_reference(reference), path, triangles, refs, header.description, release, stamp)
 
 
 class FileSource:
@@ -63,12 +73,17 @@ class FileSource:
         with self._lock:
             self._files.clear()
 
+    def locate(self, reference: str) -> Path | None:
+        return self._locate(reference)
+
     def get(self, reference: str) -> FileData | None:
         key = normalise_reference(reference)
         with self._lock:
             if key in self._files:
                 self._files.move_to_end(key)
-                return self._files[key]
+                held = self._files[key]
+                if held is None or stamp_of(held.path) == held.stamp:
+                    return held
         path = self._locate(reference)
         data = None
         if path is not None:
@@ -103,6 +118,7 @@ class WalkResult:
     found: bool = True
     description: str = ""
     release: str | None = None
+    files: dict[str, tuple[str, int, int]] = field(default_factory=dict)
 
 
 def _place(m: Pose, t: Tri) -> Tri:
@@ -132,6 +148,7 @@ class Walker:
         result.description = data.description
         result.release = data.release
         result.visited[data.reference] = ""
+        result.files[data.reference] = (str(data.path), *data.stamp)
         collected: list[Connector] = []
         self._visit(data, Pose(), True, True, (data.reference,), result, collected, with_mesh)
         result.connectors = merge(collected)
@@ -189,5 +206,6 @@ class Walker:
                 if normal not in result.missing:
                     result.missing.append(normal)
                 continue
+            result.files[child.reference] = (str(child.path), *child.stamp)
             child_body = body and all(kind.body for kind in claimants)
             self._visit(child, child_pose, child_collecting, child_body, (*stack, normal), result, collected, with_mesh)
