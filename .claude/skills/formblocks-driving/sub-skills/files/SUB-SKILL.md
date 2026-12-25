@@ -22,7 +22,7 @@ A saved file holds references to parts (`3001.dat`), never a part's own lines. F
 | --- | --- | --- | --- |
 | `model.new` | file | `discard` | Starts a new model named Untitled with one empty step and a new history. |
 | `model.open` | file | `path`, `discard` | Opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file. |
-| `model.save` | file | none | Saves to the `.fblk` the model came from. A model never saved, or opened from an LDraw file, has none: use `model.save_as`. |
+| `model.save` | file | none | Saves to the `.fblk` the model came from. A model never saved, or opened from an LDraw file, has none: use `model.save_as`. Refused when something else changed that file since it was opened or last saved: tell the person, and save under a new name with `model.save_as`. |
 | `model.save_as` | file | `path` | `.fblk` saves the project and makes it the model's file; `.ldr` or `.mpd` exports LDraw and leaves the model's file as it was. Any other ending is refused. |
 | `model.insert` | change | `path`, `position`, `submodel` | Brings another `.ldr`, `.mpd` or `.fblk` in as new submodels and places one use of its main model (at `position`, or the origin). |
 | `model.recent` | read | none | The last ten files opened or saved, newest first, each with whether it still exists. |
@@ -61,12 +61,13 @@ File commands sent from outside the window wait for the person, like changes (`s
 ## Opening files from elsewhere
 
 - An `.ldr` or `.mpd` from another LDraw program opens with every part reference, submodel and step. Lines FormBlocks does not use (comments, unknown commands) are kept in place and written back.
+- Other `.ldr` and `.mpd` files that the model uses are brought in as submodels when they lie in its folder or below it, and the first issue names them. Shapes drawn inside a file itself (line types 2 to 5) are kept but not drawn, exported or counted, and an issue says which block holds them.
 - `model.open` answers `issueCount` and the first issues; `model.report` lists them all. A file that is not UTF-8 is read as code page 1252.
 - A part the library does not have is kept, drawn as a warning box and saved unchanged.
-- A file over 64 MB is refused before it is read. A file with more than 25,000 part lines (every submodel counted) is answered with a sentence that says how many it holds and that opening may take minutes and much memory; the open model stays as it was until you ask again with `large: true`. Ask the person before you do: the window offers them Open anyway or Cancel for the same file.
+- A file over 64 MB is refused before it is read. A file with more than 25,000 part lines (every submodel and every file it brings in counted) is answered with a sentence that says how many it holds and that opening may take minutes and much memory; the open model stays as it was until you ask again with `large: true`. Ask the person before you do: the window offers them Open anyway or Cancel for the same file.
 - An empty file opens as an empty model named after the file. A submodel that uses itself opens, with the closing use kept as a marked box and named in `model.report`.
 - Every refusal names the file and says what to do next. A path that is not there says it may have been moved or deleted; ask the person for the right path.
-- The hide tool's hidden parts, the camera, the plan and the parts bin are kept in a `.fblk` and left out of an exported `.ldr` or `.mpd`. Cameras, lights, scene settings, animations, camera paths and the manual's layout are written into all three.
+- Which parts are hidden, the camera, the plan and the parts bin are kept in a `.fblk` and left out of an exported `.ldr` or `.mpd`; the hidden parts themselves are written there like all others. Cameras, lights, scene settings, animations, camera paths and the manual's layout are written into all three.
 
 ## After saving
 

@@ -21,7 +21,8 @@ A model names its parts by number and does not hold the parts themselves, so the
 
 - **New** (Ctrl+N), **Open** (Ctrl+O) and **Save** (Ctrl+S) stand at the left of the top bar. **Save As...** (Ctrl+Shift+S) is in the File menu.
 - A dot after the model's name means that something is not saved yet. Closing the model asks **Save**, **Discard** or **Cancel**.
-- In the desktop app, drop files on the window to open them.
+- **Save** does not write over a file that something else changed since you opened it. It says so and offers **Save As**, which asks before it replaces a file.
+- An `.ldr` or `.mpd` that uses other model files opens together with them when they lie in its folder.
 - After every save, FormBlocks says the name of the file and where it is.
 
 On a tablet or phone · see [[Manual-Android]] and [[Manual-iPhone-and-iPad]].

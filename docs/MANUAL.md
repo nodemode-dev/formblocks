@@ -615,16 +615,16 @@ Animations and paths are saved in `.fblk`, `.ldr` and `.mpd`; other LDraw progra
 
 - **`.ldr`** is an LDraw model: plain text, one line for each part (its colour number, its place and turn, and its part file), with `0 STEP` between steps. Every LDraw program opens it.
 - **`.mpd`** is the same format holding several models in one file, one `0 FILE` section for the main model and one for each submodel.
-- **`.fblk`** is FormBlocks' project file. It is the same LDraw text, so other programs can still read the model, plus a few lines beginning `0 !FORMBLOCKS` that other programs skip. Keep your work in `.fblk`; save as `.ldr` or `.mpd` when you want to give the model to another program. Those two keep step names, pivots, cameras, lights, scene settings, animations, camera paths and the look of the manual too, in the same kind of line; what they leave out is hidden parts, the library update, the snap and grid step, the step shown, the plan and the parts bin.
+- **`.fblk`** is FormBlocks' project file. It is the same LDraw text, so other programs can still read the model, plus a few lines beginning `0 !FORMBLOCKS` that other programs skip. Keep your work in `.fblk`; save as `.ldr` or `.mpd` when you want to give the model to another program. Those two keep step names, pivots, cameras, lights, scene settings, animations, camera paths and the look of the manual too, in the same kind of line; what they leave out is which parts are hidden (the parts themselves are written like all others), the library update, the snap and grid step, the step shown, the plan and the parts bin.
 
 A model never contains a library part's own lines: it refers to `3001.dat` by name, and the file that holds the shape is in the parts library. Opening a file whose parts are not in your library still works; those parts are marked **Not in this library** in the lists.
 
 ### New, open, save
 
 - **New Model** (Ctrl+N) starts a model called Untitled with one empty step.
-- **Open...** (Ctrl+O) opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file. A small box asks for its full path and lists your **recent files** under it; the start card lists them too. A `.dat` file, which is a single part, opens as a new model holding one of that part.
-- **Save** (Ctrl+S) writes to the file the model came from when it is a `.fblk`. A model that was never saved, or that came from an LDraw file, asks where first.
-- **Save As...** (Ctrl+Shift+S) asks for a path. The box starts with the path of the file the model came from, already selected, so typing replaces it. A path ending in `.fblk` is the project file; one ending in `.ldr` or `.mpd` writes LDraw. After saving, the status bar says the name of the file and where it is.
+- **Open...** (Ctrl+O) opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file. A small box asks for its full path and lists your **recent files** under it; the start card lists them too. A `.dat` file, which is a single part, opens as a new model holding one of that part. When an `.ldr` or `.mpd` uses other model files in its folder, those come in as submodels and the message names them. A file that is already open in a tab is not opened twice: its tab is shown.
+- **Save** (Ctrl+S) writes to the file the model came from when it is a `.fblk`. A model that was never saved, or that came from an LDraw file, asks where first. When something else has changed the file since you opened or last saved it, Save writes nothing, says so and opens **Save As**, where you replace the file or keep both.
+- **Save As...** (Ctrl+Shift+S) asks for a path. The box starts with the path of the file the model came from, already selected, so typing replaces it. A path ending in `.fblk` is the project file; one ending in `.ldr` or `.mpd` writes LDraw. When a file of that name is already there, FormBlocks asks before it is replaced, here and wherever else you type the path of a file to write. After saving, the status bar says the name of the file and where it is.
 - A dot after the model's name in the top bar means unsaved changes. Starting a new model or opening another one with unsaved changes asks **Save**, **Discard** or **Cancel**.
 
 The engine keeps the open model, so reloading the window shows the same model and the same selection. That is not a save: nothing is written to your file until you save.
@@ -633,7 +633,7 @@ The engine keeps the open model, so reloading the window shows the same model an
 
 Every refusal is one sentence that names the file, says what to do next, and leaves the open model and the file on disk as they were. A file of more than 64 MB is refused before it is read.
 A path that is not there is refused with "path names no file ... It may have been moved or deleted; choose it again where it is now."
-A file with more than 25,000 part lines (every submodel counted) is not refused but asked about: before it is read the window says how many lines it holds, that opening it may take minutes and much of the computer's memory and that the view may be slow, and offers **Open anyway** or **Cancel**, and Cancel leaves the open model as it was.
+A file with more than 25,000 part lines (every submodel and every file it brings in counted) is not refused but asked about: before it is read the window says how many lines it holds, that opening it may take minutes and much of the computer's memory and that the view may be slow, and offers **Open anyway** or **Cancel**, and Cancel leaves the open model as it was.
 From the command line or an agent, `model.open` answers that sentence ("path holds 25,001 part lines, more than the 25,000 that open quickly ... open it again with large true to open it anyway.") until it is asked again with `large` true.
 An empty file opens as an empty model named after the file.
 A file that is not UTF-8 is read as code page 1252 and saved as UTF-8, and a message says that it is written in an old text format.
