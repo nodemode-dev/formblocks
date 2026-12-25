@@ -9,7 +9,7 @@ Why the window is the way it is. Newest entry first.
 
 ## A tablet with a pen counts as a finger too · 0.36.0 (src/view/touch-hub.ts, src/ui/android.ts, src/view/scene-lights.ts)
 
-- Found on the emulated tablet: a screen that also takes a pen, as many Samsung tablets and phones do, tells Android it is a touch screen and a stylus, and the WebView then answers `pointer: fine`, the same as for a mouse. All that is made for fingers hung on `(pointer: coarse)`, so on such a device there was no stick, no round keys, and every control had its small size.
+- Found on the emulated tablet: its screen tells Android it takes a finger and a stylus, and the WebView then answers `pointer: fine`, the same as for a mouse. A real tablet or phone with a pen can say the same. All that is made for fingers hung on `(pointer: coarse)`, so on such a device there was no stick, no round keys, and every control had its small size.
 - The app itself knows better: it calls the window a tablet or a phone unless a real mouse or trackpad is there. `coarse()` asks that first.
 - The style rules stay written as `@media (pointer: coarse)`, which is right for browsers and for iPad. On a tablet or phone `fitFinger` rewrites the condition of those rules before the window is drawn, and again when a mouse comes or goes. A second copy of 35 blocks under an attribute would have to be kept equal by hand.
 
