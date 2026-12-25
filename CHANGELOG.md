@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.36.0 · 2026-12-25
+
+The thirty-sixth version brings FormBlocks to iPhone and iPad for people who build it themselves, speaks every language again, and has a user manual that answers what you want to do. It is the one release that carries everything since 0.30.0.
+
+Added
+
+- **iPhone and iPad:** an app you build with a Mac, Xcode and your own Apple Account, from this repository. `./formblocks ios` puts it together and `docs/ios/BUILD.md` explains every step. The engine runs on the device, keys go into the Keychain, exports show in the Files app, and videos are saved as MP4. It is not signed, not in the App Store, and it has not been compiled or run on a device yet.
+- **A user manual by task:** pages for building, workspaces, animations, light and cameras, building manuals, phones and tablets, with today's names and places. The developer pages in the wiki cover the same ground from the inside.
+- **Every language again:** all texts since 0.30.0 in the 29 translations, with the names of animation types, presets and manual styles.
+- **Agent skill packs:** the driving, manual and harness packs cover workspaces, light, cameras, animations, camera paths, manual pages and the panel system.
+
+Changed
+
+- The menus start with what is used most: Undo and the clipboard in Edit, New and Open in File. Move, Turn, Build Tools, Display, Grid, Cameras and other long families unfold under one row.
+- An agent program from outside can write pictures, videos and manuals only as new files, in the open model's folder, the agent folder or a folder you granted. Installing manual templates asks every time.
+- `play.start` and `workspace.show` say so when no window is open, in place of doing nothing.
+- The screen of an iPhone or iPad stays on while a video is recorded or a picture is rendered.
+
+Fixed
+
+- A tablet or phone whose screen also takes a pen gets the stick, the round keys and the finger sized controls. Until now it was taken for a computer with a mouse.
+- With the agent dock open, the field you type in no longer lies behind it when the keyboard of a tablet comes up.
+- An Android device whose WebView was never updated shows the colours, the model tree, the steps, the parts list and Details. They were empty there, and page pictures were cut off.
+- Android keeps the letters of a file name in any script.
+- A phone held sideways has a 3D view in every workspace, and the cube, the selection bar and Play Build's bar stand clear of each other.
+- Delete and the arrow keys no longer reach the model while buttons are being arranged.
+- A model with a damaged manual line opens, and an animation type with a damaged id is refused in words.
+- On a tablet or phone every button, tab, colour, list row and field is at least 36 pixels, and none covers another; only the model tabs and the status bar are a little lower on a phone held sideways. Share and Building Rules no longer print their rows over each other on Android.
+- The manual's styles and the animation library no longer push what is under them when they arrive.
+
 ## v0.35.0 · 2026-12-24
 
 The thirty-fifth version makes FormBlocks easier to start with and yours to arrange: a first build guide, a bar for what is selected, panels and workspaces of your own, and buttons over the view that you can move.
