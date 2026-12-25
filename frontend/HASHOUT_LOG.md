@@ -2,6 +2,11 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The dock steps aside while a panel is typed in · 0.36.0 (src/styles/dock-tokens.css, src/ui/palette/state-box.css)
+
+- Seen on the emulated tablet: with the dock open, Android's keyboard leaves 350 px, and the dock took all that was left under the tabs, so the field being typed in lay behind it. In a window up to 480 px high the dock now has no height while a field of a side panel has the cursor, and comes back when it has not.
+- The sentence of an empty parts list ran into the line at the panel's foot when the panel was short. It is cut at the panel's edge.
+
 ## A tablet with a pen counts as a finger too · 0.36.0 (src/view/touch-hub.ts, src/ui/android.ts, src/view/scene-lights.ts)
 
 - Found on the emulated tablet: a screen that also takes a pen, as many Samsung tablets and phones do, tells Android it is a touch screen and a stylus, and the WebView then answers `pointer: fine`, the same as for a mouse. All that is made for fingers hung on `(pointer: coarse)`, so on such a device there was no stick, no round keys, and every control had its small size.
