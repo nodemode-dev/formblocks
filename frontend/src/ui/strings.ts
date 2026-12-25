@@ -374,6 +374,7 @@ export const S = {
       lost: 'Documents/FormBlocks is chosen, but FormBlocks no longer has All files access, so it uses its own folder. Allow it again in Android\'s settings, or turn this off.',
       failed: 'The copy stopped: {why}',
       skipped: '{n} files could not be read and were left out.',
+      kept: 'The folder they came from is kept, so nothing is deleted.',
     },
   },
   about: {

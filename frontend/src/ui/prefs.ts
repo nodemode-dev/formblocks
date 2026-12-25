@@ -790,7 +790,7 @@ class Preferences extends Dialog {
       else if (j.outcome === 'failed') text = fill(P.failed, { why: j.error });
       else if (s.chosen !== s.in_use && on) text = movedNow ? fill(P.next, { folder: s.documents }) : P.lost;
       else if (s.chosen !== s.in_use) text = fill(P.back, { folder: s.documents });
-      if (!j.running && j.skipped > 0) text = `${text} ${fill(P.skipped, { n: String(j.skipped) })}`;
+      if (!j.running && j.skipped > 0) text = `${text} ${fill(P.skipped, { n: String(j.skipped) })} ${P.kept}`;
       setText(where, text);
       window.clearTimeout(timer);
       if (j.running) timer = window.setTimeout(refresh, 1000);

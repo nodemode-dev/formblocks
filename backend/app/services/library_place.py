@@ -158,7 +158,7 @@ def _copy_run(source: Path, target: Path, place: str, files: list[tuple[Path, in
                     _JOB.update(done=done, skipped=skipped)
                 publish({"type": "library-place", "stage": "copy", "done": done, "total": len(files)})
         data = config.data_dir()
-        _keep(data, {"place": place, "left": str(source) if source == data and place == "documents" else None})
+        _keep(data, {"place": place, "left": str(source) if source == data and place == "documents" and not skipped else None})
     except OSError as exc:
         log.exception("copying the library to %s failed", target)
         outcome, error = "failed", str(exc) or exc.__class__.__name__
