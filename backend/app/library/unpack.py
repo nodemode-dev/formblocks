@@ -5,6 +5,7 @@ import re
 import stat
 import threading
 import zipfile
+import zlib
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -133,7 +134,7 @@ def unpack(
                             if size > item.info.file_size or size > limits.file_bytes or written > limits.total_bytes:
                                 raise UnsafeArchive(f"an entry holds more than it declares: {item.info.filename}")
                             sink.write(block)
-                except (zipfile.BadZipFile, zipfile.LargeZipFile, NotImplementedError, EOFError) as error:
+                except (zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error, RuntimeError, NotImplementedError, EOFError) as error:
                     raise UnsafeArchive(f"an entry cannot be read: {item.info.filename}: {error}") from error
             if progress is not None and (count % 1000 == 0 or count == total):
                 progress(count, total)
