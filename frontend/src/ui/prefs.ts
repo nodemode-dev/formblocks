@@ -20,7 +20,7 @@ import { icon } from './icons';
 import { workspacePage } from './my-panels/prefs-page';
 import { MP } from './my-panels/strings';
 import { refreshShapes } from './model-view';
-import { newerLibrary } from './library-card';
+import { newerLibrary } from './library-newer';
 import { notice, noticeError } from './notice';
 import { keepHolding, setKeepHolding } from './placing';
 import { roving, settleRoving } from './roving';
