@@ -4,7 +4,7 @@ body { background: var(--bg-primary); color: var(--text-primary); font-family: v
 #app { height: 100%; }
 #overlay-root { position: fixed; inset: 0; z-index: var(--z-menu); pointer-events: none; }
 #overlay-root > * { pointer-events: auto; }
-button { font: inherit; }
+button { align-items: normal; font: inherit; }
 
 .ui-app {
   --ui-dock-h: 0px;

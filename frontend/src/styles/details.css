@@ -8,7 +8,8 @@
 .ui-details-unit { color: var(--text-muted); font-size: var(--fs-11); }
 .ui-details input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
 .ui-details input[type="number"]::-webkit-inner-spin-button, .ui-details input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
-.ui-details-body { grid-area: 1 / 1 / 2 / 2; display: grid; grid-auto-rows: var(--details-row-h); align-content: start; height: round(down, 100%, var(--details-row-h)); min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-gutter: stable; }
+.ui-details-body { grid-area: 1 / 1 / 2 / 2; display: grid; grid-auto-rows: var(--details-row-h); align-content: start; height: 100%; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-gutter: stable; }
+@supports (height: round(down, 9px, 2px)) { .ui-details-body { height: round(down, 100%, var(--details-row-h)); } }
 .ui-details-row { display: grid; grid-template-columns: calc(var(--num-w) - var(--space-2)) minmax(0, 1fr) var(--ctl-sm); align-items: center; column-gap: var(--space-2); height: var(--details-row-h); font-size: var(--fs-12); scroll-snap-align: start; }
 .ui-details-label { overflow: hidden; color: var(--text-secondary); font-size: var(--fs-11); text-overflow: ellipsis; }
 .ui-details-row[data-topic="colour"] > .ui-details-colour, .ui-details-row[data-topic="height"] > .ui-details-height { grid-column: 2 / -1; }

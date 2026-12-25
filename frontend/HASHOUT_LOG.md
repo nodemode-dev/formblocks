@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A WebView from 2023 draws every list and button · 0.36.0 (src/styles/shell.css, tree.css, steps.css, partslist.css, details.css, src/ui/palette/colour-palette.css)
+
+- Android 14 ships WebView 113 and a tablet keeps it until its owner updates it. In 113 the whole window was read beside a current browser, all four workspaces, and three things were wrong.
+- CSS `round()` came with 125. A `height` made with it is dropped, and a list that has `contain: strict` is then 0 px high: the colours, the model tree, the steps, the parts list and Details were empty. They are now 100% high, and `@supports` gives the browsers that know `round()` the whole rows. A list in an older one can end in half a row.
+- An older engine gives every `button` `align-items: flex-start`, so a button that is a grid did not stretch its children: the page pictures in Manual were 0 px high and Add camera was a 20 px strip. `button` now says `normal`, which is what the newer ones do by themselves, so nothing changes there.
+
 ## The FormDesign line knows its answer before it is drawn · 0.36.0 (src/ui/formdesign-status.ts)
 
 - The line under the manual's buttons grew by 59 px when the engine had looked for FormDesign, and the styles below jumped. The last answer is kept and drawn first; the very first time it is asked for three seconds after the start, before most people open Manual. A kept answer never says that the app is running.
@@ -11,6 +17,7 @@ Why the window is the way it is. Newest entry first.
 - Animation types, presets and manual styles come from the engine in English, which is what an agent reads. `translated` turns them where they arrive, so the library, its search, the timeline and the tooltips have the same word. A type, preset or style a person made is left as it is.
 - Texts put together in code (`3 parts`, `Folder Wheels, 3 parts, open`) never matched a table. They are now sentences with places in them, looked up when they are needed, because the tables are loaded after this file.
 - Two words had one key and two meanings: Manual is a workspace and was the way of ordering steps, now By hand; Window is a menu and was a lighting, now Window light.
+
 ## Two lists no longer push what is under them when they arrive · 0.36.0 (src/ui/manual/styles-box.ts, src/ui/animate/library.ts)
 
 - Seen as layout shifts under 4x throttling, the first time each workspace opens. The manual's styles take their 14 places before the engine names them, so the sections below stay. The animation library showed Hold still alone and then pushed it out by the kinds; it waits for the kinds now.

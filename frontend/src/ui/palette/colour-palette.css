@@ -97,10 +97,14 @@
 
 .cp-scroll {
   align-self: start;
-  height: round(down, 100%, var(--swatch-step));
+  height: 100%;
   padding: 0 var(--space-3);
   overscroll-behavior: contain;
   scroll-snap-type: y mandatory;
+}
+
+@supports (height: round(down, 9px, 2px)) {
+  .cp-scroll { height: round(down, 100%, var(--swatch-step)); }
 }
 
 .cp-mark {
