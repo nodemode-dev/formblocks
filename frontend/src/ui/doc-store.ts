@@ -101,8 +101,9 @@ export class DocStore {
   }
 
   byName(name: string): SubmodelInfo | undefined {
-    const low = name.toLowerCase();
-    for (const s of this.submodels.values()) if (s.name.toLowerCase() === low || s.key.toLowerCase() === low) return s;
+    const fold = (t: string): string => t.trim().replace(/\\/g, '/').toLowerCase();
+    const low = fold(name);
+    for (const s of this.submodels.values()) if (fold(s.name) === low || fold(s.key) === low) return s;
     return undefined;
   }
 

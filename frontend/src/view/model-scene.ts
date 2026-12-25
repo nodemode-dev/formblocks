@@ -96,7 +96,7 @@ export interface PlayState {
   /** The part's outline where it belongs, hidden lines removed, whether or not the part is there: a colour and how solid. */
   outline?: Tint;
 }
-const lower = (s: string): string => s.toLowerCase();
+const lower = (s: string): string => s.trim().replace(/\\/g, '/').toLowerCase();
 
 export class ModelScene {
   readonly root = new THREE.Group();
@@ -158,7 +158,7 @@ export class ModelScene {
     const all: ViewSubmodel[] = [doc.model.main, ...doc.model.submodels];
     for (const sub of all) {
       const entry: Sub = { key: sub.key, name: sub.name, ids: [] };
-      this.subs.set(lower(sub.name), entry);
+      if (!this.subs.has(lower(sub.name))) this.subs.set(lower(sub.name), entry);
       for (const p of sub.placements ?? []) {
         this.placements.set(p.id, p);
         entry.ids.push(p.id);
