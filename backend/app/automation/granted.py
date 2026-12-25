@@ -131,6 +131,6 @@ def refusal(name: str, params) -> str | None:
     if given != given.strip() or ".." in target.parts or not target.is_absolute():
         return "%s of %s must be a full path inside a folder an agent may use: %s." % (field, name, ", ".join(str(f) for f in folders()))
     target = target.resolve()
-    if not _granted(target if field == "folder" else target.parent) and not (name in FILLS and _granted(target.parent)):
+    if not _granted(target if field == "folder" else target.parent):
         return _outside(target, mode)
     return _taken(name, target, params) if mode == "write" else None
