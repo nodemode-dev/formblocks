@@ -48,11 +48,12 @@ def split_steps(records: Sequence[Record]) -> list[Step]:
     current = Step()
     pending: NextPlacement | None = None
     passed_invert = False
+    marked = False
     for record in records:
         if isinstance(record, StepBreak):
             current.closed = True
             steps.append(current)
-            current, pending = Step(), None
+            current, pending, marked = Step(), None, False
             continue
         if isinstance(record, NextPlacement):
             if pending is not None and not passed_invert:
@@ -61,8 +62,8 @@ def split_steps(records: Sequence[Record]) -> list[Step]:
             continue
         if isinstance(record, StepName):
             if current.name is None:
-                current.name = clean_name(record.name)
-            pending = None
+                current.name = clean_name(record.name) or None
+            pending, marked = None, True
             continue
         if isinstance(record, StepCamera):
             if current.camera is None:
@@ -80,7 +81,7 @@ def split_steps(records: Sequence[Record]) -> list[Step]:
         else:
             pending = None
         current.lines.append(record)
-    trailing_blanks = all(isinstance(r, Blank) for r in current.lines) and current.name is None and current.camera is None
+    trailing_blanks = all(isinstance(r, Blank) for r in current.lines) and current.name is None and current.camera is None and not marked
     if not steps or not trailing_blanks:
         steps.append(current)
     return steps
@@ -105,6 +106,8 @@ def join_steps(steps: Sequence[Step], placement_state: bool = True) -> list[Reco
                     else:
                         out.append(line)
             out.append(record)
+        if placement_state and number == last and number > 0 and not step.name and step.camera is None and all(isinstance(r, Blank) for r in step.lines):
+            out.append(StepName(name=""))
         if step.closed or number < last:
             out.append(StepBreak())
     return out
