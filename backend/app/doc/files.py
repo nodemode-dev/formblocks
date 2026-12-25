@@ -61,17 +61,16 @@ def _read_bytes(path: Path, field: str) -> bytes:
         raise FileProblem("%s could not be read: %s." % (field, err.strerror or err))
 
 
-def _not_too_many(data: bytes, path: Path, field: str) -> None:
-    count = len(PART_LINE.findall(data))
+def _not_too_many(count: int, name: str, field: str) -> None:
     if count > MOST_PLACEMENTS:
-        raise FileProblem("%s holds %s part lines, more than the %s that open quickly (%s): opening it may take minutes and much of this computer's memory, and the view may be slow. It was not opened yet; open it again with large true to open it anyway." % (field, f"{count:,}", f"{MOST_PLACEMENTS:,}", path.name))
+        raise FileProblem("%s holds %s part lines, more than the %s that open quickly (%s): opening it may take minutes and much of this computer's memory, and the view may be slow. It was not opened yet; open it again with large true to open it anyway." % (field, f"{count:,}", f"{MOST_PLACEMENTS:,}", name))
 
 
 def read(path: Path, field: str = "path", large: bool = True) -> tuple[Model, dict]:
     kind = kind_of(path, field)
     data = _read_bytes(path, field)
     if not large:
-        _not_too_many(data, path, field)
+        _not_too_many(len(PART_LINE.findall(data)), path.name, field)
     if kind == "dat":
         header = read_header(parse_text(data))
         inside = library_name(path)
@@ -116,7 +115,7 @@ def _bring_in(source: ModelFile, path: Path, data: bytes, field: str, large: boo
             if found is None or not found.resolve().is_relative_to(folder):
                 continue
             try:
-                extra = _read_bytes(found, field)
+                extra = _read_bytes(found, ref.name)
             except FileProblem as err:
                 unread.append(str(err))
                 continue
@@ -124,8 +123,6 @@ def _bring_in(source: ModelFile, path: Path, data: bytes, field: str, large: boo
             lines += len(PART_LINE.findall(extra))
             if total > LARGEST:
                 raise FileProblem("%s and the files it uses are larger than %d MB together, which is more than a model holds, so it was not opened." % (field, LARGEST // (1024 * 1024)))
-            if not large and lines > MOST_PLACEMENTS:
-                raise FileProblem("%s and the files it uses hold more than the %s part lines that open quickly: opening may take minutes and much of this computer's memory. It was not opened yet; open it again with large true to open it anyway." % (field, f"{MOST_PLACEMENTS:,}"))
             other = read_model_file(extra)
             if other.main is None:
                 continue
@@ -142,6 +139,8 @@ def _bring_in(source: ModelFile, path: Path, data: bytes, field: str, large: boo
             source.was_mpd = True
             waiting += [p for p in added if isinstance(p, Submodel)]
             brought.append(ref.name)
+    if not large:
+        _not_too_many(lines, "%s with the files it uses" % path.name, field)
     return brought, unread
 
 
