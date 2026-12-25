@@ -1,6 +1,7 @@
 from app.cmd import args
 from app.cmd.registry import CommandError, Param, command, precheck
 from app.doc import convert, files, recent, views
+from app.doc.document import digest_of
 from app.doc.model import META, PLACE, SUB, key_of, new_placement
 from app.core import config, settings
 from app.ldraw import Snap
@@ -88,7 +89,11 @@ def _write(doc, target, kind: str) -> int:
 def save(doc) -> dict:
     if doc.file is None or doc.file_kind != "fblk":
         raise CommandError("path: the model has no project file yet; use model.save_as with a path ending in .fblk.")
-    size = _write(doc, files.resolve(doc.file), "fblk")
+    target = files.resolve(doc.file)
+    on_disk = digest_of(str(target))
+    if doc.file_digest and on_disk and on_disk != doc.file_digest:
+        raise CommandError("path: %s was changed on disk since this model was opened or last saved, so it was not written over; use Save As to replace it or to keep both." % target.name)
+    size = _write(doc, target, "fblk")
     doc.mark_saved(doc.file, "fblk")
     return _summary(doc) | {"bytes": size}
 

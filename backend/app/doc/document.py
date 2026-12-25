@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 import threading
@@ -22,6 +23,15 @@ def fresh_view(model: Model) -> dict:
     return {"selection": [], "editing": [model.main], "shown": {}}
 
 
+def digest_of(path: str | None) -> str | None:
+    if path is None:
+        return None
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
 class Document:
     def __init__(self, store: Path, tab: str = "1") -> None:
         self.store = store
@@ -33,6 +43,7 @@ class Document:
         self.next_serial = 1
         self.file: str | None = None
         self.file_kind: str | None = None
+        self.file_digest: str | None = None
         self.report: dict = {"issues": [], "encoding": "utf-8"}
         self.history = History()
         self.feed = Feed()
@@ -149,6 +160,7 @@ class Document:
             if show and model.submodel(show["submodel"]) is not None:
                 self.view["shown"][show["submodel"]] = show["step"]
             self.file, self.file_kind = file, kind
+            self.file_digest = digest_of(file)
             self.report = report
             self.history.clear()
             self.serial = self.saved = self._new_serial()
@@ -161,6 +173,7 @@ class Document:
         with self.lock:
             if file is not None:
                 self.file, self.file_kind = file, kind
+                self.file_digest = digest_of(file)
                 self.saved = self.serial
                 recent.remember(config.data_dir(), file, kind)
             self._bump({})
@@ -256,6 +269,7 @@ class Document:
             "next": self.model.next_id,
             "file": self.file,
             "kind": self.file_kind,
+            "fileDigest": self.file_digest,
             "view": self.view,
             "report": self.report,
             "items": self.model.items,
@@ -281,6 +295,7 @@ class Document:
             self.saved = int(data.get("saved") or 0)
             self.next_serial = max(int(data.get("nextSerial") or 1), self.serial + 1, self.saved + 1)
             self.file, self.file_kind = data.get("file"), data.get("kind")
+            self.file_digest = data.get("fileDigest")
             self.report = data.get("report") or self.report
             view = data.get("view")
             self.view = view if isinstance(view, dict) and {"selection", "editing", "shown"} <= set(view) else fresh_view(self.model)

@@ -207,10 +207,25 @@ export async function newModel(): Promise<void> {
   await runCommand('tabs.new');
 }
 
+interface Held { id: string; path: string | null; dirty: boolean; active: boolean }
+
+/** The open tab that already has this file, the shown one first. */
+async function tabHolding(path: string): Promise<Held | null> {
+  try {
+    const held = ((await api.run('tabs.list', {})).result as { tabs: Held[] }).tabs.filter((t) => t.path === path);
+    return held.find((t) => t.active) ?? held[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function openModel(path?: string): Promise<void> {
   const chosen = path ?? (await choosePath('open', ''));
   if (!chosen) return;
-  if (!(await freshTab())) return;
+  const already = await tabHolding(chosen);
+  if (already && !already.active) { await runCommand('tabs.switch', { id: already.id }); return; }
+  if (already?.dirty) return;
+  if (!already && !(await freshTab())) return;
   const answer = await openAsking(chosen);
   if (answer) notice(...openedSay(baseName(chosen), answer.result as Opened));
 }
