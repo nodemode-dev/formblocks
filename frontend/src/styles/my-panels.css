@@ -166,6 +166,7 @@
 }
 @media (pointer: coarse) {
   .mp-toggle, .mp-panel[data-edit="no"] .mp-toggle, .mp-add, .mp-delete, .mp-pref-acts > .ui-btn, .mp-rail-acts > .ui-btn, .mp-card-foot > .ui-btn, :is(.ui-dialog-mp-rail, .ui-dialog-mp-pick) .ui-dialog-foot > .ui-btn, .ui-dialog:has(.mp-ask) .ui-dialog-foot > .ui-btn { height: var(--touch-min); }
+  .mp-wsw { min-width: var(--touch-min); }
   .mp-tiles[data-kind="colours"] { grid-template-columns: repeat(auto-fill, var(--touch-min)); }
   .mp-tiles .cp-swatch { --cp-size: var(--touch-min); }
   .mp-rail-row { height: calc(var(--touch-min) + var(--space-1)); }

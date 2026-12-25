@@ -13,3 +13,8 @@
   width: calc(var(--ctl-md) - var(--hair-gap) * 2);
   height: calc(var(--ctl-md) - var(--hair-gap) * 2);
 }
+
+@media (pointer: coarse) {
+  .ui-layout-group { padding: 0; }
+  .ui-layout-group > .ui-icon-btn { width: var(--touch-min); height: var(--touch-min); }
+}

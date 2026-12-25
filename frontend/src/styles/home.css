@@ -6,6 +6,10 @@
 .ui-home-nav-hide:focus-visible, .ui-home-nav-show:focus-visible, .ui-home-resizer:focus-visible { outline: var(--focus-w) solid var(--accent-color); outline-offset: calc(var(--focus-w) * -1); }
 .ui-home-nav-hide { left: var(--home-nav-w); }
 .ui-home-nav-show { left: 0; }
+@media (pointer: coarse) {
+  .ui-home-nav-hide, .ui-home-nav-show { width: var(--touch-min); border-color: transparent; background: transparent; }
+  .ui-home-nav-hide { left: calc(var(--home-nav-w) - var(--touch-min) / 2); }
+}
 .ui-home:not(.is-nav-hidden) > .ui-home-nav-show, .ui-home.is-nav-hidden > :is(.ui-home-nav, .ui-home-resizer, .ui-home-nav-hide) { display: none; }
 .ui-home.is-nav-hidden { grid-template-columns: minmax(0, 1fr); }
 .ui-home { position: relative; z-index: var(--z-chrome); display: grid; grid-template-columns: var(--home-nav-w) minmax(0, 1fr); min-height: 0; background: var(--bg-primary); color: var(--text-primary); }

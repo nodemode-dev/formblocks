@@ -58,7 +58,7 @@
     align-self: end;
     justify-self: stretch;
     width: auto;
-    height: 45%;
+    height: 55%;
     padding-top: var(--sheet-grip-h);
     border: 0;
     border-top: var(--line-w) solid var(--line-2);

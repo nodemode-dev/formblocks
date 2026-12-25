@@ -38,8 +38,9 @@
 .ui-tree-row.is-hidden .ui-tree-swatch, .ui-tree-row.is-inner .ui-tree-swatch { opacity: var(--row-dim); }
 .ui-tree-row.is-missing .ui-tree-name { color: var(--warn); }
 .ui-tree-twist { display: inline-grid; place-items: center; width: var(--icon); height: var(--icon); padding: 0; border: 0; background: transparent; color: var(--text-muted); cursor: pointer; }
-.ui-tree-twist:empty { cursor: default; }
+.ui-tree-twist:empty { height: 0; cursor: default; }
 .ui-tree-twist .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
+@media (pointer: coarse) { .ui-tree-twist:not(:empty) { width: var(--touch-min); height: var(--touch-min); margin: 0 calc((var(--icon) - var(--touch-min)) / 2); } }
 .ui-tree-swatch { width: var(--swatch); height: var(--swatch); border: var(--line-w) solid var(--swatch-line); border-radius: var(--radius-xs); background: var(--line-2); }
 .ui-tree-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-tree-num { max-width: calc(var(--cell-w) * 1.2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--fs-11); }

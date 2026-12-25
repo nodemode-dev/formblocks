@@ -2,6 +2,16 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Every control is 36 px for a finger · 0.36.0 (src/styles/tokens.css, android.css, status.css, tree.css, home.css, prefs.css, panels.css, menu.css, my-panels.css, drawers.css, src/view/viewport.css, src/view/panes.ts, src/ui/view-menu.css, src/ui/palette/colour-palette.css)
+
+- The Android check in formcompiler measures every button, tab, list and field and calls it a fault when one is under 36 px or two overlap. 42 kinds were: the step strip, the layout buttons, swatches, model tabs, tree rows, fields in Details. The size is now set once, in the size tokens under `(pointer: coarse)`, in place of a rule per part.
+- A phone on its side has 412 px of height, so there the top bar and the tabs keep their lower rows.
+- The view cube's 54 cells were buttons nobody could reach by keyboard, all with one name, inside a part hidden from screen readers. They are plain boxes now; the menu and keys give the same views.
+- Menus with a sentence under each row (Share, Building rules) were pressed into 36 px rows on Android, one over the other, because the rule for plain menus came later. It leaves them out now.
+- On a phone the drawer is 55% of the height, so Colours shows a row of colours and not only the last one used.
+- Preferences had the browser's check boxes, 16 px, where every panel has a switch. They are switches too.
+- The width of a switch was made from a control's height and grew with it. It is a token of its own.
+
 ## The menus have an order of their own · 0.36.0 (src/ui/menu-order.ts, src/ui/menu.ts, src/ui/native-menu.ts, src/ui/strings.ts, src/styles/menu.css)
 
 - A menu listed its commands in the order their files are loaded. File began with Export Favourites, and Edit was 63 rows long with Undo near the end. The order is now a table that names command ids; a command the table does not know is still shown, at the end, by family as before.

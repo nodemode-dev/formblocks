@@ -122,6 +122,7 @@
   --icon-sm: 14px;
   --icon: 16px;
   --icon-lg: 20px;
+  --switch-w: 36px;
   --line-w: 1px;
   --hair-gap: 2px;
   --focus-w: 2px;
@@ -281,7 +282,15 @@
 :root[data-density="compact"] { --ctl-sm: 22px; --ctl-md: 24px; --ctl: 28px; --ctl-lg: 32px; --topbar-h: 36px; --doctabs-h: 28px; --status-h: 24px; --strip-h: 36px; --tab-h: 28px; --row-h: 30px; --tree-row-h: 24px; --plist-row-h: 34px; }
 :root[data-density="roomy"] { --ctl: 36px; --ctl-lg: 40px; --topbar-h: 44px; --doctabs-h: 36px; --status-h: 28px; --strip-h: 44px; --tab-h: 36px; --row-h: 40px; --tree-row-h: 32px; --plist-row-h: 46px; }
 
-@media (pointer: coarse) { :root:root { --dp-head-h: 40px; --dp-strip-w: 49px; --swatch-step: 32px; } }
+@media (pointer: coarse) {
+  :root:root {
+    --ctl-sm: var(--touch-min); --ctl-md: var(--touch-min); --ctl: var(--touch-min);
+    --topbar-h: 44px; --doctabs-h: 46px; --dp-head-h: 40px; --dp-strip-w: 49px; --strip-h: 44px;
+    --swatch-step: 40px; --step-chip-w: var(--touch-min); --tree-row-h: var(--touch-min); --details-row-h: 40px;
+    --colours-h: 296px; --colours-min: 256px;
+  }
+}
+@media (pointer: coarse) and (max-height: 520px) { :root:root { --topbar-h: 40px; --doctabs-h: 36px; --strip-h: 38px; } }
 
 :root[data-motion="reduced"] { --transition-fast: 0s; --drawer-move: 0s; --drawer-gone: 0s; }
 @media (prefers-reduced-motion: reduce) { :root { --transition-fast: 0s; --drawer-move: 0s; --drawer-gone: 0s; } }

@@ -71,9 +71,7 @@ export class ViewCube {
       for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
         const from = n.clone().addScaledVector(f.u, c - 1).addScaledVector(f.v, 1 - r).normalize();
         const up = Math.abs(from.y) > 0.99 ? f.v.clone() : v(0, 1, 0);
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.tabIndex = -1;
+        const cell = document.createElement('div');
         cell.className = 'fb-cube-cell';
         cell.dataset.kind = r === 1 && c === 1 ? 'face' : r === 1 || c === 1 ? 'edge' : 'corner';
         cell.title = words.look;

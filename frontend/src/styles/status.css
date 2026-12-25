@@ -53,7 +53,8 @@
   .ui-status-switches { gap: 0; }
 }
 :root:is([data-form="tablet"], [data-form="phone"]) { --status-h: var(--touch-min); }
-@media (pointer: coarse) { :root:root { --status-h: var(--touch-min); } }
+@media (pointer: coarse) { :root:root { --status-h: calc(var(--touch-min) + var(--space-1)); } }
+@media (pointer: coarse) and (max-height: 520px) { :root:root { --status-h: var(--touch-min); } }
 :root:is([data-form="tablet"], [data-form="phone"]) .ui-status-switch { min-width: var(--touch-min); justify-content: center; }
 .ui-status-progress-fill { display: block; height: 100%; background: var(--accent-color); transform-origin: 0 50%; transform: scaleX(0); }
 .ui-status-dot { width: var(--space-2); height: var(--space-2); flex: none; border-radius: var(--radius-pill); background: var(--text-muted); }

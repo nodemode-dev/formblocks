@@ -39,7 +39,7 @@
 .ui-pp-num:has(> .ui-pp-unit:empty) > .ui-input { padding-right: var(--space-2); }
 .ui-pp-unit { position: absolute; top: 0; right: var(--space-1); display: grid; align-items: center; height: 100%; color: var(--text-muted); font-size: var(--fs-11); pointer-events: none; }
 
-.ui-pp-switch { flex: none; width: calc(var(--ctl-sm) + var(--space-3)); height: var(--space-5); padding: var(--hair-gap); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-pill); background: var(--bg-input); cursor: pointer; transition: background-color var(--transition-fast), border-color var(--transition-fast); }
+.ui-pp-switch { flex: none; width: var(--switch-w); height: var(--space-5); padding: var(--hair-gap); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-pill); background: var(--bg-input); cursor: pointer; transition: background-color var(--transition-fast), border-color var(--transition-fast); }
 .ui-pp-knob { display: block; width: var(--icon-sm); height: var(--icon-sm); border-radius: var(--radius-pill); background: var(--text-secondary); transition: transform var(--transition-fast), background-color var(--transition-fast); }
 .ui-pp-switch[aria-checked="true"] { border-color: var(--accent-color); background: var(--accent-color); }
 .ui-pp-switch[aria-checked="true"] > .ui-pp-knob { background: var(--accent-contrast); transform: translateX(var(--icon)); }
@@ -106,6 +106,8 @@
   .ui-pp-head .ui-icon-btn, .ui-tl-head .ui-icon-btn { width: var(--touch-min); height: var(--touch-min); }
   .ui-pp-sec-head > .ui-sec-toggle { height: var(--touch-min); }
   .ui-pp-row { min-height: var(--touch-min); }
+  .ui-pp-switch { position: relative; }
+  .ui-pp-switch::after { content: ''; position: absolute; inset: calc((var(--space-5) - var(--touch-min)) / 2) calc(var(--space-1) * -1); }
   .ui-pp-seg > .ui-display-opt, .ui-pp-range, .ui-pp-num > .ui-input, .ui-pp-hex, .ui-pp-select, .ui-pp-colour > .ui-display-colour { height: var(--touch-min); }
   .ui-pp-range::-webkit-slider-thumb { width: var(--icon-lg); height: var(--icon-lg); }
 }

@@ -135,11 +135,12 @@
 }
 
 @media (pointer: coarse) {
-  .cp-root { --ctl-sm: calc(var(--swatch-step) - var(--space-1)); grid-template-rows: auto minmax(0, 1fr); }
+  .cp-root { grid-template-rows: auto minmax(0, 1fr); }
   .cp-current { display: none; }
-  .cp-hues, .cp-hue { height: var(--swatch-step); }
-  .cp-quick-tab { height: var(--ctl-sm); }
-  .cp-hue { max-width: var(--touch-min); }
+  .cp-hues { height: var(--touch-min); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .cp-hues::-webkit-scrollbar { display: none; }
+  .cp-hue { flex: none; width: var(--touch-min); height: var(--touch-min); max-width: none; }
+  .cp-quick-tab { height: var(--touch-min); }
 }
 
 .cp-quick-tab:first-child { margin-left: calc(var(--space-1) * -1); }
