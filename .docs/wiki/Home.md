@@ -15,7 +15,7 @@ FormBlocks is an Apache-2.0 brick building app for macOS, Linux, Windows and And
 | Animations, camera paths, lights and cameras (v0.32.0, v0.33.0), the realistic viewport and Render Image | **In testing**: run on a software renderer only, not on a real graphics card or in the desktop apps |
 | The Manual workspace (v0.34.0) | Working in headless Chrome. The FormDesign document was made with FormDesign's own core; an installed FormDesign was not seen opening it |
 | Agents over MCP, the dock, providers and the Assistant | Working; no signed-in conversation with an agent program has been run here |
-| Android APK (Android 14 or later, arm64) | **In testing**: an experimental formcompiler extra; the APK has not been run on a device here · see [[Android]] |
+| Android APK (Android 14 or later, arm64) | **In testing**: an experimental formcompiler extra; the APK was started on an emulated tablet and on no real device here · see [[Android]] |
 | iPhone and iPad (v0.36.0) | **Not proven**: written without a Mac, never compiled or run; a person builds it in Xcode · see [[iOS]] |
 | Desktop apps on macOS and Windows | Built by formcompiler; the release notes say which features were not seen running there |
 | Not built yet | Gears and flexible parts, a limit on how far a hinge or beam turns, a picture on each model tree row (`docs/MANUAL.md`, What does not work yet) |

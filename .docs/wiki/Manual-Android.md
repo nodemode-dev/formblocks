@@ -2,7 +2,7 @@
 
 FormBlocks runs on tablets, Samsung DeX, Chromebooks and phones with Android 14 or newer and a 64-bit Arm processor. It is the same app as on a computer.
 
-Install the file `formblocks-<version>-android-arm64.apk` from the release, when one is offered. The Android app is still an experiment: it has not been tried on a real device by the people who make it, so please report what goes wrong.
+Install the file `formblocks-<version>-android-arm64.apk` from the release, when one is offered. The Android app is still an experiment: the people who make it have started it on an emulated tablet and not yet on a real device, so please report what goes wrong.
 
 ## Building with your fingers
 

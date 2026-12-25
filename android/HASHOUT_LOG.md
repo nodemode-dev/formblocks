@@ -4,7 +4,13 @@ Living record of decisions for FormBlocks for Android, newest first. Read before
 
 ## File names keep their own letters · 0.36.0 (Files.kt)
 
-- `safeName` kept only plain Latin letters, so a model called in Japanese, Arabic or Greek was offered to the save sheet, and shown afterwards, as a row of underscores. It now takes out only what a file name cannot hold. Names are cut at 200 bytes instead of 120 letters, because Android's limit is 255 bytes and other scripts take two to four each, and the ending always stays. Not compiled here: no Android SDK on this machine.
+- `safeName` kept only plain Latin letters, so a model called in Japanese, Arabic or Greek was offered to the save sheet, and shown afterwards, as a row of underscores. It now takes out only what a file name cannot hold. Names are cut at 200 bytes instead of 120 letters, because Android's limit is 255 bytes and other scripts take two to four each, and the ending always stays.
+
+## Built and started on an emulated tablet · 0.36.0 (setup/build_android)
+
+- The APK was built with SDK 35, build tools 35.0.0 and NDK 28.2, and checked with formcompiler's android-emulation-engine on Google's Android 14 x86_64 image without KVM. The package, the install, the start and the window passed; Save As opened Android's sheet with the model's name.
+- Without KVM that image's WebView 113 cannot open any page. V8 checks its start data with an Adler-32 sum, the sum is taken with SSSE3 instructions, and the emulated processor gets it wrong, so the renderer stops itself. One byte of the image's own WebView library was changed on the throwaway device, to take the plain sum instead. The app under test was not changed. With KVM none of this is needed.
+- The start took 23 minutes there and most answers minutes, so exports beyond the sheet, the return from the background and the keyboard could not be told.
 
 ## Every export reaches the person's place, and says so · 0.30.0 (Files.kt, MainActivity.kt; ticket 42)
 

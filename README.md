@@ -108,7 +108,7 @@ How to do a thing, in short pages: the [user manual](.docs/wiki/User-Manual.md).
 
 ### Not yet
 
-Gears and flexible parts; a limit on how far a hinge or a beam turns (a ball in a friction socket has one since 0.15.0); a small picture on each row of the model tree; sound in videos, and an MP4 without ffmpeg. Not proven: the iPhone and iPad app has never been compiled, the Android app has not been run on a device here, and the newest workspaces were run in a headless browser only. [`docs/MANUAL.md`](docs/MANUAL.md#what-does-not-work-yet) keeps the full list.
+Gears and flexible parts; a limit on how far a hinge or a beam turns (a ball in a friction socket has one since 0.15.0); a small picture on each row of the model tree; sound in videos, and an MP4 without ffmpeg. Not proven: the iPhone and iPad app has never been compiled, the Android app was started on an emulated tablet but on no real device here, and the newest workspaces were run in a headless browser only. [`docs/MANUAL.md`](docs/MANUAL.md#what-does-not-work-yet) keeps the full list.
 
 ### Formats
 
@@ -149,7 +149,7 @@ One list of commands feeds the menus, the keys, the command palette and the Assi
 
 ## Android
 
-FormBlocks for Android (Android 14 or newer, 64-bit Arm) is the same window and engine for tablets, Samsung DeX, Chromebooks and phones: the desktop layout on a wide window with a mouse, and on tablets and phones finger sized controls, nine round keys, a stick that turns the view, and side panels as drawers. It opens `.fblk` and LDraw files shared from other apps, saves a model through Android's own save sheet, puts exports where you say (a place each time, or always `Documents/FormBlocks/Exports`) and names that place afterwards, and fetches the parts library after your consent, as on a computer. The dock there has the Assistant, Ollama by its address, and Claude Code, Codex, OpenCode or Grok Build when Termux has them. Terminal tabs, Chat with Claude Code, Send to FormShot and FormDesign layout are not available on Android, and each says so. The app is an experiment and has not been run on a device here. Building and what is inside: [`android/README.md`](android/README.md).
+FormBlocks for Android (Android 14 or newer, 64-bit Arm) is the same window and engine for tablets, Samsung DeX, Chromebooks and phones: the desktop layout on a wide window with a mouse, and on tablets and phones finger sized controls, nine round keys, a stick that turns the view, and side panels as drawers. It opens `.fblk` and LDraw files shared from other apps, saves a model through Android's own save sheet, puts exports where you say (a place each time, or always `Documents/FormBlocks/Exports`) and names that place afterwards, and fetches the parts library after your consent, as on a computer. The dock there has the Assistant, Ollama by its address, and Claude Code, Codex, OpenCode or Grok Build when Termux has them. Terminal tabs, Chat with Claude Code, Send to FormShot and FormDesign layout are not available on Android, and each says so. The app is an experiment: it was built and started on an emulated Android 14 tablet, and has not been run on a real device here. Building and what is inside: [`android/README.md`](android/README.md).
 
 ## iPhone and iPad
 

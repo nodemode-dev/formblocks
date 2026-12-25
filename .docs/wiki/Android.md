@@ -1,6 +1,6 @@
 # Android
 
-FormBlocks for Android (since v0.25.0) is the same window and engine as the desktop app, packaged as an APK for Android 14 or later on 64-bit Arm: tablets, Samsung DeX, Chromebooks and phones. Chaquopy runs the engine's Python inside the app on 127.0.0.1, and an Android WebView with WebGL 2 shows the window. It is built by formcompiler's **experimental** `android` extra; the APK has not been run on a device in this repository, so treat it as in testing. The app's own notes are `android/README.md`.
+FormBlocks for Android (since v0.25.0) is the same window and engine as the desktop app, packaged as an APK for Android 14 or later on 64-bit Arm: tablets, Samsung DeX, Chromebooks and phones. Chaquopy runs the engine's Python inside the app on 127.0.0.1, and an Android WebView with WebGL 2 shows the window. It is built by formcompiler's **experimental** `android` extra; the APK was started on an emulated Android 14 tablet for v0.36.0 and has not been run on a real device here, so treat it as in testing. formcompiler runs its Android check on every APK it builds. The app's own notes are `android/README.md`.
 
 ## Layout
 
@@ -24,7 +24,7 @@ FormBlocks for Android (since v0.25.0) is the same window and engine as the desk
 
 | Area | On Android |
 |---|---|
-| Finding, placing, snapping, turning and colouring parts; steps, submodels, the parts list, the Scene, Animate and Manual workspaces, pictures, the HTML manual, `.fblk` and LDraw files, Preferences, Providers and the Assistant | Works (per `android/README.md`; not run on a device here) |
+| Finding, placing, snapping, turning and colouring parts; steps, submodels, the parts list, the Scene, Animate and Manual workspaces, pictures, the HTML manual, `.fblk` and LDraw files, Preferences, Providers and the Assistant | Works (per `android/README.md`; not run on a real device here) |
 | The parts library | Fetched in the app after your consent, kept in the app's private data folder, or in `Documents/FormBlocks` when the person chooses that and allows All files access |
 | Opening files | `.fblk` and LDraw files from other apps (View, Send) or the open sheet, copied in from `content:` addresses only, at most 1 GiB, into an Inbox folder. Save writes back to the file the open sheet gave, also after a restart, when Android allows it |
 | Saving a model | `ACTION_CREATE_DOCUMENT`, Android's save sheet; the engine writes into a staging folder and the app copies the finished file to the place chosen |
@@ -46,8 +46,9 @@ FormBlocks for Android (since v0.25.0) is the same window and engine as the desk
 
 ## Gotchas
 
-- The Kotlin of v0.30.0 was compiled against the Android 37 classes, not built with Gradle, and has not run on a device.
-- numpy on Android is 1.26.2 from Chaquopy; it has not been run with the engine here.
+- For v0.36.0 the APK was built with Gradle and started on an emulated Android 14 tablet with WebView 113. The engine, with numpy 1.26.2 from Chaquopy, started and served the window. No real device was used.
+- Android 14 ships WebView 113, from 2023, and a device keeps it until its owner updates it. CSS and script newer than that need a fallback: `round()` in a height left whole lists empty there.
+- On an emulator without KVM, Google's x86_64 image cannot show any web page: its WebView stops at a checksum that the emulated processor gets wrong. That is not the app's fault; Android's own HTML viewer stops the same way.
 
 ## Related
 

@@ -18,7 +18,7 @@ FormBlocks on Android tablets, Samsung DeX, Chromebooks and other large-screen A
 
 ## What works and what does not
 
-- None of this has been run on a device or built with Gradle in this repository: the window was driven in a browser with a stand-in for the app, and the Kotlin was only compiled.
+- None of this has been run on a real device in this repository. For 0.36.0 the APK was built with Gradle and started on an emulated Android 14 tablet: the engine starts, the window opens in the tablet layout, and Save As opens Android's save sheet. The rest was driven in a browser with a stand-in for the app, WebView 113's own version among them.
 - Works: finding parts, placing, snapping, turning and colouring them, steps, submodels, the parts list, the Scene, Animate and Manual workspaces, pictures, renders, recordings, the web page of a manual, LDraw and `.fblk` open and save, Preferences, Providers and the Assistant. The parts library is fetched in the app after your consent, as on the desktop.
 - Not available on Android, each saying so in one sentence: terminal tabs and the agent programs in the dock, Chat with Claude Code, Send to FormShot, and laying out a manual with FormDesign. There is no FFmpeg, so a video at a chosen size is saved as pictures; recording the view gives a WebM.
 - Rendering: the model view needs WebGL2, which current Android WebViews offer; without it the rest of the window still works and the view says why.
