@@ -26,9 +26,9 @@ Recent examples from the history: `feat/android-suite-0.25.0`, `feat/manuals-and
 
 1. `git switch main && git pull`, then `git switch -c feat/<topic>-<x.y.z>`.
 2. Read the `HASHOUT_LOG.md` beside the code you change, make hand-made single-region edits, and add a log entry in the same commit.
-3. Commit in small steps with Conventional Commits and the version in the summary. One author and committer, `nodemode-ai <mackin@nodemode.ai>`; no attribution lines; no emoji.
+3. Commit in small steps with Conventional Commits and the version in the summary. No attribution lines; no emoji. nodemode-ai's own work has one author and committer, `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased.
 4. The last commit of a release branch is `chore(release): version x.y.z (x.y.z)`, moving every version site together (listed in the wiki's Releasing page and `docs/RELEASE.md`).
-5. `fpush` signs the commits, opens the pull request into `main` and merges it with a **merge commit** once `ci.yml` passes. Never squash and never rebase-merge.
+5. For nodemode-ai's own work, `fpush` signs the commits, opens the pull request into `main` and merges it with a **merge commit** once `ci.yml` passes. Never squash and never rebase-merge.
 6. Delete the branch after the merge.
 
 ## Versioning and tags
