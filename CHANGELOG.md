@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.38.0 · 2026-12-27
+
+The thirty-eighth version lets you freeze parts, asked for in issue 47: they stay in view, and clicks go past them.
+
+Added
+
+- **Freeze Selection** (U): frozen parts keep their place in the view in an icy colour, other parts still stand on them and join them, and a click, a box, Select All and every other way of selecting goes past them to what is in front or behind.
+- **Unfreeze All** (Shift+U, or the button at the top right of the view with the number frozen). One part alone: right click it, Unfreeze This Part, or press the snowflake in its row of the model tree.
+- A project file keeps which parts are frozen, and undo takes a freeze back. Pictures and LDraw files show the parts as they are.
+- For agents: `part.freeze`, `part.unfreeze` and `part.frozen`.
+
 ## v0.37.0 · 2026-12-27
 
 The thirty-seventh version repairs what issue 47 found in 0.36.0: the wheel, the pivot, a pinch that ran off the view, and taps at other interface sizes.
