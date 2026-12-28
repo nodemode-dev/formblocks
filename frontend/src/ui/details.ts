@@ -144,6 +144,8 @@ onShellMounted(({ hosts }) => {
       if (ids.length) void setGlow(ids, level).then((done) => { if (!done) paint(); });
     },
   });
+  const slide = q(glow.node, 'input[type="range"]');
+  slide.addEventListener('pointerup', () => slide.blur());
   q(box, '.ui-details-glow').append(glow.node);
   body.addEventListener('pointerover', explain);
   body.addEventListener('focusin', explain);
