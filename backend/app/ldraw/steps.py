@@ -56,7 +56,7 @@ def split_steps(records: Sequence[Record]) -> list[Step]:
             continue
         if isinstance(record, NextPlacement):
             if pending is not None and not passed_invert:
-                record = replace(pending, hidden=pending.hidden or record.hidden, open=pending.open or record.open, pivot=record.pivot if record.pivot is not None else pending.pivot)
+                record = replace(pending, hidden=pending.hidden or record.hidden, open=pending.open or record.open, pivot=record.pivot if record.pivot is not None else pending.pivot, frozen=pending.frozen or record.frozen)
             pending, passed_invert = record, False
             continue
         if isinstance(record, StepName):
@@ -86,6 +86,17 @@ def split_steps(records: Sequence[Record]) -> list[Step]:
     return steps
 
 
+def _said(flag: NextPlacement, placement_state: bool) -> list[NextPlacement]:
+    said = []
+    if placement_state and flag.frozen:
+        said.append(NextPlacement(frozen=True))
+    if placement_state and (flag.hidden or flag.open):
+        said.append(NextPlacement(hidden=flag.hidden, open=flag.open))
+    if flag.pivot is not None:
+        said.append(NextPlacement(pivot=flag.pivot))
+    return said
+
+
 def join_steps(steps: Sequence[Step], placement_state: bool = True) -> list[Record]:
     out: list[Record] = []
     last = len(steps) - 1
@@ -96,10 +107,8 @@ def join_steps(steps: Sequence[Step], placement_state: bool = True) -> list[Reco
             out.append(step.camera)
         for index, record in enumerate(step.lines):
             flag = step.flags.get(index)
-            hidden, opened = (flag.hidden, flag.open) if flag is not None and placement_state else (False, False)
-            if flag is not None and (hidden or opened or flag.pivot is not None) and isinstance(record, SubfileRef):
-                said = ([NextPlacement(hidden=hidden, open=opened)] if hidden or opened else []) + ([NextPlacement(pivot=flag.pivot)] if flag.pivot is not None else [])
-                for line in said:
+            if flag is not None and isinstance(record, SubfileRef):
+                for line in _said(flag, placement_state):
                     if index > 0 and _is_invertnext(step.lines[index - 1]):
                         out.insert(len(out) - 1, line)
                     else:

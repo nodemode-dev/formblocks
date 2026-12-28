@@ -252,6 +252,7 @@
   --view-hover: var(--accent-line);
   --view-ghost: var(--text-secondary);
   --view-blocked: var(--warn);
+  --view-frozen: #79b8d9;
   --view-axis-x: #d0504a;
   --view-axis-y: #4fae5c;
   --view-axis-z: #4a7fd0;

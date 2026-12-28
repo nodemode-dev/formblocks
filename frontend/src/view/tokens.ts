@@ -8,6 +8,7 @@ export interface SceneInk {
   hover: THREE.Color;
   ghost: THREE.Color;
   blocked: THREE.Color;
+  frozen: THREE.Color;
   axisX: THREE.Color;
   axisY: THREE.Color;
   axisZ: THREE.Color;
@@ -21,6 +22,7 @@ const WANTED: Array<[keyof SceneInk, string, string]> = [
   ['hover', '--view-hover', '--accent-line'],
   ['ghost', '--view-ghost', '--text-secondary'],
   ['blocked', '--view-blocked', '--warn'],
+  ['frozen', '--view-frozen', '--text-secondary'],
   ['axisX', '--view-axis-x', '--danger'],
   ['axisY', '--view-axis-y', '--ok'],
   ['axisZ', '--view-axis-z', '--accent-color'],

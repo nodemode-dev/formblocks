@@ -105,6 +105,7 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **hide tool**: the tool that hides each part it touches.
 - **Show all**: the button and command that bring every hidden part back.
 - **hide others**: hiding every part except the selection.
+- **freeze**, **frozen**, **unfreeze**: keeping a part in view where clicks and boxes go past it, and letting it be chosen again; added in 0.38.0.
 - **pack**: making a submodel from the selection.
 - **unpack**: putting a use's parts back into its parent.
 - **make independent**: copying a submodel under a new name for one use.

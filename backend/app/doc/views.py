@@ -35,6 +35,7 @@ def placement_json(model: Model, pid: str) -> dict:
         "rotation": p["rotation"],
         "matrix": scene_matrix(p["position"], p["rotation"]),
         "hidden": p["hidden"],
+        "frozen": bool(p.get("frozen")),
         "open": p["open"],
         "use": model.is_use(p["part"]),
         "submodel": model.name_of(key) if key else None,

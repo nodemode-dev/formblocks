@@ -2,6 +2,13 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A click goes past a frozen part, a surface does not · 0.38.0 (issue 47: model-scene.ts, index.ts, click-hub.ts)
+
+- `freeOf` is what clicks, boxes, the hover outline and drags ask, `pickOf` what the pointer's place on a surface asks (zoom, focus, objects of the scene). With one rule for both, zooming at a frozen wall would have flown through it.
+- Frozen is read from the placement whose id the pick is and is not kept per node, so a frozen part inside a submodel does not stop the submodel's use from being chosen.
+- The tint covers most of the part's colour (0.78). At 0.6 a red brick came out mauve and a blue one looked nearly as before.
+- It comes after the look of pictures and of an overlap, so a picture never shows it and an overlap still does.
+
 ## The wheel zooms on every screen, and a pinch lets go · 0.37.0 (issue 47: wheel-kind.ts, gestures.ts, touch-hub.ts, joystick.ts)
 
 - The old test took any wheel event with a fraction, or under 16 pixels, for a trackpad. At a display scale of 150% one notch of a mouse is 66.67 pixels, so the wheel turned the view. `fromPad` reads the browser's older measure beside the pixels: a notch is a multiple of 120, and a trackpad's value is exactly three times its whole pixels. A macOS mouse sends 4.000244 pixels for a slow notch, which is why whole means within a ten thousandth.

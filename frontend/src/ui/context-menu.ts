@@ -3,6 +3,7 @@ import { viewExtras } from '../view/extras';
 import { commands } from './commands';
 import { anyDialogOpen } from './dialogs';
 import { docStore } from './doc-store';
+import { freeze, frozenItems, unfreeze } from './freeze';
 import { hiddenItems } from './hud';
 import { hideToolOn, setHideTool } from './hide-tool';
 import { peeking } from './join-tool';
@@ -13,8 +14,10 @@ import { onShellMounted, type ShellHosts } from './shell';
 import { showPanel } from './dock-panels';
 import { HS } from './hide-strings';
 import { S, fill } from './strings';
+import { TL } from './tool-strings';
 
 const T = HS.contextMenu;
+const F = TL.freeze;
 const SETTLE_MS = 2000;
 const VIEWS = ['iso', 'front', 'back', 'left', 'right', 'top', 'bottom'];
 
@@ -56,6 +59,14 @@ function showDetails(): void {
   box?.querySelector<HTMLElement>('input, button, [tabindex="0"]')?.focus();
 }
 
+function thaw(frozen: string | null): RowAction[] {
+  if (!frozen) return [];
+  return [
+    { id: 'unfreeze', label: F.one, icon: 'unfreeze', hint: F.say, run: () => unfreeze([frozen]) },
+    rule('thaw'),
+  ];
+}
+
 function partActions(clicked: string, ids: string[]): RowAction[] {
   const one = docStore.placements.get(clicked);
   const list: RowAction[] = [
@@ -69,6 +80,7 @@ function partActions(clicked: string, ids: string[]): RowAction[] {
     engineAction('delete', titled('edit.delete', T.del), 'delete', commands.get('edit.delete')?.keys, T.delHint, () => runCommand('part.delete', { ids })),
     engineAction('hide', titled('edit.hide', T.hide), 'hidePart', commands.get('edit.hide')?.keys, T.hideHint, () => runCommand('part.hide', { ids })),
     engineAction('hideOthers', titled('edit.hideOthers', T.hideOthers), 'isolate', commands.get('edit.hideOthers')?.keys, T.hideOthersHint, () => runCommand('part.hide_others', { ids })),
+    { id: 'freeze', label: titled('edit.freeze', F.cmd.title), icon: 'freeze', keys: commands.get('edit.freeze')?.keys, hint: F.cmd.summary, run: () => { void pending.then(() => freeze(ids)); } },
     rule('select'),
     engineAction('attached', titled('select.attached', T.attached), 'group', undefined, T.attachedHint, () => runCommand('select.attached', { ids })),
     engineAction('partColour', titled('select.samePartColour', T.partColour), 'brick', undefined, T.partColourHint, () => runCommand('select.by_part_colour', { ids })),
@@ -90,9 +102,11 @@ function partActions(clicked: string, ids: string[]): RowAction[] {
 
 function emptyActions(): RowAction[] {
   const hidden = hiddenItems();
+  const frozen = frozenItems();
   const list: RowAction[] = [
     windowAction('edit.paste', T.pasteHere, 'paste'),
     engineAction('showAll', hidden ? fill(T.showAll, { n: hidden }) : titled('edit.showAll', T.showAllHint), 'showPart', commands.get('edit.showAll')?.keys, T.showAllHint, () => runCommand('part.show'), hidden > 0),
+    { id: 'unfreezeAll', label: frozen ? fill(F.count, { n: frozen }) : titled('edit.unfreezeAll', F.all.title), icon: 'unfreeze', keys: commands.get('edit.unfreezeAll')?.keys, hint: F.all.summary, enabled: frozen > 0, run: () => unfreeze() },
     windowAction('select.all', '', 'select'),
     rule('views'),
     windowAction('view.fit', '', 'fit'),
@@ -107,16 +121,17 @@ function emptyActions(): RowAction[] {
 
 function open(at: MenuAt): void {
   const clicked = at.id && docStore.placements.get(at.id) ? at.id : null;
+  const frozen = thaw(at.frozen ?? null);
   if (!clicked) {
     pending = Promise.resolve();
-    openRowMenu(emptyActions(), { x: at.clientX, y: at.clientY }, at.from, T.label);
+    openRowMenu([...frozen, ...emptyActions()], { x: at.clientX, y: at.clientY }, at.from, T.label);
     return;
   }
   const now = docStore.state.selection;
   const ids = now.includes(clicked) ? [...now] : [clicked];
   pending = now.includes(clicked) ? Promise.resolve() : runCommand('select.set', { ids }).then(() => settled(ids));
   const label = ids.length === 1 ? T.labelOne : fill(T.labelMany, { n: ids.length });
-  openRowMenu(partActions(clicked, ids), { x: at.clientX, y: at.clientY }, at.from, label);
+  openRowMenu([...frozen, ...partActions(clicked, ids)], { x: at.clientX, y: at.clientY }, at.from, label);
 }
 
 let shownLabel = '';

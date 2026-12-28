@@ -15,6 +15,7 @@ const LEFT_BEHIND = 0.7;
 const SELECT_FACE = 0.38;
 const HOVER_LINE = 0.85;
 const CLASH_FACE = 0.82;
+const FROZEN_FACE = 0.78;
 const UNSEEN = 0.002;
 const SORTED_MOST = 400;
 const FADE_ORDER = 10;
@@ -539,6 +540,16 @@ export class ModelScene {
     return this.nodes.get(key)?.pick ?? null;
   }
 
+  /** The part a click may take: none for a frozen one, so the click goes on to what is behind it. */
+  freeOf(key: string): string | null {
+    const id = this.pickOf(key);
+    return id && !this.isFrozen(id) ? id : null;
+  }
+
+  isFrozen(id: string | null): boolean {
+    return id !== null && this.placements.get(id)?.frozen === true;
+  }
+
   *drawn(): Iterable<Batch> {
     for (const batch of this.batches.values()) if (batch.look?.how !== 'outline') yield batch;
   }
@@ -777,6 +788,10 @@ export class ModelScene {
     if (this.clashing.has(node.id)) {
       const w = this.ink.blocked;
       return [[bg.r, bg.g, bg.b, CLASH_FACE], [w.r, w.g, w.b, 1]];
+    }
+    if (this.isFrozen(node.pick)) {
+      const f = this.ink.frozen;
+      return [[f.r, f.g, f.b, faded ? FADE : FROZEN_FACE], [f.r, f.g, f.b, 1]];
     }
     const face: Tint = faded ? [bg.r, bg.g, bg.b, FADE] : NONE;
     if (node.pick && this.selection.has(node.pick) && this.highlight !== 'off') {

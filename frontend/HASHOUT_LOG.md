@@ -2,6 +2,15 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Frozen parts · 0.38.0 (issue 47: src/ui/freeze.ts, src/ui/hud.ts, src/ui/context-menu.ts, src/ui/model-tree.ts, src/ui/steps-tab.ts)
+
+- The keys are U and Shift+U, the pair hiding has with H, and both were free.
+- The Unfreeze All button keeps the space of Show all above it even when nothing is hidden, so hiding a part never moves it.
+- A right click over a frozen part answers for what is behind it, as with a hidden one, and still says how to let the frozen one go: that row is put on top.
+- In the model tree the snowflake takes the eye's place, since a row has room for one button. The eye is back when the part is hidden too, because that is what the person has to undo first.
+- A click on a frozen part's row says why nothing was chosen. Asking the engine would have shown its refusal, which reads like a fault.
+- The join tool moves the part clicked first, so it takes no frozen one there; as the part joined to, a frozen one is fine.
+
 ## A tool that moves the pivot and nothing else · 0.37.0 (issue 47: src/ui/pivot-mode.ts, src/ui/placing.ts, src/ui/tool-rail.ts, src/view/turn-hub.ts, src/view/gestures.ts)
 
 - 0.35.0 gave the pivot tool the name of what its rings do, Turn. The only thing left with pivot in its name, and with the pivot's picture, was Reset Pivot, and it answered with an error that did not say where to go. The person in the issue ended up typing numbers.

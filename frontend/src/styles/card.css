@@ -42,4 +42,7 @@
 .ui-hud-crumb.is-last { color: var(--text-primary); font-weight: var(--fw-medium); cursor: default; }
 .ui-hud-show { position: absolute; top: var(--hud-pad); right: calc(var(--hud-pad) * 2 + var(--cube-room)); background: var(--hud-bg); }
 .ui-hud-show[hidden] { display: none; }
+.ui-hud-frozen { --below: calc(var(--ctl-md) + var(--space-2)); margin-top: var(--below); }
+.ui-hud-frozen > .ui-icon { color: var(--view-frozen); }
+@media (pointer: coarse) { .ui-hud-frozen { --below: calc(var(--touch-min) + var(--space-2)); } }
 .ui-library-error { color: var(--danger-text); }

@@ -25,6 +25,9 @@ Each command takes `ids`, a list of placement ids such as `["p3", "p4"]`. Left o
 | `part.hide_others` | `ids` | Hides every placement of the submodel being edited except these. |
 | `part.show` | `ids` | Shows them again; with no `ids`, shows every hidden placement in the model. |
 | `part.hidden` | none | Reads: every hidden placement of the whole model, each with its id, part, colour and submodel, and how many; the count is the number on the window's Show all button. Use it before `part.show` to see what the person hid with the window's hide tool (K, a click or a dragged box). |
+| `part.freeze` | `ids` | Freezes placements: they stay in view in an icy colour and other parts still join them, but the person's clicks and boxes go past them and no `select.*` command takes them. Commands that name an id still work on it. |
+| `part.unfreeze` | `ids` | Lets them be selected again; with no `ids`, every frozen placement in the model. |
+| `part.frozen` | none | Reads: every frozen placement of the whole model and how many. The person froze these on purpose, so ask before changing one. |
 
 ## Moving keeps nothing seated by itself
 

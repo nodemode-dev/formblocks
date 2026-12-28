@@ -89,6 +89,7 @@ def mirror(doc, ids: list | None = None, across: str | None = None) -> dict:
         copy["position"] = args.position([centre[i] + sign[i] * (record["position"][i] - centre[i]) for i in range(3)], "ids")
         copy["rotation"] = transform.vec(_reflect(record["rotation"], sign))
         copy["hidden"] = False
+        copy.pop("frozen", None)
         if record.get("pivot"):
             copy["pivot"] = transform.vec([OWN_X[i] * record["pivot"][i] for i in range(3)])
         is_use = doc.model.find(record["part"]) is not None

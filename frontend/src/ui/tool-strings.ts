@@ -13,4 +13,15 @@ export const TL = {
     stop: 'Stop the pivot tool',
     nothing: 'This part already turns around its own middle or joint. To move that point, use the Pivot Tool.',
   },
+  freeze: {
+    cmd: { title: 'Freeze Selection', summary: 'Freeze the selected parts: they stay in view in an icy colour, but clicks and boxes go past them, so you can work on what is in front or behind.' },
+    all: { title: 'Unfreeze All', summary: 'Let every frozen part be selected again.' },
+    short: 'Freeze',
+    one: 'Unfreeze This Part',
+    count: 'Unfreeze All ({n})',
+    row: 'Unfreeze',
+    say: 'This part is frozen. Unfreeze it to select it.',
+    none: 'No part is frozen.',
+    pick: 'Select the parts you want to freeze first.',
+  },
 };

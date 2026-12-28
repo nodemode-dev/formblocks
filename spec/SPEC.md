@@ -665,6 +665,16 @@ Decided in 0.35.0. [our own design]
 - Hiding parts takes them out of the selection, since hidden parts cannot be selected. [our own design]
 - Hiding a part while editing a submodel hides it in every use of that submodel. [S36]
 
+### 9.3a Freezing
+
+- U freezes the selected parts and Shift+U unfreezes every frozen part of the model; both are also in the Edit menu, the viewport's context menu and Search Commands. [issue 47; our own design]
+- A frozen part stays in view in a colour of its own (`--view-frozen`), faces and edges, so what is frozen is plain at a glance. Its own colour is not changed. Pictures, renders, play and manuals show it as it is. [issue 47; our own design]
+- A click, a box, the hover outline, the brush, the sampler and the hide tool go past a frozen part to what is behind it, and a drag that starts on one does what a drag on empty space does. [issue 47; our own design]
+- Freezing takes parts out of the selection, and no way of selecting takes a frozen one: not Select All, not Same Colour, not a row of the model tree. `select.set` with a frozen id is refused in words. [our own design]
+- Everything else counts a frozen part as before: held parts stand on it and join it, the overlap check sees it, and a command that names it by id still moves or recolours it. [our own design]
+- While anything is frozen, an "Unfreeze All" button with the number of frozen items sits under the place of "Show all"; it counts the whole model, as `part.frozen` does. A right click over a frozen part offers "Unfreeze This Part" above the menu of what is behind it, and its row in the model tree carries a snowflake that unfreezes it. [our own design]
+- Freezing and unfreezing are changes like hiding: one undo step each, kept in the project file, not written into `.ldr` or `.mpd`. A copy of a frozen part is not frozen. Built in 0.38.0. [our own design]
+
 ### 9.4 Edge cases
 
 - Hiding every part leaves the viewport showing the ground and the "Show all" button; fit (section 15) then frames the hidden parts' place so the person is not lost. [our own design]
@@ -679,6 +689,8 @@ Decided in 0.35.0. [our own design]
 | `hide.show_all` | Shift+H, "Show all" button | view change, undoable [S36] |
 | `hide.list` | "Show all" button count | reads only, built in 0.7.0 as `part.hidden` [our own design] |
 | `hide.tool` (on or off) | K, Search Commands, context menu | a tool of the window, no command of the engine: each part it hides is `hide.set` [our own design] |
+| `part.freeze`, `part.unfreeze` | U, Shift+U, "Unfreeze All" button, context menu, model tree | view change, undoable [issue 47; our own design] |
+| `part.frozen` | "Unfreeze All" button count | reads only [our own design] |
 
 ## 10. Submodels
 

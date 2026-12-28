@@ -5,6 +5,7 @@ export interface ViewPlacement {
   position: number[];
   rotation: number[];
   hidden: boolean;
+  frozen?: boolean;
   use?: boolean;
   submodel: string | null;
   step: number | null;

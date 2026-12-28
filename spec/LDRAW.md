@@ -247,6 +247,7 @@ State of one placement, in the block that holds it, only for placements it appli
 | `0 !FORMBLOCKS NEXT HIDDEN` | The next placement is hidden. |
 | `0 !FORMBLOCKS NEXT OPEN` | The next placement, a use of a submodel, has its row open in the model tree. |
 | `0 !FORMBLOCKS NEXT HIDDEN OPEN` | Both. |
+| `0 !FORMBLOCKS NEXT FROZEN` | The next placement is frozen (`SPEC.md` 9.3a). A line of its own, written before the others for the same placement, because a reader before 0.38.0 takes no other word beside `HIDDEN` and `OPEN`; it keeps the line in place and reads the rest. In the project file only. Written by 0.38.0 [ours]. |
 | `0 !FORMBLOCKS NEXT PIVOT <x> <y> <z>` | The next placement's kept pivot (`SPEC.md` 5.2), in that placement's own axes and LDU, so it turns and moves with it. One line, before or after a `NEXT HIDDEN` or `NEXT OPEN` line for the same placement. Written by 0.24.0 [ours]. |
 
 - Decided in 0.24.0: `SNAP` also takes `FREE` as its grid step (`SPEC.md` 7.2). A reader that does not know `FREE` reads the grid step as `STUD` [ours].

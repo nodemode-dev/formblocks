@@ -416,6 +416,7 @@ def duplicate(doc, ids: list | None = None, delta: list | None = None) -> dict:
         copy["position"] = args.position(transform.add(copy["position"], offset), "delta")
         copy["rotation"] = list(copy["rotation"])
         copy["hidden"] = False
+        copy.pop("frozen", None)
         if copy.get("pivot"):
             copy["pivot"] = list(copy["pivot"])
         made.append(doc.model.insert(key, doc.target_step(key), copy))

@@ -24,6 +24,7 @@ const ORDER: Record<string, Part[]> = {
     { fold: 'build', face: 'build.panel', ids: 'build.panel build.arrayTool build.stackTool build.chainTool build.wallTool build.checkTool' },
     'edit.mirror edit.mirrorZ',
     'edit.hide edit.hideOthers edit.showAll',
+    'edit.freeze edit.unfreezeAll',
     'parts.focus',
     'edit.*',
     'prefs.open prefs.providers',

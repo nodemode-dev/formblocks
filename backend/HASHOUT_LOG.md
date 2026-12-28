@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Freezing is about choosing, not a lock · 0.38.0 (issue 47: app/cmd/commands/freeze.py, app/doc/document.py, app/cmd/commands/select.py)
+
+- The issue asks to keep the background out of the way while selecting. A command that names an id still moves a frozen part: agents and submodel commands name ids, and a half lock that some commands honour would be worse than none.
+- `frozen` is a key only frozen placements have, as `pivot` is. A copy drops it, since the copies become the selection.
+- `settle` drops frozen ids after every command, so no command that sets a selection has to know about it.
+
 ## Two tables nothing read are gone · 0.36.0 (app/services/anim_library.py, app/services/anim_presets.py)
 
 - `BUILT_PRESETS` and `KIND_NAMES`: presets are found by name through `find_preset`, and the kinds' names come from `play.KINDS`.
