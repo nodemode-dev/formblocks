@@ -2,6 +2,13 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A touch lands where the finger is at every interface size · 0.37.0 (issue 47: src/ui/even-scale.ts, src/ui/boot-scale.ts)
+
+- Where the interface size is CSS zoom (Android, iOS, a browser) pointers and boxes speak two languages. Measured at 75%: a tap at 300 is told as 300, while the page's own place is 400. Chrome 113 tells boxes in the page's pixels and Chrome 159 in the screen's, so the error was not even the same on two devices. The 3D view, menus, drags, the stick, the timeline and the manual all subtract a box from a pointer, and all were off.
+- 74 boxes and some 60 pointer places are read in the window, the shared agent dock and the terminal among them. Correcting each would leave the next one wrong, so `even-scale.ts` makes the browser answer in the page's own pixels: pointer and touch places, the window's size, `getBoundingClientRect` and `elementFromPoint`. Which kind of box the browser has is measured on the body, never guessed from a version.
+- Nothing is touched at 100%, nor in the desktop app, whose shell zooms the whole page itself.
+- `ui-scale.ts` is the family's module and stays as it is.
+
 ## The dock steps aside while a panel is typed in · 0.36.0 (src/styles/dock-tokens.css, src/ui/palette/state-box.css)
 
 - Seen on the emulated tablet: with the dock open, Android's keyboard leaves 350 px, and the dock took all that was left under the tabs, so the field being typed in lay behind it. In a window up to 480 px high the dock now has no height while a field of a side panel has the cursor, and comes back when it has not.
