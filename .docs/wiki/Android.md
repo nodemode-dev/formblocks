@@ -10,6 +10,7 @@ FormBlocks for Android (since v0.25.0) is the same window and engine as the desk
 | `setup/android_wheels.py`, `setup/notices_android.py` | pydantic-core built for Android; the APK's notices |
 | `android/app/src/main/java/ai/nodemode/formblocks/MainActivity.kt` | The WebView, opening files (`ACTION_OPEN_DOCUMENT`, View and Send), saving (`ACTION_CREATE_DOCUMENT`), the Termux bridge |
 | `android/app/src/main/java/ai/nodemode/formblocks/Engine.kt`, `EngineProvider.kt` | Starts Python once per process; publishes the engine's address, key and MCP path to Form apps signed with the same key |
+| `android/app/src/main/java/ai/nodemode/formblocks/SystemBars.kt`, `frontend/src/ui/full-screen.ts` | Hides Android's status and navigation bar as the person chose (since v0.37.0) |
 | `android/app/src/main/java/ai/nodemode/formblocks/Files.kt`, `SecretKey.kt`, `Termux.kt`, `FormblocksApp.kt` | Files in and out, the Keystore-wrapped data key, the shared Termux bridge, the application class |
 | `frontend/src/ui/android.ts`, `frontend/src/io/dialog.ts`, `frontend/src/ui/save-ask.ts` | The window's side: the bridge (shared with iOS), asking for a place, and what the message after an export says |
 | `backend/app/services/export_place.py`, `backend/app/services/window_store.py` | The person's Exports folder; the window's own settings, kept across starts |
@@ -19,6 +20,10 @@ FormBlocks for Android (since v0.25.0) is the same window and engine as the desk
 ## How the APK is built
 
 `setup/build_android <version>` needs Java 17, the Android SDK (`ANDROID_SDK_ROOT`), Node 22, Python 3.13 as `python3.13` and Rust with the `aarch64-linux-android` target; it installs NDK 28.2 unless `NDK_HOME` names one, and fetches no programs from formai-binaries. It is signed with the family release key when `FORMAI_ANDROID_KEYSTORE`, `FORMAI_ANDROID_KEYSTORE_PASSWORD`, `FORMAI_ANDROID_KEY_ALIAS` and `FORMAI_ANDROID_KEY_PASSWORD` are set, and with Android's debug key otherwise. formcompiler's registry entry runs `setup/build_android "$FORMCOMPILER_VERSION"` with Python 3.13 and Java 17 as an experimental extra.
+
+### For Android 13 (since v0.39.0, issue 47)
+
+Releases stay on Android 14 and newer. Whoever wants Android 13 builds it: `setup/build_android --android13` gives `release-dist/formblocks-<version>-android13-arm64.apk`, the same app with `minSdk` 33 (the Gradle property `formblocksMinSdk`). It is untested. The tablet needs Android System WebView 113 or newer first, from the Play Store; the app says so when it is older. Android 12 and older are not offered, because the shared `Termux.kt` relies on a flag that came with 13. More: `android/README.md`, "Android 13".
 
 ## What works and what does not
 
@@ -48,6 +53,7 @@ FormBlocks for Android (since v0.25.0) is the same window and engine as the desk
 
 - For v0.36.0 the APK was built with Gradle and started on an emulated Android 14 tablet with WebView 113. The engine, with numpy 1.26.2 from Chaquopy, started and served the window. No real device was used.
 - Android 14 ships WebView 113, from 2023, and a device keeps it until its owner updates it. CSS and script newer than that need a fallback: `round()` in a height left whole lists empty there.
+- The interface size is CSS zoom there. Older and newer WebViews disagree about the units of pointers and boxes under it, so `frontend/src/ui/even-scale.ts` brings both to the page's own pixels before anything reads them. Read `clientX`, `innerWidth` and `getBoundingClientRect` as usual and do not divide by the size yourself.
 - On an emulator without KVM, Google's x86_64 image cannot show any web page: its WebView stops at a checksum that the emulated processor gets wrong. That is not the app's fault; Android's own HTML viewer stops the same way.
 
 ## Related

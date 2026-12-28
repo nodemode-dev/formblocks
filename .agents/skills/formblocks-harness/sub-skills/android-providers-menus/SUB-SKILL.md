@@ -11,9 +11,11 @@ Load `sub-skills/laws-and-logs/SUB-SKILL.md` first. The sprint contracts these f
 
 | Piece | Where | Rule |
 | --- | --- | --- |
-| Shell | `android/` (Kotlin, Chaquopy 17.2.0, Python 3.13, AGP 8.13.2, Kotlin 2.2.21, Gradle 8.14.3, Java 17) | `minSdk 34`, target and compile 35, `arm64-v8a`, application id `ai.nodemode.formblocks`. |
+| Shell | `android/` (Kotlin, Chaquopy 17.2.0, Python 3.13, AGP 8.13.2, Kotlin 2.2.21, Gradle 8.14.3, Java 17) | `minSdk 34` (33 with the Gradle property `formblocksMinSdk`, never in a release), target and compile 35, `arm64-v8a`, application id `ai.nodemode.formblocks`. |
 | Engine | `backend/formblocks_android.py` | The same FastAPI engine in the app's process, on the last start's loopback port when it is free, data in `files/FormBlocks`. `start(home, key)` answers address and window key on two lines. |
-| Build | `setup/build_android [VERSION]` | Gives `release-dist/formblocks-VERSION-android-arm64.apk`; pydantic-core is built by `setup/android_wheels.py`; notices by `setup/notices_android.py`. Release key from `FORMAI_ANDROID_*`, else the debug key. |
+| Android's bars | `SystemBars.kt`, `frontend/src/ui/full-screen.ts` | The choice is kept by the app and applied before the page is drawn; the bridge's `bars` and `setBars` read and change it. |
+| Touch and size | `frontend/src/ui/even-scale.ts` | Puts pointers and boxes into the page's own pixels under the interface size, which is CSS zoom there. Never divide by the size yourself. |
+| Build | `setup/build_android [VERSION] [--android13]` | Gives `release-dist/formblocks-VERSION-android-arm64.apk`, or `-android13-arm64.apk` for a person who builds for Android 13; pydantic-core is built by `setup/android_wheels.py`; notices by `setup/notices_android.py`. Release key from `FORMAI_ANDROID_*`, else the debug key. |
 | Shared files | `Termux.kt`, `EngineProvider.kt`, `SecretKey.kt` | Copied unchanged from the family's shared folder but for the package line. Never edit them here. No custom permission; `EngineProvider.clear()` on stop, failed start and unexpected exit. |
 | Files in | `Files.bringIn` | View and Send take `.fblk` and LDraw types from `content:` addresses only, never `file:`, with a 1 GiB cap. |
 | Files out | `askOpen`, `askSave`, `askFolder`, `savedAt` and `savedIn` in `frontend/src/io/dialog.ts` | On a phone or tablet they go to the bridge (`pickOpen`, `pickSave`, `pickFolder`, `fileDone`, `folderDone`); the engine writes to a staging path and the app copies the file or folder to the place chosen. |

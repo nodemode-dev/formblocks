@@ -45,4 +45,20 @@ It needs Java 17, the Android SDK (`ANDROID_SDK_ROOT`), Node 22, Python 3.13 as 
 
 ## Requirements
 
-Android 14 (API 34) or newer, 64-bit Arm (`arm64-v8a`), and an Android System WebView that runs start-of-document scripts.
+Android 14 (API 34) or newer, 64-bit Arm (`arm64-v8a`), and Android System WebView 113 or newer, the one Android 14 comes with. With an older one the app says so and how to update it.
+
+## Android 13
+
+Releases are for Android 14 and newer, and stay so. Android 13 (API 33) is open to whoever wants it, by building the app with one more word:
+
+```bash
+setup/build_android --android13
+```
+
+The result is `release-dist/formblocks-<version>-android13-arm64.apk`. It is the same app with a lower floor: nothing in the shell calls what only Android 14 has, and Python, numpy, cryptography and pydantic-core all run from Android 7 on. What to know before you use it:
+
+- **Update Android System WebView first**, from the Play Store. Android 13 tablets were sold with one older than 113, and the window needs 113. Without the Play Store there may be no way to update it.
+- It is not tested by this project, in no release, and an update from a release needs Android 14.
+- It replaces an installed FormBlocks only when both are signed with the same key. Otherwise remove the other one first, after saving your models outside the app.
+
+Android 12 and older are not offered. `Termux.kt` keeps other apps from answering its question to Termux with a flag that Android 13 brought, so that file, which the whole family shares, would have to change first.

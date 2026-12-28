@@ -61,6 +61,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val SAVE_WAIT_MS = 24 * 60 * 60 * 1000L
         private const val TELL_AFTER_MS = 5000L
+        private const val OLDEST_WEBVIEW = 113
         private const val BRIDGE = "FormblocksAndroid"
     }
 
@@ -167,7 +168,7 @@ class MainActivity : AppCompatActivity() {
             }
         })
         take(intent)
-        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) || webViewVersion()?.let { it < OLDEST_WEBVIEW } == true) {
             say(getString(R.string.webview_old))
             return
         }
@@ -180,6 +181,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
+    private fun webViewVersion(): Int? = WebViewCompat.getCurrentWebViewPackage(this)?.versionName?.substringBefore('.')?.toIntOrNull()
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -273,7 +276,7 @@ class MainActivity : AppCompatActivity() {
         if (intent == null) return
         val uri: Uri = when (intent.action) {
             Intent.ACTION_VIEW -> intent.data
-            Intent.ACTION_SEND -> if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            Intent.ACTION_SEND -> if (Build.VERSION.SDK_INT >= 34) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
                 else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_STREAM)
             else -> null
         } ?: return

@@ -2,6 +2,13 @@
 
 Living record of decisions for FormBlocks for Android, newest first. Read before editing.
 
+## Android 13 for whoever builds it · 0.39.0 (issue 47: app/build.gradle.kts, setup/build_android, MainActivity.kt)
+
+- The floor of 34 was a choice and not a need. The shell, `androidx`, Chaquopy (24) and the wheels (21 to 24) all run on 33, so the floor is a build property and the script has one option for it. Its default is what releases had before, and an unknown option stops the script where it used to be taken for the version.
+- Not lower than 33: `RECEIVER_NOT_EXPORTED` in the shared `Termux.kt` is new in 33. An older Android ignores the flag, and any app could then answer the Termux probe.
+- The WebView's version is asked now. Being able to run start-of-document scripts was the only test, and versions from 2020 pass it, while the window's styles are only known to work from 113. A WebView that does not say a number is let through.
+- `getParcelableExtra` with a class can crash on 33 itself, so 33 takes the older call.
+
 ## Android's own bars can go · 0.37.0 (issue 47: SystemBars.kt, MainActivity.kt)
 
 - Two switches and not one, because the person in the issue named both bars and wanted to decide: on a tablet with gestures the navigation bar is a thin line worth keeping, with buttons it is a whole row.
