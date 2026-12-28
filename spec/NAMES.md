@@ -100,6 +100,7 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **turntable**: two parts, a base and a top, that turn about the vertical axis through their middle; a joint like a hinge.
 - **ball joint**: a ball and the socket that holds it, the `ball` and `ball_socket` connector kinds; a part on one turns about the ball's centre.
 - **square up**: what snapping does to a part a few degrees off square that will not seat as held: it stands it upright, and squares it to the model's axes if needed, before seating it.
+- **glow**: a part shining in its own colour, 0 to 100; added in 0.39.0. The halo is the soft light drawn behind it.
 - **brush**: the tool that recolours each part it touches with the current colour.
 - **sampler**: the tool that makes a clicked part's colour the current colour.
 - **hide tool**: the tool that hides each part it touches.

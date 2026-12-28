@@ -4,8 +4,8 @@ Written by `./formblocks agents sync` from the engine's command catalogue; never
 
 ## Contents
 
-- MCP tools: the 243 tools an agent sees, each with whether it only reads.
-- Commands: the 236 catalogue commands with their titles, parameters and summaries, in name order.
+- MCP tools: the 244 tools an agent sees, each with whether it only reads.
+- Commands: the 237 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
@@ -129,7 +129,7 @@ Written by `./formblocks agents sync` from the engine's command catalogue; never
 | `cmd_model_recent` | yes | Read the last ten files opened or saved, newest first, each with whether it still exists. Only reads. |
 | `cmd_model_report` | yes | Read what opening the model reported: lines that could not be read, with their line numbers, and the text encoding. Only reads. |
 | `cmd_model_save` | no | Save the model to the project file it came from; a model from an LDraw file or never saved needs model.save_as with a .fblk path. Opens, starts or writes a model file; not an undo step. An outside agent waits for the person to allow it in the window. |
-| `cmd_model_save_as` | no | Write the model to a new path: .fblk saves the project file and makes it the model's file; .ldr or .mpd exports LDraw without FormBlocks' own state, keeping only step names and each part's kept pivot. Opens, starts or writes a model file; not an undo step. An outside agent waits for the person to allow it in the window. |
+| `cmd_model_save_as` | no | Write the model to a new path: .fblk saves the project file and makes it the model's file; .ldr or .mpd exports LDraw without FormBlocks' own state, keeping only step names and each part's kept pivot and glow. Opens, starts or writes a model file; not an undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_model_set_info` | no | Change the main model's title, author or licence, as written in its header: the licence is empty or one of the Creative Commons licences listed in its parameter. Changes the model; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_model_tree` | yes | Read one submodel's steps and placements, each with its id, part, colour, position, rotation, step and hidden mark, and the submodels with their uses. Only reads. |
 | `cmd_overlap_check` | yes | List each pair of overlapping placements, for the given placements or the whole model: two parts whose real shapes cut more than 1 LDU into each other, with the depth in LDU and the shared volume in cubic LDU. Parts joined through seated connectors never count. Nested pairs, one part sitting in another's hollow by design, are counted apart in nested_count and listed under nested when asked. Only reads. |
@@ -149,6 +149,7 @@ Written by `./formblocks agents sync` from the engine's command catalogue; never
 | `cmd_part_free_connectors` | yes | List each connector of the placements with its kind, where it is in LDraw axes, and whether it is free or taken, and by which placement's connector; for finding where the next part can go. Only reads. |
 | `cmd_part_freeze` | no | Freeze placements: they stay in view in a colour of their own and parts still join them, but a click, a box or a selection goes past them, so what stands before or behind them can be worked on alone. The project file remembers it. One undo step. Changes the model; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_part_frozen` | yes | List every frozen placement of the whole model, each with its id, part, colour and submodel, and how many there are. Only reads. |
+| `cmd_part_glow` | no | Make placements glow in their own colour, so parts of several colours glow each in its own: 0 is off and 100 the brightest. The glow is part of the model, reaches every part inside a use of a submodel, lights what stands around it in Render Image, and is kept in project and LDraw files. Colours the parts library gives a LUMINANCE glow by themselves. One undo step. Changes the model; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_part_hidden` | yes | List every hidden placement of the whole model, each with its id, part, colour and submodel, and how many there are; the count is the number on the window's Show all button. Only reads. |
 | `cmd_part_hide` | no | Hide placements: they stay in the model but are not drawn or picked, and the project file remembers it. Changes the model; one undo step. An outside agent waits for the person to allow it in the window. |
 | `cmd_part_hide_others` | no | Hide every placement of the submodel being edited except the given ones or the selection, to work on one area alone. Changes the model; one undo step. An outside agent waits for the person to allow it in the window. |
@@ -370,7 +371,7 @@ Written by `./formblocks agents sync` from the engine's command catalogue; never
 | `model.recent` | Open Recent | yes | none | Read the last ten files opened or saved, newest first, each with whether it still exists. |
 | `model.report` | Open Report | yes | none | Read what opening the model reported: lines that could not be read, with their line numbers, and the text encoding. |
 | `model.save` | Save | no | none | Save the model to the project file it came from; a model from an LDraw file or never saved needs model.save_as with a .fblk path. |
-| `model.save_as` | Save As | no | `path` (string) | Write the model to a new path: .fblk saves the project file and makes it the model's file; .ldr or .mpd exports LDraw without FormBlocks' own state, keeping only step names and each part's kept pivot. |
+| `model.save_as` | Save As | no | `path` (string) | Write the model to a new path: .fblk saves the project file and makes it the model's file; .ldr or .mpd exports LDraw without FormBlocks' own state, keeping only step names and each part's kept pivot and glow. |
 | `model.set_info` | Set Model Information | no | `title` (string, optional), `author` (string, optional), `licence` (string, optional) | Change the main model's title, author or licence, as written in its header: the licence is empty or one of the Creative Commons licences listed in its parameter. |
 | `model.tree` | Model Tree | yes | `submodel` (string, optional) | Read one submodel's steps and placements, each with its id, part, colour, position, rotation, step and hidden mark, and the submodels with their uses. |
 | `overlap.check` | Check Overlaps | yes | `ids` (array, optional), `nested` (boolean, optional) | List each pair of overlapping placements, for the given placements or the whole model: two parts whose real shapes cut more than 1 LDU into each other, with the depth in LDU and the shared volume in cubic LDU. Parts joined through seated connectors never count. Nested pairs, one part sitting in another's hollow by design, are counted apart in nested_count and listed under nested when asked. |
@@ -390,6 +391,7 @@ Written by `./formblocks agents sync` from the engine's command catalogue; never
 | `part.free_connectors` | Free Connectors | yes | `ids` (array, optional) | List each connector of the placements with its kind, where it is in LDraw axes, and whether it is free or taken, and by which placement's connector; for finding where the next part can go. |
 | `part.freeze` | Freeze | no | `ids` (array, optional) | Freeze placements: they stay in view in a colour of their own and parts still join them, but a click, a box or a selection goes past them, so what stands before or behind them can be worked on alone. The project file remembers it. One undo step. |
 | `part.frozen` | Frozen Parts | yes | none | List every frozen placement of the whole model, each with its id, part, colour and submodel, and how many there are. |
+| `part.glow` | Glow | no | `ids` (array, optional), `level` (integer) | Make placements glow in their own colour, so parts of several colours glow each in its own: 0 is off and 100 the brightest. The glow is part of the model, reaches every part inside a use of a submodel, lights what stands around it in Render Image, and is kept in project and LDraw files. Colours the parts library gives a LUMINANCE glow by themselves. One undo step. |
 | `part.hidden` | Hidden Parts | yes | none | List every hidden placement of the whole model, each with its id, part, colour and submodel, and how many there are; the count is the number on the window's Show all button. |
 | `part.hide` | Hide | no | `ids` (array, optional) | Hide placements: they stay in the model but are not drawn or picked, and the project file remembers it. |
 | `part.hide_others` | Hide Others | no | `ids` (array, optional) | Hide every placement of the submodel being edited except the given ones or the selection, to work on one area alone. |

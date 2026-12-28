@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { glowPlain } from './glow';
 
 export const FACE_TINT = 'faceTint';
 export const LINE_TINT = 'lineTint';
@@ -41,6 +42,7 @@ function tinted<M extends THREE.Material>(material: M, attribute: string, seen: 
       .replace('#include <common>', `#include <common>\nvarying vec4 vFbTint;${edge ? '\nuniform vec4 fbEdge;\nuniform float fbLight;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>${edge ? '\ndiffuseColor.rgb = mix(diffuseColor.rgb, fbEdge.rgb, fbEdge.a) * fbLight;' : ''}\n${tint}`);
     if (seen === 'fade') fadeGlsl(shader);
+    if (!edge) glowPlain(shader);
   };
   material.customProgramCacheKey = () => `fb-${attribute}-${seen}`;
   return material;

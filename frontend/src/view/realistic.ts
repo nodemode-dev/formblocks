@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ENV_PER_SKY, NEUTRAL_GLSL, SUN_PER_KEY, studioEnvironment } from './env-light';
 import { FINISH } from './finish';
+import { glowReal } from './glow';
 import type { Rig } from './lights';
 import { FACE_TINT, fadeGlsl, type Materials } from './materials';
 
@@ -37,6 +38,7 @@ function twin(from: THREE.MeshPhongMaterial, clear: boolean, fading: boolean): T
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vFbTint.rgb, vFbTint.a);')
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n${FINISH_GLSL}`);
     if (fading) fadeGlsl(shader);
+    glowReal(shader);
   };
   m.colorWrite = from.colorWrite;
   m.customProgramCacheKey = () => (fading ? 'fb-real-fade' : 'fb-real');

@@ -171,6 +171,12 @@ The right column's top panel holds the colours. The big swatch at the top is the
 
 Pointing at a swatch writes its name, LDraw number, value and finish into the big swatch's second line. Clicking a swatch makes it the current colour, **and also recolours the parts that are selected**, as one change you can undo. The colours are the ones in the library's colour file; FormBlocks adds none of its own.
 
+### Glowing parts
+
+Since 0.39.0 any part can shine in its own colour. Select one or more parts and drag **Glow** in **Details**, 0 to 100, or choose **Glow On or Off** in the Edit menu or the right-click menu. Parts of different colours each glow in their own, so a row of red, yellow and blue bricks becomes a string of coloured lights, and glowing transparent parts look like lamps. A few colours of the library, such as the glow in the dark ones, shine a little by themselves.
+
+A glowing part stays bright when the lights are low, with a soft halo around it. It does not light the parts next to it in the 3D view; **Render Image** does that, on the parts and on the ground, so try it with the **Night** lighting of the Scene workspace. The glow is part of the model: it is kept in `.fblk`, `.ldr` and `.mpd` files, goes along with copies, and reaches everything inside a submodel you give it to. Exported `.glb` and `.obj` files carry it too.
+
 ## Placing, snapping and the grid
 
 ### Units
@@ -538,7 +544,7 @@ A picture is always drawn by the open window. A command line or an agent program
 
 ### Render Image
 
-**Render Image...** in **Share** and the File menu (since 0.26.0) makes a finished picture by following the light as it bounces between the parts. Give the size, the samples per pixel (more is smoother and slower), the background and whether the ground shows a shadow. It works in the background with its progress and **Cancel**, and further pictures wait their turn. See-through parts can still look grainy at 256 samples.
+**Render Image...** in **Share** and the File menu (since 0.26.0) makes a finished picture by following the light as it bounces between the parts. Give the size, the samples per pixel (more is smoother and slower), the background and whether the ground shows a shadow. It works in the background with its progress and **Cancel**, and further pictures wait their turn. See-through parts and the light of glowing parts can still look grainy at 256 samples.
 
 ## Lights and cameras
 

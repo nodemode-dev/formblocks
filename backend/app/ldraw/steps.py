@@ -56,7 +56,7 @@ def split_steps(records: Sequence[Record]) -> list[Step]:
             continue
         if isinstance(record, NextPlacement):
             if pending is not None and not passed_invert:
-                record = replace(pending, hidden=pending.hidden or record.hidden, open=pending.open or record.open, pivot=record.pivot if record.pivot is not None else pending.pivot, frozen=pending.frozen or record.frozen)
+                record = replace(pending, hidden=pending.hidden or record.hidden, open=pending.open or record.open, pivot=record.pivot if record.pivot is not None else pending.pivot, frozen=pending.frozen or record.frozen, glow=record.glow or pending.glow)
             pending, passed_invert = record, False
             continue
         if isinstance(record, StepName):
@@ -90,6 +90,8 @@ def _said(flag: NextPlacement, placement_state: bool) -> list[NextPlacement]:
     said = []
     if placement_state and flag.frozen:
         said.append(NextPlacement(frozen=True))
+    if flag.glow:
+        said.append(NextPlacement(glow=flag.glow))
     if placement_state and (flag.hidden or flag.open):
         said.append(NextPlacement(hidden=flag.hidden, open=flag.open))
     if flag.pivot is not None:

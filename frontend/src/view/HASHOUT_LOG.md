@@ -2,6 +2,16 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## How a part glows · 0.39.0 (issue 47: glow.ts, model-scene.ts, batch.ts, part-shape.ts, materials.ts, realistic.ts, path-trace.ts)
+
+- The level is a corner attribute that a mesh has only when something in it shines, as `finish.ts` does, so a model without glow is drawn from the same bytes as before. The level is part of a batch's key.
+- The plain view cannot go above white, so a glowing face is not lit plus light, which came out as a flat pale colour. It is its own colour at full strength, a little whiter where it faces the eye, and the scene's lights are left out of it.
+- That colour is taken before the wash of a selection. Taken after it, a selected blue lamp turned pink while its slider was being set.
+- The halo is discs in the scene and not a blur over the finished picture: a blur needs the realistic view's extra passes, and most people on a tablet do not use it. A long part gets a row of discs. They stand behind the part by its own radius, because a disc through its middle cut a bright triangle into the brick below, and they are drawn before the see-through things so the realistic view's floor does not cut them off.
+- They cover what is behind them instead of adding to it, so they show on a white background and in a picture without one.
+- The view lights no neighbours: that takes a light for each glowing part, and the scene allows four that cast shadows. The path tracer gets it for nothing, by adding a face's own light when a ray meets it. The ground is not part of that walk, so it sends one ray up for it.
+- `LUMINANCE` counts as its square root: the library's glow colours have 15 of 255, which drawn as it is cannot be seen.
+
 ## A click goes past a frozen part, a surface does not · 0.38.0 (issue 47: model-scene.ts, index.ts, click-hub.ts)
 
 - `freeOf` is what clicks, boxes, the hover outline and drags ask, `pickOf` what the pointer's place on a surface asks (zoom, focus, objects of the scene). With one rule for both, zooming at a frozen wall would have flown through it.

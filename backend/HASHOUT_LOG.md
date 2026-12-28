@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A glow belongs to a placement, not to a colour · 0.39.0 (issue 47: app/cmd/commands/glow.py, app/doc/export.py, app/cmd/commands/clipboard.py, app/cmd/commands/build.py)
+
+- The issue asks for glowing elements in many colours. New colours would have needed codes of our own in files other programs read, and a glowing twin for each colour. A level beside the colour gives every colour, and a program that does not know it shows the part as it is.
+- `glow` is a key only glowing placements have. `part.duplicate` and `part.mirror` copy the whole record; the clipboard and the Build Tools make new ones, so they hand it on by name.
+- In a `.glb` two placements that differ only in glow share their corners and have two materials, so a string of lights does not grow the file.
+
 ## Freezing is about choosing, not a lock · 0.38.0 (issue 47: app/cmd/commands/freeze.py, app/doc/document.py, app/cmd/commands/select.py)
 
 - The issue asks to keep the background out of the way while selecting. A command that names an id still moves a frozen part: agents and submodel commands name ids, and a half lock that some commands honour would be worse than none.

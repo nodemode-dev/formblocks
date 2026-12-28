@@ -475,6 +475,7 @@ Decided in 0.35.0. [our own design]
 | `model.connections`, `part.free_connectors`, `select.floating`, since 0.16.0 | Build Tools, Check tab | read; selection [our own design] |
 | `view.display` `smooth`, since 0.14.0 | Display panel, Surfaces row; Smooth Shading in the command palette | settings [issue 17; our own design] |
 | `view.display` `colour2`, `brightness`, `edges`, `grid_colour`, `grid_strength`, `grid_major`, `ground`, `ground_colour`, `cube`, since 0.22.0 | Preferences, 3D space page; More settings in the Display panel; 3D Space Settings in the View menu | settings [our own design] |
+| `part.glow` (parts, level 0 to 100), since 0.39.0 | Glow in Details, Glow On or Off in the Edit and right-click menus | changes the model (15.7c) [issue 47; our own design] |
 | `part.duplicate` with no `delta` | Ctrl+Shift+D, Duplicate in Place in the right-click menu (0.14.0) | changes the model [issue 17; our own design] |
 | `grid.prev`, `angle.prev`, since 0.13.0 | Shift+G, Shift+A | settings [S66; our own design] |
 
@@ -1107,6 +1108,16 @@ Decided in 0.35.0. [our own design]
 - Render Image blurs what is nearer or farther than `focus_distance` (the distance to the focus point when 0) by the camera's `opening`; an orthographic camera is all sharp. The view does not show the blur. [our own design]
 - A frame over the view shows the edge of the picture a camera with a shape takes, dims what is outside, and may show thirds and centre lines. The view shows more than the lens while it is there; the camera and its numbers stay the same, and what is in the frame is what `picture.save` with that `camera` writes. [our own design]
 - `play.frame` and `play.frames` take `camera`, a camera's name, to draw through it instead of `view`, in its shape when no size is given. [our own design]
+
+### 15.7c Glowing parts (decided in 0.39.0)
+
+- A part glows when its colour has a `LUMINANCE` (`LDRAW.md`, Colours) or when the person gives it a glow of its own, 0 to 100, with the Glow slider in Details, Glow On or Off, or `part.glow`. A part shines with the stronger of the two. The colour's `LUMINANCE` of 0 to 255 counts as its square root, because the library's own glow colours have 15. [issue 47; our own design]
+- It glows in its own colour. Parts of several colours chosen together glow each in its own, so no glow colour is asked for. A printed part glows in every colour of its print. [issue 47; our own design]
+- The glow of a use of a submodel reaches every part inside, as its hiding does; unpacking the use hands it on to the parts. Copies, mirrors, arrays, stacks and chains glow as their originals do. [our own design]
+- In the 3D view a glowing part keeps its brightness when the lights are low or out, and a soft halo of its colour stands behind it. The view does not light its neighbours with it; Render Image does, and the ground as well. [our own design]
+- An x-ray view shows the glow; a wireframe has no faces and shows none. Pictures, manuals and play show it as the view does. [our own design]
+- It is part of the model, not of the way of looking at it: one undo step, kept in the project file and written into `.ldr` and `.mpd` as `NEXT GLOW` (`LDRAW.md`), so other programs open the file and show the part without it. The parts list does not tell glowing parts from others. [our own design]
+- `.glb` carries it as the material's `emissiveFactor` and `.obj` as `Ke`. [our own design]
 
 ### 15.8 The Scene workspace (decided in 0.33.0)
 

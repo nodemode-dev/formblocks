@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Glow is a slider in Details · 0.39.0 (issue 47: src/ui/glow.ts, src/ui/details.ts)
+
+- It stands under Colour, since it is how the colour shows. The panel's first and greatest height grew by one row, so nothing that was seen before has to be scrolled to.
+- The slider tells the engine when it is let go, not while it moves: each level is a drawing batch of its own, and a drag would have made dozens.
+- With several parts it shows the brightest of them. Glow On or Off turns all on when any is off, at the level used last.
+
 ## Frozen parts · 0.38.0 (issue 47: src/ui/freeze.ts, src/ui/hud.ts, src/ui/context-menu.ts, src/ui/model-tree.ts, src/ui/steps-tab.ts)
 
 - The keys are U and Shift+U, the pair hiding has with H, and both were free.

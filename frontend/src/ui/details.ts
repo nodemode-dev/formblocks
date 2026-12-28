@@ -2,12 +2,15 @@ import type { Placement } from '../io/api';
 import { askPart, colourOf, colourTable, onColours, partInfo } from '../io/lookup';
 import { docStore } from './doc-store';
 import { q, setHidden, setText, setTitle } from './dom';
+import { glowOf, setGlow } from './glow';
 import { notice } from './notice';
+import { sliderField } from './panel-parts';
 import { runCommand } from './run';
 import { onPivotShown, pivotShown, setPivotAt } from './placing';
 import { onShellMounted } from './shell';
 import { P } from './panel-strings';
 import { S, fill, plural } from './strings';
+import { TL } from './tool-strings';
 import { UX } from './ux-strings';
 import { WORDS } from './palette/strings';
 
@@ -89,9 +92,10 @@ function centreOf(list: Placement[]): number[] {
 }
 
 const HELP = 'ui-details-help';
-type Topic = 'colour' | 'position' | 'height' | 'turn' | 'step' | 'pivot';
+type Topic = 'colour' | 'glow' | 'position' | 'height' | 'turn' | 'step' | 'pivot';
+const ABOUT: Record<Topic, string> = { ...UX.details, glow: TL.glow.note };
 const row = (topic: Topic, label: string, content: string, unit = '', cls = ''): string =>
-  `<div class="ui-details-row" data-topic="${topic}" title="${UX.details[topic]}"><span class="ui-details-label ${cls}">${label}</span>${content}<span class="ui-details-unit">${unit}</span></div>`;
+  `<div class="ui-details-row" data-topic="${topic}" title="${ABOUT[topic]}"><span class="ui-details-label ${cls}">${label}</span>${content}<span class="ui-details-unit">${unit}</span></div>`;
 const fields = (kind: string, label: string): string =>
   `<span class="ui-details-fields">${AXES.map((a) => `<label class="ui-details-field"><span>${a.toUpperCase()}</span><input class="ui-input" type="number" step="any" data-${kind}="${a}" aria-label="${fill(label, { axis: a.toUpperCase() })}" aria-describedby="${HELP}"></label>`).join('')}</span>`;
 
@@ -99,6 +103,7 @@ const VIEW = `<div class="ui-details-box">
 <p class="ui-details-empty">${UX.details.none}</p>
 <div class="ui-details-body">
 ${row('colour', T.colour, `<span class="ui-details-colour"><span class="ui-tree-swatch"></span><select class="ui-input ui-details-pick" aria-label="${T.pickColour}"><option class="ui-details-mixed" value="" disabled></option></select></span>`)}
+${row('glow', TL.glow.label, '<span class="ui-details-glow"></span>')}
 ${row('position', '', fields('axis', T.axis), 'LDU', 'ui-details-pos-label')}
 ${row('height', T.height, '<span class="ui-details-height"></span>')}
 ${row('turn', T.rotation, `<span class="ui-details-turn">${fields('turn', T.turnAxis)}<span class="ui-details-rot"></span></span>`, '°')}
@@ -130,8 +135,16 @@ onShellMounted(({ hosts }) => {
   const help = q(box, '.ui-details-help');
   const explain = (e: Event): void => {
     const topic = (e.target as HTMLElement).closest<HTMLElement>('.ui-details-row')?.dataset.topic as Topic | undefined;
-    if (topic) setText(help, UX.details[topic]);
+    if (topic) setText(help, ABOUT[topic]);
   };
+  const glow = sliderField({
+    label: TL.glow.label, min: 0, max: 100, step: 5, value: 0, unit: '%', first: 0,
+    onChange: (level) => {
+      const ids = docStore.state.selection.slice();
+      if (ids.length) void setGlow(ids, level).then((done) => { if (!done) paint(); });
+    },
+  });
+  q(box, '.ui-details-glow').append(glow.node);
   body.addEventListener('pointerover', explain);
   body.addEventListener('focusin', explain);
   let shownPivot: number[] | null = null;
@@ -194,6 +207,8 @@ onShellMounted(({ hosts }) => {
     setTitle(pick, `${named} · ${T.pickColour}`);
     const want = listedCode && pick.querySelector(`option[value="${listedCode}"]`) ? listedCode : '';
     if (pick.value !== want) pick.value = want;
+    const shine = glowOf(list);
+    if (glow.value() !== shine) glow.set(shine);
     shownAt = one ? one.position.map((v) => round(v)) : centreOf(list);
     setText(posLabel, one ? T.position : T.centre);
     inputs.forEach((input, k) => {

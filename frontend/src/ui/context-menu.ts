@@ -85,6 +85,7 @@ function partActions(clicked: string, ids: string[]): RowAction[] {
     engineAction('attached', titled('select.attached', T.attached), 'group', undefined, T.attachedHint, () => runCommand('select.attached', { ids })),
     engineAction('partColour', titled('select.samePartColour', T.partColour), 'brick', undefined, T.partColourHint, () => runCommand('select.by_part_colour', { ids })),
     engineAction('takeColour', T.takeColour, 'pickColour', undefined, T.takeColourHint, () => runCommand('colours.current', { colour: one?.colour ?? 16 }), !!one),
+    windowAction('edit.glow', '', 'glow'),
     rule('tools'),
     windowAction('edit.pivotTool', '', 'turn'),
     windowAction('edit.movePivot', '', 'pivotMove'),

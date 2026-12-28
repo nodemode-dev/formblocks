@@ -24,4 +24,10 @@ export const TL = {
     none: 'No part is frozen.',
     pick: 'Select the parts you want to freeze first.',
   },
+  glow: {
+    label: 'Glow',
+    note: 'How brightly the part shines in its own colour. 0 is off.',
+    cmd: { title: 'Glow On or Off', summary: 'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.' },
+    pick: 'Select the parts you want to glow first.',
+  },
 };
