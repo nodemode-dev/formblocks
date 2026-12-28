@@ -28,6 +28,7 @@ class Planned:
     colour: int
     matrix: list
     where: list
+    glow: int = 0
     blocked: str = ""
 
 
@@ -95,7 +96,10 @@ def _place(doc, plans: list[Planned], skip_blocked: bool | None, label: str) -> 
     for p in plans:
         if p.blocked:
             continue
-        made.append(doc.model.insert(key, doc.target_step(key), new_placement(p.part, p.colour, transform.settle_place(p.where), transform.settle(p.matrix))))
+        record = new_placement(p.part, p.colour, transform.settle_place(p.where), transform.settle(p.matrix))
+        if p.glow:
+            record["glow"] = p.glow
+        made.append(doc.model.insert(key, doc.target_step(key), record))
     if not made:
         raise CommandError("count: every copy would cut into a part, so nothing was built.")
     doc.view["selection"] = list(made)
@@ -158,7 +162,7 @@ def _array(doc, ids, mode, count, step, columns, rows, step2, axis, centre, angl
             matrix, where = list(s["rotation"]), transform.add(s["position"], shift)
             if ring is not None:
                 matrix, where = transform.turn_about(matrix, where, transform.turn_by(ring[0], ring[1]), ring[2])
-            plans.append(Planned(s["part"], int(s["colour"]), transform.settle(matrix), transform.settle_place(where)))
+            plans.append(Planned(s["part"], int(s["colour"]), transform.settle(matrix), transform.settle_place(where), s.get("glow", 0)))
     return _check(doc, plans)
 
 
@@ -227,7 +231,7 @@ def _stack(doc, ids, count, direction) -> list[Planned]:
     rise = _course(doc, sources)
     if way == "down":
         rise = -rise
-    plans = [Planned(s["part"], int(s["colour"]), transform.settle(s["rotation"]), transform.settle_place(transform.add(s["position"], [0.0, rise * k, 0.0]))) for k in range(1, n + 1) for s in sources]
+    plans = [Planned(s["part"], int(s["colour"]), transform.settle(s["rotation"]), transform.settle_place(transform.add(s["position"], [0.0, rise * k, 0.0])), s.get("glow", 0)) for k in range(1, n + 1) for s in sources]
     return _check(doc, plans)
 
 
@@ -291,7 +295,7 @@ def _chain(doc, part, count, connector, to_connector, way, bend) -> tuple[list[P
     plans, pose = [], start
     for _ in range(n):
         pose = step.compose(pose)
-        plans.append(Planned(name, int(record["colour"]), transform.settle(list(pose.rotation)), transform.settle_place(list(pose.translation))))
+        plans.append(Planned(name, int(record["colour"]), transform.settle(list(pose.rotation)), transform.settle_place(list(pose.translation)), record.get("glow", 0)))
     return _check(doc, plans), c_in, c_out, chosen if ways else 0
 
 

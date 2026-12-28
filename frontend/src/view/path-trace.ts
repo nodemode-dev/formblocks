@@ -16,6 +16,7 @@ import type { SceneInk } from './tokens';
 export const SAMPLES_MAX = 4096;
 const TRIANGLES_MAX = 6_000_000;
 const BOUNCES = 4;
+const GLOW_LIGHT = 3;
 
 export interface TraceSpec {
   width: number;
@@ -60,7 +61,7 @@ function normalsOf(shape: PartShape, smooth: boolean): Float32Array {
   return n;
 }
 
-interface Gathered { input: TraceInput; mats: Float32Array; box: THREE.Box3 }
+interface Gathered { input: TraceInput; mats: Float32Array; box: THREE.Box3; glows: boolean }
 
 function gather(host: TraceHost): Gathered {
   const { model, table } = host;
@@ -73,6 +74,7 @@ function gather(host: TraceHost): Gathered {
   const materials = new Uint32Array(total);
   const ids = new Map<string, number>();
   const mats: number[] = [];
+  let glows = false;
   const box = new THREE.Box3();
   const m = new THREE.Matrix4();
   const nm = new THREE.Matrix3();
@@ -89,12 +91,14 @@ function gather(host: TraceHost): Gathered {
       const code = colours[t] ?? 16;
       const c = table.faceOf(code, batch.colour);
       const f = table.finishOf(code, batch.colour);
-      const key = `${c.r},${c.g},${c.b},${c.a},${f}`;
+      const glow = Math.max(batch.glow, table.glowOf(code, batch.colour));
+      if (glow) glows = true;
+      const key = `${c.r},${c.g},${c.b},${c.a},${f},${glow}`;
       let id = ids.get(key);
       if (id === undefined) {
         id = ids.size;
         ids.set(key, id);
-        mats.push(c.r, c.g, c.b, c.a, f, 0, 0, 0);
+        mats.push(c.r, c.g, c.b, c.a, f, glow / Math.max(c.r, c.g, c.b, 0.35), 0, 0);
       }
       local[t] = id;
     }
@@ -122,7 +126,7 @@ function gather(host: TraceHost): Gathered {
   const matRows = Math.max(1, Math.ceil(mats.length / 4 / TEX_W));
   const matData = new Float32Array(matRows * TEX_W * 4);
   matData.set(mats);
-  return { input: { positions, normals, materials }, mats: matData, box };
+  return { input: { positions, normals, materials }, mats: matData, box, glows };
 }
 
 function build(input: TraceInput, signal?: AbortSignal): Promise<TraceData> {
@@ -342,6 +346,10 @@ vec4 matOf(int tri, out float finish) {
   finish = fetch(uMats, id * 2 + 1).x;
   return fetch(uMats, id * 2);
 }
+vec3 glowOf(int tri) {
+  int id = int(fetch(uTris, tri * 6).w);
+  return fetch(uMats, id * 2).rgb * fetch(uMats, id * 2 + 1).y * ${GLOW_LIGHT.toFixed(1)};
+}
 vec3 tintOf(vec4 m) { return mix(vec3(1.0), m.rgb, clamp(m.a * 1.6, 0.0, 0.95)); }
 vec3 shadow(vec3 o, vec3 L, float far) {
   if (!trace(o, L, far, true)) return vec3(1.0);
@@ -366,6 +374,14 @@ float floorAt(vec3 o, vec3 d) {
 uniform float uLens;
 uniform float uFocus;
 ${LIGHT_GLSL}
+uniform float uGlows;
+vec4 floorShine(vec3 p, vec4 seen) {
+  if (uGlows < 0.5) return seen;
+  vec3 n = vec3(0.0, 1.0, 0.0);
+  if (!trace(p + n * uEps, cosDir(n), 1e30, false)) return seen;
+  vec3 shine = min(glowOf(hitTri) * uFloorAlbedo, vec3(1.0));
+  return vec4(seen.rgb + shine, seen.a + (1.0 - seen.a) * max(shine.r, max(shine.g, shine.b)));
+}
 void main() {
   vec2 px = gl_FragCoord.xy;
   rng = uint(px.x) * 1973u + uint(px.y) * 9277u + uint(uFrame) * 26699u + 1u;
@@ -398,7 +414,7 @@ void main() {
       vec3 p = o + d * tf;
       vec3 n = vec3(0.0, 1.0, 0.0);
       if (i == 0 && uLightCount > 0) {
-        sampleOut = floorSeen(p, back);
+        sampleOut = floorShine(p, floorSeen(p, back));
         done = true;
         break;
       }
@@ -407,7 +423,7 @@ void main() {
         float skyW = uEnvScale * 2.4;
         vec3 L = rnd() < sunW / max(sunW + skyW, 1e-4) ? sunDir() : cosDir(n);
         float k = uCatch * (1.0 - dot(shadow(p + n * uEps, L), vec3(0.333)));
-        sampleOut = vec4(back.rgb * (1.0 - k), back.a + (1.0 - back.a) * k);
+        sampleOut = floorShine(p, vec4(back.rgb * (1.0 - k), back.a + (1.0 - back.a) * k));
         done = true;
         break;
       }
@@ -435,6 +451,7 @@ void main() {
       vec4 m = matOf(tri, finish);
       vec3 v = -d;
       float nv = max(dot(n, v), 1e-4);
+      if (uGlows > 0.5) radiance += through * glowOf(tri);
       if (m.a < 1.0) {
         float R = schlick(vec3(0.04), nv).r;
         R = 2.0 * R / (1.0 + R);
@@ -595,6 +612,7 @@ async function run(host: TraceHost, spec: TraceSpec, progress: (p: TraceProgress
     uSunDir: { value: sun }, uSunCos: { value: Math.cos(sunCone) }, uSun: { value: new THREE.Vector3(key, key * 0.97, key * 0.92) },
     uEnvScale: { value: skyIntensity * ENV_PER_SKY },
     uFloorY: { value: gathered.box.isEmpty() ? 0 : gathered.box.min.y }, uFloorOn: { value: spec.ground ? 1 : 0 }, uFloorAlbedo: { value: 0.45 }, uCatch: { value: 0.55 },
+    uGlows: { value: gathered.glows ? 1 : 0 },
     uEps: { value: Math.max(0.005, radius * 2e-5) }, uEmpty: { value: empty ? 1 : 0 },
   };
   const traceMat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader: traceFragment, uniforms, depthTest: false, depthWrite: false, blending: THREE.NoBlending });

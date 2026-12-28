@@ -9,7 +9,7 @@ import { currentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { viewport } from './model-view';
 import { notice, noticeError, noticeOver } from './notice';
-import { angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holdPaste, holding, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
+import { aimPivot, angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holdPaste, holding, pivotAiming, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
 import { stepBackJoin, toggleConnectorRings, toggleJoinTool } from './join-tool';
 import { runCommand } from './run';
 import { S, fill } from './strings';
@@ -260,6 +260,7 @@ async function mirror(across: 'x' | 'z'): Promise<void> {
 function selectTool(): void {
   const was = sampling ? E.sampling : stamping ? E.stamping : brushing ? E.brushing : '';
   sampling = stamping = brushing = false;
+  aimPivot(false);
   togglePivotTool(false);
   toggleJoinTool(false);
   if (was) noticeOver(was);
@@ -280,6 +281,7 @@ function escape(): void {
   if (stamping) { stamping = false; noticeOver(E.stamping); return; }
   if (brushing) { brushing = false; noticeOver(E.brushing); return; }
   if (holding()) { cancelPick(); return; }
+  if (pivotAiming()) { aimPivot(false); return; }
   if (some()) { void runCommand('select.clear'); return; }
   if (docStore.state.editing.length > 1) { void runCommand('submodel.leave'); return; }
   togglePivotTool(false);
@@ -361,7 +363,6 @@ commands.add(
   c('angle.prev', TS.prev, S.group.view, 'angle', 'Shift+A', prevAngle),
   c('edit.arrowsTurn', TS.arrows, S.group.view, 'keyboard', undefined, toggleArrowTurns),
   c('edit.pivotTool', TS.pivot, ed, 'turn', 'J', () => togglePivotTool()),
-  c('edit.pivotReset', E.pivotReset, ed, 'pivot', 'Shift+J', () => { if (some()) void runCommand('part.pivot_reset', { ids: selected() }); }, undefined, some),
   c('edit.mirror', E.mirror, ed, 'mirror', undefined, () => { void mirror('x'); }, undefined, some),
   c('edit.mirrorZ', E.mirrorZ, ed, 'mirror', undefined, () => { void mirror('z'); }, undefined, some),
   c('edit.joinTool', S.join.tool, ed, 'join', 'L', () => toggleJoinTool()),

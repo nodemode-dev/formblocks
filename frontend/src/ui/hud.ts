@@ -1,12 +1,14 @@
 import { onDial } from '../view/turn-hub';
 import { docStore } from './doc-store';
 import { el, patchList, q, setClass, setHidden, setText, setTitle } from './dom';
+import { frozenItems, unfreeze } from './freeze';
 import { icon } from './icons';
 import { notice } from './notice';
 import { onTurnAngle, pivotTool, typedAxisName, typeTurn } from './placing';
 import { runCommand } from './run';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
+import { TL } from './tool-strings';
 import { UX } from './ux-strings';
 
 const T = S.hud;
@@ -22,8 +24,10 @@ export function hiddenItems(): number {
 onShellMounted(({ hosts }) => {
   const path = el(`<nav class="ui-hud-path" aria-label="${T.path}"></nav>`);
   const showAll = el<HTMLButtonElement>(`<button class="ui-btn ui-hud-show" type="button" hidden>${icon('eye')}<span class="ui-hud-show-text"></span></button>`);
-  hosts.hud.append(path, showAll);
+  const thawAll = el<HTMLButtonElement>(`<button class="ui-btn ui-hud-show ui-hud-frozen" type="button" title="${TL.freeze.all.summary}" hidden>${icon('snow')}<span class="ui-hud-show-text"></span></button>`);
+  hosts.hud.append(path, showAll, thawAll);
   const showText = q(showAll, '.ui-hud-show-text');
+  const thawText = q(thawAll, '.ui-hud-show-text');
 
   path.addEventListener('click', (e) => {
     const crumb = (e.target as HTMLElement).closest<HTMLElement>('.ui-hud-crumb');
@@ -33,6 +37,7 @@ onShellMounted(({ hosts }) => {
     void (async () => { for (let i = 0; i < up; i++) if (!(await runCommand('submodel.leave'))) return; })();
   });
   showAll.addEventListener('click', () => { void runCommand('part.show'); });
+  thawAll.addEventListener('click', () => unfreeze());
 
   const paint = (): void => {
     const names = docStore.state.editing;
@@ -53,6 +58,9 @@ onShellMounted(({ hosts }) => {
     setHidden(showAll, n === 0);
     setText(showText, fill(T.showAll, { n }));
     setTitle(showAll, T.showAllHint);
+    const cold = frozenItems();
+    setHidden(thawAll, cold === 0);
+    setText(thawText, fill(TL.freeze.count, { n: cold }));
   };
   docStore.onChange(paint);
   paint();

@@ -6,7 +6,7 @@ from app.doc.model import key_of
 
 def _visible(doc) -> list[str]:
     m = doc.model
-    return [pid for pid in m.ids(doc.editing) if not m.placement(pid)["hidden"]]
+    return [pid for pid in m.ids(doc.editing) if not m.placement(pid)["hidden"] and not m.placement(pid).get("frozen")]
 
 
 def _pickable(doc, given: list, field: str = "ids") -> list[str]:
@@ -17,6 +17,8 @@ def _pickable(doc, given: list, field: str = "ids") -> list[str]:
             raise CommandError("%s: %s is not in %s, the submodel being edited." % (field, pid, doc.model.name_of(doc.editing)))
         if p["hidden"]:
             raise CommandError("%s: %s is hidden; show it before selecting it." % (field, pid))
+        if p.get("frozen"):
+            raise CommandError("%s: %s is frozen; unfreeze it before selecting it." % (field, pid))
         if pid not in out:
             out.append(pid)
     return out

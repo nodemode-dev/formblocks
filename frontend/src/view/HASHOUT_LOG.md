@@ -2,6 +2,30 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## How a part glows · 0.39.0 (issue 47: glow.ts, model-scene.ts, batch.ts, part-shape.ts, materials.ts, realistic.ts, path-trace.ts)
+
+- The level is a corner attribute that a mesh has only when something in it shines, as `finish.ts` does, so a model without glow is drawn from the same bytes as before. The level is part of a batch's key.
+- The plain view cannot go above white, so a glowing face is not lit plus light, which came out as a flat pale colour. It is its own colour at full strength, a little whiter where it faces the eye, and the scene's lights are left out of it.
+- That colour is taken before the wash of a selection. Taken after it, a selected blue lamp turned pink while its slider was being set.
+- The halo is discs in the scene and not a blur over the finished picture: a blur needs the realistic view's extra passes, and most people on a tablet do not use it. A long part gets a row of discs. They stand behind the part by its own radius, because a disc through its middle cut a bright triangle into the brick below, and they are drawn before the see-through things so the realistic view's floor does not cut them off.
+- They cover what is behind them instead of adding to it, so they show on a white background and in a picture without one.
+- The view lights no neighbours: that takes a light for each glowing part, and the scene allows four that cast shadows. The path tracer gets it for nothing, by adding a face's own light when a ray meets it. The ground is not part of that walk, so it sends one ray up for it.
+- `LUMINANCE` counts as its square root: the library's glow in the dark colours have 15 of 255, which drawn as it is cannot be seen. Its milky opal colours have 5. They brighten a little and get no halo, since a window pane is not a lamp.
+
+## A click goes past a frozen part, a surface does not · 0.38.0 (issue 47: model-scene.ts, index.ts, click-hub.ts)
+
+- `freeOf` is what clicks, boxes, the hover outline and drags ask, `pickOf` what the pointer's place on a surface asks (zoom, focus, objects of the scene). With one rule for both, zooming at a frozen wall would have flown through it.
+- Frozen is read from the placement whose id the pick is and is not kept per node, so a frozen part inside a submodel does not stop the submodel's use from being chosen.
+- The tint covers most of the part's colour (0.78). At 0.6 a red brick came out mauve and a blue one looked nearly as before.
+- It comes after the look of pictures and of an overlap, so a picture never shows it and an overlap still does.
+
+## The wheel zooms on every screen, and a pinch lets go · 0.37.0 (issue 47: wheel-kind.ts, gestures.ts, touch-hub.ts, joystick.ts)
+
+- The old test took any wheel event with a fraction, or under 16 pixels, for a trackpad. At a display scale of 150% one notch of a mouse is 66.67 pixels, so the wheel turned the view. `fromPad` reads the browser's older measure beside the pixels: a notch is a multiple of 120, and a trackpad's value is exactly three times its whole pixels. A macOS mouse sends 4.000244 pixels for a slow notch, which is why whole means within a ten thousandth.
+- The desktop shell's page zoom divides the pixels and not the older measure, so the size is handed in; without it a trackpad would zoom at any size but 100%.
+- A mouse whose driver smooths the wheel sends what a trackpad sends and cannot be told from it. That is what the setting is for.
+- A pinch used to let go of the first finger's capture. Lifted over the top bar, that finger's `pointerup` went to the bar, the view counted it as down for ever, and every later touch was the second finger of a pinch: the window looked frozen. Both fingers are captured now, a release seen anywhere in the window counts, and a primary pointer going down clears whatever is left. Shown in Chrome 113 and 159: before, one finger after such a pinch zoomed from 40.5 to 32.8 and a tap chose nothing; now the camera stays and the tap chooses.
+
 ## Paths drawn and edited in the view · 0.32.0 (scene-tool.ts, path-edit.ts, path-marks.ts, path-make.ts, path-window.ts, move-handles.ts, gestures.ts, index.ts)
 
 - `scene-tool.ts` is the one place for things drawn over the model and worked by hand. Each has a scene of its own, rendered after the model with the same depth, so pictures, renders and thumbnails, which draw the model's scene, cannot hold it. A tool that `leads` turns a plain drag into orbiting and rests the parts' handles.

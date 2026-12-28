@@ -17,8 +17,8 @@ export interface SharedGeometry {
   optional: THREE.InstancedBufferGeometry | null;
 }
 
-export function sharedGeometry(shape: PartShape, colour: number, table: ColourTable): SharedGeometry {
-  return { faces: shape.faces(colour, table), lines: shape.hasLines ? shape.lines(colour, table) : null, optional: shape.optionalLines(colour, table) };
+export function sharedGeometry(shape: PartShape, colour: number, table: ColourTable, glow = 0): SharedGeometry {
+  return { faces: shape.faces(colour, table, glow), lines: shape.hasLines ? shape.lines(colour, table) : null, optional: shape.optionalLines(colour, table) };
 }
 
 function alike<G extends THREE.BufferGeometry>(from: G, to: G): G {
@@ -63,6 +63,7 @@ export class Batch {
     private readonly faceSet: FaceSet,
     private readonly lineMaterial: THREE.Material,
     readonly look: BatchLook | null = null,
+    readonly glow = 0,
   ) {
     if (look) this.fades = new Float32Array(FIRST).fill(1);
   }
@@ -201,7 +202,7 @@ export class Batch {
     if (!shape) return;
     this.drop();
     if (this.look) { this.buildLook(this.look); return; }
-    const faces = new THREE.InstancedMesh(shape.faces(this.colour, table), this.materials.faceList(this.faceSet), this.capacity);
+    const faces = new THREE.InstancedMesh(shape.faces(this.colour, table, this.glow), this.materials.faceList(this.faceSet), this.capacity);
     faces.frustumCulled = false;
     faces.matrixAutoUpdate = false;
     this.faces = faces;

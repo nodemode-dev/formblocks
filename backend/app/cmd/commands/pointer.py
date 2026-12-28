@@ -90,6 +90,7 @@ def duplicate_at_ray(doc, grab: str, origin: list, direction: list, rotation=Non
         copy["position"] = args.position([float(v) for v in pose.translation])
         copy["rotation"] = [float(v) for v in pose.rotation]
         copy["hidden"] = False
+        copy.pop("frozen", None)
         made.append(doc.model.insert(key, doc.target_step(key), copy))
     doc.view["selection"] = list(made)
     doc.label = "Duplicate %s" % args.count(len(made))

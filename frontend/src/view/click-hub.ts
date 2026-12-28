@@ -49,6 +49,8 @@ export function hidePort(): HidePort | null {
 
 export interface MenuAt {
   id: string | null;
+  /** The frozen part under the pointer, when one stands in front. */
+  frozen?: string | null;
   clientX: number;
   clientY: number;
   from: HTMLElement;

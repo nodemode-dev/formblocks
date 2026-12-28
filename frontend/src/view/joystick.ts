@@ -114,6 +114,7 @@ export function attachJoystick(host: HTMLElement, h: StickHandles): { dispose():
   pad.addEventListener('pointermove', move);
   pad.addEventListener('pointerup', up);
   pad.addEventListener('pointercancel', up);
+  pad.addEventListener('lostpointercapture', up);
   pad.addEventListener('keydown', key);
   pad.addEventListener('keyup', key);
   pad.addEventListener('blur', () => { if (held === null) rest(); });

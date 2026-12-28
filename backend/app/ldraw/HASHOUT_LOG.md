@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## NEXT FROZEN is a line of its own, and first · 0.38.0 (formblocks.py, steps.py; issue 47)
+
+- Readers before 0.38.0 fail a `NEXT` line with a word they do not know and keep it as an unknown line, which also ends the run of flags before a part. After `NEXT HIDDEN` it would have made them lose the hiding; before it, it costs them nothing.
+
 ## ANIMATION and PATH lines · 0.32.0 (formblocks.py)
 
 - One JSON object a line, as MANUAL is, kept together in `ProjectState.animations` and written last, paths before the animations that use them, so a file without them is the same bytes as before. Both are in `scene_records`, so `.ldr` and `.mpd` keep them. The layout number stays as it was: an older FormBlocks keeps lines it does not know, checked with 0.29.1.

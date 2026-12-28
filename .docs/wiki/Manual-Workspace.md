@@ -30,6 +30,7 @@ The column beside the 3D view holds the building tools. Press one to use it, and
 | **Select** | V | Click parts to select them |
 | **Move** | M | Shows arrows on the selection; drag one |
 | **Turn** | J | Shows three rings; drag one |
+| **Pivot** | N | Moves the point a part turns around |
 | **Join** | L | Click a connection on two parts and they snap together |
 | **Paint** | B | Click or stroke parts to give them the current colour |
 | **Stamp** | C | Each click puts down another copy |

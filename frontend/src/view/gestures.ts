@@ -2,7 +2,9 @@ import type { PointerRay } from './doc-types';
 import { hidePort, paintPort } from './click-hub';
 import { dragPort, holdingCopies, setDragDisplay, showDragGhosts, type DragGhost, type DragSession } from './drag-hub';
 import type { ScreenRect } from './pick';
+import { touchFeel } from './touch-hub';
 import { shiftsPivot } from './turn-hub';
+import { WheelReader } from './wheel-kind';
 
 export interface Mods {
   shift: boolean;
@@ -68,6 +70,7 @@ export class Gestures {
   private pinch: { d: number; mx: number; my: number } | null = null;
   private lastX = 0;
   private lastY = 0;
+  private readonly roll = new WheelReader();
   private readonly off: Array<() => void> = [];
 
   constructor(private readonly el: HTMLElement, private readonly h: GestureHandlers) {
@@ -88,10 +91,15 @@ export class Gestures {
     this.on('mouseup', (e) => { if ((e as MouseEvent).button === 1) e.preventDefault(); });
     const key = (e: KeyboardEvent): void => this.key(e);
     const blur = (): void => this.cancel();
+    const gone = (e: PointerEvent): void => this.gone(e);
     window.addEventListener('keydown', key, true);
     window.addEventListener('keyup', key, true);
     window.addEventListener('blur', blur);
+    window.addEventListener('pointerup', gone, true);
+    window.addEventListener('pointercancel', gone, true);
     this.off.push(() => {
+      window.removeEventListener('pointerup', gone, true);
+      window.removeEventListener('pointercancel', gone, true);
       window.removeEventListener('keydown', key, true);
       window.removeEventListener('keyup', key, true);
       window.removeEventListener('blur', blur);
@@ -197,13 +205,27 @@ export class Gestures {
     if (e.pointerType !== 'touch') return false;
     this.fingers.set(e.pointerId, this.at(e));
     if (this.fingers.size !== 2) return this.pinch !== null;
-    if (this.press) {
-      this.drop();
-      if (this.el.hasPointerCapture(this.press.id)) this.el.releasePointerCapture(this.press.id);
-      this.press = null;
-    }
+    this.drop();
+    this.press = null;
+    for (const id of [...this.fingers.keys()]) this.hold(id);
+    if (this.fingers.size < 2) return true;
     this.pinch = this.pinchPoint();
     return true;
+  }
+
+  /** Keeps a finger's events coming here wherever it goes, off the view and onto the system's bars too. */
+  private hold(id: number): void {
+    try { this.el.setPointerCapture(id); } catch { this.fingers.delete(id); }
+  }
+
+  /** The first finger or button down means that none was: what is still held here was let go where nobody saw it. */
+  private forget(e: PointerEvent): void {
+    if (e.isPrimary && (this.press || this.fingers.size)) this.cancel();
+  }
+
+  private gone(e: PointerEvent): void {
+    if (e.target instanceof Node && this.el.contains(e.target)) return;
+    if (this.fingers.has(e.pointerId) || this.press?.id === e.pointerId) this.cancel();
   }
 
   private touchMove(e: PointerEvent): boolean {
@@ -226,6 +248,7 @@ export class Gestures {
   }
 
   private down(e: PointerEvent): void {
+    this.forget(e);
     if (this.touchDown(e)) return;
     if (this.press) return;
     const { x, y } = this.at(e);
@@ -315,7 +338,7 @@ export class Gestures {
     }
     if (p.kind === 'handle' && !p.moved && this.h.handle?.('tap', p.ring, x, y)) return;
     if ((p.kind === 'ring' || p.kind === 'handle') && !p.moved && this.h.byFinger?.() && this.h.partAt?.(x, y)) {
-      this.h.click(x, y, p.mods);
+      if (!this.h.turn?.('point', -1, x, y, false)) this.h.click(x, y, p.mods);
       return;
     }
     if (p.kind === 'ring') {
@@ -353,14 +376,11 @@ export class Gestures {
   private wheel(e: WheelEvent): void {
     e.preventDefault();
     const { x, y } = this.at(e);
-    const scale = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;
-    const dy = e.deltaY * scale;
-    const dx = e.deltaX * scale;
-    const pad = e.deltaMode === 0 && !e.ctrlKey && (dx !== 0 || dy % 1 !== 0 || Math.abs(dy) < 16);
-    if (pad) {
-      if (e.shiftKey) this.h.pan(-dx, -dy);
-      else this.h.orbit(-dx, -dy);
-    } else {
+    const { wheelZooms, pageSize } = touchFeel();
+    const { dx, dy, pad } = this.roll.read(e, pageSize);
+    if (e.shiftKey && !e.ctrlKey && (pad || dx !== 0)) this.h.pan(-dx, -dy);
+    else if (pad && !wheelZooms) this.h.orbit(-dx, -dy);
+    else {
       this.h.zoomAt(Math.exp(dy * (e.ctrlKey ? WHEEL * 6 : WHEEL)), x, y);
     }
     const p = this.press;

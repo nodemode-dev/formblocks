@@ -3,6 +3,7 @@ import { sceneMatrix } from './axes';
 import { Batch, sharedGeometry, type BatchLook, type SharedGeometry, type Tint } from './batch';
 import type { ColourTable } from './colours';
 import type { ViewChanges, ViewDoc, ViewPlacement, ViewState, ViewSubmodel } from './doc-types';
+import { HALO_FROM, Halos, type Halo } from './glow';
 import type { Materials } from './materials';
 import { missingShape } from './missing';
 import type { PartShape } from './part-shape';
@@ -15,6 +16,7 @@ const LEFT_BEHIND = 0.7;
 const SELECT_FACE = 0.38;
 const HOVER_LINE = 0.85;
 const CLASH_FACE = 0.82;
+const FROZEN_FACE = 0.78;
 const UNSEEN = 0.002;
 const SORTED_MOST = 400;
 const FADE_ORDER = 10;
@@ -26,6 +28,7 @@ interface Context {
   prefix: string;
   pick: string | null;
   hidden: boolean;
+  glow: number;
   step: number | null;
   stack: string[];
 }
@@ -39,6 +42,7 @@ interface Node {
   colour: number;
   pick: string | null;
   hidden: boolean;
+  glow: number;
   step: number | null;
   use: string | null;
   children: string[];
@@ -139,17 +143,25 @@ export class ModelScene {
   private only: Set<string> | null = null;
   private within: string | null = null;
   private dim: Set<string> | null = null;
+  private readonly halos = new Halos();
+  private halosOld = false;
 
   constructor(
     private readonly shapes: ShapeStore,
     private readonly table: ColourTable,
     private readonly materials: Materials,
     private ink: SceneInk,
-    private readonly changed: () => void,
+    private readonly told: () => void,
     private readonly tableReady: Promise<void>,
   ) {
     this.root.name = 'model';
     this.root.matrixAutoUpdate = false;
+    this.root.add(this.halos.mesh);
+  }
+
+  private changed(): void {
+    this.halosOld = true;
+    this.told();
   }
 
   setDoc(doc: ViewDoc): void {
@@ -437,6 +449,7 @@ export class ModelScene {
 
   /** Orders the see-through parts far to near for this camera, each drawn depth first so its own inside never shows. */
   arrange(camera: THREE.Camera): void {
+    if (this.halosOld) this.placeHalos();
     if (!this.looks.size) return;
     const rows: Array<{ batch: Batch; z: number }> = [];
     for (const list of this.looks.values()) {
@@ -449,6 +462,21 @@ export class ModelScene {
       }
     }
     rows.sort((a, b) => a.z - b.z).forEach((row, i) => row.batch.setOrder(FADE_ORDER + i * 3));
+  }
+
+  private placeHalos(): void {
+    this.halosOld = false;
+    const rows: Halo[] = [];
+    for (const batch of this.materials.faces.solid.visible ? this.drawn() : []) {
+      const level = Math.max(batch.glow, this.table.glowOf(batch.colour, batch.colour));
+      if (level < HALO_FROM || !batch.shape) continue;
+      const colour = this.table.solid(batch.colour);
+      for (let slot = 0; slot < batch.count; slot++) {
+        const seen = this.play?.get(batch.owners[slot] ?? '')?.opacity ?? 1;
+        rows.push({ box: batch.shape.box, matrix: batch.matrixAt(slot, new THREE.Matrix4()), colour, level: level * seen });
+      }
+    }
+    this.halos.set(rows);
   }
 
   private dropLooks(): void {
@@ -539,6 +567,16 @@ export class ModelScene {
     return this.nodes.get(key)?.pick ?? null;
   }
 
+  /** The part a click may take: none for a frozen one, so the click goes on to what is behind it. */
+  freeOf(key: string): string | null {
+    const id = this.pickOf(key);
+    return id && !this.isFrozen(id) ? id : null;
+  }
+
+  isFrozen(id: string | null): boolean {
+    return id !== null && this.placements.get(id)?.frozen === true;
+  }
+
   *drawn(): Iterable<Batch> {
     for (const batch of this.batches.values()) if (batch.look?.how !== 'outline') yield batch;
   }
@@ -586,6 +624,7 @@ export class ModelScene {
     for (const batch of this.batches.values()) batch.dispose();
     this.batches.clear();
     this.nodes.clear();
+    this.halos.dispose();
   }
 
   private readState(state: ViewState): void {
@@ -626,7 +665,7 @@ export class ModelScene {
   }
 
   private rootContext(): Context {
-    return { world: new THREE.Matrix4(), colour: MAIN_COLOUR, prefix: '', pick: null, hidden: false, step: null, stack: [this.top] };
+    return { world: new THREE.Matrix4(), colour: MAIN_COLOUR, prefix: '', pick: null, hidden: false, glow: 0, step: null, stack: [this.top] };
   }
 
   private expandNew(p: ViewPlacement): void {
@@ -639,7 +678,7 @@ export class ModelScene {
   }
 
   private childContext(use: Node, sub: string): Context {
-    return { world: use.world, colour: use.colour, prefix: use.key, pick: use.pick, hidden: use.hidden, step: use.step, stack: [...use.ctx.stack, sub] };
+    return { world: use.world, colour: use.colour, prefix: use.key, pick: use.pick, hidden: use.hidden, glow: use.glow, step: use.step, stack: [...use.ctx.stack, sub] };
   }
 
   private expandSub(sub: Sub, ctx: Context): string[] {
@@ -671,6 +710,7 @@ export class ModelScene {
       colour: p.colour === MAIN_COLOUR ? ctx.colour : p.colour,
       pick: ctx.pick ?? (inEdited ? p.id : null),
       hidden: ctx.hidden || p.hidden,
+      glow: Math.max(ctx.glow, (p.glow ?? 0) / 100),
       step: ctx.step ?? (inEdited ? p.step : null),
       use: target ? lower(target.name) : null,
       children: [],
@@ -711,10 +751,12 @@ export class ModelScene {
     node.world.multiplyMatrices(node.ctx.world, sceneMatrix(p.matrix, this.scratch));
     node.hidden = node.ctx.hidden || p.hidden;
     node.step = node.ctx.step ?? (inEdited ? p.step : null);
-    if (lower(p.part) !== lower(node.part) || colour !== node.colour) {
+    const glow = Math.max(node.ctx.glow, (p.glow ?? 0) / 100);
+    if (lower(p.part) !== lower(node.part) || colour !== node.colour || glow !== node.glow) {
       this.hide(node);
       node.part = p.part;
       node.colour = colour;
+      node.glow = glow;
     }
     this.refresh(node);
   }
@@ -777,6 +819,10 @@ export class ModelScene {
     if (this.clashing.has(node.id)) {
       const w = this.ink.blocked;
       return [[bg.r, bg.g, bg.b, CLASH_FACE], [w.r, w.g, w.b, 1]];
+    }
+    if (this.isFrozen(node.pick)) {
+      const f = this.ink.frozen;
+      return [[f.r, f.g, f.b, faded ? FADE : FROZEN_FACE], [f.r, f.g, f.b, 1]];
     }
     const face: Tint = faded ? [bg.r, bg.g, bg.b, FADE] : NONE;
     if (node.pick && this.selection.has(node.pick) && this.highlight !== 'off') {
@@ -849,15 +895,15 @@ export class ModelScene {
   }
 
   private lookFor(node: Node, how: BatchLook['how'], shape: PartShape): Batch {
-    const like = `${lower(node.part)}|${node.colour}`;
+    const like = `${lower(node.part)}|${node.colour}|${node.glow}`;
     const key = `${like}|${how}`;
     let list = this.looks.get(key);
     if (!list) this.looks.set(key, (list = []));
     const free = how === 'outline' || this.crowd ? list[0] : list.find((b) => !b.count);
     if (free) return free;
     let geometry = this.shared.get(like);
-    if (!geometry) this.shared.set(like, (geometry = sharedGeometry(shape, node.colour, this.table)));
-    const batch = new Batch(node.part, node.colour, this.root, this.materials, this.materials.fadeFaces, this.materials.fadeLines, { how, geometry });
+    if (!geometry) this.shared.set(like, (geometry = sharedGeometry(shape, node.colour, this.table, node.glow)));
+    const batch = new Batch(node.part, node.colour, this.root, this.materials, this.materials.fadeFaces, this.materials.fadeLines, { how, geometry }, node.glow);
     batch.showLines(how === 'outline' || this.lines);
     batch.attach(shape, this.table);
     this.batches.set(`${key}#${list.length}`, batch);
@@ -880,7 +926,7 @@ export class ModelScene {
   private show(node: Node): void {
     if (node.batch || !this.visible(node)) return;
     const shape = this.fades(node) ? this.shapeNow(node.part) : null;
-    const batch = shape ? this.lookFor(node, 'fade', shape) : this.batchFor(node.part, node.colour, this.seeThrough(node));
+    const batch = shape ? this.lookFor(node, 'fade', shape) : this.batchFor(node.part, node.colour, node.glow, this.seeThrough(node));
     const [face, line] = this.tints(node);
     node.batch = batch;
     node.slot = batch.add(node.key, this.poseOf(node), face, line, this.play?.get(node.key)?.opacity ?? 1);
@@ -900,11 +946,11 @@ export class ModelScene {
     this.changed();
   }
 
-  private batchFor(part: string, colour: number, see = false): Batch {
-    const key = `${lower(part)}|${colour}${see ? '|see' : ''}`;
+  private batchFor(part: string, colour: number, glow: number, see = false): Batch {
+    const key = `${lower(part)}|${colour}|${glow}${see ? '|see' : ''}`;
     let batch = this.batches.get(key);
     if (batch) return batch;
-    batch = new Batch(part, colour, this.root, this.materials, see ? this.materials.ghostFaces : this.materials.faces, this.materials.lines);
+    batch = new Batch(part, colour, this.root, this.materials, see ? this.materials.ghostFaces : this.materials.faces, this.materials.lines, null, glow);
     batch.showLines(this.lines);
     this.batches.set(key, batch);
     const made = batch;

@@ -331,14 +331,12 @@ def pivot_set(doc, at: list, ids: list | None = None) -> dict:
 @command(
     "part.pivot_reset",
     "Reset Pivot",
-    "Forget the kept pivot of placements, so they turn about their own pivot again (the hinge, the ball, or the middle of the studs they stand on). One undo step; nothing changes for a placement with no kept pivot.",
+    "Forget the kept pivot of placements, so they turn about their own pivot again (the hinge, the ball, or the middle of the studs they stand on). One undo step; nothing changes for a placement with no kept pivot, and reset names the ones that had one.",
     params=(args.ids_param(),),
 )
 def pivot_reset(doc, ids: list | None = None) -> dict:
     chosen = args.ids(doc, ids)
     cleared = [pid for pid in chosen if args.placement(doc, pid).get("pivot")]
-    if not cleared:
-        raise CommandError("None of these parts has a pivot of its own to forget.")
     for pid in cleared:
         doc.model.edit_placement(pid).pop("pivot", None)
     doc.label = "Reset Pivot"
@@ -418,6 +416,7 @@ def duplicate(doc, ids: list | None = None, delta: list | None = None) -> dict:
         copy["position"] = args.position(transform.add(copy["position"], offset), "delta")
         copy["rotation"] = list(copy["rotation"])
         copy["hidden"] = False
+        copy.pop("frozen", None)
         if copy.get("pivot"):
             copy["pivot"] = list(copy["pivot"])
         made.append(doc.model.insert(key, doc.target_step(key), copy))

@@ -18,6 +18,9 @@ export interface MobileBridge {
   filesAllow(token: string): void;
   /** 'yes' keeps the screen on, an empty text lets it go dark again. No answer comes; Android's app has none. */
   keepAwake?(on: string): void;
+  /** Android only: which of its own bars are hidden, "status", "navigation" or both, told at once. */
+  bars?(): string;
+  setBars?(token: string, hidden: string): void;
 }
 export interface Sent { files?: number; of?: number; name?: string; folder?: string; kept?: boolean }
 

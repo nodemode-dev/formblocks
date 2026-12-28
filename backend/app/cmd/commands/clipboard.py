@@ -15,6 +15,8 @@ def _lines(doc, chosen: list[str]) -> str:
     out = []
     for pid in chosen:
         p = doc.model.placement(pid)
+        if p.get("glow"):
+            out.append(NextPlacement(glow=p["glow"]).to_text())
         if p.get("pivot"):
             out.append(NextPlacement(pivot=tuple(p["pivot"])).to_text())
         out.append(SubfileRef(colour=p["colour"], position=tuple(p["position"]), matrix=tuple(p["rotation"]), name=p["part"]).to_text())
@@ -28,27 +30,27 @@ def _copied(doc, text: str) -> list:
         read = parse_text(text)
     except LDrawError as exc:
         raise CommandError("text: %s" % exc) from None
-    records, pivots, pending = [], [], None
+    records, kept, pivot, glow = [], [], None, 0
     for r in read:
-        if isinstance(r, NextPlacement) and r.pivot is not None:
-            pending = list(r.pivot)
+        if isinstance(r, NextPlacement):
+            pivot, glow = list(r.pivot) if r.pivot is not None else pivot, r.glow or glow
         elif isinstance(r, SubfileRef):
             records.append(r)
-            pivots.append(pending)
-            pending = None
+            kept.append((pivot, glow))
+            pivot, glow = None, 0
     if not records:
         raise CommandError("text: there is no LDraw part line (a line starting with 1) to paste.")
     if len(records) > LINES_MAX:
         raise CommandError("text: at most %d part lines can be pasted at once." % LINES_MAX)
     items = []
-    for r, pivot in zip(records, pivots):
+    for r, (pivot, glow) in zip(records, kept):
         name = args.part_name(doc, r.name, "text")
         use = doc.model.find(name) is not None
         if use:
             _check_use(doc, name, doc.editing)
         else:
             fitting.library_info(name, "text")
-        items.append(placing.Copied(name, args.colour(r.colour), args.position(list(r.position), "text"), args.rotation(list(r.matrix)), use, pivot))
+        items.append(placing.Copied(name, args.colour(r.colour), args.position(list(r.position), "text"), args.rotation(list(r.matrix)), use, pivot, glow))
     return items
 
 
@@ -64,6 +66,8 @@ def _put(doc, items: list, poses: dict | None, delta: list) -> list[str]:
         record = new_placement(item.part, item.colour, where, turn)
         if item.pivot:
             record["pivot"] = transform.vec(item.pivot)
+        if item.glow:
+            record["glow"] = item.glow
         made.append(doc.model.insert(key, doc.target_step(key), record))
     doc.view["selection"] = list(made)
     return made

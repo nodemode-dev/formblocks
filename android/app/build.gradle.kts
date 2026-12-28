@@ -10,6 +10,8 @@ val repoRoot: File = rootDir.parentFile
 val tauriVersion = (JsonSlurper().parse(File(repoRoot, "src-tauri/tauri.conf.json")) as Map<*, *>)["version"] as String
 val appVersion = (findProperty("formblocksVersion") as String?)?.takeIf { it.isNotBlank() } ?: tauriVersion
 val numbers = appVersion.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0)
+val oldest = (findProperty("formblocksMinSdk") as String?)?.takeIf { it.isNotBlank() }?.toIntOrNull() ?: 34
+require(oldest in 33..34) { "formblocksMinSdk is 34 (Android 14, the release) or 33 (Android 13)" }
 val stagedPython = File(rootDir, "staged/python")
 val wheels = File(rootDir, "staged/wheels")
 fun signing(name: String): String? = listOf("FORMAI_ANDROID_$name", "FORMPDF_ANDROID_$name").firstNotNullOfOrNull { key -> System.getenv(key)?.takeIf { it.isNotBlank() } }
@@ -21,7 +23,7 @@ android {
 
     defaultConfig {
         applicationId = "ai.nodemode.formblocks"
-        minSdk = 34
+        minSdk = oldest
         targetSdk = 35
         versionCode = numbers[0] * 1_000_000 + numbers[1] * 1_000 + numbers[2]
         versionName = appVersion

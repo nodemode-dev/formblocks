@@ -383,6 +383,7 @@ Decided in 0.35.0. [our own design]
 - Decided in 0.24.0 (issue 31), the floor: a switch in the status bar, Floor on or off, decides whether the ground stops parts. On, the rules above hold: nothing moved or turned ends below the ground, a turn lifts the selection to rest on it, and a turn about a hinge or ball stops at the ground. Off, the ground is only a surface to set parts on: a turn is never lifted, so the pivot no longer rises and falls while a ring is dragged, a turn about a ball or hinge is never stopped by the ground, and dragged parts may go below it. The ground is never an overlap with the overlap check off, either way. It is the person's setting (`floor`), on at the first start. [issue 31; our own design]
 - Decided in 0.24.0 (issue 31), a pivot that is kept: a pivot the person moves, by dragging the dial's dot with the left or middle button or by a click with the pivot tool, belongs to the last selected part and is kept with it: in the model, through undo, in its file (`LDRAW.md`, "The project file"), in its copies, duplicates and pasted copies, and for a use of a submodel, the group's pivot. Selecting other parts and coming back finds it where it was left; the part's own row of the Details panel has Reset Pivot, which forgets it (`part.pivot_reset`). Setting it is one undo step ("Set Pivot"). [issue 31; our own design]
 - Decided for issue 33, moving the pivot along one axis: with the pivot tool on and the move handles off, the dial's dot carries three short arrows, along X, up and Z in their axis colours (the part's own axes when the transform space is relative). Dragging one, with the left or the middle button, moves the pivot along that axis only, in the grid step of the status bar (stud 20 LDU across and 8 up, plate 10 and 8, fine and free 1 or finer), Shift for single LDU; changing the grid step while dragging (G) re-snaps the drag at once. Dragging the dot itself now follows the grid step too, in place of the fixed 10 across and 4 up. The status bar says how far along which axis, in what step, and where the pivot is. The Details panel has a Pivot row with X, Y and Z fields in LDU (LDraw axes), showing the last selected part's pivot; a typed value moves it there exactly, as one "Set Pivot" undo step. A kept pivot is also written in `.ldr` and `.mpd` files (`LDRAW.md`, "FormBlocks' own lines"), so it survives a save in LDraw and reopening. [issue 33; our own design]
+- Decided in 0.37.0 (issue 47), the Pivot Tool: since 0.35.0 the tool with the three rings is the Turn Tool, and only Reset Pivot still said pivot, so people who wanted to move the pivot found the command that forgets it. `edit.movePivot` (N, Pivot in the tool rail after Turn, in Scene too, the Edit menu and the right-click menu) moves the pivot and nothing else. While it is on there are no rings and no move handles: the dot and its three arrows stand at the pivot, a click or tap on a part sets the pivot there as with the Turn Tool, and a plain drag beside the dot turns the view, so a finger that misses the dot cannot move a part. With nothing selected a click chooses the part. A sign at the top of the view says what to do, then where the pivot is while it moves and after, and has Reset Pivot and a button that ends the tool; Esc, V, N again or another tool end it too. Elsewhere in this specification "pivot tool" is the Turn Tool. `part.pivot_reset` on parts with no kept pivot changes nothing, adds no undo step and answers an empty `reset`; the window then says that the part already turns about its own middle or joint and names the Pivot Tool. A click with either tool that meets no part leaves the pivot where it is. [issue 47; our own design]
 - Decided in 0.24.0 (issue 31), several parts selected turn about the last selected one: its kept pivot when it has one, else its own pivot by the rules above, and the move handles stand there too. Before, they turned about the middle of the box around all of them. A selection made by a box or a kind (6.1, 6.2) counts the part nearest the box's last corner, or the first in the list, as last. [issue 31; our own design]
 
 ### 5.3 Nudging and exact values
@@ -474,6 +475,7 @@ Decided in 0.35.0. [our own design]
 | `model.connections`, `part.free_connectors`, `select.floating`, since 0.16.0 | Build Tools, Check tab | read; selection [our own design] |
 | `view.display` `smooth`, since 0.14.0 | Display panel, Surfaces row; Smooth Shading in the command palette | settings [issue 17; our own design] |
 | `view.display` `colour2`, `brightness`, `edges`, `grid_colour`, `grid_strength`, `grid_major`, `ground`, `ground_colour`, `cube`, since 0.22.0 | Preferences, 3D space page; More settings in the Display panel; 3D Space Settings in the View menu | settings [our own design] |
+| `part.glow` (parts, level 0 to 100), since 0.39.0 | Glow in Details, Glow On or Off in the Edit and right-click menus | changes the model (15.7c) [issue 47; our own design] |
 | `part.duplicate` with no `delta` | Ctrl+Shift+D, Duplicate in Place in the right-click menu (0.14.0) | changes the model [issue 17; our own design] |
 | `grid.prev`, `angle.prev`, since 0.13.0 | Shift+G, Shift+A | settings [S66; our own design] |
 
@@ -664,6 +666,16 @@ Decided in 0.35.0. [our own design]
 - Hiding parts takes them out of the selection, since hidden parts cannot be selected. [our own design]
 - Hiding a part while editing a submodel hides it in every use of that submodel. [S36]
 
+### 9.3a Freezing
+
+- U freezes the selected parts and Shift+U unfreezes every frozen part of the model; both are also in the Edit menu, the viewport's context menu and Search Commands. [issue 47; our own design]
+- A frozen part stays in view in a colour of its own (`--view-frozen`), faces and edges, so what is frozen is plain at a glance. Its own colour is not changed. Pictures, renders, play and manuals show it as it is. [issue 47; our own design]
+- A click, a box, the hover outline, the brush, the sampler and the hide tool go past a frozen part to what is behind it, and a drag that starts on one does what a drag on empty space does. [issue 47; our own design]
+- Freezing takes parts out of the selection, and no way of selecting takes a frozen one: not Select All, not Same Colour, not a row of the model tree. `select.set` with a frozen id is refused in words. [our own design]
+- Everything else counts a frozen part as before: held parts stand on it and join it, the overlap check sees it, and a command that names it by id still moves or recolours it. [our own design]
+- While anything is frozen, an "Unfreeze All" button with the number of frozen items sits under the place of "Show all"; it counts the whole model, as `part.frozen` does. A right click over a frozen part offers "Unfreeze This Part" above the menu of what is behind it, and its row in the model tree carries a snowflake that unfreezes it. [our own design]
+- Freezing and unfreezing are changes like hiding: one undo step each, kept in the project file, not written into `.ldr` or `.mpd`. A copy of a frozen part is not frozen. Built in 0.38.0. [our own design]
+
 ### 9.4 Edge cases
 
 - Hiding every part leaves the viewport showing the ground and the "Show all" button; fit (section 15) then frames the hidden parts' place so the person is not lost. [our own design]
@@ -678,6 +690,8 @@ Decided in 0.35.0. [our own design]
 | `hide.show_all` | Shift+H, "Show all" button | view change, undoable [S36] |
 | `hide.list` | "Show all" button count | reads only, built in 0.7.0 as `part.hidden` [our own design] |
 | `hide.tool` (on or off) | K, Search Commands, context menu | a tool of the window, no command of the engine: each part it hides is `hide.set` [our own design] |
+| `part.freeze`, `part.unfreeze` | U, Shift+U, "Unfreeze All" button, context menu, model tree | view change, undoable [issue 47; our own design] |
+| `part.frozen` | "Unfreeze All" button count | reads only [our own design] |
 
 ## 10. Submodels
 
@@ -953,6 +967,8 @@ Decided in 0.35.0. [our own design]
 - Dragging with the middle button pans; Shift+right drag and Shift+Alt+left drag also pan. [S14, S42]
 - The wheel zooms towards the point under the pointer; Ctrl+= and Ctrl+minus (Cmd on macOS) zoom in and out at the centre. [S28, S42; our own design]
 - On a trackpad, a two-finger drag orbits, a two-finger drag with Shift pans, and a pinch zooms. [our own design]
+- Corrected in 0.37.0 (issue 47): the wheel of a mouse zooms at every display scale, with a wheel that turns freely and with one the system speeds up; it never turns the view. A roll or a stroke keeps the kind it began with. Some mice send exactly what a trackpad sends, so Preferences, Touch and handles, has `wheel`: `auto`, two fingers on a trackpad turn the view, or `zoom`, both zoom. [issue 47; our own design]
+- Corrected in 0.37.0 (issue 47): two fingers keep the view until both are lifted, wherever they go, the system's bars and the panels included. The next first touch always starts afresh, so a finger whose lifting was never told cannot keep the view zooming. [issue 47; our own design]
 - A middle click without dragging moves the focus point to the spot under the pointer, so the next orbit turns around it. [S42; our own design]
 - A right click without dragging opens the context menu for what is under the pointer; a right drag never does. [our own design]
 
@@ -1093,6 +1109,16 @@ Decided in 0.35.0. [our own design]
 - A frame over the view shows the edge of the picture a camera with a shape takes, dims what is outside, and may show thirds and centre lines. The view shows more than the lens while it is there; the camera and its numbers stay the same, and what is in the frame is what `picture.save` with that `camera` writes. [our own design]
 - `play.frame` and `play.frames` take `camera`, a camera's name, to draw through it instead of `view`, in its shape when no size is given. [our own design]
 
+### 15.7c Glowing parts (decided in 0.39.0)
+
+- A part glows when its colour has a `LUMINANCE` (`LDRAW.md`, Colours) or when the person gives it a glow of its own, 0 to 100, with the Glow slider in Details, Glow On or Off, or `part.glow`. A part shines with the stronger of the two. The colour's `LUMINANCE` of 0 to 255 counts as its square root, because the library's own glow colours have 15. [issue 47; our own design]
+- It glows in its own colour. Parts of several colours chosen together glow each in its own, so no glow colour is asked for. A printed part glows in every colour of its print. [issue 47; our own design]
+- The glow of a use of a submodel reaches every part inside, as its hiding does; unpacking the use hands it on to the parts. Copies, mirrors, arrays, stacks and chains glow as their originals do. [our own design]
+- In the 3D view a glowing part keeps its brightness when the lights are low or out, and from a glow of 20 a soft halo of its colour stands behind it. The view does not light its neighbours with it; Render Image does, and the ground as well. [our own design]
+- An x-ray view shows the glow; a wireframe has no faces and shows none. Pictures, manuals and play show it as the view does. [our own design]
+- It is part of the model, not of the way of looking at it: one undo step, kept in the project file and written into `.ldr` and `.mpd` as `NEXT GLOW` (`LDRAW.md`), so other programs open the file and show the part without it. The parts list does not tell glowing parts from others. [our own design]
+- `.glb` carries it as the material's `emissiveFactor` and `.obj` as `Ke`. [our own design]
+
 ### 15.8 The Scene workspace (decided in 0.33.0)
 
 - The Scene workspace has, at the left, Ready-made lighting (a drawn card for each setup of 15.6e, the one in use marked) and, as two tabs, Lights and Cameras; at the right Settings; at the bottom a small picture through each camera, Add camera, Save Picture and Render Image. [our own design]
@@ -1227,7 +1253,8 @@ Decided in 0.35.0. [our own design]
 | V | select tool | [S28] |
 | Q | cycle the select tool's pick modes | [S31; our own design] |
 | C | stamp tool | [S27] |
-| J | pivot tool | [our own design] |
+| J | Turn Tool | [our own design] |
+| N | Pivot Tool, built in 0.37.0 (5.2) | [issue 47; our own design] |
 | L | join tool, built in 0.13.0 (5.6a) | [S66; our own design] |
 | Shift+L | Show Connection Points on or off, built in 0.13.0 (5.6a) | [S66; our own design] |
 | B | brush | [our own design] |
@@ -1600,6 +1627,7 @@ Decided in 0.30.0.
 - The notice names the file and the folder it is in, after the system has it. When the system could not write it, the notice says that instead; with a folder it says how many of the files got there. [our own design]
 - The command palette leaves out the engine's commands that need a typed path, since the window has its own for each. [our own design]
 - What needs another program (terminals, agent programs in the dock, Chat with Claude Code, FormShot, FormDesign) says it is not available in FormBlocks for the system it runs on. [our own design]
+- Decided in 0.37.0 (issue 47), Android's own bars: Preferences, Appearance, has a switch for the status bar and one for the navigation bar, and Full Screen (`view.fullScreen`, the View menu and Search Commands, on Android only) hides both or brings both back. The window grows into the room. A swipe from the edge shows a hidden bar for a moment, over the window. The app keeps the choice and applies it before the first frame. [issue 47; our own design]
 
 ## 23. iPhone and iPad
 

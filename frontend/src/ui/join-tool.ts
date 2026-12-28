@@ -5,10 +5,12 @@ import { showDragGhosts, type DragGhost } from '../view/drag-hub';
 import { setJoinPort, showJoinMarks, type JoinMarksSpec } from '../view/join-marks';
 import { commands } from './commands';
 import { docStore } from './doc-store';
+import { isFrozen } from './freeze';
 import { notice, noticeOver } from './notice';
 import { cancelPick, heldPick, setPickTaker } from './placing';
 import { runCommand } from './run';
 import { S, fill } from './strings';
+import { TL } from './tool-strings';
 
 interface Spot { index: number; kind: string; scene: number[]; free: boolean; fits?: boolean }
 interface Answer { on: string | null; part?: string; connectors: Spot[]; nearest: number | null }
@@ -204,6 +206,7 @@ async function click(ray: PointerRay): Promise<void> {
   if (!answer?.on) { say(from ? J.pickTo : J.pickFrom); return; }
   const spot = answer.connectors.find((c) => c.index === answer.nearest && (!from || c.fits));
   if (!from) {
+    if (isFrozen(answer.on)) { say(TL.freeze.say); return; }
     if (!spot) { say(J.none); return; }
     from = { id: answer.on, index: spot.index, kind: spot.kind, scene: spot.scene };
     showJoinMarks(marks(null));

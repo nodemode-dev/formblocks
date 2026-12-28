@@ -162,12 +162,18 @@ class NextPlacement(Record):
     hidden: bool = False
     open: bool = False
     pivot: Vec3 | None = None
+    frozen: bool = False
+    glow: int = 0
 
     line_type = 0
 
     def to_text(self) -> str:
         if self.pivot is not None and not (self.hidden or self.open):
             return _line("NEXT", "PIVOT", *_vec(self.pivot))
+        if self.frozen and not (self.hidden or self.open):
+            return _line("NEXT", "FROZEN")
+        if self.glow and not (self.hidden or self.open):
+            return _line("NEXT", "GLOW", str(self.glow))
         return _line("NEXT", "HIDDEN" if self.hidden else "", "OPEN" if self.open else "")
 
 
@@ -373,8 +379,14 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
             if len(words) != 4:
                 raise _fail(line_no, "three numbers after NEXT PIVOT", after)
             return NextPlacement(pivot=tuple(parse_number(t, line_no) for t in words[1:]), **common)
+        if words == ["FROZEN"]:
+            return NextPlacement(frozen=True, **common)
+        if words[:1] == ["GLOW"]:
+            if len(words) != 2 or not words[1].isascii() or not words[1].isdigit() or not 0 <= int(words[1]) <= 100:
+                raise _fail(line_no, "a whole number from 0 to 100 after NEXT GLOW", after)
+            return NextPlacement(glow=int(words[1]), **common)
         if words not in (["HIDDEN"], ["OPEN"], ["HIDDEN", "OPEN"]):
-            raise _fail(line_no, "HIDDEN, OPEN or HIDDEN OPEN after NEXT", after)
+            raise _fail(line_no, "HIDDEN, OPEN, HIDDEN OPEN, FROZEN, GLOW or PIVOT after NEXT", after)
         return NextPlacement(hidden="HIDDEN" in words, open="OPEN" in words, **common)
     return None
 
