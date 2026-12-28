@@ -3,7 +3,7 @@ import { sceneMatrix } from './axes';
 import { Batch, sharedGeometry, type BatchLook, type SharedGeometry, type Tint } from './batch';
 import type { ColourTable } from './colours';
 import type { ViewChanges, ViewDoc, ViewPlacement, ViewState, ViewSubmodel } from './doc-types';
-import { Halos, type Halo } from './glow';
+import { HALO_FROM, Halos, type Halo } from './glow';
 import type { Materials } from './materials';
 import { missingShape } from './missing';
 import type { PartShape } from './part-shape';
@@ -469,7 +469,7 @@ export class ModelScene {
     const rows: Halo[] = [];
     for (const batch of this.materials.faces.solid.visible ? this.drawn() : []) {
       const level = Math.max(batch.glow, this.table.glowOf(batch.colour, batch.colour));
-      if (!level || !batch.shape) continue;
+      if (level < HALO_FROM || !batch.shape) continue;
       const colour = this.table.solid(batch.colour);
       for (let slot = 0; slot < batch.count; slot++) {
         const seen = this.play?.get(batch.owners[slot] ?? '')?.opacity ?? 1;

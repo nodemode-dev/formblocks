@@ -36,7 +36,7 @@ export function glowPlain(shader: Shader): void {
 if (vFbGlow > 0.0) {
   float fbFront = abs(dot(normalize(normal), normalize(vViewPosition)));
   vec3 fbHot = mix(mix(${OWN}, vec3(1.0), 0.03 + 0.24 * fbFront * fbFront), vFbTint.rgb, vFbTint.a);
-  outgoingLight = mix(outgoingLight, max(outgoingLight, fbHot), sqrt(vFbGlow));
+  outgoingLight = mix(outgoingLight, max(outgoingLight, fbHot), vFbGlow);
 }
 #include <opaque_fragment>`);
 }
@@ -61,6 +61,8 @@ const INK = 'haloInk';
 const ROW_MOST = 8;
 const REACH = 1.7;
 const STRENGTH = 0.75;
+/** Weaker glows get no halo: the library's milky colours have a trace of LUMINANCE and are not lamps. */
+export const HALO_FROM = 0.2;
 
 const vertex = `
 attribute vec4 ${AT};

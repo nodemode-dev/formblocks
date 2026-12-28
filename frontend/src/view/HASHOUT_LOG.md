@@ -10,7 +10,7 @@ Why the 3D view is the way it is. Newest entry first.
 - The halo is discs in the scene and not a blur over the finished picture: a blur needs the realistic view's extra passes, and most people on a tablet do not use it. A long part gets a row of discs. They stand behind the part by its own radius, because a disc through its middle cut a bright triangle into the brick below, and they are drawn before the see-through things so the realistic view's floor does not cut them off.
 - They cover what is behind them instead of adding to it, so they show on a white background and in a picture without one.
 - The view lights no neighbours: that takes a light for each glowing part, and the scene allows four that cast shadows. The path tracer gets it for nothing, by adding a face's own light when a ray meets it. The ground is not part of that walk, so it sends one ray up for it.
-- `LUMINANCE` counts as its square root: the library's glow colours have 15 of 255, which drawn as it is cannot be seen.
+- `LUMINANCE` counts as its square root: the library's glow in the dark colours have 15 of 255, which drawn as it is cannot be seen. Its milky opal colours have 5. They brighten a little and get no halo, since a window pane is not a lamp.
 
 ## A click goes past a frozen part, a surface does not · 0.38.0 (issue 47: model-scene.ts, index.ts, click-hub.ts)
 
