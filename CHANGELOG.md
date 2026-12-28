@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.39.0 · 2026-12-27
+
+The thirty-ninth version makes parts glow and closes what issue 47 asked for, with a way to Android 13 for whoever builds it.
+
+Added
+
+- **Glow:** any part can shine in its own colour, 0 to 100, with a slider in Details or Glow On or Off in the Edit and right-click menus. Parts of several colours each glow in their own. The view shows it with a soft halo, and Render Image lets it light the parts and the ground around.
+- The library's glow in the dark colours shine by themselves, as their `LUMINANCE` says.
+- `.fblk`, `.ldr` and `.mpd` files keep the glow, copies and the Build Tools hand it on, and `.glb` and `.obj` exports carry it. For agents: `part.glow`.
+- `setup/build_android --android13` builds the Android app for Android 13. Releases stay on Android 14 and newer, and the Android 13 app is untested.
+- The words of 0.37.0 to 0.39.0 in every language.
+
+Changed
+
+- The Android app says so when Android System WebView is older than 113, instead of opening a window that may be drawn wrong.
+
 ## v0.38.0 · 2026-12-27
 
 The thirty-eighth version lets you freeze parts, asked for in issue 47: they stay in view, and clicks go past them.
