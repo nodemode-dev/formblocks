@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.37.0 · 2026-12-27
+
+The thirty-seventh version repairs what issue 47 found in 0.36.0: the wheel, the pivot, a pinch that ran off the view, and taps at other interface sizes.
+
+Added
+
+- **Pivot Tool** (N, Pivot in the tool rail): moves the point a part turns around and nothing else. Click or tap a stud or any point on a part, or drag the dot or one of its arrows. A sign says where the pivot is and has Reset Pivot.
+- **Full Screen on Android:** the View menu hides Android's status bar and navigation bar and brings them back, and Preferences, Appearance has a switch for each.
+- Preferences, Touch and handles: two fingers on a trackpad turn the view or zoom, for a mouse that is taken for a trackpad.
+
+Fixed
+
+- The wheel of a mouse zooms at every display scale. At 125% or 150%, and with a wheel that turns freely, it turned the view.
+- After a pinch that ran over Android's bars or a panel, the window works on. It stayed in the pinch and took no other touch until the app was started again.
+- On Android a tap lands where the finger is at every interface size. Below 100% it was off to the upper left, above 100% the other way.
+- Reset Pivot on a part whose pivot was never moved says so and names the tool that moves it, in place of an error.
+- A click beside every part with the Turn Tool no longer fixes the pivot at the part's own middle.
+
 ## v0.36.0 · 2026-12-25
 
 The thirty-sixth version brings FormBlocks to iPhone and iPad for people who build it themselves, speaks every language again, and has a user manual that answers what you want to do. It is the one release that carries everything since 0.30.0.
