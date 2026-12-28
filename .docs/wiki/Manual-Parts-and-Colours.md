@@ -44,6 +44,12 @@ The large swatch in **Colours** is the colour of the next part you place. Click 
 
 **To colour many parts:** press **B** (**Paint**) and click or stroke them. **To take a colour from the model:** press **I** (**Pick colour**) and click a part.
 
+## Make parts glow
+
+Select one or more parts and drag **Glow** in **Details**, from 0 to 100. Each part shines in its own colour, so bricks of several colours become a string of coloured lights. **Glow On or Off** in the right-click menu does it with one press.
+
+The view shows the glow and a soft halo. To see the light fall on the parts and the ground around it, use **Render Image** · see [[Manual-Manuals-Pictures-and-Play]].
+
 ## The shadow library
 
 Preferences, Library and agents offers an optional **Shadow library** of community connection data. Nothing is read until you fetch it after its consent, or choose a folder with **Shadow library folder**.

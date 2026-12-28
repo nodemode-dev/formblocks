@@ -1,6 +1,6 @@
 # FormBlocks manual
 
-This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.36.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
+This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.39.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
 
 In a hurry? The user manual in the wiki answers one question a page, and **Help**, **First Build Guide** in the app builds a first model with you. This file is the long version, with every case.
 
@@ -656,7 +656,7 @@ The 25,001-line question and the answer with `large` true (25,001 placements ope
 
 ## Tablets and phones
 
-FormBlocks runs as an app on Android 14 or newer (64-bit Arm), and, since 0.36.0, on an iPhone or iPad with iOS or iPadOS 17 or newer when you build it yourself with a Mac (`docs/ios/BUILD.md`). It is the same window and engine. Neither app has been run on a device here, and the iOS app has never been compiled; see [What does not work yet](#what-does-not-work-yet).
+FormBlocks runs as an app on Android 14 or newer (64-bit Arm), and, since 0.36.0, on an iPhone or iPad with iOS or iPadOS 17 or newer when you build it yourself with a Mac (`docs/ios/BUILD.md`). Whoever has a tablet with Android 13 can build the app for it (`android/README.md`, Android 13); no release runs there. It is the same window and engine. Neither app has been run on a device here, and the iOS app has never been compiled; see [What does not work yet](#what-does-not-work-yet).
 
 **Fingers.** Tap a part in the palette and then the place where it should go. Tap selects, a drag on a part moves it, a drag over an empty place selects several, two fingers slide the view, a pinch zooms, and a tap on the view cube looks from that side. The round stick turns the view; pushed further, it turns faster.
 

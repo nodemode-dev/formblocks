@@ -50,7 +50,7 @@ Press **?** in the app to see the keys; hold it to look, and let go to close. On
 | R, T, Y (Shift turns back; Alt by the angle step) | Turn, tip, roll a quarter turn |
 | Ctrl with the arrows (Shift by the angle step) | Turn and tip |
 | A, Shift+A | Next, previous angle step |
-| J, Shift+J | Turn tool; Reset Pivot |
+| J, N, Shift+J | Turn tool; Pivot Tool; Reset Pivot |
 | L, Shift+L | Join tool; Show Connection Points |
 | M | Move tool |
 | Shift+M | Move and turn along the part or along the model |
@@ -63,6 +63,7 @@ Press **?** in the app to see the keys; hold it to look, and let go to close. On
 | Q | Change what a click selects |
 | B, I, C, V | Paint, pick colour, stamp, select |
 | K, H, Alt+H, Shift+H | Hide tool, hide, hide others, show all |
+| U, Shift+U | Freeze the selection, unfreeze all |
 
 ## View
 

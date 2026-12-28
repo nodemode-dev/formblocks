@@ -1,6 +1,6 @@
 # Engine and Commands
 
-The engine is a FastAPI application in `backend/app/` on 127.0.0.1:8410. Its heart is a registry of 233 commands (v0.36.0), each a function with typed parameters that changes or reads the open document. The window, the JSON command line (`./formblocks cli`) and MCP all run commands through the same registry and runner, so there is one implementation of every action and one undo history.
+The engine is a FastAPI application in `backend/app/` on 127.0.0.1:8410. Its heart is a registry of 237 commands (v0.39.0), each a function with typed parameters that changes or reads the open document. The window, the JSON command line (`./formblocks cli`) and MCP all run commands through the same registry and runner, so there is one implementation of every action and one undo history.
 
 ## Layout
 

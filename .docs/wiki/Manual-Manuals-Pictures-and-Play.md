@@ -25,7 +25,7 @@ The same choices are in the **File** menu.
 
 ## Make a finished picture
 
-**Share**, **Render Image...** follows the light as it bounces between the parts, for soft, lifelike shadows. Choose the **Size** and the **Samples**: more samples make a smoother picture and take longer. You can go on building meanwhile. See-through parts can look grainy; give them more samples.
+**Share**, **Render Image...** follows the light as it bounces between the parts, for soft, lifelike shadows. Choose the **Size** and the **Samples**: more samples make a smoother picture and take longer. You can go on building meanwhile. Glowing parts light what stands around them; the lighting **Night** shows that best. See-through and glowing parts can look grainy; give them more samples.
 
 For the best result, light the model and set up a camera first · see [[Manual-Lights-and-Cameras]].
 
