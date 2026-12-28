@@ -2,6 +2,13 @@
 
 Living record of decisions for FormBlocks for Android, newest first. Read before editing.
 
+## Android's own bars can go · 0.37.0 (issue 47: SystemBars.kt, MainActivity.kt)
+
+- Two switches and not one, because the person in the issue named both bars and wanted to decide: on a tablet with gestures the navigation bar is a thin line worth keeping, with buttons it is a whole row.
+- The app keeps the choice in preferences of its own. Kept by the window it would come with the page, after the first frame, and the view would jump.
+- Hidden bars come back by a swipe from the edge for a moment and lie over the window, so nothing moves under the finger. They are hidden again whenever the window has the focus, since the keyboard and permission sheets bring them back.
+- The root's padding follows the insets as before. A hidden bar has none, so the window grows into its place, and the camera's cut-out keeps its room.
+
 ## File names keep their own letters · 0.36.0 (Files.kt)
 
 - `safeName` kept only plain Latin letters, so a model called in Japanese, Arabic or Greek was offered to the save sheet, and shown afterwards, as a row of underscores. It now takes out only what a file name cannot hold. Names are cut at 200 bytes instead of 120 letters, because Android's limit is 255 bytes and other scripts take two to four each, and the ending always stays.

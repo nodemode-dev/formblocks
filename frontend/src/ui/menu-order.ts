@@ -37,6 +37,7 @@ const ORDER: Record<string, Part[]> = {
     { fold: 'grid', face: 'snap.toggle', ids: 'snap.toggle grid.next grid.prev angle.next angle.prev edit.arrowsTurn transform.toggle' },
     { fold: 'rules', face: 'overlap.toggle', ids: 'overlap.* floor.toggle joint.limits.toggle' },
     { fold: 'cameras', face: 'scene.addCamera', ids: 'scene.addCamera step.cameraSet step.cameraClear path.*' },
+    'view.fullScreen',
     'view.playBuild submodel.alone',
     'view.toolRail view.clear view.shows view.arrange view.railCustomise view.contextMenu view.panelWidthsReset',
     'view.*',

@@ -159,6 +159,7 @@ class MainActivity : AppCompatActivity() {
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
+        SystemBars.apply(window)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val view = web
@@ -200,6 +201,12 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         web?.evaluateJavascript("window.dispatchEvent(new CustomEvent('form-resume'));", null)
+    }
+
+    /** The keyboard, a sheet or another app can bring hidden bars back; they go again when the window has the focus. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) SystemBars.apply(window)
     }
 
     /** The web view pauses only once nothing of the window can be seen, so split screen and permission sheets leave it
@@ -536,6 +543,16 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun termuxStart(token: String, id: String) = onOurs(token) {
             done(token, if (Termux.start(this@MainActivity, id)) "ok" else "")
+        }
+
+        @JavascriptInterface
+        fun bars(): String = SystemBars.hidden(this@MainActivity)
+
+        @JavascriptInterface
+        fun setBars(token: String, hidden: String) = onOurs(token) {
+            SystemBars.keep(this@MainActivity, hidden)
+            SystemBars.apply(window)
+            done(token, SystemBars.hidden(this@MainActivity))
         }
 
         @JavascriptInterface

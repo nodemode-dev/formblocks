@@ -16,6 +16,7 @@ import { arrowTurnKeys } from './edit-keys';
 import { el, isMac, patchList, q, setAttr, setClass, setHidden, setText, setTitle, store, stored } from './dom';
 import { findFormDesign, formDesign, formDesignLine, onFormDesign } from './formdesign-status';
 import { FD } from './formdesign-strings';
+import { BARS, barHidden, onBars, setBar } from './full-screen';
 import { icon } from './icons';
 import { workspacePage } from './my-panels/prefs-page';
 import { MP } from './my-panels/strings';
@@ -33,6 +34,7 @@ import { A } from './suite-strings';
 import { ACCENTS, accentHex, DEFAULT_ACCENT, DEFAULT_THEME, FAMILY_THEMES, MORE_LOOKS, THEMES } from './theme-list';
 import { currentAccent, currentTheme, onTheme, setAccent, setTheme, type Theme } from './themes';
 import { liftRow, touchPage } from './touch-prefs';
+import { TL } from './tool-strings';
 import { TK } from './touch-strings';
 import { typingIn } from './typing';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
@@ -509,6 +511,19 @@ class Preferences extends Dialog {
     this.reset('space', () => { void runCommand('view.display_reset').then(() => settings.refresh()); });
   }
 
+  private bars(): void {
+    const made = BARS.map((bar) => {
+      const words = TL.full[bar];
+      const box = toggle(words.label);
+      box.addEventListener('change', () => setBar(bar, box.checked));
+      this.rows('appearance').append(row(`full screen system bars android ${bar} hide fullscreen immersive`, words.label, words.note, box));
+      return [bar, box] as const;
+    });
+    const paint = (): void => { for (const [bar, box] of made) box.checked = barHidden(bar); };
+    onBars(paint);
+    paint();
+  }
+
   private appearance(): void {
     const theme = choice<Theme>(T.theme.label, FAMILY_THEMES.map((t): [string, string] => [t.id, t.label]));
     const more = document.createElement('optgroup');
@@ -548,6 +563,7 @@ class Preferences extends Dialog {
     custom.addEventListener('change', () => { const n = Number(custom.value); if (Number.isFinite(n) && custom.value !== '') void setScale(n / 100).then(() => { custom.value = String(Math.round(readScale() * 100)); paintSize(); }); });
     document.addEventListener(UI_SCALE_EVENT, paintSize);
     paintSize();
+    if (onAndroid()) this.bars();
     const font = choice<LookFont>(T.font.label, [['inter', T.font.inter], ['system', T.font.system], ['rounded', T.font.rounded]]);
     const corners = choice<LookCorners>(T.corners.label, [['square', T.corners.square], ['soft', T.corners.soft], ['round', T.corners.round]]);
     const motion = toggle(T.motion.label);

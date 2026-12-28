@@ -1604,6 +1604,7 @@ Decided in 0.30.0.
 - The notice names the file and the folder it is in, after the system has it. When the system could not write it, the notice says that instead; with a folder it says how many of the files got there. [our own design]
 - The command palette leaves out the engine's commands that need a typed path, since the window has its own for each. [our own design]
 - What needs another program (terminals, agent programs in the dock, Chat with Claude Code, FormShot, FormDesign) says it is not available in FormBlocks for the system it runs on. [our own design]
+- Decided in 0.37.0 (issue 47), Android's own bars: Preferences, Appearance, has a switch for the status bar and one for the navigation bar, and Full Screen (`view.fullScreen`, the View menu and Search Commands, on Android only) hides both or brings both back. The window grows into the room. A swipe from the edge shows a hidden bar for a moment, over the window. The app keeps the choice and applies it before the first frame. [issue 47; our own design]
 
 ## 23. iPhone and iPad
 
