@@ -378,7 +378,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'คำแนะนำสั้นๆ สอนคุณทีละบริก',
   'Start with an empty grid': 'เริ่มจากกริดว่าง',
   'From this device': 'จากอุปกรณ์นี้',
-  'Or drop a file on the window': 'หรือลากไฟล์มาวางบนหน้าต่าง',
+  'The folder they came from is kept, so nothing is deleted.': 'โฟลเดอร์ต้นทางยังเก็บไว้ จึงไม่มีอะไรถูกลบ',
   'Look inside a finished model': 'ดูภายในโมเดลที่เสร็จแล้ว',
   'Say what to build': 'บอกว่าจะต่ออะไร',
   'Start on a baseplate': 'เริ่มบนแผ่นฐาน',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'ให้ชิ้นส่วนที่เลือกเรืองแสงในสีของตัวเอง หรือหยุด ปรับความสว่างได้ด้วยแถบเลื่อนในรายละเอียด',
   'Select the parts you want to glow first.': 'เลือกชิ้นส่วนที่ต้องการให้เรืองแสงก่อน',
   '{n} files could not be read and were left out.': 'อ่านไฟล์ไม่ได้ {n} ไฟล์ จึงข้ามไป',
+  'Replace what is there?': 'แทนที่สิ่งที่มีอยู่หรือไม่',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'มีอยู่แล้วในตำแหน่งนั้น: {name} เนื้อหาปัจจุบันจะหายไปเมื่อแทนที่',
+  'Replace': 'แทนที่',
 };

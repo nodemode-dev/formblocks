@@ -494,7 +494,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Rövid bemutató vezeti végig, kockáról kockára',
   'Start with an empty grid': 'Kezdés üres ráccsal',
   'From this device': 'Erről az eszközről',
-  'Or drop a file on the window': 'Vagy dobjon egy fájlt az ablakra',
+  'The folder they came from is kept, so nothing is deleted.': 'A mappa, amelyből származnak, megmarad, így semmi sem törlődik.',
   'Look inside a finished model': 'Nézzen bele egy kész modellbe',
   'Say what to build': 'Mondja el, mit építsen',
   'Start on a baseplate': 'Kezdés alaplapon',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'A kijelölt elemek a saját színükben világítanak, vagy kialszanak. A fényerőt a Részletek csúszkájával állíthatod.',
   'Select the parts you want to glow first.': 'Előbb jelöld ki azokat az elemeket, amelyeknek ragyogniuk kell.',
   '{n} files could not be read and were left out.': '{n} fájlt nem lehetett beolvasni, ezek kimaradtak.',
+  'Replace what is there?': 'Lecseréli, ami ott van?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Azon a helyen már megvan: {name}. Cserekor a mostani tartalma elvész.',
+  'Replace': 'Csere',
 };

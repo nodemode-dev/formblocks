@@ -1,5 +1,6 @@
 import { onShellMounted } from './shell';
 import { api, type Ray } from '../io/api';
+import { library } from '../io/library';
 import { colourTable, onColours } from '../io/lookup';
 import { docStore } from './doc-store';
 import { setText, store, stored } from './dom';
@@ -40,6 +41,8 @@ export function thumbnail(part: string, colour: number, px: number): Promise<str
 export function setView(name: ViewName): void { view?.setView(name); }
 
 export function fitView(): void { view?.fit(); }
+
+export function refreshShapes(): void { view?.refreshShapes(); }
 
 let picking = false;
 
@@ -133,6 +136,13 @@ onShellMounted(({ hosts }) => {
   ready.clear();
   new ResizeObserver(() => v.resize()).observe(host);
   onColours(() => v.refreshColours());
+  const libraryKey = (s = library.status): string | null => (s ? (s.found ? `${s.folder}|${s.update}` : '') : null);
+  let shapesFrom = libraryKey();
+  library.onChange((s) => {
+    const key = libraryKey(s);
+    if (key && shapesFrom !== null && key !== shapesFrom) v.refreshShapes();
+    if (key !== null) shapesFrom = key;
+  });
 
   docStore.onChange((c) => {
     const v = view;

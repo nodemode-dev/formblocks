@@ -44,6 +44,9 @@ def build(doc, kind: str, quality=None, mtl_name: str = "model.mtl"):
         data, counts = export.write_stl(doc.model, builder, title)
         extra = None
     counts["missing"] = builder.missing
+    if not counts["triangles"]:
+        why = " These parts are not in the library: %s." % ", ".join(builder.missing[:8]) if builder.missing else ""
+        raise CommandError("There is nothing to export, so no file was written: the model has no part that is shown and can be drawn." + why)
     return data, extra, counts
 
 
@@ -113,6 +116,8 @@ def _send(doc, open_app: bool) -> dict:
 def formshot_send(doc, open=None, sync=None) -> dict:
     from app.services import formshot_link
 
+    if sync is False and open is False:
+        return {"sync": formshot_link.set_sync(False, None)}
     sent = _send(doc, open is not False)
     if sync is not None:
 

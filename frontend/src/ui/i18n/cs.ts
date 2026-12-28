@@ -494,7 +494,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Krátký průvodce vám ukáže jak, kostku po kostce',
   'Start with an empty grid': 'Začít s prázdnou mřížkou',
   'From this device': 'Z tohoto zařízení',
-  'Or drop a file on the window': 'Nebo přetáhněte soubor do okna',
+  'The folder they came from is kept, so nothing is deleted.': 'Složka, ze které pocházejí, zůstává, takže se nic nesmaže.',
   'Look inside a finished model': 'Prohlédnout si hotový model',
   'Say what to build': 'Řekněte, co postavit',
   'Start on a baseplate': 'Začít na základní desce',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'Rozzáří vybrané díly jejich vlastními barvami, nebo je zhasne. Jas nastavíte posuvníkem v Podrobnostech.',
   'Select the parts you want to glow first.': 'Nejprve vyberte díly, které mají zářit.',
   '{n} files could not be read and were left out.': '{n} souborů nešlo přečíst a byly vynechány.',
+  'Replace what is there?': 'Nahradit, co tam je?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Na tom místě už je: {name}. Nahrazením se ztratí, co teď obsahuje.',
+  'Replace': 'Nahradit',
 };

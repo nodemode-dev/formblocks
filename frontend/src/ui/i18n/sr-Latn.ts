@@ -494,7 +494,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Kratak vodič vam pokazuje kako, kockicu po kockicu',
   'Start with an empty grid': 'Počni sa praznom mrežom',
   'From this device': 'Sa ovog uređaja',
-  'Or drop a file on the window': 'Ili spustite datoteku na prozor',
+  'The folder they came from is kept, so nothing is deleted.': 'Fascikla iz koje su došle se zadržava, pa se ništa ne briše.',
   'Look inside a finished model': 'Zaviri u gotov model',
   'Say what to build': 'Recite šta da se gradi',
   'Start on a baseplate': 'Počni na osnovnoj ploči',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'Čini da izabrani delovi svetle u svojim bojama ili ih gasi. U Detaljima je klizač za jačinu.',
   'Select the parts you want to glow first.': 'Prvo izaberite delove koji treba da svetle.',
   '{n} files could not be read and were left out.': 'Datoteke koje nisu mogle da se pročitaju ({n}) su izostavljene.',
+  'Replace what is there?': 'Zameniti ono što je tamo?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Na tom mestu već postoji: {name}. Zamenom se gubi sadašnji sadržaj.',
+  'Replace': 'Zameni',
 };

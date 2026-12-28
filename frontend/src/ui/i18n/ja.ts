@@ -378,7 +378,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': '短いガイドがブロック 1 つずつ案内します',
   'Start with an empty grid': '空のグリッドから始めます',
   'From this device': 'このデバイスから',
-  'Or drop a file on the window': 'またはファイルをウィンドウにドロップ',
+  'The folder they came from is kept, so nothing is deleted.': '元のフォルダは残してあるので、何も削除されません。',
   'Look inside a finished model': '完成したモデルの中を見る',
   'Say what to build': '作りたいものを伝える',
   'Start on a baseplate': '基礎板から始める',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': '選択したパーツをそれぞれの色で光らせる、または止めます。明るさは「詳細」のスライダーで変えられます。',
   'Select the parts you want to glow first.': '先に光らせるパーツを選択してください。',
   '{n} files could not be read and were left out.': '{n} 個のファイルを読み込めなかったため、除外しました。',
+  'Replace what is there?': '今あるものを置き換えますか？',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'その場所にすでにあります: {name}。置き換えると、今の内容は失われます。',
+  'Replace': '置き換える',
 };

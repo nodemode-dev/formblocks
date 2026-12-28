@@ -494,7 +494,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Kısa bir rehber tuğla tuğla nasıl yapılacağını gösterir',
   'Start with an empty grid': 'Boş bir ızgarayla başla',
   'From this device': 'Bu aygıttan',
-  'Or drop a file on the window': 'Veya pencereye bir dosya bırakın',
+  'The folder they came from is kept, so nothing is deleted.': 'Geldikleri klasör korunuyor, bu yüzden hiçbir şey silinmiyor.',
   'Look inside a finished model': 'Bitmiş bir modelin içine bak',
   'Say what to build': 'Ne yapılacağını söyleyin',
   'Start on a baseplate': 'Taban plakasında başla',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'Seçili parçaların kendi renklerinde ışımasını sağlar veya durdurur. Parlaklık için Ayrıntılar\'da bir kaydırıcı vardır.',
   'Select the parts you want to glow first.': 'Önce ışımasını istediğiniz parçaları seçin.',
   '{n} files could not be read and were left out.': '{n} dosya okunamadı ve dışarıda bırakıldı.',
+  'Replace what is there?': 'Oradaki değiştirilsin mi?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'O yerde zaten var: {name}. Değiştirirseniz şimdiki içeriği kaybolur.',
+  'Replace': 'Değiştir',
 };

@@ -20,6 +20,8 @@ import { BARS, barHidden, onBars, setBar } from './full-screen';
 import { icon } from './icons';
 import { workspacePage } from './my-panels/prefs-page';
 import { MP } from './my-panels/strings';
+import { refreshShapes } from './model-view';
+import { newerLibrary } from './library-newer';
 import { notice, noticeError } from './notice';
 import { keepHolding, setKeepHolding } from './placing';
 import { roving, settleRoving } from './roving';
@@ -750,17 +752,24 @@ class Preferences extends Dialog {
       void api.libraryUse(path).then(() => { notice(S.library.found, 'ok'); void library.refresh(); }, noticeError);
     });
     folder.addEventListener('keydown', (e) => { if (e.key === 'Enter') use.click(); });
+    const newer = newerLibrary();
+    const checkBox = el('<div class="ui-pref-value"></div>');
+    checkBox.append(check, newer.node);
     check.addEventListener('click', () => {
       check.disabled = true;
       void api.libraryCheck()
-        .then((a) => notice(fill(a.available ? T.check.newer : T.check.same, { reason: a.reason }), 'ok'), noticeError)
+        .then((a) => {
+          const source = (a as { in_use?: { source: string } }).in_use?.source ?? '';
+          newer.offer(a.available && source !== 'setting' && source !== 'environment');
+          notice(fill(a.available ? T.check.newer : T.check.same, { reason: a.reason }), 'ok');
+        }, noticeError)
         .finally(() => { check.disabled = false; });
     });
     this.rows('library').append(
       row('library folder update', T.inUse.label, '', where),
       row('attribution licence authors', T.attribution, '', attribution),
       row('library folder another', T.folder.label, T.folder.note, useBox),
-      row('update check network', T.check.label, T.check.note, check),
+      row('update check network', T.check.label, T.check.note, checkBox),
       row('agents outside ask allowed blocked', T.agents.label, T.agents.note, agents),
     );
     const paint = (): void => {
@@ -797,7 +806,7 @@ class Preferences extends Dialog {
       else if (j.outcome === 'failed') text = fill(P.failed, { why: j.error });
       else if (s.chosen !== s.in_use && on) text = movedNow ? fill(P.next, { folder: s.documents }) : P.lost;
       else if (s.chosen !== s.in_use) text = fill(P.back, { folder: s.documents });
-      if (!j.running && j.skipped > 0) text = `${text} ${fill(P.skipped, { n: String(j.skipped) })}`;
+      if (!j.running && j.skipped > 0) text = `${text} ${fill(P.skipped, { n: String(j.skipped) })} ${P.kept}`;
       setText(where, text);
       window.clearTimeout(timer);
       if (j.running) timer = window.setTimeout(refresh, 1000);
@@ -853,10 +862,10 @@ class Preferences extends Dialog {
       add.disabled = true;
       let added = 0;
       void files.reduce<Promise<void>>((chain, f) => chain.then(() => api.ownAdd(f.name, f).then((s) => { added += s.added; paint(s); })), Promise.resolve())
-        .then(() => { notice(fill(O.added, { n: String(added) }), 'ok'); void library.refresh(); }, noticeError)
+        .then(() => { notice(fill(O.added, { n: String(added) }), 'ok'); refreshShapes(); void library.refresh(); }, noticeError)
         .finally(() => { add.disabled = false; });
     });
-    remove.addEventListener('click', () => { void api.ownRemove().then((s) => { paint(s); notice(O.removed, 'ok'); void library.refresh(); }, noticeError); });
+    remove.addEventListener('click', () => { void api.ownRemove().then((s) => { paint(s); notice(O.removed, 'ok'); refreshShapes(); void library.refresh(); }, noticeError); });
     void api.ownParts().then(paint, () => undefined);
   }
 

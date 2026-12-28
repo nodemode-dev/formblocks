@@ -62,7 +62,7 @@ These come from `CLAUDE.md` and the owner checks them on every change. `sub-skil
 - Clean room: write from `spec/` and the public LDraw documentation only, and change `spec/` before changing behaviour (`sub-skills/clean-room-and-spec/SUB-SKILL.md`).
 - The parts library is never committed, bundled or fetched without the person's consent (`sub-skills/parts-library-and-scratch/SUB-SKILL.md`).
 - No new dependency without a `NOTICE.md` row first. GPL and AGPL never enter a distributed build.
-- Commits carry the one identity `CLAUDE.md` names and no `Co-Authored-By` or other attribution line.
+- Commits carry the identity `CLAUDE.md` names for nodemode-ai's own work, or the contributor's own name and GitHub email when working for one, and no `Co-Authored-By` or other attribution line. Nobody else's commits are re-authored, re-signed, squashed or rebased.
 - Write no tests unless the owner asks; verification is the checks in `sub-skills/verify/SUB-SKILL.md`.
 - Several agents may run the app from one tree: boot on ports and a data folder of your own (`FORMBLOCKS_PORT`, `FORMBLOCKS_DATA_DIR`, and `FORMBLOCKS_CORS_ORIGINS` for your window's origin), start the engine through `backend/formblocks_engine.py` so another lane's edit does not restart it, and stop only the processes you started, by their process id.
 - `frontend/src/dock/` is the family's shared module: never edit it (`sub-skills/add-dock-program/SUB-SKILL.md`). Never answer the window's question for an agent, and never fetch the parts library.

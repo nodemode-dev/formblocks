@@ -13,7 +13,7 @@ How work on FormBlocks is done, checked and merged. The laws in `CLAUDE.md` bind
 - **One catalogue.** Every command is declared once in the registry; after a change run `./formblocks agents sync`.
 - **Clean room.** Write from `spec/` and the public LDraw documentation only; never another program's source, data or help text, and never name another vendor's product in code or interface text.
 - **Licences.** Permissive dependencies pinned exactly; GPL and AGPL never in a distributed build; every dependency listed in `NOTICE.md`.
-- **Versions** `x.yy.z` with dots. **Commits** as `nodemode-ai <mackin@nodemode.ai>` with no attribution lines. Times in US Eastern.
+- **Versions** `x.yy.z` with dots. **Commits** of nodemode-ai's own work as `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. No attribution lines. Times in US Eastern.
 
 ## The checks CI runs
 

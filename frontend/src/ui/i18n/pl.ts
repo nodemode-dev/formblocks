@@ -494,7 +494,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Krótki przewodnik pokaże ci, jak to zrobić, klocek po klocku',
   'Start with an empty grid': 'Zacznij od pustej siatki',
   'From this device': 'Z tego urządzenia',
-  'Or drop a file on the window': 'Albo upuść plik na okno',
+  'The folder they came from is kept, so nothing is deleted.': 'Folder, z którego pochodzą, zostaje zachowany, więc nic nie jest usuwane.',
   'Look inside a finished model': 'Zajrzyj do gotowego modelu',
   'Say what to build': 'Powiedz, co zbudować',
   'Start on a baseplate': 'Zacznij na płycie bazowej',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'Sprawia, że zaznaczone części świecą we własnych kolorach, lub to wyłącza. W Szczegółach jest suwak jasności.',
   'Select the parts you want to glow first.': 'Najpierw zaznacz części, które mają świecić.',
   '{n} files could not be read and were left out.': 'Nie udało się odczytać {n} plików, więc je pominięto.',
+  'Replace what is there?': 'Zastąpić to, co tam jest?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'W tym miejscu już jest: {name}. Po zastąpieniu obecna zawartość przepadnie.',
+  'Replace': 'Zastąp',
 };

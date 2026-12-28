@@ -2,6 +2,27 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A typed path asks before it replaces a file · 0.39.1 (src/ui/confirm.ts, src/io/dialog.ts, src/ui/file-actions.ts, export-actions.ts, parts-list-save.ts, favourites-file.ts, picture.ts, render-image.ts, my-panels/files.ts)
+
+- The system's save window asks by itself; the window's own boxes never did. `freePath` shows a box again with what was typed until the name is free, the person agrees, or gives up, which is what the system's window does. Save Picture and Render Image stay open behind the question.
+- `confirm` is the question about a very large model from `file-actions.ts`, moved. It has a module of its own that registers nothing, so importing it cannot change the order in which commands and buttons are added. It goes to the end of its layer before it opens, to lie over a dialog made later than itself.
+- Save Picture and Render Image remember the path the system's window answered (`agreed`) and do not ask about it twice. It is forgotten once used and whenever the dialog opens.
+- On Linux the system's window may answer a name without its ending, after looking only for that bare name. The ending is added here, and when the full name is taken the system's window opens again with it, so the system asks.
+
+## A newer library can be fetched from Preferences · 0.39.1 (src/ui/library-newer.ts, src/ui/prefs.ts, src/styles/prefs.css)
+
+- The library card is hidden once a library is found, so a check that found a newer one led nowhere. The block under Check now has the card's address, size, licence and consent. It is not offered for a folder the person set, which FormBlocks never writes into.
+- It is a file apart from `library-card.ts`: Preferences importing the card would add the card to the view earlier than before.
+
+## A file is open once · 0.39.1 (src/ui/file-actions.ts)
+
+- Opening a file that a tab already has shows that tab. An unchanged one that is already shown is read again; one with changes is left as it is, so nothing is lost.
+- When Save is refused because the file changed on disk, Save As opens, where the person replaces it or keeps both.
+
+## Dropping files on the window is not offered · 0.39.1 (src/ui/home.ts, src/ui/guide-strings.ts, src/ui/i18n/<code>.ts)
+
+- The shell switches the desktop's own drop events off, because dragging parts and steps inside the page needs that on Windows. The home page promised what could not work. Taking files in the page itself would lose their path and need a route of its own.
+
 ## Glow is a slider in Details · 0.39.0 (issue 47: src/ui/glow.ts, src/ui/details.ts)
 
 - It stands under Colour, since it is how the colour shows. The panel's first and greatest height grew by one row, so nothing that was seen before has to be scrolled to.

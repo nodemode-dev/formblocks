@@ -3,6 +3,7 @@ import { askFolder, inDesktop } from '../io/dialog';
 import { library, type Progress } from '../io/library';
 import { el, q, setAttr, setDisabled, setHidden, setText } from './dom';
 import { icon } from './icons';
+import { stageText } from './library-newer';
 import { notice, noticeError } from './notice';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
@@ -30,12 +31,6 @@ const CARD = `<section class="ui-card ui-library-card" role="region" aria-labell
 <p class="ui-note ui-card-attribution"></p>
 </div>
 </section>`;
-
-function stageText(p: Progress): string {
-  const word = S.status.stages[p.stage] ?? S.status.working;
-  if (!p.total) return word;
-  return `${word} ${Math.floor((p.done / p.total) * 100)}%`;
-}
 
 onShellMounted(({ hosts }) => {
   const card = el(CARD);

@@ -6,7 +6,7 @@ from app.doc.model import key_of
 
 def _visible(doc) -> list[str]:
     m = doc.model
-    return [pid for pid in m.ids(doc.editing) if not m.placement(pid)["hidden"] and not m.placement(pid).get("frozen")]
+    return [pid for pid in doc.shows()["placements"] if not m.placement(pid)["hidden"] and not m.placement(pid).get("frozen")]
 
 
 def _pickable(doc, given: list, field: str = "ids") -> list[str]:

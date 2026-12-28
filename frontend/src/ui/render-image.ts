@@ -5,6 +5,7 @@ import { viewExtras } from '../view/extras';
 import { SAMPLES_MAX, TraceCancelled, type TraceProgress, type TraceSpec } from '../view/path-trace';
 import { awake } from './awake';
 import { commands, type WindowCommand } from './commands';
+import { mayReplace } from './confirm';
 import { Dialog } from './dialogs';
 import { displayNow, setDisplay } from './display';
 import { docStore } from './doc-store';
@@ -72,6 +73,7 @@ class RenderDialog extends Dialog {
   private readonly choose = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" title="${R.choose}" aria-label="${R.choose}">${icon('folder')}</button>`);
   private readonly note = el<HTMLParagraphElement>('<p class="ui-note ui-pic-note"></p>');
   private readonly go = el<HTMLButtonElement>(`<button class="ui-btn ui-btn-primary" type="button">${R.render}</button>`);
+  private agreed = '';
 
   constructor() {
     super(R.title, 'render');
@@ -108,6 +110,7 @@ class RenderDialog extends Dialog {
       this.path.value = suggested();
       this.path.dataset.auto = '1';
     }
+    this.agreed = '';
     this.check();
     this.open(this.go);
   }
@@ -138,6 +141,7 @@ class RenderDialog extends Dialog {
     if (asked.kind === 'path') {
       this.path.value = asked.path;
       this.path.dataset.auto = '0';
+      this.agreed = asked.path;
     }
   }
 
@@ -159,6 +163,7 @@ class RenderDialog extends Dialog {
       return;
     }
     if (!/\.png$/i.test(path)) path = `${path}.png`;
+    if (!systemPlaces() && path !== this.agreed && !(await mayReplace(path))) { this.path.focus(); return; }
     this.path.dataset.auto = '0';
     const d = displayNow();
     const eye = pictureEye();

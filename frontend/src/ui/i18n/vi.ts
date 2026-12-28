@@ -379,7 +379,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Một chỉ dẫn ngắn cho bạn thấy cách làm, từng viên gạch một',
   'Start with an empty grid': 'Bắt đầu với lưới trống',
   'From this device': 'Từ thiết bị này',
-  'Or drop a file on the window': 'Hoặc thả tệp vào cửa sổ',
+  'The folder they came from is kept, so nothing is deleted.': 'Thư mục gốc của chúng được giữ lại, nên không có gì bị xóa.',
   'Look inside a finished model': 'Xem bên trong một mô hình hoàn chỉnh',
   'Say what to build': 'Nói xem cần lắp gì',
   'Start on a baseplate': 'Bắt đầu trên tấm nền',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'Làm các chi tiết đã chọn tỏa sáng bằng màu của chúng, hoặc tắt đi. Trong Chi tiết có thanh trượt chỉnh độ sáng.',
   'Select the parts you want to glow first.': 'Trước tiên hãy chọn các chi tiết bạn muốn phát sáng.',
   '{n} files could not be read and were left out.': 'Không đọc được {n} tệp và đã bỏ qua chúng.',
+  'Replace what is there?': 'Thay thế thứ đang có?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Đã có ở vị trí đó: {name}. Nội dung hiện tại sẽ mất khi thay thế.',
+  'Replace': 'Thay thế',
 };

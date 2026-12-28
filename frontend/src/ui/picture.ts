@@ -2,6 +2,7 @@ import { askFolder, askSave, canAsk, savedAt, savedIn, systemPlaces } from '../i
 import { baseName } from '../io/recent';
 import { awake } from './awake';
 import { commands, type WindowCommand } from './commands';
+import { mayReplace } from './confirm';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
 import { el, q, setDisabled, setHidden, setText, store, stored } from './dom';
@@ -75,6 +76,7 @@ class PictureDialog extends Dialog {
   private readonly copy = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${T.copy}</button>`);
   private readonly save = el<HTMLButtonElement>(`<button class="ui-btn ui-btn-primary" type="button">${T.save}</button>`);
   private busy = false;
+  private agreed = '';
   onFrame: (aspect: number | null) => void = () => undefined;
 
   constructor() {
@@ -115,6 +117,7 @@ class PictureDialog extends Dialog {
       this.path.value = suggested();
       this.path.dataset.auto = '1';
     }
+    this.agreed = '';
     setText(this.note, '');
     this.paint();
     this.open(this.save);
@@ -172,6 +175,7 @@ class PictureDialog extends Dialog {
     if (asked.kind === 'path') {
       this.path.value = asked.path;
       this.path.dataset.auto = '0';
+      this.agreed = asked.path;
     }
   }
 
@@ -192,6 +196,8 @@ class PictureDialog extends Dialog {
       return null;
     }
     if (!/\.png$/i.test(path)) path = `${path}.png`;
+    if (path !== this.agreed && !(await mayReplace(path))) { this.path.focus(); return null; }
+    this.agreed = '';
     this.path.dataset.auto = '0';
     return path;
   }
@@ -255,10 +261,12 @@ class PictureDialog extends Dialog {
     const stem = path.slice(cut + 1).replace(/\.png$/i, '') || 'step';
     const of = docStore.state.steps;
     const digits = Math.max(2, String(of).length);
+    const files = Array.from({ length: of }, (_, i) => `${folder}${stem}-${String(i + 1).padStart(digits, '0')}.png`);
+    if (!sheets && !(await mayReplace(...files))) return;
     const done = await this.working(async () => {
-      for (let n = 1; n <= of; n++) {
-        setText(this.note, fill(T.drawingStep, { n, of }));
-        await writePicture(await drawn({ ...first, step: n }), `${folder}${stem}-${String(n).padStart(digits, '0')}.png`);
+      for (const [i, file] of files.entries()) {
+        setText(this.note, fill(T.drawingStep, { n: i + 1, of }));
+        await writePicture(await drawn({ ...first, step: i + 1 }), file);
       }
       return sheets ? savedIn(folder.replace(/\/$/, '')) : folder || '/';
     });

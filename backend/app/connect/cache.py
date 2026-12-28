@@ -6,16 +6,17 @@ import os
 import re
 import threading
 from collections import OrderedDict
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
 from .connector import ConnectorError, from_dict
 from .overrides import Overrides
 from .shape import PartInfo, PartShape
+from .walk import stamp_of
 
 FORMAT = "formblocks-connectors-cache"
-VERSION = 2
+VERSION = 3
 _SAFE = re.compile(r"[^a-z0-9._-]+")
 
 
@@ -24,9 +25,16 @@ class Cached:
     info: PartInfo
     visited: Mapping[str, str]
     kinds: Mapping[str, str]
+    files: Mapping[str, tuple[str, int, int]]
 
-    def valid(self, overrides: Overrides, kinds: Mapping[str, str]) -> bool:
+    def valid(self, overrides: Overrides, kinds: Mapping[str, str], locate: Callable[[str], Path | None]) -> bool:
         if dict(self.kinds) != dict(kinds):
+            return False
+        for reference, (path, size, changed) in self.files.items():
+            now = locate(reference)
+            if now is None or str(now) != path or stamp_of(now) != (size, changed):
+                return False
+        if any(locate(reference) is not None for reference in self.info.missing):
             return False
         for file, digest in self.visited.items():
             entry = overrides.get(file)
@@ -86,7 +94,7 @@ class ConnectorCache:
             return None
         return self.folder / safe_name(library) / (safe_name(name) + ".json")
 
-    def get(self, library: str, name: str, overrides: Overrides, kinds: Mapping[str, str]) -> PartInfo | None:
+    def get(self, library: str, name: str, overrides: Overrides, kinds: Mapping[str, str], locate: Callable[[str], Path | None]) -> PartInfo | None:
         key = (library, name)
         with self._lock:
             found = self._memory.get(key)
@@ -96,12 +104,12 @@ class ConnectorCache:
             found = self._read(library, name)
             if found is not None:
                 self._remember(key, found)
-        if found is None or not found.valid(overrides, kinds):
+        if found is None or not found.valid(overrides, kinds, locate):
             return None
         return found.info
 
-    def put(self, library: str, info: PartInfo, visited: Mapping[str, str], kinds: Mapping[str, str]) -> None:
-        cached = Cached(info, dict(visited), dict(kinds))
+    def put(self, library: str, info: PartInfo, visited: Mapping[str, str], kinds: Mapping[str, str], files: Mapping[str, tuple[str, int, int]]) -> None:
+        cached = Cached(info, dict(visited), dict(kinds), dict(files))
         self._remember((library, info.name), cached)
         self._write(library, cached)
 
@@ -123,7 +131,8 @@ class ConnectorCache:
             info = info_from_dict(record["info"])
             if info.name != name:
                 return None
-            return Cached(info, dict(record["visited"]), dict(record["kinds"]))
+            files = {str(k): (str(v[0]), int(v[1]), int(v[2])) for k, v in record["files"].items()}
+            return Cached(info, dict(record["visited"]), dict(record["kinds"]), files)
         except (OSError, ValueError, KeyError, TypeError, IndexError, ConnectorError):
             return None
 
@@ -137,6 +146,7 @@ class ConnectorCache:
             "library": library,
             "kinds": dict(cached.kinds),
             "visited": dict(cached.visited),
+            "files": {k: list(v) for k, v in cached.files.items()},
             "info": info_to_dict(cached.info),
         }
         try:

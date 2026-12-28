@@ -148,6 +148,16 @@ def auto_steps(model, key: str) -> list[list[str]]:
     return [[i for i in step["items"] if isinstance(i, str)] for step in model.submodel(key)["steps"]]
 
 
+def copied(layout: dict, ids: dict[str, str], keys: dict[str, str]) -> dict:
+    """The layout of a submodel, pointing at the placements and submodels of its copy."""
+    out = copy.deepcopy(layout)
+    for step in out.get("steps") or []:
+        for holder in [step, *(step.get("explode") or []), *(step.get("details") or []), *(step.get("notes") or [])]:
+            holder["parts"] = [ids[p] for p in holder.get("parts") or [] if p in ids]
+    out["callouts"] = [keys.get(k, k) for k in out.get("callouts") or []]
+    return out
+
+
 def uses(model, key: str) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
     for pid in model.ids(key):

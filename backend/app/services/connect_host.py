@@ -1,7 +1,7 @@
 import threading
 
 from app.connect import ConnectService, FitOptions, OverlapSettings, Placed, Pose, SpatialHash, SnapSettings
-from app.connect.shape import PartInfo, PartShape
+from app.connect.shape import PartInfo, PartShape, flat
 from app.core import config, settings
 from app.services import library_host
 
@@ -109,9 +109,9 @@ def use_info(model, key: str, held: ConnectService, depth: int = 0) -> PartInfo:
         if inner is not None and depth >= USE_DEPTH:
             continue
         info = use_info(model, inner, held, depth + 1) if inner is not None else held.info(record["part"])
-        if not info.found:
-            continue
         pose = pose_of(record)
+        if not info.found or flat(pose):
+            continue
         connectors.extend(c.placed(pose) for c in info.connectors)
         bounds.append(_box_of(info.shape.bounds, pose))
         bodies.append(_box_of(info.shape.body, pose))

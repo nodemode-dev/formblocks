@@ -869,7 +869,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Ένας σύντομος οδηγός σας δείχνει πώς, τουβλάκι τουβλάκι',
   'Start with an empty grid': 'Ξεκινήστε με κενό πλέγμα',
   'From this device': 'Από αυτή τη συσκευή',
-  'Or drop a file on the window': 'Ή αφήστε ένα αρχείο στο παράθυρο',
+  'The folder they came from is kept, so nothing is deleted.': 'Ο φάκελος από τον οποίο προήλθαν διατηρείται, οπότε δεν διαγράφεται τίποτα.',
   'Look inside a finished model': 'Δείτε μέσα σε ένα έτοιμο μοντέλο',
   'Say what to build': 'Πείτε τι να χτιστεί',
   'Start on a baseplate': 'Ξεκινήστε σε πλάκα βάσης',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'Κάνει τα επιλεγμένα τμήματα να λάμπουν στα δικά τους χρώματα ή τα σβήνει. Στις Λεπτομέρειες υπάρχει ρυθμιστικό για την ένταση.',
   'Select the parts you want to glow first.': 'Επιλέξτε πρώτα τα τμήματα που θέλετε να λάμπουν.',
   '{n} files could not be read and were left out.': '{n} αρχεία δεν ήταν δυνατό να διαβαστούν και παραλείφθηκαν.',
+  'Replace what is there?': 'Αντικατάσταση αυτού που υπάρχει;',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Υπάρχει ήδη σε εκείνη τη θέση: {name}. Με την αντικατάσταση χάνεται το τωρινό περιεχόμενο.',
+  'Replace': 'Αντικατάσταση',
 };

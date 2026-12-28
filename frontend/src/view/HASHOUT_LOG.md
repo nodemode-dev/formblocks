@@ -2,6 +2,12 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Shapes are read again when the library changes · 0.39.1 (shapes.ts, thumbnails.ts, model-scene.ts, index.ts, ../ui/model-view.ts)
+
+- A part that failed once stayed a marked box until the window was restarted, because a failure is remembered so as not to ask for it on every draw. `refreshShapes` does for shapes what `refreshColours` does for colours: it forgets them all, loads the parts in use and attaches the new shapes to the batches there are. The scene, the camera and the selection stay.
+- An answer that was on its way when the shapes were forgotten belongs to the old library. `age` keeps it out of the store.
+- Submodel names are compared as the engine compares them, with spaces, both slashes and case folded, and of two blocks with one name the first counts.
+
 ## How a part glows · 0.39.0 (issue 47: glow.ts, model-scene.ts, batch.ts, part-shape.ts, materials.ts, realistic.ts, path-trace.ts)
 
 - The level is a corner attribute that a mesh has only when something in it shines, as `finish.ts` does, so a model without glow is drawn from the same bytes as before. The level is part of a batch's key.

@@ -70,7 +70,6 @@ export const GD = {
     firstNote: 'A short guide shows you how, brick by brick',
     newNote: 'Start with an empty grid',
     openNote: 'From this device',
-    openDrop: 'Or drop a file on the window',
     examplesNote: 'Look inside a finished model',
     agentNote: 'Say what to build',
     plates: 'Start on a baseplate',

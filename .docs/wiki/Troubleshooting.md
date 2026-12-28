@@ -57,7 +57,7 @@ Real failure modes from `CHANGELOG.md`, `docs/MANUAL.md` and the HASHOUT logs, e
 | A file is refused | Every refusal names the file and what to do; a file over 64 MB is refused before it is read |
 | Opening asks about a large model | More than 25,000 part lines: choose Open anyway or Cancel; agents pass `large` true to `model.open` |
 | A save fails | A locked or read-only place changes nothing and offers Save As |
-| Hidden parts are gone after saving | `.ldr` and `.mpd` leave hidden parts out; `.fblk` keeps them |
+| Hidden parts show again after saving | `.ldr` and `.mpd` write hidden parts like all others and do not keep the mark that they were hidden; `.fblk` keeps it |
 | A picture is refused from the command line | Pictures are drawn by the window; open the window first |
 
 ## Android, iPhone and iPad

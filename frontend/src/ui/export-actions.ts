@@ -1,6 +1,7 @@
 import { askSave, savedAt } from '../io/dialog';
 import { baseName } from '../io/recent';
 import { commands, type WindowCommand } from './commands';
+import { freePath } from './confirm';
 import { Dialog } from './dialogs';
 import { docStore } from './doc-store';
 import { el } from './dom';
@@ -54,7 +55,6 @@ class ExportAsk extends Dialog {
 }
 
 let asker: ExportAsk | null = null;
-let syncing = false;
 
 function suggested(): string {
   const path = docStore.state.path;
@@ -73,8 +73,8 @@ export async function exportModel(): Promise<void> {
   let path: string | null = null;
   if (asked.kind === 'path') path = asked.path;
   else if (asked.kind === 'unavailable') {
-    asker ??= new ExportAsk();
-    path = await asker.ask(suggested());
+    const box = (asker ??= new ExportAsk());
+    path = await freePath((typed) => box.ask(typed), suggested(), /\.(glb|obj|stl)$/i, '.glb');
   }
   if (!path) return;
   if (!/\.(glb|obj|stl)$/i.test(path)) path = `${path}.glb`;
@@ -96,10 +96,11 @@ export async function sendToFormShot(): Promise<void> {
 }
 
 async function toggleSync(): Promise<void> {
-  const want = !syncing;
+  const status = await runFor('formshot.status');
+  if (!status) return;
+  const want = !(status.result as { sync: { on: boolean } }).sync.on;
   const answer = await runFor('formshot.send', { open: want, sync: want });
   if (!answer) return;
-  syncing = want;
   notice(want ? T.syncOn : T.syncOff, 'ok');
 }
 

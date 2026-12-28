@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 import threading
@@ -10,7 +11,7 @@ from app.core import config
 from app.doc import animations, events, recent, views
 from app.doc.changes import Feed
 from app.doc.files import blank
-from app.doc.history import Entry, History, apply
+from app.doc.history import LIMIT, Entry, History, apply
 from app.doc.model import META, SUB, Model
 
 FILE_NAME = "open-model.json"
@@ -20,6 +21,15 @@ FORMAT = "formblocks-open-model"
 
 def fresh_view(model: Model) -> dict:
     return {"selection": [], "editing": [model.main], "shown": {}}
+
+
+def digest_of(path: str | None) -> str | None:
+    if path is None:
+        return None
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except OSError:
+        return None
 
 
 class Document:
@@ -33,8 +43,13 @@ class Document:
         self.next_serial = 1
         self.file: str | None = None
         self.file_kind: str | None = None
+        self.file_digest: str | None = None
         self.report: dict = {"issues": [], "encoding": "utf-8"}
         self.history = History()
+        self.history_mark = ""
+        self._filed: tuple[str, int] | None = None
+        self._added: tuple[str, Entry] | None = None
+        self._appended = 0
         self.feed = Feed()
         self.label: str | None = None
         self._told: dict = {}
@@ -102,6 +117,11 @@ class Document:
         self.next_serial += 1
         return value
 
+    def _mark(self, pushed: Entry | None = None) -> None:
+        filed = self._filed is not None and self._filed[0] == self.history_mark
+        self._added = (self.history_mark, pushed) if pushed is not None and filed else None
+        self.history_mark = os.urandom(8).hex()
+
     def change(self, label: str, work):
         with self.lock:
             m = self.model
@@ -122,7 +142,9 @@ class Document:
             label = self.label or label
             if diff:
                 serial_before, self.serial = self.serial, self._new_serial()
-                self.history.push(Entry(label, diff, view_before, copy.deepcopy(self.view), serial_before, self.serial))
+                entry = Entry(label, diff, view_before, copy.deepcopy(self.view), serial_before, self.serial)
+                self.history.push(entry)
+                self._mark(entry)
                 self._bump(diff)
                 return result, label
             if self.view != view_before:
@@ -149,8 +171,10 @@ class Document:
             if show and model.submodel(show["submodel"]) is not None:
                 self.view["shown"][show["submodel"]] = show["step"]
             self.file, self.file_kind = file, kind
+            self.file_digest = digest_of(file)
             self.report = report
             self.history.clear()
+            self._mark()
             self.serial = self.saved = self._new_serial()
             self.settle()
             self._bump(None)
@@ -161,6 +185,7 @@ class Document:
         with self.lock:
             if file is not None:
                 self.file, self.file_kind = file, kind
+                self.file_digest = digest_of(file)
                 self.saved = self.serial
                 recent.remember(config.data_dir(), file, kind)
             self._bump({})
@@ -184,6 +209,7 @@ class Document:
                 target.append(entry)
                 labels.append(entry.label)
             if labels:
+                self._mark()
                 self.settle()
                 self._bump(m.changed_from(before))
             return {"revision": self.revision, "labels": labels, "label": labels[-1] if labels else "", "dirty": self.dirty}
@@ -256,12 +282,56 @@ class Document:
             "next": self.model.next_id,
             "file": self.file,
             "kind": self.file_kind,
+            "fileDigest": self.file_digest,
             "view": self.view,
             "report": self.report,
             "items": self.model.items,
+            "history": self.history_mark,
         }
         self._write(self.store, body)
-        self._write(self.history_path(), {"revision": self.revision, "history": self.history.to_json()})
+        self._save_history()
+
+    def _save_history(self) -> None:
+        path = self.history_path()
+        try:
+            size = path.stat().st_size
+        except OSError:
+            size = -1
+        filed, self._filed = self._filed, None
+        added, self._added = self._added, None
+        if filed == (self.history_mark, size):
+            self._filed = filed
+            return
+        if added is not None and filed == (added[0], size) and self._appended < LIMIT:
+            with path.open("a", encoding="utf-8") as out:
+                out.write(json.dumps([added[0], self.history_mark, added[1].to_json()], ensure_ascii=False, separators=(",", ":")) + "\n")
+            self._appended += 1
+        else:
+            self._write(path, {"mark": self.history_mark, "history": self.history.to_json()})
+            self._appended = 0
+        self._filed = (self.history_mark, path.stat().st_size)
+
+    def _load_history(self, mark: str | None) -> None:
+        try:
+            raw = self.history_path().read_bytes()
+            first, *rest = raw.decode("utf-8").rstrip("\n").split("\n")
+            base = json.loads(first)
+            if mark is None:
+                if base.get("revision") == self.revision:
+                    self.history = History.from_json(base.get("history"))
+                return
+            history, at = History.from_json(base.get("history")), base.get("mark")
+            for line in rest:
+                before, after, data = json.loads(line)
+                entry = Entry.from_json(data)
+                if before != at or entry is None:
+                    return
+                history.push(entry)
+                at = after
+        except (OSError, ValueError, TypeError, AttributeError):
+            return
+        if at == mark:
+            self.history, self._filed, self._appended = history, (mark, len(raw)), len(rest)
 
     def load(self) -> None:
         try:
@@ -281,6 +351,7 @@ class Document:
             self.saved = int(data.get("saved") or 0)
             self.next_serial = max(int(data.get("nextSerial") or 1), self.serial + 1, self.saved + 1)
             self.file, self.file_kind = data.get("file"), data.get("kind")
+            self.file_digest = data.get("fileDigest")
             self.report = data.get("report") or self.report
             view = data.get("view")
             self.view = view if isinstance(view, dict) and {"selection", "editing", "shown"} <= set(view) else fresh_view(self.model)
@@ -289,12 +360,9 @@ class Document:
             self.model = blank()
             self.view = fresh_view(self.model)
             return
-        try:
-            steps = json.loads(self.history_path().read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return
-        if isinstance(steps, dict) and steps.get("revision") == self.revision:
-            self.history = History.from_json(steps.get("history"))
+        mark = data.get("history")
+        self.history_mark = str(mark or "")
+        self._load_history(None if mark is None else self.history_mark)
 
 
 def document() -> Document:

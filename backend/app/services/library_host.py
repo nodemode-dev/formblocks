@@ -6,7 +6,7 @@ from pathlib import Path
 
 from app.core import config, settings
 from app.library import Cancelled, FetchConsent, FetchError, LibraryService, NoLibrary, library_card
-from app.library.fetch import require_consent
+from app.library.fetch import require_consent, restore_old
 from app.library.locate import check_folder_or_inner
 
 log = logging.getLogger("formblocks.library")
@@ -38,6 +38,7 @@ def service() -> LibraryService:
     with _LOCK:
         if _HELD["key"] != key:
             values = settings.store().get()
+            restore_old(data)
             _HELD.update(key=key, service=LibraryService(data, folder=values["library_folder"], quality=values["quality"], cache_dir=config.data_dir()), size=None)
         return _HELD["service"]
 

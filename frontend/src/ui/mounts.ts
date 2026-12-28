@@ -39,6 +39,7 @@ export interface Viewport {
   facing(): { right: number[]; into: number[] };
   thumbnail(part: string, colour: number, px: number): Promise<string>;
   refreshColours(): void;
+  refreshShapes(): void;
   resize(): void;
   dispose(): void;
 }

@@ -494,7 +494,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Короткий посібник покаже як, цеглинка за цеглинкою',
   'Start with an empty grid': 'Почати з порожньої сітки',
   'From this device': 'Із цього пристрою',
-  'Or drop a file on the window': 'Або перетягніть файл у вікно',
+  'The folder they came from is kept, so nothing is deleted.': 'Папка, з якої вони взяті, зберігається, тому нічого не видаляється.',
   'Look inside a finished model': 'Зазирнути в готову модель',
   'Say what to build': 'Скажіть, що зібрати',
   'Start on a baseplate': 'Почати на базовій пластині',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'Змушує виділені деталі світитися своїми кольорами або гасить їх. Яскравість задає повзунок у «Відомостях».',
   'Select the parts you want to glow first.': 'Спочатку виділіть деталі, які мають світитися.',
   '{n} files could not be read and were left out.': 'Не вдалося прочитати файли ({n}), їх пропущено.',
+  'Replace what is there?': 'Замінити те, що там є?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Там уже є: {name}. Після заміни теперішній вміст буде втрачено.',
+  'Replace': 'Замінити',
 };

@@ -1,6 +1,7 @@
 import { askOpen, askSave, savedAt } from '../io/dialog';
 import { baseName } from '../io/recent';
 import { commands } from './commands';
+import { freePath } from './confirm';
 import { Dialog } from './dialogs';
 import { el, setAttr, setText } from './dom';
 import { FS } from './favourites-strings';
@@ -28,14 +29,14 @@ class PathAsk extends Dialog {
     this.input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.finish(); } });
   }
 
-  ask(mode: Mode): Promise<string | null> {
+  ask(mode: Mode, value = ''): Promise<string | null> {
     const title = mode === 'export' ? FS.exportTitle : FS.importTitle;
     this.setTitle(title);
     setText(this.note, mode === 'export' ? FS.exportNote : FS.importNote);
     setText(this.ok, mode === 'export' ? FS.exportButton : FS.importButton);
     setAttr(this.input, 'placeholder', mode === 'export' ? FS.exportPlaceholder : FS.importPlaceholder);
     setAttr(this.input, 'aria-label', title);
-    this.input.value = '';
+    this.input.value = value;
     this.settle?.(null);
     return new Promise((resolve) => {
       this.settle = resolve;
@@ -66,8 +67,8 @@ async function choose(mode: Mode): Promise<string | null> {
   const asked = mode === 'export' ? await askSave(FS.exportTitle, FILTERS, FS.suggested) : await askOpen(FS.importTitle, FILTERS);
   if (asked.kind === 'path') return asked.path;
   if (asked.kind === 'cancelled') return null;
-  asker ??= new PathAsk();
-  return asker.ask(mode);
+  const box = (asker ??= new PathAsk());
+  return mode === 'import' ? box.ask(mode) : freePath((typed) => box.ask(mode, typed), '', /\.json$/i, '.json');
 }
 
 interface Exported { parts: number; folders: number }

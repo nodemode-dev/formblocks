@@ -2,6 +2,10 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## An empty last step · 0.39.1 (steps.py)
+
+- A `0 STEP` with nothing after it ends the last step in files of other programs, so it cannot also mean one more empty step. The project file writes a `0 !FORMBLOCKS STEPNAME` line without a name into such a step, which the reader takes as content. `.ldr` and `.mpd` are written as before.
+
 ## NEXT FROZEN is a line of its own, and first · 0.38.0 (formblocks.py, steps.py; issue 47)
 
 - Readers before 0.38.0 fail a `NEXT` line with a word they do not know and keep it as an unknown line, which also ends the run of flags before a part. After `NEXT HIDDEN` it would have made them lose the hiding; before it, it costs them nothing.

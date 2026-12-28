@@ -378,7 +378,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'إرشاد قصير يريك الطريقة، قطعة بعد قطعة',
   'Start with an empty grid': 'ابدأ بشبكة فارغة',
   'From this device': 'من هذا الجهاز',
-  'Or drop a file on the window': 'أو أسقط ملفًا على النافذة',
+  'The folder they came from is kept, so nothing is deleted.': 'يبقى المجلد الذي جاءت منه كما هو، فلا يُحذف شيء.',
   'Look inside a finished model': 'ألقِ نظرة داخل نموذج مكتمل',
   'Say what to build': 'قل ما تريد بناءه',
   'Start on a baseplate': 'ابدأ على لوح قاعدة',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'يجعل القطع المحددة تتوهج بألوانها أو يوقفها. يوجد في التفاصيل شريط تمرير لشدة السطوع.',
   'Select the parts you want to glow first.': 'حدد أولًا القطع التي تريدها أن تتوهج.',
   '{n} files could not be read and were left out.': 'تعذرت قراءة {n} من الملفات فتم استبعادها.',
+  'Replace what is there?': 'هل تريد استبدال ما هو موجود؟',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'موجود بالفعل في ذلك المكان: {name}. يضيع محتواه الحالي عند الاستبدال.',
+  'Replace': 'استبدال',
 };

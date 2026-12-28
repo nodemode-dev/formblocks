@@ -374,6 +374,7 @@ export const S = {
       lost: 'Documents/FormBlocks is chosen, but FormBlocks no longer has All files access, so it uses its own folder. Allow it again in Android\'s settings, or turn this off.',
       failed: 'The copy stopped: {why}',
       skipped: '{n} files could not be read and were left out.',
+      kept: 'The folder they came from is kept, so nothing is deleted.',
     },
   },
   about: {
@@ -523,6 +524,9 @@ export const S = {
     largeText: '{name} holds {count} part lines. Opening it may take minutes and much of this computer\'s memory, and the view may be slow to move. Open it anyway?',
     openAnyway: 'Open anyway',
     openingLarge: 'Opening {name}; a model this large can take minutes.',
+    replaceTitle: 'Replace what is there?',
+    replaceText: 'Already in that place: {name}. What it holds now is lost when you replace it.',
+    replace: 'Replace',
     notSaved: 'Not saved yet',
   },
   details: {

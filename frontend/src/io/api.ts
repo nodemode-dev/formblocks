@@ -207,6 +207,7 @@ export const api = {
   ownAdd: (name: string, file: Blob): Promise<OwnParts & { added: number }> => upload(`/api/library/own?name=${encodeURIComponent(name)}`, file),
   ownRemove: (): Promise<OwnParts> => call('POST', '/api/library/own/remove'),
   exportPlace: (name: string, folder: boolean): Promise<{ path: string; name: string; folder: string; shown: string }> => call('POST', '/api/exports/place', { name, folder }),
+  filesThere: (paths: string[]): Promise<{ there: string[] }> => call('POST', '/api/exports/there', { paths }),
   libraryPlace: (): Promise<LibraryPlace> => call('GET', '/api/library/place'),
   libraryPlaceSet: (place: LibraryPlaceName, access: boolean): Promise<LibraryPlace> => call('POST', '/api/library/place', { place, access }),
   preview,

@@ -378,7 +378,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': '짧은 안내가 브릭 하나하나 방법을 알려 줍니다',
   'Start with an empty grid': '빈 격자에서 시작',
   'From this device': '이 기기에서',
-  'Or drop a file on the window': '또는 파일을 창에 끌어 놓으세요',
+  'The folder they came from is kept, so nothing is deleted.': '원래 있던 폴더를 그대로 두므로 아무것도 삭제되지 않습니다.',
   'Look inside a finished model': '완성된 모델 살펴보기',
   'Say what to build': '무엇을 만들지 말하세요',
   'Start on a baseplate': '밑판에서 시작',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': '선택한 부품을 각자의 색으로 빛나게 하거나 끕니다. 밝기는 세부 정보의 슬라이더로 조절합니다.',
   'Select the parts you want to glow first.': '먼저 빛나게 할 부품을 선택하세요.',
   '{n} files could not be read and were left out.': '파일 {n}개를 읽을 수 없어 제외했습니다.',
+  'Replace what is there?': '이미 있는 항목을 바꿀까요?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': '그 위치에 이미 있습니다: {name}. 바꾸면 지금 내용은 사라집니다.',
+  'Replace': '바꾸기',
 };

@@ -77,6 +77,7 @@ export interface Viewport {
   facing(): { right: number[]; into: number[] };
   thumbnail(part: string, colour: number, px: number): Promise<string>;
   refreshColours(): void;
+  refreshShapes(): void;
   resize(): void;
   dispose(): void;
 }
@@ -714,6 +715,11 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
         table.load(rows);
         model.recolour();
       }, () => undefined);
+    },
+    refreshShapes() {
+      shapes.forget();
+      thumbs.forget();
+      model.reshape();
     },
     resize,
     dispose() {

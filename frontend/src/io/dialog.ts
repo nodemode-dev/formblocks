@@ -168,7 +168,19 @@ export function askFolder(title: string, name = 'FormBlocks'): Promise<Asked> {
 /** model: true for a model the person keeps working on, which always gets a place of its own. */
 export function askSave(title: string, filters: FileFilter[], defaultPath?: string, model = false): Promise<Asked> {
   if (mobile()) return mobileSave(filters, defaultPath, model);
-  return ask('save', { title, filters, ...(defaultPath ? { defaultPath } : {}) });
+  return computerSave(title, filters, defaultPath);
+}
+
+/** A name typed without its ending gets one here. The system's window only looked for the name as typed, so it is shown
+ * again when the full name is taken, to ask before that file is replaced. */
+async function computerSave(title: string, filters: FileFilter[], defaultPath: string | undefined): Promise<Asked> {
+  const asked = await ask('save', { title, filters, ...(defaultPath ? { defaultPath } : {}) });
+  if (asked.kind !== 'path') return asked;
+  const typed = asked.path.toLowerCase();
+  if (filters.some((f) => f.extensions.some((e) => typed.endsWith(`.${e}`)))) return asked;
+  const full = `${asked.path}.${filters[0]?.extensions[0] ?? 'fblk'}`;
+  const taken = await api.filesThere([full]).then((a) => a.there.length > 0, () => true);
+  return taken ? computerSave(title, filters, full) : { kind: 'path', path: full };
 }
 
 export async function setWindowTitle(title: string): Promise<void> {

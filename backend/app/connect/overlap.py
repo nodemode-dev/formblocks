@@ -175,7 +175,8 @@ def _remember(memo: OrderedDict, key: tuple, value: object) -> None:
 
 def measure(a_info: PartInfo, a_pose: Pose, b_info: PartInfo, b_pose: Pose, settings: OverlapSettings = OverlapSettings(enabled=True)) -> Overlap | None:
     store = solid.current() if settings.shapes else None
-    key = (id(store), a_info.name, a_info.found, b_info.name, b_info.found, _relative(a_pose, b_pose), settings.margin, settings.tolerance)
+    shapes = tuple(i.shape if i.description == "submodel" else None for i in (a_info, b_info))
+    key = (id(store), a_info.name, a_info.found, b_info.name, b_info.found, shapes, _relative(a_pose, b_pose), settings.margin, settings.tolerance)
     with _MEMO_LOCK:
         if key in _MEMO:
             _MEMO.move_to_end(key)

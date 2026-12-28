@@ -869,7 +869,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'En kort veiledning viser deg hvordan, kloss for kloss',
   'Start with an empty grid': 'Start med et tomt rutenett',
   'From this device': 'Fra denne enheten',
-  'Or drop a file on the window': 'Eller slipp en fil på vinduet',
+  'The folder they came from is kept, so nothing is deleted.': 'Mappen de kom fra, beholdes, så ingenting slettes.',
   'Look inside a finished model': 'Se inni en ferdig modell',
   'Say what to build': 'Si hva som skal bygges',
   'Start on a baseplate': 'Start på en byggeplate',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'Får de valgte delene til å lyse i sine egne farger, eller slukker dem. I Detaljer er det en glidebryter for styrken.',
   'Select the parts you want to glow first.': 'Velg først delene som skal lyse.',
   '{n} files could not be read and were left out.': '{n} filer kunne ikke leses og ble utelatt.',
+  'Replace what is there?': 'Erstatte det som er der?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Finnes allerede på det stedet: {name}. Innholdet som er der nå, går tapt når du erstatter.',
+  'Replace': 'Erstatt',
 };

@@ -3,15 +3,20 @@ from __future__ import annotations
 from app.ldraw import (
     Bfc,
     DataBlock,
+    EdgeLine,
     ModelBlock,
     ModelFile,
     NextPlacement,
+    OptionalLine,
     ProjectState,
+    Quad,
     Show,
     Step,
     SubfileRef,
     Submodel,
     Title,
+    Triangle,
+    line_warnings,
     parse_line,
     read_state,
     write_model_file,
@@ -97,12 +102,19 @@ def _loops(model: Model) -> list[str]:
     return found
 
 
+def _shapes_in(name: str, steps: list[Step]) -> list[str]:
+    if not any(isinstance(r, (EdgeLine, Triangle, Quad, OptionalLine)) for s in steps for r in s.lines):
+        return []
+    return ["%s holds shapes of its own, which are kept in the file but not drawn, exported or counted as a part." % name]
+
+
 def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model, dict]:
     model = Model()
     blocks: list[dict] = []
     taken: set[str] = set()
     main = source.main
     show = None
+    unseen: list[str] = []
     for part in source.parts:
         if isinstance(part, DataBlock):
             blocks.append({"data": part.name, "lines": [_text(r) for r in part.lines], "trailer": [_text(r) for r in part.trailer]})
@@ -116,6 +128,8 @@ def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model
             "trailer": [_text(r) for r in part.trailer],
             "steps": _steps_in(model, part.block.steps),
         }
+        unseen += _shapes_in(name, part.block.steps)
+        unseen += ["%s: %s" % (name, w) for s in part.block.steps for w in line_warnings(s.lines)]
         blocks.append({"model": key})
     state = source.state
     model.items[META] = {
@@ -142,7 +156,7 @@ def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model
     info = {
         "show": show,
         "project": state.is_project,
-        "issues": [str(e) for e in source.issues] + not_read + _loops(model),
+        "issues": [str(e) for e in source.issues] + unseen + not_read + _loops(model),
         "encoding": source.encoding,
     }
     return model, info

@@ -379,7 +379,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Panduan singkat menunjukkan caranya, bata demi bata',
   'Start with an empty grid': 'Mulai dengan kisi kosong',
   'From this device': 'Dari perangkat ini',
-  'Or drop a file on the window': 'Atau jatuhkan file ke jendela',
+  'The folder they came from is kept, so nothing is deleted.': 'Folder asalnya tetap disimpan, jadi tidak ada yang dihapus.',
   'Look inside a finished model': 'Lihat isi model yang sudah jadi',
   'Say what to build': 'Katakan apa yang akan dirakit',
   'Start on a baseplate': 'Mulai di atas pelat dasar',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'Membuat part yang dipilih bersinar dalam warnanya sendiri, atau menghentikannya. Di Detail ada penggeser untuk terangnya.',
   'Select the parts you want to glow first.': 'Pilih dulu part yang ingin dibuat berpendar.',
   '{n} files could not be read and were left out.': '{n} file tidak dapat dibaca dan dilewati.',
+  'Replace what is there?': 'Ganti yang sudah ada?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Sudah ada di tempat itu: {name}. Isinya sekarang akan hilang jika diganti.',
+  'Replace': 'Ganti',
 };

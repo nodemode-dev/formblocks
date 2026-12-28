@@ -79,6 +79,7 @@ class LibraryService:
     def own_changed(self) -> None:
         with self._lock:
             self._forget()
+            self._located = None
 
     def require(self) -> LibraryCheck:
         found = self.library()

@@ -869,7 +869,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Lyhyt opas näyttää, miten, palikka palikalta',
   'Start with an empty grid': 'Aloita tyhjältä ruudukolta',
   'From this device': 'Tältä laitteelta',
-  'Or drop a file on the window': 'Tai pudota tiedosto ikkunaan',
+  'The folder they came from is kept, so nothing is deleted.': 'Kansio, josta ne tulivat, säilytetään, joten mitään ei poisteta.',
   'Look inside a finished model': 'Tutki valmista mallia',
   'Say what to build': 'Kerro, mitä rakennetaan',
   'Start on a baseplate': 'Aloita pohjalevyltä',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'Saa valitut osat hohtamaan omissa väreissään tai sammuttaa ne. Kirkkautta säädetään liukusäätimellä Tiedoissa.',
   'Select the parts you want to glow first.': 'Valitse ensin osat, joiden haluat hehkuvan.',
   '{n} files could not be read and were left out.': '{n} tiedostoa ei voitu lukea, ja ne jätettiin pois.',
+  'Replace what is there?': 'Korvataanko nykyinen?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Samassa paikassa on jo: {name}. Sen nykyinen sisältö katoaa, kun se korvataan.',
+  'Replace': 'Korvaa',
 };

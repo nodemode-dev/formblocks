@@ -3,6 +3,7 @@ import os
 import shutil
 import threading
 import zipfile
+import zlib
 from pathlib import Path, PurePosixPath
 
 from app.core import config
@@ -71,7 +72,11 @@ def _from_zip(data: bytes) -> list[tuple[str, str, bytes]]:
             total += info.file_size
             if total > MAX_TOTAL or len(found) >= MAX_FILES:
                 raise ImportError_("The zip holds more parts than FormBlocks takes at once (20,000 files or 512 MB).")
-            found.append((info.filename, PurePosixPath(info.filename.replace("\\", "/")).name, archive.read(info)))
+            try:
+                content = archive.read(info)
+            except (zipfile.BadZipFile, zlib.error, RuntimeError, NotImplementedError, EOFError) as exc:
+                raise ImportError_(f"{info.filename} in the zip cannot be read (the zip is damaged or has a password), so no part was added.") from exc
+            found.append((info.filename, PurePosixPath(info.filename.replace("\\", "/")).name, content))
     return found
 
 

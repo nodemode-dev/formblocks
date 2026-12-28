@@ -869,7 +869,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': 'Een korte uitleg laat zien hoe, steen voor steen',
   'Start with an empty grid': 'Begin met een leeg raster',
   'From this device': 'Vanaf dit apparaat',
-  'Or drop a file on the window': 'Of sleep een bestand naar het venster',
+  'The folder they came from is kept, so nothing is deleted.': 'De map waar ze vandaan kwamen blijft bewaard, dus er wordt niets verwijderd.',
   'Look inside a finished model': 'Bekijk een voltooid model',
   'Say what to build': 'Zeg wat er gebouwd moet worden',
   'Start on a baseplate': 'Begin op een grondplaat',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': 'Laat de geselecteerde onderdelen in hun eigen kleur schijnen, of stop ermee. In Details staat een schuif voor de sterkte.',
   'Select the parts you want to glow first.': 'Selecteer eerst de onderdelen die moeten gloeien.',
   '{n} files could not be read and were left out.': '{n} bestanden konden niet worden gelezen en zijn weggelaten.',
+  'Replace what is there?': 'Vervangen wat er staat?',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': 'Staat al op die plek: {name}. De huidige inhoud gaat verloren als je vervangt.',
+  'Replace': 'Vervangen',
 };

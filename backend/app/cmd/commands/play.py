@@ -244,10 +244,14 @@ def render_video(doc, where: Path, chosen: str | dict, pace: float, rate: int, s
         written.append(target)
     out = {**anim_tools.label(chosen), "folder": str(where), "frames": count, "fps": rate, "seconds": round(count / rate, 2), "parts": info["parts"]}
     tool = _ffmpeg()
+    if keep_frames is not False or tool is None:
+        for old in where.glob("frame-[0-9][0-9][0-9][0-9].png"):
+            if int(old.stem[6:]) > count:
+                old.unlink(missing_ok=True)
     if tool is None:
         return {**out, "video": None, "note": _no_video()}
     movie = where / name
-    joined = subprocess.run([tool, "-y", "-loglevel", "error", "-framerate", str(rate), "-i", str(where / "frame-%04d.png"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", str(movie)], capture_output=True, text=True, timeout=600)
+    joined = subprocess.run([tool, "-y", "-loglevel", "error", "-framerate", str(rate), "-i", str(where / "frame-%04d.png"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-frames:v", str(count), str(movie)], capture_output=True, text=True, timeout=600)
     if joined.returncode != 0:
         return {**out, "video": None, "note": "ffmpeg could not make the video: %s" % (joined.stderr.strip().splitlines() or ["no reason given"])[-1]}
     if keep_frames is False:

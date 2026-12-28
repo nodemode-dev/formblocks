@@ -68,8 +68,15 @@ def dissolve(doc, id: str | None = None) -> dict:
         raise CommandError("id: %s is a part, not a use of a submodel." % id)
     parent, step, at = m.where(id)
     last = len(m.uses(inner)) == 1
+    inside = [item for each in m.submodel(inner)["steps"] for item in each["items"]]
+    if any(not isinstance(item, str) and item["line"].split()[:1] in (["2"], ["3"], ["4"], ["5"]) for item in inside):
+        raise CommandError("id: %s holds shapes of its own, which Unpack cannot move yet, so it was left as it is." % m.name_of(inner))
     made: list[str] = []
-    for pid in m.ids(inner):
+    moved: list = []
+    for pid in inside:
+        if not isinstance(pid, str):
+            moved.append(dict(pid))
+            continue
         q = m.placement(pid)
         p = dict(q)
         p["rotation"] = transform.mat_mul(use["rotation"], q["rotation"])
@@ -84,8 +91,9 @@ def dissolve(doc, id: str | None = None) -> dict:
         else:
             made.append(m.new_id())
             m.put(PLACE + made[-1], p)
+        moved.append(made[-1])
     items = m.edit_submodel(parent)["steps"][step]["items"]
-    items[at : at + 1] = made
+    items[at : at + 1] = moved
     m.remove(PLACE + id)
     if last:
         m.drop_block(inner)
@@ -242,17 +250,22 @@ def independent(doc, id: str, new_name: str | None = None) -> dict:
     block = args.submodel_name(doc, new_name, "new_name") if new_name is not None else args.free_name(doc, source["name"])
     copy = {"name": block, "trailer": list(source["trailer"]), "steps": []}
     copy["header"] = ["0 Name: %s" % block if isinstance(h, str) and h.startswith("0 Name:") else h for h in source["header"]]
+    twins: dict[str, str] = {}
     for step in source["steps"]:
         items = []
         for item in step["items"]:
             if isinstance(item, str):
                 twin = m.new_id()
                 m.put(PLACE + twin, dict(m.placement(item)))
-                item = twin
+                twins[item] = item = twin
             items.append(item)
-        copy["steps"].append({"name": step["name"], "closed": step["closed"], "items": items})
+        camera = step.get("camera")
+        copy["steps"].append({"name": step["name"], "closed": step["closed"], "items": items} | ({"camera": dict(camera)} if isinstance(camera, dict) else {}))
     m.put(SUB + key_of(block), copy)
     m.add_block(key_of(block), after=inner)
+    layout = manual_layout.stored(m, inner)
+    if layout is not None:
+        manual_layout.put(m, key_of(block), manual_layout.copied(layout, twins, {}))
     m.edit_placement(id)["part"] = block
     doc.label = "Make %s independent as %s" % (id, block)
     return {"submodel": views.submodel_json(m, key_of(block)), "use": views.placement_json(m, id)}

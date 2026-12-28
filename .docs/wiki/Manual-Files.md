@@ -13,7 +13,7 @@ How to open, save and find your models.
 | `.fblk` | FormBlocks' own project. Keep your work in this one |
 | `.dat` | A single part; opens as a new model holding that part |
 
-All of them keep your steps, animations, lights, cameras, glowing parts and the look of the manual; other LDraw programs skip those lines. Only `.fblk` also keeps hidden and frozen parts, the grid, the plan and the gathered parts.
+All of them keep your steps, animations, lights, cameras, glowing parts and the look of the manual; other LDraw programs skip those lines. Hidden parts are written in all of them, but only `.fblk` also keeps which parts are hidden or frozen, the grid, the plan and the gathered parts.
 
 A model names its parts by number and does not hold the parts themselves, so the person who opens it needs the parts library too.
 
@@ -21,7 +21,8 @@ A model names its parts by number and does not hold the parts themselves, so the
 
 - **New** (Ctrl+N), **Open** (Ctrl+O) and **Save** (Ctrl+S) stand at the left of the top bar. **Save As...** (Ctrl+Shift+S) is in the File menu.
 - A dot after the model's name means that something is not saved yet. Closing the model asks **Save**, **Discard** or **Cancel**.
-- In the desktop app, drop files on the window to open them.
+- **Save** does not write over a file that something else changed since you opened it. It says so and offers **Save As**, which asks before it replaces a file.
+- An `.ldr` or `.mpd` that uses other model files opens together with them when they lie in its folder.
 - After every save, FormBlocks says the name of the file and where it is.
 
 On a tablet or phone · see [[Manual-Android]] and [[Manual-iPhone-and-iPad]].

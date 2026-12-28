@@ -378,7 +378,7 @@ export const table: Record<string, string> = {
   'A short guide shows you how, brick by brick': '简短的向导一块一块教你搭',
   'Start with an empty grid': '从空白网格开始',
   'From this device': '从此设备',
-  'Or drop a file on the window': '或将文件拖放到窗口上',
+  'The folder they came from is kept, so nothing is deleted.': '它们原来所在的文件夹会保留，因此不会删除任何内容。',
   'Look inside a finished model': '看看完成的模型',
   'Say what to build': '说出你想搭什么',
   'Start on a baseplate': '从底板开始',
@@ -2429,4 +2429,7 @@ export const table: Record<string, string> = {
   'Make the selected parts shine in their own colours, or stop them. Details has a slider for how bright.': '让所选零件以各自的颜色发光，或停止发光。亮度可在“详情”中用滑块调整。',
   'Select the parts you want to glow first.': '请先选择要发光的零件。',
   '{n} files could not be read and were left out.': '有 {n} 个文件无法读取，已跳过。',
+  'Replace what is there?': '替换已有的内容？',
+  'Already in that place: {name}. What it holds now is lost when you replace it.': '该位置已有：{name}。替换后，现有内容将丢失。',
+  'Replace': '替换',
 };

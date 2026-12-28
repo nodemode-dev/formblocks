@@ -18,6 +18,7 @@ class Derivation:
     stale: list[Matcher] = field(default_factory=list)
     cycles: list[str] = field(default_factory=list)
     mesh: Mesh | None = None
+    files: dict[str, tuple[str, int, int]] = field(default_factory=dict)
 
 
 def _refs_of(walker: Walker):
@@ -61,4 +62,4 @@ def derive(walker: Walker, registry: Registry, reference: str, overrides: Overri
         release=walked.release,
         missing=tuple(walked.missing),
     )
-    return Derivation(info, visited, stale, list(walked.cycles), mesh)
+    return Derivation(info, visited, stale, list(walked.cycles), mesh, dict(walked.files))

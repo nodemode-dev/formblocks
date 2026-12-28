@@ -88,6 +88,10 @@ export class Thumbnails {
     return url;
   }
 
+  forget(): void {
+    this.made.clear();
+  }
+
   dispose(): void {
     for (const url of this.made.values()) void url.then((u) => URL.revokeObjectURL(u), () => undefined);
     this.made.clear();

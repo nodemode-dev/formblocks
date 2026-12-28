@@ -3,6 +3,8 @@ import os
 import shutil
 import threading
 import time
+import zipfile
+import zlib
 from pathlib import Path
 
 from app.connect.shadow import FOLDERS, ShadowLibrary
@@ -164,6 +166,46 @@ def remove() -> dict:
     return status()
 
 
+def _install(archive: Path, **how) -> bool:
+    """Unpacks beside the library in use and takes its place only when the whole of it is there; False for a zip that
+    holds no shadow library."""
+    target = fetched_folder()
+    staging, old = target.with_name("staging"), target.with_name("previous")
+    _restore_previous()
+    for left in (staging, old):
+        shutil.rmtree(left, ignore_errors=True)
+    try:
+        unpack(archive, staging, strip_top=None, **how)
+        if find_root(staging) is None:
+            return False
+        if target.exists():
+            target.rename(old)
+        try:
+            staging.rename(target)
+        except OSError:
+            if old.exists():
+                old.rename(target)
+            raise
+        with _LOCK:
+            _HELD.update(folder=None, library=None)
+        return True
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+        # With nothing at the target, the previous folder is the only copy.
+        if target.exists():
+            shutil.rmtree(old, ignore_errors=True)
+
+
+def _restore_previous() -> None:
+    target = fetched_folder()
+    old = target.with_name("previous")
+    if old.is_dir() and not target.exists():
+        try:
+            old.rename(target)
+        except OSError:
+            pass
+
+
 def add_archive(data: bytes) -> dict:
     """A zip of the shadow library the person picked (on Android a folder cannot be chosen): unpacked where a fetch
     puts it, and used in place of any folder chosen before."""
@@ -171,16 +213,12 @@ def add_archive(data: bytes) -> dict:
         if _JOB["running"]:
             raise Busy("A fetch of the shadow library is running; cancel it first.")
     archive = Path(config.library_dir()).joinpath(*ARCHIVE)
-    target = fetched_folder()
     archive.parent.mkdir(parents=True, exist_ok=True)
     archive.write_bytes(data)
     try:
-        shutil.rmtree(target, ignore_errors=True)
-        unpack(archive, target, strip_top=None)
-        if find_root(target) is None:
-            shutil.rmtree(target, ignore_errors=True)
+        if not _install(archive):
             raise UseError("The zip holds no shadow library: no parts or p folder with .dat files was found in it.")
-    except FetchError as exc:
+    except (FetchError, OSError, EOFError, RuntimeError, NotImplementedError, zlib.error, zipfile.BadZipFile) as exc:
         raise UseError(f"The zip cannot be used: {exc}.") from exc
     finally:
         archive.unlink(missing_ok=True)
@@ -210,12 +248,9 @@ def _fetch_run() -> None:
     outcome, error = "done", ""
     data = Path(config.library_dir())
     archive = data.joinpath(*ARCHIVE)
-    target = fetched_folder()
     try:
         download(ADDRESS, archive, progress=_stage("download"), cancel=_CANCEL)
-        shutil.rmtree(target, ignore_errors=True)
-        unpack(archive, target, progress=_stage("unpack"), cancel=_CANCEL, strip_top=None)
-        if find_root(target) is None:
+        if not _install(archive, progress=_stage("unpack"), cancel=_CANCEL):
             raise FetchError("the download holds no parts or p folder with .dat files")
         settings.store().update({"shadow_folder": None})
         archive.unlink(missing_ok=True)

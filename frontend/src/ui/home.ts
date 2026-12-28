@@ -290,7 +290,7 @@ onShellMounted(({ hosts }) => {
   const choice = (act: string, glyph: string, name: string, note: string): string => `<button class="ui-home-choice" type="button" ${act}><span class="ui-home-choice-icon">${icon(glyph)}</span><span class="ui-home-choice-words"><span class="ui-home-choice-name">${name}</span><span class="ui-home-choice-note">${note}</span></span></button>`;
   const choices = [
     choice('data-a="new"', 'fileNew', T.newModel, N.newNote),
-    choice('data-a="open"', 'open', T.openFile, '__TAURI_INTERNALS__' in window ? N.openDrop : N.openNote),
+    choice('data-a="open"', 'open', T.openFile, N.openNote),
     choice('data-v="examples"', 'model3d', T.examples, N.examplesNote),
     choice('data-cmd="dock.toggle"', 'assistant', T.agent, N.agentNote),
   ].join('');
