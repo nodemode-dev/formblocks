@@ -17,6 +17,8 @@ How to look at your model from any side, and how it is drawn. Changing the view 
 
 **Lost the model?** Press **F**.
 
+**Does the wheel of your mouse turn the view?** Some mouse programs make the wheel feel like a trackpad. Choose **Zoom** in Preferences, **Touch and handles**, **Two fingers on a trackpad**.
+
 Click a side, edge or corner of the **view cube** at the top right to look from there.
 
 By finger: push the round stick to turn the view, drag two fingers to slide it, and pinch to zoom.

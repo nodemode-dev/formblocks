@@ -89,7 +89,7 @@ class Document:
         chosen: list[str] = []
         for pid in self.view["selection"]:
             p, found = m.placement(pid), m.where(pid)
-            if p is not None and not p["hidden"] and found and found[0] == key and pid not in chosen:
+            if p is not None and not p["hidden"] and not p.get("frozen") and found and found[0] == key and pid not in chosen:
                 chosen.append(pid)
         self.view["selection"] = chosen
         self.view["shown"] = {k: max(1, min(int(v), m.step_count(k))) for k, v in self.view["shown"].items() if m.submodel(k) is not None}

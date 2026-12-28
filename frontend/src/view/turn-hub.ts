@@ -97,6 +97,9 @@ export function dialShown(): DialSpec | null {
   return spec;
 }
 
+/** The dial without rings is the pivot tool's: the dot and its arrows, and nothing that turns or moves a part. */
+export const pivotAlone = (): boolean => spec !== null && spec.shift === true && !spec.axes.length;
+
 export function setDialState(next: Partial<DialState> | null): void {
   state = next ? { ...state, ...next } : REST;
   view?.state(state);

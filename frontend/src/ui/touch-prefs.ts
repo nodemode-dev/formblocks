@@ -35,6 +35,7 @@ export function touchPage(rows: HTMLElement, row: RowFn, toggle: ToggleFn, choic
   const size = choice(TK.size.label, pairs(TK.size.values));
   const speed = slider(TK.speed.label, 25, 300, 25, percent);
   const mouse = toggle(TK.mouse.label);
+  const wheel = choice(TK.wheel.label, pairs(TK.wheel.values));
   const handles = slider(TK.handles.label, 50, 250, 10, percent);
   const places = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${icon('panelFloat')}<span>${AR.row.open}</span></button>`);
   rows.append(
@@ -44,7 +45,8 @@ export function touchPage(rows: HTMLElement, row: RowFn, toggle: ToggleFn, choic
     row('touch keys stick size small medium large', TK.size.label, '', size),
     row('stick joystick speed turn orbit view', TK.speed.label, TK.speed.note, speed.box),
     row('stick joystick mouse show', TK.mouse.label, TK.mouse.note, mouse),
-    row('handles gizmo arrows rings pivot size scale', TK.handles.label, TK.handles.note, handles.box),
+    row('mouse wheel trackpad touchpad scroll zoom orbit turn two fingers', TK.wheel.label, TK.wheel.note, wheel),
+    row('handles gizmo arrows rings pivot size scale',TK.handles.label, TK.handles.note, handles.box),
   );
   const paint = (): void => {
     keys.value = String(settings.value['touch_keys'] ?? 'auto');
@@ -52,6 +54,7 @@ export function touchPage(rows: HTMLElement, row: RowFn, toggle: ToggleFn, choic
     size.value = String(settings.value['touch_size'] ?? 'medium');
     speed.show(stickPercent());
     mouse.checked = settings.value['stick_mouse'] === true;
+    wheel.value = String(settings.value['wheel'] ?? 'auto');
     handles.show(handlePercent());
   };
   keys.addEventListener('change', () => { void settings.set({ touch_keys: keys.value }); });
@@ -65,6 +68,7 @@ export function touchPage(rows: HTMLElement, row: RowFn, toggle: ToggleFn, choic
   });
   size.addEventListener('change', () => { void settings.set({ touch_size: size.value }); });
   mouse.addEventListener('change', () => { void settings.set({ stick_mouse: mouse.checked }); });
+  wheel.addEventListener('change', () => { void settings.set({ wheel: wheel.value }); });
   speed.input.addEventListener('input', () => previewTouch({ stick_speed: Number(speed.input.value) }));
   speed.input.addEventListener('change', () => { void settings.set({ stick_speed: Number(speed.input.value) }); });
   handles.input.addEventListener('input', () => previewTouch({ handle_size: Number(handles.input.value) }));
@@ -73,7 +77,7 @@ export function touchPage(rows: HTMLElement, row: RowFn, toggle: ToggleFn, choic
   onCoarse(paint);
   paint();
   return () => {
-    void settings.set({ touch_keys: 'auto', touch_side: 'right', touch_size: 'medium', stick_speed: 100, stick_mouse: false, handle_size: null }).then(() => {
+    void settings.set({ touch_keys: 'auto', touch_side: 'right', touch_size: 'medium', stick_speed: 100, stick_mouse: false, wheel: 'auto', handle_size: null }).then(() => {
       speed.input.value = String(stickPercent());
       handles.input.value = String(handlePercent());
       speed.show(stickPercent());

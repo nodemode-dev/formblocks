@@ -26,6 +26,7 @@ import { ShapeStore } from './shapes';
 import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
 import { byFinger, nearReach } from './touch-hub';
+import { pivotAlone } from './turn-hub';
 import { attachDial } from './turn-wire';
 import { MoveHandles } from './move-handles';
 import { SceneObjects } from './scene-objects';
@@ -357,8 +358,13 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   });
 
   const ray = new THREE.Ray();
-  const hitAt = (x: number, y: number): Hit | null => pickRay(rig.ray(x, y, ray), model.drawn(), (key) => model.pickOf(key));
-  const pointAt = (x: number, y: number): THREE.Vector3 | null => hitAt(x, y)?.point ?? groundHit(rig.ray(x, y, ray));
+  const hitAt = (x: number, y: number): Hit | null => pickRay(rig.ray(x, y, ray), model.drawn(), (key) => model.freeOf(key));
+  const surfaceAt = (x: number, y: number): Hit | null => pickRay(rig.ray(x, y, ray), model.drawn(), (key) => model.pickOf(key));
+  const pointAt = (x: number, y: number): THREE.Vector3 | null => surfaceAt(x, y)?.point ?? groundHit(rig.ray(x, y, ray));
+  const frozenAt = (x: number, y: number): string | null => {
+    const front = surfaceAt(x, y)?.id ?? null;
+    return model.isFrozen(front) ? front : null;
+  };
 
   let hoverAt: { x: number; y: number } | null = null;
   let hoverFrame = 0;
@@ -389,7 +395,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   scene.add(drags.group);
   const dial = attachDial({ host, canvas, scene, rig, model, ink, size: () => ({ width, height }), invalidate });
   const handles = new MoveHandles({ scene, canvas, rig, model, ink, size: () => ({ width, height }), invalidate });
-  const objects = new SceneObjects({ scene, canvas, rig, model, ink, size: () => ({ width, height }), surfaceAt: (x, y) => hitAt(x, y)?.point ?? null, invalidate });
+  const objects = new SceneObjects({ scene, canvas, rig, model, ink, size: () => ({ width, height }), surfaceAt: (x, y) => surfaceAt(x, y)?.point ?? null, invalidate });
   const stick = attachJoystick(host, { orbit: (dx, dy) => rig.orbit(dx, dy), invalidate });
   const joins = new JoinMarks(ink, invalidate);
   scene.add(joins.group);
@@ -411,7 +417,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const gestures = new Gestures(canvas, {
     partAt: (x, y) => (ghost.active || joinPort() ? null : hitAt(x, y)?.id ?? null),
     ringAt: (x, y) => (ghost.active || model.playing || tools.leads() ? null : dial.ringAt(x, y)),
-    turnsView: () => tools.leads(),
+    turnsView: () => tools.leads() || pivotAlone(),
     handleAt: (x, y) => {
       if (!ghost.active && !model.playing && tools.hit(x, y)) return TOOL_HANDLE;
       if (tools.leads()) return null;
@@ -470,7 +476,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     },
     box: (rect, whollyInside, mods) => {
       const hider = mods.shift || mods.toggle ? null : hidePort();
-      const ids = pickBox(rect, whollyInside && !hider, model.drawn(), (key) => model.pickOf(key), rig.camera, width, height);
+      const ids = pickBox(rect, whollyInside && !hider, model.drawn(), (key) => model.freeOf(key), rig.camera, width, height);
       if (hider) {
         if (ids.length) hider.hide(ids);
         return;
@@ -478,7 +484,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       deps.onPick(ids, pickMode(mods));
     },
     menu: (x, y, clientX, clientY) => {
-      openMenuAt({ id: ghost.active ? null : hitAt(x, y)?.id ?? null, clientX, clientY, from: canvas });
+      openMenuAt({ id: ghost.active ? null : hitAt(x, y)?.id ?? null, frozen: ghost.active ? null : frozenAt(x, y), clientX, clientY, from: canvas });
     },
     hover: (x, y) => {
       tools.hover(x, y);
@@ -523,7 +529,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const doubled = (e: MouseEvent): void => {
     if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || ghost.active || holdingCopies()) return;
     const r = canvas.getBoundingClientRect();
-    if (!hitAt(e.clientX - r.left, e.clientY - r.top)) doubleClickEmpty();
+    if (!surfaceAt(e.clientX - r.left, e.clientY - r.top)) doubleClickEmpty();
   };
   canvas.addEventListener('dblclick', doubled);
 

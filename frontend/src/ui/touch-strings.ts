@@ -24,5 +24,10 @@ export const TK = {
   },
   speed: { label: 'Stick speed', note: 'How fast the view turns with the stick pushed all the way.' },
   mouse: { label: 'Show the stick with a mouse too', note: 'On a touch screen the stick is always there.' },
+  wheel: {
+    label: 'Two fingers on a trackpad',
+    note: 'The wheel of a mouse always zooms. Choose Zoom when your mouse or trackpad is taken for the other.',
+    values: { auto: 'Turn the view', zoom: 'Zoom' } as Record<string, string>,
+  },
   handles: { label: 'Size of the move and turn handles', note: 'Arrows, squares, rings and the pivot dot. Until you choose, 100% with a mouse and 150% on a touch screen.' },
 };

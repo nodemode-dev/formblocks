@@ -13,7 +13,8 @@ Some commands have plainer names now; their keys are the same. If you knew an ol
 | Before | Now |
 | --- | --- |
 | Brush, Sampler | **Paint**, **Pick Colour** |
-| Move Handles, Pivot Tool | **Move Tool**, **Turn Tool** |
+| Move Handles | **Move Tool** |
+| Pivot Tool | **Turn Tool** for the rings; since 0.37.0 **Pivot Tool** is a tool of its own that moves the turning point |
 | Next Pick Mode | **Change What a Click Selects** |
 | Step Back (Esc) | **Let Go** |
 | Pack into a Submodel, Unpack Submodel | **Group as Submodel**, **Ungroup Submodel** |
@@ -170,6 +171,12 @@ The right column's top panel holds the colours. The big swatch at the top is the
 
 Pointing at a swatch writes its name, LDraw number, value and finish into the big swatch's second line. Clicking a swatch makes it the current colour, **and also recolours the parts that are selected**, as one change you can undo. The colours are the ones in the library's colour file; FormBlocks adds none of its own.
 
+### Glowing parts
+
+Since 0.39.0 any part can shine in its own colour. Select one or more parts and drag **Glow** in **Details**, 0 to 100, or choose **Glow On or Off** in the Edit menu or the right-click menu. Parts of different colours each glow in their own, so a row of red, yellow and blue bricks becomes a string of coloured lights, and glowing transparent parts look like lamps. A few colours of the library, such as the glow in the dark ones, shine a little by themselves.
+
+A glowing part stays bright when the lights are low, with a soft halo around it. It does not light the parts next to it in the 3D view; **Render Image** does that, on the parts and on the ground, so try it with the **Night** lighting of the Scene workspace. The glow is part of the model: it is kept in `.fblk`, `.ldr` and `.mpd` files, goes along with copies, and reaches everything inside a submodel you give it to. Exported `.glb` and `.obj` files carry it too.
+
 ## Placing, snapping and the grid
 
 ### Units
@@ -295,11 +302,13 @@ The arrow keys turn too, with **Ctrl** (Cmd on a Mac): **Ctrl+Left** and **Ctrl+
 
 Whenever parts are selected and nothing is held or dragged, a **pivot dial** shows in the viewport: one green ring lying flat about the vertical axis through the middle of the selection, a little wider than the selection. When the selection stands on studs, the middle is taken over those studs rather than over the whole shape, so a 1 x 1 brick with a clip turns on its own stud and not about a point between the brick and the clip; R, T and Y turn about the same point. Press on the ring and drag along it to turn the selection about that axis in angle steps; hold **Shift** to turn in whole degrees. The parts turn in place as you drag, and the status bar says "Turning 1 part 45° about Y: let go to put down, Shift for whole degrees, Esc to put back." Letting go is one undo step, "Rotate"; Esc, or losing the pointer, puts the parts back and leaves no step.
 
-**J**, the **Turn Tool** (**Turn** in the tool rail; the paragraphs below call it the pivot tool, its name before 0.35.0), shows three rings, about LDraw's X, Y and Z, each in its own colour, so a part can be tipped or rolled; J again, or Esc with no drag, goes back to the one ring. With the pivot tool on, a click on a part sets the pivot there: on the nearest connector, a stud for example, when there is one within 8 LDU of the click, else on the point itself. The rings move to that point and stay there for that selection; they go back to the middle of the parts when you select something else. A selection that is one part joined by a hinge turns about the hinge's own axis, see the next part.
+**J**, the **Turn Tool** (**Turn** in the tool rail), shows three rings, about LDraw's X, Y and Z, each in its own colour, so a part can be tipped or rolled; J again, or Esc with no drag, goes back to the one ring. With the Turn Tool on, a click on a part sets the pivot there: on the nearest connector, a stud for example, when there is one within 8 LDU of the click, else on the point itself. The rings move to that point and stay there for that selection; they go back to the middle of the parts when you select something else. A selection that is one part joined by a hinge turns about the hinge's own axis, see the next part.
 
-**Moving the pivot.** A small dot sits in the middle of the dial. Press on it with the left or the middle button and drag: the dial follows in the grid step shown in the status bar (Stud 20 LDU across and 8 up, Plate 10 and 8, Fine 1), across when you look down on the dial and up and down too when you look from the side, or 1 LDU with **Shift**; the parts stay where they are. Let go and the status bar says where the pivot now is; the pivot stays with the last selected part, in the model and in its file, `.fblk`, `.ldr` or `.mpd`. Esc while dragging puts the dot back. With the pivot tool on, a middle click on a part also sets the pivot there; with it off, a middle click still centres the view.
+**The Pivot Tool.** Press **N**, or **Pivot** in the tool rail, to move the point a part turns around and do nothing else. The rings go away, and the pivot's dot stands on the selection with three arrows. Click or tap a stud or any other point on a part and the pivot goes there; drag the dot, or an arrow to move it along one direction. A sign at the top of the view says where the pivot is and has **Reset Pivot**. While the tool is on, a drag beside the dot turns the view and never moves a part. **N** again, **V** or **Esc** ends it. With nothing selected, the first click chooses the part. **Reset Pivot** (Shift+J) on a part that never had its pivot moved says that there is nothing to put back.
 
-**Moving the pivot along one axis.** With the pivot tool on (J) and the move handles off, three short arrows stand at the dot, along X, up and Z in their axis colours. Drag one, with the left or the middle button, and the pivot moves along that axis only, in grid steps ("Pivot 40 LDU along X in steps of 10, to 40, -12, 0"); press **G** while dragging to change the grid step, and the drag snaps to the new step at once. For an exact place, type it in the **Pivot** row of the Details panel: X, Y and Z in LDU, as in the file, Enter to move the pivot there as one undo step.
+**Moving the pivot without the tool.** A small dot sits in the middle of the dial. Press on it with the left or the middle button and drag: the dial follows in the grid step shown in the status bar (Stud 20 LDU across and 8 up, Plate 10 and 8, Fine 1), across when you look down on the dial and up and down too when you look from the side, or 1 LDU with **Shift**; the parts stay where they are. Let go and the status bar says where the pivot now is; the pivot stays with the last selected part, in the model and in its file, `.fblk`, `.ldr` or `.mpd`. Esc while dragging puts the dot back. With the Turn Tool or the Pivot Tool on, a middle click on a part also sets the pivot there; with it off, a middle click still centres the view.
+
+**Moving the pivot along one axis.** With the Pivot Tool on (N), or the Turn Tool (J) and no move handles, three short arrows stand at the dot, along X, up and Z in their axis colours. Drag one, with the left or the middle button, and the pivot moves along that axis only, in grid steps ("Pivot 40 LDU along X in steps of 10, to 40, -12, 0"); press **G** while dragging to change the grid step, and the drag snaps to the new step at once. For an exact place, type it in the **Pivot** row of the Details panel: X, Y and Z in LDU, as in the file, Enter to move the pivot there as one undo step.
 
 ### The join tool
 
@@ -311,7 +320,7 @@ Press **L**, click **Join** in the tool rail or in the bar over the view, or cho
 
 To see the rings whenever you point at a part, without the tool, choose **Show Connection Points** (**Shift+L**, Search Commands, the right-click menu over empty space, or the row on the **Building** page of Preferences). It is kept as your setting.
 
-**Typing an angle.** A small box at the foot of the viewport shows the dial's angle (for example "Turn 0° Y") whenever parts are selected, in place from the first paint. With the pivot tool on (J), click the box, or just type digits: the status bar says "Type an angle in degrees about Y, Enter to turn, Esc to stop." Type a number, with a minus sign for the other way, and press **Enter** to turn the selection by exactly that angle about the ring you last used (the up axis when you have used none). The turn ignores the angle step, is one undo step, and follows the rules below: lifted off the ground, refused into another part with the overlap check on. **Esc**, or a value that is not a number, turns nothing. Without the pivot tool on, typed digits do nothing. Checked in the window: 30 and -30 degrees turned a plate and a brick, digits without the pivot tool turned nothing, and `abc` turned nothing.
+**Typing an angle.** A small box at the foot of the viewport shows the dial's angle (for example "Turn 0° Y") whenever parts are selected, in place from the first paint. With the Turn Tool on (J), click the box, or just type digits: the status bar says "Type an angle in degrees about Y, Enter to turn, Esc to stop." Type a number, with a minus sign for the other way, and press **Enter** to turn the selection by exactly that angle about the ring you last used (the up axis when you have used none). The turn ignores the angle step, is one undo step, and follows the rules below: lifted off the ground, refused into another part with the overlap check on. **Esc**, or a value that is not a number, turns nothing. Without the Turn Tool on, typed digits do nothing. Checked in the window: 30 and -30 degrees turned a plate and a brick, digits without the Turn Tool turned nothing, and `abc` turned nothing.
 
 Two rules hold for every turn, by key, by pointer or from an agent. A turn never leaves a part below the ground: if it would, the whole turned selection is lifted straight up until it rests on the ground (a brick tipped a quarter turn on its side is raised by the difference). And with the overlap check on, a turn that would push a turning part into a part that does not turn is refused, and while you drag a ring the parts stay at the last free angle, drawn in the warning colour, until the pointer comes back to a free one. Snapping never turns a part and a turn never seats one: a turned part stays where the turn puts it.
 
@@ -340,9 +349,11 @@ Since 0.16.0, **Shift+B** or **Build tools** in the tool rail opens a panel at t
 
 **The hide tool.** Press **K** (or choose **Hide** in the tool rail, **Hide Tool** in Search Commands, the Edit menu or the viewport's right-click menu) and a sign at the top of the viewport says "Hide tool: click or box parts to hide them · Esc stops". Click a part to hide it, or drag a box on the view to hide every part the box touches, in either direction; nothing needs selecting first. While the tool is on a drag never moves a part. Press **K** again, **V** or **Esc** to stop; starting the stamp, brush, sampler or pivot tool stops it too. Each hide is one change that Ctrl+Z takes back, and **Show all (n)** at the viewport's top right counts every hidden part of the whole model and brings them all back. A project file (`.fblk`) keeps which parts are hidden; an exported `.ldr` or `.mpd` does not. On the sample car, a box over the roof and body hid 39 parts and the button read "Show all (40)" with the one part hidden earlier.
 
+**Freezing parts.** Since 0.38.0, **U** (or **Freeze Selection** in the Edit menu and the right-click menu) freezes the selected parts. A frozen part stays in view in an icy colour, but a click or a box goes past it, so you can pick out what stands behind or in front of it without choosing it by mistake. Other parts still stand on it and join it. **Shift+U**, or the **Unfreeze All (n)** button at the top right of the view, lets every frozen part be chosen again; to let go of one, right click it and choose **Unfreeze This Part**, or press the snowflake in its row of the model tree. Freezing is a change that Ctrl+Z takes back. A project file (`.fblk`) keeps which parts are frozen; pictures and an exported `.ldr` or `.mpd` show them as they are.
+
 ### The right-click menu
 
-Click the right button on the viewport without dragging (a right drag still orbits) and a menu opens beside the pointer. Over a part it first selects that part, unless it is already in the selection, then offers **Copy**, **Cut**, **Paste Here**, **Duplicate**, **Duplicate in Place**, **Mirror Copy**, **Delete**, **Hide**, **Hide Others**, **Select Attached**, **Select Same Part and Colour**, **Take Its Colour**, the **Turn Tool**, **Reset Pivot**, the **Join Tool**, **Repeat Parts...**, **Stack...**, **Chain...** and **Details** (which opens the Details panel), each with its key; a use of a submodel adds **Edit Submodel**. Over empty space it offers **Paste Here**, **Show All** with the number hidden, **Select All**, **Fit**, the **Corner View** and the six preset views (Front, Back, Left, Right, Top, Bottom), the **Hide Tool**, **Show Connection Points** (marked when on), and **Leave Submodel** while you are inside one.
+Click the right button on the viewport without dragging (a right drag still orbits) and a menu opens beside the pointer. Over a part it first selects that part, unless it is already in the selection, then offers **Copy**, **Cut**, **Paste Here**, **Duplicate**, **Duplicate in Place**, **Mirror Copy**, **Delete**, **Hide**, **Hide Others**, **Freeze Selection**, **Select Attached**, **Select Same Part and Colour**, **Take Its Colour**, the **Turn Tool**, **Reset Pivot**, the **Join Tool**, **Repeat Parts...**, **Stack...**, **Chain...** and **Details** (which opens the Details panel), each with its key; a use of a submodel adds **Edit Submodel**. Over empty space it offers **Paste Here**, **Show All** with the number hidden, **Select All**, **Fit**, the **Corner View** and the six preset views (Front, Back, Left, Right, Top, Bottom), the **Hide Tool**, **Show Connection Points** (marked when on), and **Leave Submodel** while you are inside one.
 The menu key or **Shift+F10** opens it from the keyboard, for the selection or for the view; the arrow keys, Home and End move through it and Enter chooses. Esc, a click elsewhere, the wheel or a camera move closes it, and it always fits inside the window. Hidden parts are passed through, so a right click over one answers for what is behind it. While a part is held, a right click lets go of it instead. Opened on a part and on empty space of the sample car, both menus held the items above.
 
 ## Selecting
@@ -533,7 +544,7 @@ A picture is always drawn by the open window. A command line or an agent program
 
 ### Render Image
 
-**Render Image...** in **Share** and the File menu (since 0.26.0) makes a finished picture by following the light as it bounces between the parts. Give the size, the samples per pixel (more is smoother and slower), the background and whether the ground shows a shadow. It works in the background with its progress and **Cancel**, and further pictures wait their turn. See-through parts can still look grainy at 256 samples.
+**Render Image...** in **Share** and the File menu (since 0.26.0) makes a finished picture by following the light as it bounces between the parts. Give the size, the samples per pixel (more is smoother and slower), the background and whether the ground shows a shadow. It works in the background with its progress and **Cancel**, and further pictures wait their turn. See-through parts and the light of glowing parts can still look grainy at 256 samples.
 
 ## Lights and cameras
 
@@ -645,11 +656,13 @@ The 25,001-line question and the answer with `large` true (25,001 placements ope
 
 ## Tablets and phones
 
-FormBlocks runs as an app on Android 14 or newer (64-bit Arm), and, since 0.36.0, on an iPhone or iPad with iOS or iPadOS 17 or newer when you build it yourself with a Mac (`docs/ios/BUILD.md`). It is the same window and engine. Neither app has been run on a device here, and the iOS app has never been compiled; see [What does not work yet](#what-does-not-work-yet).
+FormBlocks runs as an app on Android 14 or newer (64-bit Arm), and, since 0.36.0, on an iPhone or iPad with iOS or iPadOS 17 or newer when you build it yourself with a Mac (`docs/ios/BUILD.md`). Whoever has a tablet with Android 13 can build the app for it (`android/README.md`, Android 13); no release runs there. It is the same window and engine. Neither app has been run on a device here, and the iOS app has never been compiled; see [What does not work yet](#what-does-not-work-yet).
 
 **Fingers.** Tap a part in the palette and then the place where it should go. Tap selects, a drag on a part moves it, a drag over an empty place selects several, two fingers slide the view, a pinch zooms, and a tap on the view cube looks from that side. The round stick turns the view; pushed further, it turns faster.
 
 **Nine round keys** stand over the view while a part is selected or held (since 0.30.0): **Nudge Up**, **Nudge Down**, **Duplicate in Place**, **Delete** and **Let Go** beside the stick (in one row above it on a phone), and a cross that tips and turns on the other side. **Arrange View Buttons** moves them and the stick. Preferences, **Touch and handles** swaps the sides, sets their size, shows them always or never, and sets the speed of the stick, which can be shown with a mouse too.
+
+**More room on Android** (since 0.37.0). **Full Screen** in the View menu hides Android's status bar and navigation bar, and brings them back. Preferences, **Appearance** has a switch for each, so you can hide one and keep the other. A swipe from the edge shows a hidden bar for a moment. **Interface size** on the same page makes everything smaller or larger, and a tap lands where your finger is at every size.
 
 **Where files go on Android.** The first export asks: **Choose a place each time**, where Android's own window takes the place and the name, or **Always in Documents/FormBlocks**, where each export goes into the folder `Exports` under a name of its own. For the second Android asks you to allow access to all files; if you refuse, you are asked for a place instead. Preferences, General, **Where exports are saved** changes it. An export of several files, such as a manual, arrives as one new folder. A model is always saved where you choose, and Save writes back to the file you opened when Android allows it. After every save the message names the file and the folder. **A file seems to be missing?** Read that message, and look in the folder it names with a file manager.
 
@@ -726,6 +739,7 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | Ctrl+Shift with an arrow | The same turns and tips by the angle step |
 | A, Shift+A | Next angle step, the step before: 90°, 45°, 22.5°, 15°, 5°, 1° |
 | J | Turn tool: three rings, and a click sets the pivot; J again goes back to one ring |
+| N | Pivot tool: move the point the selection turns around |
 | Shift+J | Reset Pivot: forget the pivot you set |
 | Shift+M | Move Along the Part: move and turn along the part itself, or along the model |
 | L | Join tool: click a connector, then the connector to join it to |
@@ -741,6 +755,8 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | H | Hide the selection |
 | Shift+H | Show every hidden part |
 | Alt+H | Hide everything except the selection |
+| U | Freeze the selection: it stays in view, and clicks and boxes go past it |
+| Shift+U | Unfreeze every frozen part |
 | Enter | Edit the selected use of a submodel |
 | Ctrl+G, Ctrl+Shift+G | Group the selection as a submodel, ungroup the selected use |
 | Q | Change what a click selects: one part, same colour, same part, same part and colour, attached |
@@ -799,7 +815,7 @@ Commands that have no key of their own are reached through **Search Commands**: 
 | Right button drag, or Alt+left drag | Orbit the camera |
 | Shift+right drag, Alt+Shift+left drag, or middle drag | Pan the camera |
 | Wheel | Zoom towards the pointer (Ctrl makes it faster) |
-| Two finger scroll on a trackpad | Orbit; with Shift, pan |
+| Two finger scroll on a trackpad | Orbit; with Shift, pan. Preferences, Touch and handles, can make it zoom, for a mouse that is taken for a trackpad |
 | Middle click | Centre the view on the point (with the pivot tool on, over a part: set the pivot) |
 | Right click while a part is held | Let go of it |
 | Right click, without dragging | Open the menu for the part under the pointer, or for the view over empty space |
@@ -881,8 +897,8 @@ Here is what FormBlocks does not do yet, and what is not proven.
 
 - FormBlocks is built and released for macOS, Windows and Linux by FormCompiler. The app has no updater: a new version is a new download.
 - **The iPhone and iPad app has never been compiled or run.** It was written without a Mac. The engine's start, its return from the background and the packages were run on Linux with stand-ins for what only iOS has. Whether Xcode builds it, whether it runs on a device, its file sheets and the Keychain are unproven.
-- **The Android app has not been run on a real device here.** For 0.36.0 it was built with Gradle and started on an emulated Android 14 tablet, without a graphics card and very slowly: the engine starts, the window opens in the tablet layout without a script error, Save As puts the file where Android's save sheet was told to, settings are there after a restart, the keyboard stays open while a field is typed in, and after 95 seconds frozen in the background the window follows the engine again. The other exports, the exports folder and the phone layout were tried in a browser that imitates a tablet and a phone, with a stand-in for the app.
-- Everything of 0.30.0 to 0.36.0 was run in a headless browser. The desktop apps, a real touch screen and a screen reader were not tried with it.
+- **The Android app has not been run on a real device here.** For 0.36.0 it was built with Gradle and started on an emulated Android 14 tablet, without a graphics card and very slowly: the engine starts, the window opens in the tablet layout without a script error, Save As puts the file where Android's save sheet was told to, settings are there after a restart, the keyboard stays open while a field is typed in, and after 95 seconds frozen in the background the window follows the engine again. The other exports, the exports folder and the phone layout were tried in a browser that imitates a tablet and a phone, with a stand-in for the app. The app of 0.39.0 was built, for Android 14 and for Android 13, but not started: hiding Android's bars and running on Android 13 are untried.
+- Everything of 0.30.0 to 0.39.0 was run in a headless browser. The desktop apps, a real touch screen and a screen reader were not tried with it.
 - FormDesign: the documents and PDFs were made with FormDesign 0.99.1's own core, built here, and opened by its own export. FormDesign's window showing a manual, and an installed FormDesign on macOS, Windows or in a sandboxed Linux package, have not been seen.
 - Printing a manual from the desktop app on a Mac was not tried. If the print window does not open there, use **Web page** and print from the browser.
 - The window was run headless with software drawing, so how fast it draws on a real graphics card is not measured. That counts most for lights with shadows, the realistic viewport and long animations.

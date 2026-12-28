@@ -343,7 +343,7 @@ export class SceneLights {
   private receivers(): void {
     this.host.model.traverse((o) => {
       const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh) return;
+      if (!mesh.isMesh || mesh.userData.shine) return;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.onBeforeShadow = this.before;

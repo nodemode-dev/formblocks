@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { ColourTable } from './colours';
 import { FINISH, finishAttribute } from './finish';
+import { GLOW, glowAttribute } from './glow';
 import type { PartMeshData } from './mesh-format';
 import { smoothNormals } from './smooth-normals';
 
@@ -46,7 +47,7 @@ export class PartShape {
     this.shadedSmooth = on;
   }
 
-  faces(colour: number, table: ColourTable): THREE.BufferGeometry {
+  faces(colour: number, table: ColourTable, own = 0): THREE.BufferGeometry {
     const { colours, twoSided, triangles } = this.mesh;
     const rgba = new Float32Array(triangles * 12);
     const buckets: number[][] = Array.from({ length: BUCKETS }, () => []);
@@ -79,6 +80,8 @@ export class PartShape {
     geometry.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
     const finish = finishAttribute(colours, triangles, colour, table);
     if (finish) geometry.setAttribute(FINISH, finish);
+    const glow = glowAttribute(colours, triangles, colour, table, own);
+    if (glow) geometry.setAttribute(GLOW, glow);
     geometry.boundingBox = this.box.clone();
     geometry.boundingSphere = this.box.getBoundingSphere(new THREE.Sphere());
     return geometry;

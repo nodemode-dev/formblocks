@@ -83,6 +83,8 @@ def dissolve(doc, id: str | None = None) -> dict:
         p["position"] = transform.add(transform.mat_vec(use["rotation"], q["position"]), use["position"])
         if q["colour"] == 16:
             p["colour"] = use["colour"]
+        if use.get("glow", 0) > q.get("glow", 0):
+            p["glow"] = use["glow"]
         if last:
             m.put(PLACE + pid, p)
             made.append(pid)

@@ -42,6 +42,51 @@ Fixed
 - A shorter build video no longer ends with frames of the one before.
 - The manual, the wiki and the README say that hidden parts are written to `.ldr` and `.mpd`; only which ones are hidden is not kept. The description of `part.rotate` names the point the turn goes about.
 
+## v0.39.0 · 2026-12-27
+
+The thirty-ninth version makes parts glow and closes what issue 47 asked for, with a way to Android 13 for whoever builds it.
+
+Added
+
+- **Glow:** any part can shine in its own colour, 0 to 100, with a slider in Details or Glow On or Off in the Edit and right-click menus. Parts of several colours each glow in their own. The view shows it with a soft halo, and Render Image lets it light the parts and the ground around.
+- The library's glow in the dark colours shine by themselves, as their `LUMINANCE` says.
+- `.fblk`, `.ldr` and `.mpd` files keep the glow, copies and the Build Tools hand it on, and `.glb` and `.obj` exports carry it. For agents: `part.glow`.
+- `setup/build_android --android13` builds the Android app for Android 13. Releases stay on Android 14 and newer, and the Android 13 app is untested.
+- The words of 0.37.0 to 0.39.0 in every language.
+
+Changed
+
+- The Android app says so when Android System WebView is older than 113, instead of opening a window that may be drawn wrong.
+
+## v0.38.0 · 2026-12-27
+
+The thirty-eighth version lets you freeze parts, asked for in issue 47: they stay in view, and clicks go past them.
+
+Added
+
+- **Freeze Selection** (U): frozen parts keep their place in the view in an icy colour, other parts still stand on them and join them, and a click, a box, Select All and every other way of selecting goes past them to what is in front or behind.
+- **Unfreeze All** (Shift+U, or the button at the top right of the view with the number frozen). One part alone: right click it, Unfreeze This Part, or press the snowflake in its row of the model tree.
+- A project file keeps which parts are frozen, and undo takes a freeze back. Pictures and LDraw files show the parts as they are.
+- For agents: `part.freeze`, `part.unfreeze` and `part.frozen`.
+
+## v0.37.0 · 2026-12-27
+
+The thirty-seventh version repairs what issue 47 found in 0.36.0: the wheel, the pivot, a pinch that ran off the view, and taps at other interface sizes.
+
+Added
+
+- **Pivot Tool** (N, Pivot in the tool rail): moves the point a part turns around and nothing else. Click or tap a stud or any point on a part, or drag the dot or one of its arrows. A sign says where the pivot is and has Reset Pivot.
+- **Full Screen on Android:** the View menu hides Android's status bar and navigation bar and brings them back, and Preferences, Appearance has a switch for each.
+- Preferences, Touch and handles: two fingers on a trackpad turn the view or zoom, for a mouse that is taken for a trackpad.
+
+Fixed
+
+- The wheel of a mouse zooms at every display scale. At 125% or 150%, and with a wheel that turns freely, it turned the view.
+- After a pinch that ran over Android's bars or a panel, the window works on. It stayed in the pinch and took no other touch until the app was started again.
+- On Android a tap lands where the finger is at every interface size. Below 100% it was off to the upper left, above 100% the other way.
+- Reset Pivot on a part whose pivot was never moved says so and names the tool that moves it, in place of an error.
+- A click beside every part with the Turn Tool no longer fixes the pivot at the part's own middle.
+
 ## v0.36.0 · 2026-12-25
 
 The thirty-sixth version brings FormBlocks to iPhone and iPad for people who build it themselves, speaks every language again, and has a user manual that answers what you want to do. It is the one release that carries everything since 0.30.0.

@@ -2,6 +2,8 @@
 
 FormBlocks runs on tablets, Samsung DeX, Chromebooks and phones with Android 14 or newer and a 64-bit Arm processor. It is the same app as on a computer.
 
+Your tablet has Android 13? No release runs on it, but the app can be built for it · see [[Android]].
+
 Install the file `formblocks-<version>-android-arm64.apk` from the release, when one is offered. The Android app is still an experiment: the people who make it have started it on an emulated tablet and not yet on a real device, so please report what goes wrong.
 
 ## Building with your fingers
@@ -23,6 +25,10 @@ When a part is selected or held, round keys appear. One group has **Nudge Up**, 
 **To move the keys, the stick or the cube:** press the small arrow after the four workspaces and choose **Arrange View Buttons**, then drag them · see [[Manual-Workspace]].
 
 **To change the keys:** Preferences, **Touch and handles**. You can swap the sides, make the keys larger, hide them, set the speed of the stick, and make the arrows and rings on a part larger.
+
+**To see more of the model:** choose **Full Screen** in the **View** menu. It hides Android's status bar and navigation bar; choose it again to bring them back. Preferences, **Appearance** has a switch for each bar. Swipe in from the edge to see a hidden bar for a moment.
+
+**Everything too small or too large?** Preferences, **Appearance**, **Interface size**.
 
 **To change how far Nudge Up and Nudge Down go:** Preferences, **General**. Choose the grid step, one plate, 10 LDU or one brick.
 

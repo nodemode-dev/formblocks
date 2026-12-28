@@ -5,6 +5,8 @@ export interface ViewPlacement {
   position: number[];
   rotation: number[];
   hidden: boolean;
+  frozen?: boolean;
+  glow?: number;
   use?: boolean;
   submodel: string | null;
   step: number | null;
@@ -48,6 +50,7 @@ export interface ViewColour {
   edge: string;
   alpha: number;
   finish?: string;
+  luminance?: number;
 }
 
 export interface GhostSpec {

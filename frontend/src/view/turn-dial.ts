@@ -142,7 +142,7 @@ export class TurnDial {
     this.spec = spec;
     this.grip = null;
     this.hovered = null;
-    if (!spec || !spec.axes.length) {
+    if (!spec || (!spec.axes.length && !spec.shift)) {
       this.group.visible = false;
       this.changed();
       return;
@@ -193,6 +193,7 @@ export class TurnDial {
       if (!r.line.visible) continue;
       for (let i = 0; i < SEGMENTS; i += FIT_EVERY) tips.push(new THREE.Vector3(unit[i * 3] ?? 0, unit[i * 3 + 1] ?? 0, 0).multiplyScalar(this.whole).applyQuaternion(r.line.quaternion));
     }
+    if (!tips.length) for (const s of this.shafts) if (s.line.visible) tips.push(s.axis.clone().multiplyScalar(this.whole * SHAFT));
     return insideFactor(view, this.centre, tips);
   }
 

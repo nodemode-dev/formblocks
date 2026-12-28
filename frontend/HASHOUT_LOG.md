@@ -23,6 +23,38 @@ Why the window is the way it is. Newest entry first.
 
 - The shell switches the desktop's own drop events off, because dragging parts and steps inside the page needs that on Windows. The home page promised what could not work. Taking files in the page itself would lose their path and need a route of its own.
 
+## Glow is a slider in Details · 0.39.0 (issue 47: src/ui/glow.ts, src/ui/details.ts)
+
+- It stands under Colour, since it is how the colour shows. The panel's first and greatest height grew by one row, so nothing that was seen before has to be scrolled to.
+- The slider tells the engine when it is let go, not while it moves: each level is a drawing batch of its own, and a drag would have made dozens.
+- It gives the focus up when the pointer lets go. The window's keys stand still while any input has the focus, so H or R right after setting a glow did nothing. With Tab and the arrow keys it keeps the focus as before.
+- With several parts it shows the brightest of them. Glow On or Off turns all on when any is off, at the level used last.
+
+## Frozen parts · 0.38.0 (issue 47: src/ui/freeze.ts, src/ui/hud.ts, src/ui/context-menu.ts, src/ui/model-tree.ts, src/ui/steps-tab.ts)
+
+- The keys are U and Shift+U, the pair hiding has with H, and both were free.
+- The Unfreeze All button keeps the space of Show all above it even when nothing is hidden, so hiding a part never moves it.
+- A right click over a frozen part answers for what is behind it, as with a hidden one, and still says how to let the frozen one go: that row is put on top.
+- In the model tree the snowflake takes the eye's place, since a row has room for one button. The eye is back when the part is hidden too, because that is what the person has to undo first.
+- A click on a frozen part's row says why nothing was chosen. Asking the engine would have shown its refusal, which reads like a fault.
+- The join tool moves the part clicked first, so it takes no frozen one there; as the part joined to, a frozen one is fine.
+
+## A tool that moves the pivot and nothing else · 0.37.0 (issue 47: src/ui/pivot-mode.ts, src/ui/placing.ts, src/ui/tool-rail.ts, src/view/turn-hub.ts, src/view/gestures.ts)
+
+- 0.35.0 gave the pivot tool the name of what its rings do, Turn. The only thing left with pivot in its name, and with the pivot's picture, was Reset Pivot, and it answered with an error that did not say where to go. The person in the issue ended up typing numbers.
+- It is a tool of its own and not the old name put back, because both wishes are real: with rings on the part a finger that aims at the dot turns or moves the part instead.
+- With the tool on the dial is shown with no axes, which is how the view knows (`pivotAlone`) that a plain drag turns the view. The gestures got no mode of their own.
+- The sign says the place and not the status line, since on a touch screen the status line is a note that lay over the sign.
+- A press by finger within reach of a ring used to choose the part under it even while a tool waited for a point. The tool is asked first now.
+- `askPivotAt` kept whatever the engine answered, so a click beside every part fixed the pivot at its own middle. It keeps a point only when the ray met a part.
+
+## A touch lands where the finger is at every interface size · 0.37.0 (issue 47: src/ui/even-scale.ts, src/ui/boot-scale.ts)
+
+- Where the interface size is CSS zoom (Android, iOS, a browser) pointers and boxes speak two languages. Measured at 75%: a tap at 300 is told as 300, while the page's own place is 400. Chrome 113 tells boxes in the page's pixels and Chrome 159 in the screen's, so the error was not even the same on two devices. The 3D view, menus, drags, the stick, the timeline and the manual all subtract a box from a pointer, and all were off.
+- 74 boxes and some 60 pointer places are read in the window, the shared agent dock and the terminal among them. Correcting each would leave the next one wrong, so `even-scale.ts` makes the browser answer in the page's own pixels: pointer and touch places, the window's size, `getBoundingClientRect` and `elementFromPoint`. Which kind of box the browser has is measured on the body, never guessed from a version.
+- Nothing is touched at 100%, nor in the desktop app, whose shell zooms the whole page itself.
+- `ui-scale.ts` is the family's module and stays as it is.
+
 ## The dock steps aside while a panel is typed in · 0.36.0 (src/styles/dock-tokens.css, src/ui/palette/state-box.css)
 
 - Seen on the emulated tablet: with the dock open, Android's keyboard leaves 350 px, and the dock took all that was left under the tabs, so the field being typed in lay behind it. In a window up to 480 px high the dock now has no height while a field of a side panel has the cursor, and comes back when it has not.

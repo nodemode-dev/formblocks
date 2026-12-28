@@ -3,7 +3,9 @@ import { commands } from './commands';
 import { askPart, colourOf, onColours, partInfo } from '../io/lookup';
 import { docStore } from './doc-store';
 import { el, patchList, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from './dom';
+import { freeze, isFrozen, unfreeze } from './freeze';
 import { icon } from './icons';
+import { notice } from './notice';
 import { RowScroller } from './parts-list-scroller';
 import { openRowMenu, type RowAction } from './row-menu';
 import { runCommand } from './run';
@@ -11,6 +13,7 @@ import { deleteSubmodel, makeIndependent, packSelection, renameSubmodel, unpack 
 import { SM } from './submodel-strings';
 import { onTabShown, tabHost } from './tabs';
 import { S, fill, plural } from './strings';
+import { TL } from './tool-strings';
 import { UX } from './ux-strings';
 
 const T = S.tree;
@@ -74,6 +77,7 @@ let schedule: () => void = () => undefined;
 type Keys = Pick<MouseEvent, 'shiftKey' | 'metaKey' | 'ctrlKey'>;
 
 function select(id: string, e: Keys): void {
+  if (isFrozen(id)) { notice(TL.freeze.say); return; }
   const toggle = e.metaKey || e.ctrlKey;
   if (e.shiftKey) { if (!docStore.isSelected(id)) void runCommand('select.add', { ids: [id] }); return; }
   if (toggle) { void runCommand(docStore.isSelected(id) ? 'select.remove' : 'select.add', { ids: [id] }); return; }
@@ -123,6 +127,7 @@ tabHost('model', (host) => {
     node.style.setProperty('--depth', String(r.depth));
     setClass(node, 'is-inner', r.inner);
     setClass(node, 'is-hidden', p.hidden);
+    setClass(node, 'is-frozen', p.frozen === true);
     setClass(node, 'is-missing', missing);
     const on = !r.inner && docStore.isSelected(p.id);
     setClass(node, 'is-selected', on);
@@ -145,9 +150,11 @@ tabHost('model', (host) => {
     setTitle(at, fill(S.stepsTab.step, { n: p.step ?? 1 }));
     const eye = q<HTMLButtonElement>(node, '.ui-tree-eye');
     setHidden(eye, r.inner);
-    setHtml(eye, icon(p.hidden ? 'eyeOff' : 'eye'), p.hidden ? 'off' : 'on');
-    setAttr(eye, 'aria-label', p.hidden ? T.show : T.hide);
-    setTitle(eye, p.hidden ? T.show : T.hide);
+    const cold = p.frozen === true && !p.hidden;
+    const does = p.hidden ? T.show : cold ? TL.freeze.row : T.hide;
+    setHtml(eye, icon(p.hidden ? 'eyeOff' : cold ? 'snow' : 'eye'), p.hidden ? 'off' : cold ? 'cold' : 'on');
+    setAttr(eye, 'aria-label', does);
+    setTitle(eye, does);
     setTitle(node, `${p.id} · ${name}`);
   };
 
@@ -215,6 +222,7 @@ tabHost('model', (host) => {
     out.push(
       { id: 'pack', label: SM.pack.title, icon: 'submodel', keys: commands.get('submodel.pack')?.keys, hint: SM.pack.summary, run: packSelection },
       { id: 'hide', label: p.hidden ? SM.show : SM.hide, icon: p.hidden ? 'showPart' : 'hidePart', run: () => { void runCommand(p.hidden ? 'part.show' : 'part.hide', { ids }); } },
+      { id: 'freeze', label: p.frozen ? TL.freeze.row : TL.freeze.short, icon: p.frozen ? 'unfreeze' : 'freeze', keys: p.frozen ? undefined : commands.get('edit.freeze')?.keys, run: () => { if (p.frozen) unfreeze([p.id]); else freeze(ids); } },
       { id: 'delete', label: SM.del, icon: 'delete', keys: commands.get('edit.delete')?.keys, run: () => { void runCommand('part.delete', { ids }); } },
     );
     return out;
@@ -223,7 +231,7 @@ tabHost('model', (host) => {
   const menuAt = (index: number, at: { x: number; y: number }): void => {
     const r = scroller.itemAt(index);
     if (!r || r.inner) return;
-    if (!docStore.isSelected(r.p.id)) void runCommand('select.set', { ids: [r.p.id] });
+    if (!docStore.isSelected(r.p.id) && !r.p.frozen) void runCommand('select.set', { ids: [r.p.id] });
     openRowMenu(rowActions(r), at, list, fill(SM.menu, { name: nameOf(r.p).name }));
   };
 
@@ -300,7 +308,8 @@ tabHost('model', (host) => {
     }
     if ((e.target as HTMLElement).closest('.ui-tree-eye')) {
       const p = docStore.placements.get(id);
-      if (p) void runCommand(p.hidden ? 'part.show' : 'part.hide', { ids: [id] });
+      if (p?.frozen && !p.hidden) unfreeze([id]);
+      else if (p) void runCommand(p.hidden ? 'part.show' : 'part.hide', { ids: [id] });
       return;
     }
     select(top, e);

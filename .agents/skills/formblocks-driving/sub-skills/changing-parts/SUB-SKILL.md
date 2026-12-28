@@ -1,6 +1,6 @@
 ---
 name: changing-parts
-description: Changes parts already placed in a FormBlocks model by moving by an offset, setting an exact position or rotation, turning by quarter turns, duplicating, recolouring, hiding, showing and deleting, each as one undo step. Use when asked to move, shift, turn, rotate, copy, repeat, recolour, hide, show or remove placements, or to undo such a change.
+description: Changes parts already placed in a FormBlocks model by moving by an offset, setting an exact position or rotation, turning by quarter turns, duplicating, recolouring, making them glow, hiding, showing, freezing and deleting, each as one undo step. Use when asked to move, shift, turn, rotate, copy, repeat, recolour, light up, hide, show, freeze or remove placements, or to undo such a change.
 ---
 
 # Changing parts
@@ -20,11 +20,15 @@ Each command takes `ids`, a list of placement ids such as `["p3", "p4"]`. Left o
 | `part.rotate` | `ids`, `axis` or `axis_vector`, `quarter_turns` or `angle`, `about` | Turns by whole quarter turns or by an angle in degrees, right-handed about the positive axis; negative turns go the other way. It turns about `about` when given, otherwise about the last of the `ids`: its kept pivot, or else the middle of its own box, over the studs it stands on. Lifts a turn off the ground and, with the overlap check on, refuses one into a part that stays; `sub-skills/turning-parts/SUB-SKILL.md` has the rest. |
 | `part.duplicate` | `ids`, `delta` | Copies the placements with their colours and relative places, offset by `delta`. The copies go into the step shown and become the selection; the answer lists their new ids. |
 | `part.recolour` | `ids`, `colour` | Gives a colour code. Parts already in it are left as they are. |
+| `part.glow` | `ids`, `level` | Makes placements shine in their own colour, 0 (off) to 100. Give one call the ids of parts of several colours and each glows in its own. Good for lamps, screens, signs and headlights; only `picture.render` shows the light falling on what stands around. |
 | `part.delete` | `ids` | Removes placements. Deleting the last use of a submodel keeps the submodel itself. |
 | `part.hide` | `ids` | Hides placements: they stay in the model, the parts list and the overlap check, but are not drawn and offer no studs. |
 | `part.hide_others` | `ids` | Hides every placement of the submodel being edited except these. |
 | `part.show` | `ids` | Shows them again; with no `ids`, shows every hidden placement in the model. |
 | `part.hidden` | none | Reads: every hidden placement of the whole model, each with its id, part, colour and submodel, and how many; the count is the number on the window's Show all button. Use it before `part.show` to see what the person hid with the window's hide tool (K, a click or a dragged box). |
+| `part.freeze` | `ids` | Freezes placements: they stay in view in an icy colour and other parts still join them, but the person's clicks and boxes go past them and no `select.*` command takes them. Commands that name an id still work on it. |
+| `part.unfreeze` | `ids` | Lets them be selected again; with no `ids`, every frozen placement in the model. |
+| `part.frozen` | none | Reads: every frozen placement of the whole model and how many. The person froze these on purpose, so ask before changing one. |
 
 ## Moving keeps nothing seated by itself
 

@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds FormBlocks for Android, from the repository root:
 #
-#   setup/build_android [VERSION]    ->  release-dist/formblocks-VERSION-android-arm64.apk
+#   setup/build_android [VERSION]                ->  release-dist/formblocks-VERSION-android-arm64.apk
+#   setup/build_android [VERSION] --android13    ->  release-dist/formblocks-VERSION-android13-arm64.apk
 #
 # The app is the same window and the same engine as the desktop app: Chaquopy runs the engine's Python inside the app
 # on 127.0.0.1, and an Android WebView shows the window. VERSION defaults to the one in src-tauri/tauri.conf.json.
@@ -16,12 +17,23 @@
 # The APK is signed with the family's release key when FORMAI_ANDROID_KEYSTORE (a path),
 # FORMAI_ANDROID_KEYSTORE_PASSWORD, FORMAI_ANDROID_KEY_ALIAS and FORMAI_ANDROID_KEY_PASSWORD are set (the
 # FORMPDF_ANDROID_* names still work when a FORMAI_ one is unset), and with Android's debug key otherwise. It installs
-# on Android 14 (API 34) and newer.
+# on Android 14 (API 34) and newer. With --android13 it installs on Android 13 (API 33) as well. That one is for people
+# who build it for themselves: releases are built without it, and it is not tested (android/README.md, Android 13).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-VERSION="${1:-$(python3 -c 'import json; print(json.load(open("src-tauri/tauri.conf.json"))["version"])')}"
+VERSION=""
+MIN_SDK=34
+NAME="android"
+for arg in "$@"; do
+  case "$arg" in
+    --android13) MIN_SDK=33; NAME="android13" ;;
+    -*) printf 'STOP: %s is not an option; the only one is --android13\n' "$arg" >&2; exit 1 ;;
+    *) VERSION="$arg" ;;
+  esac
+done
+VERSION="${VERSION:-$(python3 -c 'import json; print(json.load(open("src-tauri/tauri.conf.json"))["version"])')}"
 NDK_VERSION="28.2.13676358"
 CHAQUOPY_PYTHON="3.13.16"
 STAGE="$ROOT/android/staged"
@@ -75,10 +87,10 @@ say "5 of 5: the APK"
 export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
 (
   cd android
-  PATH="$STAGE/venv/bin:$PATH" ./gradlew --no-daemon -q -PformblocksVersion="$VERSION" assembleRelease
+  PATH="$STAGE/venv/bin:$PATH" ./gradlew --no-daemon -q -PformblocksVersion="$VERSION" -PformblocksMinSdk="$MIN_SDK" assembleRelease
 )
 apk="android/app/build/outputs/apk/release/app-release.apk"
 [ -f "$apk" ] || fail "no APK was built"
 mkdir -p release-dist
-cp "$apk" "release-dist/formblocks-$VERSION-android-arm64.apk"
-say "release-dist/formblocks-$VERSION-android-arm64.apk ($(du -h "$apk" | cut -f1))"
+cp "$apk" "release-dist/formblocks-$VERSION-$NAME-arm64.apk"
+say "release-dist/formblocks-$VERSION-$NAME-arm64.apk ($(du -h "$apk" | cut -f1))"

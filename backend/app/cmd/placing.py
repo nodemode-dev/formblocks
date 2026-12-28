@@ -463,6 +463,7 @@ class Copied:
     rotation: list
     use: bool
     pivot: list | None = None
+    glow: int = 0
 
 
 def _part_bottom(part: str, pose: Pose) -> float | None:

@@ -158,6 +158,7 @@ LIFT_STEPS = ("grid", "plate", "half_stud", "brick")
 TOUCH_KEYS = ("auto", "on", "off")
 TOUCH_SIDES = ("right", "left")
 TOUCH_SIZES = ("small", "medium", "large")
+WHEELS = ("auto", "zoom")
 STICK_SPEED = (25, 300)
 HANDLE_SIZE = (50, 250)
 
@@ -176,6 +177,7 @@ DEFAULTS.update({
     "touch_size": "medium",
     "stick_speed": 100,
     "stick_mouse": False,
+    "wheel": "auto",
     "handle_size": None,
 })
 CHECKS.update({
@@ -185,6 +187,7 @@ CHECKS.update({
     "touch_size": lambda n, v: _choice(n, v, TOUCH_SIZES),
     "stick_speed": lambda n, v: _percent(n, v, STICK_SPEED),
     "stick_mouse": _switch,
+    "wheel": lambda n, v: _choice(n, v, WHEELS),
     "handle_size": lambda n, v: None if v is None else _percent(n, v, HANDLE_SIZE),
 })
 

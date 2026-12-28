@@ -1,6 +1,6 @@
 # Agents and MCP
 
-FormBlocks is built to be driven by agent programs as well as by a person. The window, the command line and the MCP server all reach the same engine and the same command catalogue (233 engine commands in v0.36.0; `agents/manifest.json` lists every MCP tool, and which only read and which wait for the person's answer), so what an agent does shows in the window at once and can be undone with Undo.
+FormBlocks is built to be driven by agent programs as well as by a person. The window, the command line and the MCP server all reach the same engine and the same command catalogue (237 engine commands in v0.39.0; `agents/manifest.json` lists every MCP tool, and which only read and which wait for the person's answer), so what an agent does shows in the window at once and can be undone with Undo.
 
 ## Layout
 

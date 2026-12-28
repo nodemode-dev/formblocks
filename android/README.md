@@ -13,7 +13,7 @@ FormBlocks on Android tablets, Samsung DeX, Chromebooks and other large-screen A
 | Exports | The first export asks where they go: Android's save sheet each time, or always `Documents/FormBlocks/Exports`, which needs All files access; refused, the save sheet is used. Preferences, General, Where exports are saved changes it. An export of several files (a manual, a picture of each step, an OBJ with its materials) arrives as one new folder. The window then says the name and the folder, or that it failed. |
 | Coming back | The page checks its link to the engine when the app is opened again, replaces a dead one in about three seconds and redraws. Theme, accent, density, language and layout are kept in `window-store.json` in the data folder and are back before the first frame. |
 | Library folder | In the app's private folder unless Preferences, Library, Keep the library in Documents/FormBlocks is on and All files access is allowed for FormBlocks in Android's settings: then the parts library, your own parts and the shadow library are copied to `Documents/FormBlocks`, where a file manager can open and change them, and used from the next start. Settings, keys and caches always stay private. |
-| Shell | `app/src/main/java/ai/nodemode/formblocks/`: `MainActivity` (the WebView, opening and saving files, the Termux bridge), `Engine` (starts Python once per process), `Files`, and the family's shared `Termux.kt`, `EngineProvider.kt` and `SecretKey.kt`, copied unchanged but for their package line. |
+| Shell | `app/src/main/java/ai/nodemode/formblocks/`: `MainActivity` (the WebView, opening and saving files, the Termux bridge), `Engine` (starts Python once per process), `Files`, `SystemBars` (hides Android's status and navigation bar as the person chose), and the family's shared `Termux.kt`, `EngineProvider.kt` and `SecretKey.kt`, copied unchanged but for their package line. |
 | Packages | `backend/requirements_android.txt`: numpy, cryptography and cffi from Chaquopy's index, pydantic-core built by `setup/android_wheels.py`, the rest pure Python. |
 
 ## What works and what does not
@@ -45,4 +45,20 @@ It needs Java 17, the Android SDK (`ANDROID_SDK_ROOT`), Node 22, Python 3.13 as 
 
 ## Requirements
 
-Android 14 (API 34) or newer, 64-bit Arm (`arm64-v8a`), and an Android System WebView that runs start-of-document scripts.
+Android 14 (API 34) or newer, 64-bit Arm (`arm64-v8a`), and Android System WebView 113 or newer, the one Android 14 comes with. With an older one the app says so and how to update it.
+
+## Android 13
+
+Releases are for Android 14 and newer, and stay so. Android 13 (API 33) is open to whoever wants it, by building the app with one more word:
+
+```bash
+setup/build_android --android13
+```
+
+The result is `release-dist/formblocks-<version>-android13-arm64.apk`. It is the same app with a lower floor: nothing in the shell calls what only Android 14 has, and Python, numpy, cryptography and pydantic-core all run from Android 7 on. What to know before you use it:
+
+- **Update Android System WebView first**, from the Play Store. Android 13 tablets were sold with one older than 113, and the window needs 113. Without the Play Store there may be no way to update it.
+- It is not tested by this project, in no release, and an update from a release needs Android 14.
+- It replaces an installed FormBlocks only when both are signed with the same key. Otherwise remove the other one first, after saving your models outside the app.
+
+Android 12 and older are not offered. `Termux.kt` keeps other apps from answering its question to Termux with a flag that Android 13 brought, so that file, which the whole family shares, would have to change first.

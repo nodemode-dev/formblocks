@@ -23,7 +23,7 @@ def _builder(quality: str | None):
 
     def look_of(code: int) -> Look:
         c = table.describe(code)
-        return Look(code, c.label, export.hex_rgb(c.value), max(0.0, min(1.0, c.alpha / 255)), c.material or c.finish or "")
+        return Look(code, c.label, export.hex_rgb(c.value), max(0.0, min(1.0, c.alpha / 255)), c.material or c.finish or "", export.colour_glow(c.luminance))
 
     return Builder(lambda name: part_mesh(held, name, chosen), look_of)
 

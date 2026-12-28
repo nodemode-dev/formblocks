@@ -2,7 +2,7 @@
 
 **Want to use FormBlocks? Go to the [[User-Manual]].** The rest of this page is for people who work on it.
 
-FormBlocks is an Apache-2.0 brick building app for macOS, Linux, Windows and Android, with an iPhone and iPad app you build yourself. You find parts in the open LDraw parts library, place and snap them in a 3D view on studs, clips, hinges, balls, pins and axles, colour them, build in steps and submodels, count what the model needs, light it, animate the build with a moving camera, lay out printable building manuals, render pictures, and save LDraw files. A Python and FastAPI engine on 127.0.0.1:8410 owns the model, the parts library and 233 commands; a vanilla TypeScript and Vite window with a WebGL 2 view draws what the engine says. The window, a JSON command line and an MCP server share one command catalogue, so an agent program can build too.
+FormBlocks is an Apache-2.0 brick building app for macOS, Linux, Windows and Android, with an iPhone and iPad app you build yourself. You find parts in the open LDraw parts library, place and snap them in a 3D view on studs, clips, hinges, balls, pins and axles, colour them, build in steps and submodels, count what the model needs, light it, animate the build with a moving camera, lay out printable building manuals, render pictures, and save LDraw files. A Python and FastAPI engine on 127.0.0.1:8410 owns the model, the parts library and 237 commands; a vanilla TypeScript and Vite window with a WebGL 2 view draws what the engine says. The window, a JSON command line and an MCP server share one command catalogue, so an agent program can build too.
 
 **Current version:** v0.39.1 · **Stack:** Python 3.12 and FastAPI with numpy, TypeScript and Vite with WebGL 2, Tauri 2 · **Platforms:** macOS, Windows, Linux, Android (experimental), iPhone and iPad (built by you, not yet compiled here), web (from source)
 
@@ -12,6 +12,7 @@ FormBlocks is an Apache-2.0 brick building app for macOS, Linux, Windows and And
 |---|---|
 | Parts library, placing, snapping, turning, steps, submodels, parts list, LDraw files | Stable, released for macOS, Windows and Linux |
 | Build Tools, Play Build, the four workspaces, arrangeable and own panels, the guide and help (v0.30.0 to v0.35.0) | Working, run in headless Chrome for each release |
+| The Pivot Tool, freezing parts, glowing parts (v0.37.0 to v0.39.0) | Working, run in headless Chrome with a mouse and with touch |
 | Animations, camera paths, lights and cameras (v0.32.0, v0.33.0), the realistic viewport and Render Image | **In testing**: run on a software renderer only, not on a real graphics card or in the desktop apps |
 | The Manual workspace (v0.34.0) | Working in headless Chrome. The FormDesign document was made with FormDesign's own core; an installed FormDesign was not seen opening it |
 | Agents over MCP, the dock, providers and the Assistant | Working; no signed-in conversation with an agent program has been run here |

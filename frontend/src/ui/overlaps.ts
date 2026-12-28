@@ -2,6 +2,7 @@ import { api } from '../io/api';
 import { settings } from '../io/settings';
 import { commands } from './commands';
 import { docStore } from './doc-store';
+import { isFrozen } from './freeze';
 import { viewport, whenViewport } from './model-view';
 import { notice, noticeError } from './notice';
 import { runCommand } from './run';
@@ -28,7 +29,7 @@ async function review(): Promise<void> {
   try {
     const found = (await api.run('overlap.check', {})).result as Checked;
     const shown = [...found.overlaps, ...(found.nested ?? [])];
-    await runCommand('select.set', { ids: [...new Set(shown.flatMap((p) => [p.a, p.b]))] });
+    await runCommand('select.set', { ids: [...new Set(shown.flatMap((p) => [p.a, p.b]))].filter((id) => !isFrozen(id)) });
     notice(summary(found), found.count ? 'info' : 'ok');
   } catch (err) {
     noticeError(err);

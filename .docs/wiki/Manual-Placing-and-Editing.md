@@ -55,7 +55,13 @@ LDU is the small unit of LDraw: a stud is 20 LDU wide, a plate 8 LDU high and a 
 - For finer turns, press **Angle** in the status bar and choose 90, 45, 22.5, 15, 5 or 1 degrees. The ring uses that step, and so does Alt with R, T or Y.
 - For an exact angle, press **J**, type the number and press Enter.
 
-**To turn a part round another point**, press **J** and click that point, or drag the dot in the middle of the rings. The part remembers it. **Reset Pivot** (Shift+J) forgets it.
+**To turn a part round another point:**
+
+1. Select the part and press **N** (**Pivot** in the rail).
+2. Click a stud or any point on a part, or drag the dot or one of its arrows. Only the point moves, never the part.
+3. Press N again, then turn the part. It remembers the point.
+
+**Reset Pivot** (Shift+J) puts the point back in the middle.
 
 ## The grid
 
@@ -108,6 +114,12 @@ Press **Shift+B**, or **Build tools** in the rail. You see every copy before you
 | Nothing | Esc |
 
 A box drawn to the right takes parts that are wholly inside; one drawn to the left takes every part it touches.
+
+**You keep choosing the wrong part, behind or in front?** Freeze it:
+
+1. Select the parts that are in the way and press **U** (**Freeze Selection**). They turn an icy blue and stay in view.
+2. Clicks and boxes now go past them. Other parts still stand on them and join them.
+3. Press **Shift+U**, or **Unfreeze All** at the top of the view, when you are done. For one part, right-click it and choose **Unfreeze This Part**.
 
 ## Copying, colouring, deleting, hiding
 

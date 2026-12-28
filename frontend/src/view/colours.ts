@@ -33,17 +33,20 @@ export class ColourTable {
   private readonly face = new Map<number, Rgba>();
   private readonly edge = new Map<number, Rgba>();
   private readonly finishes = new Map<number, number>();
+  private readonly glows = new Map<number, number>();
   private fallback: Rgba = rgba('#ffff80');
   private fallbackEdge: Rgba = rgba('#7f7f7f');
 
   load(rows: ViewColour[]): void {
     this.face.clear();
     this.edge.clear();
+    this.glows.clear();
     for (const row of rows) {
       this.face.set(row.code, rgba(row.value, Math.max(0, Math.min(255, row.alpha)) / 255));
       this.edge.set(row.code, rgba(row.edge));
       const finish = FINISH_CODES[(row.finish ?? '').toUpperCase()];
       if (finish) this.finishes.set(row.code, finish);
+      if (row.luminance) this.glows.set(row.code, Math.sqrt(Math.min(255, row.luminance) / 255));
     }
     this.fallback = this.face.get(MAIN) ?? this.fallback;
     this.fallbackEdge = this.face.get(EDGE) ?? this.fallbackEdge;
@@ -75,6 +78,11 @@ export class ColourTable {
 
   finishOf(code: number, placement: number): number {
     return this.finishes.get(code === MAIN || code === EDGE ? placement : code) ?? 0;
+  }
+
+  /** How bright a colour glows by itself, 0 to 1, from its LUMINANCE. */
+  glowOf(code: number, placement: number): number {
+    return this.glows.get(code === MAIN || code === EDGE ? placement : code) ?? 0;
   }
 
   clear(code: number): boolean {

@@ -67,7 +67,7 @@ File commands sent from outside the window wait for the person, like changes (`s
 - A file over 64 MB is refused before it is read. A file with more than 25,000 part lines (every submodel and every file it brings in counted) is answered with a sentence that says how many it holds and that opening may take minutes and much memory; the open model stays as it was until you ask again with `large: true`. Ask the person before you do: the window offers them Open anyway or Cancel for the same file.
 - An empty file opens as an empty model named after the file. A submodel that uses itself opens, with the closing use kept as a marked box and named in `model.report`.
 - Every refusal names the file and says what to do next. A path that is not there says it may have been moved or deleted; ask the person for the right path.
-- Which parts are hidden, the camera, the plan and the parts bin are kept in a `.fblk` and left out of an exported `.ldr` or `.mpd`; the hidden parts themselves are written there like all others. Cameras, lights, scene settings, animations, camera paths and the manual's layout are written into all three.
+- Which parts are hidden or frozen, the camera, the plan and the parts bin are kept in a `.fblk` and left out of an exported `.ldr` or `.mpd`; the hidden parts themselves are written there like all others. Each part's glow and kept pivot, cameras, lights, scene settings, animations, camera paths and the manual's layout are written into all three.
 
 ## After saving
 

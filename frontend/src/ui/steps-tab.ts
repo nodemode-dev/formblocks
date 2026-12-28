@@ -3,11 +3,14 @@ import { askPart, colourOf, partInfo } from '../io/lookup';
 import { commands } from './commands';
 import { docStore } from './doc-store';
 import { el, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from './dom';
+import { isFrozen } from './freeze';
 import { icon } from './icons';
+import { notice } from './notice';
 import { RowScroller } from './parts-list-scroller';
 import { runCommand } from './run';
 import { tabHost } from './tabs';
 import { S, fill, plural } from './strings';
+import { TL } from './tool-strings';
 
 const T = S.stepsTab;
 
@@ -78,8 +81,13 @@ tabHost('steps', (host) => {
     paint();
   };
 
+  const choose = (id: string, add: boolean): void => {
+    if (isFrozen(id)) notice(TL.freeze.say);
+    else void runCommand(add ? 'select.add' : 'select.set', { ids: [id] });
+  };
+
   const act = (r: Row, e: Pick<MouseEvent, 'shiftKey'>): void => {
-    if (r.kind === 'part') { void runCommand(e.shiftKey ? 'select.add' : 'select.set', { ids: [r.p.id] }); return; }
+    if (r.kind === 'part') { choose(r.p.id, e.shiftKey); return; }
     if (r.step.number !== docStore.state.step) void runCommand('step.goto', { index: r.step.number });
   };
 
@@ -94,6 +102,7 @@ tabHost('steps', (host) => {
       setText(q(node, '.ui-tree-num'), p.use ? S.tree.use : p.part.replace(/\.dat$/i, ''));
       setClass(node, 'is-selected', docStore.isSelected(p.id));
       setClass(node, 'is-hidden', p.hidden);
+      setClass(node, 'is-frozen', p.frozen === true);
       setAttr(node, 'aria-level', '2');
       setTitle(node, T.partHint);
       return;
@@ -153,8 +162,7 @@ tabHost('steps', (host) => {
     if (!node || !key) return;
     scroller.setCurrent(Number(node.dataset.index), false);
     if (node.classList.contains('ui-steps-part')) {
-      const id = key.split('/')[1] ?? '';
-      void runCommand(e.shiftKey ? 'select.add' : 'select.set', { ids: [id] });
+      choose(key.split('/')[1] ?? '', e.shiftKey);
       return;
     }
     const n = Number(key.slice(1));

@@ -12,8 +12,9 @@
 @supports (height: round(down, 9px, 2px)) { .ui-details-body { height: round(down, 100%, var(--details-row-h)); } }
 .ui-details-row { display: grid; grid-template-columns: calc(var(--num-w) - var(--space-2)) minmax(0, 1fr) var(--ctl-sm); align-items: center; column-gap: var(--space-2); height: var(--details-row-h); font-size: var(--fs-12); scroll-snap-align: start; }
 .ui-details-label { overflow: hidden; color: var(--text-secondary); font-size: var(--fs-11); text-overflow: ellipsis; }
-.ui-details-row[data-topic="colour"] > .ui-details-colour, .ui-details-row[data-topic="height"] > .ui-details-height { grid-column: 2 / -1; }
-.ui-details-row[data-topic="colour"] > .ui-details-unit, .ui-details-row[data-topic="height"] > .ui-details-unit { display: none; }
+.ui-details-row[data-topic="colour"] > .ui-details-colour, .ui-details-row[data-topic="height"] > .ui-details-height, .ui-details-glow { grid-column: 2 / -1; }
+.ui-details-row:is([data-topic="colour"], [data-topic="height"], [data-topic="glow"]) > .ui-details-unit { display: none; }
+.ui-details-glow { min-width: 0; }
 .ui-details-colour { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-2); min-width: 0; color: var(--text-primary); }
 .ui-details-pick { width: 100%; min-width: 0; height: var(--ctl-sm); padding: 0 var(--space-1); font-size: var(--fs-11); text-overflow: ellipsis; }
 .ui-details-turn { display: grid; align-items: center; min-width: 0; height: var(--ctl-sm); }

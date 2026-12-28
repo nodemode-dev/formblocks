@@ -39,6 +39,7 @@ class Look:
     rgb: tuple[float, float, float]
     alpha: float
     finish: str
+    glow: float = 0.0
 
 
 @dataclass
@@ -46,6 +47,7 @@ class Part:
     part: str
     colour: int
     matrix: np.ndarray
+    glow: float = 0.0
 
 
 @dataclass
@@ -73,7 +75,12 @@ def hex_rgb(text: str) -> tuple[float, float, float]:
     return tuple(int(text[i:i + 2], 16) / 255 for i in (0, 2, 4))  # type: ignore[return-value]
 
 
-def tree(model: Model, key: str, colour: int = MAIN_COLOUR, path: tuple[str, ...] = ()) -> list:
+def colour_glow(luminance: int) -> float:
+    """How bright a colour's LUMINANCE glows, 0 to 1, as the window draws it."""
+    return math.sqrt(max(0, min(255, luminance)) / 255)
+
+
+def tree(model: Model, key: str, colour: int = MAIN_COLOUR, path: tuple[str, ...] = (), glow: float = 0.0) -> list:
     """The placements of a submodel as Parts and Uses, in scene axes and LDU, hidden ones left out."""
     if key in path:
         return []
@@ -88,10 +95,11 @@ def tree(model: Model, key: str, colour: int = MAIN_COLOUR, path: tuple[str, ...
             matrix = placement_to_scene(tuple(p["position"]), tuple(p["rotation"]))
             shade = colour if p["colour"] == MAIN_COLOUR else p["colour"]
             inner = model.find(p["part"])
+            lit = max(glow, p.get("glow", 0) / 100)
             if inner is not None:
-                out.append(Use(model.name_of(inner), matrix, tree(model, inner, shade, path + (key,))))
+                out.append(Use(model.name_of(inner), matrix, tree(model, inner, shade, path + (key,), lit)))
             else:
-                out.append(Part(p["part"], shade, matrix))
+                out.append(Part(p["part"], shade, matrix, lit))
     return out
 
 
@@ -103,7 +111,7 @@ def flat(items: list, outer: np.ndarray | None = None) -> list[Part]:
         if isinstance(item, Use):
             out.extend(flat(item.children, here))
         else:
-            out.append(Part(item.part, item.colour, here))
+            out.append(Part(item.part, item.colour, here, item.glow))
     return out
 
 
@@ -213,44 +221,48 @@ class Glb:
         return len(self.accessors) - 1
 
 
-def material_of(look: Look, sided: bool) -> dict:
+def material_of(look: Look, sided: bool, glow: float = 0.0) -> dict:
     metal, rough = FINISHES.get((look.finish or "").lower(), (0.0, PLASTIC_ROUGHNESS))
+    lit = max(glow, look.glow)
     out = {
-        "name": look.name + (" two-sided" if sided else ""),
+        "name": look.name + (" glowing %d%%" % round(glow * 100) if glow else "") + (" two-sided" if sided else ""),
         "pbrMetallicRoughness": {"baseColorFactor": [round(srgb_to_linear(c), 6) for c in look.rgb] + [round(look.alpha, 4)], "metallicFactor": metal, "roughnessFactor": rough},
         "doubleSided": sided,
         "extras": {"ldraw_colour": look.code, "finish": look.finish or "solid"},
     }
     if look.alpha < 1.0:
         out["alphaMode"] = "BLEND"
+    if lit:
+        out["emissiveFactor"] = [round(srgb_to_linear(c) * lit, 6) for c in look.rgb]
     return out
 
 
 def write_glb(model: Model, builder: Builder, title: str, version: str) -> tuple[bytes, dict]:
     glb = Glb()
     meshes: list[dict] = []
-    mesh_index: dict[tuple[str, int], int | None] = {}
+    mesh_index: dict[tuple[str, int, float], int | None] = {}
+    corners: dict[tuple[str, int], list[dict]] = {}
     materials: list[dict] = []
-    material_index: dict[tuple[int, bool], int] = {}
+    material_index: dict[tuple[int, bool, float], int] = {}
     nodes: list[dict] = []
     counts = {"parts": 0, "triangles": 0, "vertices": 0}
 
-    def material(code: int, sided: bool) -> int:
-        if (code, sided) not in material_index:
-            materials.append(material_of(builder.look_of(code), sided))
-            material_index[(code, sided)] = len(materials) - 1
-        return material_index[(code, sided)]
+    def material(code: int, sided: bool, glow: float) -> int:
+        if (code, sided, glow) not in material_index:
+            materials.append(material_of(builder.look_of(code), sided, glow))
+            material_index[(code, sided, glow)] = len(materials) - 1
+        return material_index[(code, sided, glow)]
 
-    def mesh(part: str, colour: int) -> int | None:
-        key = (part.lower(), colour)
+    def mesh(part: str, colour: int, glow: float) -> int | None:
+        key = (part.lower(), colour, glow)
         if key not in mesh_index:
             shape = builder.shape(part, colour)
             if shape is None:
                 mesh_index[key] = None
             else:
-                prims = []
-                for code, sided, pos, nor in shape.groups:
-                    prims.append({"attributes": {"POSITION": glb.add(pos, bounds=True), "NORMAL": glb.add(nor)}, "material": material(code, sided)})
+                if key[:2] not in corners:
+                    corners[key[:2]] = [{"POSITION": glb.add(pos, bounds=True), "NORMAL": glb.add(nor)} for _code, _sided, pos, nor in shape.groups]
+                prims = [{"attributes": at, "material": material(code, sided, glow)} for at, (code, sided, _pos, _nor) in zip(corners[key[:2]], shape.groups)]
                 meshes.append({"name": "%s %s" % (part, builder.look_of(colour).name), "primitives": prims})
                 mesh_index[key] = len(meshes) - 1
         return mesh_index[key]
@@ -264,7 +276,7 @@ def write_glb(model: Model, builder: Builder, title: str, version: str) -> tuple
                 entry["children"] = kids
         else:
             entry["name"] = "%s %s" % (item.part.rsplit(".", 1)[0], builder.look_of(item.colour).name)
-            found = mesh(item.part, item.colour)
+            found = mesh(item.part, item.colour, item.glow)
             if found is not None:
                 entry["mesh"] = found
                 shape = builder.shape(item.part, item.colour)
@@ -347,9 +359,13 @@ def _placed(builder: Builder, model: Model):
             yield item, code, sided, points, normals
 
 
+def _mtl(code: int, lit: int) -> str:
+    return "c%d_glow%d" % (code, lit) if lit else "c%d" % code
+
+
 def write_obj(model: Model, builder: Builder, title: str, version: str, mtl_name: str) -> tuple[bytes, bytes, dict]:
     lines = ["# %s, written by FormBlocks %s" % (title, version), "# units: metres, +Y up", "mtllib %s" % mtl_name]
-    used: dict[int, Look] = {}
+    used: dict[tuple[int, int], Look] = {}
     vertex = 1
     counts = {"parts": 0, "triangles": 0}
     last = None
@@ -358,8 +374,9 @@ def write_obj(model: Model, builder: Builder, title: str, version: str, mtl_name
             counts["parts"] += 1
             lines.append("o %s_%d" % (item.part.rsplit(".", 1)[0], counts["parts"]))
             last = item
-        used.setdefault(code, builder.look_of(code))
-        lines.append("usemtl c%d" % code)
+        lit = round(item.glow * 100)
+        used.setdefault((code, lit), builder.look_of(code))
+        lines.append("usemtl %s" % _mtl(code, lit))
         metres = pos * METRES_PER_LDU
         lines.extend("v %.6f %.6f %.6f" % tuple(v) for v in metres)
         lines.extend("vn %.4f %.4f %.4f" % tuple(n) for n in nor)
@@ -369,9 +386,12 @@ def write_obj(model: Model, builder: Builder, title: str, version: str, mtl_name
         vertex += len(pos)
         counts["triangles"] += len(pos) // 3
     mtl = ["# materials for %s" % title]
-    for code, look in sorted(used.items()):
+    for (code, lit), look in sorted(used.items(), key=lambda row: row[0]):
         metal, rough = FINISHES.get((look.finish or "").lower(), (0.0, PLASTIC_ROUGHNESS))
-        mtl += ["newmtl c%d" % code, "# %s" % look.name, "Kd %.4f %.4f %.4f" % look.rgb, "Ks %.2f %.2f %.2f" % ((0.6,) * 3 if metal else (0.15,) * 3), "Ns %d" % int((1 - rough) * 200), "d %.4f" % look.alpha, "illum 2", "Pr %.2f" % rough, "Pm %.2f" % metal, ""]
+        shine = max(lit / 100, look.glow)
+        mtl += ["newmtl %s" % _mtl(code, lit), "# %s" % look.name, "Kd %.4f %.4f %.4f" % look.rgb]
+        mtl += ["Ke %.4f %.4f %.4f" % tuple(c * shine for c in look.rgb)] if shine else []
+        mtl += ["Ks %.2f %.2f %.2f" % ((0.6,) * 3 if metal else (0.15,) * 3), "Ns %d" % int((1 - rough) * 200), "d %.4f" % look.alpha, "illum 2", "Pr %.2f" % rough, "Pm %.2f" % metal, ""]
     return ("\n".join(lines) + "\n").encode("utf-8"), ("\n".join(mtl) + "\n").encode("utf-8"), counts
 
 

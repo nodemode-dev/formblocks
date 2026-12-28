@@ -8,7 +8,7 @@ import { hideToolOn, onHideTool } from './hide-tool';
 import { icon } from './icons';
 import { joining } from './join-tool';
 import { onNotice } from './notice';
-import { dragging, holding, onPick } from './placing';
+import { dragging, holding, onPick, onPivotAiming, pivotAiming } from './placing';
 import { onPlayOpen, playOpen } from './play-bar';
 import { onShellMounted } from './shell';
 import { S } from './strings';
@@ -37,7 +37,7 @@ const PLAY_GAP = 8;
 
 const choice = (name: string, first: string): string => String(settings.value[name] ?? first);
 
-const somethingToLeave = (): boolean => holding() || dragging() || joining() || hideToolOn() || editTool() !== 'select' || docStore.state.editing.length > 1;
+const somethingToLeave = (): boolean => holding() || dragging() || joining() || hideToolOn() || pivotAiming() || editTool() !== 'select' || docStore.state.editing.length > 1;
 
 function works(needs: Needs): boolean {
   if (docStore.state.selection.length > 0) return true;
@@ -120,6 +120,7 @@ onShellMounted(({ hosts }) => {
   onPick(soon);
   onDial(soon);
   onHideTool(soon);
+  onPivotAiming(soon);
   onNotice(soon);
   host.addEventListener('pointerup', soon);
   settings.onChange(look);

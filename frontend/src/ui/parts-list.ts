@@ -58,7 +58,7 @@ function visible(rows: PartRow[]): PartRow[] {
 }
 
 const selectableIds = (r: PartRow): string[] =>
-  answer?.selectable ? r.ids.filter((id) => { const p = docStore.placements.get(id); return !!p && !p.hidden; }) : [];
+  answer?.selectable ? r.ids.filter((id) => { const p = docStore.placements.get(id); return !!p && !p.hidden && !p.frozen; }) : [];
 
 function choose(r: PartRow, e: Pick<MouseEvent, 'shiftKey' | 'metaKey' | 'ctrlKey'>): void {
   if (!answer?.selectable) { notice(T.notHere); return; }
