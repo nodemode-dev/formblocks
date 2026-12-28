@@ -2,6 +2,13 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The wheel zooms on every screen, and a pinch lets go · 0.37.0 (issue 47: wheel-kind.ts, gestures.ts, touch-hub.ts, joystick.ts)
+
+- The old test took any wheel event with a fraction, or under 16 pixels, for a trackpad. At a display scale of 150% one notch of a mouse is 66.67 pixels, so the wheel turned the view. `fromPad` reads the browser's older measure beside the pixels: a notch is a multiple of 120, and a trackpad's value is exactly three times its whole pixels. A macOS mouse sends 4.000244 pixels for a slow notch, which is why whole means within a ten thousandth.
+- The desktop shell's page zoom divides the pixels and not the older measure, so the size is handed in; without it a trackpad would zoom at any size but 100%.
+- A mouse whose driver smooths the wheel sends what a trackpad sends and cannot be told from it. That is what the setting is for.
+- A pinch used to let go of the first finger's capture. Lifted over the top bar, that finger's `pointerup` went to the bar, the view counted it as down for ever, and every later touch was the second finger of a pinch: the window looked frozen. Both fingers are captured now, a release seen anywhere in the window counts, and a primary pointer going down clears whatever is left. Shown in Chrome 113 and 159: before, one finger after such a pinch zoomed from 40.5 to 32.8 and a tap chose nothing; now the camera stays and the tap chooses.
+
 ## Paths drawn and edited in the view · 0.32.0 (scene-tool.ts, path-edit.ts, path-marks.ts, path-make.ts, path-window.ts, move-handles.ts, gestures.ts, index.ts)
 
 - `scene-tool.ts` is the one place for things drawn over the model and worked by hand. Each has a scene of its own, rendered after the model with the same depth, so pictures, renders and thumbnails, which draw the model's scene, cannot hold it. A tool that `leads` turns a plain drag into orbiting and rests the parts' handles.

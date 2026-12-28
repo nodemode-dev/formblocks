@@ -3,12 +3,16 @@ export interface TouchFeel {
   stickSpeed: number;
   stickShown: boolean;
   stickLabel: string;
+  /** Two fingers on a trackpad zoom, as the wheel does, and never turn the view. */
+  wheelZooms: boolean;
+  /** How large the desktop shell draws the page: 1 is its first size. */
+  pageSize: number;
 }
 
 const MOUSE_REACH = 9;
 const FINGER_REACH = 22;
 
-let feel: TouchFeel = { handleScale: 1, stickSpeed: 1, stickShown: false, stickLabel: '' };
+let feel: TouchFeel = { handleScale: 1, stickSpeed: 1, stickShown: false, stickLabel: '', wheelZooms: false, pageSize: 1 };
 let finger = false;
 const watchers = new Set<() => void>();
 

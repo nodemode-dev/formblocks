@@ -953,6 +953,8 @@ Decided in 0.35.0. [our own design]
 - Dragging with the middle button pans; Shift+right drag and Shift+Alt+left drag also pan. [S14, S42]
 - The wheel zooms towards the point under the pointer; Ctrl+= and Ctrl+minus (Cmd on macOS) zoom in and out at the centre. [S28, S42; our own design]
 - On a trackpad, a two-finger drag orbits, a two-finger drag with Shift pans, and a pinch zooms. [our own design]
+- Corrected in 0.37.0 (issue 47): the wheel of a mouse zooms at every display scale, with a wheel that turns freely and with one the system speeds up; it never turns the view. A roll or a stroke keeps the kind it began with. Some mice send exactly what a trackpad sends, so Preferences, Touch and handles, has `wheel`: `auto`, two fingers on a trackpad turn the view, or `zoom`, both zoom. [issue 47; our own design]
+- Corrected in 0.37.0 (issue 47): two fingers keep the view until both are lifted, wherever they go, the system's bars and the panels included. The next first touch always starts afresh, so a finger whose lifting was never told cannot keep the view zooming. [issue 47; our own design]
 - A middle click without dragging moves the focus point to the spot under the pointer, so the next orbit turns around it. [S42; our own design]
 - A right click without dragging opens the context menu for what is under the pointer; a right drag never does. [our own design]
 
