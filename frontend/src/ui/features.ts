@@ -28,6 +28,7 @@ import './camera-sync';
 import './view-menu';
 import './display';
 import './hide-tool';
+import './pivot-mode';
 import './context-menu';
 import './my-panels';
 import './drawers';

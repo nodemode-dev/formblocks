@@ -11,7 +11,7 @@ import { icon } from './icons';
 import { joining } from './join-tool';
 import { onNotice } from './notice';
 import { mountHint } from './place-hint';
-import { holdNow, onPick, onPivotShown } from './placing';
+import { holdNow, onPick, onPivotAiming, onPivotShown, pivotAiming } from './placing';
 import { onPlayOpen, playOpen } from './play-bar';
 import { onShellMounted } from './shell';
 import { S, fill, plural } from './strings';
@@ -105,7 +105,7 @@ onShellMounted(({ hosts }) => {
 
   const paint = (): void => {
     const ids = docStore.state.selection;
-    const show = ids.length > 0 && !holdNow() && !hideToolOn() && !playOpen();
+    const show = ids.length > 0 && !holdNow() && !hideToolOn() && !pivotAiming() && !playOpen();
     if (!show && bar.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     if (!show) closeColours();
     setAttr(bar, 'data-shown', String(show));
@@ -157,6 +157,7 @@ onShellMounted(({ hosts }) => {
   onPick(soon);
   onPivotShown(soon);
   onHideTool(soon);
+  onPivotAiming(soon);
   onPlayOpen(soon);
   onNotice(soon);
   commands.onKeys(titles);

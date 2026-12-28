@@ -338,7 +338,7 @@ export class Gestures {
     }
     if (p.kind === 'handle' && !p.moved && this.h.handle?.('tap', p.ring, x, y)) return;
     if ((p.kind === 'ring' || p.kind === 'handle') && !p.moved && this.h.byFinger?.() && this.h.partAt?.(x, y)) {
-      this.h.click(x, y, p.mods);
+      if (!this.h.turn?.('point', -1, x, y, false)) this.h.click(x, y, p.mods);
       return;
     }
     if (p.kind === 'ring') {

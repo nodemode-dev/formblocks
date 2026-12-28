@@ -358,6 +358,10 @@
   height: var(--ctl-sm);
 }
 
+.ui-hud-tool-act {
+  flex: none;
+}
+
 .ui-hud-angle {
   position: absolute;
   left: 50%;

@@ -1,7 +1,7 @@
 import { api, call, type Pose, type Ray } from '../io/api';
 import { GRID_LDU, roundsTo, settings } from '../io/settings';
 import { setDropPort } from '../view/click-hub';
-import { handleAxes, handlesOn, onHandles, setMovePort } from '../view/move-hub';
+import { handleAxes, handlesOn, onHandles, setHandles, setMovePort } from '../view/move-hub';
 import { setDragPort, setHoldingCopies, showDragGhosts, type DragGhost } from '../view/drag-hub';
 import { byFinger } from '../view/touch-hub';
 import { PART_DRAG_TYPE } from './palette/tile';
@@ -598,7 +598,7 @@ export function angleStep(): number {
 }
 
 interface PivotAxis { name: string; axis: number[]; scene: number[]; joint?: string }
-interface Pivot { ids: string[]; kind: string; about: number[]; scene: number[]; axes: PivotAxis[]; reach: number }
+interface Pivot { ids: string[]; kind: string; about: number[]; scene: number[]; axes: PivotAxis[]; reach: number; kept?: boolean }
 interface TurnAnswer { blocked: boolean; lifted: number; up: number[]; limits?: string[]; overlaps?: Array<{ b: string }> }
 type TurnStop = 'overlap' | 'ground' | 'limit';
 
@@ -620,12 +620,15 @@ interface Turning {
 }
 
 let tool = false;
+let aiming = false;
 let pivot: Pivot | null = null;
 let pivotToken = 0;
 let turning: Turning | null = null;
 const NO_LIFT = [0, 0, 0];
 
 export const pivotTool = (): boolean => tool;
+export const pivotAiming = (): boolean => aiming;
+export const pivotKept = (): boolean => pivot?.kept === true;
 
 function dialAxes(p: Pivot): PivotAxis[] {
   if (p.kind === 'ball') return p.axes.map((a) => ({ ...a, joint: `ball-${a.name}` }));
@@ -640,13 +643,17 @@ function paintDial(): void {
     for (const fn of pivotWatch) fn();
     return;
   }
-  const axes: DialAxis[] = dialAxes(p).map((a) => ({ name: a.name, axis: a.scene }));
+  const axes: DialAxis[] = aiming ? [] : dialAxes(p).map((a) => ({ name: a.name, axis: a.scene }));
   const frame = handleLdraw().map((v) => [v[0] ?? 0, -(v[1] ?? 0) + 0, -(v[2] ?? 0) + 0]);
-  showDial({ point: p.scene, axes, reach: p.reach, frame, shift: tool && !handlesOn() });
+  showDial({ point: p.scene, axes, reach: p.reach, frame, shift: aiming || (tool && !handlesOn()) });
   for (const fn of pivotWatch) fn();
 }
 
 const pivotWatch = new Set<() => void>();
+const placeWatch = new Set<(at: number[]) => void>();
+
+/** Where the pivot is while the pivot tool moves it, and where it was left. */
+export function onPivotPlace(fn: (at: number[]) => void): void { placeWatch.add(fn); }
 
 export function onPivotShown(fn: () => void): void { pivotWatch.add(fn); }
 
@@ -669,6 +676,7 @@ setPivotSteps(() => {
   return { across: roundsTo(g, ldu.across), up: roundsTo(g, ldu.up) };
 }, (s) => {
   const [x, y, z] = toLdraw(s.point);
+  if (aiming) { for (const fn of placeWatch) fn(toLdraw(s.point)); return; }
   const grid = keyLabel(commands.get('grid.next')?.keys);
   const name = s.axis === null ? '' : (HANDLE_AXES[s.axis]?.name ?? '');
   tell(s.axis === null ? fill(S.turn.shiftFree, { x: x ?? 0, y: y ?? 0, z: z ?? 0, step: s.step, grid }) : fill(S.turn.shiftAlong, { n: Math.round(s.along * 1000) / 1000 + 0, axis: name, step: s.step, x: x ?? 0, y: y ?? 0, z: z ?? 0, grid }));
@@ -693,10 +701,28 @@ async function askPivot(): Promise<void> {
   paintDial();
 }
 
-onHandles(() => { lastRing = null; paintDial(); });
+onHandles((on) => {
+  lastRing = null;
+  if (on) aimPivot(false);
+  paintDial();
+});
+
+const aimWatch = new Set<(on: boolean) => void>();
+
+export function onPivotAiming(fn: (on: boolean) => void): void { aimWatch.add(fn); }
+
+export function aimPivot(on: boolean): void {
+  if (on === aiming) return;
+  if (on) togglePivotTool(false);
+  aiming = on;
+  if (on && handlesOn()) setHandles(false);
+  else paintDial();
+  for (const fn of aimWatch) fn(on);
+}
 
 export function togglePivotTool(on = !tool): void {
   if (on === tool) return;
+  if (on) aimPivot(false);
   tool = on;
   lastRing = null;
   if (!on && pivot?.kind === 'point') void askPivot();
@@ -709,9 +735,10 @@ async function askPivotAt(ray: Ray): Promise<void> {
   try {
     const answer = await api.run('part.pivot', { ids, origin: ray.origin, direction: ray.dir });
     if (token !== pivotToken || turning) return;
-    pivot = answer.result as Pivot;
+    const found = answer.result as Pivot & { on?: string };
+    pivot = found;
     paintDial();
-    await runCommand('part.pivot_set', { ids, at: pivot.about });
+    if (found.on !== undefined) await askPivotTo(found.about);
   } catch {
     if (token === pivotToken) void askPivot();
   }
@@ -721,11 +748,12 @@ async function askPivotTo(at: number[]): Promise<void> {
   const ids = pivot?.ids ?? [];
   if (!ids.length) return;
   if (pivot) {
-    pivot = { ...pivot, about: at, scene: [at[0] ?? 0, -(at[1] ?? 0) + 0, -(at[2] ?? 0) + 0] };
+    pivot = { ...pivot, kept: true, about: at, scene: [at[0] ?? 0, -(at[1] ?? 0) + 0, -(at[2] ?? 0) + 0] };
     paintDial();
   }
-  if (await runCommand('part.pivot_set', { ids, at })) tell(fill(S.turn.moved, { x: at[0] ?? 0, y: at[1] ?? 0, z: at[2] ?? 0 }));
-  else void askPivot();
+  if (!(await runCommand('part.pivot_set', { ids, at }))) void askPivot();
+  else if (aiming) for (const fn of placeWatch) fn(at);
+  else tell(fill(S.turn.moved, { x: at[0] ?? 0, y: at[1] ?? 0, z: at[2] ?? 0 }));
 }
 
 setPivotMove((point) => {
@@ -735,7 +763,7 @@ setPivotMove((point) => {
 });
 
 setPointPick((ray) => {
-  if (!tool || !pivot || turning || held || drag) return false;
+  if (!(tool || aiming) || !pivot || turning || held || drag) return false;
   void askPivotAt(ray);
   return true;
 });

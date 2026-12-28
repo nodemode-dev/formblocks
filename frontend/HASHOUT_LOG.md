@@ -2,6 +2,15 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A tool that moves the pivot and nothing else · 0.37.0 (issue 47: src/ui/pivot-mode.ts, src/ui/placing.ts, src/ui/tool-rail.ts, src/view/turn-hub.ts, src/view/gestures.ts)
+
+- 0.35.0 gave the pivot tool the name of what its rings do, Turn. The only thing left with pivot in its name, and with the pivot's picture, was Reset Pivot, and it answered with an error that did not say where to go. The person in the issue ended up typing numbers.
+- It is a tool of its own and not the old name put back, because both wishes are real: with rings on the part a finger that aims at the dot turns or moves the part instead.
+- With the tool on the dial is shown with no axes, which is how the view knows (`pivotAlone`) that a plain drag turns the view. The gestures got no mode of their own.
+- The sign says the place and not the status line, since on a touch screen the status line is a note that lay over the sign.
+- A press by finger within reach of a ring used to choose the part under it even while a tool waited for a point. The tool is asked first now.
+- `askPivotAt` kept whatever the engine answered, so a click beside every part fixed the pivot at its own middle. It keeps a point only when the ray met a part.
+
 ## A touch lands where the finger is at every interface size · 0.37.0 (issue 47: src/ui/even-scale.ts, src/ui/boot-scale.ts)
 
 - Where the interface size is CSS zoom (Android, iOS, a browser) pointers and boxes speak two languages. Measured at 75%: a tap at 300 is told as 300, while the page's own place is 400. Chrome 113 tells boxes in the page's pixels and Chrome 159 in the screen's, so the error was not even the same on two devices. The 3D view, menus, drags, the stick, the timeline and the manual all subtract a box from a pointer, and all were off.

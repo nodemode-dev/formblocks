@@ -16,11 +16,12 @@ import { copyOf, DIVIDER, mine, onMine, setMine, type Button, type Rail } from '
 import { MP } from './my-panels/strings';
 import { onNotice } from './notice';
 import { P } from './panel-strings';
-import { pivotTool } from './placing';
+import { onPivotAiming, pivotAiming, pivotTool } from './placing';
 import { RL } from './rail-strings';
 import { closeRowMenu, openRowMenu, rule, type RowAction } from './row-menu';
 import { onShellMounted } from './shell';
 import { S, fill } from './strings';
+import { TL } from './tool-strings';
 import { onWorkspace, workspace } from './workspaces';
 
 interface Tool { id: string; icon: string; name: string; on(): boolean; use(): void }
@@ -28,11 +29,11 @@ interface Tool { id: string; icon: string; name: string; on(): boolean; use(): v
 const E = S.edit;
 const N = RL.names;
 const SELECT = 'window:edit.selectTool';
-const IN_SCENE = new Set([SELECT, 'window:edit.handles', 'window:edit.pivotTool']);
+const IN_SCENE = new Set([SELECT, 'window:edit.handles', 'window:edit.pivotTool', 'window:edit.movePivot']);
 const HOLD_MS = 450;
 const root = document.documentElement;
 
-const alone = (): boolean => editTool() === 'select' && !handlesOn() && !pivotTool() && !joining() && !hideToolOn();
+const alone = (): boolean => editTool() === 'select' && !handlesOn() && !pivotTool() && !pivotAiming() && !joining() && !hideToolOn();
 
 function select(): void {
   commands.run('edit.selectTool');
@@ -55,6 +56,7 @@ const GROUPS: Tool[][] = [
     { id: 'edit.selectTool', icon: 'select', name: N.select, on: alone, use: select },
     toggle('edit.handles', 'move', N.move, handlesOn),
     toggle('edit.pivotTool', 'turn', N.turn, pivotTool),
+    toggle('edit.movePivot', 'pivotMove', TL.pivot.rail, pivotAiming),
     toggle('edit.joinTool', 'join', N.join, joining),
   ],
   [
@@ -333,6 +335,7 @@ onShellMounted(({ hosts }) => {
   commands.onKeys(later);
   onHandles(later);
   onHideTool(later);
+  onPivotAiming(later);
   docStore.onChange(later);
   for (const type of ['keyup', 'pointerup'] as const) document.addEventListener(type, later, true);
   paint();

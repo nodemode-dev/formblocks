@@ -81,9 +81,10 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **held copies**: the ghosts of copies of the selection that Duplicate holds under the pointer until they are dropped or Esc.
 - **rest**: what a ghost or a dragged part does when the place under the pointer would cut into another part: it stands on the lowest top under its whole footprint where it fits.
 - **body slabs**: the stack of boxes, 4 LDU thick, that stands in for a part's body in the overlap check, following its outline up its height.
-- **pivot tool**: the tool that turns parts about a chosen point with a dial or a typed angle.
+- **Turn Tool**: the tool that turns parts about a chosen point with a dial or a typed angle; called the pivot tool before 0.35.0, and still so in older paragraphs here and in `SPEC.md`.
 - **pivot dial**: the ring about the up axis shown around a selection for turning it with the pointer; with the pivot tool, three rings, one for each axis; for a hinged part, one ring about the hinge.
 - **pivot dot**: the dot in the middle of the pivot dial, dragged with the left or middle button to move the pivot; added in 0.13.0.
+- **Pivot Tool**: the tool that moves the pivot and nothing else, by a click on a part, the dot or its arrows; added in 0.37.0.
 - **kept pivot**: a pivot the person moved, kept with the last selected part in the model, its file and its copies; added in 0.24.0. **Reset Pivot** forgets it.
 - **transform space**: whether the rings and move handles follow the model's axes, **Absolute**, or the last selected part's own axes, **Relative**; the status bar's switch and L; added in 0.24.0.
 - **Floor**: the status bar's switch for whether the ground stops parts that are moved or turned; added in 0.24.0.

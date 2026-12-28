@@ -75,6 +75,7 @@ function partActions(clicked: string, ids: string[]): RowAction[] {
     engineAction('takeColour', T.takeColour, 'pickColour', undefined, T.takeColourHint, () => runCommand('colours.current', { colour: one?.colour ?? 16 }), !!one),
     rule('tools'),
     windowAction('edit.pivotTool', '', 'turn'),
+    windowAction('edit.movePivot', '', 'pivotMove'),
     windowAction('edit.pivotReset', '', 'pivot'),
     windowAction('edit.joinTool', '', 'join'),
     windowAction('build.arrayTool', '', 'array'),

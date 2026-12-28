@@ -26,6 +26,7 @@ import { ShapeStore } from './shapes';
 import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
 import { byFinger, nearReach } from './touch-hub';
+import { pivotAlone } from './turn-hub';
 import { attachDial } from './turn-wire';
 import { MoveHandles } from './move-handles';
 import { SceneObjects } from './scene-objects';
@@ -410,7 +411,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const gestures = new Gestures(canvas, {
     partAt: (x, y) => (ghost.active || joinPort() ? null : hitAt(x, y)?.id ?? null),
     ringAt: (x, y) => (ghost.active || model.playing || tools.leads() ? null : dial.ringAt(x, y)),
-    turnsView: () => tools.leads(),
+    turnsView: () => tools.leads() || pivotAlone(),
     handleAt: (x, y) => {
       if (!ghost.active && !model.playing && tools.hit(x, y)) return TOOL_HANDLE;
       if (tools.leads()) return null;

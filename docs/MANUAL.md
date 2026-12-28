@@ -13,7 +13,8 @@ Some commands have plainer names now; their keys are the same. If you knew an ol
 | Before | Now |
 | --- | --- |
 | Brush, Sampler | **Paint**, **Pick Colour** |
-| Move Handles, Pivot Tool | **Move Tool**, **Turn Tool** |
+| Move Handles | **Move Tool** |
+| Pivot Tool | **Turn Tool** for the rings; since 0.37.0 **Pivot Tool** is a tool of its own that moves the turning point |
 | Next Pick Mode | **Change What a Click Selects** |
 | Step Back (Esc) | **Let Go** |
 | Pack into a Submodel, Unpack Submodel | **Group as Submodel**, **Ungroup Submodel** |
@@ -295,11 +296,13 @@ The arrow keys turn too, with **Ctrl** (Cmd on a Mac): **Ctrl+Left** and **Ctrl+
 
 Whenever parts are selected and nothing is held or dragged, a **pivot dial** shows in the viewport: one green ring lying flat about the vertical axis through the middle of the selection, a little wider than the selection. When the selection stands on studs, the middle is taken over those studs rather than over the whole shape, so a 1 x 1 brick with a clip turns on its own stud and not about a point between the brick and the clip; R, T and Y turn about the same point. Press on the ring and drag along it to turn the selection about that axis in angle steps; hold **Shift** to turn in whole degrees. The parts turn in place as you drag, and the status bar says "Turning 1 part 45° about Y: let go to put down, Shift for whole degrees, Esc to put back." Letting go is one undo step, "Rotate"; Esc, or losing the pointer, puts the parts back and leaves no step.
 
-**J**, the **Turn Tool** (**Turn** in the tool rail; the paragraphs below call it the pivot tool, its name before 0.35.0), shows three rings, about LDraw's X, Y and Z, each in its own colour, so a part can be tipped or rolled; J again, or Esc with no drag, goes back to the one ring. With the pivot tool on, a click on a part sets the pivot there: on the nearest connector, a stud for example, when there is one within 8 LDU of the click, else on the point itself. The rings move to that point and stay there for that selection; they go back to the middle of the parts when you select something else. A selection that is one part joined by a hinge turns about the hinge's own axis, see the next part.
+**J**, the **Turn Tool** (**Turn** in the tool rail), shows three rings, about LDraw's X, Y and Z, each in its own colour, so a part can be tipped or rolled; J again, or Esc with no drag, goes back to the one ring. With the Turn Tool on, a click on a part sets the pivot there: on the nearest connector, a stud for example, when there is one within 8 LDU of the click, else on the point itself. The rings move to that point and stay there for that selection; they go back to the middle of the parts when you select something else. A selection that is one part joined by a hinge turns about the hinge's own axis, see the next part.
 
-**Moving the pivot.** A small dot sits in the middle of the dial. Press on it with the left or the middle button and drag: the dial follows in the grid step shown in the status bar (Stud 20 LDU across and 8 up, Plate 10 and 8, Fine 1), across when you look down on the dial and up and down too when you look from the side, or 1 LDU with **Shift**; the parts stay where they are. Let go and the status bar says where the pivot now is; the pivot stays with the last selected part, in the model and in its file, `.fblk`, `.ldr` or `.mpd`. Esc while dragging puts the dot back. With the pivot tool on, a middle click on a part also sets the pivot there; with it off, a middle click still centres the view.
+**The Pivot Tool.** Press **N**, or **Pivot** in the tool rail, to move the point a part turns around and do nothing else. The rings go away, and the pivot's dot stands on the selection with three arrows. Click or tap a stud or any other point on a part and the pivot goes there; drag the dot, or an arrow to move it along one direction. A sign at the top of the view says where the pivot is and has **Reset Pivot**. While the tool is on, a drag beside the dot turns the view and never moves a part. **N** again, **V** or **Esc** ends it. With nothing selected, the first click chooses the part. **Reset Pivot** (Shift+J) on a part that never had its pivot moved says that there is nothing to put back.
 
-**Moving the pivot along one axis.** With the pivot tool on (J) and the move handles off, three short arrows stand at the dot, along X, up and Z in their axis colours. Drag one, with the left or the middle button, and the pivot moves along that axis only, in grid steps ("Pivot 40 LDU along X in steps of 10, to 40, -12, 0"); press **G** while dragging to change the grid step, and the drag snaps to the new step at once. For an exact place, type it in the **Pivot** row of the Details panel: X, Y and Z in LDU, as in the file, Enter to move the pivot there as one undo step.
+**Moving the pivot without the tool.** A small dot sits in the middle of the dial. Press on it with the left or the middle button and drag: the dial follows in the grid step shown in the status bar (Stud 20 LDU across and 8 up, Plate 10 and 8, Fine 1), across when you look down on the dial and up and down too when you look from the side, or 1 LDU with **Shift**; the parts stay where they are. Let go and the status bar says where the pivot now is; the pivot stays with the last selected part, in the model and in its file, `.fblk`, `.ldr` or `.mpd`. Esc while dragging puts the dot back. With the Turn Tool or the Pivot Tool on, a middle click on a part also sets the pivot there; with it off, a middle click still centres the view.
+
+**Moving the pivot along one axis.** With the Pivot Tool on (N), or the Turn Tool (J) and no move handles, three short arrows stand at the dot, along X, up and Z in their axis colours. Drag one, with the left or the middle button, and the pivot moves along that axis only, in grid steps ("Pivot 40 LDU along X in steps of 10, to 40, -12, 0"); press **G** while dragging to change the grid step, and the drag snaps to the new step at once. For an exact place, type it in the **Pivot** row of the Details panel: X, Y and Z in LDU, as in the file, Enter to move the pivot there as one undo step.
 
 ### The join tool
 
@@ -311,7 +314,7 @@ Press **L**, click **Join** in the tool rail or in the bar over the view, or cho
 
 To see the rings whenever you point at a part, without the tool, choose **Show Connection Points** (**Shift+L**, Search Commands, the right-click menu over empty space, or the row on the **Building** page of Preferences). It is kept as your setting.
 
-**Typing an angle.** A small box at the foot of the viewport shows the dial's angle (for example "Turn 0° Y") whenever parts are selected, in place from the first paint. With the pivot tool on (J), click the box, or just type digits: the status bar says "Type an angle in degrees about Y, Enter to turn, Esc to stop." Type a number, with a minus sign for the other way, and press **Enter** to turn the selection by exactly that angle about the ring you last used (the up axis when you have used none). The turn ignores the angle step, is one undo step, and follows the rules below: lifted off the ground, refused into another part with the overlap check on. **Esc**, or a value that is not a number, turns nothing. Without the pivot tool on, typed digits do nothing. Checked in the window: 30 and -30 degrees turned a plate and a brick, digits without the pivot tool turned nothing, and `abc` turned nothing.
+**Typing an angle.** A small box at the foot of the viewport shows the dial's angle (for example "Turn 0° Y") whenever parts are selected, in place from the first paint. With the Turn Tool on (J), click the box, or just type digits: the status bar says "Type an angle in degrees about Y, Enter to turn, Esc to stop." Type a number, with a minus sign for the other way, and press **Enter** to turn the selection by exactly that angle about the ring you last used (the up axis when you have used none). The turn ignores the angle step, is one undo step, and follows the rules below: lifted off the ground, refused into another part with the overlap check on. **Esc**, or a value that is not a number, turns nothing. Without the Turn Tool on, typed digits do nothing. Checked in the window: 30 and -30 degrees turned a plate and a brick, digits without the Turn Tool turned nothing, and `abc` turned nothing.
 
 Two rules hold for every turn, by key, by pointer or from an agent. A turn never leaves a part below the ground: if it would, the whole turned selection is lifted straight up until it rests on the ground (a brick tipped a quarter turn on its side is raised by the difference). And with the overlap check on, a turn that would push a turning part into a part that does not turn is refused, and while you drag a ring the parts stay at the last free angle, drawn in the warning colour, until the pointer comes back to a free one. Snapping never turns a part and a turn never seats one: a turned part stays where the turn puts it.
 
@@ -726,6 +729,7 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | Ctrl+Shift with an arrow | The same turns and tips by the angle step |
 | A, Shift+A | Next angle step, the step before: 90°, 45°, 22.5°, 15°, 5°, 1° |
 | J | Turn tool: three rings, and a click sets the pivot; J again goes back to one ring |
+| N | Pivot tool: move the point the selection turns around |
 | Shift+J | Reset Pivot: forget the pivot you set |
 | Shift+M | Move Along the Part: move and turn along the part itself, or along the model |
 | L | Join tool: click a connector, then the connector to join it to |
@@ -799,7 +803,7 @@ Commands that have no key of their own are reached through **Search Commands**: 
 | Right button drag, or Alt+left drag | Orbit the camera |
 | Shift+right drag, Alt+Shift+left drag, or middle drag | Pan the camera |
 | Wheel | Zoom towards the pointer (Ctrl makes it faster) |
-| Two finger scroll on a trackpad | Orbit; with Shift, pan |
+| Two finger scroll on a trackpad | Orbit; with Shift, pan. Preferences, Touch and handles, can make it zoom, for a mouse that is taken for a trackpad |
 | Middle click | Centre the view on the point (with the pivot tool on, over a part: set the pivot) |
 | Right click while a part is held | Let go of it |
 | Right click, without dragging | Open the menu for the part under the pointer, or for the view over empty space |

@@ -21,6 +21,7 @@ import { RL } from './ui/rail-strings';
 import { R } from './ui/render-strings';
 import { SC } from './ui/scene-strings';
 import { SM } from './ui/submodel-strings';
+import { TL } from './ui/tool-strings';
 import { TK } from './ui/touch-strings';
 import { UX } from './ui/ux-strings';
 import { W } from './ui/workspace-strings';
@@ -31,7 +32,7 @@ hideBrowserMenu();
 void startLanguage()
   .then(() => {
     for (const s of [
-      S, A, FS, HS, MB, I, LV, P, RL, R, SM, TK,
+      S, A, FS, HS, MB, I, LV, P, RL, R, SM, TK, TL,
       W, PL, DP,
       AN,
       CP,
