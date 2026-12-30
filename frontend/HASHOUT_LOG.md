@@ -2,6 +2,21 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Export asks what for before it asks where · 0.40.0 (issue 51: src/ui/export-actions.ts, src/ui/extra-strings.ts, src/styles/extra.css)
+
+- The system's save window has no room for a choice of size, and a size chosen in Preferences is found by nobody. The kind, the size and quads are one small dialog in front of it, the same on every system; where there is no system window it holds the path too.
+- The notes under the rows keep two lines of height, so changing the kind moves nothing.
+
+## The parts palette can show pictures alone, and Undo · 0.40.0 (issue 51: src/ui/palette/parts-palette.ts, prefs.ts, view-bar.ts, tile.css)
+
+- The buttons lay over small pictures and the names took half of a tile. Each has a switch in the menu at the end of the palette's bar. With the names off the grid is measured again, as it is for another picture size, so no tile is rebuilt.
+- Undo is the palette's own and not Ctrl+Z: hiding a part and favourites are the person's settings and no change of the model, and an undo of the model must not reach into them. It holds the last 50 and forgets them when a list is changed from somewhere else, since going back would drop that change.
+- The button is there from the start and greyed, so nothing in the bar moves when there is something to undo.
+
+## Favourite colours take the rows they need · 0.40.0 (issue 51: src/ui/palette/colour-palette.ts)
+
+- The first section had one row for all three lists. Recent and In this model keep it, because they change while building and the colours below would jump. Favourites change only when the person says so.
+
 ## A typed path asks before it replaces a file · 0.39.1 (src/ui/confirm.ts, src/io/dialog.ts, src/ui/file-actions.ts, export-actions.ts, parts-list-save.ts, favourites-file.ts, picture.ts, render-image.ts, my-panels/files.ts)
 
 - The system's save window asks by itself; the window's own boxes never did. `freePath` shows a box again with what was typed until the name is free, the person agrees, or gives up, which is what the system's window does. Save Picture and Render Image stay open behind the question.

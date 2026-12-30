@@ -2,6 +2,25 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Exports are the size other programs work at, and shaded as the view is · 0.40.0 (issue 51: app/doc/export.py, app/doc/facets.py, app/cmd/commands/export.py)
+
+- The issue measured 2500 times too small for `.glb` and `.obj` and 2.5 times for `.stl`. Both are the same finding: 0.0004 m and 0.4 mm to the LDU, against one unit to the LDU in the files it was compared with. `size` is `scene` or `real`, and scene is the first choice for `.glb` and `.obj`.
+- `.stl` stays in millimetres unless `scene` is asked for. A slicer takes a unit for a millimetre, so the size the issue asks for would print every brick 2.5 times too large. The window shows the choice beside the file kind and keeps it apart for `.stl`.
+- FormShot is sent the real size, as before, since its lights are set in metres. At scene size cameras' near and far limits grow with the model and a lamp's candela with the square, so a render looks the same.
+- Every export was faceted: the mesh cache holds one flat normal a triangle and only the window smoothed them. `facets.py` follows the window's rule (`frontend/src/view/smooth-normals.ts`): an edge line is a crease, and faces that bend by less than 60 degrees are one surface. A change of the rule belongs in both.
+- Smoothing groups exist in `.obj` only. Some programs keep 32 of them, so numbers are given like colours on a map: surfaces that touch never share one while one is free. `.glb` gets shared corners with smooth normals, which is what glTF has for it.
+- Two triangles become a quad when they are flat to each other, share a colour and an edge with no line on it, and make a convex shape. The squarest pairs go first, so a rectangle's own two halves find each other before a neighbour does. glTF and STL know triangles only.
+
+## The LDraw model inside an archive · 0.40.0 (issue 51: app/doc/archive.py, app/doc/files.py)
+
+- `.io` and `.zip` are read as what they are, zip archives, and only the LDraw file in them is taken: `model.ldr` first, then the one nearest the top, then the largest. Nothing is known or assumed about any other file in them.
+- A locked archive is refused in words. FormBlocks has no passwords of other programs and tries none.
+- The document keeps the archive's path with the kind `archive`, so Save opens Save As, as it does for a `.ldr`.
+
+## Favourite colours in a file · 0.40.0 (issue 51: app/cmd/commands/colour_favourites.py)
+
+- A file of its own and not a part of the favourites file: the two are asked for in different places, and an old FormBlocks would refuse a file with a key it does not know. Names are written beside the numbers for whoever reads it, and never read back.
+
 ## Whether files are there, for the window's own path boxes · 0.39.1 (app/routers/exports.py)
 
 - `POST /api/exports/there` answers which of a list of full paths exist. It takes a list because Each Step writes one file per step and one question should cover them. It reads `~` as the save commands do; a relative path is never there, since every save refuses it. The window's key is needed, so an agent cannot ask it what is on the disk.

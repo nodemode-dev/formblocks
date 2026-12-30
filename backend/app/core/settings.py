@@ -191,6 +191,25 @@ CHECKS.update({
     "handle_size": lambda n, v: None if v is None else _percent(n, v, HANDLE_SIZE),
 })
 
+EXPORT_KINDS = ("glb", "obj", "stl")
+EXPORT_SIZES = ("scene", "real")
+DEFAULTS.update({
+    "export_kind": "glb",
+    "export_size": "scene",
+    "export_stl_size": "real",
+    "export_quads": True,
+    "part_buttons": True,
+    "part_names": True,
+})
+CHECKS.update({
+    "export_kind": lambda n, v: _choice(n, v, EXPORT_KINDS),
+    "export_size": lambda n, v: _choice(n, v, EXPORT_SIZES),
+    "export_stl_size": lambda n, v: _choice(n, v, EXPORT_SIZES),
+    "export_quads": _switch,
+    "part_buttons": _switch,
+    "part_names": _switch,
+})
+
 COLUMN_SECTIONS = ("colours", "tabs", "details")
 COLUMN_TABS = ("model", "steps", "parts", "info")
 COLUMN_SIZE_MAX = 4000

@@ -11,6 +11,7 @@ import numpy as np
 from app.mesh.scene import TO_SCENE, placement_to_scene
 
 from . import camera, lights
+from .facets import Facets, facets
 from .model import Model
 
 MAIN_COLOUR = 16
@@ -18,11 +19,16 @@ EDGE_COLOUR = 24
 METRES_PER_LDU = 0.0004
 MM_PER_LDU = 0.4
 FORMATS = ("glb", "obj", "stl")
+SIZES = ("scene", "real")
+FIRST_SIZE = {"glb": "scene", "obj": "scene", "stl": "real"}
+UNITS = {"glb": METRES_PER_LDU, "obj": METRES_PER_LDU, "stl": MM_PER_LDU}
 GLB_MAGIC = 0x46546C67
 JSON_CHUNK = 0x4E4F534A
 BIN_CHUNK = 0x004E4942
 FLOAT = 5126
+COUNTING = 5125
 ARRAY_BUFFER = 34962
+INDEX_BUFFER = 34963
 PLASTIC_ROUGHNESS = 0.35
 FINISHES = {"chrome": (1.0, 0.12), "metal": (0.85, 0.3), "metallic": (0.85, 0.3), "pearl": (0.4, 0.3), "rubber": (0.0, 0.9), "matte": (0.0, 0.8), "glitter": (0.2, 0.35), "speckle": (0.1, 0.45)}
 LIGHT_KINDS = {"point": "point", "spot": "spot", "sun": "directional"}
@@ -62,6 +68,12 @@ class Shape:
     """One part mesh in one colour, split by face colour and sidedness."""
     groups: list[tuple[int, bool, np.ndarray, np.ndarray]]
     triangles: int
+    cut: Facets
+
+
+def unit_of(kind: str, size: str | None = None) -> float:
+    """File units in one LDU: 1 at scene size, else the real size in metres, or in millimetres for STL."""
+    return 1.0 if (size or FIRST_SIZE[kind]) == "scene" else UNITS[kind]
 
 
 def srgb_to_linear(c: float) -> float:
@@ -118,11 +130,19 @@ def flat(items: list, outer: np.ndarray | None = None) -> list[Part]:
 class Builder:
     """Collects part meshes once per part and colour."""
 
-    def __init__(self, mesh_of: Callable[[str], object], look_of: Callable[[int], Look]) -> None:
+    def __init__(self, mesh_of: Callable[[str], object], look_of: Callable[[int], Look], quads: bool = True) -> None:
         self.mesh_of = mesh_of
         self.look_of = look_of
+        self.quads = quads
         self.shapes: dict[tuple[str, int], Shape | None] = {}
+        self.cut: dict[str, Facets] = {}
         self.missing: list[str] = []
+
+    def facets(self, part: str, mesh) -> Facets:
+        key = part.lower()
+        if key not in self.cut:
+            self.cut[key] = facets(np.asarray(mesh.positions), np.asarray(mesh.normals), np.asarray(mesh.colours), np.asarray(mesh.edges).reshape(-1, 3), self.quads)
+        return self.cut[key]
 
     def shape(self, part: str, colour: int) -> Shape | None:
         key = (part.lower(), colour)
@@ -138,7 +158,8 @@ class Builder:
             self.shapes[key] = None
             return None
         positions = np.asarray(mesh.positions, dtype=np.float32).reshape(-1, 3, 3)
-        normals = np.asarray(mesh.normals, dtype=np.float32).reshape(-1, 3, 3)
+        cut = self.facets(part, mesh)
+        normals = cut.corner_normals.reshape(-1, 3, 3)
         codes = np.asarray(mesh.colours, dtype=np.int64).copy()
         codes[(codes == MAIN_COLOUR) | (codes == EDGE_COLOUR)] = colour
         two = np.asarray(mesh.two_sided, dtype=bool) if len(mesh.two_sided) == len(codes) else np.zeros(len(codes), dtype=bool)
@@ -148,7 +169,7 @@ class Builder:
                 pick = (codes == code) & (two == sided)
                 if pick.any():
                     groups.append((int(code), bool(sided), positions[pick].reshape(-1, 3), normals[pick].reshape(-1, 3)))
-        made = Shape(groups, int(len(codes)))
+        made = Shape(groups, int(len(codes)), cut)
         self.shapes[key] = made
         return made
 
@@ -171,10 +192,10 @@ def _quaternion(m: np.ndarray) -> list[float]:
     return [round(v / size, 7) for v in q]
 
 
-def aim(position, focus, up=(0.0, -1.0, 0.0)) -> tuple[list[float], list[float]]:
-    """A glTF node translation (metres) and rotation looking from position to focus, both given in LDraw axes."""
-    p = TO_SCENE @ np.asarray(position, dtype=float) * METRES_PER_LDU
-    f = TO_SCENE @ np.asarray(focus, dtype=float) * METRES_PER_LDU
+def aim(position, focus, up=(0.0, -1.0, 0.0), unit: float = METRES_PER_LDU) -> tuple[list[float], list[float]]:
+    """A glTF node translation (in file units) and rotation looking from position to focus, both given in LDraw axes."""
+    p = TO_SCENE @ np.asarray(position, dtype=float) * unit
+    f = TO_SCENE @ np.asarray(focus, dtype=float) * unit
     u = TO_SCENE @ np.asarray(up, dtype=float)
     back = p - f
     if np.linalg.norm(back) < 1e-9:
@@ -220,6 +241,21 @@ class Glb:
         self.accessors.append(accessor)
         return len(self.accessors) - 1
 
+    def add_index(self, array: np.ndarray) -> int:
+        data = np.ascontiguousarray(array, dtype=np.uint32).tobytes()
+        while len(self.blob) % 4:
+            self.blob.append(0)
+        self.views.append({"buffer": 0, "byteOffset": len(self.blob), "byteLength": len(data), "target": INDEX_BUFFER})
+        self.blob.extend(data)
+        self.accessors.append({"bufferView": len(self.views) - 1, "componentType": COUNTING, "count": int(len(array)), "type": "SCALAR"})
+        return len(self.accessors) - 1
+
+    def add_surface(self, pos: np.ndarray, nor: np.ndarray) -> dict:
+        """Corners with the same place and normal are written once, so a program that reads the file gets joined surfaces."""
+        keys = np.round(np.column_stack([pos * 100, nor * 1000])).astype(np.int64)
+        _, first, inverse = np.unique(keys, axis=0, return_index=True, return_inverse=True)
+        return {"attributes": {"POSITION": self.add(pos[first], bounds=True), "NORMAL": self.add(nor[first])}, "indices": self.add_index(inverse.reshape(-1))}
+
 
 def material_of(look: Look, sided: bool, glow: float = 0.0) -> dict:
     metal, rough = FINISHES.get((look.finish or "").lower(), (0.0, PLASTIC_ROUGHNESS))
@@ -237,7 +273,10 @@ def material_of(look: Look, sided: bool, glow: float = 0.0) -> dict:
     return out
 
 
-def write_glb(model: Model, builder: Builder, title: str, version: str) -> tuple[bytes, dict]:
+def write_glb(model: Model, builder: Builder, title: str, version: str, size: str | None = None) -> tuple[bytes, dict]:
+    unit = unit_of("glb", size)
+    grown = unit / METRES_PER_LDU
+    near, far = round(0.001 * grown, 6), round(100.0 * grown, 6)
     glb = Glb()
     meshes: list[dict] = []
     mesh_index: dict[tuple[str, int, float], int | None] = {}
@@ -261,8 +300,8 @@ def write_glb(model: Model, builder: Builder, title: str, version: str) -> tuple
                 mesh_index[key] = None
             else:
                 if key[:2] not in corners:
-                    corners[key[:2]] = [{"POSITION": glb.add(pos, bounds=True), "NORMAL": glb.add(nor)} for _code, _sided, pos, nor in shape.groups]
-                prims = [{"attributes": at, "material": material(code, sided, glow)} for at, (code, sided, _pos, _nor) in zip(corners[key[:2]], shape.groups)]
+                    corners[key[:2]] = [glb.add_surface(pos, nor) for _code, _sided, pos, nor in shape.groups]
+                prims = [at | {"material": material(code, sided, glow)} for at, (code, sided, _pos, _nor) in zip(corners[key[:2]], shape.groups)]
                 meshes.append({"name": "%s %s" % (part, builder.look_of(colour).name), "primitives": prims})
                 mesh_index[key] = len(meshes) - 1
         return mesh_index[key]
@@ -286,18 +325,18 @@ def write_glb(model: Model, builder: Builder, title: str, version: str) -> tuple
         return len(nodes) - 1
 
     root_children = [node(item) for item in tree(model, model.main)]
-    nodes.append({"name": title, "scale": [METRES_PER_LDU] * 3, "children": root_children})
+    nodes.append({"name": title, "children": root_children} | ({} if unit == 1.0 else {"scale": [unit] * 3}))
     scene_nodes = [len(nodes) - 1]
     cams = []
     for cam in cameras_of(model):
-        translation, rotation = aim(cam["position"], cam["focus"], cam.get("up", (0.0, -1.0, 0.0)))
+        translation, rotation = aim(cam["position"], cam["focus"], cam.get("up", (0.0, -1.0, 0.0)), unit)
         fov = math.radians(float(cam.get("fov", 30.0)))
         wide = camera.ratio_of(cam)
         if str(cam.get("projection", "perspective")).lower() == "orthographic":
-            reach = float(np.linalg.norm(np.asarray(cam["position"]) - np.asarray(cam["focus"]))) * METRES_PER_LDU * math.tan(fov / 2)
-            cams.append({"name": cam["name"], "type": "orthographic", "orthographic": {"xmag": round(reach * (wide or 1.0), 6), "ymag": round(reach, 6), "znear": 0.001, "zfar": 100.0}})
+            reach = float(np.linalg.norm(np.asarray(cam["position"]) - np.asarray(cam["focus"]))) * unit * math.tan(fov / 2)
+            cams.append({"name": cam["name"], "type": "orthographic", "orthographic": {"xmag": round(reach * (wide or 1.0), 6), "ymag": round(reach, 6), "znear": near, "zfar": far}})
         else:
-            cams.append({"name": cam["name"], "type": "perspective", "perspective": ({"aspectRatio": round(wide, 6)} if wide else {}) | {"yfov": round(fov, 6), "znear": 0.001, "zfar": 100.0}})
+            cams.append({"name": cam["name"], "type": "perspective", "perspective": ({"aspectRatio": round(wide, 6)} if wide else {}) | {"yfov": round(fov, 6), "znear": near, "zfar": far}})
         nodes.append({"name": cam["name"], "camera": len(cams) - 1, "translation": translation, "rotation": rotation})
         scene_nodes.append(len(nodes) - 1)
     lamps = []
@@ -307,15 +346,17 @@ def write_glb(model: Model, builder: Builder, title: str, version: str) -> tuple
         if kind == "spot":
             outer = math.radians(float(light.get("angle", 45.0)) / 2)
             made["spot"] = {"innerConeAngle": round(outer * lights.core_of(light), 6), "outerConeAngle": round(outer, 6)}
-        if kind != "directional" and light["range"] > 0:
-            made["range"] = max(round(light["range"] * METRES_PER_LDU, 6), 1e-6)
+        if kind != "directional":
+            made["intensity"] *= grown * grown
+            if light["range"] > 0:
+                made["range"] = max(round(light["range"] * unit, 6), 1e-6)
         lamps.append(made)
-        translation, rotation = aim(light["position"], light.get("target", (0.0, 0.0, 0.0)))
+        translation, rotation = aim(light["position"], light.get("target", (0.0, 0.0, 0.0)), unit=unit)
         nodes.append({"name": made["name"], "extensions": {"KHR_lights_punctual": {"light": len(lamps) - 1}}, "translation": translation, "rotation": rotation})
         scene_nodes.append(len(nodes) - 1)
     counts["vertices"] = counts["triangles"] * 3
     doc: dict = {
-        "asset": {"version": "2.0", "generator": "FormBlocks %s" % version, "extras": {"title": title, "units": "m", "ldu_m": METRES_PER_LDU}},
+        "asset": {"version": "2.0", "generator": "FormBlocks %s" % version, "extras": {"title": title, "units": "ldu" if unit == 1.0 else "m", "ldu_m": METRES_PER_LDU}},
         "scene": 0,
         "scenes": [{"name": title, "nodes": scene_nodes}],
         "nodes": nodes,
@@ -363,28 +404,43 @@ def _mtl(code: int, lit: int) -> str:
     return "c%d_glow%d" % (code, lit) if lit else "c%d" % code
 
 
-def write_obj(model: Model, builder: Builder, title: str, version: str, mtl_name: str) -> tuple[bytes, bytes, dict]:
-    lines = ["# %s, written by FormBlocks %s" % (title, version), "# units: metres, +Y up", "mtllib %s" % mtl_name]
+def write_obj(model: Model, builder: Builder, title: str, version: str, mtl_name: str, size: str | None = None) -> tuple[bytes, bytes, dict]:
+    unit = unit_of("obj", size)
+    lines = ["# %s, written by FormBlocks %s" % (title, version), "# units: %s, +Y up" % ("LDraw units" if unit == 1.0 else "metres"), "mtllib %s" % mtl_name]
     used: dict[tuple[int, int], Look] = {}
-    vertex = 1
-    counts = {"parts": 0, "triangles": 0}
-    last = None
-    for item, code, _sided, pos, nor in _placed(builder, model):
-        if item is not last:
-            counts["parts"] += 1
-            lines.append("o %s_%d" % (item.part.rsplit(".", 1)[0], counts["parts"]))
-            last = item
+    vertex = shade = 1
+    counts = {"parts": 0, "triangles": 0, "quads": 0}
+    for item in flat(tree(model, model.main)):
+        shape = builder.shape(item.part, item.colour)
+        if shape is None:
+            continue
+        cut = shape.cut
+        counts["parts"] += 1
+        lines.append("o %s_%d" % (item.part.rsplit(".", 1)[0], counts["parts"]))
+        rot = item.matrix[:3, :3]
+        turned = -1 if np.linalg.det(rot) < 0 else 1
+        normals = cut.normals @ np.linalg.pinv(rot)
+        length = np.linalg.norm(normals, axis=1, keepdims=True)
+        length[length == 0] = 1
+        lines.extend("v %.6f %.6f %.6f" % tuple(v) for v in (cut.points @ rot.T + item.matrix[:3, 3]) * unit)
+        lines.extend("vn %.4f %.4f %.4f" % tuple(n) for n in normals / length)
         lit = round(item.glow * 100)
-        used.setdefault((code, lit), builder.look_of(code))
-        lines.append("usemtl %s" % _mtl(code, lit))
-        metres = pos * METRES_PER_LDU
-        lines.extend("v %.6f %.6f %.6f" % tuple(v) for v in metres)
-        lines.extend("vn %.4f %.4f %.4f" % tuple(n) for n in nor)
-        for t in range(len(pos) // 3):
-            a = vertex + t * 3
-            lines.append("f %d//%d %d//%d %d//%d" % (a, a, a + 1, a + 1, a + 2, a + 2))
-        vertex += len(pos)
-        counts["triangles"] += len(pos) // 3
+        codes = [item.colour if c in (MAIN_COLOUR, EDGE_COLOUR) else c for c in cut.colours]
+        now = group = None
+        for at in sorted(range(len(cut.faces)), key=lambda i: (codes[i], cut.groups[i])):
+            if codes[at] != now:
+                now = codes[at]
+                used.setdefault((now, lit), builder.look_of(now))
+                lines.append("usemtl %s" % _mtl(now, lit))
+            if cut.groups[at] != group:
+                group = cut.groups[at]
+                lines.append("s %d" % group)
+            corners, shades = cut.faces[at]
+            lines.append("f " + " ".join("%d//%d" % (vertex + a, shade + b) for a, b in list(zip(corners, shades))[::turned]))
+            counts["quads"] += len(corners) == 4
+        vertex += len(cut.points)
+        shade += len(cut.normals)
+        counts["triangles"] += shape.triangles
     mtl = ["# materials for %s" % title]
     for (code, lit), look in sorted(used.items(), key=lambda row: row[0]):
         metal, rough = FINISHES.get((look.finish or "").lower(), (0.0, PLASTIC_ROUGHNESS))
@@ -395,14 +451,15 @@ def write_obj(model: Model, builder: Builder, title: str, version: str, mtl_name
     return ("\n".join(lines) + "\n").encode("utf-8"), ("\n".join(mtl) + "\n").encode("utf-8"), counts
 
 
-def write_stl(model: Model, builder: Builder, title: str) -> tuple[bytes, dict]:
-    """Binary STL in millimetres with +Z up, as slicers expect."""
+def write_stl(model: Model, builder: Builder, title: str, size: str | None = None) -> tuple[bytes, dict]:
+    """Binary STL with +Z up: in millimetres, as slicers expect, or one unit to the LDU at scene size."""
+    unit = unit_of("stl", size)
     chunks = []
     count = parts = 0
     for _item, _code, _sided, pos, _nor in _placed(builder, model):
         parts += 1
-        mm = pos * MM_PER_LDU
-        zup = np.column_stack([mm[:, 0], -mm[:, 2], mm[:, 1]]).astype(np.float32).reshape(-1, 3, 3)
+        sized = pos * unit
+        zup = np.column_stack([sized[:, 0], -sized[:, 2], sized[:, 1]]).astype(np.float32).reshape(-1, 3, 3)
         normal = np.cross(zup[:, 1] - zup[:, 0], zup[:, 2] - zup[:, 0])
         size = np.linalg.norm(normal, axis=1, keepdims=True)
         size[size == 0] = 1
@@ -411,5 +468,5 @@ def write_stl(model: Model, builder: Builder, title: str) -> tuple[bytes, dict]:
         record["n"], record["v"] = normal, zup
         chunks.append(record.tobytes())
         count += len(zup)
-    head = ("FormBlocks STL, millimetres, +Z up: " + title).encode("ascii", "replace")[:80].ljust(80, b" ")
+    head = ("FormBlocks STL, %s, +Z up: " % ("LDraw units" if unit == 1.0 else "millimetres") + title).encode("ascii", "replace")[:80].ljust(80, b" ")
     return head + struct.pack("<I", count) + b"".join(chunks), {"parts": parts, "triangles": count}

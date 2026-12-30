@@ -8,7 +8,7 @@ ENDINGS = {".glb": "glb", ".obj": "obj", ".stl": "stl"}
 QUALITIES = ("low", "standard", "high")
 
 
-def _builder(quality: str | None):
+def _builder(quality: str | None, quads: bool = True):
     from app.mesh.flatten import part_mesh
     from app.services import library_host
 
@@ -25,23 +25,23 @@ def _builder(quality: str | None):
         c = table.describe(code)
         return Look(code, c.label, export.hex_rgb(c.value), max(0.0, min(1.0, c.alpha / 255)), c.material or c.finish or "", export.colour_glow(c.luminance))
 
-    return Builder(lambda name: part_mesh(held, name, chosen), look_of)
+    return Builder(lambda name: part_mesh(held, name, chosen), look_of, quads)
 
 
 def _title(doc) -> str:
     return views.title_of(doc.model.submodel(doc.model.main)) or doc.model.name_of(doc.model.main)
 
 
-def build(doc, kind: str, quality=None, mtl_name: str = "model.mtl"):
-    builder = _builder(quality)
+def build(doc, kind: str, quality=None, mtl_name: str = "model.mtl", size=None, quads=True):
+    builder = _builder(quality, quads and kind == "obj")
     title = _title(doc)
     if kind == "glb":
-        data, counts = export.write_glb(doc.model, builder, title, __version__)
+        data, counts = export.write_glb(doc.model, builder, title, __version__, size)
         extra = None
     elif kind == "obj":
-        data, extra, counts = export.write_obj(doc.model, builder, title, __version__, mtl_name)
+        data, extra, counts = export.write_obj(doc.model, builder, title, __version__, mtl_name, size)
     else:
-        data, counts = export.write_stl(doc.model, builder, title)
+        data, counts = export.write_stl(doc.model, builder, title, size)
         extra = None
     counts["missing"] = builder.missing
     if not counts["triangles"]:
@@ -61,19 +61,21 @@ def _kind(path: str):
 @command(
     "model.export",
     "Export Model",
-    "Write the whole model as a 3D file for other programs: .glb (glTF binary: submodels as nested nodes, one material per LDraw colour with transparency and finish, saved views and step cameras as cameras, the model's lights that are on, metres, +Y up), .obj with a .mtl beside it (metres, +Y up), or .stl (binary, millimetres, +Z up, for printing). Hidden parts are left out.",
+    "Write the whole model as a 3D file for other programs: .glb (glTF binary: submodels as nested nodes, one material per LDraw colour with transparency and finish, saved views and step cameras as cameras, the model's lights that are on, +Y up), .obj with a .mtl beside it (smoothing groups, shared corners, quads, +Y up), or .stl (binary, +Z up, for printing). At scene size one file unit is one LDraw unit, a brick 20 units wide, which other 3D programs show at a workable size; at real size a .glb and .obj are in metres and a .stl in millimetres. Hidden parts are left out.",
     params=(
         Param("path", "string", "The full path to write, ending in .glb, .obj or .stl.", True, 4096),
         Param("quality", "string", "low, standard or high curve detail; the library setting when left out.", False, 10),
+        Param("size", "string", "scene (one file unit for each LDraw unit) or real (metres, and millimetres for .stl); when left out scene for .glb and .obj, and real for .stl so it prints at its size.", False, 10),
+        Param("quads", "boolean", "Join the two triangles of a flat four-sided face into one quad in a .obj; true when left out.", False),
     ),
     kind="file",
 )
-def model_export(doc, path: str, quality=None) -> dict:
+def model_export(doc, path: str, quality=None, size=None, quads=None) -> dict:
     target, kind = _kind(path)
     mtl = target.with_suffix(".mtl")
-    data, extra, counts = build(doc, kind, quality, mtl.name)
+    data, extra, counts = build(doc, kind, quality, mtl.name, size, quads is not False)
     files.write(target, data)
-    out = {"written": str(target), "format": kind, "bytes": len(data)} | counts
+    out = {"written": str(target), "format": kind, "size": size or export.FIRST_SIZE[kind], "bytes": len(data)} | counts
     if extra is not None:
         files.write(mtl, extra)
         out["materials"] = str(mtl)
@@ -81,10 +83,12 @@ def model_export(doc, path: str, quality=None) -> dict:
 
 
 @precheck("model.export")
-def model_export_first(doc, path: str, quality=None) -> None:
+def model_export_first(doc, path: str, quality=None, size=None, quads=None) -> None:
     _kind(path)
     if quality is not None and quality not in QUALITIES:
         raise CommandError("quality is low, standard or high, not %s." % quality)
+    if size is not None and size not in export.SIZES:
+        raise CommandError("size is scene or real, not %s." % size)
 
 
 def _send(doc, open_app: bool) -> dict:
@@ -93,7 +97,7 @@ def _send(doc, open_app: bool) -> dict:
 
     if config.is_mobile():
         raise CommandError(config.not_on_android("Sending to FormShot"))
-    data, _extra, counts = build(doc, "glb")
+    data, _extra, counts = build(doc, "glb", size="real")
     name = _title(doc)
     key = doc.file or doc.model.name_of(doc.model.main)
     try:

@@ -7,6 +7,7 @@ import { AR } from './ui/arrange/strings';
 import { DP } from './ui/dock-panels/strings';
 import { FS } from './ui/favourites-strings';
 import { FD } from './ui/formdesign-strings';
+import { XT } from './ui/extra-strings';
 import { GD } from './ui/guide-strings';
 import { HS } from './ui/hide-strings';
 import { MN } from './ui/manual-strings';
@@ -43,6 +44,7 @@ void startLanguage()
       GD,
       UX,
       AR,
+      XT,
       WORDS, STRINGS,
     ]) translateStrings(s);
   })
