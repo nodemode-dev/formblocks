@@ -52,6 +52,8 @@ Press **?** in the app to see the keys; hold it to look, and let go to close. On
 | A, Shift+A | Next, previous angle step |
 | J, N, Shift+J | Turn tool; Pivot Tool; Reset Pivot |
 | L, Shift+L | Join tool; Show Connection Points |
+| Alt+L | Align Hinges |
+| Alt+F | Flexible Parts |
 | M | Move tool |
 | Shift+M | Move and turn along the part or along the model |
 | Arrows | Nudge left, right, away and closer |

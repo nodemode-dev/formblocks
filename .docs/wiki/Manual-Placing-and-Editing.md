@@ -121,6 +121,20 @@ A box drawn to the right takes parts that are wholly inside; one drawn to the le
 2. Clicks and boxes now go past them. Other parts still stand on them and join them.
 3. Press **Shift+U**, or **Unfreeze All** at the top of the view, when you are done. For one part, right-click it and choose **Unfreeze This Part**.
 
+## Closing a linkage
+
+Build the arms on their pins and hinges first. Then press **Alt+L** (**Align Hinges**), click a connector at the loose end and the connector it should meet. The joints between them turn until the two meet. Left and Right show the other ways it can fold.
+
+## Hoses, ropes, bands, belts and chains
+
+Press **Alt+F** or **Flexible Parts** in the tool rail.
+
+- **A hose, axle, string or rope:** select the two parts it should join, or nothing, and press its name. Drag its points in the view. An end let go over a pin hole or a stud joins there. A click on the line adds a point.
+- **A rubber band, belt, chain or tread:** select the wheels in the order the loop goes round them, then press its name. A chain needs a link: type its part number. It always gets a whole number of links, and the rest hangs as **Slack**.
+- **A part along a curve:** type its number and press **Repeat a Part**.
+
+Select one later and the same points and settings come back. A flexible part does not follow when you move the parts it joins: move its points too.
+
 ## Copying, colouring, deleting, hiding
 
 - **Copy:** Ctrl+D holds copies under the pointer. Ctrl+Shift+D makes them on the spot. Ctrl+C and Ctrl+V work too, also between models.

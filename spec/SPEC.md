@@ -246,6 +246,8 @@ Decided in 0.35.0. [our own design]
 
 - `./formblocks cli parts search "brick 2 x 4"` prints the ranked list as JSON, the same answer as `parts.search`; with `--lines` it prints part number, description and category, one per line, separated by tabs. `--json` is accepted and changes nothing. [our own design]
 
+- Decided in 0.40.0 (issue 51), a calmer palette: the pictures' buttons (star, pin, hide) and their numbers and names are each a switch of the person's, in the palette's menu, and both are on at first. Undo in the palette's bar takes back hiding, showing again, starring and unstarring, last first; it is not the model's undo, because none of these change the model. [our own design]
+
 ## 3. The colour palette
 
 ### 3.1 What the person sees
@@ -289,6 +291,8 @@ Decided in 0.35.0. [our own design]
 
 - Colours are named on the command line by LDraw number or by name, so `--colour 4` and `--colour Red` are the same. [S3; our own design]
 
+- Decided in 0.40.0 (issue 51), favourite colours: they take as many rows as they fill, and `colours.favourites_export` and `colours.favourites_import` write and read them as a small `.json` of colour codes. Importing adds what is missing and keeps the order of what is there. [our own design]
+
 ## 4. Placing a part
 
 ### 4.1 Pick
@@ -328,6 +332,8 @@ Decided in 0.35.0. [our own design]
 - When the pointer points at the sky, the ghost stays where it last was. [our own design]
 - A part with no connectors at all (for example a sticker) is placed on surfaces and the ground by the grid only. [our own design]
 - Picking a part that is missing from the library is refused with a message; this can happen only from a stale favourite or the command line. [our own design]
+
+- Decided in 0.40.0 (issue 51), turning in the hand: while a part is held or dragged from a list, the plain arrow keys turn it by a quarter turn, Left and Right about the vertical and Up and Down about the left to right axis. A part is carried from a list by FormBlocks' own code and not by the browser's drag, because a browser sends no keys to the page during its own. [issue 51; our own design]
 
 ### 4.5 Commands
 
@@ -452,6 +458,33 @@ Decided in 0.35.0. [our own design]
 - A chain repeats one relative pose: the first link is joined to the part as `part.place_joined` would join it, the optional bend turns it about the joint's axis through the joint, and every later link takes the same pose relative to the one before. The connector pair is the person's choice from `build.chain_pairs`, the farthest-apart pair when none is chosen. [our own design]
 - A wall's courses are a stud-to-anti-stud rise apart. Running bond shifts the odd courses half a brick and leaves them a brick shorter, so the ends are ragged rather than filled with other parts. The start point is the bottom of the lowest course. [our own design]
 - Check reports `model.connections`: joins between placements of the submodel being edited, the groups they make (largest first), and floating parts. A floating part is in a group none of whose parts stands on the ground, or, when nothing stands on the ground, in any group but the largest. A part stands on the ground when its box's bottom is within 0.6 LDU of y 0. [our own design]
+
+### 5.6c Align Hinges (decided in 0.40.0, issue 52)
+
+- Alt+L, or Align Hinges, closes a linkage: the person picks a connector at the loose end and the connector it should meet, and the joints between the two parts turn until they do. It is the join tool with other rules, so it previews, tells the ways and takes Left and Right as that does. [issue 52; our own design]
+- What is held rigidly is one piece: every join except a hinge, a pin or axle that turns, a clip on a bar and a ball, and two such joints between the same parts on different lines. The shortest row of joints from one part to the other turns; whatever hangs on a piece goes with it, and no joint is taken apart. [our own design]
+- The piece of the row with the most parts stays where it is, or the one built first. [our own design]
+- It is refused, with nothing moved, when nothing between the two can turn, when the ends cannot reach (the answer says how near they come), when they would face the wrong way, when a turning piece already closes a loop, and, with the overlap check on, when a part would cut into another. A hinge's limits are not known and not kept. [our own design]
+- Commands: `part.hinge_align` changes the model in one undo step; `part.hinge_align_fit` answers the same places for the preview. Up to six ways are answered, the one that moves least first. [our own design]
+
+### 5.6d Flexible parts (decided in 0.40.0, issue 52)
+
+- A flexible part is a recipe: a path and what is drawn along it. FormBlocks makes the shape from the recipe, and the person changes the recipe, never the shape. Ten kinds: hose, ribbed hose, flexible axle, string, rope and an outline of the person's own along a curve; rubber band, flat belt and chain round wheels; any part or submodel repeated along a curve. [issue 52; our own design]
+- A curve goes through 2 to 64 points. Between two points it is a cubic with a handle at each end. A handle the person did not touch is worked out from the points on both sides, a third of the way to each. Tension shortens every handle, to a straight line at the most. A point can twist the shape about itself, and the shape turns no more than that along the way. A curve may be closed. [our own design]
+- Length kept: the handles grow or shrink together until the curve is that long. With Hang the spans are catenaries that share the length by their distance. A length shorter than the way through the points is refused with the least that would do. [our own design]
+- A loop is laid tight round 1 to 32 circles in one plane, in the order given. Each is passed on the inside or on the other side, so a crossed belt and an outside roller are the same thing. A wheel a tight loop does not touch is left out. Where a loop crosses itself, one run goes over the other by its own thickness. Slack lets one run hang, the top one unless the person says the bottom or all. [our own design]
+- A wheel is taken from a round part: its middle, the axis it is round about, and half its width; for a gear, 1.25 LDU for each tooth of its name, since a chain lies between the teeth. [our own design]
+- A chain's links are straight and all one pitch. The least number that goes round is found, a count that is too small is refused with that number, and what is left over becomes slack until the last joint meets the first. The pitch and the way a link lies come from two of its own connectors that mate with each other, else from its size; both can be set. [our own design]
+- Links and repeated parts are ordinary placements in a submodel, so the parts list, steps and exports see them. Laying them again replaces what is in that submodel. A smooth shape is one placement of a part FormBlocks makes, named `fbflex-` and sixteen hexadecimal digits of its recipe's digest; it is in no palette or search, and its description is its kind and length in studs. [our own design]
+- In the window: a panel (Alt+F) and, while one flexible part is the whole selection, its points, handles or wheels over the view. A drag shows the new middle line; the shape is made when it ends. A point let go over a connector within 16 LDU joins it, and an end takes its direction. A click on a curve's line adds a point. [our own design]
+- It does not follow parts that are moved later, and the overlap check treats it as any part. [our own design]
+
+| Id | Window | Kind |
+| --- | --- | --- |
+| `flex.make` (kind, colour, ids, points or wheels, the kind's sizes) | Flexible Parts, Make | changes the model |
+| `flex.set` (id, whatever changes; ids for other wheels) | the panel's fields | changes the model |
+| `flex.point`, `flex.point_add`, `flex.point_remove` (id, index) | points, handles and wheels in the view | changes the model |
+| `flex.get`, `flex.plan`, `flex.point_fit` | previews | reads only |
 
 ### 5.7 Commands
 
@@ -791,6 +824,8 @@ Decided in 0.35.0. [our own design]
 - Empty steps are kept, shown as empty, and saved. [our own design]
 - A part the person has hidden stays hidden whatever step is shown (section 9.4). [our own design]
 
+- Decided in 0.40.0 (issue 51), the Steps tab under a finger: on a touch screen it has Move Up and Move Down for the highlighted step or part, which are Alt+Up and Alt+Down, and a plus and a minus that make every following tap on a part or step join or leave the selection until pressed again. [issue 51; our own design]
+
 ### 11.6 Commands
 
 | Id | Window | Kind |
@@ -918,6 +953,9 @@ Decided in 0.35.0. [our own design]
 - "Insert LDraw model" brings another LDraw file into the open model as a new submodel and places one use of it as a ghost. [our own design]
 - Lines FormBlocks does not use (comments, meta commands it does not know, and loose lines, triangles and quads in a model) are kept with the step they were in and written back in the same place. [S1; our own design]
 - A model opened and saved without changes keeps the same number of placements, and each keeps its part, colour, position and rotation exactly. [our own design]
+
+- Decided in 0.40.0 (issue 51), a model in an archive: Open and Insert take a `.io` or `.zip` and read the LDraw model text in it, the file an LDraw program would call the model, and nothing else. An archive that is locked, damaged or holds no such text is refused in one sentence. It is never written: the model has no file of its own until it is saved. [issue 51; our own design]
+- Decided in 0.40.0 (issue 51), sizes for other programs: `model.export` takes `size`, `scene` (one file unit for one LDU) or `real` (metres in `.glb` and `.obj`, millimetres in `.stl`). Left out, it is scene for `.glb` and `.obj` and real for `.stl`, so prints keep their size. Shared corners are written once, with the normals the view draws; `.obj` has smoothing groups and, with `quads`, one quad for two triangles of a flat face. [issue 51; our own design]
 
 ### 14.4 Recent files
 
@@ -1052,6 +1090,8 @@ Decided in 0.35.0. [our own design]
 - Corrected in 0.22.0, one look for a chosen option: the parts palette's list tabs and the colour palette's Recent, In this model and Starred now mark the chosen one as every other choice row does (the accent tint and line of the Display panel, Build Tools and the step strip), and every floating panel closes with the same close icon. [our own design]
 - With the edge lines off, an Outline highlight would show nothing, so the window tints the selection instead until edges come back. Pictures follow the style, the lighting and the highlight; their background stays their own `background`. [our own design]
 
+- Decided in 0.40.0 (issue 51), the lines' thickness: `edge_width`, 100 to 800 percent of the thin line, in the Display panel and on the 3D space page. Saved pictures follow it; a building manual's lines have their own thickness in points (19.5d). The orthographic camera stands back far enough for the ground at the lower edge of the view, so nothing in front is cut off. [issue 51; our own design]
+
 ### 15.6c Step cameras (decided in 0.9.0)
 
 - A step may have a camera of its own: Set Step Camera (Shift+C) keeps the camera as it is for the step shown, and `step.camera_set` does the same or takes a position and focus. Showing that step, by the step strip, the Steps tab, a key or `step.goto`, moves the camera there; a step without one leaves the camera where it is. `step.camera_clear` takes it away. Both are changes to the model, one undo step each. [our own design]
@@ -1100,6 +1140,8 @@ Decided in 0.35.0. [our own design]
 - A model keeps how it is lit: `studio` (the built-in studio light on), `ambient` (0 to 200 percent), `exposure` (-3 to 3, each 1 doubling or halving the light), `shadows` (`off`, `low`, `medium`, `high`), `background` for pictures (`display`, `studio`, `sky`, `dark`, `white`) and `lights` (the model's own lights are in use). At first: true, 100, 0, off, display, which draws exactly as before 0.33.0. [our own design]
 - A model with lights made before 0.33.0 opens with `lights` false, because nothing drew them then, so it looks unchanged; changing one of its lights, adding one or `scene.set` with `lights` true puts them to use. They are exported either way. [our own design]
 - `scene.get` and `scene.state` read; `scene.state` answers the lights, the cameras and the settings in one go. `scene.set` changes only what is given, one undo step. The live message `scene` tells the window that any of the three changed, by a command, undo, redo, or another model coming to the front. [our own design]
+
+- Decided in 0.40.0 (issue 51), a beam in the air: a spot has `beam`, 0 to 1, shown as Beam in the air, 0 to 100 percent. The 3D view draws the cone with no shadows in it; Render Image follows the light through the air, so parts throw shadows, for the first eight such lights. [issue 51; our own design]
 
 ### 15.7b Drawing the lights and looking through a camera (decided in 0.33.0)
 
@@ -1454,6 +1496,14 @@ Where this section and 19.5 to 19.5b differ, this section holds. [our own design
 | `manual.look_set` (style, values, title, reset) | the Manual workspace's right panel; moving or sizing on the page, Every step | changes the manual's look in the model |
 | `manual.make` (adds angle, flat), `manual.style_save` (adds view, angle, flat, auto_details, margin, corner, layout) | Make Building Manual, Customise | writes files |
 
+### 19.5d Parts and arrows by hand on a page (Decided in 0.40.0, issue 51)
+
+- On a step's picture, and on the pictures of a submodel's own page, single parts can be moved, outlined in a colour, left out, or shown alone. The model does not change; a manual made again keeps it. A part dragged nearly along one of the model's axes holds to that axis, unless Alt is held, and gets an arrow to its place unless that is switched off. [issue 51; our own design]
+- Arrows of the person's own stand in the picture's space and turn with its view. The automatic arrows of a step can be taken over: they become the person's own arrows, to move or remove each, and can be given back. [issue 51; our own design]
+- Each step turns and tilts by itself (`manual.step_view`), and one page holds 1 to 6 steps by its own number (`manual.page_steps`), whatever the other pages hold. The pictures' edge lines are 0 to 4 points thick. [issue 51; our own design]
+- What a deleted part had goes with it. Undo takes back each change as one step. [our own design]
+- Commands: `manual.part_move`, `manual.part_places`, `manual.part_mark`, `manual.part_hide`, `manual.arrow_add`, `manual.arrow_set`, `manual.arrow_remove`, `manual.arrows_own` and `manual.page_steps`. [our own design]
+
 ### 19.6 Play Build (0.18.0)
 
 - Play Build (Shift+P, the View group of the command palette) animates the build of the submodel being edited without changing it. Parts arrive in building order: by step, then in the order they were placed. A bar above the step strip holds the kind, play and pause, start again, a scrubber, the time, speed (0.25 to 4 times), loop, Record and close; it is built once, and its text changes in place within reserved widths. Esc, the close button, `play.stop` or any change to the model ends it and the view returns as it was. [our own design]
@@ -1512,6 +1562,14 @@ Where this section and 19.5 to 19.5b differ, this section holds. [our own design
 | `path.reverse`, `path.remove` | path | changes the model |
 
 `play.start`, `play.frame` and `play.frames` take `animation`, a saved animation's name or id, instead of `kind`; `manual.make`'s `animation` takes either. [our own design]
+
+### 19.8a Movement (Decided in 0.40.0, issue 52)
+
+- An animation may hold movements beside its clips and camera moves: a set of parts, the point they turn about, and keys, each with a time, a shift in LDU, a turn about an axis in degrees, and how it gets there from the key before: linear, in, out, in-out, hold, bounce, spring or back. A turn may go past a full turn. A movement is played on top of whatever the clips do to the same parts. [issue 52; our own design]
+- Recording: `anim.record_start` remembers where every part stands. The person moves parts with any tool, and `anim.record_key` keeps each part that moved since the last key as a key at a time; parts that moved alike are one movement. `anim.record_stop` puts the model back. Undo works while recording. [issue 52; our own design]
+- One gear does not turn another, and no joint is kept while a movement plays: each part does what its keys say. [our own design]
+- A ready-made animation keeps no movements, because they belong to a model's parts. A deleted part leaves its movements, and a movement without parts goes. [our own design]
+- Commands: `anim.record_state`, `anim.record_start`, `anim.record_key`, `anim.record_stop`, `anim.move_key` (a key without recording) and `anim.move_remove`. [our own design]
 
 ### 19.9 The Animate workspace (Decided in 0.32.0)
 

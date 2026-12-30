@@ -114,6 +114,17 @@ Sizes are wide, tall and square, so you can make one for a phone screen too.
 
 Click a clip first, so the keys reach it.
 
+## Move and turn parts yourself
+
+For stop motion, gears, linkages and machines, open the **Movement** panel.
+
+1. Press **Record Movement**.
+2. Move or turn parts in the view.
+3. Press **Add Key**. The time goes on by itself, so move the parts again and add the next key.
+4. Press **Finish**. The model goes back to how it was, and the animation keeps the movement.
+
+The keys stand in the **Movement** lane of the timeline. Drag one to change its time, or choose it to type how far its parts move and turn. **Jumps** gives the look of stop motion. One gear does not turn another by itself: give each its own turn.
+
 ## Good to know
 
 - Animations are saved in your model file. Other LDraw programs ignore them.

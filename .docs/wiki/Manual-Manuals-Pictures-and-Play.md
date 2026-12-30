@@ -47,7 +47,7 @@ Press **Manual** at the top · see [[Manual-Building-Manuals]].
 
 | File | Good for |
 |---|---|
-| `.glb` | Most 3D programs. Keeps colours, submodels, cameras and lights, at real size |
+| `.glb` | Most 3D programs. Keeps colours, submodels, cameras and lights. **Size** is Scene, right for most programs, or Real |
 | `.obj` | Older 3D programs. A second file, `.mtl`, holds the colours |
 | `.stl` | 3D printing, in millimetres. Has no colours |
 
