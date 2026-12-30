@@ -2,20 +2,28 @@ from __future__ import annotations
 
 import json
 import math
+import re
 
 from app.ldraw.formblocks import SceneLine
 
-from . import lights
+from . import lights, surface
 from .model import META
 
+NAMED = re.compile(r"^[a-z0-9][a-z0-9_]{0,59}\Z")
 SHADOWS = ("off", "low", "medium", "high")
-BACKGROUNDS = ("display", "studio", "sky", "dark", "white")
+BACKGROUNDS = ("display", "studio", "sky", "dark", "white", "environment")
 AMBIENT_MAX = 200.0
 EXPOSURE_MAX = 3.0
+STRONGEST = 400.0
+FLOORS = ("none", "plain", "checker")
 DEFAULTS = {"studio": True, "ambient": 100.0, "exposure": 0.0, "shadows": "off", "background": "display"}
+SURROUND = {"environment": "", "environment_turn": 0.0, "environment_light": 100.0}
+GROUND = {"floor": "none", "floor_colour": "#8A8D91", "floor_second": "#3C3F44", "floor_gloss": 30.0, "floor_size": 160.0}
+SHINE = {"glow": 100.0, "halo": 100.0, "halo_size": 100.0, "glow_light": 0.0}
+DEFAULTS |= SURROUND | GROUND | SHINE
 LIT_SHADOWS = "medium"
-PLAIN = ("studio", "ambient", "exposure", "background")
-RIG_BACKGROUNDS = ("display", "sky", "dark")
+PLAIN = tuple(field for field in DEFAULTS if field != "shadows")
+RIG_BACKGROUNDS = ("display", "sky", "dark", "environment")
 
 
 class SceneProblem(ValueError):
@@ -45,6 +53,30 @@ def _choice(value, field: str, allowed: tuple[str, ...]) -> str:
     return chosen
 
 
+def _colour(value, field: str) -> str:
+    text = str(value).strip().upper()
+    if not surface.HEX.match(text):
+        raise SceneProblem("%s is written as #RRGGBB, not %s." % (field, str(value)[:40]))
+    return text
+
+
+def _environment(value) -> str:
+    text = str(value).strip().lower()
+    if text in ("", "none", "off"):
+        return ""
+    if not NAMED.match(text):
+        raise SceneProblem("environment: %s is not an environment's id; scene.environments lists them." % text[:40])
+    return text
+
+
+def _floor(value) -> str:
+    text = str(value).strip().lower() or "none"
+    try:
+        return text if text in FLOORS else surface.identity(text)
+    except surface.SurfaceProblem:
+        raise SceneProblem("floor is none, plain, checker or a material's id, such as form/basket_parquet_oak, not %s." % text[:60]) from None
+
+
 CLEAN = {
     "studio": lambda v: _switch(v, "studio"),
     "ambient": lambda v: _amount(v, "ambient", 0.0, AMBIENT_MAX, 1),
@@ -52,6 +84,18 @@ CLEAN = {
     "shadows": lambda v: _choice(v, "shadows", SHADOWS),
     "background": lambda v: _choice(v, "background", BACKGROUNDS),
     "lights": lambda v: _switch(v, "lights"),
+    "environment": _environment,
+    "environment_turn": lambda v: _amount(v, "environment_turn", 0.0, 360.0, 1),
+    "environment_light": lambda v: _amount(v, "environment_light", 0.0, STRONGEST, 1),
+    "floor": _floor,
+    "floor_colour": lambda v: _colour(v, "floor_colour"),
+    "floor_second": lambda v: _colour(v, "floor_second"),
+    "floor_gloss": lambda v: _amount(v, "floor_gloss", 0.0, 100.0, 1),
+    "floor_size": lambda v: _amount(v, "floor_size", surface.SIZE_LEAST, surface.SIZE_MOST, 1),
+    "glow": lambda v: _amount(v, "glow", 0.0, STRONGEST, 1),
+    "halo": lambda v: _amount(v, "halo", 0.0, STRONGEST, 1),
+    "halo_size": lambda v: _amount(v, "halo_size", 25.0, STRONGEST, 1),
+    "glow_light": lambda v: _amount(v, "glow_light", 0.0, STRONGEST, 1),
 }
 
 
@@ -96,8 +140,9 @@ def set_rig(model, rig: dict) -> None:
         given.setdefault("background", DEFAULTS["background"])
     else:
         given.pop("background", None)
+    given["environment"] = ""
     if given["studio"]:
-        keep(model, {})
+        keep(model, {field: value for field, value in kept(model).items() if field in GROUND or field in SHINE})
         given["background"] = before if before not in RIG_BACKGROUNDS else DEFAULTS["background"]
     change(model, given)
 

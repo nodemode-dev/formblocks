@@ -2,6 +2,22 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Materials are a name on a placement · 0.41.0 (issue 51: app/doc/surface.py, app/services/materials.py, app/routers/materials.py, app/cmd/commands/material.py, app/data/material_looks.json)
+
+- The library is the family's FormMaterials, taken over byte for byte from FormShot, where FormSurface, FormSculpt and FormCraft have it too: `form_patina.py`, `form_patina_routes.py` and `form_presets/`. A change goes into every app or none. What FormBlocks needs of its own stands beside it in `services/materials.py`.
+- A placement keeps the preset's id, a tile's size, the share of its colour and the depth of its relief, never a picture. A file stays small, and a preset drawn better later looks better in old models.
+- An id the computer does not have is refused by `material.put` and kept when a file brings it, for the same reason an unknown part is kept: the person may have it elsewhere.
+- Every preset shows from its picture without the drawing program, so the feature works on a phone and before any download. The picture is a ball beside a flat piece lit from one side; only the flat half repeats. `material_looks.json` holds each one's average colour, how much brighter it is than its picture (measured on the ball) and whether it is metal. A picture alone called dark woods metal, so the recipe has to say it as well.
+- `/api/patina/*` refuses an agent, as fetching the parts library does: a download is the person's own decision.
+- Maps are asked for at 1,024 pixels, which is 256 pixels to a stud at the usual size of a tile; 2,048 would take four times the graphics memory.
+- A `.glb` lays a material from the box of each face, in the part's axes, as the view does from three sides at once: no other program blends three sides, so a slope shows its nearest side.
+- Glow, glow colour and material travel with every copy through `surface.looks_of`. Before that each copying command named `glow` for itself and one that forgot it lost it.
+
+## Environments and the floor belong to the scene settings · 0.41.0 (app/services/environments.py, app/doc/scene.py)
+
+- The 16 environments are FormCraft's set, CC0 photographs of Poly Haven at 1K. They light well; behind a model they are soft. 4K files have sixteen times the pixels, which would be some 300 MB in every installer.
+- A ready-made lighting setup takes the environment off, since a setup is a whole look, but leaves the floor and the glow settings, which are not about lights.
+
 ## Flexible parts are recipes · 0.40.0 (issue 52: app/flex/, app/cmd/flexing.py, app/cmd/commands/flex.py and flex_points.py, app/doc/flexible.py)
 
 - A smooth shape is one ordinary placement of a part file FormBlocks makes, `fbflex-[16 hex].dat`, named after its recipe. Every list, picture, export, copy, undo and overlap check works on it without knowing, and the same recipe is the same part everywhere. The recipe is kept for good in `flex/recipes`; the part file is made again whenever it is missing, so old ones may be thrown away.

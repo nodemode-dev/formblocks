@@ -1,7 +1,7 @@
 from app.cmd import args, fitting, placing
 from app.cmd.commands.part import _check_use
 from app.cmd.registry import CommandError, Param, command
-from app.doc import transform, views
+from app.doc import surface, transform, views
 from app.doc.model import new_placement
 from app.ldraw import NextPlacement, SubfileRef, parse_text
 from app.ldraw.errors import LDrawError
@@ -15,8 +15,11 @@ def _lines(doc, chosen: list[str]) -> str:
     out = []
     for pid in chosen:
         p = doc.model.placement(pid)
-        if p.get("glow"):
-            out.append(NextPlacement(glow=p["glow"]).to_text())
+        looks = surface.to_flag(p)
+        if looks["glow"]:
+            out.append(NextPlacement(glow=looks["glow"], glow_colour=looks["glow_colour"]).to_text())
+        if looks["material"]:
+            out.append(NextPlacement(material=looks["material"]).to_text())
         if p.get("pivot"):
             out.append(NextPlacement(pivot=tuple(p["pivot"])).to_text())
         out.append(SubfileRef(colour=p["colour"], position=tuple(p["position"]), matrix=tuple(p["rotation"]), name=p["part"]).to_text())
@@ -30,27 +33,27 @@ def _copied(doc, text: str) -> list:
         read = parse_text(text)
     except LDrawError as exc:
         raise CommandError("text: %s" % exc) from None
-    records, kept, pivot, glow = [], [], None, 0
+    records, kept, pivot, looks = [], [], None, {}
     for r in read:
         if isinstance(r, NextPlacement):
-            pivot, glow = list(r.pivot) if r.pivot is not None else pivot, r.glow or glow
+            pivot, looks = list(r.pivot) if r.pivot is not None else pivot, looks | surface.from_flag(r)
         elif isinstance(r, SubfileRef):
             records.append(r)
-            kept.append((pivot, glow))
-            pivot, glow = None, 0
+            kept.append((pivot, looks))
+            pivot, looks = None, {}
     if not records:
         raise CommandError("text: there is no LDraw part line (a line starting with 1) to paste.")
     if len(records) > LINES_MAX:
         raise CommandError("text: at most %d part lines can be pasted at once." % LINES_MAX)
     items = []
-    for r, (pivot, glow) in zip(records, kept):
+    for r, (pivot, looks) in zip(records, kept):
         name = args.part_name(doc, r.name, "text")
         use = doc.model.find(name) is not None
         if use:
             _check_use(doc, name, doc.editing)
         else:
             fitting.library_info(name, "text")
-        items.append(placing.Copied(name, args.colour(r.colour), args.position(list(r.position), "text"), args.rotation(list(r.matrix)), use, pivot, glow))
+        items.append(placing.Copied(name, args.colour(r.colour), args.position(list(r.position), "text"), args.rotation(list(r.matrix)), use, pivot, looks))
     return items
 
 
@@ -66,8 +69,7 @@ def _put(doc, items: list, poses: dict | None, delta: list) -> list[str]:
         record = new_placement(item.part, item.colour, where, turn)
         if item.pivot:
             record["pivot"] = transform.vec(item.pivot)
-        if item.glow:
-            record["glow"] = item.glow
+        record.update(item.looks)
         made.append(doc.model.insert(key, doc.target_step(key), record))
     doc.view["selection"] = list(made)
     return made

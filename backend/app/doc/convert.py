@@ -25,7 +25,7 @@ from app.ldraw.bfc import INVERTNEXT as INVERT_NEXT
 
 from app.flex.store import is_name
 
-from . import animations, building, camera, flexible, lights, manual_layout, scene, transform
+from . import animations, building, camera, flexible, lights, manual_layout, scene, surface, transform
 from .model import META, PLACE, SUB, Model, key_of, new_placement
 
 FALLBACK = "main.ldr"
@@ -77,8 +77,7 @@ def _steps_in(model: Model, steps: list[Step]) -> list[dict]:
                     placement["pivot"] = transform.vec(flag.pivot)
                 if flag.frozen:
                     placement["frozen"] = True
-                if flag.glow:
-                    placement["glow"] = flag.glow
+                placement.update(surface.from_flag(flag))
             if index > 0 and _is_invert(step.lines[index - 1]) and items and items[-1] == {"line": _text(step.lines[index - 1])}:
                 items.pop()
                 placement["invert"] = True
@@ -181,8 +180,10 @@ def _steps_out(model: Model, steps: list[dict]) -> list[Step]:
             p = model.placement(item)
             if p["invert"]:
                 lines.append(Bfc(statement=INVERT_NEXT))
-            if p["hidden"] or p["open"] or p.get("pivot") or p.get("frozen") or p.get("glow"):
-                flags[len(lines)] = NextPlacement(hidden=p["hidden"], open=p["open"], pivot=tuple(p["pivot"]) if p.get("pivot") else None, frozen=bool(p.get("frozen")), glow=p.get("glow", 0))
+            if p["hidden"] or p["open"] or p.get("pivot") or p.get("frozen") or p.get("glow") or p.get("material"):
+                flags[len(lines)] = NextPlacement(
+                    hidden=p["hidden"], open=p["open"], pivot=tuple(p["pivot"]) if p.get("pivot") else None, frozen=bool(p.get("frozen")), **surface.to_flag(p)
+                )
             lines.append(SubfileRef(colour=p["colour"], position=tuple(p["position"]), matrix=tuple(p["rotation"]), name=p["part"]))
         view = step.get("camera")
         kept = camera.step_record(view) if isinstance(view, dict) else None

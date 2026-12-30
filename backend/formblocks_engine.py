@@ -41,6 +41,11 @@ def selfcheck() -> int:
         from app.library import categories
 
         gone = [str(p) for p in (stud.DATA_FILE, clip.DATA_FILE, hinge.DATA_FILE, pin.DATA_FILE, axle.DATA_FILE, overrides.DEFAULT_PATH, categories.DATA_FILE) if not p.is_file()]
+        from app.services import environments, materials
+
+        gone += [i for i in materials.presets() if not (materials.picture(i) or materials.DATA / "none").is_file()][:5]
+        gone += [i for i in environments.names() if not all(environments.file_of(i, small).is_file() for small in (True, False))]
+        info["materials"], info["environments"] = len(materials.presets()), len(environments.names())
         info["data_files"] = "missing: " + ", ".join(gone) if gone else "ok"
         import pkgutil
 

@@ -84,7 +84,9 @@ def dissolve(doc, id: str | None = None) -> dict:
         if q["colour"] == 16:
             p["colour"] = use["colour"]
         if use.get("glow", 0) > q.get("glow", 0):
-            p["glow"] = use["glow"]
+            p["glow"], p["glow_colour"] = use["glow"], use.get("glow_colour", "")
+        if use.get("material") and not q.get("material"):
+            p["material"] = use["material"]
         if last:
             m.put(PLACE + pid, p)
             made.append(pid)
