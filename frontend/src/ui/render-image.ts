@@ -60,7 +60,7 @@ export function renderForAgent(spec: PictureSpec, samples: number): Promise<Blob
 
 function suggested(): string {
   const path = docStore.state.path;
-  return path ? path.replace(/\.(fblk|ldr|mpd|dat)$/i, '') + '-render.png' : '';
+  return path ? path.replace(/\.(fblk|ldr|mpd|dat|io|zip)$/i, '') + '-render.png' : '';
 }
 
 class RenderDialog extends Dialog {

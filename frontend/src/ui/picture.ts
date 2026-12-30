@@ -59,7 +59,7 @@ function pick(root: HTMLElement, name: string, value: string): void {
 function suggested(): string {
   const path = docStore.state.path;
   if (!path) return '';
-  return path.replace(/\.(fblk|ldr|mpd|dat)$/i, '') + '.png';
+  return path.replace(/\.(fblk|ldr|mpd|dat|io|zip)$/i, '') + '.png';
 }
 
 class PictureDialog extends Dialog {

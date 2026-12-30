@@ -3,6 +3,7 @@ import Foundation
 /// Where things are on the iPhone or iPad, and models brought in from other places.
 enum Files {
     static let kinds = ["fblk", "ldr", "mpd", "dat"]
+    static let archives = ["io", "zip"]
     private static let largest = 1 << 30
     private static let longestName = 120
 
@@ -57,7 +58,7 @@ enum Files {
     static func bringIn(_ url: URL, picked: Bool = false) -> URL? {
         let kind = url.pathExtension.lowercased()
         let once = picked && kind == "json"
-        guard once || kinds.contains(kind) else { return nil }
+        guard once || kinds.contains(kind) || (picked && archives.contains(kind)) else { return nil }
         let scoped = url.startAccessingSecurityScopedResource()
         defer {
             if scoped {

@@ -122,7 +122,7 @@ async function paintLists(): Promise<void> {
   try { recent = await recentFiles(); } catch { recent = []; }
   const recentCards = recent.map((r): Card => ({
     key: `recent:${r.path}`,
-    name: baseName(r.path).replace(/\.(fblk|ldr|mpd|dat)$/i, ''),
+    name: baseName(r.path).replace(/\.(fblk|ldr|mpd|dat|io|zip)$/i, ''),
     meta: r.exists ? folderOf(r.path) : T.missing,
     thumb: shots[r.path] ?? null,
     missing: !r.exists,

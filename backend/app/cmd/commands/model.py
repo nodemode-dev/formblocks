@@ -39,7 +39,7 @@ def new(doc, discard: bool | None = None) -> dict:
 @command(
     "model.open",
     "Open",
-    "Open a .fblk, .ldr, .mpd or .dat file by its full path; a library part file opens as a new model holding one placement of the part.",
+    "Open a .fblk, .ldr, .mpd or .dat file by its full path, or the LDraw model inside a .io or .zip archive; a library part file opens as a new model holding one placement of the part.",
     params=(Param("path", "string", "The file's full path.", True, PATH), DISCARD, Param("large", "boolean", "Open a file of more than 25,000 part lines anyway; without it such a file is answered with a sentence and not opened.", False)),
     kind="file",
 )
@@ -122,7 +122,7 @@ def save_as_first(doc, path: str) -> None:
 @command(
     "model.insert",
     "Insert LDraw Model",
-    "Bring another .ldr, .mpd or .fblk file into the open model as new submodels and place one use of its main model.",
+    "Bring another .ldr, .mpd or .fblk file, or the LDraw model inside a .io or .zip archive, into the open model as new submodels and place one use of its main model.",
     params=(
         Param("path", "string", "The file's full path.", True, PATH),
         args.vector_param("position", "Where the use goes, in LDU; the origin when left out.", False),
@@ -133,7 +133,7 @@ def insert(doc, path: str, position: list | None = None, submodel: str | None = 
     m = doc.model
     key = args.submodel(doc, submodel)
     target = files.resolve(path)
-    files.kind_of(target, allowed=("ldr", "mpd", "fblk"))
+    files.kind_of(target, allowed=("ldr", "mpd", "fblk", "archive"))
     other, info = files.read(target)
     names: dict[str, str] = {}
     for inner in other.keys():

@@ -496,7 +496,7 @@ export const S = {
   },
   files: {
     cmdNew: { title: 'New Model', summary: 'Start a new model named Untitled with one empty step.' },
-    cmdOpen: { title: 'Open...', summary: 'Open a .fblk, .ldr, .mpd or .dat file.' },
+    cmdOpen: { title: 'Open...', summary: 'Open a .fblk, .ldr, .mpd or .dat file, or the LDraw model inside a .io or .zip archive.' },
     cmdSave: { title: 'Save', summary: 'Save the model to its project file; a model from an LDraw file or never saved asks where.' },
     cmdSaveAs: { title: 'Save As...', summary: 'Save the model under a new name: .fblk keeps FormBlocks\' own state, .ldr or .mpd exports LDraw.' },
     filterModels: 'Models and parts',
@@ -504,7 +504,7 @@ export const S = {
     filterLdraw: 'LDraw model',
     openTitle: 'Open a model',
     saveTitle: 'Save the model as',
-    openNote: 'Type the full path of a .fblk, .ldr, .mpd or .dat file on this computer.',
+    openNote: 'Type the full path of a .fblk, .ldr, .mpd or .dat file on this computer, or of a .io or .zip archive with an LDraw model inside.',
     saveNote: 'Type the full path to write. A path ending in .fblk is the project file; .ldr or .mpd exports LDraw without FormBlocks\' own state, keeping only step names and each part\'s kept pivot.',
     openPlaceholder: '/home/you/models/house.fblk',
     savePlaceholder: '/home/you/models/house.fblk',

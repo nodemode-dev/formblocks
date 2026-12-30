@@ -18,6 +18,7 @@ object Files {
     private const val SIZE_MAX = 1L shl 30
     private val unsafe = Regex("[\\p{Cntrl}/\\\\:*?\"<>|]")
     private val known = listOf(".fblk", ".ldr", ".mpd", ".dat")
+    private val choosable = known + listOf(".json", ".io", ".zip")
     private val written = setOf("fblk", "ldr", "mpd", "dat", "glb", "obj", "stl", "png", "webm", "mp4", "csv", "tsv", "json", "html", "pdf")
     private val byType = mapOf(
         "application/x-formblocks" to ".fblk",
@@ -68,13 +69,13 @@ object Files {
     }
 
     /** A model handed over by another app or picked in Android's open sheet, copied into the app's Inbox: content:
-     * addresses only, never file:, at most 1 GiB, and only FormBlocks' own and LDraw files, with .json lists too when
-     * the person picked the file themselves. */
+     * addresses only, never file:, at most 1 GiB, and only FormBlocks' own and LDraw files, with .json lists and
+     * .io and .zip archives too when the person picked the file themselves. */
     fun bringIn(context: Context, uri: Uri, picked: Boolean = false): File? = runCatching {
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) return null
         val given = displayName(context, uri)?.let { safeName(it, "") }.orEmpty()
         val type = context.contentResolver.getType(uri)?.lowercase()
-        val ending = (if (picked) known + ".json" else known).firstOrNull { given.lowercase().endsWith(it) }
+        val ending = (if (picked) choosable else known).firstOrNull { given.lowercase().endsWith(it) }
         val name = when {
             ending != null -> given
             byType[type] != null -> given.ifEmpty { "Model" } + byType[type]
