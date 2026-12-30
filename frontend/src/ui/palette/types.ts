@@ -6,9 +6,12 @@ export interface PartsDeps {
   build?: { names(): string[]; onChange(fn: () => void): void };
   favourites?: { exportFile(): void; importFile(): void };
   onSettings?(fn: (values: Record<string, unknown>) => void): void;
+  onCarry?(part: string, from: HTMLElement, own?: CarryZone): boolean;
 }
 
-export interface PartsPalette { refresh(): void; focusSearch(): void; dispose(): void }
+export interface CarryZone { node: HTMLElement; over(at: Element | null, part: string): boolean; drop(at: Element | null, part: string): void }
+
+export interface PartsPalette{ refresh(): void; focusSearch(): void; dispose(): void }
 
 export interface ColourDeps {
   get(path: string): Promise<any>;

@@ -2,6 +2,19 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Four buttons for a finger under Steps · 0.40.0 (issue 51: src/ui/steps-tab.ts, src/ui/tap-mode.ts, src/ui/model-view.ts)
+
+- Moving a step needed Alt with an arrow and choosing several parts needed Shift, and a finger has neither. The bar shows by the same setting as the keys over the view, so a tablet gets it unasked and a desktop can have it.
+- Plus and minus are modes, not actions, and they reach into the 3D view too. They count only while the bar is on the screen, so a mode left on behind another tab never surprises anybody.
+- With several parts chosen, a move takes the whole run past its neighbour. Before, a neighbour that was chosen itself stopped the move without a word.
+
+## A part is held while it is dragged out of a list · 0.40.0 (issue 51: src/ui/carry.ts, src/ui/placing.ts, src/ui/edit-keys.ts)
+
+- A browser's own drag swallows every key, so a part dragged from the palette could not be turned on the way. With a mouse or a pen the browser's drag is now called off as it begins and the part is held as if it had been clicked; letting go places it and holds nothing more. A finger keeps the browser's drag.
+- Clicking a tile left the keyboard with the palette, and the arrows walked through its tiles while the part hung in the view. The first move of a held part over the view takes the keyboard back.
+- The arrow keys turn whatever is in the hand under either arrow key setting, since a part in the hand has no place to be nudged from: across turns, up and down tips, Shift with up and down rolls, Alt goes by the angle step.
+- Folders of favourites and the person's own panels take a carried part through `CarryZone`, so filing by drag works as before.
+
 ## Export asks what for before it asks where · 0.40.0 (issue 51: src/ui/export-actions.ts, src/ui/extra-strings.ts, src/styles/extra.css)
 
 - The system's save window has no room for a choice of size, and a size chosen in Preferences is found by nobody. The kind, the size and quads are one small dialog in front of it, the same on every system; where there is no system window it holds the path too.

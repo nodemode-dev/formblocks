@@ -16,7 +16,7 @@ import { StateBox, type StateWords } from './state-box';
 import { WORDS } from './strings';
 import { Thumbs } from './thumbs';
 import { createTile, fillTile, PART_DRAG_TYPE } from './tile';
-import { readCategories, readLibrary, isNoLibrary, type Category, type LibraryState, type PartsDeps, type PartsPalette } from './types';
+import { readCategories, readLibrary, isNoLibrary, type CarryZone, type Category, type LibraryState, type PartsDeps, type PartsPalette } from './types';
 import { ViewBar, type ThumbSize } from './view-bar';
 import { WindowGrid } from './window-grid';
 import './parts-palette.css';
@@ -624,6 +624,29 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
     showDrop(-1);
   }
 
+  function filingZone(name: string): CarryZone {
+    const target = (at: Element | null): Drop | null => {
+      dragging = { part: name };
+      const index = at ? indexOf(at) : -1;
+      const drop = dropFor(index);
+      showDrop(drop ? index : -1);
+      return drop;
+    };
+    return {
+      node: scroller,
+      over: (at) => {
+        if (at) return target(at) !== null;
+        endDrag();
+        return false;
+      },
+      drop: (at) => {
+        const drop = target(at);
+        endDrag();
+        if (drop && 'folder' in drop) prefs.placePart(name, drop.folder, drop.before);
+      },
+    };
+  }
+
   scroller.addEventListener('dragover', (event) => {
     if (!dragging || !event.dataTransfer) return;
     const index = indexOf(event.target);
@@ -723,6 +746,10 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
       return;
     }
     const filing = row?.kind === 'part';
+    if (node && deps.onCarry?.(hit.movedTo || hit.name, node, filing ? filingZone(row.name) : undefined)) {
+      event.preventDefault();
+      return;
+    }
     if (filing) {
       dragging = { part: row.name };
       event.dataTransfer.setData(FAVOURITE_DRAG_TYPE, row.name);

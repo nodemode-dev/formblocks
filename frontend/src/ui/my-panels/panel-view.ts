@@ -1,5 +1,6 @@
 import { catalogue } from '../../io/catalogue';
 import { askPart, colourOf, colourTable, onColours, partInfo } from '../../io/lookup';
+import { carry, carryZone } from '../carry';
 import { chooseColour } from '../colours-host';
 import { commands } from '../commands';
 import { currentColour, onCurrentColour } from '../current-colour';
@@ -101,11 +102,23 @@ export class PanelView {
     this.node.addEventListener('drop', (e) => {
       const part = e.dataTransfer?.getData(PART_DRAG_TYPE);
       setClass(this.node, 'is-over', false);
-      const p = from.get();
-      if (!part || !p) return;
+      if (!part || !from.get()) return;
       e.preventDefault();
       e.stopPropagation();
-      if (!p.parts.includes(part) && p.parts.length < TILES_MOST) from.set({ parts: [...p.parts, part] });
+      take(part);
+    });
+    const take = (part: string): void => {
+      const p = from.get();
+      if (p && !p.parts.includes(part) && p.parts.length < TILES_MOST) from.set({ parts: [...p.parts, part] });
+    };
+    carryZone({
+      node: this.node,
+      over: (at, part) => {
+        const open = at !== null && !from.get()?.parts.includes(part);
+        setClass(this.node, 'is-over', open);
+        return open;
+      },
+      drop: (_at, part) => take(part),
     });
     onNotice(this.later);
     commands.onKeys(this.later);
@@ -146,7 +159,7 @@ export class PanelView {
     });
     list.addEventListener('dragstart', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('.mp-tile')?.dataset.id;
-      if (kind !== 'parts' || this.editing || !id || !e.dataTransfer) { e.preventDefault(); return; }
+      if (kind !== 'parts' || this.editing || !id || !e.dataTransfer || carry(id, e.target as HTMLElement)) { e.preventDefault(); return; }
       e.dataTransfer.effectAllowed = 'copy';
       e.dataTransfer.setData(PART_DRAG_TYPE, id);
       this.node.classList.add('is-giving');

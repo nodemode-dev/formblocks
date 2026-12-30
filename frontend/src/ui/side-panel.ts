@@ -2,6 +2,7 @@ import { api } from '../io/api';
 import { library } from '../io/library';
 import { settings } from '../io/settings';
 import { buildBin } from './bin-store';
+import { carry } from './carry';
 import { commands } from './commands';
 import { exportFavourites, importFavourites } from './favourites-file';
 import { whenViewport } from './model-view';
@@ -46,6 +47,7 @@ onShellMounted(({ hosts }) => {
       build: buildBin,
       favourites: { exportFile: () => { void exportFavourites(); }, importFile: () => { void importFavourites(); } },
       onSettings: (fn) => { settings.onChange((s) => fn(s)); },
+      onCarry: carry,
       onChoose: (part) => {
         pick(part);
         const typing = document.activeElement;
