@@ -2,6 +2,14 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Parts and arrows on a manual page · 0.40.0 (issue 51: src/ui/manual/hands.ts, bar.ts, stage.ts, mover.ts)
+
+- A click on the page picks the picture as a whole, which people use to place it, so single parts have a mode of their own. In it a click picks a part, Shift picks more, and a drag moves what is picked.
+- The page is a drawn picture, so while a part is dragged only a dashed box follows; the page is drawn again when it is let go. The box is placed again from `manual.part_places`, because moving a part can change the size of the whole picture.
+- `book.picked` is apart from `book.chosen`: one is parts of the model, the other things on the page, and both can be asked about at once.
+- A step's own turn and tilt are number fields on the bar. The cube in the panel stays for the whole manual, or two controls would show one look with different meanings.
+- Steps on a page are counted beside the page's name, from the first step on it.
+
 ## Four buttons for a finger under Steps · 0.40.0 (issue 51: src/ui/steps-tab.ts, src/ui/tap-mode.ts, src/ui/model-view.ts)
 
 - Moving a step needed Alt with an arrow and choosing several parts needed Shift, and a finger has neither. The bar shows by the same setting as the keys over the view, so a tablet gets it unasked and a desktop can have it.

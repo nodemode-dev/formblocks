@@ -1,13 +1,17 @@
 import { el, q, setClass, setDisabled, setHidden, setText } from '../dom';
 import { icon } from '../icons';
-import { iconAction, segmented, selectField, sliderField, toggleField, type Control } from '../panel-parts';
+import { XT } from '../extra-strings';
+import { colourField, iconAction, segmented, selectField, sliderField, toggleField, type Control } from '../panel-parts';
 import { S, fill } from '../strings';
 import { MN } from '../manual-strings';
 import { book, type Scope } from './book';
+import { ANGLES } from './controls';
+import { armedHint } from './hands';
 import { removeThing } from './mover';
 import type { Stage } from './stage';
-import type { Detail, Note, Thing } from './types';
+import type { Detail, Note, StepLayout, Thing } from './types';
 
+const X = XT.manual;
 const VIEWS = ['corner', 'back-corner', 'front', 'back', 'left', 'right', 'top', 'step', 'current'];
 const STEP_OWN = new Set(['picture', 'parts', 'number', 'sub']);
 
@@ -28,8 +32,9 @@ function field(label: string, max: number, done: (text: string) => void): HTMLIn
   return n;
 }
 
-function labelled(text: string, c: Control<unknown> | { node: HTMLElement }): HTMLElement {
+function labelled(text: string, c: Control<unknown> | { node: HTMLElement }, number = false): HTMLElement {
   const n = el('<span class="ui-mn-tool"><span class="ui-mn-tool-label"></span></span>');
+  setClass(n, 'is-number', number);
   setText(q(n, '.ui-mn-tool-label'), text);
   n.append(c.node);
   return n;
@@ -71,10 +76,35 @@ export function contextBar(): HTMLElement {
   const hide = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${icon('eyeOff')}<span>${MN.hideBox}</span></button>`);
   const remove = iconAction({ label: MN.remove, icon: 'delete', run: () => removeThing(thing()) });
 
+  const stepOf = (): StepLayout | null => (book.chosen ? book.stepLayout(book.chosen.step, book.chosen.submodel) : null);
+  const own = (t: Thing): boolean => t.el === 'picture' && t.step !== null && book.scope === 'step';
+  const angled = (field: 'turn' | 'tilt', most: number): Control<number> => sliderField({
+    label: MN[field], min: -most, max: most, value: 0, unit: '°', first: 0,
+    onChange: (v) => {
+      const [turn, tilt] = angleNow(stepOf());
+      void book.change('manual.step_view', { step: thing().step, angle: { turn, tilt, [field]: v } }, thing().submodel);
+    },
+  });
+  const turnBy = angled('turn', 180);
+  const tiltBy = angled('tilt', 90);
+  const wide = (text: string, hint: string, ic: string, run: () => void): HTMLButtonElement => {
+    const b = el<HTMLButtonElement>(`<button class="ui-btn" type="button" title="${hint}">${icon(ic)}<span>${text}</span></button>`);
+    b.addEventListener('click', run);
+    return b;
+  };
+  const showAll = iconAction({ label: X.showAll, icon: 'eye', run: () => { void book.change('manual.part_hide', { step: thing().step, off: true }, thing().submodel); } });
+  const ownArrows = wide(X.ownArrows, X.ownArrowsHint, 'noteArrow', () => { void book.change('manual.arrows_own', { step: thing().step }, thing().submodel); });
+  const autoArrows = wide(X.autoArrows, X.autoArrowsHint, 'noteArrow', () => { void book.change('manual.arrows_own', { step: thing().step, on: false }, thing().submodel); });
+
   const tools: Array<[HTMLElement, (t: Thing) => boolean]> = [
     [scope.node, (t) => STEP_OWN.has(t.el) && t.step !== null],
     [labelled(S.manual.view, view), (t) => t.el === 'picture'],
-    [labelled(MN.zoom, zoom), (t) => t.el === 'picture' && t.step !== null && book.scope === 'step'],
+    [labelled(MN.turn, turnBy, true), own],
+    [labelled(MN.tilt, tiltBy, true), own],
+    [labelled(MN.zoom, zoom, true), own],
+    [ownArrows, (t) => own(t) && stepOf()?.auto_arrows !== false],
+    [autoArrows, (t) => own(t) && stepOf()?.auto_arrows === false],
+    [showAll, (t) => own(t) && !!stepOf()?.hidden.length],
     [shape.node, (t) => t.el === 'detail'],
     [labelled(MN.zoom, close), (t) => t.el === 'detail'],
     [label, (t) => t.el === 'detail'],
@@ -85,9 +115,10 @@ export function contextBar(): HTMLElement {
     [looks.node, (t) => t.el === 'page_number'],
     [hide, (t) => t.el === 'parts' && t.step !== null],
     [reset, (t) => STEP_OWN.has(t.el) || t.el === 'title' || t.el === 'page_number'],
-    [remove, (t) => t.el === 'detail' || t.el === 'note'],
+    [remove, (t) => t.el === 'detail' || t.el === 'note' || t.el === 'arrow'],
   ];
-  now.append(...tools.map(([n]) => n));
+  const partTools = partBar();
+  now.append(...tools.map(([n]) => n), partTools.node);
 
   const toScope = async (v: Scope): Promise<void> => {
     const t = thing();
@@ -117,8 +148,10 @@ export function contextBar(): HTMLElement {
   hide.addEventListener('click', () => removeThing(thing()));
 
   const add = q(node, '.ui-mn-bar-add');
-  const adders = (['detail', 'note'] as const).map((kind) => {
-    const b = el<HTMLButtonElement>(`<button class="ui-btn" type="button" aria-pressed="false" title="${kind === 'detail' ? MN.addDetailHint : MN.addNoteHint}">${icon(kind === 'detail' ? 'callout' : 'noteArrow')}<span>${kind === 'detail' ? MN.addDetail : MN.addNote}</span></button>`);
+  const ways = { parts: [X.parts, X.partsHint, 'move'], arrow: [X.addArrow, X.addArrowHint, 'next'], detail: [MN.addDetail, MN.addDetailHint, 'callout'], note: [MN.addNote, MN.addNoteHint, 'noteArrow'] } as const;
+  const adders = (['parts', 'arrow', 'detail', 'note'] as const).map((kind) => {
+    const [text, tip, ic] = ways[kind];
+    const b = el<HTMLButtonElement>(`<button class="ui-btn" type="button" aria-pressed="false" data-arm="${kind}" title="${tip}">${icon(ic)}<span>${text}</span></button>`);
     b.addEventListener('click', () => {
       book.choose(null);
       book.setArm(book.arm === kind ? null : kind);
@@ -136,12 +169,14 @@ export function contextBar(): HTMLElement {
       else if (!own && book.scope === 'step' && last) book.scope = 'every';
     }
     last = t?.key ?? '';
-    setClass(node, 'has-choice', !!t);
-    setHidden(hint, !!t);
-    setText(hint, book.empty ? '' : book.arm === 'detail' ? MN.pickDetail : book.arm === 'note' ? MN.pickNote : MN.hint);
+    const parts = partTools.paint();
+    setClass(node, 'has-choice', !!t || parts > 0);
+    setHidden(hint, !!t || parts > 0);
+    setText(hint, book.empty ? '' : book.arm === 'detail' ? MN.pickDetail : book.arm === 'note' ? MN.pickNote : armedHint() || MN.hint);
     setClass(hint, 'is-armed', book.arm !== null);
-    setHidden(name, !t);
+    setHidden(name, !t && !parts);
     if (t) setText(name, MN.items[t.el] ?? '');
+    else if (parts) setText(name, parts === 1 ? X.one : fill(X.many, { n: parts }));
     for (const [n, show] of tools) setHidden(n, !t || !show(t));
     for (const [kind, b] of adders) {
       setClass(b, 'is-on', book.arm === kind);
@@ -155,6 +190,9 @@ export function contextBar(): HTMLElement {
       const named = book.scope === 'step' ? (own?.view as string | undefined) ?? '' : book.value<string>('view') ?? 'corner';
       view.set(named);
       zoom.set(Math.round(Number(own?.zoom ?? 1) * 100));
+      const [turn, tilt] = angleNow(stepOf());
+      turnBy.set(turn);
+      tiltBy.set(tilt);
     } else if (t.el === 'detail') {
       const d = picked() as Detail | null;
       shape.set(d?.shape ?? book.value<string>('layout.details.shape') ?? 'round');
@@ -169,9 +207,55 @@ export function contextBar(): HTMLElement {
       if (document.activeElement !== title) title.value = book.look.title;
     } else if (t.el === 'page_number') looks.set(book.value<string>('layout.page_number.look') ?? 'number');
   };
-  for (const what of ['choice', 'arm', 'look', 'layout', 'sheet', 'current', 'pages'] as const) book.on(what, paint);
+  for (const what of ['choice', 'arm', 'look', 'layout', 'sheet', 'current', 'pages', 'picked'] as const) book.on(what, paint);
   paint();
   return node;
+}
+
+/** The turn and tilt a step's picture is drawn from now: its own, else what its view or the manual's says. */
+function angleNow(s: StepLayout | null): [number, number] {
+  const every = s?.view ? null : book.value<{ turn: number; tilt: number } | null>('angle');
+  const [turn, tilt] = every ? [every.turn, every.tilt] : ANGLES[s?.view ?? book.value<string>('view') ?? 'corner'] ?? [-45, 31];
+  return [Math.round(s?.angle?.turn ?? turn), Math.round(s?.angle?.tilt ?? tilt)];
+}
+
+/** What can be done with the parts picked on a page. */
+function partBar(): { node: HTMLElement; paint: () => number } {
+  const node = el('<span class="ui-mn-tool ui-mn-partbar"></span>');
+  const layout = (): StepLayout | null => (book.picked ? book.stepLayout(book.picked.step, book.picked.submodel) : null);
+  const ids = (): string[] => book.picked?.parts.map((p) => p.id) ?? [];
+  const mark = (): { colour: string | null } | undefined => layout()?.marked.find((m) => ids().every((id) => m.parts.includes(id)));
+  const moved = (): { arrow: boolean } | undefined => layout()?.moved.find((m) => m.where === book.picked?.where && ids().some((id) => m.parts.includes(id)));
+  const outline = toggleField({ label: X.outline, value: false, onChange: (on) => { void book.withPicked('manual.part_mark', on ? { colour: colour.value() } : { off: true }); } });
+  const colour = colourField({ label: X.outlineColour, value: '#1f6feb', onChange: (v) => { void book.withPicked('manual.part_mark', { colour: v }); } });
+  const arrow = toggleField({ label: X.withArrow, value: true, onChange: (on) => { void book.withPicked('manual.part_move', { arrow: on, where: book.picked?.where }); } });
+  const button = (text: string, ic: string, run: () => void): HTMLButtonElement => {
+    const b = el<HTMLButtonElement>(`<button class="ui-btn" type="button">${icon(ic)}<span>${text}</span></button>`);
+    b.addEventListener('click', run);
+    return b;
+  };
+  const arrowed = labelled(X.withArrow, arrow);
+  const back = button(X.back, 'restart', () => { void book.withPicked('manual.part_move', { off: true, where: book.picked?.where }); });
+  const hide = button(X.hide, 'eyeOff', () => { void book.withPicked('manual.part_hide'); });
+  const only = button(X.only, 'isolate', () => { void book.withPicked('manual.part_hide', { only: true }); });
+  node.append(labelled(X.outline, outline), colour.node, arrowed, back, hide, only);
+  return {
+    node,
+    paint: () => {
+      const n = ids().length;
+      setHidden(node, !n);
+      if (!n) return 0;
+      const m = mark();
+      outline.set(!!m);
+      colour.set(m?.colour ?? '#1f6feb');
+      setHidden(colour.node, !m);
+      const at = moved();
+      setHidden(arrowed, !at);
+      setHidden(back, !at);
+      arrow.set(at?.arrow ?? true);
+      return n;
+    },
+  };
 }
 
 /** The row under the page: turning pages and zooming. */
@@ -185,13 +269,23 @@ export function pageBar(stage: Stage): HTMLElement {
   const percent = el<HTMLButtonElement>(`<button class="ui-btn ui-mn-percent" type="button" title="${MN.fit}"></button>`);
   percent.addEventListener('click', () => stage.setZoom(stage.fitted ? 100 : 0));
   mid.append(prev, which, next);
-  side.append(where);
+  const count = selectField({
+    label: X.onPage, value: '1', options: [1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: String(n) })),
+    onChange: (v) => {
+      const first = book.outline[book.current - 1]?.steps[0];
+      if (first) void book.change('manual.page_steps', { step: first.step, count: Number(v) }, first.submodel);
+    },
+  });
+  const counted = labelled(X.onPage, count);
+  side.append(where, counted);
   end.append(iconAction({ label: MN.smaller, icon: 'minimize', run: () => stage.step(-1) }), percent, iconAction({ label: MN.larger, icon: 'add', run: () => stage.step(1) }), iconAction({ label: MN.fit, icon: 'fit', on: () => stage.fitted, run: () => stage.setZoom(0) }));
   const paint = (): void => {
     const info = book.outline[book.current - 1];
     const of = book.outline.length;
     setText(which, of ? fill(MN.page, { n: book.current, of }) : '');
     setText(where, info ? pageName(info) : '');
+    counted.style.visibility = info?.kind === 'steps' ? '' : 'hidden';
+    if (info?.steps.length) count.set(String(info.steps.length));
     setDisabled(prev, !of || book.current <= 1);
     setDisabled(next, book.current >= of);
   };

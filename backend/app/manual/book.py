@@ -33,6 +33,7 @@ class Step:
     submodel: str | None = None
     index: int = 0
     layout: dict = field(default_factory=dict)
+    arrows: list = field(default_factory=list)
 
 
 @dataclass

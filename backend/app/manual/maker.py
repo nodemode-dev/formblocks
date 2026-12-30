@@ -13,7 +13,7 @@ import numpy as np
 
 from app.cmd.registry import CommandError
 from app.cmd.commands.picture import _unlocked
-from app.doc import camera, events, manual_layout, partslist, views
+from app.doc import camera, events, manual_layout, manual_parts, partslist, views
 from app.manual import arrange, drawing, explode, geometry
 from app.manual.book import Manual, Row, Step
 from app.manual.pages import paginate
@@ -189,9 +189,9 @@ def _placed(plan, own: geometry.Body):
         return plan
     turn = lambda v: _in_scene(own.turn @ scene.from_scene(np.array([v], dtype=float))[0])
     move = lambda v: _in_scene(own.turn @ scene.from_scene(np.array([v], dtype=float))[0] + own.move)
-    out = explode.Plan({k: turn(v) for k, v in plan.offsets.items()}, [{"from": move(a["from"]), "to": move(a["to"])} for a in plan.arrows], tuple(own.turn @ np.array(plan.along)) if plan.along else None, None)
+    out = explode.Plan({k: turn(v) for k, v in plan.offsets.items()}, [a | {"from": move(a["from"]), "to": move(a["to"])} for a in plan.arrows], tuple(own.turn @ np.array(plan.along)) if plan.along else None, None)
     if plan.sub:
-        out.sub = {"only": plan.sub["only"], "offsets": {k: turn(v) for k, v in plan.sub["offsets"].items()}, "arrows": [{"from": move(a["from"]), "to": move(a["to"])} for a in plan.sub["arrows"]]}
+        out.sub = {"only": plan.sub["only"], "offsets": {k: turn(v) for k, v in plan.sub["offsets"].items()}, "arrows": [a | {"from": move(a["from"]), "to": move(a["to"])} for a in plan.sub["arrows"]]}
     return out
 
 
@@ -215,10 +215,44 @@ def _marked(own: geometry.Body, marks: list) -> tuple:
         for pid in g["parts"]:
             plan.offsets[pid] = _in_scene(own.turn @ shift)
         at = lambda k: _in_scene(own.turn @ (tip + shift * k) + own.move)
-        plan.arrows.append({"from": at(0.85), "to": at(0.1)})
-        guides.append({"from": at(1.0), "to": at(0.0)})
+        plan.arrows.append({"from": at(0.85), "to": at(0.1), "parts": list(g["parts"])})
+        guides.append({"from": at(1.0), "to": at(0.0), "parts": list(g["parts"])})
         plan.along = plan.along or tuple(own.turn @ axis)
     return plan, guides
+
+
+def _by_hand(own: geometry.Body, step: dict, plan, guides: list) -> tuple:
+    """The plan of a step with what a person moved on its picture in place of what was found for those parts."""
+    moved, plain = step.get("moved") or [], step.get("auto_arrows") is not False
+    if not moved and plain:
+        return plan, guides
+    made = explode.Plan(dict(plan.offsets), list(plan.arrows), plan.along, copy.deepcopy(plan.sub)) if plan else explode.Plan()
+    guides = list(guides)
+    for where in manual_parts.WHERE:
+        groups = [g for g in moved if g["where"] == where]
+        if not groups or where == "sub" and not made.sub:
+            continue
+        taken = {p for g in groups for p in g["parts"]}
+        left = lambda rows: [a for a in rows if not a.get("parts") or not taken.issuperset(a["parts"])]
+        offsets, arrows = (made.offsets, left(made.arrows)) if where == "picture" else (made.sub["offsets"], left(made.sub["arrows"]))
+        if where == "picture":
+            guides = left(guides)
+        for g in groups:
+            size = float(np.linalg.norm(g["by"]))
+            got, lines = _marked(own, [{"parts": g["parts"], "axis": [c / size for c in g["by"]], "distance": size}])
+            offsets.update(got.offsets)
+            if g["arrow"]:
+                arrows += got.arrows
+                guides += lines if where == "picture" else []
+        if where == "picture":
+            made.arrows = arrows
+        else:
+            made.sub["arrows"] = arrows
+    if not plain:
+        made.arrows, guides = [], []
+        if made.sub:
+            made.sub["arrows"] = []
+    return made, guides
 
 
 def _recipes(doc) -> tuple[list[dict], set, int]:
@@ -329,7 +363,15 @@ def _book(doc, chain: list[str], opts: dict) -> Manual:
         elif sub is None:
             plan = _placed(plans.get(i), own)
         view = look.view(here, r["camera"], plan.along if plan else None, s.get("view"), s.get("angle"), s.get("flat"))
-        shot = geometry.Shot(here, view, r["shown"], r["fresh"], plan.offsets if plan else None, plan.arrows if plan else None, guides, within, before.get(sub))
+        plan, guides = _by_hand(here, s, plan, guides)
+        ends = lambda rows_: [{"from": a["from"], "to": a["to"]} for a in rows_]
+        put = lambda v: _in_scene(here.turn @ np.array(v, dtype=float) + here.move)
+        drawn = [{"from": put(a["from"]), "to": put(a["to"])} for a in s.get("arrows") or []]
+        gone = set(s.get("hidden") or [])
+        seen = lambda pids: [p for p in pids if p not in gone]
+        shot = geometry.Shot(here, view, seen(r["shown"]), seen(r["fresh"]), plan.offsets if plan else None, (ends(plan.arrows) if plan else []) + drawn, ends(guides), within, before.get(sub))
+        shot.marks = [{"parts": seen(x["parts"]), "colour": x["colour"]} for x in s.get("marked") or [] if seen(x["parts"])]
+        shot.edges = ((s.get("layout") or {}).get("picture") or {}).get("edges")
         before[sub] = shot
         inner_whole = whole if sub is None else set()
         rows = _rows_of(m, sub or key, r["fresh"], inner_whole, library, lib_key) if s["parts_list"] else []
@@ -344,10 +386,10 @@ def _book(doc, chain: list[str], opts: dict) -> Manual:
             side = finished_shot(r["inset"], Look(doc, own, "corner", None, False, opts["orthographic"]))
             count = sum(1 for pid in used[r["inset"]] if pid in r["fresh"])
         elif plan is not None and plan.sub:
-            side = geometry.Shot(own, view if view.framed is None else own.view(*geometry.PRESETS["corner"], opts["orthographic"], "corner"), plan.sub["only"], [], plan.sub["offsets"], plan.sub["arrows"])
+            side = geometry.Shot(own, view if view.framed is None else own.view(*geometry.PRESETS["corner"], opts["orthographic"], "corner"), seen(plan.sub["only"]), [], plan.sub["offsets"], ends(plan.sub["arrows"]))
         spots = lambda rows_: [dict(x, scene=_in_scene(here.turn @ np.array(x["spot"], dtype=float) + here.move) if x.get("spot") else None) for x in rows_ or []]
         name = None if sub is None else views.title_of(m.submodel(sub)) or m.name_of(sub)
-        made.append(Step(r["number"], shot, rows, side, count, name, s["break"], s["per_page"], s.get("zoom"), spots(s.get("details")), spots(s.get("notes")), None if sub is None else m.name_of(sub), r["index"], s.get("layout") or {}))
+        made.append(Step(r["number"], shot, rows, side, count, name, s["break"], s["per_page"], s.get("zoom"), spots(s.get("details")), spots(s.get("notes")), None if sub is None else m.name_of(sub), r["index"], s.get("layout") or {}, drawn))
     bom = [_row(x, library, lib_key) for x in model_info.rows_for(m, key, 0, None)]
     for row in bom:
         row.pictured = opts["part_pictures"]
@@ -393,7 +435,8 @@ class Artist:
     def __init__(self, doc, style: dict, opts: dict, unit: float) -> None:
         self.style, self.opts, self.unit = style, opts, unit
         self.stamp = stamp(doc)
-        self.lay = arrange.of(style)["outline"]
+        placed = arrange.of(style)
+        self.lay, self.edges = placed["outline"], placed["picture"]["edges"]
         self.library = library_key()
         self.labels = model_info.Labels()
         self.halos: dict = {}
@@ -438,11 +481,11 @@ class Artist:
         main, close = bool(item.get("main")), item["el"] == "detail"
         lined = self.opts["outline"] and bool(shot.fresh) and (main or close)
         faded = bool(self.style.get("fade")) and bool(shot.fresh) and (main or close)
-        halo = self.halo(shot) if lined or shot.arrows else None
+        halo = self.halo(shot) if lined or shot.arrows or shot.marks else None
         look = {
             "orthographic": shot.view.orthographic, "flat": self.style.get("look") == "flat", "paper": self.style["palette"]["paper"],
             "outline": self.ink if lined else None, "ink": self.ink, "halo": halo, "line": self.lay["width"], "unit": round(width / item["rect"][2], 4),
-            "dim": faded, "arrows_on": not close,
+            "dim": faded, "arrows_on": not close, "marks": shot.marks if main or close else [], "edges": self.edges if shot.edges is None else shot.edges,
             "rect": [round(v, 3) + 0.0 for v in (x0, y0, x1, y1)],
         }
         if not hasattr(shot, "digest"):
@@ -461,7 +504,7 @@ def spec_of(job: dict, submodel: str) -> dict:
     eye = shot.view.target + shot.view.back * shot.view.reach
     middle = float(np.dot(eye - shot.body.centre, shot.view.back))
     frame = shot.view.answer() | {"rect": look["rect"], "near": round(max(0.5, middle - far * 1.1), 3), "far": round(max(middle + far * 1.1, 10.0), 3)}
-    manual = {k: look[k] for k in ("orthographic", "flat", "paper", "outline", "ink", "halo", "line", "unit")} | {
+    manual = {k: look[k] for k in ("orthographic", "flat", "paper", "outline", "ink", "halo", "line", "unit", "marks", "edges")} | {
         "frame": frame, "shown": shot.shown, "fresh": shot.fresh, "within": shot.within, "dim": [p for p in shot.shown if p not in fresh] if look["dim"] else None,
         "offsets": shot.offsets, "arrows": shot.arrows if look["arrows_on"] else [], "guides": shot.guides if look["arrows_on"] else [],
     }
@@ -491,7 +534,7 @@ class Press:
         artist = Artist(self.doc, style, opts, UNIT)
         pages, slots = [], []
         for page in laid_["pages"]:
-            items = [dict(i) for i in page["items"]]
+            items = [dict(i) for i in page["items"] if not i.get("pick_only")]
             for n, item in enumerate(items):
                 got = artist.job(item)
                 if got is None:

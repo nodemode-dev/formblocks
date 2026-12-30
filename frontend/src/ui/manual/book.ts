@@ -5,11 +5,11 @@ import { translated } from '../i18n';
 import { noticeError } from '../notice';
 import { onWorkspace, workspace } from '../workspaces';
 import { forget, forgetAll, setDrawing, want } from './artist';
-import type { Look, Page, PageInfo, Place, Point, Preview, StepLayout, StyleCard, Thing, Values } from './types';
+import type { Look, Page, PageInfo, Picked, Place, Point, Preview, StepLayout, StyleCard, Thing, Values } from './types';
 
 export type Scope = 'every' | 'step';
-export type Arm = 'detail' | 'note' | null;
-type Tell = 'model' | 'look' | 'pages' | 'sheet' | 'layout' | 'current' | 'choice' | 'arm';
+export type Arm = 'detail' | 'note' | 'arrow' | 'parts' | null;
+type Tell = 'model' | 'look' | 'pages' | 'sheet' | 'layout' | 'current' | 'choice' | 'arm' | 'picked';
 
 const WIDTHS = [600, 900, 1200, 1600, 2000, 2400];
 const SAVE_MS = 60;
@@ -48,6 +48,7 @@ class Book {
   scope: Scope = 'every';
   arm: Arm = null;
   chosen: Thing | null = null;
+  picked: Picked | null = null;
   empty = true;
   /** Rises whenever the pages may read differently: a look, a layout or a model change. */
   edition = 0;
@@ -324,6 +325,7 @@ class Book {
     if (to === this.current) return;
     this.current = to;
     this.chosen = null;
+    this.pickParts(null);
     forget('near+');
     forget('near-');
     const held = this.sheets.get(to);
@@ -367,7 +369,19 @@ class Book {
   setArm(arm: Arm): void {
     if (this.arm === arm) return;
     this.arm = arm;
-    this.tell('arm');
+    this.picked = null;
+    this.tell('arm', 'picked');
+  }
+
+  pickParts(picked: Picked | null): void {
+    this.picked = picked?.parts.length ? picked : null;
+    this.tell('picked');
+  }
+
+  /** Runs a command on the parts picked on the page. */
+  async withPicked(name: string, params: Record<string, unknown> = {}): Promise<boolean> {
+    const p = this.picked;
+    return p !== null && (await this.change(name, { step: p.step, ids: p.parts.map((x) => x.id), ...params }, p.submodel)) !== null;
   }
 
   /** What a step says for itself about an element, over the style. */

@@ -3,6 +3,7 @@ import { notice, noticeError } from '../notice';
 import { api } from '../../io/api';
 import { MN } from '../manual-strings';
 import { book } from './book';
+import type { Hands } from './hands';
 import type { Stage } from './stage';
 import type { Place, Rect, Thing } from './types';
 
@@ -12,7 +13,7 @@ const NUDGE = 4;
 const STOPS = [0, 0.5, 1];
 const NAMES = [['top-left', 'top', 'top-right'], ['left', 'centre', 'right'], ['bottom-left', 'bottom', 'bottom-right']];
 const SIZED = new Set(['picture', 'parts', 'number', 'sub', 'detail', 'note', 'page_number', 'title']);
-export const canMove = (t: Thing): boolean => t.step !== null || t.el === 'page_number' || t.el === 'title';
+export const canMove = (t: Thing): boolean => (t.step !== null && t.el !== 'arrow') || t.el === 'page_number' || t.el === 'title';
 export const canSize = (t: Thing): boolean => SIZED.has(t.el);
 const clamp = (v: number, low: number, high: number): number => Math.max(low, Math.min(high, v));
 
@@ -27,7 +28,7 @@ export class Mover {
   private readonly gy = q(this.guides, '[data-g="y"]');
   private readonly rope = q<SVGLineElement>(this.guides, 'line');
 
-  constructor(private readonly stage: Stage, private readonly marks: HTMLElement) {
+  constructor(private readonly stage: Stage, private readonly marks: HTMLElement, private readonly hands: Hands) {
     stage.paper.append(this.guides);
     marks.addEventListener('pointerdown', (e) => this.down(e));
     marks.addEventListener('pointermove', (e) => this.move(e));
@@ -80,6 +81,7 @@ export class Mover {
     book.choose(thing);
     if (e.pointerType === 'mouse') e.preventDefault();
     node.focus({ preventScroll: true });
+    if (thing.el === 'arrow') { void this.hands.shift(e, thing, handle); return; }
     node.setPointerCapture(e.pointerId);
     this.drag = { thing, pointer: e.pointerId, x: e.clientX, y: e.clientY, handle, moved: false, room: this.roomOf(thing), rect: thing.rect, place: null, grow: 1 };
   }
@@ -245,6 +247,7 @@ export class Mover {
   private async spot(e: PointerEvent): Promise<void> {
     e.preventDefault();
     const arm = book.arm;
+    if (arm === 'parts' || arm === 'arrow') { await (arm === 'parts' ? this.hands.part(e) : this.hands.arrow(e)); return; }
     const [x, y] = this.point(e);
     try {
       const got = (await api.run('manual.pick', { ...book.lookParams(), page: book.current, x, y })).result as { spot: number[] | null; step: number | null; submodel: string | null };
@@ -285,6 +288,6 @@ export function resize(t: Thing, grow: number, room: Rect): void {
 
 export function removeThing(t: Thing): void {
   if (t.el === 'detail' && t.auto) book.set('auto_details', false);
-  else if (t.el === 'detail' || t.el === 'note') void book.change(`manual.${t.el}_remove`, { step: t.step, [t.el]: t.n }, t.submodel);
+  else if (t.el === 'detail' || t.el === 'note' || t.el === 'arrow') void book.change(`manual.${t.el}_remove`, { step: t.step, [t.el]: t.n }, t.submodel);
   else if (t.el === 'parts' && t.step !== null) void book.change('manual.layout_page', { step: t.step, parts_list: false }, t.submodel);
 }

@@ -304,6 +304,9 @@ class Shot:
         self.arrows, self.guides = list(arrows or []), list(guides or [])
         self.within = within
         self.fits: dict = {}
+        self.marks: list = []
+        self.edges: float | None = None
+        self.moved_at: dict = {}
         blank, masks, bounds, _shapes = body.flat(view)
         moved = set(self.offsets)
         start, seen = None, set()
@@ -327,6 +330,7 @@ class Shot:
             joined = np.concatenate(made)
             here = (*joined.min(axis=0).tolist(), *joined.max(axis=0).tolist())
             extra.append(here)
+            self.moved_at[pid] = here
             if pid in self.fresh:
                 self.fresh_at[pid] = here
         for a in [*self.arrows, *self.guides]:
@@ -365,8 +369,8 @@ class Shot:
         found = []
         blank = self.body.flat(self.view)
         for p in pids:
-            if p in self.fresh_at:
-                found.append(self.fresh_at[p])
+            if p in self.fresh_at or p in self.moved_at:
+                found.append(self.moved_at.get(p) or self.fresh_at[p])
             elif p in blank[2] and p in self.shown:
                 found.append(blank[2][p])
         return _union(found)
@@ -379,17 +383,19 @@ class Shot:
         origin, way = self.view.ray(x, y)
         library = library_host.service()
         best = None
-        inside = [p for p in self.shown if bounds[p][0] - 1 <= x <= bounds[p][2] + 1 and bounds[p][1] - 1 <= y <= bounds[p][3] + 1]
+        box = lambda p: self.moved_at.get(p) or bounds[p]
+        inside = [p for p in self.shown if box(p)[0] - 1 <= x <= box(p)[2] + 1 and box(p)[1] - 1 <= y <= box(p)[3] + 1]
         for pid in inside:
+            shift = np.array(self.offsets.get(pid) or (0.0, 0.0, 0.0), dtype=float)
             for name, at, rot, _points in self.body.leaves[pid]:
                 try:
                     shape = Triangles.of(part_mesh(library, name))
                 except (MeshError, ValueError, OSError, RuntimeError, LookupError):
                     continue
                 turn = self.body.turn @ rot
-                got = hit_placed(shape, self.body.turn @ at + self.body.move, turn.reshape(9), origin, way)
+                got = hit_placed(shape, self.body.turn @ at + self.body.move, turn.reshape(9), origin - shift, way)
                 if got is not None and (best is None or got.distance < best[0]):
-                    best = (got.distance, pid, np.array(got.point))
+                    best = (got.distance, pid, np.array(got.point) + shift)
         return None if best is None else (best[1], best[2])
 
 

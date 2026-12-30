@@ -1,4 +1,5 @@
 import { el, setClass, setHidden } from '../dom';
+import { XT } from '../extra-strings';
 import { colourField, iconAction, panelRow, panelSection, segmented, selectField, sliderField, toggleField, type PanelSection } from '../panel-parts';
 import { S } from '../strings';
 import { MN } from '../manual-strings';
@@ -109,6 +110,7 @@ export function lookPanel(): HTMLElement {
       views(), cubeField(), flat,
       valueChoice(MN.scale, 'layout.picture.zoom', choices(MN.scales, MN.scaleHints)),
       valueSlider(MN.fill, 'layout.picture.size', { min: 50, max: 100, unit: '%' }),
+      valueSlider(XT.manual.edges, 'layout.picture.edges', { min: 0, max: 4, step: 0.1, unit: 'pt' }),
       valueChoice(T.pictureLabel, 'look', choices(T.looks)),
       depth(),
       valueToggle(T.switches.fade ?? '', 'fade')).node,

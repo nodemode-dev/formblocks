@@ -2,6 +2,15 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A manual step's picture can be changed by hand · 0.40.0 (issue 51: app/doc/manual_parts.py, app/cmd/commands/manual_parts.py, app/manual/maker.py, geometry.py, pages.py, explode.py)
+
+- `moved` is apart from `explode`. Marks replace the whole automatic plan of a step and hold only its new parts; a moved part is any part the picture shows, and the automatic offsets and arrows of the others stay. So arrows now say which parts they belong to, and one goes when all of its parts are moved by hand.
+- `screen` is a drag across the page turned into a move in the model. It runs along an axis when it is within 15 degrees of how that axis looks on the page, since nearly every part goes in along one; `loose` takes it as it is.
+- Own arrows are two places in the model, not on the page, so they follow the step's view and are drawn by the same code as the automatic ones. The page carries an empty box for each, `pick_only`, to take hold of; `Press.full` drops those, so nothing of them is exported.
+- `manual.arrows_own` copies the automatic arrows and switches them off for that step, which is the way to correct one that points at the wrong place.
+- `nearest` and `around` now count in how far a part was moved, or a moved part could never be picked again.
+- `manual.page_steps` puts the running number of steps a page on the step after the group, so pages that follow do not change.
+
 ## A light keeps how much its beam shows · 0.40.0 (issue 51: app/doc/lights.py, app/cmd/commands/lights.py)
 
 - `beam` is one more field of the `LIGHTX` line and is written only when it is not 0, so files without beams stay byte for byte what they were, and an older version reads past it.

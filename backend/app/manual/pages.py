@@ -378,7 +378,7 @@ class Pager:
         k = min(most_w / w, most_h / h, 2.4)
         pw, ph = w * k, h * k
         items = [self.panel(pw + 2 * pad, ph + 2 * pad, "sub", "light"),
-                 self.whole(step.sub, (pad, pad, pw, ph), k, el="sub")]
+                 self.whole(step.sub, (pad, pad, pw, ph), k, el="sub", scaled=round(k, 4))]
         if step.sub_count > 1:
             size = self.lay["parts"]["count"]
             items.append(self.text(pad, ph + pad - size * 0.6, "%dx" % step.sub_count, size * 1.1, role="callout", bold=True, el="sub"))
@@ -721,6 +721,15 @@ class Pager:
             items.append(self.text(x + pad, y + pad + i * size * 1.3, line, size, w=w - 2 * pad, role="note", **tag))
         return items
 
+    def grips(self, cell: Cell, pose: fitting.Pose) -> list[dict]:
+        """Where a person's own arrows lie, to take hold of; they are drawn with the picture and nothing of these is printed."""
+        out = []
+        for n, a in enumerate(cell.step.arrows, 1):
+            ends = [pose.page(cell.step.shot, *cell.step.shot.at(a[k])) for k in ("from", "to")]
+            (x0, y0), (x1, y1) = ends
+            out.append(_rect((min(x0, x1) - 4, min(y0, y1) - 4, abs(x1 - x0) + 8, abs(y1 - y0) + 8), el="arrow", arrow=n, pick_only=True, ends=[[_r(x), _r(y)] for x, y in ends]))
+        return out
+
     def close_up(self, cell: Cell) -> tuple[fitting.Pose, dict]:
         shot, gap = cell.step.shot, float(self.lay["picture"]["gap"])
         rect = fitting.carve(cell.region, cell.walls(gap))
@@ -732,7 +741,7 @@ class Pager:
         fy = min(max(fy, y0 + half_h), y1 - half_h) if y1 - y0 > 2 * half_h else (y0 + y1) / 2
         cx, cy = rect[0] + rect[2] / 2, rect[1] + rect[3] / 2
         pose = fitting.Pose(cell.scale, cx - (fx - (x0 + x1) / 2) * cell.scale, cy + (fy - (y0 + y1) / 2) * cell.scale)
-        return pose, self.picture(rect, shot, (fx - half_w, fy - half_h, fx + half_w, fy + half_h), main=True, clip="rounded", corner=max(self.corner, 2.0))
+        return pose, self.picture(rect, shot, (fx - half_w, fy - half_h, fx + half_w, fy + half_h), main=True, clip="rounded", corner=max(self.corner, 2.0), scaled=round(pose.scale, 4))
 
     def step_page(self, cells: list[Cell], title: str, page_no: int, done: int) -> dict:
         items = self.decorate()
@@ -761,7 +770,7 @@ class Pager:
             return self.picture((x + (w - SAMPLE[0] * k) / 2, y + (h - SAMPLE[1] * k) / 2, SAMPLE[0] * k, SAMPLE[1] * k), None, None, main=True), []
         if cell.scale > cell.fit.scale * 1.02:
             pose, drawn = self.close_up(cell)
-            return drawn, self.callouts(cell, pose)[1]
+            return drawn, self.callouts(cell, pose)[1] + self.grips(cell, pose)
         if isinstance(self.lay["picture"]["place"], str):
             pose = fitting.place_at(shot, self.room(cell.region), cell.walls(gap), cell.scale, self.side()) or cell.fit
         else:
@@ -769,7 +778,7 @@ class Pager:
         pose, extra = self.callouts(cell, pose)
         x0, y0, x1, y1 = shot.bounds
         spare = BLEED / pose.scale
-        return self.picture(pose.rect(shot, BLEED), shot, (x0 - spare, y0 - spare, x1 + spare, y1 + spare), main=True, scaled=round(pose.scale, 4)), extra
+        return self.picture(pose.rect(shot, BLEED), shot, (x0 - spare, y0 - spare, x1 + spare, y1 + spare), main=True, scaled=round(pose.scale, 4)), extra + self.grips(cell, pose)
 
     def heading(self, text: str, size: float) -> dict:
         x, y, w, _h = self.content()

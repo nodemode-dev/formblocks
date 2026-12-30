@@ -7,6 +7,7 @@ import math
 from app.ldraw.formblocks import ManualLine
 from app.manual import arrange
 
+from . import manual_parts
 from .model import META
 
 MODES = ("auto", "manual")
@@ -110,10 +111,11 @@ def _callouts(step: dict, alive: set) -> None:
     step["flat"] = step.get("flat") if isinstance(step.get("flat"), bool) else None
     step["zoom"] = _number(step.get("zoom"), ZOOM_MIN, ZOOM_MAX)
     step["layout"] = own_layout(step.get("layout"))
+    manual_parts.clean(step, alive)
 
 
 def new_step(parts: list | None = None) -> dict:
-    return {"parts": list(parts or []), "explode": [], "break": False, "per_page": None, "parts_list": True, "view": None, "angle": None, "flat": None, "zoom": None, "layout": {}, "details": [], "notes": []}
+    return {"parts": list(parts or []), "explode": [], "break": False, "per_page": None, "parts_list": True, "view": None, "angle": None, "flat": None, "zoom": None, "layout": {}, "details": [], "notes": []} | manual_parts.empty()
 
 
 def _all(model) -> dict:
@@ -154,6 +156,7 @@ def copied(layout: dict, ids: dict[str, str], keys: dict[str, str]) -> dict:
     for step in out.get("steps") or []:
         for holder in [step, *(step.get("explode") or []), *(step.get("details") or []), *(step.get("notes") or [])]:
             holder["parts"] = [ids[p] for p in holder.get("parts") or [] if p in ids]
+        manual_parts.copied(step, ids)
     out["callouts"] = [keys.get(k, k) for k in out.get("callouts") or []]
     return out
 
@@ -255,7 +258,7 @@ def _line(model, key: str, layout: dict) -> ManualLine:
                     | ({"parts": [order[p] for p in x["parts"] if p in order]} if x.get("parts") else {}) for x in s.get(field) or []]
             if rows:
                 made[field] = rows
-        steps.append(made)
+        steps.append(made | manual_parts.line(s, order))
     body = {"submodel": model.name_of(key), "mode": layout.get("mode", "auto"), "steps": steps, "callouts": [model.name_of(k) for k in layout.get("callouts") or [] if model.submodel(k) is not None]}
     if look_of(layout.get("look")):
         body["look"] = look_of(layout["look"])
@@ -310,6 +313,7 @@ def _read_one(model, raw: dict) -> tuple[str, dict] | None:
             step[field] = s.get(field)
         for field in ("details", "notes"):
             step[field] = [dict(x, parts=[p for p in (pid(n) for n in _rows(x, "parts")) if p]) for x in _rows(s, field) if isinstance(x, dict)]
+        step.update(manual_parts.read(s, pid))
         _callouts(step, set(ids))
         steps.append(step)
     callouts = [model.find(n) for n in _rows(raw, "callouts") if isinstance(n, str)]

@@ -134,5 +134,5 @@ export function cubeField(): HTMLElement {
   return node;
 }
 
-const ANGLES: Record<string, [number, number]> = { corner: [-45, 31], 'back-corner': [135, 31], front: [-12, 12], back: [168, 12], left: [-78, 12], right: [78, 12], top: [0, 90] };
+export const ANGLES: Record<string, [number, number]> = { corner: [-45, 31], 'back-corner': [135, 31], front: [-12, 12], back: [168, 12], left: [-78, 12], right: [78, 12], top: [0, 90] };
 const FLAT: Record<string, [number, number]> = { front: [0, 0], back: [180, 0], left: [-90, 0], right: [90, 0], top: [0, 90] };

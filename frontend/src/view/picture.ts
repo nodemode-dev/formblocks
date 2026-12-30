@@ -51,6 +51,8 @@ export interface ManualLook {
   unit?: number | null;
   /** How thick every part's edge lines are, in points; the thin line when left out. */
   edges?: number | null;
+  /** Parts outlined by hand, each group in its own colour or the style's. */
+  marks?: Array<{ parts: string[]; colour: string | null }> | null;
 }
 
 export interface ManualFrame {
@@ -421,6 +423,15 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
         await model.ready();
         trace(pixels, pass(), width, height, ink, halo, thick);
       }
+    }
+    for (const mark of look?.marks ?? []) {
+      model.setShift(shifts, new Set(mark.parts), within);
+      model.showLines(false);
+      scene.background = null;
+      renderer.setClearColor(0x000000, 0);
+      ground.mesh.visible = false;
+      await model.ready();
+      trace(pixels, pass(), width, height, mark.colour ? new THREE.Color(mark.colour) : ink, halo, thick * 1.35);
     }
     const arrows = look?.arrows ?? [];
     const guides = look?.guides ?? [];
