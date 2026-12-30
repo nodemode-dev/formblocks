@@ -6,7 +6,7 @@ import type { Display } from '../mounts';
 import { commands } from '../commands';
 import { displayNow, setDisplay } from '../display';
 import { docStore } from '../doc-store';
-import { el, escapeHtml, q, setAttr, setClass, setDisabled, setHidden, setText } from '../dom';
+import { el, escapeHtml, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle } from '../dom';
 import { icon } from '../icons';
 import { colourField, iconAction, panelRow, panelSection, segmented, selectField, sliderField, toggleField } from '../panel-parts';
 import { R } from '../render-strings';
@@ -15,6 +15,7 @@ import { S, fill } from '../strings';
 import { LIGHT_ICONS } from './lists';
 import { endLook, lookingThrough, lookThrough, onLooking, previewCamera, upFor } from './look-through';
 import { marksInBuild, onMarksInBuild, setMarksInBuild } from './marks';
+import { environmentPane, floorPane, glowPane } from './surroundings';
 import { placeControl, vectorField } from './place';
 import { aimThing, choose, chosenCamera, chosenLight, chosenThing, duplicateThing, onSceneUi, placeThing, removeThing, scene, setCamera, setLight, setScene } from './store';
 import { cameraLink } from '../../view/camera-link';
@@ -233,10 +234,13 @@ function scenePane(): { node: HTMLElement; paint(): void } {
   const exposure = sliderField({ label: T.exposure, min: -3, max: 3, step: 0.1, value: 0, first: 0, onInput: (v) => show({ exposure: v }), onChange: (v) => { void setScene({ exposure: v }); } });
   const levels = (['off', 'low', 'medium', 'high'] as const).map((v) => ({ value: v, label: T.levels[v] ?? v }));
   const shadows = segmented<SceneSettings['shadows']>({ label: T.shadows, value: 'off', options: levels, onChange: (v) => { void setScene({ shadows: v }); } });
-  const backs = (['display', 'studio', 'sky', 'dark', 'white'] as const).map((v) => ({ value: v, label: T.backgrounds[v] ?? v }));
+  const backs = (['display', 'studio', 'sky', 'dark', 'white', 'environment'] as const).map((v) => ({ value: v, label: T.backgrounds[v] ?? v }));
   const background = selectField<SceneSettings['background']>({ label: T.background, value: 'display', options: backs, onChange: (v) => { void setScene({ background: v }); } });
   const light = panelSection({ title: T.light, keep: 'scene.settings' });
-  light.body.append(panelRow(T.studio, studio).node, panelRow(T.ambient, ambient).node, panelRow(T.exposure, exposure).node, panelRow(T.shadows, shadows, { stack: true }).node, panelRow(T.background, background).node);
+  const studioRow = panelRow(T.studio, studio);
+  const around = [environmentPane(), floorPane(), glowPane()] as const;
+  const ambientRow = panelRow(T.ambient, ambient);
+  light.body.append(studioRow.node, ambientRow.node, panelRow(T.exposure, exposure).node, panelRow(T.shadows, shadows, { stack: true }).node, panelRow(T.background, background).node);
 
   const D = S.display;
   const style = selectField<Display['style']>({ label: D.labels.style ?? '', value: 'edges', options: (['edges', 'shaded', 'flat', 'wireframe', 'xray'] as const).map((v) => ({ value: v, label: D.values[v] ?? v })), onChange: (v) => setDisplay({ style: v }) });
@@ -246,7 +250,7 @@ function scenePane(): { node: HTMLElement; paint(): void } {
   const markRow = panelRow(T.marks, marks);
   markRow.node.classList.add('ui-wide-label');
   look.body.append(panelRow(D.labels.style ?? '', style).node, ...flips.map((f) => panelRow(f.label, f.field).node), markRow.node, button(D.more, 'gear', () => { commands.run('prefs.space'); }));
-  node.append(light.node, look.node);
+  node.append(around[0].node, light.node, around[1].node, around[2].node, look.node);
   const paintDisplay = (): void => {
     const d = displayNow();
     style.set(d.style);
@@ -264,6 +268,11 @@ function scenePane(): { node: HTMLElement; paint(): void } {
       exposure.set(s.exposure);
       shadows.set(s.shadows);
       background.set(s.background);
+      const lit = s.environment !== '';
+      studio.setDisabled(lit);
+      ambient.setDisabled(lit);
+      for (const row of [studioRow, ambientRow]) setTitle(row.node, lit ? T.surrounded : '');
+      for (const pane of around) pane.paint(s);
     },
   };
 }

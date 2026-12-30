@@ -19,6 +19,7 @@ import './prefs';
 import './side-widths';
 import './build-panel';
 import './flex-panel';
+import './materials';
 import './picture-agent';
 import './picture';
 import './render-image';

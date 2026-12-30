@@ -11,6 +11,7 @@ const o = (x: number, y: number, r: number): string => `<circle cx="${x}" cy="${
 const round = (x: number, y: number, w: number, h: number, r = 1.5): string =>
   `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
 const ring = (x: number, y: number, r: number): string => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+const ringed = (x: number, y: number, r: number): string => a(ring(x, y, r));
 const solid = (path: string): string => `<path d="${path}" fill="currentColor" stroke="none"/>`;
 
 type Spot = readonly [number, number];
@@ -150,6 +151,8 @@ export const ICON_SET = {
   freeze: s(brick(2.6, 11.7, 10.6) + l('M16.6 2.2v9.6M12.45 4.6l8.3 4.8M20.75 4.6l-8.3 4.8')),
   unfreeze: s(brick(2.6, 11.7, 10.6) + a('M16.6 2.4c2.1 2.7 3.2 4.5 3.2 6a3.2 3.2 0 0 1-6.4 0c0-1.5 1.1-3.3 3.2-6z')),
   glow: s(brick(5.4, 8.4, 13.2) + l('M12 2.4v2.4M5.2 5l1.5 1.7M18.8 5l-1.5 1.7M2.2 12.6h1.6M20.2 12.6h1.6')),
+  material: s(ringed(12, 12, 8.5) + l('M4.9 7.3c3.2 1.9 5.6-1 8.6.6 2.2 1.2 3.7.7 5.3-.8M3.6 13c3.2 2 5.9-1.1 9.3.7 2.6 1.4 5 .6 7.4-1.3M6.7 18.7c2.5-.1 4.4-1.6 7-.4 1.3.6 2.3.6 3.4.3')),
+  globe: s(ringed(12, 12, 8.5) + l('M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z')),
   snow: s(l('M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.4L12 6.9l2.5-2.5M9.5 19.6l2.5-2.5 2.5 2.5')),
   eye: s(l('M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z') + '<circle cx="12" cy="12" r="2.8"/>'),
   eyeOff: s(l('M4.5 8.6C3.2 10.3 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.6 0 3-.5 4.3-1.1M9.5 5.9c.8-.2 1.6-.4 2.5-.4 6 0 9.5 6.5 9.5 6.5s-.8 1.5-2.3 3.1') + l('M4 4l16 16') + l('M10 10.1a2.8 2.8 0 0 0 3.9 3.9')),

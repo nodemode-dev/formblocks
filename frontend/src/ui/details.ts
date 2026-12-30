@@ -1,8 +1,13 @@
 import type { Placement } from '../io/api';
 import { askPart, colourOf, colourTable, onColours, partInfo } from '../io/lookup';
 import { docStore } from './doc-store';
-import { q, setHidden, setText, setTitle } from './dom';
-import { glowOf, setGlow } from './glow';
+import { q, setDisabled, setHidden, setText, setTitle } from './dom';
+import { glowOf, inkOf, setGlow, setInk } from './glow';
+import { icon } from './icons';
+import { MT } from './material-strings';
+import { openMaterials } from './materials';
+import { nameOf } from './materials/library';
+import { sharedMaterial } from './materials/put';
 import { notice } from './notice';
 import { sliderField } from './panel-parts';
 import { runCommand } from './run';
@@ -92,8 +97,8 @@ function centreOf(list: Placement[]): number[] {
 }
 
 const HELP = 'ui-details-help';
-type Topic = 'colour' | 'glow' | 'position' | 'height' | 'turn' | 'step' | 'pivot';
-const ABOUT: Record<Topic, string> = { ...UX.details, glow: TL.glow.note };
+type Topic = 'colour' | 'material' | 'glow' | 'ink' | 'position' | 'height' | 'turn' | 'step' | 'pivot';
+const ABOUT: Record<Topic, string> = { ...UX.details, glow: TL.glow.note, material: MT.note, ink: MT.glowColourNote };
 const row = (topic: Topic, label: string, content: string, unit = '', cls = ''): string =>
   `<div class="ui-details-row" data-topic="${topic}" title="${ABOUT[topic]}"><span class="ui-details-label ${cls}">${label}</span>${content}<span class="ui-details-unit">${unit}</span></div>`;
 const fields = (kind: string, label: string): string =>
@@ -103,7 +108,9 @@ const VIEW = `<div class="ui-details-box">
 <p class="ui-details-empty">${UX.details.none}</p>
 <div class="ui-details-body">
 ${row('colour', T.colour, `<span class="ui-details-colour"><span class="ui-tree-swatch"></span><select class="ui-input ui-details-pick" aria-label="${T.pickColour}"><option class="ui-details-mixed" value="" disabled></option></select></span>`)}
+${row('material', MT.label, `<span class="ui-details-made"><button type="button" class="ui-btn" data-made="choose" aria-label="${MT.choose}">${icon('material')}<span data-no-i18n></span></button><button type="button" class="ui-btn" data-made="off" title="${MT.offHint}">${MT.off}</button></span>`)}
 ${row('glow', TL.glow.label, '<span class="ui-details-glow"></span>')}
+${row('ink', MT.glowColour, `<span class="ui-details-ink"><input type="color" aria-label="${MT.glowColour}"><button type="button" class="ui-btn">${MT.ownColour}</button></span>`)}
 ${row('position', '', fields('axis', T.axis), 'LDU', 'ui-details-pos-label')}
 ${row('height', T.height, '<span class="ui-details-height"></span>')}
 ${row('turn', T.rotation, `<span class="ui-details-turn">${fields('turn', T.turnAxis)}<span class="ui-details-rot"></span></span>`, '°')}
@@ -147,6 +154,14 @@ onShellMounted(({ hosts }) => {
   const slide = q(glow.node, 'input[type="range"]');
   slide.addEventListener('pointerup', () => slide.blur());
   q(box, '.ui-details-glow').append(glow.node);
+  const made = q(box, '[data-made="choose"] > span:last-child');
+  const plain = q<HTMLButtonElement>(box, '[data-made="off"]');
+  q(box, '[data-made="choose"]').addEventListener('click', () => openMaterials('parts'));
+  plain.addEventListener('click', () => { const ids = docStore.state.selection.slice(); if (ids.length) void runCommand('material.clear', { ids }); });
+  const inkField = q<HTMLInputElement>(box, '.ui-details-ink > input');
+  const ownInk = q<HTMLButtonElement>(box, '.ui-details-ink > .ui-btn');
+  inkField.addEventListener('change', () => { void setInk(selection(), inkField.value.toUpperCase()); });
+  ownInk.addEventListener('click', () => { void setInk(selection(), 'own'); });
   body.addEventListener('pointerover', explain);
   body.addEventListener('focusin', explain);
   let shownPivot: number[] | null = null;
@@ -211,6 +226,14 @@ onShellMounted(({ hosts }) => {
     if (pick.value !== want) pick.value = want;
     const shine = glowOf(list);
     if (glow.value() !== shine) glow.set(shine);
+    const surface = sharedMaterial(list);
+    setText(made, surface ? nameOf(surface.id) : surface === null ? MT.none : MT.several);
+    setDisabled(plain, surface === null);
+    const ink = inkOf(list);
+    const well = (ink || (colour?.value ?? '#808080')).slice(0, 7).toLowerCase();
+    if (inkField.value !== well && document.activeElement !== inkField) inkField.value = well;
+    setDisabled(inkField, !shine);
+    setDisabled(ownInk, !ink);
     shownAt = one ? one.position.map((v) => round(v)) : centreOf(list);
     setText(posLabel, one ? T.position : T.centre);
     inputs.forEach((input, k) => {

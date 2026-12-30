@@ -16,6 +16,20 @@ export async function setGlow(ids: string[], level: number): Promise<unknown> {
   return runCommand('part.glow', { ids, level });
 }
 
+/** The colour the glowing ones shine in when they all agree: a hex, or nothing for each part's own. */
+export function inkOf(list: Placement[]): string {
+  const lit = list.filter((p) => p.glow);
+  const first = lit[0]?.glow_colour ?? '';
+  return lit.every((p) => (p.glow_colour ?? '') === first) ? first : '';
+}
+
+/** Changes the colour of what glows and keeps how bright each part is. */
+export async function setInk(list: Placement[], colour: string): Promise<void> {
+  const levels = new Map<number, string[]>();
+  for (const p of list) if (p.glow) levels.set(p.glow, [...(levels.get(p.glow) ?? []), p.id]);
+  for (const [level, ids] of levels) if (!(await runCommand('part.glow', { ids, level, colour }))) return;
+}
+
 export function toggleGlow(): void {
   const list = docStore.state.selection.map((id) => docStore.placements.get(id)).filter((p): p is Placement => !!p);
   if (!list.length) { notice(T.pick); return; }

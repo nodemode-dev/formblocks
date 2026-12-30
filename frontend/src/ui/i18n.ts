@@ -4,6 +4,8 @@ export type { Lang } from './i18n/langs';
 
 type Table = Record<string, string>;
 const files = import.meta.glob<{ table: Table }>(['./i18n/*.ts', '!./i18n/langs.ts']);
+/** The words of the family's shared windows, in the languages the other apps have them in already; this app's own table goes first. */
+const shared = import.meta.glob<Table>('./i18n/shared/*.json', { import: 'default' });
 const tables = new Map<Lang, Table>([['en', {}]]);
 const KEY = 'formblocks.language';
 let current: Lang = 'en';
@@ -35,7 +37,9 @@ async function load(l: Lang): Promise<void> {
   for (const code of [LANG_PARENT[l], l]) {
     if (!code || tables.has(code)) continue;
     const file = files[`./i18n/${code}.ts`];
-    tables.set(code, file ? (await file()).table : {});
+    const words = shared[`./i18n/shared/${code}.json`];
+    const [own, theirs] = await Promise.all([file?.(), words?.()]);
+    tables.set(code, { ...theirs, ...own?.table });
   }
 }
 

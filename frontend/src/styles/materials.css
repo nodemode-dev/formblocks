@@ -1,0 +1,56 @@
+.ui-hud > .ui-mat-panel { width: calc(var(--cell-w) * 4.4); height: calc(100% - var(--hud-pad) * 2); overflow: hidden; }
+.ui-mat-panel > * { flex: none; }
+.ui-mat-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
+.ui-mat-name { overflow: hidden; color: var(--text-primary); font-size: var(--fs-13); font-weight: var(--fw-medium); text-overflow: ellipsis; white-space: nowrap; }
+.ui-mat-name.is-none { color: var(--text-muted); font-weight: inherit; }
+.ui-mat-off { height: var(--ctl-sm); }
+.ui-mat-sliders { display: flex; flex-direction: column; gap: var(--space-1); }
+.ui-mat-sliders > .is-away { visibility: hidden; }
+.ui-mat-sliders .ui-pp-num:has(> .ui-pp-unit:not(:empty)) > .ui-input { padding-right: calc(var(--space-4) * 2 + var(--space-2)); }
+.ui-mat-sliders .ui-pp-slider { grid-template-columns: minmax(0, 1fr) calc(var(--num-w) * 1.2); }
+.ui-mat-find { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-2); }
+.ui-mat-told { min-height: calc(var(--fs-12) * var(--lh)); margin: 0; }
+.ui-mat-panel > .ui-mat-shelf { position: relative; flex: 1 1 0; min-height: calc(var(--thumb-lg) * 1.5); }
+.ui-mat-scroll { height: 100%; border-radius: var(--radius-sm); scrollbar-gutter: stable; }
+.ui-mat-scroll:focus-visible { outline: var(--focus-w) solid var(--accent-color); outline-offset: calc(var(--focus-w) * -1); }
+.ui-mat-tile { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--hair-gap); padding: var(--hair-gap); border: var(--line-w) solid transparent; border-radius: var(--radius); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-11); line-height: 1.2; text-align: center; cursor: pointer; }
+.ui-mat-tile:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ui-mat-tile.is-on { border-color: var(--accent-color); background: var(--accent-soft); color: var(--text-primary); }
+.ui-mat-scroll:focus .ui-mat-tile.is-at { outline: var(--focus-w) solid var(--accent-line); outline-offset: calc(var(--focus-w) * -1); }
+.ui-mat-pic { display: block; border-radius: var(--radius-sm); background-position: 16% 50%; background-size: auto 200%; background-repeat: no-repeat; }
+.ui-mat-label { display: -webkit-box; height: 2.4em; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.ui-mat-trouble { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: var(--space-2); background: var(--surface-2); text-align: center; }
+.ui-mat-trouble[hidden] { display: none; }
+.ui-mat-maker { justify-content: center; }
+@media (max-width: 1023px) { .ui-app:has(.ui-mat-panel:not([hidden])) > .ui-ws-sides > [data-side="left"] { visibility: hidden; } }
+@media (max-width: 640px) {
+  .ui-hud > .ui-mat-panel { width: calc(100% - var(--hud-pad) * 2); }
+  .ui-mat-find { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .ui-app:has(.ui-mat-panel:not([hidden])) > .ui-ws-sides { visibility: hidden; }
+}
+@media (pointer: coarse) { .ui-mat-sliders { gap: 0; } }
+
+.ui-details-made { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1); min-width: 0; }
+.ui-details-made > .ui-btn { min-width: 0; height: var(--ctl-sm); padding: 0 var(--space-2); font-size: var(--fs-11); }
+.ui-details-made > .ui-btn:first-child { justify-content: flex-start; }
+.ui-details-made > .ui-btn > span { overflow: hidden; text-overflow: ellipsis; }
+.ui-details-ink { display: grid; grid-template-columns: var(--ctl-md) minmax(0, max-content); align-items: center; gap: var(--space-2); min-width: 0; }
+.ui-details-ink > input { width: 100%; height: var(--ctl-sm); padding: var(--hair-gap); border: var(--line-w) solid var(--line-2); border-radius: var(--radius-sm); background: var(--bg-input); cursor: pointer; }
+.ui-details-ink > input:disabled { opacity: 0.4; cursor: default; }
+.ui-details-ink > .ui-btn { height: var(--ctl-sm); padding: 0 var(--space-2); font-size: var(--fs-11); }
+.ui-details-row:is([data-topic="material"], [data-topic="ink"]) > .ui-details-unit { display: none; }
+.ui-details-row:is([data-topic="material"], [data-topic="ink"]) > :nth-child(2) { grid-column: 2 / -1; }
+
+.ui-envs { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cell-w), 1fr)); grid-auto-rows: max-content; gap: var(--space-2); height: calc(var(--cell-w) * 3); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.ui-env { display: flex; flex-direction: column; gap: var(--hair-gap); min-width: 0; padding: 0 0 var(--space-1); border: var(--line-w) solid var(--line-2); border-radius: var(--radius); background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: var(--fs-11); line-height: 1.25; cursor: pointer; overflow: hidden; }
+.ui-env:hover { border-color: var(--accent-line); color: var(--text-primary); }
+.ui-env.is-on { border-color: var(--accent-color); background: var(--accent-soft); color: var(--text-primary); box-shadow: inset 0 0 0 var(--line-w) var(--accent-color); }
+.ui-env:focus-visible { outline: var(--focus-w) solid var(--accent-color); outline-offset: var(--focus-offset); }
+.ui-env-pic { display: grid; place-items: center; aspect-ratio: 2 / 1; background: var(--bg-input) 50% 50% / cover no-repeat; color: var(--text-muted); }
+.ui-scene-pane .ui-env-credit { min-height: calc(var(--fs-12) * var(--lh) * 2); }
+.ui-in-studs { grid-template-columns: minmax(0, 1fr) calc(var(--num-w) * 1.2); }
+.ui-in-studs .ui-pp-num > .ui-input { padding-right: calc(var(--space-4) * 2 + var(--space-2)); }
+.ui-env-name { padding: 0 var(--hair-gap); overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+
+.pt-scrim { --accent-tint: var(--accent-soft); --bg-node: var(--surface-2); --cta-bg: var(--accent-color); --cta-bg-hover: color-mix(in srgb, var(--accent-color) 85%, var(--text-primary)); --cta-text: var(--accent-contrast); --shadow-lg: var(--shadow-md); --surface-field: var(--bg-input); }
+.pt-scrim .pt-tab[data-tab="shapes"] { display: none; }

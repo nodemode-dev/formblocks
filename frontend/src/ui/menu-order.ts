@@ -25,7 +25,7 @@ const ORDER: Record<string, Part[]> = {
     'edit.mirror edit.mirrorZ',
     'edit.hide edit.hideOthers edit.showAll',
     'edit.freeze edit.unfreezeAll',
-    'edit.glow',
+    'edit.glow edit.materials edit.materialMaker',
     'parts.focus',
     'edit.*',
     'prefs.open prefs.providers',
