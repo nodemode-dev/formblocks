@@ -8,6 +8,7 @@ import { aimOf } from './named-views';
 import { tileBackdrop } from './backdrop';
 import type { SceneLights } from './scene-lights';
 import type { SceneInk } from './tokens';
+import { penNow, setPen, setPenScale } from './wide-lines';
 
 export const SIDE_MIN = 16;
 export const SIDE_MAX = 8192;
@@ -48,6 +49,8 @@ export interface ManualLook {
   halo?: string | null;
   line?: number | null;
   unit?: number | null;
+  /** How thick every part's edge lines are, in points; the thin line when left out. */
+  edges?: number | null;
 }
 
 export interface ManualFrame {
@@ -346,8 +349,14 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
   const target = new THREE.WebGLRenderTarget(Math.min(width, TILE), Math.min(height, TILE), { samples: SAMPLES, colorSpace: THREE.SRGBColorSpace });
 
   const look = spec.manual ?? null;
+  const penBefore = penNow();
+  const wideBefore = model.wideLines;
   try {
     model.showLines(true);
+    const printed = look ? (look.edges ?? 0) * (look.unit ?? 0) : 0;
+    setPen(look ? 1 : penBefore);
+    setPenScale(look ? printed : Math.max(1, height / Math.max(1, renderer.domElement.clientHeight)));
+    model.setWideLines(look ? printed > 1 : wideBefore);
     model.setLook(lookFor(host, spec, before, background));
     const offsets = Object.entries(look?.offsets ?? {});
     const shifts = new Map(offsets.map(([id, v]) => [id, new THREE.Vector3(v[0] ?? 0, v[1] ?? 0, v[2] ?? 0)]));
@@ -435,6 +444,8 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
     host.hide.forEach((o, i) => { o.visible = hidden[i] ?? true; });
     model.setLook(before);
     model.showLines(linesShown);
+    model.setWideLines(wideBefore);
+    setPen(penBefore);
     host.redraw();
   }
 }

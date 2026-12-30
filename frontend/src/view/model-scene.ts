@@ -123,6 +123,7 @@ export class ModelScene {
   private plain = false;
   private fadeInk: THREE.Color | null = null;
   private lines = true;
+  private wide = false;
   private highlight: Highlight = 'tint';
   private alone = false;
   private firstUse: string | null = null;
@@ -333,6 +334,16 @@ export class ModelScene {
     if (on === this.lines) return;
     this.lines = on;
     for (const batch of this.batches.values()) batch.showLines(on);
+  }
+
+  get wideLines(): boolean {
+    return this.wide;
+  }
+
+  setWideLines(on: boolean): void {
+    if (on === this.wide) return;
+    this.wide = on;
+    for (const batch of this.batches.values()) batch.setWide(on);
   }
 
   ready(): Promise<void> {
@@ -924,6 +935,7 @@ export class ModelScene {
     if (!geometry) this.shared.set(like, (geometry = sharedGeometry(shape, node.colour, this.table, node.glow)));
     const batch = new Batch(node.part, node.colour, this.root, this.materials, this.materials.fadeFaces, this.materials.fadeLines, { how, geometry }, node.glow);
     batch.showLines(how === 'outline' || this.lines);
+    batch.setWide(this.wide);
     batch.attach(shape, this.table);
     this.batches.set(`${key}#${list.length}`, batch);
     list.push(batch);
@@ -971,6 +983,7 @@ export class ModelScene {
     if (batch) return batch;
     batch = new Batch(part, colour, this.root, this.materials, see ? this.materials.ghostFaces : this.materials.faces, this.materials.lines, null, glow);
     batch.showLines(this.lines);
+    batch.setWide(this.wide);
     this.batches.set(key, batch);
     const made = batch;
     void Promise.all([this.shapes.load(part), this.tableReady]).then(([shape]) => {

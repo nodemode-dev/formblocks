@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { ColourTable } from './colours';
 import { FACE_TINT, FADE, LINE_TINT, type FaceSet, type Materials } from './materials';
 import type { PartShape } from './part-shape';
+import { wideMesh } from './wide-lines';
 
 const FIRST = 8;
 
@@ -48,6 +49,9 @@ export class Batch {
   private lineTints = new Float32Array(FIRST * 4);
   private faces: THREE.InstancedMesh | null = null;
   private lines: THREE.LineSegments[] = [];
+  private strips: THREE.Mesh[] = [];
+  private wide = false;
+  private order: number | null = null;
   private matrixAttr: THREE.InstancedBufferAttribute | null = null;
   private faceAttr: THREE.InstancedBufferAttribute | null = null;
   private lineAttr: THREE.InstancedBufferAttribute | null = null;
@@ -90,7 +94,27 @@ export class Batch {
   setOrder(first: number): void {
     if (this.mask) this.mask.renderOrder = first;
     if (this.faces) this.faces.renderOrder = first + 1;
-    for (const lines of this.lines) lines.renderOrder = first + 2;
+    this.order = first + 2;
+    for (const lines of [...this.lines, ...this.strips]) lines.renderOrder = first + 2;
+  }
+
+  /** Draws the edge lines as strips of the pen's width in place of the one-pixel lines. */
+  setWide(on: boolean): void {
+    if (on === this.wide) return;
+    this.wide = on;
+    if (on && !this.strips.length && this.lines.length) {
+      this.makeStrips();
+      this.rebind();
+    } else this.sync();
+  }
+
+  private makeStrips(): void {
+    for (const lines of this.lines) {
+      const strip = wideMesh(lines.geometry, this.materials.wideOf(lines.material as THREE.Material));
+      if (this.order !== null) strip.renderOrder = this.order;
+      this.strips.push(strip);
+      this.parent.add(strip);
+    }
   }
 
   remove(slot: number): string | null {
@@ -177,9 +201,11 @@ export class Batch {
       this.mask.count = this.count;
       this.mask.visible = this.count > 0;
     }
-    for (const lines of this.lines) {
-      (lines.geometry as THREE.InstancedBufferGeometry).instanceCount = this.count;
-      lines.visible = this.count > 0 && this.linesOn;
+    for (const [set, on] of [[this.lines, !this.wide], [this.strips, this.wide]] as const) {
+      for (const lines of set) {
+        (lines.geometry as THREE.InstancedBufferGeometry).instanceCount = this.count;
+        lines.visible = this.count > 0 && this.linesOn && on;
+      }
     }
   }
 
@@ -221,6 +247,7 @@ export class Batch {
       this.lines.push(lines);
       this.parent.add(lines);
     }
+    if (this.wide) this.makeStrips();
     this.rebind();
   }
 
@@ -246,6 +273,7 @@ export class Batch {
       object.matrixAutoUpdate = false;
       this.parent.add(object);
     }
+    if (this.wide) this.makeStrips();
     this.rebind();
   }
 
@@ -261,7 +289,7 @@ export class Batch {
       mesh.geometry.setAttribute(FACE_TINT, this.faceAttr);
       if (this.fadeAttr) mesh.geometry.setAttribute(FADE, this.fadeAttr);
     }
-    for (const lines of this.lines) {
+    for (const lines of [...this.lines, ...this.strips]) {
       lines.geometry.setAttribute('instanceMatrix', this.matrixAttr);
       lines.geometry.setAttribute(LINE_TINT, this.lineAttr);
       if (this.fadeAttr) lines.geometry.setAttribute(FADE, this.fadeAttr);
@@ -271,7 +299,7 @@ export class Batch {
   }
 
   private drop(): void {
-    for (const object of [this.mask, this.faces, ...this.lines]) {
+    for (const object of [this.mask, this.faces, ...this.lines, ...this.strips]) {
       if (!object) continue;
       object.removeFromParent();
       object.geometry.dispose();
@@ -280,6 +308,7 @@ export class Batch {
     this.mask = null;
     this.faces = null;
     this.lines = [];
-    this.matrixAttr = this.faceAttr = this.lineAttr = this.fadeAttr = null;
+    this.strips = [];
+    this.matrixAttr =this.faceAttr = this.lineAttr = this.fadeAttr = null;
   }
 }

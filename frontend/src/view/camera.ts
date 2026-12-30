@@ -5,6 +5,8 @@ const MIN_DISTANCE = 4;
 const MAX_DISTANCE = 2e5;
 const SLIDE_MS = 200;
 const FIT_MARGIN = 1.12;
+const FLAT_VIEW = 0.02;
+const GROUND_REACH = 5;
 const Y = new THREE.Vector3(0, 1, 0);
 const X = new THREE.Vector3(1, 0, 0);
 
@@ -255,6 +257,15 @@ export class CameraRig {
     this.slide = requestAnimationFrame(step);
   }
 
+  /** How far in front of the target the ground comes at the lower edge of an orthographic view, so it is not cut there. */
+  private floorAhead(): number {
+    const down = Math.abs(this.v.set(0, 0, 1).applyQuaternion(this.turn).y);
+    const half = this.distance * this.room * Math.tan(THREE.MathUtils.degToRad(this.fov) / 2);
+    const along = Math.sqrt(Math.max(0, 1 - down * down));
+    const below = Math.abs(this.target.y) / Math.max(down, FLAT_VIEW);
+    return Math.min((half * along) / Math.max(down, FLAT_VIEW) + below, this.distance * GROUND_REACH + this.radius * 3);
+  }
+
   private apply(): void {
     const cam = this.camera;
     cam.fov = this.room === 1 ? this.fov : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(this.fov) / 2) * this.room));
@@ -266,9 +277,9 @@ export class CameraRig {
     cam.far = toCentre + reach;
     if (this.orthographic) {
       const spread = this.target.distanceTo(this.centre) + this.radius * 2;
-      const back = this.distance + spread * 2;
+      const back = this.distance + spread * 2 + this.floorAhead();
       cam.position.set(0, 0, back).applyQuaternion(this.turn).add(this.target);
-      cam.near = Math.max(0.5, back - spread * 2);
+      cam.near = 0.5;
       cam.far = back + spread * 2 + reach;
     }
     for (const p of this.deep) {

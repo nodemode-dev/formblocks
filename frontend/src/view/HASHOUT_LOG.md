@@ -2,6 +2,19 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Edge lines of any thickness · 0.40.0 (issue 51: wide-lines.ts, batch.ts, materials.ts, model-scene.ts, picture.ts, doc-types.ts, index.ts)
+
+- WebGL draws a line one pixel wide whatever width it is given, so thicker edges are strips: four corners a segment, spread on the screen in the vertex shader. They carry the same instance matrices, tints and fades as the thin lines, which is why a selection or a playing part needs nothing of its own.
+- The strips are made when a thickness over 100% is first asked for and kept beside the thin lines, so whoever never asks pays nothing, and going back is a switch of `visible`.
+- A strip is pulled towards the eye by three quarters of its thickness in the view's own depth. Without that the half that lies over a face turned towards the eye sinks into it, and every edge looks half as thick on one side.
+- See-through parts needed nothing more: their faces do not write depth, so the near edges stay whole and the far ones shine through paler, which is what the picture in the issue shows.
+- `setPenScale` is the drawing's pixels to one of the view's: the display's own ratio in the view, the picture's height against the view's in Save Picture, and points for a manual.
+
+## The orthographic view is no longer cut below the model · 0.40.0 (issue 51: camera.ts)
+
+- In an orthographic view the eye stood just far enough back for the model, and the ground nearer to the eye than that was cut by the near plane: a bare strip at the foot of the view, wider the lower the angle. `floorAhead` works out how far in front of the target the ground comes at the lower edge and moves the eye back by that. Nothing on the screen changes size, since in an orthographic view distance does not.
+- Depth is even over the range in an orthographic view, so a longer range costs a thousandth of a unit of precision and no flicker between faces.
+
 ## Shapes are read again when the library changes · 0.39.1 (shapes.ts, thumbnails.ts, model-scene.ts, index.ts, ../ui/model-view.ts)
 
 - A part that failed once stayed a marked box until the window was restarted, because a failure is remembered so as not to ask for it on every draw. `refreshShapes` does for shapes what `refreshColours` does for colours: it forgets them all, loads the parts in use and attaches the new shapes to the batches there are. The scene, the camera and the selection stay.

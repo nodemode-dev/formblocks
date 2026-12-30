@@ -22,6 +22,7 @@ import { SceneLights, shareSceneLights } from './scene-lights';
 import { aimOf } from './named-views';
 import { groundHit, pickBox, pickRay, type Hit, type ScreenRect } from './pick';
 import { setSmoothShading } from './part-shape';
+import { setPen, setPenScale } from './wide-lines';
 import { ShapeStore } from './shapes';
 import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
@@ -188,6 +189,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       renderer.clear();
     }
     renderer.setScissorTest(several);
+    setPenScale(renderer.getPixelRatio());
     const unlight = scenes.prepare(bounds, { depth: real.on });
     for (const p of panes) {
       const r = p.rect;
@@ -573,6 +575,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     lights.preset(display.style === 'flat' ? 'flat' : display.lighting, (display.brightness ?? 100) / 100);
     model.setHighlight(display.highlight === 'outline' && !edges ? 'tint' : display.highlight);
     setEdgeInk(EDGE_INK[display.edges] ?? null);
+    setPen((display.edge_width ?? 100) / 100);
+    model.setWideLines((display.edge_width ?? 100) > 100);
     ground.setLook({
       colour: display.grid_colour && display.grid_colour !== 'theme' ? display.grid_colour : null,
       strength: (display.grid_strength ?? 100) / 100,
