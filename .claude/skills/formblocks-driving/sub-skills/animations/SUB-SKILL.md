@@ -78,6 +78,14 @@ A part shows the clip that is playing if that clip has it; else how the last ear
 
 Without camera moves, a type that moves the camera itself (orbit, macro, exploded, scatter) does so during its clip. The animation ends when the last clip and the last move are over, then holds for `endHold` seconds (2 when left out). To turn round the finished model, add a `still` clip as long as the move.
 
+## Parts that move
+
+For a crank, a gear, a door or stop motion, give parts keys of their own with `anim.move_key`: `animation`, `ids`, `at` in seconds, `shift` in LDU, and `axis`, `angle` and `about` for a turn; an angle may pass 360. Shift and angle count from where the part stands in the model. `ease` is how it gets there: `linear`, `in-out`, `hold` for stop motion, `bounce`, `spring` and others. Without `animation` a new one is made in which the model stands still; in one of your own, let a `still` clip last as long as the movement.
+
+Two gears that mesh: turn each about its own axle, the second by minus the first's angle times the first's teeth over the second's. The engine works out no gears and holds no joints.
+
+`anim.record_start`, moving parts with ordinary commands, `anim.record_key` with `at`, and `anim.record_stop` do the same by example; stop always puts the model back. Never leave a recording running. `anim.move_remove` takes keys or a whole movement away.
+
 ## Changing one
 
 - `anim.list` answers all of them whole; `anim.get` answers one with everything it uses and `notes` in plain words about anything missing.

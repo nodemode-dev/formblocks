@@ -65,6 +65,10 @@ Tow balls (such as `3731`) are balls of the same size. The tow ball sockets `318
 
 To line up one connector of a copy with another part, which the person may call connecting one snap point to another: `part.duplicate` with no `delta` (Duplicate in Place, Ctrl+Shift+D in the window), then `part.join` with the copy's id and connector and the target's. The copy may start on top of its original even with the overlap check on.
 
+## Closing a linkage
+
+`part.hinge_align` takes the same `part`, `connector`, `to` and `to_connector` as `part.join`, but nothing is carried over: the hinges, pins, clips and balls between the two parts turn until the connectors meet. Build the arms on their pins first, one end loose, then close it. `ways` counts how the arms can fold, `way` picks one, `part.hinge_align_fit` answers without moving. The piece with the most parts stays. It refuses arms that are too short, and names how near they came; move a pivot or take a longer beam, do not force it with `part.set_transform`.
+
 ## What the person sees
 
 L starts the join tool: rings on the connectors of the part under the pointer, green free, grey taken; a click picks one, then only fitting connectors are ringed and pointing at one shows the part, see-through, where it would go; Left and Right choose another way, and a click joins. Picking a part in the palette while the tool is on places new ones joined (`part.place_joined`), with Up and Down choosing which of its connectors. Shift+L, or the Building page of Preferences, is Show Connection Points: rings on hover without the tool. It is the person's setting (`show_connectors`, set with `view.connectors` or `view.connectors_toggle`), so do not change it unasked. An agent's join shows in the window at once.

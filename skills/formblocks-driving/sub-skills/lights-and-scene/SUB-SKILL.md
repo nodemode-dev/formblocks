@@ -35,6 +35,7 @@ It takes the place of the lights there are and sets the studio light, ambient li
 | `position`, `target` | LDU, -Y up. `axes: "scene"` reads them in the window's +Y-up axes |
 | `colour`, `angle` | `#RRGGBB`; a spot's whole cone in degrees |
 | `shadow`, `softness` | Whether it casts one, and 0 (hard) to 1 (softest) |
+| `beam` | A spot's cone seen in the air, 0 (clear) to 1; try 0.3 |
 | `range`, `enabled` | How far it reaches in LDU, 0 for no end; on or off |
 
 - `lights.set` with `name` changes only what is given; `rename` gives a new name. Moving a light keeps its `intensity`, so nearer is brighter and `power` in the answer changes.
