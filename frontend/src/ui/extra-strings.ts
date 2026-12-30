@@ -46,6 +46,11 @@ export const XT = {
     onPage: 'Steps on this page',
     edges: 'Edge lines',
   },
+  hinge: {
+    tool: { title: 'Align Hinges', summary: 'Close a linkage: click a connector at the loose end, then the one it should meet, and the hinges and pins between them turn until they do. The arrow keys show the other ways.' },
+    pick: 'Align hinges: click a connector at the loose end. Esc ends the tool.',
+    done: 'The hinges between {id} and {to} are turned. Click another connector, or Esc to end the tool.',
+  },
   move: {
     title: 'Movement',
     lane: 'Movement',

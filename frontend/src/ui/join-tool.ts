@@ -5,6 +5,7 @@ import { showDragGhosts, type DragGhost } from '../view/drag-hub';
 import { setJoinPort, showJoinMarks, type JoinMarksSpec } from '../view/join-marks';
 import { commands } from './commands';
 import { docStore } from './doc-store';
+import { XT } from './extra-strings';
 import { isFrozen } from './freeze';
 import { notice, noticeOver } from './notice';
 import { cancelPick, heldPick, setPickTaker } from './placing';
@@ -19,6 +20,8 @@ interface Fresh { part: string; colour: number; connector: number | null }
 
 const J = S.join;
 let on = false;
+/** Nothing is moved to its place: the hinges that already hold the two parts are turned until they meet. */
+let hinges = false;
 let from: From | null = null;
 let fresh: Fresh | null = null;
 let way = 0;
@@ -122,7 +125,7 @@ async function showPreview(force = false): Promise<void> {
   const token = ++previewToken;
   try {
     if (from) {
-      const got = (await api.run('part.join_fit', { part: from.id, connector: from.index, to: t.on, to_connector: t.index, way })).result as FitAnswer;
+      const got = (await api.run(hinges ? 'part.hinge_align_fit' : 'part.join_fit', { part: from.id, connector: from.index, to: t.on, to_connector: t.index, way })).result as FitAnswer;
       if (token !== previewToken || !on) return;
       const ghosts: DragGhost[] = [];
       for (const m of got.moves) {
@@ -220,10 +223,10 @@ async function click(ray: PointerRay): Promise<void> {
   showJoinMarks(null);
   const chosenWay = target && target.on === answer.on && target.index === spot.index ? way : 0;
   clearPreview();
-  if (await runCommand('part.join', { part: was.id, connector: was.index, to: answer.on, to_connector: spot.index, way: chosenWay })) {
+  if (await runCommand(hinges ? 'part.hinge_align' : 'part.join', { part: was.id, connector: was.index, to: answer.on, to_connector: spot.index, way: chosenWay })) {
     if (told) noticeOver(told);
     told = '';
-    notice(fill(J.joined, { id: was.id, to: answer.on }));
+    notice(fill(hinges ? XT.hinge.done : J.joined, { id: was.id, to: answer.on }));
   } else if (on) {
     from = was;
     showJoinMarks(marks(null));
@@ -239,24 +242,38 @@ function takeNew(part: string, colour: number): void {
   say(fill(J.pickToNew, { part: part.replace(/\.dat$/i, '') }));
 }
 
-export function toggleJoinTool(next = !on): void {
-  if (next === on) return;
-  const holdingNew = next ? heldPick() : null;
+export const aligning = (): boolean => on && hinges;
+
+export function toggleHingeTool(): void {
+  if (aligning()) { toggleJoinTool(false); return; }
+  toggleJoinTool(false);
+  cancelPick();
+  toggleJoinTool(true, true);
+}
+
+export function toggleJoinTool(next = !on, turnHinges = false): void {
+  if (next === on) {
+    if (!on || !hinges || turnHinges) return;
+    toggleJoinTool(false);
+    next = true;
+  }
+  const holdingNew = next && !turnHinges ? heldPick() : null;
   if (next) commands.run('edit.selectTool');
   if (holdingNew) cancelPick();
   on = next;
+  hinges = next && turnHinges;
   from = null;
   fresh = null;
   way = 0;
   clearPreview();
   showJoinMarks(null);
   if (on && holdingNew) takeNew(holdingNew.part, holdingNew.colour);
-  else if (on) say(J.pickFrom);
+  else if (on) say(hinges ? XT.hinge.pick : J.pickFrom);
   else if (told) { noticeOver(told); told = ''; }
 }
 
 setPickTaker((part, colour) => {
-  if (!on) return false;
+  if (!on || hinges) return false;
   takeNew(part, colour);
   return true;
 });

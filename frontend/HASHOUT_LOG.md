@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Align Hinges is the Join tool with other rules · 0.40.0 (issue 52: src/ui/join-tool.ts, edit-keys.ts)
+
+- Both pick two connectors, show what would come of it and go through the ways with the arrow keys, so there is one tool with a switch in it. `Alt+L` starts it, beside `L` for Join.
+
 ## A lane of keys and a Movement panel in Animate · 0.40.0 (issue 52: src/ui/animate/movement.ts, timeline.ts, src/view/movement.ts, sequence.ts)
 
 - Movements are laid over whatever the clips do with a part, so a brick can rain down and then turn. `apply` writes into states of its own, since those of a clip are kept and reused from one moment to the next.

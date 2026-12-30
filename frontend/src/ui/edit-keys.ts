@@ -10,7 +10,8 @@ import { docStore } from './doc-store';
 import { viewport } from './model-view';
 import { notice, noticeError, noticeOver } from './notice';
 import { aimPivot, angleStep, cancelDrag, cancelPick, cancelTurn, dragging, drop, holdCopies, holdPaste, holding, pivotAiming, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
-import { stepBackJoin, toggleConnectorRings, toggleJoinTool } from './join-tool';
+import { XT } from './extra-strings';
+import { stepBackJoin, toggleConnectorRings, toggleHingeTool, toggleJoinTool } from './join-tool';
 import { runCommand } from './run';
 import { S, fill } from './strings';
 
@@ -375,6 +376,7 @@ commands.add(
   c('edit.mirror', E.mirror, ed, 'mirror', undefined, () => { void mirror('x'); }, undefined, some),
   c('edit.mirrorZ', E.mirrorZ, ed, 'mirror', undefined, () => { void mirror('z'); }, undefined, some),
   c('edit.joinTool', S.join.tool, ed, 'join', 'L', () => toggleJoinTool()),
+  c('edit.hingeTool', XT.hinge.tool, ed, 'turn', 'Alt+L', toggleHingeTool),
   c('view.connectorRings', S.join.rings, S.group.view, 'join', 'Shift+L', toggleConnectorRings),
   c('edit.nudgeLeft', E.left, ed, 'prev', 'ArrowLeft', () => nudge(-1, 0, 0, false)),
   c('edit.nudgeRight', E.right, ed, 'next', 'ArrowRight', () => nudge(1, 0, 0, false)),

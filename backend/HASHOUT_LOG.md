@@ -2,6 +2,14 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Hinges between two parts turn until they meet · 0.40.0 (issue 52: app/cmd/linkage.py, app/cmd/commands/hinge_align.py)
+
+- Pieces are what is held rigidly: every join but a hinge or a ball, and two hinges on different lines, since two pins through a beam do not turn. Between pieces the shortest row of joints is taken; what hangs on a piece goes along.
+- A piece that hangs on two places of the row is a closed loop and is refused, because turning the row would tear it. The joint that is to be closed is left out of the search, so an old join between the same two connectors is no loop.
+- The angles come from damped least squares started from several bends, not from a formula for two bars, so ball joints, more than two bars and axes that are not parallel go the same way.
+- The piece with most parts stays, or the one built first. Holding the part that was named second moved the frame of a machine and left its lever where it was.
+- A pin that spins in its hole changes nothing, so ways are told apart by where the joints are, not by their angles.
+
 ## Parts move by keys in an animation · 0.40.0 (issue 52: app/doc/movement.py, app/cmd/commands/anim_moves.py, app/doc/animations.py)
 
 - `moves` is a field of the animation beside `clips` and `camera`, not a clip type: a key is at a time of the whole animation, and a gear has to go on turning while clips come and go. The field is written only when there is one, and older versions carry it along as a field they do not know.
