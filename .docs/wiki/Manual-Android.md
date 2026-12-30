@@ -4,7 +4,7 @@ FormBlocks runs on tablets, Samsung DeX, Chromebooks and phones with Android 14 
 
 Your tablet has Android 13? No release runs on it, but the app can be built for it · see [[Android]].
 
-Install the file `formblocks-<version>-android-arm64.apk` from the release, when one is offered. The Android app is still an experiment: the people who make it have started it on an emulated tablet and not yet on a real device, so please report what goes wrong.
+Install the file `formblocks-<version>-android-arm64.apk` from the release, when one is offered. If something goes wrong on your device, please report it with the device's name and its Android version.
 
 ## Building with your fingers
 
