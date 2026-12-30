@@ -23,7 +23,9 @@ from app.ldraw import (
 )
 from app.ldraw.bfc import INVERTNEXT as INVERT_NEXT
 
-from . import animations, building, camera, lights, manual_layout, scene, transform
+from app.flex.store import is_name
+
+from . import animations, building, camera, flexible, lights, manual_layout, scene, transform
 from .model import META, PLACE, SUB, Model, key_of, new_placement
 
 FALLBACK = "main.ldr"
@@ -115,11 +117,15 @@ def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model
     main = source.main
     show = None
     unseen: list[str] = []
+    flex = list(source.state.flex)
     for part in source.parts:
         if isinstance(part, DataBlock):
             blocks.append({"data": part.name, "lines": [_text(r) for r in part.lines], "trailer": [_text(r) for r in part.trailer]})
             continue
         name = part.name or part.block.read_header().name or file_name or FALLBACK
+        if part is not main and is_name(name):
+            flex += part.block.state.flex
+            continue
         key = _unique(key_of(name), taken)
         taken.add(key)
         model.items[SUB + key] = {
@@ -151,6 +157,7 @@ def from_model_file(source: ModelFile, file_name: str = FALLBACK) -> tuple[Model
     model.items[META]["project"]["manual"] = manual_layout.from_records(model, state.manual)
     moving, not_read = animations.from_lines(model, state.animations)
     model.items[META]["project"].update(moving)
+    not_read += flexible.from_lines(model, flex)
     if state.show is not None:
         show = {"submodel": key_of(state.show.submodel), "step": state.show.step}
     info = {
@@ -196,6 +203,7 @@ def _state(model: Model, show: dict | None, library: str | None = None, snap: st
     state.scene = scene.record_of(model)
     state.manual = manual_layout.records(model)
     state.animations = animations.records(model)
+    state.flex = flexible.records(model)
     state.version = 1
     state.library = library or project.get("library")
     state.colour = project.get("colour")
@@ -225,8 +233,9 @@ def write(model: Model, kind: str, show: dict | None = None, library: str | None
     source = to_model_file(model, show, library, snap)
     if kind == "fblk":
         return write_model_file(source, project=True, as_mpd=True)
-    if kind == "mpd":
-        return write_model_file(source, project=False, as_mpd=True)
+    made = flexible.blocks(model)
+    if kind == "mpd" or made:
+        return write_model_file(source, project=False, as_mpd=True) + "".join(made).encode("utf-8")
     single = len(source.parts) == 1 and isinstance(source.parts[0], Submodel)
     if single:
         part = source.parts[0]

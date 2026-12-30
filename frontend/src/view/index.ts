@@ -34,7 +34,8 @@ import { SceneObjects } from './scene-objects';
 import { attachJoystick } from './joystick';
 import { JoinMarks, joinPort, ringPort } from './join-marks';
 import { attachPathEdit } from './path-edit';
-import { SceneTools, TOOL_HANDLE } from './scene-tool';
+import { attachFlexEdit } from './flex-edit';
+import { SceneTools, TOOL_HANDLE, type ToolHost } from './scene-tool';
 import { onCubeSpot } from './spot';
 import { othersOf, paneRects, passiveRig, ViewCube, type CubeWords, type Layout, type Pane, type Rect } from './panes';
 
@@ -403,14 +404,16 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   scene.add(joins.group);
   marks.push(drags.group, dial.group, handles.group, joins.group, objects.group, objects.handles.group);
   const tools = new SceneTools();
-  tools.add(attachPathEdit({
+  const toolHost: ToolHost = {
     renderer, scene, host, canvas, rig, model, lights, ground, invalidate, touched,
     ink: () => ink,
     size: () => ({ width, height }),
     whole: () => ({ width: fullWidth, height: fullHeight }),
     box: () => frameBox(),
     aids: () => [ghost.group, dial.group, handles.group, joins.group, drags.group],
-  }));
+  };
+  tools.add(attachPathEdit(toolHost));
+  tools.add(attachFlexEdit(toolHost));
   const rayOf = (x: number, y: number): PointerRay => {
     rig.ray(x, y, ray);
     return { origin: [ray.origin.x, ray.origin.y, ray.origin.z], dir: [ray.direction.x, ray.direction.y, ray.direction.z] };

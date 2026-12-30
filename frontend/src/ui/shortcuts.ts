@@ -23,7 +23,7 @@ const KEYS: Group[] = [
   { id: 'place', name: G.place, rows: ['place.drop', 'edit.turn', 'edit.tip', 'edit.roll', 'edit.nudgeLeft', 'edit.nudgeRight', 'edit.nudgeIn', 'edit.nudgeOut', 'edit.nudgeUp', 'edit.nudgeDown', 'snap.toggle', 'grid.next', 'angle.next', 'edit.escape'] },
   { id: 'choose', name: G.choose, rows: [[D.several, B.dragEmpty], [D.add, B.addClick], [D.menu, B.rightClick], 'select.all', 'select.invert', 'select.pickMode', 'edit.hide', 'edit.showAll', 'edit.freeze', 'edit.unfreezeAll'] },
   { id: 'copy', name: G.copy, rows: [[D.move, B.dragPart], [D.copy, fill(B.copyDrag, { alt })], 'edit.duplicate', 'edit.copy', 'edit.paste', 'edit.delete', 'edit.undo', 'edit.redo'] },
-  { id: 'tools', name: G.tools, rows: ['edit.selectTool', 'edit.handles', 'edit.pivotTool', 'edit.movePivot', 'edit.joinTool', 'edit.hingeTool', 'colours.brush', 'edit.stamp', 'colours.sampler', 'edit.hideTool', 'build.panel'] },
+  { id: 'tools', name: G.tools, rows: ['edit.selectTool', 'edit.handles', 'edit.pivotTool', 'edit.movePivot', 'edit.joinTool', 'edit.hingeTool', 'colours.brush', 'edit.stamp', 'colours.sampler', 'edit.hideTool', 'build.panel', 'flex.panel'] },
   { id: 'steps', name: G.steps, rows: ['step.break', 'step.prev', 'step.next', 'step.first', 'step.last', 'view.playBuild', 'file.manual'] },
   { id: 'files', name: G.files, rows: ['file.new', 'file.open', 'file.save', 'file.saveAs', 'file.picture', 'tabs.new', 'tabs.next'] },
   { id: 'window', name: G.window, rows: ['workspace.build', 'workspace.scene', 'workspace.animate', 'workspace.manual', 'parts.focus', 'palette.open', 'view.clear', 'help.here', 'help.keys', 'prefs.open'] },

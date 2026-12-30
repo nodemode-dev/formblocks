@@ -7,6 +7,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.flex.store import Store
+
 from .categories import approved_names, category_of, natural_key
 from .headers import Header, read_header, release_of
 from .locate import LibraryCheck
@@ -136,6 +138,8 @@ class PartIndex:
         self.root = root
         self.approved = approved_names()
         self._entries = {entry.number: entry for entry in entries}
+        self.made: Store | None = None
+        self._shown: dict[str, PartEntry] = {}
         self._link_moves()
         self._words: WordIndex | None = None
         self._words_lock = threading.Lock()
@@ -157,7 +161,17 @@ class PartIndex:
         return list(self._entries.values())
 
     def get(self, number: str) -> PartEntry | None:
-        return self._entries.get(part_number(number))
+        key = part_number(number)
+        return self._entries.get(key) or self._made(key)
+
+    def _made(self, key: str) -> PartEntry | None:
+        """A part FormBlocks made itself, which no list or search shows."""
+        path = self.made.path(key + ".dat") if self.made is not None else None
+        if path is None:
+            return None
+        if key not in self._shown:
+            self._shown[key] = entry_from(path, read_header(path))
+        return self._shown[key]
 
     def follow(self, number: str) -> PartEntry | None:
         entry = self.get(number)

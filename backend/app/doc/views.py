@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import Counter
 
+from app.flex.store import is_name
 from app.mesh.scene import scene_matrix
 
 from .model import META, PLACE, SUB, Model
@@ -27,6 +28,7 @@ def placement_json(model: Model, pid: str) -> dict:
     p = model.placement(pid)
     found = model.where(pid)
     key, step = (found[0], found[1] + 1) if found else (None, None)
+    inner = model.find(p["part"])
     return {
         "id": pid,
         "part": p["part"],
@@ -38,7 +40,8 @@ def placement_json(model: Model, pid: str) -> dict:
         "frozen": bool(p.get("frozen")),
         "glow": p.get("glow", 0),
         "open": p["open"],
-        "use": model.is_use(p["part"]),
+        "use": inner is not None,
+        "flex": is_name(p["part"]) if inner is None else bool(model.submodel(inner).get("flex")),
         "submodel": model.name_of(key) if key else None,
         "step": step,
     }

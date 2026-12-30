@@ -2,6 +2,13 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Flexible parts are worked in the view, with one panel beside it · 0.40.0 (issue 52: src/view/flex-edit.ts, src/ui/flex-panel.ts)
+
+- The handles show whenever one flexible part is the whole selection, whether the panel is open or not, since a hose is mostly dragged and seldom typed.
+- The tool does not lead the view as the camera path's does: parts can still be picked, so the wheels for a loop can be chosen while it shows.
+- Only the middle line follows a drag. The shape itself is made once, when the point is let go; making a mesh for every pointer move stalled a slow computer.
+- Build Tools and Flexible Parts stand in the same corner, so opening one closes the other (`fb-hud-panel`).
+
 ## Align Hinges is the Join tool with other rules · 0.40.0 (issue 52: src/ui/join-tool.ts, edit-keys.ts)
 
 - Both pick two connectors, show what would come of it and go through the ways with the arrow keys, so there is one tool with a switch in it. `Alt+L` starts it, beside `L` for Join.

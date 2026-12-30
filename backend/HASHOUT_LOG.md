@@ -2,6 +2,17 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Flexible parts are recipes · 0.40.0 (issue 52: app/flex/, app/cmd/flexing.py, app/cmd/commands/flex.py and flex_points.py, app/doc/flexible.py)
+
+- A smooth shape is one ordinary placement of a part file FormBlocks makes, `fbflex-[16 hex].dat`, named after its recipe. Every list, picture, export, copy, undo and overlap check works on it without knowing, and the same recipe is the same part everywhere. The recipe is kept for good in `flex/recipes`; the part file is made again whenever it is missing, so old ones may be thrown away.
+- Links are ordinary placements in a submodel that carries its recipe, because a chain is real parts that a parts list has to count. Unpack turns it into ordinary parts and the recipe goes with it.
+- A `.fblk` holds the recipe only. An `.mpd` or `.ldr` also holds the made part as a `0 FILE` block, so other programs show it; FormBlocks skips that block on reading and makes the part again.
+- A chain always closes: the links are straight chords of one pitch, the fewest that go round the tight loop are found, and one run is let down until the last joint meets the first. Rounding the pitch to fit was turned down, a real link has one length.
+- The pitch and the way a link runs come from the part's own two mating joints when it has them, else from its box.
+- A gear's radius is 1.25 LDU for each tooth, read from its description, not its box, since a chain lies between the teeth.
+- Handles left alone are worked out from the points on either side, so moving one point moves its neighbours' bends too; a handle that was dragged stays as it is.
+- The window never works out a curve: `flex.point_fit` answers the line while a point is dragged, one question at a time.
+
 ## Hinges between two parts turn until they meet · 0.40.0 (issue 52: app/cmd/linkage.py, app/cmd/commands/hinge_align.py)
 
 - Pieces are what is held rigidly: every join but a hinge or a ball, and two hinges on different lines, since two pins through a beam do not turn. Between pieces the shortest row of joints is taken; what hangs on a piece goes along.

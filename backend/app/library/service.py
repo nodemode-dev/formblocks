@@ -170,6 +170,7 @@ class LibraryService:
                 if reuse and self._index is not None and self._index.root == str(check.root):
                     return self._index
             built, _ = open_index(check, self.data_dir, progress=progress)
+            built.made = check.made
             with self._lock:
                 if self._located is not None and self._located.found is check:
                     self._index = built
@@ -199,6 +200,7 @@ class LibraryService:
         saved = latest_saved(self.data_dir)
         if saved is None or check is None or saved.root != str(check.root):
             return None
+        saved.made = check.made
         return saved
 
     def search(

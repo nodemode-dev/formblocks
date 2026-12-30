@@ -21,7 +21,7 @@ const ORDER: Record<string, Part[]> = {
     { fold: 'tools', face: 'view.railCustomise', ids: 'edit.handles edit.pivotTool edit.movePivot edit.joinTool edit.hingeTool colours.brush edit.stamp colours.sampler edit.hideTool place.drop' },
     { fold: 'move', face: 'edit.handles', ids: 'edit.nudgeLeft edit.nudgeRight edit.nudgeIn edit.nudgeOut edit.nudgeUp edit.nudgeDown edit.fineLeft edit.fineRight edit.fineIn edit.fineOut edit.fineUp edit.fineDown' },
     { fold: 'turn', face: 'edit.turn', ids: 'edit.turn edit.turnBack edit.tip edit.tipBack edit.roll edit.rollBack edit.turnLeft edit.turnRight edit.turnUp edit.turnDown edit.turnStep edit.turnStepBack edit.tipStep edit.tipStepBack edit.rollStep edit.rollStepBack edit.turnHalfLeft edit.turnHalfRight edit.turnHalfUp edit.turnHalfDown edit.pivotReset' },
-    { fold: 'build', face: 'build.panel', ids: 'build.panel build.arrayTool build.stackTool build.chainTool build.wallTool build.checkTool' },
+    { fold: 'build', face: 'build.panel', ids: 'build.panel flex.panel build.arrayTool build.stackTool build.chainTool build.wallTool build.checkTool' },
     'edit.mirror edit.mirrorZ',
     'edit.hide edit.hideOthers edit.showAll',
     'edit.freeze edit.unfreezeAll',

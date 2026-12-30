@@ -5,6 +5,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.flex.store import Store
+
 ENV_VAR = "FORMBLOCKS_LDRAW_DIR"
 CONFIG_FILE = "ldconfig.ldr"
 MANAGED_FOLDER = ("library", "ldraw")
@@ -39,6 +41,7 @@ class LibraryCheck:
     models: Path | None = None
     own_parts: Path | None = None
     own_primitives: Path | None = None
+    made: Store | None = None
 
     @property
     def complete(self) -> bool:
@@ -109,6 +112,8 @@ def add_own(check: LibraryCheck, data_dir: Path) -> LibraryCheck:
     own = own_folder(data_dir)
     check.own_parts = _dir(own, "parts")
     check.own_primitives = _dir(own, "p")
+    if check.made is None:
+        check.made = Store(data_dir)
     return check
 
 
