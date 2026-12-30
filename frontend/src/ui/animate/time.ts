@@ -23,7 +23,7 @@ export function layoutOf(anim: Animation, own: OwnLength): Layout {
     end = Math.max(end, stop);
     return { id: c.id, start, end: stop, play, delay: c.delay, hold: c.hold };
   });
-  const content = Math.max(end, 0, ...anim.camera.map((m) => m.start + m.length));
+  const content = Math.max(end, 0, ...anim.camera.map((m) => m.start + m.length), ...(anim.moves ?? []).map((m) => m.keys[m.keys.length - 1]?.at ?? 0));
   return { clips, clipEnd: end, content, total: content + anim.endHold };
 }
 

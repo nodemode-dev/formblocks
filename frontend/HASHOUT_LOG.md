@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A lane of keys and a Movement panel in Animate · 0.40.0 (issue 52: src/ui/animate/movement.ts, timeline.ts, src/view/movement.ts, sequence.ts)
+
+- Movements are laid over whatever the clips do with a part, so a brick can rain down and then turn. `apply` writes into states of its own, since those of a clip are kept and reused from one moment to the next.
+- The two lanes above gave up some height for the third, so the timeline is as tall as it was.
+- The time of the next key moves on by itself after Add Key, which is what makes a stop motion of many small moves bearable.
+
 ## Parts and arrows on a manual page · 0.40.0 (issue 51: src/ui/manual/hands.ts, bar.ts, stage.ts, mover.ts)
 
 - A click on the page picks the picture as a whole, which people use to place it, so single parts have a mode of their own. In it a click picks a part, Shift picks more, and a drag moves what is picked.

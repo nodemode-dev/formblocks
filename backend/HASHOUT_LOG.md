@@ -2,6 +2,16 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Parts move by keys in an animation · 0.40.0 (issue 52: app/doc/movement.py, app/cmd/commands/anim_moves.py, app/doc/animations.py)
+
+- `moves` is a field of the animation beside `clips` and `camera`, not a clip type: a key is at a time of the whole animation, and a gear has to go on turning while clips come and go. The field is written only when there is one, and older versions carry it along as a field they do not know.
+- A key says how far parts are from their own place in the model, a shift and a turn about one point for the whole movement. Said as matrices, a wheel that turns twice would be a wheel that stands still; an angle goes on past 360.
+- Recording poses the real model, since every tool for moving parts already works there, and puts it back at the end. What was moved is found by comparing places, so it does not matter which tool did it.
+- The point a group turns about is the axis of its first turn from one key to the next, so a part that is lifted and then turned in place turns in place, not along an arc.
+- A part that is recorded again goes on from its earlier movement, kept word for word with its whole turns; parts left alone keep their own.
+- The recording is state of the session, not of the file. It ends when another model is opened or the animation is deleted, and an undone key leaves it with the next one kept.
+- Presets leave `moves` out: they name parts of one model.
+
 ## A manual step's picture can be changed by hand · 0.40.0 (issue 51: app/doc/manual_parts.py, app/cmd/commands/manual_parts.py, app/manual/maker.py, geometry.py, pages.py, explode.py)
 
 - `moved` is apart from `explode`. Marks replace the whole automatic plan of a step and hold only its new parts; a moved part is any part the picture shows, and the automatic offsets and arrows of the others stay. So arrows now say which parts they belong to, and one goes when all of its parts are moved by hand.
