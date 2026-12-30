@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.41.0 · 2026-12-30
+
+The forty-first version is about how a model looks: what its parts are made of, where it stands, and how it shines. Asked for in the replies to issue 51.
+
+Added
+
+- **Materials:** about 3,000 ready-made ones on 24 shelves, such as oak, brick, marble, copper, denim and moss, for any part. **Material** in Details, or **Materials...** in the Edit and right-click menus. Search or choose a shelf, press a picture, and it is on the selected parts. Set the size of the pattern and how much of the part's own colour is in it.
+- **FormMaterials**, the material library the Form apps share: a free download, for a computer with a graphics card, that draws the materials sharp and with relief, changes their recipes and keeps presets of your own. Materials work without it, from their pictures.
+- **Environments:** 16 photographed places, from studios to a beach at sunset, that light the model from all round with their own sun and shadows and stand behind it. Turn them, and make them brighter or darker.
+- **Floors:** one colour, checkered in two colours, or any of the 3,000 materials, with a shine that Render Image mirrors the model in.
+- **Glow colour:** a part can glow in another colour than its own.
+- **Glowing parts** in the Scene workspace: how strongly they shine, how strong the soft light round them is and how far it reaches, and light on the parts nearby in the view.
+- `.glb` exports carry the drawn pictures and relief of materials, or their average colour, and glow colours. `.obj` exports carry the average colour.
+- For agents: `material.list`, `material.put`, `material.clear`, `scene.environments`, new settings in `scene.set` and `colour` in `part.glow`.
+
+Changed
+
+- The soft light round a glowing part fades over its neighbours and the floor instead of being cut off in a straight line.
+- The downloads are about 40 MB larger, for the materials' pictures and the environments.
+
+Good to know
+
+- The 3D view does not mirror the model in a shiny floor. Render Image does.
+- The environments are small photographs, so the place behind the model is soft.
+- Building manuals show parts in their own colours, not in their materials.
+
 ## v0.40.0 · 2026-12-30
 
 The fortieth version is about things that bend and move: hoses, bands and chains, linkages that close, and parts that move by keys. It also gives you more say over the pages of a manual, and over what an export looks like in another program. Asked for in issues 51 and 52.

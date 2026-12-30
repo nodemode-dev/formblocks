@@ -14,7 +14,7 @@ How to open, save and find your models.
 | `.dat` | A single part; opens as a new model holding that part |
 | `.io`, `.zip` | Open only: the LDraw model inside is read. One with a password cannot be opened |
 
-All of them keep your steps, animations, lights, cameras, glowing parts and the look of the manual; other LDraw programs skip those lines. Hidden parts are written in all of them, but only `.fblk` also keeps which parts are hidden or frozen, the grid, the plan and the gathered parts.
+All of them keep your steps, animations, lights, cameras, glowing parts, materials, the floor, the environment and the look of the manual; other LDraw programs skip those lines. Hidden parts are written in all of them, but only `.fblk` also keeps which parts are hidden or frozen, the grid, the plan and the gathered parts.
 
 A model names its parts by number and does not hold the parts themselves, so the person who opens it needs the parts library too.
 

@@ -24,6 +24,7 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 | Planning a build, walls in overlapping courses, corners, openings, plates and tiles, roofs of slopes | `sub-skills/building-in-order/SUB-SKILL.md` |
 | Agreeing a plan with the person before building (plan.set, plan.get) or gathering the parts first (bin.add, bin.fill, bin.list, the This build palette tab) | `planning-session` and `parts-bin` in the `formblocks-manual` pack |
 | Moving, turning, duplicating, recolouring, glowing, hiding, showing, freezing and deleting placements, undo and redo | `sub-skills/changing-parts/SUB-SKILL.md` |
+| Parts or the floor made of wood, stone, metal, cloth and other materials (material.list, material.put, material.clear) | `sub-skills/materials/SUB-SKILL.md` |
 | Beams with holes, pins, friction pins, axles, bushes, a brick with a hole, joining beams, turning a beam on a pin | `sub-skills/pins-and-axles/SUB-SKILL.md` |
 | Copying, cutting and pasting parts as LDraw lines, repeating a group at an offset, clipboard.copy, clipboard.cut, clipboard.paste | `sub-skills/clipboard/SUB-SKILL.md` |
 | Turning parts by any angle, about a point, an axis or a hinge's axis, part.pivot, kept pivots (part.pivot_set, part.pivot_reset), the transform space, the floor switch, the angle step, a turn lifted or refused, Mirror Copy (part.mirror) | `sub-skills/turning-parts/SUB-SKILL.md` |
@@ -31,7 +32,7 @@ FormBlocks keeps one open model in its engine: submodels holding placements of L
 | Hoses, cables, strings, ropes, rubber bands, belts, chains, tank treads, a part repeated along a curve (flex.make, flex.set, flex.get, flex.plan) | `sub-skills/flexible-parts/SUB-SKILL.md` |
 | Finishing and presenting a build end to end: check it holds together, order the steps, title picture, instructions and a video, or a manual with its video in one call | `sub-skills/presenting-a-build/SUB-SKILL.md` |
 | Which workspace to show the person (Build, Scene, Animate, Manual), a panel or tool they cannot find, workspace.show, workspace.export, workspace.import | `sub-skills/workspaces/SUB-SKILL.md` |
-| Lighting: ready-made setups, own lights, shadows, exposure, a sky, lights that do nothing (lights.setup, lights.add, lights.set, lights.aim, scene.set, scene.state) | `sub-skills/lights-and-scene/SUB-SKILL.md` |
+| Lighting: ready-made setups, own lights, photographed environments, floors, how strongly glowing parts shine, shadows, exposure, a sky, lights that do nothing (lights.setup, lights.add, lights.set, lights.aim, scene.set, scene.state) | `sub-skills/lights-and-scene/SUB-SKILL.md` |
 | Playing the build in one of 15 kinds (rain, exploded view, macro, flipbook and more), its length and hold, build videos, MP4 or frames (play.start, play.stop, play.frame, play.frames, play.kinds) | `sub-skills/play-build/SUB-SKILL.md` |
 | Several animations in a row, only some steps or colours, camera moves, ready-made animations and presets (anim.save, anim.list, anim.preset_apply, anim.preset_save) | `sub-skills/animations/SUB-SKILL.md` |
 | A new way for parts to arrive: copying and changing an animation type (anim.types, anim.type_save) | `sub-skills/animation-types/SUB-SKILL.md` |

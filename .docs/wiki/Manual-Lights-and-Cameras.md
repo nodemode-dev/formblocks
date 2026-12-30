@@ -48,15 +48,41 @@ Its picture now stands along the bottom. Press the picture to look through the c
 
 Views you saved in earlier versions are here as cameras.
 
+## Stand the model in a real place
+
+1. Click an empty place, so that no light or camera is chosen.
+2. Under **Environment** on the right, press a place: a studio, a beach, a sunset, a city square.
+
+The model gets the light of that place, and the place stands behind it. **Turn it** moves the sun round the model. **Brightness** makes the light stronger or weaker. Switch **Show it behind the model** off to keep only the light. **Built-in** goes back to the studio light.
+
+Your own lights stay on. For the best look, turn **Realistic** on, or use **Render Image**.
+
+## Lay a floor
+
+Under **Floor**, choose **One colour**, **Checkered** or **Material...**. A material can be any of the 3,000, such as parquet, tiles or grass. **Pattern size** makes it larger or smaller.
+
+With much **Shine**, **Render Image** mirrors the model in the floor. The 3D view does not show that mirror.
+
+## Set how glowing parts shine
+
+Open **Glowing parts**. It counts for every glowing part of the model.
+
+| Setting | What it does |
+|---|---|
+| **Brightness** | How strong all glows are |
+| **Shine around them** | How strong the soft light round them is |
+| **How far it reaches** | How large that light is |
+| **Light on parts nearby** | Lets the four brightest light their neighbours in the view |
+
 ## Set the whole scene
 
-Click an empty place, so that no light or camera is chosen. The panel on the right then has:
+Click an empty place, so that no light or camera is chosen. The panel on the right then also has:
 
 - **Built-in light:** turn it off to see only your own lights.
 - **Light all around:** how bright the shaded sides are.
 - **Overall brightness:** makes everything lighter or darker.
 - **Shadows:** **Off**, **Low**, **Medium** or **High**.
-- **Background:** **As in Display**, **Studio**, **Sky**, **Dark** or **White**.
+- **Background:** **As in Display**, **Studio**, **Sky**, **Dark**, **White** or **Environment**.
 - **How parts are drawn:** the same choices as the Display panel.
 
 ## Take the picture

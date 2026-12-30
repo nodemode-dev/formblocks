@@ -25,6 +25,7 @@ Everything FormBlocks makes from a model besides the model file: building manual
 | `frontend/src/ui/animate/`, `frontend/src/ui/paths/` | The Animate workspace: library, timeline, settings, own types, Save Video; the camera path panel |
 | `frontend/src/ui/scene/` | The Scene workspace: ready-made lighting, lights, cameras, settings, looking through a camera |
 | `frontend/src/view/picture.ts`, `path-trace.ts`, `bvh.ts`, `bvh-worker.ts`, `realistic.ts`, `env-light.ts` | Pictures, the path tracer and its acceleration structure, the realistic viewport and studio lighting |
+| `frontend/src/view/surface.ts`, `surface-hub.ts`, `trace-surfaces.ts`, `environment.ts`, `stage-floor.ts` | Surface materials, photographed environments and the floor, in the view and in the path tracer |
 | `frontend/src/view/play.ts`, `play-kinds.ts`, `player.ts`, `frontend/src/ui/play-bar.ts` | Play Build's 15 animations and its bar |
 | `frontend/src/view/sequence.ts`, `recipe.ts`, `anim-types.ts` | A chain of clips as one plan; own types drawn from their recipe; the shapes shared with the engine |
 | `frontend/src/view/camera-track.ts`, `path-curve.ts`, `path-edit.ts`, `scene-tool.ts` | Camera moves over time, camera paths, and drawing and dragging them in the view |
