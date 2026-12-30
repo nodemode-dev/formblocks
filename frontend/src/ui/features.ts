@@ -18,6 +18,7 @@ import './view-keys';
 import './prefs';
 import './side-widths';
 import './build-panel';
+import './flex-panel';
 import './picture-agent';
 import './picture';
 import './render-image';

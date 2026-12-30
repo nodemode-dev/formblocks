@@ -40,6 +40,7 @@ Press **D**, or the round half-filled button at the bottom right.
 | Setting | Choices |
 |---|---|
 | **Style** | **Edges**, **Shaded**, **Flat**, **Wireframe** (W), **See-through** (X). E turns the edge lines on and off |
+| **Line thickness** | How thick the edge lines are, from 100% to 800% |
 | **Background** | The theme's, white, one colour or a gradient |
 | **Selection** | How selected parts show: **Tint**, **Outline** or **Off** |
 | **Lighting** | **Studio**, **Bright** or **Dramatic** |

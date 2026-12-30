@@ -1,11 +1,26 @@
 import * as THREE from 'three';
 import { TEX_W } from './bvh';
+import { BEAM_GLSL, beamOf } from './beams';
 import type { CameraPose } from './camera';
 import { FLOOR_FAR, FLOOR_NEAR, FLOOR_SUN } from './scene-floor';
 import { lampOf, type SceneLights } from './scene-lights';
 
 /** What a camera adds to a pose: the width of its lens opening and the distance that is sharp, in LDraw units; 0 for all sharp and for the distance to the target. */
 export interface LensPose extends CameraPose { opening?: number; focus_distance?: number }
+
+const BEAMS_MOST = 8;
+
+function beamUniforms(lights: SceneLights | undefined): Record<string, THREE.IUniform> {
+  const found = (lights?.lit() ?? []).flatMap((l) => beamOf(l, lights?.exposure ?? 1) ?? []).slice(0, BEAMS_MOST);
+  const all = <T>(make: (b: (typeof found)[number] | undefined) => T): T[] => Array.from({ length: BEAMS_MOST }, (_v, i) => make(found[i]));
+  return {
+    uBeamCount: { value: found.length },
+    uBeamApex: { value: all((b) => b?.apex ?? new THREE.Vector3()) },
+    uBeamAxis: { value: all((b) => b?.axis ?? new THREE.Vector3(0, -1, 0)) },
+    uBeamColour: { value: all((b) => new THREE.Vector3(b?.colour.r ?? 0, b?.colour.g ?? 0, b?.colour.b ?? 0)) },
+    uBeamCone: { value: all((b) => new THREE.Vector4(b?.edge ?? 1, b?.core ?? 1, b?.length ?? 1, (b?.strength ?? 0) * 6)) },
+  };
+}
 
 export const LIGHT_GLSL = `
 uniform sampler2D uLights;
@@ -61,6 +76,31 @@ void aimLight(int i, vec3 p, out vec3 L, out float far) {
 }
 vec3 reaches(int i, vec3 from, vec3 L, float far) {
   return fetch(uLights, i * 4 + 3).z > 0.5 ? shadow(from, L, far) : vec3(1.0);
+}
+uniform int uBeamCount;
+uniform vec3 uBeamApex[${BEAMS_MOST}];
+uniform vec3 uBeamAxis[${BEAMS_MOST}];
+uniform vec3 uBeamColour[${BEAMS_MOST}];
+uniform vec4 uBeamCone[${BEAMS_MOST}];
+${BEAM_GLSL}
+vec3 hazeOn(vec3 o, vec3 d, float far) {
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < uBeamCount; i++) {
+    vec4 cone = uBeamCone[i];
+    float from;
+    float to;
+    if (!beamSpan(o, d, uBeamApex[i], uBeamAxis[i], cone.x, cone.z, from, to)) continue;
+    from = max(from, 0.0);
+    to = min(to, far);
+    if (to <= from) continue;
+    vec3 p = o + d * mix(from, to, rnd());
+    float bright = beamAt(p, uBeamApex[i], uBeamAxis[i], cone.x, cone.y, cone.z);
+    if (bright <= 0.0) continue;
+    vec3 way = uBeamApex[i] - p;
+    float away = max(length(way), 1e-3);
+    sum += uBeamColour[i] * shadow(p, way / away, away) * bright * (to - from) / cone.z * cone.w;
+  }
+  return min(sum, vec3(4.0));
 }
 vec4 floorSeen(vec3 p, vec4 back) {
   vec3 n = vec3(0.0, 1.0, 0.0);
@@ -143,6 +183,7 @@ export function traceLook(lights: SceneLights | undefined, sky: number, sphere: 
   const opening = flat ? 0 : Math.max(0, pose?.opening ?? 0);
   return {
     uniforms: {
+      ...beamUniforms(lights),
       uLights: { value: made.texture }, uLightCount: { value: made.count }, uSkyLight: { value: sky }, uPool: { value: made.count ? lights?.floorAlbedo() ?? 0 : 0 },
       uFloorSpan: { value: new THREE.Vector4(sphere.center.x, sphere.center.z, sphere.radius * FLOOR_NEAR, sphere.radius * FLOOR_FAR) },
       uLens: { value: opening / 2 }, uFocus: { value: Math.max(pose?.focus_distance || distance, 1) },

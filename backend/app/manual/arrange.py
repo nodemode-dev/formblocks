@@ -14,7 +14,7 @@ PAGE_LOOKS = ("number", "progress", "none")
 DEFAULT = {
     "padding": 12.0,
     "gap": 12.0,
-    "picture": {"place": "centre", "size": 88, "zoom": "smart", "padding": 0.0, "gap": 12.0},
+    "picture": {"place": "centre", "size": 88, "zoom": "smart", "padding": 0.0, "gap": 12.0, "edges": 0.0},
     "parts": {"place": "top-left", "size": 45, "padding": 10.0, "gap": 10.0, "picture": 54.0, "count": 12.0, "columns": 0},
     "number": {"place": "top-left", "size": 44.0, "padding": 0.0, "gap": 10.0},
     "sub": {"place": "top-right", "size": 32, "padding": 10.0, "gap": 10.0},
@@ -27,7 +27,7 @@ DEFAULT = {
 
 RANGES = {
     "padding": (0.0, 60.0), "gap": (2.0, 60.0),
-    "picture.size": (50, 100), "picture.padding": (0.0, 60.0), "picture.gap": (2.0, 60.0),
+    "picture.size": (50, 100), "picture.padding": (0.0, 60.0), "picture.gap": (2.0, 60.0), "picture.edges": (0.0, 4.0),
     "parts.size": (15, 100), "parts.padding": (2.0, 40.0), "parts.gap": (2.0, 40.0), "parts.picture": (16.0, 160.0), "parts.count": (6.0, 36.0), "parts.columns": (0, 8),
     "number.size": (8.0, 140.0), "number.padding": (0.0, 40.0), "number.gap": (0.0, 40.0),
     "sub.size": (12, 60), "sub.padding": (2.0, 40.0), "sub.gap": (2.0, 40.0),

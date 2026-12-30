@@ -4,6 +4,7 @@ import type { CameraPose } from './camera';
 import { makeTrack, type Arrival, type CameraTrack, type TrackView } from './camera-track';
 import { glide } from './ease';
 import type { PlayPart, PlayState } from './model-scene';
+import { movementPlan } from './movement';
 import { makePlan, PLAY_KINDS, type PlanMaker, type PlayArrival, type PlayingClip, type PlayKind, type PlayLook, type PlayPlan } from './play';
 import { clamp01, lerpPose, smooth } from './play-tools';
 import { makeRecipePlan } from './recipe';
@@ -197,7 +198,8 @@ export function makeSequence(animation: Animation, parts: PlayPart[], look: Play
   const box = look.box;
   const track = makeTrack(animation.camera, { paths: sources.paths, views: sources.views, arrivals: arrivalsOf(stages) }, { pose: look.pose, box, aspect: look.aspect ?? 1.6 });
   const clipEnd = stages.reduce((n, s) => Math.max(n, s.end), 0);
-  const duration = Math.max(PLAY_LEAST, clipEnd, ...animation.camera.map((m) => m.start + m.length));
+  const moving = movementPlan(animation.moves, parts);
+  const duration = Math.max(PLAY_LEAST, clipEnd, moving?.end ?? 0, ...animation.camera.map((m) => m.start + m.length));
 
   const localOf = (s: Stage, t: number): number => {
     const k = clamp01((t - s.move) / s.play);
@@ -244,7 +246,7 @@ export function makeSequence(animation: Animation, parts: PlayPart[], look: Play
       if (st && (st.opacity ?? 1) > SEEN) there++;
       states.set(key, st);
     }
-    return states;
+    return moving ? moving.apply(t, states) : states;
   };
 
   const directed = stages.filter((s) => s.made.plan.camera(0) !== null);
@@ -281,6 +283,7 @@ export function makeSequence(animation: Animation, parts: PlayPart[], look: Play
     return found;
   };
   const reach = box.clone();
+  if (moving) reach.union(moving.reach);
   for (const s of stages) if (s.made.plan.reach) reach.union(s.made.plan.reach);
 
   return {

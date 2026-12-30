@@ -4,7 +4,7 @@
 
 FormBlocks is an Apache-2.0 brick building app for macOS, Linux, Windows and Android, with an iPhone and iPad app you build yourself. You find parts in the open LDraw parts library, place and snap them in a 3D view on studs, clips, hinges, balls, pins and axles, colour them, build in steps and submodels, count what the model needs, light it, animate the build with a moving camera, lay out printable building manuals, render pictures, and save LDraw files. A Python and FastAPI engine on 127.0.0.1:8410 owns the model, the parts library and 237 commands; a vanilla TypeScript and Vite window with a WebGL 2 view draws what the engine says. The window, a JSON command line and an MCP server share one command catalogue, so an agent program can build too.
 
-**Current version:** v0.39.1 · **Stack:** Python 3.12 and FastAPI with numpy, TypeScript and Vite with WebGL 2, Tauri 2 · **Platforms:** macOS, Windows, Linux, Android, iPhone and iPad (built by you, not yet compiled here), web (from source)
+**Current version:** v0.40.0 · **Stack:** Python 3.12 and FastAPI with numpy, TypeScript and Vite with WebGL 2, Tauri 2 · **Platforms:** macOS, Windows, Linux, Android, iPhone and iPad (built by you, not yet compiled here), web (from source)
 
 ## Status at a glance
 

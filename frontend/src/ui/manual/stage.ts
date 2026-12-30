@@ -5,6 +5,7 @@ import { MN } from '../manual-strings';
 import { W } from '../workspace-strings';
 import { openWorkspace } from '../workspaces';
 import { book } from './book';
+import { Hands } from './hands';
 import { Mover } from './mover';
 import { PageView, thingsOf } from './page';
 import type { Thing } from './types';
@@ -24,6 +25,7 @@ export class Stage {
   private readonly pool = new Map<number, PageView>();
   private readonly watchers = new Set<() => void>();
   private readonly mover: Mover;
+  private readonly hands: Hands;
   private zoom = Number(stored(KEY)) || 0;
   private things: Thing[] = [];
   private showing = 0;
@@ -31,7 +33,8 @@ export class Stage {
 
   constructor() {
     this.node.append(this.blank);
-    this.mover = new Mover(this, this.marks);
+    this.hands = new Hands(this);
+    this.mover = new Mover(this, this.marks, this.hands);
     new ResizeObserver(() => this.settle()).observe(this.scroll);
     this.scroll.addEventListener('wheel', (e) => {
       if (!e.ctrlKey && !e.metaKey) return;
@@ -143,11 +146,12 @@ export class Stage {
   }
 
   paintMarks(): void {
+    this.hands.paint();
     if (this.mover.busy) return;
     const k = this.scale;
     patchList(this.marks, this.things, {
       key: (t) => t.key,
-      create: () => el(`<button class="ui-mn-mark" type="button"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></button>`),
+      create: () => el(`<button class="ui-mn-mark" type="button"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i><i data-h="from"></i><i data-h="to"></i></button>`),
       update: (n, t) => {
         const [x, y, w, h] = t.rect;
         const s = n.style;
@@ -156,6 +160,7 @@ export class Stage {
         s.width = `${w * k}px`;
         s.height = `${h * k}px`;
         setAttr(n, 'data-el', t.el);
+        for (const [i, end] of (t.ends ?? []).entries()) Object.assign((n.children[4 + i] as HTMLElement).style, { left: `${(end[0] - x) * k}px`, top: `${(end[1] - y) * k}px` });
         const name = MN.items[t.el] ?? t.el;
         setAttr(n, 'aria-label', t.step === null ? name : `${name}, ${fill(MN.stepOn, { n: t.step })}`);
         const on = book.chosen?.key === t.key;

@@ -2,6 +2,63 @@
 
 Why the window is the way it is. Newest entry first.
 
+## New words are in Chinese first · 0.40.0 (src/ui/i18n/zh-TW.ts, zh-CN.ts)
+
+- The words of issues 51 and 52 are translated into Traditional and Simplified Chinese, the languages of the person who asked. The other 27 tables show them in English until someone adds them; a table that lacks a word falls back by itself.
+
+## Flexible parts are worked in the view, with one panel beside it · 0.40.0 (issue 52: src/view/flex-edit.ts, src/ui/flex-panel.ts)
+
+- The handles show whenever one flexible part is the whole selection, whether the panel is open or not, since a hose is mostly dragged and seldom typed.
+- The tool does not lead the view as the camera path's does: parts can still be picked, so the wheels for a loop can be chosen while it shows.
+- Only the middle line follows a drag. The shape itself is made once, when the point is let go; making a mesh for every pointer move stalled a slow computer.
+- Build Tools and Flexible Parts stand in the same corner, so opening one closes the other (`fb-hud-panel`).
+
+## Align Hinges is the Join tool with other rules · 0.40.0 (issue 52: src/ui/join-tool.ts, edit-keys.ts)
+
+- Both pick two connectors, show what would come of it and go through the ways with the arrow keys, so there is one tool with a switch in it. `Alt+L` starts it, beside `L` for Join.
+
+## A lane of keys and a Movement panel in Animate · 0.40.0 (issue 52: src/ui/animate/movement.ts, timeline.ts, src/view/movement.ts, sequence.ts)
+
+- Movements are laid over whatever the clips do with a part, so a brick can rain down and then turn. `apply` writes into states of its own, since those of a clip are kept and reused from one moment to the next.
+- The two lanes above gave up some height for the third, so the timeline is as tall as it was.
+- The time of the next key moves on by itself after Add Key, which is what makes a stop motion of many small moves bearable.
+
+## Parts and arrows on a manual page · 0.40.0 (issue 51: src/ui/manual/hands.ts, bar.ts, stage.ts, mover.ts)
+
+- A click on the page picks the picture as a whole, which people use to place it, so single parts have a mode of their own. In it a click picks a part, Shift picks more, and a drag moves what is picked.
+- The page is a drawn picture, so while a part is dragged only a dashed box follows; the page is drawn again when it is let go. The box is placed again from `manual.part_places`, because moving a part can change the size of the whole picture.
+- `book.picked` is apart from `book.chosen`: one is parts of the model, the other things on the page, and both can be asked about at once.
+- A step's own turn and tilt are number fields on the bar. The cube in the panel stays for the whole manual, or two controls would show one look with different meanings.
+- Steps on a page are counted beside the page's name, from the first step on it.
+
+## Four buttons for a finger under Steps · 0.40.0 (issue 51: src/ui/steps-tab.ts, src/ui/tap-mode.ts, src/ui/model-view.ts)
+
+- Moving a step needed Alt with an arrow and choosing several parts needed Shift, and a finger has neither. The bar shows by the same setting as the keys over the view, so a tablet gets it unasked and a desktop can have it.
+- Plus and minus are modes, not actions, and they reach into the 3D view too. They count only while the bar is on the screen, so a mode left on behind another tab never surprises anybody.
+- With several parts chosen, a move takes the whole run past its neighbour. Before, a neighbour that was chosen itself stopped the move without a word.
+
+## A part is held while it is dragged out of a list · 0.40.0 (issue 51: src/ui/carry.ts, src/ui/placing.ts, src/ui/edit-keys.ts)
+
+- A browser's own drag swallows every key, so a part dragged from the palette could not be turned on the way. With a mouse or a pen the browser's drag is now called off as it begins and the part is held as if it had been clicked; letting go places it and holds nothing more. A finger keeps the browser's drag.
+- Clicking a tile left the keyboard with the palette, and the arrows walked through its tiles while the part hung in the view. The first move of a held part over the view takes the keyboard back.
+- The arrow keys turn whatever is in the hand under either arrow key setting, since a part in the hand has no place to be nudged from: across turns, up and down tips, Shift with up and down rolls, Alt goes by the angle step.
+- Folders of favourites and the person's own panels take a carried part through `CarryZone`, so filing by drag works as before.
+
+## Export asks what for before it asks where · 0.40.0 (issue 51: src/ui/export-actions.ts, src/ui/extra-strings.ts, src/styles/extra.css)
+
+- The system's save window has no room for a choice of size, and a size chosen in Preferences is found by nobody. The kind, the size and quads are one small dialog in front of it, the same on every system; where there is no system window it holds the path too.
+- The notes under the rows keep two lines of height, so changing the kind moves nothing.
+
+## The parts palette can show pictures alone, and Undo · 0.40.0 (issue 51: src/ui/palette/parts-palette.ts, prefs.ts, view-bar.ts, tile.css)
+
+- The buttons lay over small pictures and the names took half of a tile. Each has a switch in the menu at the end of the palette's bar. With the names off the grid is measured again, as it is for another picture size, so no tile is rebuilt.
+- Undo is the palette's own and not Ctrl+Z: hiding a part and favourites are the person's settings and no change of the model, and an undo of the model must not reach into them. It holds the last 50 and forgets them when a list is changed from somewhere else, since going back would drop that change.
+- The button is there from the start and greyed, so nothing in the bar moves when there is something to undo.
+
+## Favourite colours take the rows they need · 0.40.0 (issue 51: src/ui/palette/colour-palette.ts)
+
+- The first section had one row for all three lists. Recent and In this model keep it, because they change while building and the colours below would jump. Favourites change only when the person says so.
+
 ## A typed path asks before it replaces a file · 0.39.1 (src/ui/confirm.ts, src/io/dialog.ts, src/ui/file-actions.ts, export-actions.ts, parts-list-save.ts, favourites-file.ts, picture.ts, render-image.ts, my-panels/files.ts)
 
 - The system's save window asks by itself; the window's own boxes never did. `freePath` shows a box again with what was typed until the name is free, the person agrees, or gives up, which is what the system's window does. Save Picture and Render Image stay open behind the question.

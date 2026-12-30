@@ -218,6 +218,17 @@ class AnimationLine(Record):
 
 
 @dataclass(frozen=True)
+class FlexLine(Record):
+    name: str = ""
+    text: str = "{}"
+
+    line_type = 0
+
+    def to_text(self) -> str:
+        return _line("FLEX", clean_name(self.text), clean_name(self.name))
+
+
+@dataclass(frozen=True)
 class BinPart(Record):
     part: str = ""
     colour: int = 16
@@ -280,7 +291,7 @@ class SceneLine(Record):
 
 SCENE_WORDS = {"LIGHTX": LightMore, "VIEWX": ViewMore, "SCENE": SceneLine}
 STATE_TYPES = (FblkMark, LibraryRelease, Camera, SavedView, Snap, CurrentColour, Show, PlanLine, BinPart, Light, ManualLine, LightMore, ViewMore, SceneLine)
-STATE_TYPES += (PathLine, AnimationLine)
+STATE_TYPES += (PathLine, AnimationLine, FlexLine)
 OWN_TYPES = (StepName, StepCamera, NextPlacement, *STATE_TYPES)
 
 
@@ -356,6 +367,15 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
         except ValueError:
             raise _fail(line_no, "one %s as one JSON object after %s" % ("animation" if word == "ANIMATION" else "camera path", word), after[:60]) from None
         return (AnimationLine if word == "ANIMATION" else PathLine)(text=after.strip(), **common)
+    if word == "FLEX":
+        text = after.strip()
+        try:
+            recipe, end = json.JSONDecoder().raw_decode(text)
+        except (ValueError, RecursionError):
+            recipe, end = None, 0
+        if not isinstance(recipe, dict) or not text[end:].strip():
+            raise _fail(line_no, "a flexible part as one JSON object and the name of the part or submodel after FLEX", after[:60])
+        return FlexLine(name=text[end:].strip(), text=text[:end], **common)
     if word == "BIN":
         found, part = split_fields(after, 2)
         if len(found) != 2 or not part:
@@ -405,6 +425,7 @@ class ProjectState:
     lights: list[Light] = field(default_factory=list)
     manual: list[ManualLine] = field(default_factory=list)
     animations: list[AnimationLine | PathLine] = field(default_factory=list)
+    flex: list[FlexLine] = field(default_factory=list)
     views_more: list[ViewMore] = field(default_factory=list)
     lights_more: list[LightMore] = field(default_factory=list)
     scene: SceneLine | None = None
@@ -441,6 +462,8 @@ def read_state(records: Iterable[Record]) -> ProjectState:
             state.manual.append(record)
         elif isinstance(record, (AnimationLine, PathLine)):
             state.animations.append(record)
+        elif isinstance(record, FlexLine):
+            state.flex.append(record)
         elif isinstance(record, ViewMore):
             state.views_more.append(record)
         elif isinstance(record, LightMore):
@@ -452,7 +475,7 @@ def read_state(records: Iterable[Record]) -> ProjectState:
 
 def scene_records(state: ProjectState) -> list[Record]:
     """The lines an LDraw export keeps of the project: saved views and lights for other renderers, and the manual layout."""
-    return [*state.views, *state.lights, *state.manual, *state.animations, *scene_extras(state)]
+    return [*state.views, *state.lights, *state.manual, *state.animations, *state.flex, *scene_extras(state)]
 
 
 def scene_extras(state: ProjectState) -> list[Record]:
@@ -477,5 +500,6 @@ def state_records(state: ProjectState) -> list[Record]:
     out.extend(state.lights)
     out.extend(state.manual)
     out.extend(state.animations)
+    out.extend(state.flex)
     out.extend(scene_extras(state))
     return out

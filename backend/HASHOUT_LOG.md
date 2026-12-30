@@ -2,6 +2,67 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Flexible parts are recipes · 0.40.0 (issue 52: app/flex/, app/cmd/flexing.py, app/cmd/commands/flex.py and flex_points.py, app/doc/flexible.py)
+
+- A smooth shape is one ordinary placement of a part file FormBlocks makes, `fbflex-[16 hex].dat`, named after its recipe. Every list, picture, export, copy, undo and overlap check works on it without knowing, and the same recipe is the same part everywhere. The recipe is kept for good in `flex/recipes`; the part file is made again whenever it is missing, so old ones may be thrown away.
+- Links are ordinary placements in a submodel that carries its recipe, because a chain is real parts that a parts list has to count. Unpack turns it into ordinary parts and the recipe goes with it.
+- A `.fblk` holds the recipe only. An `.mpd` or `.ldr` also holds the made part as a `0 FILE` block, so other programs show it; FormBlocks skips that block on reading and makes the part again.
+- A chain always closes: the links are straight chords of one pitch, the fewest that go round the tight loop are found, and one run is let down until the last joint meets the first. Rounding the pitch to fit was turned down, a real link has one length.
+- The pitch and the way a link runs come from the part's own two mating joints when it has them, else from its box.
+- A gear's radius is 1.25 LDU for each tooth, read from its description, not its box, since a chain lies between the teeth.
+- Handles left alone are worked out from the points on either side, so moving one point moves its neighbours' bends too; a handle that was dragged stays as it is.
+- The window never works out a curve: `flex.point_fit` answers the line while a point is dragged, one question at a time.
+
+## Hinges between two parts turn until they meet · 0.40.0 (issue 52: app/cmd/linkage.py, app/cmd/commands/hinge_align.py)
+
+- Pieces are what is held rigidly: every join but a hinge or a ball, and two hinges on different lines, since two pins through a beam do not turn. Between pieces the shortest row of joints is taken; what hangs on a piece goes along.
+- A piece that hangs on two places of the row is a closed loop and is refused, because turning the row would tear it. The joint that is to be closed is left out of the search, so an old join between the same two connectors is no loop.
+- The angles come from damped least squares started from several bends, not from a formula for two bars, so ball joints, more than two bars and axes that are not parallel go the same way.
+- The piece with most parts stays, or the one built first. Holding the part that was named second moved the frame of a machine and left its lever where it was.
+- A pin that spins in its hole changes nothing, so ways are told apart by where the joints are, not by their angles.
+
+## Parts move by keys in an animation · 0.40.0 (issue 52: app/doc/movement.py, app/cmd/commands/anim_moves.py, app/doc/animations.py)
+
+- `moves` is a field of the animation beside `clips` and `camera`, not a clip type: a key is at a time of the whole animation, and a gear has to go on turning while clips come and go. The field is written only when there is one, and older versions carry it along as a field they do not know.
+- A key says how far parts are from their own place in the model, a shift and a turn about one point for the whole movement. Said as matrices, a wheel that turns twice would be a wheel that stands still; an angle goes on past 360.
+- Recording poses the real model, since every tool for moving parts already works there, and puts it back at the end. What was moved is found by comparing places, so it does not matter which tool did it.
+- The point a group turns about is the axis of its first turn from one key to the next, so a part that is lifted and then turned in place turns in place, not along an arc.
+- A part that is recorded again goes on from its earlier movement, kept word for word with its whole turns; parts left alone keep their own.
+- The recording is state of the session, not of the file. It ends when another model is opened or the animation is deleted, and an undone key leaves it with the next one kept.
+- Presets leave `moves` out: they name parts of one model.
+
+## A manual step's picture can be changed by hand · 0.40.0 (issue 51: app/doc/manual_parts.py, app/cmd/commands/manual_parts.py, app/manual/maker.py, geometry.py, pages.py, explode.py)
+
+- `moved` is apart from `explode`. Marks replace the whole automatic plan of a step and hold only its new parts; a moved part is any part the picture shows, and the automatic offsets and arrows of the others stay. So arrows now say which parts they belong to, and one goes when all of its parts are moved by hand.
+- `screen` is a drag across the page turned into a move in the model. It runs along an axis when it is within 15 degrees of how that axis looks on the page, since nearly every part goes in along one; `loose` takes it as it is.
+- Own arrows are two places in the model, not on the page, so they follow the step's view and are drawn by the same code as the automatic ones. The page carries an empty box for each, `pick_only`, to take hold of; `Press.full` drops those, so nothing of them is exported.
+- `manual.arrows_own` copies the automatic arrows and switches them off for that step, which is the way to correct one that points at the wrong place.
+- `nearest` and `around` now count in how far a part was moved, or a moved part could never be picked again.
+- `manual.page_steps` puts the running number of steps a page on the step after the group, so pages that follow do not change.
+
+## A light keeps how much its beam shows · 0.40.0 (issue 51: app/doc/lights.py, app/cmd/commands/lights.py)
+
+- `beam` is one more field of the `LIGHTX` line and is written only when it is not 0, so files without beams stay byte for byte what they were, and an older version reads past it.
+
+## Exports are the size other programs work at, and shaded as the view is · 0.40.0 (issue 51: app/doc/export.py, app/doc/facets.py, app/cmd/commands/export.py)
+
+- The issue measured 2500 times too small for `.glb` and `.obj` and 2.5 times for `.stl`. Both are the same finding: 0.0004 m and 0.4 mm to the LDU, against one unit to the LDU in the files it was compared with. `size` is `scene` or `real`, and scene is the first choice for `.glb` and `.obj`.
+- `.stl` stays in millimetres unless `scene` is asked for. A slicer takes a unit for a millimetre, so the size the issue asks for would print every brick 2.5 times too large. The window shows the choice beside the file kind and keeps it apart for `.stl`.
+- FormShot is sent the real size, as before, since its lights are set in metres. At scene size cameras' near and far limits grow with the model and a lamp's candela with the square, so a render looks the same.
+- Every export was faceted: the mesh cache holds one flat normal a triangle and only the window smoothed them. `facets.py` follows the window's rule (`frontend/src/view/smooth-normals.ts`): an edge line is a crease, and faces that bend by less than 60 degrees are one surface. A change of the rule belongs in both.
+- Smoothing groups exist in `.obj` only. Some programs keep 32 of them, so numbers are given like colours on a map: surfaces that touch never share one while one is free. `.glb` gets shared corners with smooth normals, which is what glTF has for it.
+- Two triangles become a quad when they are flat to each other, share a colour and an edge with no line on it, and make a convex shape. The squarest pairs go first, so a rectangle's own two halves find each other before a neighbour does. glTF and STL know triangles only.
+
+## The LDraw model inside an archive · 0.40.0 (issue 51: app/doc/archive.py, app/doc/files.py)
+
+- `.io` and `.zip` are read as what they are, zip archives, and only the LDraw file in them is taken: `model.ldr` first, then the one nearest the top, then the largest. Nothing is known or assumed about any other file in them.
+- A locked archive is refused in words. FormBlocks has no passwords of other programs and tries none.
+- The document keeps the archive's path with the kind `archive`, so Save opens Save As, as it does for a `.ldr`.
+
+## Favourite colours in a file · 0.40.0 (issue 51: app/cmd/commands/colour_favourites.py)
+
+- A file of its own and not a part of the favourites file: the two are asked for in different places, and an old FormBlocks would refuse a file with a key it does not know. Names are written beside the numbers for whoever reads it, and never read back.
+
 ## Whether files are there, for the window's own path boxes · 0.39.1 (app/routers/exports.py)
 
 - `POST /api/exports/there` answers which of a list of full paths exist. It takes a list because Each Step writes one file per step and one question should cover them. It reads `~` as the save commands do; a relative path is never there, since every save refuses it. The window's key is needed, so an agent cannot ask it what is on the disk.

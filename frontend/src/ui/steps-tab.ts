@@ -2,7 +2,7 @@ import type { Placement, StepInfo } from '../io/api';
 import { askPart, colourOf, partInfo } from '../io/lookup';
 import { commands } from './commands';
 import { docStore } from './doc-store';
-import { el, q, setAttr, setClass, setHidden, setHtml, setText, setTitle } from './dom';
+import { el, q, setAttr, setClass, setDisabled, setHidden, setHtml, setText, setTitle } from './dom';
 import { isFrozen } from './freeze';
 import { icon } from './icons';
 import { notice } from './notice';
@@ -10,9 +10,12 @@ import { RowScroller } from './parts-list-scroller';
 import { runCommand } from './run';
 import { tabHost } from './tabs';
 import { S, fill, plural } from './strings';
+import { fingerButtons, onFingerButtons, onTapMode, setTapMode, tapButtonsShown, tapMode } from './tap-mode';
 import { TL } from './tool-strings';
+import { XT } from './extra-strings';
 
 const T = S.stepsTab;
+const B = XT.stepsTouch;
 
 type Row = { kind: 'step'; key: string; step: StepInfo } | { kind: 'part'; key: string; p: Placement };
 
@@ -53,6 +56,9 @@ tabHost('steps', (host) => {
     `<input class="ui-input" type="search" placeholder="${T.filter}" aria-label="${T.filter}" spellcheck="false" autocomplete="off">`,
     '</div>',
     `<div class="ui-steps-list ui-vlist" role="tree" tabindex="0" aria-label="${T.label}"></div>`,
+    `<div class="ui-steps-touch" role="toolbar" aria-label="${B.label}" hidden>`,
+    ...([['up', 'chevronUp'], ['down', 'chevronDown'], ['add', 'add'], ['remove', 'minus']] as const).map(([k, ic]) => `<button class="ui-icon-btn" type="button" data-do="${k}" title="${B[k]}" aria-label="${B[k]}">${icon(ic)}</button>`),
+    '</div>',
     '</div>',
   ].join('');
   const input = q<HTMLInputElement>(host, 'input');
@@ -82,8 +88,19 @@ tabHost('steps', (host) => {
   };
 
   const choose = (id: string, add: boolean): void => {
-    if (isFrozen(id)) notice(TL.freeze.say);
-    else void runCommand(add ? 'select.add' : 'select.set', { ids: [id] });
+    if (isFrozen(id)) { notice(TL.freeze.say); return; }
+    const tap = tapMode();
+    if (tap === 'remove') { if (docStore.isSelected(id)) void runCommand('select.remove', { ids: [id] }); }
+    else void runCommand(add || tap === 'add' ? 'select.add' : 'select.set', { ids: [id] });
+  };
+
+  /** With one of the finger's modes on, a step's row stands for all of its parts. */
+  const chooseStep = (step: StepInfo): boolean => {
+    const tap = tapMode();
+    if (tap === 'set') return false;
+    const ids = step.placements.filter((id) => !isFrozen(id) && docStore.isSelected(id) === (tap === 'remove'));
+    if (ids.length) void runCommand(tap === 'add' ? 'select.add' : 'select.remove', { ids });
+    return true;
   };
 
   const act = (r: Row, e: Pick<MouseEvent, 'shiftKey'>): void => {
@@ -176,6 +193,7 @@ tabHost('steps', (host) => {
       void runCommand(allHidden ? 'part.show' : 'part.hide', { ids: step.placements });
       return;
     }
+    if (chooseStep(step)) return;
     if (n !== docStore.state.step) void runCommand('step.goto', { index: n });
   });
   list.addEventListener('dblclick', (e) => {
@@ -255,10 +273,11 @@ tabHost('steps', (host) => {
     const steps = docStore.editing()?.steps ?? [];
     const n = p.step ?? 1;
     const rows = steps.find((st) => st.number === n)?.placements ?? [];
-    const at = rows.indexOf(p.id);
+    const chosen = new Set(partIds(p));
+    const at = rows.findIndex((id) => chosen.has(id));
+    const end = rows.reduce((last, id, i) => (chosen.has(id) ? i : last), -1);
     if (by < 0 && at > 0) return moveParts(p, n, rows[at - 1]);
-    if (by > 0 && at >= 0 && at < rows.length - 2) return moveParts(p, n, rows[at + 2]);
-    if (by > 0 && at === rows.length - 2) return moveParts(p, n);
+    if (by > 0 && end < rows.length - 1) return moveParts(p, n, rows[end + 2]);
     if (by < 0) return moveParts(p, n - 1);
     const next = steps.find((st) => st.number === n + 1)?.placements[0];
     moveParts(p, n + 1, next);
@@ -304,8 +323,39 @@ tabHost('steps', (host) => {
     else nudgePart(r.p, by);
   });
 
+  const bar = q(host, '.ui-steps-touch');
+  const [upBtn, downBtn, addBtn, removeBtn] = ['up', 'down', 'add', 'remove'].map((k) => q<HTMLButtonElement>(bar, `[data-do="${k}"]`)) as [HTMLButtonElement, HTMLButtonElement, HTMLButtonElement, HTMLButtonElement];
+  const shift = (by: number): void => {
+    const r = scroller.itemAt(scroller.currentIndex);
+    if (r?.kind === 'step') reorder(r.step.number, r.step.number + by);
+    else if (r) nudgePart(r.p, by);
+  };
+  const paintBar = (): void => {
+    setHidden(bar, !fingerButtons());
+    if (bar.hidden) return;
+    const r = scroller.itemAt(scroller.currentIndex);
+    const count = docStore.editing()?.steps.length ?? 0;
+    const first = r?.kind === 'step' ? r.step.number <= 1 : (r?.p.step ?? 1) <= 1 && docStore.editing()?.steps[0]?.placements[0] === r?.p.id;
+    setDisabled(upBtn, !r || first);
+    setDisabled(downBtn, !r || (r.kind === 'step' && r.step.number >= count));
+    for (const [b, on] of [[addBtn, tapMode() === 'add'], [removeBtn, tapMode() === 'remove']] as const) {
+      setClass(b, 'is-on', on);
+      setAttr(b, 'aria-pressed', String(on));
+    }
+  };
+  tapButtonsShown(() => !bar.hidden && bar.offsetParent !== null);
+  upBtn.addEventListener('click', () => shift(-1));
+  downBtn.addEventListener('click', () => shift(1));
+  addBtn.addEventListener('click', () => setTapMode('add'));
+  removeBtn.addEventListener('click', () => setTapMode('remove'));
+  list.addEventListener('click', paintBar);
+  list.addEventListener('keyup', paintBar);
+  onTapMode(paintBar);
+  onFingerButtons(paintBar);
+
   input.addEventListener('input', () => { words = input.value.toLowerCase().split(/\s+/).filter(Boolean); paint(); });
   scroller.leadFrom(input);
-  docStore.onChange(paint);
+  docStore.onChange(() => { paint(); paintBar(); });
   paint();
+  paintBar();
 });

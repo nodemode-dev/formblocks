@@ -399,6 +399,7 @@ class Preferences extends Dialog {
     const bottom = colourOr(P.bottom.label, 'auto', [['auto', P.bottom.auto], ['custom', P.bottom.custom]]);
     const style = choice(P.style.label, opts(['edges', 'shaded', 'flat', 'wireframe', 'xray']));
     const edges = choice(P.edges.label, opts(['part', 'black', 'grey', 'white'], P.values));
+    const edgeWidth = slider(P.edgeWidth.label, 100, 800, 25, P.edgeWidth.value);
     const highlight = choice(P.highlight.label, opts(['tint', 'outline', 'off']));
     const lighting = choice(P.lighting.label, opts(['studio', 'bright', 'dramatic']));
     const bright = slider(P.brightness.label, 50, 200, 10, P.brightness.value);
@@ -424,6 +425,7 @@ class Preferences extends Dialog {
       row('gradient bottom colour', P.bottom.label, P.bottom.note, bottom.box),
       row('style render shaded flat wireframe xray see-through', P.style.label, P.style.note, style),
       row('edge lines outline colour black white', P.edges.label, P.edges.note, edges),
+      row('edge line thickness width bold thick thin transparent', P.edgeWidth.label, P.edgeWidth.note, edgeWidth.box),
       row('selection highlight tint outline', P.highlight.label, P.highlight.note, highlight),
       row('lighting light studio bright dramatic', P.lighting.label, P.lighting.note, lighting),
       row('light strength brightness exposure', P.brightness.label, P.brightness.note, bright.box),
@@ -465,6 +467,8 @@ class Preferences extends Dialog {
       style.value = d.style;
       edges.value = d.edges;
       edges.disabled = d.style === 'shaded';
+      edgeWidth.show(d.edge_width);
+      edgeWidth.input.disabled = d.style === 'shaded';
       highlight.value = d.highlight;
       lighting.value = d.lighting;
       lighting.disabled = d.style === 'flat';
@@ -488,6 +492,8 @@ class Preferences extends Dialog {
     bottom.pick.addEventListener('change', () => setDisplay({ colour2: bottom.pick.value.toLowerCase(), background: 'gradient' }));
     style.addEventListener('change', () => setDisplay({ style: style.value as Display['style'] }));
     edges.addEventListener('change', () => setDisplay({ edges: edges.value as Display['edges'] }));
+    edgeWidth.input.addEventListener('input', () => previewDisplay({ edge_width: Number(edgeWidth.input.value) }));
+    edgeWidth.input.addEventListener('change', () => setDisplay({ edge_width: Number(edgeWidth.input.value) }));
     highlight.addEventListener('change', () => setDisplay({ highlight: highlight.value as Display['highlight'] }));
     lighting.addEventListener('change', () => setDisplay({ lighting: lighting.value as Display['lighting'] }));
     bright.input.addEventListener('input', () => previewDisplay({ brightness: Number(bright.input.value) }));

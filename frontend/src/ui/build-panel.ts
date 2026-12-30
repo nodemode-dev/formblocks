@@ -171,6 +171,7 @@ ${seg('tab', TABS.map((t) => [t, B.tabs[t]]))}
     open = next;
     setHidden(panel, !open);
     if (!open) { clear(); return; }
+    document.dispatchEvent(new CustomEvent('fb-hud-panel', { detail: 'build' }));
     paintSeg('tab', tab);
     paintSeg('mode', mode);
     for (const body of panel.querySelectorAll<HTMLElement>('.ui-build-body')) setHidden(body, body.dataset.tab !== tab);
@@ -188,6 +189,7 @@ ${seg('tab', TABS.map((t) => [t, B.tabs[t]]))}
     show(t ? true : !open, t);
   };
   onWorkspace((id) => { if (open && id !== 'build') show(false); });
+  document.addEventListener('fb-hud-panel', (e) => { if (open && (e as CustomEvent<string>).detail !== 'build') show(false); });
 
   panel.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('.ui-build-opt');

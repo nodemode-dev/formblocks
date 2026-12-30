@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { glowPlain } from './glow';
+import { wideMaterial } from './wide-lines';
 
 export const FACE_TINT = 'faceTint';
 export const LINE_TINT = 'lineTint';
@@ -196,6 +197,18 @@ export class Materials {
   readonly ghostOptional = optional();
   readonly fadeOptional = optional('fade');
   readonly outlineOptional = optional('outline');
+  private readonly wides = new Map<THREE.Material, THREE.ShaderMaterial>();
+
+  /** The material that draws the same lines as strips of any width, made when it is first asked for. */
+  wideOf(thin: THREE.Material): THREE.ShaderMaterial {
+    let wide = this.wides.get(thin);
+    if (wide) return wide;
+    const seen: Seen = thin === this.fadeLines || thin === this.fadeOptional ? 'fade' : thin === this.outlineLines || thin === this.outlineOptional ? 'outline' : 'whole';
+    const optional = [this.optional, this.ghostOptional, this.fadeOptional, this.outlineOptional].some((m) => m === thin);
+    wide = wideMaterial({ tint: LINE_TINT, fade: FADE }, { fbEdge: edgeInk, fbLight: edgeLight }, seen, optional);
+    this.wides.set(thin, wide);
+    return wide;
+  }
 
   faceList(set: FaceSet): THREE.Material[] {
     return [set.solid, set.solidTwo, set.clear, set.clearTwo];
@@ -224,6 +237,6 @@ export class Materials {
 
   dispose(): void {
     for (const set of [this.faces, this.ghostFaces, this.fadeFaces, this.maskFaces]) for (const m of this.faceList(set)) m.dispose();
-    for (const m of [this.lines, this.ghostLines, this.fadeLines, this.outlineLines, this.optional, this.ghostOptional, this.fadeOptional, this.outlineOptional, this.fadeDepth]) m.dispose();
+    for (const m of [this.lines, this.ghostLines, this.fadeLines, this.outlineLines, this.optional, this.ghostOptional, this.fadeOptional, this.outlineOptional, this.fadeDepth, ...this.wides.values()]) m.dispose();
   }
 }

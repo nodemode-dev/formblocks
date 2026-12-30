@@ -9,6 +9,13 @@ export interface Item {
   submodel?: string | null;
   detail?: number;
   note?: number;
+  arrow?: number;
+  /** An arrow's tail and tip on the page. */
+  ends?: [Point, Point];
+  /** Only there to be taken hold of; nothing of it is drawn. */
+  pick_only?: boolean;
+  /** Points on the page to an LDU of the model. */
+  scaled?: number;
   auto?: boolean;
   about?: string[];
   rect?: Rect;
@@ -75,7 +82,17 @@ export interface StepLayout {
   layout: Record<string, Record<string, unknown>>;
   details: Detail[];
   notes: Note[];
+  per_page: number | null;
+  moved: Array<{ parts: string[]; by: number[]; arrow: boolean; where: Where }>;
+  marked: Array<{ parts: string[]; colour: string | null }>;
+  arrows: Array<{ from: number[]; to: number[] }>;
+  auto_arrows: boolean;
+  hidden: string[];
 }
 
+export type Where = 'picture' | 'sub';
+/** Parts picked on one step's picture, with where the page draws each. */
+export interface Picked { step: number; submodel: string | null; where: Where; scale: number; parts: Array<{ id: string; around: Rect }> }
+
 /** One thing on the page a person can pick: its key is the same on every answer for as long as it is there. */
-export interface Thing { key: string; el: string; step: number | null; submodel: string | null; n: number; auto: boolean; about: string[]; rect: Rect; zoomed: number | null; drawn?: Rect }
+export interface Thing { key: string; el: string; step: number | null; submodel: string | null; n: number; auto: boolean; about: string[]; rect: Rect; zoomed: number | null; ends?: [Point, Point]; drawn?: Rect }

@@ -1,5 +1,7 @@
 import { patchList, setAttr, setClass, setHidden, setText, store, stored } from '../dom';
 import { roving, settleRoving } from '../roving';
+import { openRowMenu } from '../row-menu';
+import { glyph } from './glyphs';
 import { columns, layoutSections, readMetrics, type Section } from './colour-layout';
 import { finishOf, GROUPS, grouped, HUES, hueSample, matches, pushRecent, type Filter } from './colour-model';
 import { debounce } from './latest';
@@ -83,6 +85,24 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
         head.appendChild(tab);
         quickTabs.set(q, tab);
       }
+      if (deps.favourites) {
+        const io = deps.favourites;
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'cp-quick-tab cp-quick-more';
+        more.title = WORDS.colours.backup;
+        more.setAttribute('aria-label', WORDS.colours.backup);
+        more.setAttribute('aria-haspopup', 'menu');
+        more.innerHTML = glyph('more');
+        more.addEventListener('click', () => {
+          const r = more.getBoundingClientRect();
+          openRowMenu([
+            { id: 'export', label: WORDS.colours.exportItem, icon: 'save', hint: WORDS.colours.exportHint, enabled: starred().length > 0, run: () => io.exportFile() },
+            { id: 'import', label: WORDS.colours.importItem, icon: 'open', hint: WORDS.colours.importHint, run: () => io.importFile() },
+          ], { x: r.right, y: r.bottom, end: true }, more, WORDS.colours.backup);
+        });
+        head.appendChild(more);
+      }
     } else {
       head.textContent = WORDS.colours.groups[g] ?? g;
       grid.setAttribute('aria-label', head.textContent);
@@ -107,9 +127,10 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
     for (const [g, s] of sections) {
       const children = Array.from(s.grid.children) as HTMLElement[];
       if (g === 'quick') {
-        children.forEach((n, i) => setHidden(n, i >= cols));
+        const most = quick === 'favourites' ? children.length : cols;
+        children.forEach((n, i) => setHidden(n, i >= most));
         setHidden(quickNote, children.length > 0);
-        const items = children.length ? children.slice(0, cols) : [quickNote];
+        const items = children.length ? children.slice(0, most) : [quickNote];
         shownSections.push({ head: s.head, items: s.root.hidden ? [] : items, rows: s.root.hidden ? 0 : 1 });
         continue;
       }
@@ -146,6 +167,10 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
     return byCode.get(code) ?? { code, name: '', label: WORDS.colours.unknown(code), value: '', edge: '', alpha: 255, finish: '', group: 'solid', hue: '', favourite: false };
   }
 
+  function starred(): number[] {
+    return favourites ?? table.filter((c) => c.favourite).map((c) => c.code);
+  }
+
   function isStarred(code: number): boolean {
     return favourites ? favourites.includes(code) : !!byCode.get(code)?.favourite;
   }
@@ -177,8 +202,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
 
   function paintStrips(): void {
     const grid = sections.get('quick')?.grid;
-    const stars = favourites ?? table.filter((c) => c.favourite).map((c) => c.code);
-    const codes = quick === 'used' ? used : quick === 'favourites' ? stars : recent;
+    const codes = quick === 'used' ? used : quick === 'favourites' ? starred() : recent;
     if (grid) patchSwatches(grid, codes.map(stand));
     for (const [q, tab] of quickTabs) {
       setAttr(tab, 'aria-checked', q === quick ? 'true' : 'false');
@@ -292,7 +316,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   });
 
   root.addEventListener('click', (event) => {
-    const tab = (event.target as HTMLElement).closest<HTMLElement>('.cp-quick-tab');
+    const tab = (event.target as HTMLElement).closest<HTMLElement>('.cp-quick-tab[data-quick]');
     if (tab) { setQuick(QUICK.find((q) => q === tab.dataset.quick) ?? quick); return; }
     const sw = (event.target as HTMLElement).closest<HTMLElement>('button.cp-swatch');
     if (!sw || !root.contains(sw)) return;
@@ -309,7 +333,7 @@ export function createColourPalette(host: HTMLElement, deps: ColourDeps): Colour
   };
   root.addEventListener('contextmenu', (event) => { if (starAt(event.target)) event.preventDefault(); });
   root.addEventListener('keydown', (event) => {
-    const tab = (event.target as HTMLElement).closest<HTMLElement>('.cp-quick-tab');
+    const tab = (event.target as HTMLElement).closest<HTMLElement>('.cp-quick-tab[data-quick]');
     if (tab && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       event.preventDefault();
       const at = QUICK.indexOf(quick) + (event.key === 'ArrowRight' ? 1 : -1);

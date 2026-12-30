@@ -191,6 +191,25 @@ CHECKS.update({
     "handle_size": lambda n, v: None if v is None else _percent(n, v, HANDLE_SIZE),
 })
 
+EXPORT_KINDS = ("glb", "obj", "stl")
+EXPORT_SIZES = ("scene", "real")
+DEFAULTS.update({
+    "export_kind": "glb",
+    "export_size": "scene",
+    "export_stl_size": "real",
+    "export_quads": True,
+    "part_buttons": True,
+    "part_names": True,
+})
+CHECKS.update({
+    "export_kind": lambda n, v: _choice(n, v, EXPORT_KINDS),
+    "export_size": lambda n, v: _choice(n, v, EXPORT_SIZES),
+    "export_stl_size": lambda n, v: _choice(n, v, EXPORT_SIZES),
+    "export_quads": _switch,
+    "part_buttons": _switch,
+    "part_names": _switch,
+})
+
 COLUMN_SECTIONS = ("colours", "tabs", "details")
 COLUMN_TABS = ("model", "steps", "parts", "info")
 COLUMN_SIZE_MAX = 4000
@@ -312,13 +331,13 @@ DISPLAY_CHOICES = {
 }
 DISPLAY_SWITCHES = ("grid", "axes", "smooth", "ground", "cube", "realistic")
 DISPLAY_COUNTS = {"render_width": (16, 8192), "render_height": (16, 8192), "render_samples": (1, 4096)}
-DISPLAY_NUMBERS = {"grid_strength": (10, 100), "brightness": (50, 200)}
+DISPLAY_NUMBERS = {"grid_strength": (10, 100), "brightness": (50, 200), "edge_width": (100, 800)}
 DISPLAY_STEPS = {"grid_major": (4, 8, 10, 16, 32, 48)}
 DISPLAY_OR_HEX = {"colour2": "auto", "grid_colour": "theme"}
 HEX_COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 DISPLAY_DEFAULT = {
     "background": "theme", "colour": "#2a2d33", "colour2": "auto", "style": "edges", "highlight": "tint", "lighting": "studio", "brightness": 100,
-    "edges": "part", "grid": True, "axes": True, "smooth": True, "grid_colour": "theme", "grid_strength": 100, "grid_major": 10,
+    "edges": "part", "edge_width": 100, "grid": True, "axes": True, "smooth": True, "grid_colour": "theme", "grid_strength": 100, "grid_major": 10,
     "ground": False, "ground_colour": "#3a3f47", "cube": True,
     "realistic": False, "realistic_quality": "medium", "render_width": 1920, "render_height": 1080, "render_samples": 256,
 }

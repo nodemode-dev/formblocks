@@ -239,7 +239,7 @@ def _id(value, taken: set, letter: str) -> str:
 
 CLIP_FIELDS = ("id", "type", "scope", "length", "speed", "reverse", "delay", "hold", "join")
 ITEM_FIELDS = ("id", "start", "length", "ease", "blend", "source")
-ANIMATION_FIELDS = ("id", "name", "clips", "camera", "loop", "endHold")
+ANIMATION_FIELDS = ("id", "name", "clips", "camera", "loop", "endHold", "moves")
 SOURCE_FIELDS = {"path": ("path", "reverse"), "view": ("view",), "orbit": ("turns", "height", "distance"), "follow": ("distance",), "free": ()}
 
 
@@ -304,6 +304,9 @@ def clean(raw, parts_of=None, count: int | None = None, fraction: bool = False) 
     clips = [clean_clip(c, "clip %d" % (n + 1), taken, parts_of=parts_of, count=count, fraction=fraction) for n, c in enumerate(listed(raw.get("clips", []), CLIPS_MAX, "clips"))]
     if not clips:
         raise AnimationProblem("clips holds at least one clip, such as rain.")
+    from . import movement
+
+    moves = movement.clean_moves(raw.get("moves") or [], parts_of or _plain_parts)
     taken = set()
     items = [clean_item(c, "camera move %d" % (n + 1), taken) for n, c in enumerate(listed(raw.get("camera", []), CAMERA_MAX, "camera"))]
     return {
@@ -313,7 +316,7 @@ def clean(raw, parts_of=None, count: int | None = None, fraction: bool = False) 
         "camera": sorted(items, key=lambda i: i["start"]),
         "loop": switch(raw.get("loop", False), "loop"),
         "endHold": number(raw.get("endHold", END_HOLD), *DELAY, "endHold"),
-    } | extras(raw, ANIMATION_FIELDS, "the animation")
+    } | ({"moves": moves} if moves else {}) | extras(raw, ANIMATION_FIELDS, "the animation")
 
 
 KEY_FIELDS = ("position", "target", "fov", "at")
@@ -494,6 +497,8 @@ def records(model) -> list[AnimationLine | PathLine]:
             for clip in anim["clips"]:
                 if clip["scope"]["what"] == "parts":
                     clip["scope"]["parts"] = _parts_out(model, clip["scope"]["parts"])
+            for track in anim.get("moves") or []:
+                track["parts"] = _parts_out(model, track["parts"])
             if key != model.main:
                 anim["submodel"] = model.name_of(key)
             if types:
@@ -656,6 +661,10 @@ def follow(model, before: dict) -> None:
                 scope = rest | ({"what": "parts", "parts": []} if moved is None else {"what": "steps", "steps": moved})
             clips.append(clip if scope == clip["scope"] else clip | {"scope": scope})
         items = [i | {"source": i["source"] | {"view": named[1]}} if named and i["source"].get("view") == named[0] else i for i in anim["camera"]]
+        moves = anim.get("moves") or []
+        if any(PLACE + p not in model.items for t in moves for p in t["parts"]):
+            left = [t | {"parts": [p for p in t["parts"] if PLACE + p in model.items]} for t in moves]
+            anim, changed = anim | {"moves": [t for t in left if t["parts"]]}, True
         if clips != anim["clips"] or items != anim["camera"]:
             anim, changed = anim | {"clips": clips, "camera": items}, True
         out.append(anim)

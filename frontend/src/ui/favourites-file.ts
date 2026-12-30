@@ -9,9 +9,8 @@ import { notice, noticeError } from './notice';
 import { runFor } from './run';
 import { S, fill, plural } from './strings';
 
-const FILTERS = [{ name: FS.filter, extensions: ['json'] }];
-
 type Mode = 'export' | 'import';
+type FileWords = Record<'filter' | 'exportTitle' | 'importTitle' | 'exportNote' | 'importNote' | 'exportPlaceholder' | 'importPlaceholder' | 'suggested', string>;
 
 class PathAsk extends Dialog {
   private readonly input = el<HTMLInputElement>('<input class="ui-input ui-path-input" type="text" spellcheck="false" autocomplete="off">');
@@ -29,12 +28,12 @@ class PathAsk extends Dialog {
     this.input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.finish(); } });
   }
 
-  ask(mode: Mode, value = ''): Promise<string | null> {
-    const title = mode === 'export' ? FS.exportTitle : FS.importTitle;
+  ask(mode: Mode, words: FileWords, value = ''): Promise<string | null> {
+    const title = mode === 'export' ? words.exportTitle : words.importTitle;
     this.setTitle(title);
-    setText(this.note, mode === 'export' ? FS.exportNote : FS.importNote);
+    setText(this.note, mode === 'export' ? words.exportNote : words.importNote);
     setText(this.ok, mode === 'export' ? FS.exportButton : FS.importButton);
-    setAttr(this.input, 'placeholder', mode === 'export' ? FS.exportPlaceholder : FS.importPlaceholder);
+    setAttr(this.input, 'placeholder', mode === 'export' ? words.exportPlaceholder : words.importPlaceholder);
     setAttr(this.input, 'aria-label', title);
     this.input.value = value;
     this.settle?.(null);
@@ -63,12 +62,32 @@ class PathAsk extends Dialog {
 
 let asker: PathAsk | null = null;
 
-async function choose(mode: Mode): Promise<string | null> {
-  const asked = mode === 'export' ? await askSave(FS.exportTitle, FILTERS, FS.suggested) : await askOpen(FS.importTitle, FILTERS);
+async function choose(mode: Mode, words: FileWords = FS): Promise<string | null> {
+  const asked = mode === 'export' ? await askSave(words.exportTitle, [{ name: words.filter, extensions: ['json'] }], words.suggested) : await askOpen(words.importTitle, [{ name: words.filter, extensions: ['json'] }]);
   if (asked.kind === 'path') return asked.path;
   if (asked.kind === 'cancelled') return null;
   const box = (asker ??= new PathAsk());
-  return mode === 'import' ? box.ask(mode) : freePath((typed) => box.ask(mode, typed), '', /\.json$/i, '.json');
+  return mode === 'import' ? box.ask(mode, words) : freePath((typed) => box.ask(mode, words, typed), '', /\.json$/i, '.json');
+}
+
+export async function exportColours(): Promise<void> {
+  let path = await choose('export', FS.colours);
+  if (!path) return;
+  if (!/\.json$/i.test(path)) path = `${path}.json`;
+  const got = await runFor('colours.favourites_export', { path });
+  if (!got) return;
+  const name = await savedAt(path).catch(noticeError);
+  if (name === undefined) return;
+  notice(fill(FS.colours.exported, { n: (got.result as { colours: number }).colours, name }), 'ok');
+}
+
+export async function importColours(): Promise<void> {
+  const path = await choose('import', FS.colours);
+  if (!path) return;
+  const got = await runFor('colours.favourites_import', { path });
+  if (!got) return;
+  const r = got.result as { added: number; already: number };
+  notice(fill(FS.colours.imported, { added: r.added, already: r.already, name: baseName(path) }), 'ok');
 }
 
 interface Exported { parts: number; folders: number }
@@ -99,4 +118,6 @@ export async function importFavourites(): Promise<void> {
 commands.add(
   { id: 'favourites.export', title: FS.cmdExport.title, summary: FS.cmdExport.summary, icon: 'save', group: S.group.file, run: () => { void exportFavourites(); } },
   { id: 'favourites.import', title: FS.cmdImport.title, summary: FS.cmdImport.summary, icon: 'open', group: S.group.file, run: () => { void importFavourites(); } },
+  { id: 'favourites.exportColours', title: FS.colours.cmdExport.title, summary: FS.colours.cmdExport.summary, icon: 'save', group: S.group.file, run: () => { void exportColours(); } },
+  { id: 'favourites.importColours', title: FS.colours.cmdImport.title, summary: FS.colours.cmdImport.summary, icon: 'open', group: S.group.file, run: () => { void importColours(); } },
 );

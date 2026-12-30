@@ -24,6 +24,7 @@ def _words(key: str) -> str:
         Param("colour2", "string", "The bottom of gradient, written #rrggbb, or auto for a darker shade of colour.", False, 7),
         Param("brightness", "integer", "How strong the lighting is, in percent from 50 to 200; 100 is the preset as it comes.", False),
         Param("edges", "string", f"The colour of edge lines: {_words('edges')}; part uses each part's own LDraw edge colour.", False, 8),
+        Param("edge_width", "integer", "How thick edge lines are, in percent from 100 to 800; 100 is the thin line, one pixel, and 300 with black edges keeps see-through parts apart when they are stacked. Saved pictures follow it.", False),
         Param("grid_colour", "string", "The grid's colour written #rrggbb, or theme for the theme's.", False, 7),
         Param("grid_strength", "integer", "How strongly the grid is drawn, in percent from 10 to 100.", False),
         Param("grid_major", "integer", "Studs between the grid's stronger lines: 4, 8, 10, 16, 32 or 48 (16, 32 and 48 match baseplates).", False),

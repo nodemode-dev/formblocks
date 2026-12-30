@@ -50,6 +50,10 @@ Select one or more parts and drag **Glow** in **Details**, from 0 to 100. Each p
 
 The view shows the glow and a soft halo. To see the light fall on the parts and the ground around it, use **Render Image** · see [[Manual-Manuals-Pictures-and-Play]].
 
+## A calmer palette
+
+The **...** menu in the palette's row turns off **Buttons on pictures** and **Part numbers and names**. **Undo** beside it takes back the last part you hid or added to favourites. The favourite colours have a **...** menu of their own, with **Export Favourite Colours...** and **Import Favourite Colours...**.
+
 ## The shadow library
 
 Preferences, Library and agents offers an optional **Shadow library** of community connection data. Nothing is read until you fetch it after its consent, or choose a folder with **Shadow library folder**.

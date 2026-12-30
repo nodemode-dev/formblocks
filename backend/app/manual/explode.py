@@ -112,7 +112,7 @@ def plan_step(edges: list, everyone: dict, boxes: dict, new: list, earlier: set)
             plan.offsets[pid] = _scene(shift)
         tips = [anchor[pid] for pid in ids if pid in anchor] or [_centre(box) or (0.0, 0.0, 0.0)]
         tip = tuple(sum(t[k] for t in tips) / len(tips) for k in range(3))
-        plan.arrows.append({"from": _scene(_add(tip, shift, 0.85)), "to": _scene(_add(tip, shift, 0.1))})
+        plan.arrows.append({"from": _scene(_add(tip, shift, 0.85)), "to": _scene(_add(tip, shift, 0.1)), "parts": list(ids)})
         plan.along = plan.along or along
     plan.sub = _sub_assembly(edges, everyone, boxes, new, new_set)
     return plan
@@ -137,7 +137,7 @@ def _sub_assembly(edges: list, everyone: dict, boxes: dict, new: list, new_set: 
         shift = tuple(c * dist for c in away)
         offsets[mine] = _scene(shift)
         at = everyone[mine].model_connectors[n].position
-        arrows.append({"from": _scene(_add(at, shift, 0.85)), "to": _scene(_add(at, shift, 0.1))})
+        arrows.append({"from": _scene(_add(at, shift, 0.85)), "to": _scene(_add(at, shift, 0.1)), "parts": [mine]})
     if not offsets:
         return None
     return {"only": list(new), "offsets": offsets, "arrows": arrows}

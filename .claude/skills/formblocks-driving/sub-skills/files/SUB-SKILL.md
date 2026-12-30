@@ -21,7 +21,7 @@ A saved file holds references to parts (`3001.dat`), never a part's own lines. F
 | Command | Kind | Parameters | What it does |
 | --- | --- | --- | --- |
 | `model.new` | file | `discard` | Starts a new model named Untitled with one empty step and a new history. |
-| `model.open` | file | `path`, `discard` | Opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file. |
+| `model.open` | file | `path`, `discard` | Opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file, or the LDraw model inside a `.io` or `.zip` without a password. |
 | `model.save` | file | none | Saves to the `.fblk` the model came from. A model never saved, or opened from an LDraw file, has none: use `model.save_as`. Refused when something else changed that file since it was opened or last saved: tell the person, and save under a new name with `model.save_as`. |
 | `model.save_as` | file | `path` | `.fblk` saves the project and makes it the model's file; `.ldr` or `.mpd` exports LDraw and leaves the model's file as it was. Any other ending is refused. |
 | `model.insert` | change | `path`, `position`, `submodel` | Brings another `.ldr`, `.mpd` or `.fblk` in as new submodels and places one use of its main model (at `position`, or the origin). |
@@ -85,5 +85,5 @@ FormBlocks for Android, iPhone and iPad never shows or asks for a path, so do no
 
 ## 3D export and FormShot
 
-- `model.export` with `path` ending `.glb`, `.obj` or `.stl` (and `quality` `low`, `standard` or `high`). GLB keeps submodels as nodes, one material per LDraw colour, saved views and step cameras as cameras, and lights; it is in metres with +Y up. OBJ writes a `.mtl` beside it, in metres. STL is one mesh in millimetres with +Z up, for printing. Hidden parts are left out; `missing` names parts the library lacks. Only lights that are on are exported (`sub-skills/lights-and-scene/SUB-SKILL.md`).
+- `model.export` with `path` ending `.glb`, `.obj` or `.stl` (and `quality` `low`, `standard` or `high`). GLB keeps submodels as nodes, one material per LDraw colour, saved views and step cameras as cameras, and lights, with +Y up. OBJ writes a `.mtl` beside it, with smoothing groups and, unless `quads` is false, quads. STL is one mesh with +Z up, for printing. `size` is `scene`, one unit for one LDU so a brick is 20 wide, or `real`, metres (millimetres in STL); left out, it is scene for GLB and OBJ and real for STL, which prints at its true size. Hidden parts are left out; `missing` names parts the library lacks. Only lights that are on are exported (`sub-skills/lights-and-scene/SUB-SKILL.md`).
 - `formshot.send` exports a GLB into the GoF hand-off folder, writes its entry in `gof.json` and starts FormShot with it; `open: false` skips starting it, `sync: true` re-sends after every change until `sync: false`. `formshot.status` says where the folder is and whether FormShot was found. Tell the person when `started` is false and why.

@@ -218,7 +218,7 @@ def _only(raw, known) -> dict:
 
 def _known_only(raw: dict) -> dict:
     """A preset comes from anyone, so fields FormBlocks does not know are left behind."""
-    out = _only(raw, anims.ANIMATION_FIELDS)
+    out = _only(raw, [f for f in anims.ANIMATION_FIELDS if f != "moves"])
     if isinstance(out.get("clips"), list):
         out["clips"] = [_only(c, anims.CLIP_FIELDS) for c in out["clips"]]
         for clip in out["clips"]:

@@ -7,14 +7,16 @@ import { timelineFrame } from '../panel-parts';
 import { openRowMenu, rule, type RowAction } from '../row-menu';
 import { S, fill } from '../strings';
 import { SM } from '../submodel-strings';
+import { XT } from '../extra-strings';
 import { bindDrop } from './drag';
+import { keyLane } from './movement';
 import { moveIcon, moveName, scopeName, time, typeIcon } from './names';
 import { linkSpeed, setLinkSpeed, setLoop } from './player-link';
 import { headAt, onStage, playFrom, playing, previewing, recording, seek, staged, stopStage, toggle } from './stage';
 import { addMove, canRemove, canSplit, choose, duplicateAnimation, duplicatePick, edit, editClip, editMove, follow, freeStart, layout, moveClip, nameOf, onStudio, openAnimation, removeAnimation, removePick, show, splitPick, studio, type Pick } from './studio';
 import { secs, tenth, type Slot } from './time';
 
-export interface TimelineActions { library(): void; newOne(): void; rename(): void; video(): void }
+export interface TimelineActions { movement(): void; library(): void; newOne(): void; rename(): void; video(): void }
 
 const T = AN.timeline;
 const PAD = 12;
@@ -36,8 +38,8 @@ export function mountTimeline(host: HTMLElement, acts: TimelineActions): void {
   tl.start.innerHTML = `<button class="ui-btn an-pick" type="button" data-a="pick" aria-haspopup="menu" title="${T.pick}">${icon('wsAnimate')}<span class="an-pick-name" data-no-i18n></span>${icon('chevronDown')}</button>${button('new', 'add', T.newOne)}`;
   tl.middle.innerHTML = `${button('restart', 'first', S.play.restart)}<button class="ui-icon-btn an-play" type="button" data-a="play"></button>${button('stop', 'stop', T.stop)}${button('loop', 'loop', S.play.loop)}<span class="an-clock"><b></b><span></span></span>`;
   tl.end.innerHTML = `<select class="ui-input an-speed" aria-label="${S.play.speed}" title="${S.play.speed}">${SPEEDS.map((v) => `<option value="${v}">${v}x</option>`).join('')}</select><button class="ui-btn an-video" type="button" data-a="video" title="${escapeHtml(T.save)}">${icon('exportVideo')}<span>${escapeHtml(T.save)}</span></button>`;
-  tl.names.innerHTML = `<div class="an-name-ruler"></div><div class="an-name an-row-clips"><span class="an-name-icon">${icon('clip')}</span><span class="an-name-text">${T.clips}</span>${button('add-clip', 'add', T.addClip)}</div><div class="an-name an-row-camera"><span class="an-name-icon">${icon('camera')}</span><span class="an-name-text">${T.camera}</span>${button('add-move', 'add', T.addCamera)}</div>`;
-  tl.tracks.innerHTML = `<div class="an-lanes"><div class="an-ruler"></div><div class="an-lane an-row-clips" role="listbox" aria-orientation="horizontal" aria-label="${T.clips}"></div><div class="an-lane an-row-camera" role="listbox" aria-orientation="horizontal" aria-label="${T.camera}"></div><p class="an-empty an-empty-clips">${T.noClips}</p><p class="an-empty an-empty-camera">${T.noCamera}</p><div class="an-mark" hidden></div><div class="an-head" role="slider" tabindex="0" aria-label="${S.play.scrub}" aria-valuemin="0"><span></span></div></div>`;
+  tl.names.innerHTML = `<div class="an-name-ruler"></div><div class="an-name an-row-clips"><span class="an-name-icon">${icon('clip')}</span><span class="an-name-text">${T.clips}</span>${button('add-clip', 'add', T.addClip)}</div><div class="an-name an-row-camera"><span class="an-name-icon">${icon('camera')}</span><span class="an-name-text">${T.camera}</span>${button('add-move', 'add', T.addCamera)}</div><div class="an-name an-row-keys"><span class="an-name-icon">${icon('keyframe')}</span><span class="an-name-text">${XT.move.lane}</span>${button('movement', 'record', XT.move.record)}</div>`;
+  tl.tracks.innerHTML = `<div class="an-lanes"><div class="an-ruler"></div><div class="an-lane an-row-clips" role="listbox" aria-orientation="horizontal" aria-label="${T.clips}"></div><div class="an-lane an-row-camera" role="listbox" aria-orientation="horizontal" aria-label="${T.camera}"></div><div class="an-lane an-row-keys" role="group" aria-label="${XT.move.lane}"></div><p class="an-empty an-empty-clips">${T.noClips}</p><p class="an-empty an-empty-camera">${T.noCamera}</p><div class="an-mark" hidden></div><div class="an-head" role="slider" tabindex="0" aria-label="${S.play.scrub}" aria-valuemin="0"><span></span></div></div>`;
   tl.foot.innerHTML = `<div class="an-tools" role="toolbar" aria-label="${T.title}"><div class="an-tools-pick">${tools.map(([id, glyph, label]) => `<button class="ui-btn an-tool" type="button" data-a="${id}" title="${escapeHtml(id === 'split' ? T.splitHint : label)}" aria-label="${escapeHtml(label)}">${icon(glyph)}<span>${escapeHtml(label)}</span></button>`).join('')}</div><div class="an-zoom">${button('out', 'minimize', T.zoomOut)}${button('fit', 'fit', T.fit)}${button('in', 'add', T.zoomIn)}</div></div>`;
   const lanes = q(tl.tracks, '.an-lanes');
   const ruler = q(lanes, '.an-ruler');
@@ -56,6 +58,7 @@ export function mountTimeline(host: HTMLElement, acts: TimelineActions): void {
   let whole = 0;
   let drag: Drag | null = null;
   const x = (t: number): number => PAD + t * scale;
+  const paintKeys = keyLane(q(lanes, '.an-lane.an-row-keys'), x, () => scale);
   const place = (n: HTMLElement, from: number, long: number): void => {
     n.style.transform = `translateX(${x(from).toFixed(1)}px)`;
     n.style.width = `${Math.max(10, long * scale - 2).toFixed(1)}px`;
@@ -152,6 +155,7 @@ export function mountTimeline(host: HTMLElement, acts: TimelineActions): void {
         setHidden(q(n, '.an-block-join'), true);
       },
     });
+    paintKeys();
     for (const [lane, kind] of [[clipLane, 'clip'], [moveLane, 'camera']] as const) {
       const all = Array.from(lane.querySelectorAll<HTMLElement>('.an-block'));
       const on = all.find((n) => chosen(kind, n.dataset.key ?? '')) ?? all[0];
@@ -229,7 +233,7 @@ export function mountTimeline(host: HTMLElement, acts: TimelineActions): void {
   const does: Record<string, (b: HTMLElement) => void> = {
     pick: pickMenu, new: acts.newOne, play: toggle, restart: () => playFrom(0), stop: stopStage, video: acts.video,
     loop: () => { edit((a) => { a.loop = !a.loop; }); setLoop(studio.anim?.loop === true); },
-    'add-clip': acts.library, 'add-move': moveMenu,
+    'add-clip': acts.library, 'add-move': moveMenu, movement: acts.movement,
     left: () => shift(-1), right: () => shift(1), split: () => splitPick(headAt()), copy: duplicatePick, remove: () => { removePick(); refocus(); },
     out: () => zoom(1 / 1.5), in: () => zoom(1.5), fit: () => { fit = true; paint(); tl.tracks.scrollLeft = 0; },
   };

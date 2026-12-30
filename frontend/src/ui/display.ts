@@ -21,10 +21,12 @@ type Switch = 'grid' | 'axes' | 'smooth' | 'realistic';
 const SWITCHES: Switch[] = ['grid', 'axes', 'smooth', 'realistic'];
 const asSwitch = (v: string | undefined): Switch | null => (SWITCHES as string[]).includes(v ?? '') ? (v as Switch) : null;
 
-type Choice = 'background' | 'style' | 'highlight' | 'lighting';
+type Choice = 'background' | 'style' | 'highlight' | 'lighting' | 'edges' | 'edge_width';
 
 const CHOICES: Array<[Choice, string[]]> = [
   ['style', ['edges', 'shaded', 'flat', 'wireframe', 'xray']],
+  ['edge_width', ['100', '200', '300', '450']],
+  ['edges', ['part', 'black', 'grey', 'white']],
   ['background', ['theme', 'white', 'solid', 'gradient']],
   ['highlight', ['tint', 'outline', 'off']],
   ['lighting', ['studio', 'bright', 'dramatic']],
@@ -67,7 +69,7 @@ onShellMounted(({ hosts }) => {
   const button = el<HTMLButtonElement>(`<button class="ui-icon-btn ui-display-btn" type="button" aria-haspopup="dialog" aria-expanded="false">${icon('shading')}</button>`);
   button.title = `${T.panel.title} · ${keyLabel('D')}`;
   button.setAttribute('aria-label', T.panel.title);
-  const rows = CHOICES.map(([key, values]) => `<div class="ui-display-row" data-key="${key}"><span class="ui-display-label">${T.labels[key]}</span><div class="ui-display-seg" role="radiogroup" aria-label="${T.labels[key]}">${values.map((v) => `<button type="button" role="radio" class="ui-display-opt" data-value="${v}">${T.values[v] ?? v}</button>`).join('')}</div></div>`).join('');
+  const rows = CHOICES.map(([key, values]) => `<div class="ui-display-row" data-key="${key}"><span class="ui-display-label">${T.labels[key]}</span><div class="ui-display-seg" role="radiogroup" aria-label="${T.labels[key]}">${values.map((v) => `<button type="button" role="radio" class="ui-display-opt" data-value="${v}">${T.lines[v] ?? T.values[v] ?? v}</button>`).join('')}</div></div>`).join('');
   const panel = el(`<section class="ui-display-panel" role="dialog" aria-label="${T.panel.title}" hidden>
 <header class="ui-display-head"><h3 class="ui-display-title">${T.panel.title}</h3><button type="button" class="ui-icon-btn ui-display-close" aria-label="${S.close}" title="${S.close}">${icon('close')}</button></header>
 ${rows}
@@ -83,7 +85,7 @@ ${rows}
     const d = displayNow();
     for (const [key] of CHOICES) {
       for (const b of panel.querySelectorAll<HTMLElement>(`[data-key="${key}"] .ui-display-opt`)) {
-        const on = b.dataset.value === d[key];
+        const on = b.dataset.value === String(d[key]);
         setClass(b, 'is-on', on);
         setAttr(b, 'aria-checked', String(on));
       }
@@ -132,7 +134,7 @@ ${rows}
       setDisplay({ [key]: !displayNow()[key] });
     } else if (b?.dataset.value) {
       const key = b.closest<HTMLElement>('[data-key]')?.dataset.key as Choice | undefined;
-      if (key) setDisplay({ [key]: b.dataset.value } as Partial<Display>);
+      if (key) setDisplay({ [key]: key === 'edge_width' ? Number(b.dataset.value) : b.dataset.value } as Partial<Display>);
     }
   });
   colour.addEventListener('change', () => {

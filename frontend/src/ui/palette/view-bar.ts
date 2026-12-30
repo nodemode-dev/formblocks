@@ -12,6 +12,8 @@ export interface ViewBarHooks {
   restoreAll(): void;
   favourites(from: HTMLButtonElement): void;
   printed(on: boolean): void;
+  undo(): void;
+  shows(from: HTMLButtonElement): void;
   size(size: ThumbSize): void;
 }
 
@@ -26,6 +28,8 @@ export class ViewBar {
   private readonly restoreBtn: HTMLButtonElement;
   private readonly favBtn: HTMLButtonElement;
   private readonly printedBtn: HTMLButtonElement;
+  private readonly undoBtn: HTMLButtonElement;
+  private readonly showBtn: HTMLButtonElement;
   private readonly sizeBtns = new Map<ThumbSize, HTMLButtonElement>();
 
   constructor(hooks: ViewBarHooks) {
@@ -48,6 +52,12 @@ export class ViewBar {
       this.setPrinted(on);
       hooks.printed(on);
     });
+    this.undoBtn = this.button(glyph('undo'), WORDS.parts.undoNone, 'pp-bar-undo');
+    this.undoBtn.addEventListener('click', () => hooks.undo());
+    this.undoBtn.disabled = true;
+    this.showBtn = this.button(glyph('more'), WORDS.parts.shows, 'pp-bar-shows');
+    this.showBtn.setAttribute('aria-haspopup', 'menu');
+    this.showBtn.addEventListener('click', () => hooks.shows(this.showBtn));
     const sizes = document.createElement('div');
     sizes.className = 'pp-bar-sizes';
     sizes.setAttribute('role', 'radiogroup');
@@ -63,7 +73,14 @@ export class ViewBar {
       sizes.appendChild(btn);
     }
     roving(sizes, () => [...this.sizeBtns.values()], (btn) => btn.click(), false);
-    this.node.append(this.backBtn, this.label, this.restoreBtn, this.hiddenBtn, this.favBtn, this.printedBtn, sizes);
+    this.node.append(this.backBtn, this.label, this.undoBtn, this.restoreBtn, this.hiddenBtn, this.favBtn, this.printedBtn, sizes, this.showBtn);
+  }
+
+  setUndo(label: string | null): void {
+    if (this.undoBtn.disabled !== (label === null)) this.undoBtn.disabled = label === null;
+    const text = label ?? WORDS.parts.undoNone;
+    setAttr(this.undoBtn, 'title', text);
+    setAttr(this.undoBtn, 'aria-label', text);
   }
 
   setHidden(some: boolean, on: boolean): void {

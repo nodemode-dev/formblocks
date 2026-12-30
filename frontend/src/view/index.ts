@@ -22,6 +22,7 @@ import { SceneLights, shareSceneLights } from './scene-lights';
 import { aimOf } from './named-views';
 import { groundHit, pickBox, pickRay, type Hit, type ScreenRect } from './pick';
 import { setSmoothShading } from './part-shape';
+import { setPen, setPenScale } from './wide-lines';
 import { ShapeStore } from './shapes';
 import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
@@ -33,7 +34,8 @@ import { SceneObjects } from './scene-objects';
 import { attachJoystick } from './joystick';
 import { JoinMarks, joinPort, ringPort } from './join-marks';
 import { attachPathEdit } from './path-edit';
-import { SceneTools, TOOL_HANDLE } from './scene-tool';
+import { attachFlexEdit } from './flex-edit';
+import { SceneTools, TOOL_HANDLE, type ToolHost } from './scene-tool';
 import { onCubeSpot } from './spot';
 import { othersOf, paneRects, passiveRig, ViewCube, type CubeWords, type Layout, type Pane, type Rect } from './panes';
 
@@ -188,6 +190,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       renderer.clear();
     }
     renderer.setScissorTest(several);
+    setPenScale(renderer.getPixelRatio());
     const unlight = scenes.prepare(bounds, { depth: real.on });
     for (const p of panes) {
       const r = p.rect;
@@ -401,14 +404,16 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   scene.add(joins.group);
   marks.push(drags.group, dial.group, handles.group, joins.group, objects.group, objects.handles.group);
   const tools = new SceneTools();
-  tools.add(attachPathEdit({
+  const toolHost: ToolHost = {
     renderer, scene, host, canvas, rig, model, lights, ground, invalidate, touched,
     ink: () => ink,
     size: () => ({ width, height }),
     whole: () => ({ width: fullWidth, height: fullHeight }),
     box: () => frameBox(),
     aids: () => [ghost.group, dial.group, handles.group, joins.group, drags.group],
-  }));
+  };
+  tools.add(attachPathEdit(toolHost));
+  tools.add(attachFlexEdit(toolHost));
   const rayOf = (x: number, y: number): PointerRay => {
     rig.ray(x, y, ray);
     return { origin: [ray.origin.x, ray.origin.y, ray.origin.z], dir: [ray.direction.x, ray.direction.y, ray.direction.z] };
@@ -573,6 +578,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     lights.preset(display.style === 'flat' ? 'flat' : display.lighting, (display.brightness ?? 100) / 100);
     model.setHighlight(display.highlight === 'outline' && !edges ? 'tint' : display.highlight);
     setEdgeInk(EDGE_INK[display.edges] ?? null);
+    setPen((display.edge_width ?? 100) / 100);
+    model.setWideLines((display.edge_width ?? 100) > 100);
     ground.setLook({
       colour: display.grid_colour && display.grid_colour !== 'theme' ? display.grid_colour : null,
       strength: (display.grid_strength ?? 100) / 100,

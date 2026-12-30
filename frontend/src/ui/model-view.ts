@@ -9,6 +9,7 @@ import type { Ghost, Layout, PointerPhase, ViewModule, Viewport, ViewName } from
 import { noticeError } from './notice';
 import { runCommand } from './run';
 import { S } from './strings';
+import { tapMode } from './tap-mode';
 
 const views = import.meta.glob<ViewModule>('../view/index.ts', { eager: true });
 
@@ -52,6 +53,12 @@ let lastPick: string | null = null;
 
 function pick(ids: string[], mode: 'set' | 'add' | 'toggle'): void {
   if (picking) return;
+  const tap = mode === 'set' && ids.length ? tapMode() : 'set';
+  if (tap !== 'set') {
+    const change = ids.filter((id) => docStore.isSelected(id) === (tap === 'remove'));
+    if (change.length) void runCommand(tap === 'add' ? 'select.add' : 'select.remove', { ids: change });
+    return;
+  }
   lastPick = mode === 'set' && ids.length === 1 ? ids[0] ?? null : null;
   if (!ids.length) {
     if (mode === 'set' && docStore.state.selection.length) void runCommand('select.clear');

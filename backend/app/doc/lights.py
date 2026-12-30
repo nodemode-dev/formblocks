@@ -22,7 +22,8 @@ POWER_FULL = 50.0
 POWER_MAX = 100.0
 NEAREST = 20.0
 SPOT_MARGIN = 1.15
-MORE = {"enabled": True, "shadow": True, "softness": 0.5, "range": 0.0}
+MORE = {"enabled": True, "shadow": True, "softness": 0.5, "range": 0.0, "beam": 0.0}
+SHARES = {"softness": "softness is 0 for hard edges to 1 for the softest.", "beam": "beam is 0 for clear air to 1 for the thickest."}
 _HEX = re.compile(r"#[0-9A-Fa-f]{6}")
 
 FRONT_LEFT = (-1.0, 1.1, 1.2)
@@ -211,13 +212,13 @@ def _more(field: str, value):
         if not isinstance(value, bool):
             raise LightProblem("%s is true or false." % field)
         return value
-    top = 1.0 if field == "softness" else RANGE_MAX
+    top = 1.0 if field in SHARES else RANGE_MAX
     try:
         number = math.nan if isinstance(value, bool) else float(value)
     except (TypeError, ValueError, OverflowError):
         number = math.nan
     if not 0 <= number <= top:
-        raise LightProblem("softness is 0 for hard edges to 1 for the softest." if field == "softness" else "range is 0 to %d LDU, 0 for no end." % top)
+        raise LightProblem(SHARES.get(field) or "range is 0 to %d LDU, 0 for no end." % top)
     return round(number, 3) + 0.0
 
 

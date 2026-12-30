@@ -5,7 +5,7 @@ import numpy as np
 from app.cmd import args
 from app.cmd.registry import CommandError, Param, command
 from app.doc import manual_layout as ml
-from app.doc import views
+from app.doc import manual_parts, views
 from app.mesh import scene
 from app.services.model_info import Labels
 
@@ -80,7 +80,7 @@ def describe(doc, key: str) -> dict:
     for n, s in enumerate(layout["steps"], 1):
         marks = {pid: g for g in s["explode"] for pid in g["parts"]}
         steps.append({"number": n, "parts": [part(pid, marks) for pid in s["parts"]], "break": s["break"], "per_page": s["per_page"], "parts_list": s["parts_list"],
-                      "view": s["view"], "angle": s["angle"], "flat": s["flat"], "zoom": s["zoom"], "layout": s["layout"],
+                      "view": s["view"], "angle": s["angle"], "flat": s["flat"], "zoom": s["zoom"], "layout": s["layout"], **{f: s[f] for f in (*manual_parts.FIELDS, "auto_arrows")},
                       "details": [_told(doc, key, x, i) for i, x in enumerate(s["details"], 1)], "notes": [_told(doc, key, x, i) for i, x in enumerate(s["notes"], 1)]})
     callouts = []
     for sub, ids in used.items():

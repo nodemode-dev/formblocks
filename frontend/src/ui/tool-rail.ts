@@ -1,6 +1,8 @@
 import { handlesOn, onHandles, setHandles } from '../view/move-hub';
 import { LOOK_EVENT } from './app-look';
 import { buildOpen } from './build-panel';
+import { XT } from './extra-strings';
+import { flexOpen } from './flex-panel';
 import { commands, keyLabel } from './commands';
 import { docStore } from './doc-store';
 import { orderNodes } from './dock-panels/move-node';
@@ -67,6 +69,7 @@ const GROUPS: Tool[][] = [
   [
     toggle('edit.hideTool', 'hidePart', N.hide, hideToolOn),
     { id: 'build.panel', icon: 'build', name: N.build, on: buildOpen, use: () => { commands.run('build.panel'); } },
+    { id: 'flex.panel', icon: 'flex_hose', name: XT.flex.title, on: flexOpen, use: () => { commands.run('flex.panel'); } },
   ],
 ];
 

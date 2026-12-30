@@ -61,6 +61,18 @@ From outside the window `values` may hold at most 400 characters. When a look ne
 
 These commands switch the submodel's manual layout to manual, starting as a copy of the model's steps. From then on a step added to the model does not become a manual step: its parts join the manual step of the same number, or the last one (`sub-skills/building-manuals/SUB-SKILL.md`, "The manual layout"). `manual.look_set` does not switch it. All are one undo step each and wait for the person when you are an outside agent.
 
+### Parts and arrows by hand
+
+| Command | Changes |
+| --- | --- |
+| `manual.part_move` | Moves placements on one step's picture only, as in an exploded view |
+| `manual.part_mark`, `manual.part_hide` | Outlines them in a colour; leaves them out |
+| `manual.arrow_add`, `manual.arrow_set`, `manual.arrow_remove` | Arrows of your own, from and to points in LDU |
+| `manual.arrows_own` | Makes the step's automatic arrows your own, to change each |
+| `manual.page_steps` | How many steps, 1 to 6, stand on the page of a step |
+
+`manual.part_places` answers where a picture's parts are on the page. None of these moves a part in the model.
+
 ## A good order
 
 1. Settle the steps in the model first.

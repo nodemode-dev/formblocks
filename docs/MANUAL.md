@@ -1,6 +1,6 @@
 # FormBlocks manual
 
-This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.39.1 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
+This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.40.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
 
 In a hurry? The user manual in the wiki answers one question a page, and **Help**, **First Build Guide** in the app builds a first model with you. This file is the long version, with every case.
 
@@ -157,6 +157,8 @@ With the box empty, the palette shows one of four lists, chosen with the tabs un
 
 A part you do not want to see again can be hidden from the palette with the crossed eye at the other corner of its thumbnail; a **Hidden** button then appears in the row under the lists, from which you can bring parts back. Printed and stickered parts are left out of the lists by default so the plain shapes are easy to find; the switch beside the size buttons shows them. Favourites, recent parts and hidden parts belong to you, not to the model, and are the same for every model.
 
+Since 0.40.0 an **Undo** button in the same row takes back the last part you hid, showed again, or added to or took from your favourites. The row's **...** menu has two switches: **Buttons on pictures** takes the flame, the pin and the crossed eye off the thumbnails so a slip of the finger cannot hide a part, and **Part numbers and names** takes the words away. S and H still add a highlighted part to your favourites and hide it.
+
 The three size buttons change how large the thumbnails are. Thumbnails are drawn by FormBlocks from the part's own file, so the first time a list is shown they appear a moment after the names.
 
 Clicking a thumbnail (or pressing Enter on it) **picks** the part: the palette marks it and a half transparent ghost of it follows the pointer over the viewport. The next sections say what to do with the ghost.
@@ -166,7 +168,7 @@ Clicking a thumbnail (or pressing Enter on it) **picks** the part: the palette m
 The right column's top panel holds the colours. The big swatch at the top is the **current colour**: the colour the next part you place gets. Under it:
 
 - a search box in which word order does not matter (`light blue`), and a row of hue families (reds, blues, greys and so on, and **All**) that narrows the list. The library's names are spelt as the library spells them, so the greys are **Light Grey**, **Light Bluish Grey** and so on, and typing `gray` finds no colour; the first swatch listed is not always the one you mean (a search for `blue` can list Maersk Blue before Blue), so point at a swatch to read its name and number before you click;
-- one row whose heading chooses what it shows: **Recent**, the colours you used last, **In this model**, the colours the model uses, or **Favourites**, the colours you marked. Point at a swatch and press **S**, or right click it, to make it a favourite or take it off; favourites belong to you and stay from one start to the next;
+- one row whose heading chooses what it shows: **Recent**, the colours you used last, **In this model**, the colours the model uses, or **Favourites**, the colours you marked. Point at a swatch and press **S**, or right click it, to make it a favourite or take it off; favourites belong to you and stay from one start to the next. Since 0.40.0 they fill as many rows as they need, and **Export Favourite Colours...** and **Import Favourite Colours...** in the row's **...** menu take them to another computer;
 - every colour of the library, grouped by finish: **Solid**, **Transparent**, **Chrome**, **Pearl**, **Metallic**, **Rubber**, and **Glitter, speckle and fabric**. Transparent colours are drawn over a light check so they look transparent.
 
 Pointing at a swatch writes its name, LDraw number, value and finish into the big swatch's second line. Clicking a swatch makes it the current colour, **and also recolours the parts that are selected**, as one change you can undo. The colours are the ones in the library's colour file; FormBlocks adds none of its own.
@@ -298,6 +300,8 @@ Those keys turn by the **angle step**, which starts at 90°, a quarter turn, bec
 
 The arrow keys turn too, with **Ctrl** (Cmd on a Mac): **Ctrl+Left** and **Ctrl+Right** turn a quarter turn about the vertical axis, **Ctrl+Up** and **Ctrl+Down** tip a quarter turn about the left to right axis, and **Ctrl+Shift** with an arrow does the same by the angle step: a quarter turn at the first start, 45° once you press A. If you come from a program where the plain arrows turn the part, switch on **Arrow keys turn parts** on the Keys page of Preferences, or run **Arrow Keys Turn Parts** from Search Commands: then the arrows turn a quarter turn, Shift with an arrow turns by the angle step, Ctrl with an arrow nudges and Ctrl+Shift+Up or Down nudges up or down. Running it again, or switching it off, puts those keys back.
 
+While a part is in your hand, held under the pointer or dragged out of the palette with the mouse button still down, the plain arrow keys turn it (since 0.40.0): Left and Right a quarter turn, Up and Down tip it. Once it is placed they nudge, as before.
+
 ### Turning with the pointer
 
 Whenever parts are selected and nothing is held or dragged, a **pivot dial** shows in the viewport: one green ring lying flat about the vertical axis through the middle of the selection, a little wider than the selection. When the selection stands on studs, the middle is taken over those studs rather than over the whole shape, so a 1 x 1 brick with a clip turns on its own stud and not about a point between the brick and the clip; R, T and Y turn about the same point. Press on the ring and drag along it to turn the selection about that axis in angle steps; hold **Shift** to turn in whole degrees. The parts turn in place as you drag, and the status bar says "Turning 1 part 45° about Y: let go to put down, Shift for whole degrees, Esc to put back." Letting go is one undo step, "Rotate"; Esc, or losing the pointer, puts the parts back and leaves no step.
@@ -323,6 +327,28 @@ To see the rings whenever you point at a part, without the tool, choose **Show C
 **Typing an angle.** A small box at the foot of the viewport shows the dial's angle (for example "Turn 0° Y") whenever parts are selected, in place from the first paint. With the Turn Tool on (J), click the box, or just type digits: the status bar says "Type an angle in degrees about Y, Enter to turn, Esc to stop." Type a number, with a minus sign for the other way, and press **Enter** to turn the selection by exactly that angle about the ring you last used (the up axis when you have used none). The turn ignores the angle step, is one undo step, and follows the rules below: lifted off the ground, refused into another part with the overlap check on. **Esc**, or a value that is not a number, turns nothing. Without the Turn Tool on, typed digits do nothing. Checked in the window: 30 and -30 degrees turned a plate and a brick, digits without the Turn Tool turned nothing, and `abc` turned nothing.
 
 Two rules hold for every turn, by key, by pointer or from an agent. A turn never leaves a part below the ground: if it would, the whole turned selection is lifted straight up until it rests on the ground (a brick tipped a quarter turn on its side is raised by the difference). And with the overlap check on, a turn that would push a turning part into a part that does not turn is refused, and while you drag a ring the parts stay at the last free angle, drawn in the warning colour, until the pointer comes back to a free one. Snapping never turns a part and a turn never seats one: a turned part stays where the turn puts it.
+
+### Align Hinges
+
+Since 0.40.0, **Alt+L**, or **Align Hinges** under Edit, Tools, closes a linkage. Build the arms on their hinges, pins, clips or ball joints first, wherever they stand. Click a connector at the loose end, then the connector it should meet: every joint between the two turns until they do. Nothing leaves its joint, and the piece with most parts, such as a machine's frame, stays where it is. A see-through copy shows the result before the click, and **Left** and **Right** show the other ways the arms can fold.
+
+It says so when the arms are too short, when nothing between the two can turn, and when the parts already make a closed loop, which cannot turn without coming apart.
+
+### Flexible Parts: hoses, ropes, bands, belts and chains
+
+Since 0.40.0, **Alt+F** or **Flexible Parts** in the tool rail opens a panel that makes parts that bend.
+
+- **Hose**, **Ribbed Hose**, **Flexible Axle**, **String**, **Rope** and **Own Outline** run through points. With two or more parts selected they run from one to the next; else a new one stands in front of the model.
+- **Rubber Band**, **Flat Belt** and **Chain or Tread** go round wheels. Select the wheels, pulleys or gears first, in the order the loop goes round them. **Crossed** makes a figure eight.
+- **Repeat a Part** puts a part of your choice down again and again along a curve.
+
+**In the view.** While one flexible part is selected, its points show. Drag a point; let an end go over a pin hole, a stud or another connector and it joins there and points the right way. A click on the line adds a point. The chosen point has two square handles that bend the curve. For a loop the marks are the wheels' middles.
+
+**In the panel.** **Tension** pulls a curve straight. **Hang** lets it hang like a rope. **Keep Length** holds a length, so the curve bends more when its ends come together. **Closed** joins its ends. For a point, **By itself** lets the curve find its own way, **Smooth** keeps your handle, **Kink** lets its two sides point apart, and **Twist** turns the shape about itself. A loop has **Slack** and which run **Hangs Down**, and each wheel a **Radius** and **Passes on the Other Side**, for a roller outside the loop.
+
+**Chains and treads** take a link: type its number, or hold it from the palette. FormBlocks works out how the links follow each other from the link's own joints, or from its size when it has none that FormBlocks knows; **Spacing**, **Runs Along** and **Faces Out** correct it. The number of links is always whole and the loop always closes: what is left over hangs as slack. The links are ordinary parts in a submodel, so the parts list counts them, and Unpack turns the chain into ordinary parts.
+
+Everything stays editable in a `.fblk` and an `.mpd`. An `.mpd` or `.ldr` also carries the finished shape, so other LDraw programs show it. The shapes are made by FormBlocks and are not in the parts library, so the parts list names them **Hose, 12 studs long** and so on, without a catalogue number. A flexible part does not follow when the parts it runs to are moved: move its points, or press **Take Other Wheels**.
 
 ### Build Tools: rows, grids, rings, stacks, chains and walls
 
@@ -388,6 +414,7 @@ The round half-filled button above the view menu button (or **D**) opens the **D
 - **Selection**: **Tint** washes selected parts in the accent colour, **Outline** draws only their edges in it, and **Off** marks nothing (and nothing lights up under the pointer). With the edges off, Outline falls back to Tint so a selection never disappears.
 - **Lighting**: **Studio**, **Bright** or **Dramatic**.
 - **Ground**: the **Grid** and the **Axes** lines, each on or off.
+- **Line thickness** (since 0.40.0): from 100% to 800%, for large models and large screens. Saved pictures follow it.
 - **Surfaces**: **Smooth**, on unless you switch it off (since 0.14.0). Curved surfaces such as studs, round bricks, cones, arches and curved slopes are shaded smoothly instead of showing their flat facets. Corners stay sharp where the part has an edge line, or where it bends more than 60 degrees. Switch it off to see every facet flat. **Smooth Shading** in Search Commands does the same, and the part pictures in the palette follow it. **Realistic** (since 0.26.0; also **Realistic Viewport** in the View menu) adds soft contact shadows, studio light, a shadow on the ground, and plastic, transparent, chrome, metallic, pearl and rubber surfaces. It is off at first, because building is quicker without it.
 
 **Reset display** puts everything back. Your choice is kept for the next start and is the same for every model; pictures you save follow the style, the highlight and the lighting. The cross at the top right closes the panel, as Esc does.
@@ -460,6 +487,7 @@ Showing step k draws the parts of steps 1 to k and hides every later part. The p
 - **Shift+,** and **Shift+.** move the selected parts one step back or on. Past the last step, moving on starts a new step.
 - The **Steps** tab lists the steps of the submodel being edited, each with the number of parts. Click a row to show that step, double-click to name it (Enter keeps the name, Esc drops it), open the row with the arrow at its left to see its parts, use the eye on a row to hide or show every part of that step, and use the row's delete button to delete the step; its parts move into the next one. The filter box narrows the rows to parts whose name, number or colour matches. The arrow keys move through the list; **F2** names the highlighted step and **Delete** deletes it.
 - **Putting steps in order.** Drag a step's row to move the whole step, or highlight it and press **Alt+Up** or **Alt+Down**; drag a part's row onto another step, or use the same keys on a part, to move that part there. **Ctrl+Shift+Enter** moves the selected parts into a new step after the one shown. The engine commands are `step.reorder` and `step.move_to_new`.
+- **With a finger** (since 0.40.0). On a touch screen the tab has four more buttons: two arrows move the chosen step or part up and down, the plus makes each part or step you tap join the selection, and the minus makes it leave. Tap the plus or minus again to stop.
 - Step names are saved in the file, as a line of FormBlocks' own that other LDraw programs ignore.
 
 ## The parts list and its CSV
@@ -514,11 +542,11 @@ The model can also keep a **parts bin**: the parts and colours gathered for it, 
 
 ## Export and Send to FormShot
 
-**Export Model** (in **Share** and the File menu, or Ctrl+E) writes the whole model for other 3D programs. Give the file a name ending in:
+**Export Model** (in **Share** and the File menu, or Ctrl+E) writes the whole model for other 3D programs. Since 0.40.0 it asks first for the kind of file, the **Size** and, for `.obj`, **Quads**, and keeps your answer. **Scene** makes a brick 20 units wide, which most 3D programs work with well; **Real** is the true size, in metres, or in millimetres for `.stl`. `.glb` and `.obj` start with Scene and `.stl` with Real, so a print comes out at its true size. The kinds are:
 
-- `.glb` for most 3D programs and renderers: submodels stay grouped, every LDraw colour is a material with its transparency and finish, your cameras and the views of the steps come along as cameras, and the model's lights that are on as lights. Real size, in metres: a 16 x 16 baseplate is 12.8 cm across.
-- `.obj` with a `.mtl` of the same name beside it, in metres.
-- `.stl` for 3D printing: one mesh in millimetres with Z up. Colours are not kept.
+- `.glb` for most 3D programs and renderers: submodels stay grouped, every LDraw colour is a material with its transparency and finish, your cameras and the views of the steps come along as cameras, and the model's lights that are on as lights.
+- `.obj` with a `.mtl` of the same name beside it. Curved faces carry smoothing groups, so they can be bevelled and look round, and with **Quads** on, two triangles of a flat face are written as one quad.
+- `.stl` for 3D printing: one mesh with Z up. Colours are not kept.
 
 Hidden parts are left out, and so are parts not in your library (the message says how many).
 
@@ -554,6 +582,8 @@ The **Scene** workspace (Ctrl+2, since 0.33.0) lights the model and keeps the be
 
 **Lights of your own.** **Bulb** shines every way, **Spot** makes a cone, and **Sun** is even light from one side. A new light stands above and in front of the model, aimed at its middle. It shows in the 3D view as a round mark in its own colour: drag the mark or its arrows, and drag its target onto the part to light. Esc during a drag puts it back. The panel at the right sets **Brightness** (50 lights a white surface fully), **Colour** (seven swatches or any colour), **Cone width**, **Softness** and **Shadow**. Under **Where it stands** a round pad shows the model from above: drag the dot round it, and set **Height** and **Distance**. **Aim at selected part** points the light at what you selected, and **Exact place** takes numbers. The eye in the list turns a light on and off. A model holds up to 32 lights.
 
+**A beam in the air.** A spot has **Beam in the air** (since 0.40.0), from 0 to 100%: it shows the light's cone, as in mist. In the 3D view the cone passes through parts; in **Render Image** parts throw shadows through it.
+
 **Shadows.** At most four lights cast a shadow in the view at once, in the order of the list, and a bulb counts as two; on a touch screen it is two. A light that has to do without says so in its panel. **Render Image** has no such limit.
 
 **Cameras.** Turn the view and press **Add camera** to keep it. A small picture of each camera stands along the bottom; press one to look through it, and **Done** to go back. While you look through it the camera is held still; turn on **Camera follows the view** to move it with the view, or press **Set to this view** at any other time. Each camera has a **Lens** (**Wide**, **Normal**, **Close-up** or millimetres), a **Picture shape** (**Free**, **Wide 16:9**, **Classic 4:3**, **Square 1:1**, **Page**, **Tall 9:16**) with a frame over the view that shows what will be in the picture, a **Depth** (**Natural** or **Flat**), **Tilt sideways**, and a **Background blur** with **Sharp on selected part**, which shows in Render Image only.
@@ -575,6 +605,10 @@ The **Manual** workspace (Ctrl+4, Ctrl+Shift+M, the button on the step strip, or
 **The view.** Corner, Back corner, Front, Back, Left, Right, Top, each step's own view, or the view as shown; a small cube turns it to any angle. Front, back and side views look a little from above so that studs and depth show; **Straight on** gives the flat view. A single step can have its own view: click its picture, choose **This step** and pick one.
 
 **Details and notes.** **Add Detail**, then a click on the model, shows that spot larger beside the picture, round or square, with a line to its place. **Add Note** puts a few words with an arrow there. **Show small parts larger** adds details by itself where a new part is small on the page. An automatic detail becomes yours when you change it.
+
+**Parts and arrows by hand** (since 0.40.0). Choose a step's picture and press **Parts**. Click a part on the page to pick it, with Shift for more, and drag it: it moves on the page and not in the model, and holds to the model's own directions unless you hold Alt. **Outline** draws a line round it in a colour of your choice, **Hide** leaves it out, **Show Only** leaves all the others out, and **Put Back** undoes the move. This works on the pages of a submodel too, for a small exploded view. **Add Arrow** draws an arrow where you drag, and **Edit Arrows** makes the step's automatic arrows your own, so each can be moved or removed.
+
+Each step's view has its own turn and tilt, **Steps on this page** puts 1 to 6 steps on the page you see, and **Edge lines** sets how thick the lines in the pictures are, in points.
 
 **The other groups** at the right set the picture (scale, how much of the page it fills, flat or shaded, perspective, fading of earlier steps), the parts box (pictures or names, place, sizes, columns, part numbers), the step number, the outline of new parts with a pale halo that shows on parts of the same colour, insertion arrows, the page (shape, steps a page, margins, corners, page number), the cover and title, and colours and lettering. A group that differs from the style says **Changed** and has a **Reset**.
 
@@ -614,6 +648,8 @@ The **Animate** workspace (Ctrl+3, since 0.32.0) chains animations one after ano
 
 **Camera paths.** In the **Camera Paths** tab turn the view, press **Add Point Here** (Shift+K), and again; the camera flies through your points. **Record My Moves** follows the view for up to a minute, and six ready-made paths are one press away: **Ring**, **My cameras** (which needs two), **Fly over**, **Low sweep**, **Spiral up** and **Zoom in**. In the view, drag a numbered point or its arrows, drag what it looks at, or click the line to add a point. A path is **Smooth** or **Straight**, **Steady** or **Timed**, looks at the model or where each point says, and can close back to its start. **Look Through Path** shows what the camera sees. **Use in Animation** puts it on the timeline.
 
+**Movement** (since 0.40.0). The **Movement** panel records how parts move, for stop motion, gears, linkages and machines. Press **Record Movement**, move or turn parts in the view with the ordinary tools, and press **Add Key**: every part that moved since the last key gets a key at the **Time** shown, and the time goes on by **Next key after**. **Finish** puts the model back as it was. The keys stand in the **Movement** lane of the timeline: drag one to another time, or choose it and type how far its parts are **Moved** and **Turned**, also past a full turn. **Goes there** says how it gets there: evenly, softly, with a jump for stop motion, and more. The movement plays with the clips and the camera, and in saved videos. FormBlocks does not work out how one gear turns another: turn each, and type the angles for an exact ratio.
+
 **Presets.** Nine ready-made animations stand in the Library's **Presets** tab. **Save as Preset...** keeps yours, for any model; a preset's menu exports it to one `.json` file, and **Import Preset...** reads one.
 
 **Save Video...** offers **Video of the view** (a WebM recorded while it plays once), **Video at a size** (an MP4 drawn frame by frame, wide, tall or square, at 24, 30 or 60 frames a second, which needs ffmpeg on the computer) and **Pictures** (every frame in a folder).
@@ -633,7 +669,7 @@ A model never contains a library part's own lines: it refers to `3001.dat` by na
 ### New, open, save
 
 - **New Model** (Ctrl+N) starts a model called Untitled with one empty step.
-- **Open...** (Ctrl+O) opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file. A small box asks for its full path and lists your **recent files** under it; the start card lists them too. A `.dat` file, which is a single part, opens as a new model holding one of that part. When an `.ldr` or `.mpd` uses other model files in its folder, those come in as submodels and the message names them. A file that is already open in a tab is not opened twice: its tab is shown.
+- **Open...** (Ctrl+O) opens a `.fblk`, `.ldr`, `.mpd` or `.dat` file. A small box asks for its full path and lists your **recent files** under it; the start card lists them too. A `.dat` file, which is a single part, opens as a new model holding one of that part. When an `.ldr` or `.mpd` uses other model files in its folder, those come in as submodels and the message names them. A file that is already open in a tab is not opened twice: its tab is shown. Since 0.40.0 a `.io` or `.zip` file opens too, when there is an LDraw model in it and it has no password; Save then asks for a new `.fblk`.
 - **Save** (Ctrl+S) writes to the file the model came from when it is a `.fblk`. A model that was never saved, or that came from an LDraw file, asks where first. When something else has changed the file since you opened or last saved it, Save writes nothing, says so and opens **Save As**, where you replace the file or keep both.
 - **Save As...** (Ctrl+Shift+S) asks for a path. The box starts with the path of the file the model came from, already selected, so typing replaces it. A path ending in `.fblk` is the project file; one ending in `.ldr` or `.mpd` writes LDraw. When a file of that name is already there, FormBlocks asks before it is replaced, here and wherever else you type the path of a file to write. After saving, the status bar says the name of the file and where it is.
 - A dot after the model's name in the top bar means unsaved changes. Starting a new model or opening another one with unsaved changes asks **Save**, **Discard** or **Cancel**.
@@ -743,6 +779,8 @@ On a Mac read **Ctrl** as **Cmd** and **Alt** as **Option**: the window writes t
 | Shift+J | Reset Pivot: forget the pivot you set |
 | Shift+M | Move Along the Part: move and turn along the part itself, or along the model |
 | L | Join tool: click a connector, then the connector to join it to |
+| Alt+L | Align Hinges: click a loose end, then the connector it should meet; the hinges between turn |
+| Alt+F | Flexible Parts: hoses, ropes, bands, belts and chains |
 | Shift+L | Show Connection Points: ring the connectors of the part under the pointer |
 | Left, Right; Up, Down (join tool, while it previews) | Another way round; join a new part by another of its connectors |
 | Left, Right | Nudge one grid step left or right |
@@ -883,7 +921,7 @@ Here is what FormBlocks does not do yet, and what is not proven.
 - In a panel of your own the order of the kinds is fixed: buttons, parts, colours, note. The widths of the side columns are not part of a saved workspace, and a panel along the foot cannot be folded or sized.
 - Preferences for strict seating, the wheel's direction and how often a safety copy is made.
 - In the model tree, a small picture on each row (drawing them made the window stall for about 90 milliseconds at a time on the software renderer it was measured on, so they were left out), dragging a submodel's row into the viewport, and keeping which rows are open in the project file. In Details, a turn that differs between several selected parts cannot be typed.
-- Limits on how far a hinge opens or a beam turns on a pin; a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, a pin that holds its angle, and flexible parts such as hoses and strings. Pins and axles are described under "Pins and axles".
+- Limits on how far a hinge opens or a beam turns on a pin; a bar into a hole made for it, the click positions of a click hinge or an axle, gears turning one another, and a pin that holds its angle. A flexible part does not follow the parts it runs to when they move. Pins and axles are described under "Pins and axles".
 - Opening a submodel alone as if it were the main model, with its own steps panel: since 0.9.0 Shift+O shows it alone while you edit it in place, but the steps panel stays the submodel's place in the model.
 - Safety copies of a model that was not saved, and an Export LDraw command with its own key; Save As with an `.ldr` or `.mpd` path is the export.
 - Saving the parts list in another catalogue's numbers: the list has LDraw part and colour numbers only.

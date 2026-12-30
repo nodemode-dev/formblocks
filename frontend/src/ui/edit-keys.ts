@@ -9,16 +9,26 @@ import { currentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { viewport } from './model-view';
 import { notice, noticeError, noticeOver } from './notice';
-import { aimPivot, angleStep, cancelDrag, cancelPick, cancelTurn, drop, holdCopies, holdPaste, holding, pivotAiming, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
-import { stepBackJoin, toggleConnectorRings, toggleJoinTool } from './join-tool';
+import { aimPivot, angleStep, cancelDrag, cancelPick, cancelTurn, dragging, drop, holdCopies, holdPaste, holding, pivotAiming, togglePivotTool, turnDrag, turnHeld, type Axis } from './placing';
+import { XT } from './extra-strings';
+import { stepBackJoin, toggleConnectorRings, toggleHingeTool, toggleJoinTool } from './join-tool';
 import { runCommand } from './run';
 import { S, fill } from './strings';
 
 const selected = (): string[] => docStore.state.selection;
 const some = (): boolean => selected().length > 0;
 
+/** A part in the hand has no place to be nudged from, so the arrow keys turn it: across it turns, in and out it tips, up and down it rolls. */
+function turnInHand(dx: number, dy: number, dz: number, fine: boolean): boolean {
+  if (!holding() && !dragging()) return false;
+  if (dx) (fine ? turnByStep : turn)('y', dx);
+  else if (dz) tipOrRoll('right', -dz, fine);
+  else tipOrRoll('forward', dy, fine);
+  return true;
+}
+
 function nudge(dx: number, dy: number, dz: number, fine: boolean): void {
-  if (!some()) return;
+  if (turnInHand(dx, dy, dz, fine) || !some()) return;
   const across = fine ? 1 : GRID_LDU[settings.value.grid_step].across;
   const up = fine ? 1 : liftLdu();
   const delta = [0, dy * up, 0];
@@ -366,6 +376,7 @@ commands.add(
   c('edit.mirror', E.mirror, ed, 'mirror', undefined, () => { void mirror('x'); }, undefined, some),
   c('edit.mirrorZ', E.mirrorZ, ed, 'mirror', undefined, () => { void mirror('z'); }, undefined, some),
   c('edit.joinTool', S.join.tool, ed, 'join', 'L', () => toggleJoinTool()),
+  c('edit.hingeTool', XT.hinge.tool, ed, 'turn', 'Alt+L', toggleHingeTool),
   c('view.connectorRings', S.join.rings, S.group.view, 'join', 'Shift+L', toggleConnectorRings),
   c('edit.nudgeLeft', E.left, ed, 'prev', 'ArrowLeft', () => nudge(-1, 0, 0, false)),
   c('edit.nudgeRight', E.right, ed, 'next', 'ArrowRight', () => nudge(1, 0, 0, false)),

@@ -7,7 +7,9 @@ import { anyDialogOpen } from '../dialogs';
 import { registerPanel, showPanel } from '../dock-panels';
 import { onShellMounted } from '../shell';
 import { onFirstShow, onWorkspace, openWorkspace, showSide, sidesAreDrawers, workspace } from '../workspaces';
+import { XT } from '../extra-strings';
 import { animateHosts } from './hosts';
+import { mountMovement } from './movement';
 import { mountInspector, type Inspector } from './inspector';
 import { focusSearch, mountLibrary } from './library';
 import { setLinkSpeed, setLoop } from './player-link';
@@ -59,9 +61,12 @@ registerPanel({
   },
 });
 
+registerPanel({ id: 'animate.movement', title: XT.move.title, icon: 'keyframe', home: { workspace: 'animate', side: 'right', order: 15, group: 'animate' }, least: 200, grows: true, mount: mountMovement });
+
 onFirstShow('animate', ({ bottom, centre }) => {
   startStudio();
   mountTimeline(bottom, {
+    movement: () => { start?.open(false); showPanel('animate.movement'); },
     library: () => { showPanel('animate.library'); if (!sidesAreDrawers()) focusSearch(); },
     newOne, video: saveVideo,
     rename: () => { showPanel('animate.settings'); inspector?.rename(); },

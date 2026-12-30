@@ -65,6 +65,7 @@ Look through a camera, then press **Save Picture** or **Render Image** at the bo
 
 ## Good to know
 
+- A **Spot** can show its beam, as in mist: drag **Beam in the air**.
 - Lights and cameras are saved in your model file.
 - At most four lights cast a shadow in the 3D view at once, and a bulb counts as two. On a phone or tablet it is two. If a light shines without its shadow, the panel says so. **Render Image** has no such limit.
 - Many lights with high shadows make the view slower. Choose **Low** while you work.

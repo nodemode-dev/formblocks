@@ -41,6 +41,7 @@ export function fillTile(node: HTMLElement, hit: Hit | null, look: TileLook): vo
   setAttr(node, 'aria-selected', look.active ? 'true' : 'false');
   setAttr(node, 'aria-disabled', missing || waiting ? 'true' : 'false');
   setAttr(node, 'aria-label', name ? `${name}, ${desc}` : WORDS.state.loading);
+  setAttr(node, 'title', name ? `${name} · ${desc}` : '');
   node.dataset.part = name;
   const star = node.querySelector<HTMLButtonElement>('.pp-star');
   if (star) {

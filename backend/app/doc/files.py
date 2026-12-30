@@ -7,10 +7,12 @@ from pathlib import Path
 from app.ldraw import ModelFile, Submodel, new_model_file, normalise_name, parse_text, part_model_file, read_header, read_model_file
 from app.library.resolve import DirectoryCache, is_absolute, split_reference
 
-from . import convert
+from . import archive, convert
 from .model import Model
 
-KINDS = {".fblk": "fblk", ".ldr": "ldr", ".mpd": "mpd", ".dat": "dat"}
+KINDS = {".fblk": "fblk", ".ldr": "ldr", ".mpd": "mpd", ".dat": "dat", ".io": "archive", ".zip": "archive"}
+WRITTEN = {kind: ending for ending, kind in KINDS.items()} | {"archive": ".io, .zip"}
+READ = ("fblk", "ldr", "mpd", "dat", "archive")
 LARGEST = 64 * 1024 * 1024
 MOST_PLACEMENTS = 25000
 PART_LINE = re.compile(rb"^[ \t]*1[ \t]", re.M)
@@ -31,10 +33,10 @@ def resolve(given: str, field: str = "path") -> Path:
     return path
 
 
-def kind_of(path: Path, field: str = "path", allowed=("fblk", "ldr", "mpd", "dat")) -> str:
+def kind_of(path: Path, field: str = "path", allowed=READ) -> str:
     kind = KINDS.get(path.suffix.lower())
     if kind not in allowed:
-        raise FileProblem("%s must end in %s, not %s." % (field, ", ".join("." + k for k in allowed), path.suffix or "no extension"))
+        raise FileProblem("%s must end in %s, not %s." % (field, ", ".join(WRITTEN[k] for k in allowed), path.suffix or "no extension"))
     return kind
 
 
@@ -69,6 +71,12 @@ def _not_too_many(count: int, name: str, field: str) -> None:
 def read(path: Path, field: str = "path", large: bool = True) -> tuple[Model, dict]:
     kind = kind_of(path, field)
     data = _read_bytes(path, field)
+    unpacked: list[str] = []
+    if kind == "archive":
+        try:
+            _, data, unpacked = archive.model_in(data, path.name, LARGEST)
+        except archive.ArchiveProblem as err:
+            raise FileProblem(str(err)) from None
     if not large:
         _not_too_many(len(PART_LINE.findall(data)), path.name, field)
     if kind == "dat":
@@ -81,9 +89,10 @@ def read(path: Path, field: str = "path", large: bool = True) -> tuple[Model, di
             return model, info
     source = read_model_file(data)
     brought, unread = _bring_in(source, path, data, field, large) if kind in ("ldr", "mpd") else ([], [])
-    model, info = convert.from_model_file(source, path.stem + ".ldr" if kind == "fblk" else path.name)
+    model, info = convert.from_model_file(source, path.stem + ".ldr" if kind in ("fblk", "archive") else path.name)
     if model.meta["main"] is None:
         raise FileProblem("%s holds no model: there is no LDraw model in %s." % (field, path.name))
+    info["issues"] += unpacked
     if brought:
         info["issues"].insert(0, "Brought in from beside the model: %s." % ", ".join(brought))
     info["issues"] += unread

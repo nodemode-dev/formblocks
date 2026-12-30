@@ -143,6 +143,8 @@
   .cp-quick-tab { height: var(--touch-min); }
 }
 
+.cp-quick-more { display: grid; place-items: center; margin-left: auto; }
+.cp-quick-more .ui-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .cp-quick-tab:first-child { margin-left: calc(var(--space-1) * -1); }
 .cp-quick-tab:hover { color: var(--text-primary); }
 .cp-quick-tab.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }

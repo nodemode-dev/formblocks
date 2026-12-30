@@ -15,7 +15,7 @@ import { S, fill } from './strings';
 import { UX } from './ux-strings';
 
 const T = S.files;
-const OPEN_FILTERS = [{ name: T.filterModels, extensions: ['fblk', 'ldr', 'mpd', 'dat'] }];
+const OPEN_FILTERS = [{ name: T.filterModels, extensions: ['fblk', 'ldr', 'mpd', 'dat', 'io', 'zip'] }];
 const SAVE_FILTERS = [{ name: T.filterProject, extensions: ['fblk'] }, { name: T.filterLdraw, extensions: ['ldr', 'mpd'] }];
 const SAVED_AS = /\.(fblk|ldr|mpd)$/i;
 
@@ -156,7 +156,7 @@ async function choosePath(mode: 'open' | 'save', suggested: string): Promise<str
 
 function suggestedSave(): string {
   const path = docStore.state.path;
-  return path ? path.replace(/\.(ldr|mpd|dat)$/i, '.fblk') : '';
+  return path ? path.replace(/\.(ldr|mpd|dat|io|zip)$/i, '.fblk') : '';
 }
 
 export async function saveAs(): Promise<boolean> {

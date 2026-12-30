@@ -14,6 +14,8 @@ export interface SceneLight {
   shadow: boolean;
   softness: number;
   range: number;
+  /** How much a spot's cone shows in the air, 0 to 1. */
+  beam: number;
   scene: { position: number[]; target: number[] };
 }
 

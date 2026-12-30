@@ -57,6 +57,11 @@ export type CameraSource =
   | { kind: 'free' };
 export interface CameraItem { id: string; start: number; length: number; ease: Ease; blend: number; source: CameraSource }
 
+/** Where parts are at one time, from their own place in the model: a shift in LDU and a turn in degrees, in LDraw axes. */
+export interface MoveKey { at: number; shift: number[]; axis: number[]; angle: number; ease: Ease | 'hold' }
+/** Parts that move together by keys; a part in several is carried by the first and moves on it by the next. */
+export interface Movement { id: string; parts: string[]; about: number[]; keys: MoveKey[] }
+
 export interface Animation {
   id: string;
   name: string;
@@ -65,6 +70,7 @@ export interface Animation {
   loop: boolean;
   /** Seconds the last frame stays, in real time whatever the speed. */
   endHold: number;
+  moves?: Movement[];
 }
 
 export interface AnimationPreset { id: string; name: string; description: string; builtIn: boolean; animation: Animation; types: CustomType[] }

@@ -33,6 +33,7 @@ let busy = false;
 let queued: Ray | null = null;
 let dropping = false;
 let lastAt: number[] | null = null;
+let fresh = false;
 const pickListeners = new Set<(part: string | null) => void>();
 const where = new Set<(at: number[] | null) => void>();
 let told = '';
@@ -126,13 +127,18 @@ export function setPickTaker(fn: ((part: string, colour: number) => boolean) | n
 export const heldPick = (): { part: string; colour: number } | null => (held ? { part: held.part, colour: held.colour } : null);
 
 export function pick(part: string, colour = currentColour()): void {
-  if (pickTaker?.(part, colour)) return;
+  if (!pickTaker?.(part, colour)) pickUp(part, colour);
+}
+
+export function pickUp(part: string, colour = currentColour()): void {
   if (drag?.hold) endDrag(drag);
   if (pasting) endPaste(pasting);
   held = { part, colour, rotation: IDENTITY.slice(), token: ++serial };
   free = null;
   lastAt = null;
+  lastRay = null;
   blocked = false;
+  fresh = true;
   setPicking(true);
   for (const fn of pickListeners) fn(part);
   draw();
@@ -199,9 +205,24 @@ async function dropAt(ray: Ray): Promise<void> {
   await drop();
 }
 
+/** Lets go of a part that was carried into the view: one is placed where it stands, and nothing stays held. */
+export async function dropCarried(): Promise<void> {
+  const token = held?.token;
+  if (lastRay && token !== undefined) await dropAt(lastRay);
+  cancelPick();
+}
+
+/** The keys belong to a held part from the moment it is over the view, not to the list it was taken from. */
+function takeKeys(): void {
+  fresh = false;
+  const from = document.activeElement;
+  if (from instanceof HTMLElement && from !== document.body) from.blur();
+}
+
 onViewportPointer((ray, phase) => {
   if (drag?.hold) { steerHold(drag, ray, phase); return true; }
   if (!held) return false;
+  if (fresh) takeKeys();
   if (phase === 'cancel') { cancelPick(); return true; }
   if (phase === 'commit') void dropAt(ray);
   else aim(ray);

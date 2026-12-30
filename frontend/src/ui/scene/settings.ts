@@ -92,10 +92,12 @@ function lightPane(): { node: HTMLElement; paint(l: SceneLight): void } {
   const cone = sliderField({ label: T.cone, min: 5, max: 150, typeMin: 1, typeMax: 179, value: 45, unit: '\u00b0', onInput: (angle) => { sceneObjects()?.widen(angle); sceneLights()?.preview({ name: name(), angle }); }, onChange: (angle) => { void setLight(name(), { angle }); } });
   const soft = sliderField({ label: T.softness, min: 0, max: 100, value: 50, first: 50, unit: '%', onInput: (v) => sceneLights()?.preview({ name: name(), softness: v / 100 }), onChange: (v) => { void setLight(name(), { softness: v / 100 }); } });
   const shadow = toggleField({ label: T.shadow, value: true, onChange: (on) => { void setLight(name(), { shadow: on }); } });
+  const beam = sliderField({ label: T.beam, min: 0, max: 100, value: 0, first: 0, unit: '%', onInput: (v) => sceneLights()?.preview({ name: name(), beam: v / 100 }), onChange: (v) => { void setLight(name(), { beam: v / 100 }); } });
+  const beamRow = panelRow(T.beam, beam, { note: T.beamNote });
   const coneRow = panelRow(T.cone, cone);
   const shadowRow = panelRow(T.shadow, shadow);
   const main = panelSection({ title: SC.lights.one, keep: 'scene.light' });
-  main.body.append(panelRow(T.type, type, { stack: true }).node, panelRow(T.strength, strength).node, panelRow(T.colour, swatches, { stack: true }).node, colour.node, coneRow.node, panelRow(T.softness, soft).node, shadowRow.node);
+  main.body.append(panelRow(T.type, type, { stack: true }).node, panelRow(T.strength, strength).node, panelRow(T.colour, swatches, { stack: true }).node, colour.node, coneRow.node, panelRow(T.softness, soft).node, shadowRow.node, beamRow.node);
 
   const place = placeControl({
     highest: 90,
@@ -119,6 +121,8 @@ function lightPane(): { node: HTMLElement; paint(l: SceneLight): void } {
     }
     cone.set(l.angle);
     setHidden(coneRow.node, l.kind !== 'spot');
+    setHidden(beamRow.node, l.kind !== 'spot');
+    beam.set(l.beam * 100);
     soft.set(l.softness * 100);
     shadow.set(l.shadow);
     shadowRow.setNote(!l.shadow ? '' : scene().settings.shadows === 'off' ? T.shadowsOff : plain.includes(l.name) ? T.noShadow : '');

@@ -96,6 +96,10 @@ When you make the manual again, a document you changed is left alone. The new on
 | Delete | Remove a detail or note, or hide the parts box on this step |
 | Esc | Let go |
 
+## Move parts and arrows on a page
+
+Click a step's picture and press **Parts**. Pick parts on the page, then drag them, give them an **Outline**, **Hide** them or **Show Only** them. The model itself does not change. **Add Arrow** draws an arrow where you drag, and **Edit Arrows** lets you change the automatic ones. **Steps on this page** puts 1 to 6 steps on the page you see.
+
 ## Good to know
 
 - The manual shows the submodel you are editing. To see the whole model, leave the submodel first.

@@ -134,7 +134,7 @@ def layout_options(doc) -> dict:
 @command(
     "manual.pick",
     "Point at a Manual Page",
-    "Answer what is under a point of a manual page: the step, the part drawn there and the place on it, in LDraw axes and in the window's scene axes, to put a detail callout or a note on. The point is in points from the page's top left corner, on the page as manual.preview answers it with the same style values and view. Reads only.",
+    "Answer what is under a point of a manual page: the step, the part drawn there and the place on it, in LDraw axes and in the window's scene axes, to put a detail callout or a note on; where the picture is the step's own or its sub-assembly box (where), the room the part takes on the page in points (around) and the points to an LDU there (scale). The point is in points from the page's top left corner, on the page as manual.preview answers it with the same style values and view. Reads only.",
     params=(
         Param("page", "integer", "The page, from 1.", True),
         Param("x", "number", "How far from the page's left edge, in points.", True),
@@ -148,9 +148,9 @@ def pick(doc, page: int, x: float, y: float, **given) -> dict:
     first, _last = _span(laid, page, None)
     items = laid["pages"][first - 1]["items"]
     under = next((i for i in reversed(items) if "rect" in i and i.get("el") not in ("frame", "grid") and i["rect"][0] <= x <= i["rect"][0] + i["rect"][2] and i["rect"][1] <= y <= i["rect"][1] + i["rect"][3]), None)
-    seen = [i for i in items if i["kind"] == "image" and i.get("main") and i.get("shot") is not None and i["rect"][0] <= x <= i["rect"][0] + i["rect"][2] and i["rect"][1] <= y <= i["rect"][1] + i["rect"][3]]
+    seen = [i for i in items if i["kind"] == "image" and (i.get("main") or i.get("el") == "sub") and i.get("shot") is not None and i["rect"][0] <= x <= i["rect"][0] + i["rect"][2] and i["rect"][1] <= y <= i["rect"][1] + i["rect"][3]]
     out = {"page": first, "element": under.get("el") if under else None, "step": under.get("step") if under else None, "submodel": under.get("submodel") if under else None,
-           "detail": under.get("detail") if under else None, "note": under.get("note") if under else None, "part": None, "spot": None, "scene": None}
+           "detail": under.get("detail") if under else None, "note": under.get("note") if under else None, "arrow": under.get("arrow") if under else None, "part": None, "spot": None, "scene": None, "where": None, "around": None, "scale": None}
     if not seen:
         return out
     item = seen[-1]
@@ -161,4 +161,7 @@ def pick(doc, page: int, x: float, y: float, **given) -> dict:
     if got:
         pid, point = got
         out.update(part=pid, spot=item["shot"].body.from_scene(point), scene=[round(float(c), 3) + 0.0 for c in point])
+        box, k = item["shot"].around([pid]), w / (x1 - x0)
+        out.update(where="sub" if item["el"] == "sub" else "picture", scale=round(k, 5),
+                   around=[round(v, 2) for v in (left + (box[0] - x0) * k, top + (y1 - box[3]) * k, (box[2] - box[0]) * k, (box[3] - box[1]) * k)] if box else None)
     return out

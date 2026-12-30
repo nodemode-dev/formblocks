@@ -97,6 +97,9 @@ class Resolver:
         reference = "/".join(parts)
         if ".." in parts:
             return None
+        made = self.library.made.path(reference) if self.library.made is not None and len(parts) == 1 else None
+        if made is not None:
+            return Resolved(reference, "own", made)
         found = self.cache.find(self.library.parts, parts)
         if found is not None:
             return Resolved(reference, "parts", found)

@@ -56,7 +56,7 @@ let asker: PathAsk | null = null;
 
 function suggested(): string {
   const path = docStore.state.path;
-  return path ? path.replace(/\.(fblk|ldr|mpd|dat)$/i, '') + '-parts.csv' : '';
+  return path ? path.replace(/\.(fblk|ldr|mpd|dat|io|zip)$/i, '') + '-parts.csv' : '';
 }
 
 export async function saveList(params: Record<string, unknown>): Promise<void> {

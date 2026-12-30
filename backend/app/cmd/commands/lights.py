@@ -21,6 +21,7 @@ LIGHT_FIELDS = (
     Param("shadow", "boolean", "Whether the light casts shadows; the scene's own shadows setting must be on as well.", False),
     Param("softness", "number", "How soft its shadows and a spot's edge are, 0 for hard to 1 for the softest.", False),
     Param("range", "number", "How far a point or spot reaches, in LDU; 0 for no end.", False),
+    Param("beam", "number", "How much a spot's cone shows in the air, as in mist or on a stage: 0 for clear air to 1 for the thickest. Render Image lets parts throw shadows through it.", False),
     aiming.axes_param(),
 )
 

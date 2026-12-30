@@ -6,7 +6,14 @@ const KEYS: PrefKey[] = ['favourite_parts', 'recent_parts', 'pinned_parts', 'hid
 
 type Lists = Record<PrefKey, string[]>;
 
-export type ChangeKey = PrefKey | 'favourite_folders';
+export type ChangeKey = PrefKey | 'favourite_folders' | 'show' | 'undo';
+
+export interface PaletteShow { buttons: boolean; names: boolean }
+export type UndoWhat = 'hide' | 'restore' | 'restoreAll' | 'star' | 'unstar';
+
+const SHOW_KEYS = { buttons: 'part_buttons', names: 'part_names' } as const;
+const UNDOABLE: PrefKey[] = ['favourite_parts', 'hidden_parts', 'starred_categories'];
+const UNDO_MOST = 50;
 
 export interface Folder { id: string; name: string; open: boolean; parts: string[] }
 
@@ -42,11 +49,43 @@ export class PaletteSettings {
   private lists: Lists = blank();
   private folders: Folder[] = [];
   private readonly listeners = new Set<(changed: Set<ChangeKey>, saved: boolean) => void>();
-  private readonly dirty = new Set<ChangeKey>();
+  private readonly dirty = new Set<PrefKey | typeof FOLDERS>();
   private writing = false;
   private loaded = false;
+  private taken: Array<{ lists: Lists; folders: Folder[]; what: UndoWhat; name: string }> = [];
+  private show: PaletteShow = { buttons: true, names: true };
 
   constructor(private readonly io: Io) {}
+
+  shows(): PaletteShow {
+    return this.show;
+  }
+
+  setShow(key: keyof PaletteShow, on: boolean): void {
+    if (this.show[key] === on) return;
+    this.show = { ...this.show, [key]: on };
+    this.tell(new Set<ChangeKey>(['show']));
+    this.io.put('/api/settings', { [SHOW_KEYS[key]]: on }).catch(noticeError);
+  }
+
+  /** What Undo would take back: the last hide, restore or favourite made here. */
+  undoable(): { what: UndoWhat; name: string } | null {
+    return this.taken[this.taken.length - 1] ?? null;
+  }
+
+  undo(): { what: UndoWhat; name: string } | null {
+    const last = this.taken.pop();
+    if (!last) return null;
+    this.setFolders(last.folders);
+    for (const key of UNDOABLE) this.set(key, last.lists[key]);
+    this.tell(new Set<ChangeKey>(['undo']));
+    return last;
+  }
+
+  private keep(what: UndoWhat, name: string): void {
+    this.taken = [...this.taken.slice(1 - UNDO_MOST), { lists: this.lists, folders: this.folders, what, name }];
+    this.tell(new Set<ChangeKey>(['undo']));
+  }
 
   on(fn: (changed: Set<ChangeKey>, saved: boolean) => void): () => void {
     this.listeners.add(fn);
@@ -73,6 +112,7 @@ export class PaletteSettings {
   }
 
   toggleFavourite(name: string): void {
+    this.keep(this.has('favourite_parts', name) ? 'unstar' : 'star', name);
     if (this.has('favourite_parts', name)) {
       this.setFolders(this.folders.map((f) => this.dropFrom(f, name)));
       this.set('favourite_parts', this.without('favourite_parts', name));
@@ -159,14 +199,18 @@ export class PaletteSettings {
 
   setHidden(name: string, on: boolean): void {
     if (this.has('hidden_parts', name) === on) return;
+    this.keep(on ? 'hide' : 'restore', name);
     this.set('hidden_parts', on ? [name, ...this.lists.hidden_parts] : this.without('hidden_parts', name));
   }
 
   restoreAll(): void {
+    if (!this.lists.hidden_parts.length) return;
+    this.keep('restoreAll', '');
     this.set('hidden_parts', []);
   }
 
   toggleCategoryStar(name: string): void {
+    this.keep(this.has('starred_categories', name) ? 'unstar' : 'star', name);
     this.set('starred_categories', this.has('starred_categories', name) ? this.without('starred_categories', name) : [...this.lists.starred_categories, name]);
   }
 
@@ -247,7 +291,16 @@ export class PaletteSettings {
       this.folders = folders;
       changed.add(FOLDERS);
     }
-    if (changed.size || first) this.tell(first ? new Set<ChangeKey>([...KEYS, FOLDERS]) : changed);
+    if (this.taken.length && (changed.has(FOLDERS) || UNDOABLE.some((key) => changed.has(key)))) {
+      this.taken = [];
+      changed.add('undo');
+    }
+    const show = { buttons: values[SHOW_KEYS.buttons] !== false, names: values[SHOW_KEYS.names] !== false };
+    if (show.buttons !== this.show.buttons || show.names !== this.show.names) {
+      this.show = show;
+      changed.add('show');
+    }
+    if (changed.size || first) this.tell(first ? new Set<ChangeKey>([...KEYS, FOLDERS, 'show']) : changed);
   }
 
   private tell(changed: Set<ChangeKey>, saved = false): void {

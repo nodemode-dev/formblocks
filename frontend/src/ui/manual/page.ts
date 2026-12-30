@@ -2,7 +2,7 @@ import { el, patchList, setAttr, setClass, setHtml, setText } from '../dom';
 import { loadPicture, onPictureReady, pictureUrl } from './artist';
 import type { Item, Page, Preview, Rect, Thing } from './types';
 
-const PICK = new Set(['picture', 'parts', 'number', 'sub', 'detail', 'note', 'page_number', 'title', 'heading']);
+const PICK = new Set(['picture', 'parts', 'number', 'sub', 'detail', 'note', 'arrow', 'page_number', 'title', 'heading']);
 const GROUP: Record<string, string> = { group: 'number' };
 const ACROSS: Record<string, string> = { left: 'left', center: 'center', right: 'right' };
 
@@ -15,7 +15,7 @@ onPictureReady((id) => { for (const v of views) v.arrived(id); });
 
 export const thingKey = (i: Item): string => {
   const name = GROUP[i.el ?? ''] ?? i.el ?? '';
-  return `${name}|${i.step ?? ''}|${i.submodel ?? ''}|${i.detail ?? i.note ?? ''}`;
+  return `${name}|${i.step ?? ''}|${i.submodel ?? ''}|${i.detail ?? i.note ?? i.arrow ?? ''}`;
 };
 
 function spread(rects: Rect[]): Rect {
@@ -41,7 +41,7 @@ export function thingsOf(page: Page): Thing[] {
     const first = items[0] as Item;
     const drawn = items.find((i) => i.zoomed);
     return {
-      key, el: key.split('|')[0] ?? '', step: first.step ?? null, submodel: first.submodel ?? null, n: first.detail ?? first.note ?? 0,
+      key, el: key.split('|')[0] ?? '', step: first.step ?? null, submodel: first.submodel ?? null, n: first.detail ?? first.note ?? first.arrow ?? 0, ...(first.ends ? { ends: first.ends } : {}),
       auto: first.auto === true, about: drawn?.about ?? [], rect: spread(items.map((i) => i.rect as Rect)), zoomed: drawn?.zoomed ?? null,
     };
   }).sort((a, b) => b.rect[2] * b.rect[3] - a.rect[2] * a.rect[3]);
@@ -63,7 +63,7 @@ export class PageView {
   show(p: Preview, page: Page): void {
     this.paper = p;
     const counts = new Map<string, number>();
-    const rows: Row[] = page.items.map((item) => {
+    const rows: Row[] = page.items.filter((i) => !i.pick_only).map((item) => {
       const group = thingKey(item);
       const slant = (item.kind === 'line' && item.from && item.to && item.from[0] !== item.to[0] && item.from[1] !== item.to[1]) || item.kind === 'arrow';
       const base = `${group}|${slant ? 'svg' : item.kind}${item.fd_only ? 's' : ''}`;

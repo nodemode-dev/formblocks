@@ -62,6 +62,21 @@
 .ui-mn-stage.is-armed :is(.ui-mn-scroll, .ui-mn-mark) { cursor: crosshair; }
 .ui-mn-stage.is-armed .ui-mn-mark:hover { box-shadow: none; }
 
+.ui-mn-mark > :is([data-h="from"], [data-h="to"]) { transform: translate(-50%, -50%); cursor: move; }
+.ui-mn-mark.is-on:not([data-el="arrow"]) > :is([data-h="from"], [data-h="to"]), .ui-mn-mark[data-el="arrow"].is-on > :is([data-h="nw"], [data-h="ne"], [data-h="sw"], [data-h="se"]) { display: none; }
+.ui-mn-mark[data-el="arrow"].is-on { box-shadow: 0 0 0 var(--line-w) var(--accent-color); }
+.ui-mn-stage.is-parts :is(.ui-mn-scroll, .ui-mn-mark) { cursor: grab; }
+
+.ui-mn-hands { position: absolute; inset: 0; pointer-events: none; }
+.ui-mn-boxes { position: absolute; inset: 0; }
+.ui-mn-boxes > i { position: absolute; border: var(--focus-w) dashed var(--accent-color); border-radius: var(--radius-xs); }
+.ui-mn-hands > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; visibility: hidden; }
+.ui-mn-hands > svg.is-on { visibility: visible; }
+.ui-mn-hands line { stroke: var(--accent-color); stroke-width: var(--focus-w); }
+.ui-mn-partbar > [hidden], .ui-mn-partbar .ui-pp-hex, .ui-mn-tool.is-number .ui-pp-range { display: none; }
+.ui-mn-tool.is-number > .ui-pp-slider { display: block; width: var(--num-w); }
+.ui-mn-nav-side > .ui-mn-tool { margin-inline-start: var(--space-4); }
+
 .ui-mn-guides { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .ui-mn-guides > i { position: absolute; background: var(--accent-color); }
 .ui-mn-guides > i[hidden] { display: none; }

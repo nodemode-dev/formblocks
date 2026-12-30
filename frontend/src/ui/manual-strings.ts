@@ -13,7 +13,7 @@ export const MN = {
   empty: 'Add some parts first. The manual is then made for you, step by step.',
   hint: 'Click anything on the page to move or size it.',
   items: {
-    picture: 'Picture', parts: 'Parts box', number: 'Step number', sub: 'Sub-assembly', detail: 'Detail', note: 'Note', page_number: 'Page number', title: 'Title', heading: 'Title',
+    picture: 'Picture', parts: 'Parts box', number: 'Step number', sub: 'Sub-assembly', detail: 'Detail', note: 'Note', arrow: 'Arrow', page_number: 'Page number', title: 'Title', heading: 'Title',
   } as Record<string, string>,
   scope: 'What changes',
   thisStep: 'This step',
