@@ -1,6 +1,6 @@
 ---
 name: lights-and-scene
-description: Lights a FormBlocks model with ready-made setups (lights.setup) or lights of its own (lights.add, lights.set, lights.aim, lights.duplicate, lights.remove), and sets how the scene is lit with scene.set (built-in light, ambient, exposure, shadows, background). Use when asked for better lighting, sunset, night, stage or studio light, shadows, a darker or brighter picture, a sky behind the model, or when a light does nothing.
+description: Lights a FormBlocks model with ready-made setups (lights.setup) or lights of its own (lights.add, lights.set, lights.aim, lights.duplicate, lights.remove), and sets the scene with scene.set (built-in light, ambient, exposure, shadows, background, a photographed environment, a floor, how glowing parts shine). Use when asked for better lighting, sunset, night, stage or studio light, a real place or HDRI, a checkered or wooden floor, stronger or softer glow, shadows, a darker or brighter picture, a sky behind the model, or when a light does nothing.
 ---
 
 # Lights and the scene
@@ -59,8 +59,29 @@ It takes the place of the lights there are and sets the studio light, ambient li
 | `ambient` | light from everywhere, 0 to 200 percent | 100 |
 | `exposure` | -3 to 3; each 1 doubles or halves the light, never the background | 0 |
 | `shadows` | `off`, `low`, `medium`, `high` | `off` |
-| `background` | `display` (the person's own), `studio`, `sky`, `dark`, `white` | `display` |
+| `background` | `display` (the person's own), `studio`, `sky`, `dark`, `white`, `environment` | `display` |
 | `lights` | whether the model's own lights are used | true |
+| `environment` | an id from `scene.environments`, or `none` | `none` |
+| `environment_turn`, `environment_light` | 0 to 360 degrees; 0 to 400 percent | 0, 100 |
+| `floor` | `none`, `plain`, `checker` or a material's id | `none` |
+| `floor_colour`, `floor_second` | `#RRGGBB`, the second for a checker | |
+| `floor_gloss`, `floor_size` | 0 to 100 percent; LDU to one square or tile | |
+| `glow`, `halo`, `halo_size` | how strongly all glowing parts shine, their soft light and its reach, in percent | 100 |
+| `glow_light` | how much the four brightest light their neighbours in the view, in percent | 0 |
+
+## A real place, and a floor
+
+`scene.environments` lists 16 photographed places with their `kind`: studio, nature, sunset, night, indoor or city. One call stands the model in one:
+
+```bash
+./formblocks cli run scene.set environment=kloppenheim_01_puresky background=environment shadows=high
+./formblocks cli run scene.set floor=checker floor_size=40 floor_gloss=80
+```
+
+- The environment takes the place of the studio light and of `ambient`; the person's own lights stay on. `lights.setup` takes the environment off again, so choose one or the other.
+- `environment_turn` moves its sun, and so the shadows, round the model.
+- The photos are 1,024 pixels wide, so the place looks soft behind the model. Set `background` to `white` or `dark` for a product picture lit by it.
+- Only `picture.render` mirrors the model in a glossy floor. A white or transparent picture shows no floor, only the shadow.
 
 ## When a light does nothing
 

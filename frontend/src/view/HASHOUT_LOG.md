@@ -2,6 +2,29 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## Materials are laid from three sides · 0.41.0 (issue 51: surface.ts, surface-hub.ts, trace-surfaces.ts, batch.ts, materials.ts)
+
+- LDraw parts have no texture coordinates and never will, so the pattern is read along the part's three axes and blended by the way a face looks. It is held in the part's own axes: in the world's it would slide over a part that is moved.
+- Each placement starts at another spot, worked out from its id, so a row of equal bricks does not repeat itself and looks the same on the next start.
+- Parts of one shape and one material are one batch, as parts of one colour were. The faces in the main colour go into it, printed faces stay in the plain batch.
+- While the Materials panel is open a selected part is marked by its edges only; the wash of the selection hid what was being chosen.
+- Render Image reads the same pictures from one stack of textures and lays them with the same function. Its bump comes from the same relief map.
+- Step pages of a manual switch materials off (`surfacesShown`): a reader looks for a red brick, not for an oak one.
+
+## Environments, their sun, and a floor one sees · 0.41.0 (issue 51: environment.ts, stage-floor.ts, scene-lights.ts, realistic.ts, path-trace.ts, trace-lights.ts, backdrop.ts)
+
+- Each photograph is brought most of the way to the studio's brightness, so trying ten places never ends in a white or black view, while a night stays darker than a noon.
+- The brightest place of a photograph is taken out and drawn as a light, because the light from all round casts no shadow in the view. It is one light, not one per lamp: a studio with three softboxes gives soft light and one shadow.
+- Render Image looks for light by how bright each pixel is. A sun of a few pixels still came out as grain, so a tight one is handed over as a sun and left out of the picture's own light.
+- The floor fades out instead of ending, so no size had to be asked for and no edge shows. It is fixed to the world, or its squares would move while the model grows.
+- The view does not mirror the model in a shiny floor. A mirror pass draws the whole model a second time in every frame; on a phone that costs more than it gives, and Render Image has it.
+- A picture on white or transparent never holds the floor: whoever asks for one cuts the model out.
+
+## A halo is not cut by what stands beside it · 0.41.0 (glow.ts)
+
+- The halo is a flat card behind its part, so neighbours and the floor cut straight lines into it. It now reads how deep the view is behind each of its pixels and fades there. The depth is taken once a frame and only when something glows.
+- Light on neighbours in the view is off at first and comes from the four brightest: a model made before 0.41.0 must look as it did, and each lamp makes every pixel dearer.
+
 ## A spot's cone can show in the air · 0.40.0 (issue 51: beams.ts, scene-lights.ts, trace-lights.ts, path-trace.ts)
 
 - `beam` belongs to the light, not to the scene, so one lamp can cut through mist while the others stay clear. 0 draws nothing at all, which is what every older file has.

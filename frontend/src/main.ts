@@ -11,6 +11,7 @@ import { XT } from './ui/extra-strings';
 import { GD } from './ui/guide-strings';
 import { HS } from './ui/hide-strings';
 import { MN } from './ui/manual-strings';
+import { MT } from './ui/material-strings';
 import { MB } from './ui/mobile-strings';
 import { I } from './ui/model-info-strings';
 import { MP } from './ui/my-panels/strings';
@@ -45,6 +46,7 @@ void startLanguage()
       UX,
       AR,
       XT,
+      MT,
       WORDS, STRINGS,
     ]) translateStrings(s);
   })

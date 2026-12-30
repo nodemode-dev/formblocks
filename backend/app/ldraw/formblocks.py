@@ -164,16 +164,20 @@ class NextPlacement(Record):
     pivot: Vec3 | None = None
     frozen: bool = False
     glow: int = 0
+    glow_colour: str = ""
+    material: str = ""
 
     line_type = 0
 
     def to_text(self) -> str:
+        if self.material and not (self.hidden or self.open):
+            return _line("NEXT", "MATERIAL", clean_name(self.material))
         if self.pivot is not None and not (self.hidden or self.open):
             return _line("NEXT", "PIVOT", *_vec(self.pivot))
         if self.frozen and not (self.hidden or self.open):
             return _line("NEXT", "FROZEN")
         if self.glow and not (self.hidden or self.open):
-            return _line("NEXT", "GLOW", str(self.glow))
+            return _line("NEXT", "GLOW", str(self.glow), self.glow_colour)
         return _line("NEXT", "HIDDEN" if self.hidden else "", "OPEN" if self.open else "")
 
 
@@ -395,6 +399,11 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
             raise _fail(line_no, "one JSON object after %s" % word, after[:80])
         return SCENE_WORDS[word](text=after.strip(), **common)
     if word == "NEXT":
+        if words[:1] == ["MATERIAL"]:
+            said = after.strip()[len("MATERIAL") :].strip()
+            if not _is_object(said):
+                raise _fail(line_no, "one JSON object after NEXT MATERIAL", after[:80])
+            return NextPlacement(material=said, **common)
         if words[:1] == ["PIVOT"]:
             if len(words) != 4:
                 raise _fail(line_no, "three numbers after NEXT PIVOT", after)
@@ -402,11 +411,13 @@ def parse_formblocks_line(rest: str, line_no: int | None = None, source: str | N
         if words == ["FROZEN"]:
             return NextPlacement(frozen=True, **common)
         if words[:1] == ["GLOW"]:
-            if len(words) != 2 or not words[1].isascii() or not words[1].isdigit() or not 0 <= int(words[1]) <= 100:
+            if len(words) not in (2, 3) or not words[1].isascii() or not words[1].isdigit() or not 0 <= int(words[1]) <= 100:
                 raise _fail(line_no, "a whole number from 0 to 100 after NEXT GLOW", after)
-            return NextPlacement(glow=int(words[1]), **common)
+            if len(words) == 3 and not _HEX.fullmatch(words[2]):
+                raise _fail(line_no, "a colour written as #RRGGBB after NEXT GLOW and its number", after)
+            return NextPlacement(glow=int(words[1]), glow_colour="".join(words[2:]).upper(), **common)
         if words not in (["HIDDEN"], ["OPEN"], ["HIDDEN", "OPEN"]):
-            raise _fail(line_no, "HIDDEN, OPEN, HIDDEN OPEN, FROZEN, GLOW or PIVOT after NEXT", after)
+            raise _fail(line_no, "HIDDEN, OPEN, HIDDEN OPEN, FROZEN, GLOW, MATERIAL or PIVOT after NEXT", after)
         return NextPlacement(hidden="HIDDEN" in words, open="OPEN" in words, **common)
     return None
 

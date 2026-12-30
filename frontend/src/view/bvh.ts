@@ -2,7 +2,8 @@ export const TEX_W = 2048;
 const BINS = 12;
 const LEAF = 4;
 
-export interface TraceInput { positions: Float32Array; normals: Float32Array; materials: Uint32Array }
+/** `places` says of each triangle which part it belongs to, counted from 1, where that matters for its material. */
+export interface TraceInput { positions: Float32Array; normals: Float32Array; materials: Uint32Array; places: Uint32Array }
 export interface TraceData { nodes: Float32Array; nodeRows: number; tris: Float32Array; triRows: number; triangles: number }
 
 function rowsFor(texels: number): number {
@@ -10,7 +11,7 @@ function rowsFor(texels: number): number {
 }
 
 export function buildTrace(input: TraceInput): TraceData {
-  const { positions, normals, materials } = input;
+  const { positions, normals, materials, places } = input;
   const n = materials.length;
   const order = new Uint32Array(n);
   const cen = new Float32Array(n * 3);
@@ -132,6 +133,7 @@ export function buildTrace(input: TraceInput): TraceData {
       }
     }
     tris[o + 3] = materials[t] as number;
+    tris[o + 7] = places[t] as number;
   }
   return { nodes, nodeRows: rowsFor(maxNodes * 2), tris, triRows: rowsFor(Math.max(1, n) * 6), triangles: n };
 }

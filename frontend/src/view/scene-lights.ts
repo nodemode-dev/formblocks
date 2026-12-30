@@ -4,11 +4,20 @@ import { Beams } from './beams';
 import type { Rig } from './lights';
 import { setEdgeLight } from './materials';
 import { FLOOR_ALBEDO, floorAlbedo, SceneFloor } from './scene-floor';
+import { Surround } from './environment';
+import { shine } from './glow';
 import type { SceneLight, SceneSettings, SceneState } from './scene-types';
 import { softShadows } from './soft-shadows';
+import { StageFloor } from './stage-floor';
+import { surfacesShown, type Surface, type Surfaces } from './surface';
 import { coarse } from './touch-hub';
 
-export const PLAIN_SETTINGS: SceneSettings = { studio: true, ambient: 100, exposure: 0, shadows: 'off', background: 'display', lights: true };
+export const PLAIN_SETTINGS: SceneSettings = {
+  studio: true, ambient: 100, exposure: 0, shadows: 'off', background: 'display', lights: true,
+  environment: '', environment_turn: 0, environment_light: 100,
+  floor: 'none', floor_colour: '#8A8D91', floor_second: '#3C3F44', floor_gloss: 30, floor_size: 160,
+  glow: 100, halo: 100, halo_size: 100, glow_light: 0,
+};
 export const LUX_PER_CANDELA = 1 / 0.0004 ** 2;
 export const SOFT_SIZE = 0.15;
 const NEAREST = 20;
@@ -20,6 +29,9 @@ const MAP_MANY = 3072;
 const SPOT_WIDEST = Math.PI * 0.42;
 const FULL_LIGHT = 3.3;
 const EDGE_LEAST = 0.12;
+const GLOW_LAMPS = 4;
+/** What a part at full glow gives a face one and a half times its own size away, in the light the studio gives. */
+const GLOW_GIVES = 2.2;
 
 export type LightDraft = { name: string } & Partial<SceneLight>;
 
@@ -30,10 +42,17 @@ export interface SceneLightsHost {
   scene: THREE.Scene;
   rig: Rig;
   model: THREE.Object3D;
+  surfaces: Surfaces;
+  environment(id: string): Promise<ArrayBuffer>;
+  /** The parts that glow, the brightest first. */
+  glowing(most: number): Glowing[];
   redraw(): void;
 }
 
-export interface PrepareLook { floor?: boolean; clear?: boolean; depth?: boolean }
+/** One glowing part as a lamp: its middle, how large it is, its colour and how bright, 0 to 1. */
+export interface Glowing { at: THREE.Vector3; radius: number; colour: { r: number; g: number; b: number }; level: number }
+
+export interface PrepareLook { floor?: boolean; clear?: boolean; depth?: boolean; stage?: boolean }
 
 type Lamp = THREE.PointLight | THREE.SpotLight | THREE.DirectionalLight;
 
@@ -89,6 +108,11 @@ export class SceneLights {
   private readonly dir = new THREE.Vector3();
   private readonly back = new THREE.Color();
   private readonly most: number;
+  readonly surround: Surround;
+  readonly stage = new StageFloor();
+  private readonly glowLamps = new THREE.Group();
+  private ground: Surface | null = null;
+  private lampsOld = true;
 
   constructor(private readonly host: SceneLightsHost) {
     softShadows();
@@ -97,6 +121,11 @@ export class SceneLights {
     this.group.add(this.floor.mesh, this.beams.group);
     this.most = coarse() ? MOST_TOUCH : MOST;
     this.told = { most: this.most, casting: [], plain: [] };
+    this.surround = new Surround((id) => host.environment(id), () => { this.drawn = ''; this.update(); });
+    for (let i = 0; i < GLOW_LAMPS; i++) this.glowLamps.add(new THREE.PointLight(0xffffff, 0, 0, 2));
+    this.glowLamps.name = 'glow-lamps';
+    this.glowLamps.visible = false;
+    host.scene.add(this.surround.mesh, this.stage.mesh, this.glowLamps);
   }
 
   set(state: SceneState): void {
@@ -135,11 +164,80 @@ export class SceneLights {
 
   backdrop(): Backdrop | null {
     const kind = this.now.background;
-    return this.suspended || kind === 'display' ? null : this.backdrops.of(kind, this.lights);
+    if (this.suspended || kind === 'display') return null;
+    if (kind !== 'environment') return this.backdrops.of(kind, this.lights);
+    const env = this.surround.data;
+    if (!env) return null;
+    const seen = (c: THREE.Color): THREE.Color => {
+      const out = c.clone().multiplyScalar(this.surround.bright);
+      return out.multiplyScalar(1 / Math.max(1, out.r, out.g, out.b));
+    };
+    return this.backdrops.of(kind, this.lights, { zenith: seen(env.zenith), horizon: seen(env.horizon), ground: seen(env.down).multiplyScalar(1 / Math.PI) });
+  }
+
+  /** Whether the environment's own picture stands behind the model as it is drawn now. */
+  private get skyShown(): boolean {
+    return this.now.background === 'environment' && !this.suspended && this.surround.data !== null && this.host.scene.background === this.backdrop()?.texture;
+  }
+
+  /** The floor of the scene as it is drawn: what it is made of, once that is here. */
+  get floorOn(): boolean {
+    return !this.suspended && this.now.floor !== 'none' && (!this.now.floor.includes('/') || this.ground !== null);
+  }
+
+  get floorSurface(): Surface | null { return this.ground; }
+
+  /** Waits for the environment and the floor's material, so a picture has them whole. */
+  async ready(): Promise<void> {
+    await Promise.all([this.surround.ready, this.now.floor.includes('/') ? this.host.surfaces.load(this.now.floor) : null]);
+  }
+
+  /** Takes the scene as new, after a material was read again. */
+  refresh(): void {
+    this.drawn = '';
+    this.ground = null;
+    this.update();
   }
 
   /** The model changed: its shadows are drawn again with the next frame. */
-  moved(): void { this.stale = true; }
+  moved(): void { this.stale = this.lampsOld = true; }
+
+  /** What a scene has whether or not it has lights: the picture behind it, its floor, and the light of its glowing parts. */
+  private stand(box: THREE.Box3, look: PrepareLook): () => void {
+    this.surround.mesh.visible = this.skyShown;
+    const floor = look.stage !== false && this.floorOn;
+    if (floor) {
+      box.getBoundingSphere(this.sphere);
+      this.stage.place(this.sphere, box.min.y);
+    }
+    this.stage.mesh.visible = floor;
+    const give = this.suspended || this.host.rig.flat ? 0 : (this.now.glow_light / 100) * (this.now.glow / 100) * this.exposure;
+    if (give > 0) this.lightUp(give);
+    this.glowLamps.visible = give > 0;
+    return () => {
+      this.surround.mesh.visible = false;
+      this.stage.mesh.visible = false;
+      this.glowLamps.visible = false;
+    };
+  }
+
+  private lightUp(give: number): void {
+    if (this.lampsOld) {
+      this.lampsOld = false;
+      const found = this.host.glowing(GLOW_LAMPS);
+      this.glowLamps.children.forEach((child, i) => {
+        const lamp = child as THREE.PointLight;
+        const from = found[i];
+        lamp.userData.gives = from ? from.level * GLOW_GIVES * (1.5 * from.radius) ** 2 : 0;
+        if (!from) return;
+        lamp.position.copy(from.at);
+        const most = Math.max(from.colour.r, from.colour.g, from.colour.b, 0.35);
+        lamp.color.setRGB(from.colour.r / most, from.colour.g / most, from.colour.b / most);
+        lamp.updateMatrixWorld(true);
+      });
+    }
+    for (const child of this.glowLamps.children) (child as THREE.PointLight).intensity = (child.userData.gives as number) * give;
+  }
 
   /** Called before each drawing; answers what puts the renderer back. */
   prepare(box: THREE.Box3, look: PrepareLook = {}): () => void {
@@ -148,7 +246,8 @@ export class SceneLights {
     this.group.visible = on;
     this.floor.mesh.visible = false;
     setEdgeLight(this.edgeLight());
-    if (!on) return () => setEdgeLight(1);
+    const leave = this.stand(box, look);
+    if (!on) return () => { leave(); setEdgeLight(1); };
     box.getBoundingSphere(this.sphere);
     this.sphere.radius = Math.max(this.sphere.radius, 20);
     const casts = this.told.casting.length > 0;
@@ -160,7 +259,7 @@ export class SceneLights {
         this.receivers();
       }
     }
-    if (look.floor !== false) {
+    if (look.floor !== false && !this.stage.mesh.visible) {
       let sky = 0;
       for (const child of rig.group.children) if (child instanceof THREE.HemisphereLight) sky = child.intensity;
       const suns = this.lights.filter((l) => l.kind === 'sun' && this.lamps.get(l.name)?.castShadow).length;
@@ -172,6 +271,7 @@ export class SceneLights {
     renderer.shadowMap.enabled = casts || enabled;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     return () => {
+      leave();
       renderer.shadowMap.enabled = enabled;
       renderer.shadowMap.type = type;
       this.floor.mesh.visible = false;
@@ -188,7 +288,7 @@ export class SceneLights {
     this.moved();
     const backdrop = look.background === 'scene' ? this.backdrop() : null;
     if (backdrop) scene.background = backdrop.texture;
-    const undo = this.prepare(box, { floor: look.ground, clear: look.background === 'transparent' });
+    const undo = this.prepare(box, { floor: look.ground, clear: look.background === 'transparent', stage: look.background === 'scene' });
     return () => {
       undo();
       tileBackdrop(scene.background, null);
@@ -203,6 +303,8 @@ export class SceneLights {
     for (const lamp of this.lamps.values()) this.drop(lamp);
     this.lamps.clear();
     this.floor.dispose();
+    this.stage.dispose();
+    this.surround.dispose();
     this.beams.dispose();
     this.backdrops.dispose();
     this.watchers.clear();
@@ -221,15 +323,42 @@ export class SceneLights {
     const key = JSON.stringify([this.now, this.lights]);
     if (key === this.drawn) return;
     this.drawn = key;
+    this.surround.want(this.now.environment, this.now.environment_turn, this.now.environment_light / 100);
+    this.lay();
     this.rescale();
     this.build();
     this.stale = true;
     this.host.redraw();
   }
 
+  /** A floor of a material takes its place when the material is all here; the one before it stays until then. */
+  private lay(): void {
+    const { floor } = this.now;
+    const { surfaces } = this.host;
+    if (!floor.includes('/')) {
+      this.ground = surfaces.held = null;
+      this.stage.set(this.now, null);
+      return;
+    }
+    const settle = (): void => {
+      if (this.now.floor !== floor) return;
+      this.ground = surfaces.held = surfaces.of({ id: floor, size: this.now.floor_size });
+      this.stage.set(this.now, this.ground);
+    };
+    if (this.ground?.spec.id === floor) { settle(); return; }
+    void surfaces.load(floor).then(() => { settle(); this.host.redraw(); });
+  }
+
   private rescale(): void {
     const k = this.exposure;
     const plain = this.suspended;
+    const env = plain ? null : this.surround.data;
+    this.surround.bright = this.surround.light * k;
+    this.host.rig.surround(env && { up: env.up, down: env.down, dir: this.surround.sunDir(env), colour: env.sun.colour, power: env.sun.power, level: this.surround.bright });
+    shine.glow.value = plain ? 1 : this.now.glow / 100;
+    shine.halo.value = plain ? 1 : (this.now.halo / 100) * Math.min(this.now.glow / 100, 1.5);
+    shine.reach.value = plain ? 1 : this.now.halo_size / 100;
+    surfacesShown.value = plain ? 0 : 1;
     this.host.rig.scale(plain || this.now.studio ? k : 0, plain ? 1 : (this.now.ambient / 100) * k);
     for (const l of this.lights) {
       const lamp = this.lamps.get(l.name);
@@ -367,7 +496,7 @@ export class SceneLights {
   };
 
   private edgeLight(): number {
-    if (this.suspended || this.host.rig.flat || (!this.lights.length && this.now.studio && this.now.ambient === 100 && this.now.exposure === 0)) return 1;
+    if (this.suspended || this.host.rig.flat || (!this.host.rig.surrounded && !this.lights.length && this.now.studio && this.now.ambient === 100 && this.now.exposure === 0)) return 1;
     let sum = 0;
     for (const child of this.host.rig.group.children) if (child instanceof THREE.Light && child.visible) sum += child.intensity;
     for (const l of this.lights) sum += (l.kind === 'sun' ? l.intensity : l.intensity / (Math.max(reachOf(l), NEAREST) * 0.0004) ** 2) * this.exposure * 0.6;

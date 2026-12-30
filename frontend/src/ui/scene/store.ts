@@ -145,6 +145,7 @@ export async function useSetup(rig: string): Promise<boolean> {
 
 /** The ready-made lighting that is on, as far as the lights still are its own. */
 export function setupNow(): string | null {
+  if (state.settings.environment) return null;
   const lit = state.lights.map((l) => l.name).join('\n');
   if (setup && setup.names === lit && (setup.rig !== 'built-in' || state.settings.studio)) return setup.rig;
   return !state.lights.length && state.settings.studio ? 'built-in' : null;

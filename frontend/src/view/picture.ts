@@ -338,6 +338,7 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
   const width = checkSide(spec.width, 'width');
   const height = checkSide(spec.height, 'height');
   const { renderer, scene, model, ground, lights } = host;
+  if (!spec.manual) await host.scenes?.ready();
   const transparent = spec.background === 'transparent';
   const background = spec.background === 'white' ? WHITE : transparent ? null : host.ink().background;
 
@@ -404,7 +405,9 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
       }
       return out;
     };
+    camera.userData.half = shot.half;
     const lit = host.scenes?.forPicture(model.visibleBox(), { manual: look !== null, ground: spec.ground, background: spec.background });
+    lights.aim(camera, focus);
     let pixels: Uint8ClampedArray<ArrayBuffer>;
     try { pixels = pass(); } finally { lit?.(); }
     if (transparent) unpremultiply(pixels);

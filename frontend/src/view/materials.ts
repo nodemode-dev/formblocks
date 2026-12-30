@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { glowPlain } from './glow';
+import { surfaceGlsl, surfaceKey, type Surface } from './surface';
 import { wideMaterial } from './wide-lines';
 
 export const FACE_TINT = 'faceTint';
@@ -163,31 +164,51 @@ export interface FaceSet {
   clearTwo: THREE.MeshPhongMaterial;
 }
 
-export class Materials {
-  readonly faces: FaceSet = {
-    solid: face(THREE.FrontSide, false),
-    solidTwo: face(THREE.DoubleSide, false),
-    clear: face(THREE.FrontSide, true),
-    clearTwo: face(THREE.DoubleSide, true),
+/** Every way a part's faces are drawn: solid, as a ghost, see-through while playing, and the depth that goes before that. */
+export interface Skin { faces: FaceSet; ghostFaces: FaceSet; fadeFaces: FaceSet; maskFaces: FaceSet }
+
+/** What a face material is, so a richer one can be made to match it. */
+export interface FaceKind { clear: boolean; fading: boolean; surface: Surface | null }
+export const kindOf = (m: THREE.Material): FaceKind | null => (m.userData.face as FaceKind | undefined) ?? null;
+
+function fourOf(make: (side: THREE.Side, clear: boolean) => THREE.MeshPhongMaterial, fading: boolean, surface: Surface | null): FaceSet {
+  const one = (side: THREE.Side, clear: boolean): THREE.MeshPhongMaterial => {
+    const m = make(side, clear);
+    m.userData.face = { clear: fading ? clear : m.transparent, fading, surface } satisfies FaceKind;
+    return surface ? worn(m, surface) : m;
   };
-  readonly ghostFaces: FaceSet = {
-    solid: face(THREE.FrontSide, false, 0.5),
-    solidTwo: face(THREE.DoubleSide, false, 0.5),
-    clear: face(THREE.FrontSide, true, 0.35),
-    clearTwo: face(THREE.DoubleSide, true, 0.35),
+  return { solid: one(THREE.FrontSide, false), solidTwo: one(THREE.DoubleSide, false), clear: one(THREE.FrontSide, true), clearTwo: one(THREE.DoubleSide, true) };
+}
+
+function worn(m: THREE.MeshPhongMaterial, surface: Surface): THREE.MeshPhongMaterial {
+  const tint = m.onBeforeCompile;
+  const key = m.customProgramCacheKey();
+  m.onBeforeCompile = (shader, renderer) => {
+    tint.call(m, shader, renderer);
+    surfaceGlsl(shader, surface, false);
   };
-  readonly fadeFaces: FaceSet = {
-    solid: fadeFace(THREE.FrontSide, false, true),
-    solidTwo: fadeFace(THREE.DoubleSide, false, true),
-    clear: fadeFace(THREE.FrontSide, true, true),
-    clearTwo: fadeFace(THREE.DoubleSide, true, true),
+  m.customProgramCacheKey = () => `${key}-made`;
+  return m;
+}
+
+function skin(surface: Surface | null): Skin {
+  return {
+    faces: fourOf((side, clear) => face(side, clear), false, surface),
+    ghostFaces: fourOf((side, clear) => face(side, clear, clear ? 0.35 : 0.5), false, surface),
+    fadeFaces: fourOf((side, clear) => fadeFace(side, clear, true), true, surface),
+    maskFaces: fourOf((side, clear) => fadeFace(side, clear, false), true, null),
   };
-  readonly maskFaces: FaceSet = {
-    solid: fadeFace(THREE.FrontSide, false, false),
-    solidTwo: fadeFace(THREE.DoubleSide, false, false),
-    clear: fadeFace(THREE.FrontSide, true, false),
-    clearTwo: fadeFace(THREE.DoubleSide, true, false),
-  };
+}
+
+export class Materials implements Skin {
+  private readonly plain = skin(null);
+  readonly faces = this.plain.faces;
+  readonly ghostFaces = this.plain.ghostFaces;
+  readonly fadeFaces = this.plain.fadeFaces;
+  readonly maskFaces = this.plain.maskFaces;
+  private readonly skins = new Map<string, Skin>();
+  private shown = true;
+  private through = 1;
   readonly fadeDepth = fadeDepth();
   readonly lines = line();
   readonly ghostLines = line();
@@ -214,8 +235,38 @@ export class Materials {
     return [set.solid, set.solidTwo, set.clear, set.clearTwo];
   }
 
+  /** The faces of a part that is made of something, one skin for each way a material is laid. */
+  skinOf(surface: Surface): Skin {
+    const key = surfaceKey(surface.spec);
+    let made = this.skins.get(key);
+    if (made && kindOf(made.faces.solid)?.surface !== surface) {
+      this.shed(made);
+      made = undefined;
+    }
+    if (!made) {
+      this.skins.set(key, (made = skin(surface)));
+      this.lookOf(made, this.shown, this.through);
+    }
+    return made;
+  }
+
+  /** Lets go of the skins no part wears any more. */
+  prune(used: Set<string>): void {
+    for (const [key, made] of this.skins) if (!used.has(key)) { this.shed(made); this.skins.delete(key); }
+  }
+
+  private shed(made: Skin): void {
+    for (const set of [made.faces, made.ghostFaces, made.fadeFaces, made.maskFaces]) for (const m of this.faceList(set)) m.dispose();
+  }
+
   setLook(show: boolean, see: number): void {
-    for (const m of [this.faces.solid, this.faces.solidTwo]) {
+    this.shown = show;
+    this.through = see;
+    for (const made of [this.plain, ...this.skins.values()]) this.lookOf(made, show, see);
+  }
+
+  private lookOf({ faces, fadeFaces, maskFaces }: Skin, show: boolean, see: number): void {
+    for (const m of [faces.solid, faces.solidTwo]) {
       const clear = see < 1;
       if (m.transparent !== clear) m.needsUpdate = true;
       m.transparent = clear;
@@ -223,20 +274,21 @@ export class Materials {
       m.depthWrite = !clear;
       m.visible = show;
     }
-    for (const m of [this.faces.clear, this.faces.clearTwo, this.fadeFaces.clear, this.fadeFaces.clearTwo]) {
+    for (const m of [faces.clear, faces.clearTwo, fadeFaces.clear, fadeFaces.clearTwo]) {
       m.opacity = Math.min(1, see);
       m.visible = show;
     }
-    for (const m of [this.fadeFaces.solid, this.fadeFaces.solidTwo]) {
+    for (const m of [fadeFaces.solid, fadeFaces.solidTwo]) {
       m.opacity = see;
       m.depthWrite = see >= 1;
       m.visible = show;
     }
-    for (const m of [this.maskFaces.solid, this.maskFaces.solidTwo]) m.visible = show && see >= 1;
+    for (const m of [maskFaces.solid, maskFaces.solidTwo]) m.visible = show && see >= 1;
   }
 
   dispose(): void {
-    for (const set of [this.faces, this.ghostFaces, this.fadeFaces, this.maskFaces]) for (const m of this.faceList(set)) m.dispose();
+    for (const made of [this.plain, ...this.skins.values()]) this.shed(made);
+    this.skins.clear();
     for (const m of [this.lines, this.ghostLines, this.fadeLines, this.outlineLines, this.optional, this.ghostOptional, this.fadeOptional, this.outlineOptional, this.fadeDepth, ...this.wides.values()]) m.dispose();
   }
 }

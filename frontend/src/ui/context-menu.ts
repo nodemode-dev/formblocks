@@ -86,6 +86,7 @@ function partActions(clicked: string, ids: string[]): RowAction[] {
     engineAction('partColour', titled('select.samePartColour', T.partColour), 'brick', undefined, T.partColourHint, () => runCommand('select.by_part_colour', { ids })),
     engineAction('takeColour', T.takeColour, 'pickColour', undefined, T.takeColourHint, () => runCommand('colours.current', { colour: one?.colour ?? 16 }), !!one),
     windowAction('edit.glow', '', 'glow'),
+    windowAction('edit.materials', '', 'material'),
     rule('tools'),
     windowAction('edit.pivotTool', '', 'turn'),
     windowAction('edit.movePivot', '', 'pivotMove'),

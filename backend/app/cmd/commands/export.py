@@ -1,8 +1,11 @@
+from pathlib import Path
+
 from app import __version__
 from app.cmd.registry import CommandError, Param, command, precheck
 from app.doc import export, files, views
-from app.doc.export import Builder, Look
+from app.doc.export import Builder, Look, Made
 from app.library import NoLibrary
+from app.services import materials
 
 ENDINGS = {".glb": "glb", ".obj": "obj", ".stl": "stl"}
 QUALITIES = ("low", "standard", "high")
@@ -25,7 +28,15 @@ def _builder(quality: str | None, quads: bool = True):
         c = table.describe(code)
         return Look(code, c.label, export.hex_rgb(c.value), max(0.0, min(1.0, c.alpha / 255)), c.material or c.finish or "", export.colour_glow(c.luminance))
 
-    return Builder(lambda name: part_mesh(held, name, chosen), look_of, quads)
+    return Builder(lambda name: part_mesh(held, name, chosen), look_of, quads, _made_of)
+
+
+def _made_of(identity: str) -> Made:
+    colour, _gain, metal = materials.look_of(identity)
+    kept = materials.drawn(identity) or {}
+    maps, folder = kept.get("maps") or {}, Path(kept.get("folder") or ".")
+    there = {name: folder / file for name, file in maps.items() if (folder / file).is_file()}
+    return Made(materials.name_of(identity), export.hex_rgb(colour), metal, there.get("albedo"), there.get("normal"))
 
 
 def _title(doc) -> str:
@@ -61,7 +72,7 @@ def _kind(path: str):
 @command(
     "model.export",
     "Export Model",
-    "Write the whole model as a 3D file for other programs: .glb (glTF binary: submodels as nested nodes, one material per LDraw colour with transparency and finish, saved views and step cameras as cameras, the model's lights that are on, +Y up), .obj with a .mtl beside it (smoothing groups, shared corners, quads, +Y up), or .stl (binary, +Z up, for printing). At scene size one file unit is one LDraw unit, a brick 20 units wide, which other 3D programs show at a workable size; at real size a .glb and .obj are in metres and a .stl in millimetres. Hidden parts are left out.",
+    "Write the whole model as a 3D file for other programs: .glb (glTF binary: submodels as nested nodes, one material per LDraw colour with transparency and finish, surface materials with their pictures and relief where FormMaterials has drawn them and their average colour where not, saved views and step cameras as cameras, the model's lights that are on, +Y up), .obj with a .mtl beside it (smoothing groups, shared corners, quads, +Y up), or .stl (binary, +Z up, for printing). At scene size one file unit is one LDraw unit, a brick 20 units wide, which other 3D programs show at a workable size; at real size a .glb and .obj are in metres and a .stl in millimetres. Hidden parts are left out.",
     params=(
         Param("path", "string", "The full path to write, ending in .glb, .obj or .stl.", True, 4096),
         Param("quality", "string", "low, standard or high curve detail; the library setting when left out.", False, 10),

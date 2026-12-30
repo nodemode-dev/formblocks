@@ -15,6 +15,7 @@
 .ui-details-row[data-topic="colour"] > .ui-details-colour, .ui-details-row[data-topic="height"] > .ui-details-height, .ui-details-glow { grid-column: 2 / -1; }
 .ui-details-row:is([data-topic="colour"], [data-topic="height"], [data-topic="glow"]) > .ui-details-unit { display: none; }
 .ui-details-glow { min-width: 0; }
+.ui-details-made svg { width: var(--space-4); height: var(--space-4); flex: none; }
 .ui-details-colour { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-2); min-width: 0; color: var(--text-primary); }
 .ui-details-pick { width: 100%; min-width: 0; height: var(--ctl-sm); padding: 0 var(--space-1); font-size: var(--fs-11); text-overflow: ellipsis; }
 .ui-details-turn { display: grid; align-items: center; min-width: 0; height: var(--ctl-sm); }

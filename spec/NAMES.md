@@ -100,7 +100,11 @@ The names FormBlocks uses for its own features, tools and panels. None is taken 
 - **turntable**: two parts, a base and a top, that turn about the vertical axis through their middle; a joint like a hinge.
 - **ball joint**: a ball and the socket that holds it, the `ball` and `ball_socket` connector kinds; a part on one turns about the ball's centre.
 - **square up**: what snapping does to a part a few degrees off square that will not seat as held: it stands it upright, and squares it to the model's axes if needed, before seating it.
-- **glow**: a part shining in its own colour, 0 to 100; added in 0.39.0. The halo is the soft light drawn behind it.
+- **glow**: a part shining in its own colour, or since 0.41.0 in a glow colour given to it, 0 to 100; added in 0.39.0. The halo is the soft light drawn behind it.
+- **material**: what a part or the floor is made of, such as oak or copper, in place of plain plastic; added in 0.41.0. The material a colour of the library has, such as chrome or rubber, is its **finish**.
+- **preset**: one ready-made material. **Shelf**: the presets of one kind. **Maps**: the pictures FormMaterials draws of a preset, for its colour, relief and shine.
+- **environment**: a photographed place whose light falls on the model from all round; added in 0.41.0.
+- **floor**: what the model stands on in the scene, as you see it; added in 0.41.0. The **ground** is the grid's plane and the shadow on it.
 - **brush**: the tool that recolours each part it touches with the current colour.
 - **sampler**: the tool that makes a clicked part's colour the current colour.
 - **hide tool**: the tool that hides each part it touches.

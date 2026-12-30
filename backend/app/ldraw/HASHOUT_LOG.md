@@ -2,6 +2,11 @@
 
 Reasons behind the LDraw reader and writer, newest first. The format itself is in `spec/LDRAW.md`; this log holds only the choices made while writing the code.
 
+## NEXT MATERIAL is its own line, and a glow colour stands on the glow's · 0.41.0 (formblocks.py, steps.py; issue 51)
+
+- `NEXT MATERIAL` follows `NEXT GLOW` and comes before the lines older readers know, for the reason `NEXT FROZEN` has. It holds a JSON object like `LIGHTX` and `SCENE`, so a later field needs no new line.
+- A glow colour is a second word on the `NEXT GLOW` line and is written only when there is one. An older reader then loses that one glow; a line of its own would have kept it but could have stood without its glow.
+
 ## An empty last step · 0.39.1 (steps.py)
 
 - A `0 STEP` with nothing after it ends the last step in files of other programs, so it cannot also mean one more empty step. The project file writes a `0 !FORMBLOCKS STEPNAME` line without a name into such a step, which the reader takes as content. `.ldr` and `.mpd` are written as before.

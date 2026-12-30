@@ -33,6 +33,7 @@ ROUTERS = [
     ("app.routers.shadow", "/api/shadow"),
     ("app.routers.parts", "/api/parts"),
     ("app.routers.colours", "/api/colours"),
+    ("app.routers.materials", ""),
     ("app.routers.place", "/api/place"),
     ("app.routers.picture", "/api/picture"),
     ("app.routers.exports", "/api/exports"),

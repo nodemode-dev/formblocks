@@ -2,6 +2,15 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Materials panel stays open and FormMaterials stays the family's · 0.41.0 (issue 51: src/ui/materials/, src/patina/, src/ui/scene/surroundings.ts, src/ui/i18n/shared/)
+
+- The panel is a side list, not a dialog, so parts can be chosen while it is open and one material after another tried on the model itself.
+- Pressing a picture puts it on. A sort of preview with an OK button was left out: undo does the same with one key.
+- `src/patina/` is the family's window, the same bytes in every app. What FormBlocks adds hangs on its ports: `ui/materials/maker.ts` opens it, puts its chosen preset on parts or the floor, and gives it this app's words.
+- Its words come in 23 languages from FormShot as JSON in `ui/i18n/shared/`, merged under this app's own table by `ui/i18n.ts`. The words of the new panel itself are in Traditional and Simplified Chinese; the others show English for now, as with the words of 0.40.0.
+- The photographer's line under the environments keeps its height when none is chosen, and why a slider is off is said in its tooltip: a line that came and went moved the panel under the pointer.
+- On a phone the panel takes the whole height and does not open the keyboard by itself.
+
 ## New words are in Chinese first · 0.40.0 (src/ui/i18n/zh-TW.ts, zh-CN.ts)
 
 - The words of issues 51 and 52 are translated into Traditional and Simplified Chinese, the languages of the person who asked. The other 27 tables show them in English until someone adds them; a table that lacks a word falls back by itself.

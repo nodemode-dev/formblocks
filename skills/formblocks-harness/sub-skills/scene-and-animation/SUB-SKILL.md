@@ -18,9 +18,14 @@ Load `sub-skills/laws-and-logs/SUB-SKILL.md` first. The engine keeps and checks;
 | `frontend/src/view/scene-link.ts`, `scene-lights.ts`, `soft-shadows.ts`, `scene-floor.ts`, `backdrop.ts` | One copy of the scene kept fresh by the live message `scene`, and what draws it in the view and in pictures |
 | `frontend/src/view/trace-lights.ts`, `path-trace.ts` | The same lights in Render Image |
 | `frontend/src/view/scene-objects.ts`, `frame-guide.ts` | The marks that are picked and dragged; the frame of a camera's picture |
-| `frontend/src/ui/scene/` | The Scene workspace |
+| `backend/app/services/environments.py`, `backend/app/data/environments/` | The photographed environments; `frontend/src/view/environment.ts` reads one and takes its sun out |
+| `frontend/src/view/stage-floor.ts` | The floor one sees. `scene-floor.ts` is the unseen one that only takes shadows |
+| `backend/app/doc/surface.py`, `services/materials.py`, `routers/materials.py`, `cmd/commands/material.py` | Materials: their one written form, the library, its pictures and drawn maps, the commands |
+| `frontend/src/view/surface.ts`, `surface-hub.ts`, `trace-surfaces.ts` | Materials in the view (seen from three sides) and in Render Image |
+| `backend/app/form_patina.py`, `form_patina_routes.py`, `form_presets/`, `frontend/src/patina/` | FormMaterials, the family's own files. Never edit them here; they are the same bytes in every app |
+| `frontend/src/ui/scene/`, `frontend/src/ui/materials/` | The Scene workspace; the Materials panel |
 
-Rules: a light is equally bright in the view, a picture and a render, so change brightness only in the engine's rule and in both drawers. A preview while a slider is dragged goes through `SceneLights.preview`, and one command is sent when it is let go. A model without lights or changed settings must draw and save exactly as before.
+Rules: a light is equally bright in the view, a picture and a render, so change brightness only in the engine's rule and in both drawers. A preview while a slider is dragged goes through `SceneLights.preview`, and one command is sent when it is let go. A model without lights or changed settings must draw and save exactly as before. Whatever changes how a material, an environment or the floor looks is changed in the view's shader and in `path-trace.ts` together, then compared in the plain view, the Realistic Viewport and a render.
 
 ## Animations
 

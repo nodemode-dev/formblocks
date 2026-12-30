@@ -19,6 +19,8 @@ The engine is a FastAPI application in `backend/app/` on 127.0.0.1:8410. Its hea
 | `backend/app/core/guard.py` | The window key, agent tokens limited to `/mcp`, per-tab run tokens |
 | `backend/app/core/settings.py`, `form_secrets.py`, `runtime.py` | Settings in `settings.json`, the family key store, one engine per data folder |
 | `backend/app/core/panel_layout.py`, `my_panels.py` | Checks and size limits of the panel layout, and of a person's own panels, tool rail and workspaces |
+| `backend/app/doc/surface.py`, `services/materials.py`, `services/environments.py`, `routers/materials.py` | Surface materials and photographed environments: how a model holds them, the libraries, their pictures and maps |
+| `backend/app/form_patina.py`, `form_patina_routes.py`, `form_presets/` | FormMaterials, the family's shared material library: the same bytes in every Form app, never edited in one of them |
 | `backend/app/services/anim_library.py`, `anim_presets.py` | A person's own animation types and presets in the data folder; the built-in ones |
 | `backend/app/routers/` | `doc.py`, `commands.py`, `live.py` (the window's socket), `library.py`, `parts.py`, `colours.py`, `place.py`, `picture.py`, `camera.py`, `settings.py`, `shadow.py`, `providers.py`, `chat.py`, `terminal.py`, `agents.py`, `mcp.py`, `system.py`, `manual.py` (the preview's pictures), `exports.py` and `window_store.py` (phones and tablets) |
 | `backend/formblocks_engine.py` | The frozen engine's entry, with `--selfcheck` |

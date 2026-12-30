@@ -39,6 +39,8 @@ def placement_json(model: Model, pid: str) -> dict:
         "hidden": p["hidden"],
         "frozen": bool(p.get("frozen")),
         "glow": p.get("glow", 0),
+        "glow_colour": p.get("glow_colour", ""),
+        "material": p.get("material"),
         "open": p["open"],
         "use": inner is not None,
         "flex": is_name(p["part"]) if inner is None else bool(model.submodel(inner).get("flex")),

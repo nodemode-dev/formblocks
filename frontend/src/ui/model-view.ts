@@ -5,6 +5,7 @@ import { colourTable, onColours } from '../io/lookup';
 import { docStore } from './doc-store';
 import { setText, store, stored } from './dom';
 import { LV } from './live-strings';
+import { environmentSource, materialSource } from './material-source';
 import type { Ghost, Layout, PointerPhase, ViewModule, Viewport, ViewName } from './mounts';
 import { noticeError } from './notice';
 import { runCommand } from './run';
@@ -118,6 +119,8 @@ onShellMounted(({ hosts }) => {
   try {
     view = m.createViewport(host, {
       fetchMesh: (part) => api.mesh(part),
+      surfaces: materialSource,
+      environment: environmentSource,
       colours: () => colourTable().then((t) => t.colours),
       onPick: pick,
       onHover: (id) => { for (const fn of hover) fn(id); },

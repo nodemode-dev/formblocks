@@ -48,7 +48,29 @@ The large swatch in **Colours** is the colour of the next part you place. Click 
 
 Select one or more parts and drag **Glow** in **Details**, from 0 to 100. Each part shines in its own colour, so bricks of several colours become a string of coloured lights. **Glow On or Off** in the right-click menu does it with one press.
 
-The view shows the glow and a soft halo. To see the light fall on the parts and the ground around it, use **Render Image** · see [[Manual-Manuals-Pictures-and-Play]].
+**Glow colour** lets a part shine in another colour than its own. **As the Part** goes back.
+
+The view shows the glow and a soft halo. To see the light fall on the parts and the ground around it, use **Render Image** · see [[Manual-Manuals-Pictures-and-Play]]. How strong all glows are together, and whether they light their neighbours in the view, is set in the Scene workspace · see [[Manual-Lights-and-Cameras]].
+
+## Put wood, stone or metal on a part
+
+1. Select one or more parts.
+2. In **Details**, press **Material**.
+3. Type a word, such as `oak`, `brick` or `gold`, or choose a shelf.
+4. Press a picture. The material is on the parts.
+
+The panel stays open, so you can select other parts and go on.
+
+| Setting | What it does |
+|---|---|
+| **Pattern size** | How large the pattern lies on the part, in studs |
+| **Part colour in it** | Mixes the part's own colour in |
+| **Relief** | How deep the surface looks. Needs Sharper Materials |
+| **Take Off** | Back to the plain colour |
+
+**For close-ups**, press **Sharper Materials...** at the bottom. It is a free download for computers with a graphics card. After that FormBlocks draws your materials sharp and with relief, and you can make your own.
+
+Printed faces keep their print, and building manuals show the parts in their own colours.
 
 ## A calmer palette
 

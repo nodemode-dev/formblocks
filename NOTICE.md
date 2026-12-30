@@ -21,6 +21,7 @@ FormBlocks was made from FormAnything's app template, which is FormCAD's skeleto
 | FormCAD 0.31.0 (nodemode-dev/formCAD): the launcher, the setup scripts and their batch twins, the agents kit (`setup/agents.py`), the check workflow, the engine's entry, core layout and command registry, the root documents | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `formblocks`, `formblocks.bat`, `formblocks_oc_install`, `build_app`, `setup/`, `.github/workflows/ci.yml`, `backend/`, the root `.md` files |
 | FormVis (nodemode-dev/formvis): the design tokens, theme boot, shell, splash and window state | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/`, `src-tauri/` |
 | The family's shared agent dock module, copied unchanged and listed file by file in its `MANIFEST.json` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/dock/` |
+| FormMaterials, the family's shared material library, copied unchanged from FormShot (nodemode-dev/formshot): 2,978 presets, each a recipe and its picture, the engine and routes that draw them, and its window. The presets are recipes written for the Form apps in Patina's recipe language and copy nothing from Patina | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `backend/app/form_presets/`, `backend/app/form_patina.py`, `backend/app/form_patina_routes.py`, `frontend/src/patina/`; its words in other languages from FormShot in `frontend/src/ui/i18n/shared/` |
 
 ### Window (frontend)
 
@@ -91,6 +92,20 @@ The app carries its own `THIRD-PARTY-NOTICES.txt`, written by `setup/notices_ios
 | --- | --- | --- |
 | The FormBlocks icon and mark, drawn by the owner: the six originals as sent, and every size made from them by resampling, nothing redrawn | the owner's own work, Copyright 2026 NodeAgentc, Inc. | `assets/formblocks_icon.png`, `assets/app-icon/`, `src-tauri/icons/`, `frontend/public/favicon.png`, `favicon.ico`, `apple-touch-icon.png`, `mark.png` |
 | A picture of the FormBlocks window with a small model, taken from the running app; the parts in it are drawn from the LDraw Parts Library, by its many authors, from library.ldraw.org, under CC BY 2.0 and CC BY 4.0 | the window: Apache-2.0 like the app; the parts drawn: CC BY 2.0 and CC BY 4.0 | `assets/screenshot.png` |
+
+### Environments
+
+| Work | Licence | Where |
+| --- | --- | --- |
+| 16 photographed environments from Poly Haven (polyhaven.com), at 1,024 by 512 pixels, by the photographers named one by one in `pack.json`, unchanged, with the small picture of each that FormCraft (nodemode-dev/formcraft) made from it; the set is copied from FormCraft | CC0 1.0; the licence and each source page are in `LICENSE.txt` and `pack.json` beside them | `backend/app/data/environments/` |
+
+### Programs downloaded on request, never bundled
+
+| Program | Licence | Where |
+| --- | --- | --- |
+| Patina 1.1.0 by Kim2091 (https://github.com/Kim2091/patina-toolset, commit 57d4a62) | Apache-2.0, with shape formulas by Inigo Quilez under MIT; its `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md` are kept in the install | draws the materials of FormMaterials; its source is downloaded from GitHub into the Form apps' shared cache folder only when the person presses Download FormMaterials, compared with a pinned SHA-256 over the files kept, and run as a separate process. Its Blender worker (GPL-3.0-or-later) and its game-engine asset files are left out and never written to disk |
+| uv 0.11.32 by Astral, with the CPython 3.13 it sets up for Patina (python-build-standalone) | uv: Apache-2.0 OR MIT; CPython: PSF-2.0 | part of the same download; uv is compared with a pinned SHA-256 and checks CPython itself |
+| Patina's Python packages: numpy, scipy, pillow, wgpu (with wgpu-native), rendercanvas, xatlas, pydantic, pydantic-core, annotated-types, typing-extensions, typing-inspection, cffi, pycparser | BSD-3-Clause (numpy, scipy, pycparser), MIT-CMU (pillow), BSD-2-Clause (wgpu, rendercanvas), PSF-2.0 (typing-extensions), MIT-0 (cffi), MIT (the others) | part of the same download, from PyPI, checked by uv against the hashes in Patina's `uv.lock`; Remove FormMaterials deletes all of it |
 
 ### Data fetched by the person, never bundled
 

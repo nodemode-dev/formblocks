@@ -1,4 +1,4 @@
-export interface Placement { id: string; part: string; colour: number; position: number[]; rotation: number[]; matrix: number[]; hidden: boolean; frozen?: boolean; glow?: number; open: boolean; use: boolean; flex?: boolean; submodel: string | null; step: number | null }
+export interface Placement { id: string; part: string; colour: number; position: number[]; rotation: number[]; matrix: number[]; hidden: boolean; frozen?: boolean; glow?: number; glow_colour?: string; material?: { id: string; size: number; tint?: number; depth?: number } | null; open: boolean; use: boolean; flex?: boolean; submodel: string | null; step: number | null }
 export interface StepInfo { number: number; name: string | null; placements: string[]; lines: number }
 export interface SubmodelInfo { key: string; name: string; title: string; main: boolean; uses: number; steps: StepInfo[] }
 export interface Submodel extends SubmodelInfo { placements: Placement[] }

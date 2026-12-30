@@ -6,7 +6,7 @@ export type BackdropKind = Exclude<SceneSettings['background'], 'display'>;
 export interface Backdrop { texture: THREE.CanvasTexture; floor: THREE.Color; dark: boolean }
 
 const HEIGHT = 512;
-const PLAIN: Record<Exclude<BackdropKind, 'sky'>, Array<[number, string]>> = {
+const PLAIN: Record<Exclude<BackdropKind, 'sky' | 'environment'>, Array<[number, string]>> = {
   white: [[0, '#ffffff'], [1, '#ffffff']],
   studio: [[0, '#dfe3e8'], [0.55, '#f1f3f5'], [1, '#c9ced5']],
   dark: [[0, '#0b0c10'], [0.5, '#15171d'], [1, '#090a0d']],
@@ -25,7 +25,11 @@ function duskOf(lights: SceneLight[]): number {
   return warm * (1 - THREE.MathUtils.smoothstep(height, 0.35, 0.75));
 }
 
-function stopsOf(kind: BackdropKind, lights: SceneLight[]): Array<[number, string]> {
+/** The three colours an environment is known by, for the places where its picture is not drawn. */
+export interface Horizon { zenith: THREE.Color; horizon: THREE.Color; ground: THREE.Color }
+
+function stopsOf(kind: BackdropKind, lights: SceneLight[], around: Horizon | null): Array<[number, string]> {
+  if (kind === 'environment') return around ? [[0, `#${around.zenith.getHexString()}`], [0.5, `#${around.horizon.getHexString()}`], [1, `#${around.ground.getHexString()}`]] : PLAIN.studio;
   if (kind !== 'sky') return PLAIN[kind];
   const dusk = Math.round(duskOf(lights) * 20) / 20;
   const mixed = (part: keyof typeof DAY): string => `#${DAY[part].clone().lerp(DUSK[part], dusk).getHexString()}`;
@@ -37,8 +41,8 @@ export class Backdrops {
   private made: Backdrop | null = null;
   private key = '';
 
-  of(kind: BackdropKind, lights: SceneLight[]): Backdrop {
-    const stops = stopsOf(kind, lights);
+  of(kind: BackdropKind, lights: SceneLight[], around: Horizon | null = null): Backdrop {
+    const stops = stopsOf(kind, lights, around);
     const key = JSON.stringify(stops);
     if (this.made && key === this.key) return this.made;
     this.made?.texture.dispose();

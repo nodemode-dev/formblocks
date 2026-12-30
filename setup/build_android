@@ -70,7 +70,7 @@ mkdir -p "$STAGE/wheels" "$STAGE/python"
 "$STAGE/venv/bin/python" setup/android_wheels.py --ndk "$NDK_HOME" --out "$STAGE/wheels"
 
 say "3 of 5: the engine and the window, staged for Chaquopy"
-tar -C backend --exclude='__pycache__' --exclude='*.pyc' --exclude='tests' -cf - app formblocks_android.py | tar -C "$STAGE/python" -xf -
+tar -C backend --exclude='__pycache__' --exclude='*.pyc' --exclude='tests' --exclude='*.pat' -cf - app formblocks_android.py | tar -C "$STAGE/python" -xf -
 mkdir -p "$STAGE/python/formblocks_dist"
 tar -C frontend/dist --exclude='*.map' -cf - . | tar -C "$STAGE/python/formblocks_dist" -xf -
 
