@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## New words are in Chinese first · 0.40.0 (src/ui/i18n/zh-TW.ts, zh-CN.ts)
+
+- The words of issues 51 and 52 are translated into Traditional and Simplified Chinese, the languages of the person who asked. The other 27 tables show them in English until someone adds them; a table that lacks a word falls back by itself.
+
 ## Flexible parts are worked in the view, with one panel beside it · 0.40.0 (issue 52: src/view/flex-edit.ts, src/ui/flex-panel.ts)
 
 - The handles show whenever one flexible part is the whole selection, whether the panel is open or not, since a hose is mostly dragged and seldom typed.
