@@ -10,6 +10,7 @@ cd backend
 set "EXTRA="
 python -c "import winpty" >nul 2>nul && set "EXTRA=--hidden-import winpty --collect-binaries winpty"
 if exist "%ROOT%\backend\app\data" set EXTRA=%EXTRA% --add-data "%ROOT%\backend\app\data;app\data"
+set EXTRA=%EXTRA% --add-data "%ROOT%\backend\app\form_presets;app\form_presets"
 set EXTRA=%EXTRA% --add-data "%ROOT%\backend\app\connect\kinds\*.json;app\connect\kinds" --add-data "%ROOT%\backend\app\connect\*.json;app\connect" --add-data "%ROOT%\backend\app\library\*.json;app\library"
 if exist build\pyinstaller rmdir /s /q build\pyinstaller
 if exist dist-engine rmdir /s /q dist-engine

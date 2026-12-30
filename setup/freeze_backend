@@ -60,6 +60,7 @@ python -c "import winpty" 2>/dev/null && extra+=(--hidden-import winpty --collec
 python -c "import ptyprocess" 2>/dev/null && extra+=(--hidden-import ptyprocess)
 [ -z "${FORMBLOCKS_PYI_ARCH:-}" ] || extra+=(--target-arch "$FORMBLOCKS_PYI_ARCH")
 [ ! -d "$FORMBLOCKS_ROOT/backend/app/data" ] || extra+=(--add-data "$src/backend/app/data${sep}app/data")
+extra+=(--add-data "$src/backend/app/form_presets${sep}app/form_presets")
 while IFS= read -r d; do
   extra+=(--add-data "$src/backend/$d/*.json${sep}$d")
 done < <(find app -name '*.json' ! -path '*/__pycache__/*' -exec dirname {} \; | sort -u)

@@ -67,7 +67,7 @@ app_say "3 of 5: the engine's packages"
 app_say "4 of 5: the engine and the window"
 rm -rf "$STAGE/app"
 mkdir -p "$STAGE/app/formblocks_dist"
-tar -C backend --exclude='__pycache__' --exclude='*.pyc' --exclude='tests' -cf - app formblocks_ios.py | tar -C "$STAGE/app" -xf -
+tar -C backend --exclude='__pycache__' --exclude='*.pyc' --exclude='tests' --exclude='*.pat' -cf - app formblocks_ios.py | tar -C "$STAGE/app" -xf -
 tar -C frontend/dist --exclude='*.map' -cf - . | tar -C "$STAGE/app/formblocks_dist" -xf -
 "$tool" setup/ios_wheels.py compile
 "$tool" setup/notices_ios.py --site "$STAGE/app_packages.iphoneos" --out "$STAGE/app/formblocks_dist/THIRD-PARTY-NOTICES.txt"

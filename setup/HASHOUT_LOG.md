@@ -2,6 +2,11 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The materials and environments go into every build · 0.41.0 (freeze_backend, freeze_backend.bat, build_android, ios)
+
+- `backend/app/form_presets` (28 MB, 2,978 recipes and their pictures) is given to the freeze by name, since PyInstaller sees no import in it; `backend/app/data` was given already and now holds 21 MB of environments. The self check of the frozen engine counts both, so a build without them fails.
+- The phone builds leave the `*.pat` recipes out: nothing there can draw them, and only the pictures are shown.
+
 ## ./formblocks ios · 0.36.0 (ios, ios_wheels.py, ios_embed.sh, notices_ios.py, ../backend/requirements_ios.txt)
 
 - `setup/ios` stages everything under `ios/` (git-ignored: `Frameworks/`, `staged/`, `downloads/`, `*.xcodeproj/`), then XcodeGen writes the project from `ios/project.yml` and Xcode opens. Nothing is signed: the person picks their own team. `--stage-only --prebuilt` runs every step that needs no Mac, so the path but Xcode and the Rust build can be checked on Linux.
