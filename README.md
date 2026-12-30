@@ -182,6 +182,21 @@ The fetch runs only with your consent, given on the library card in the window o
 - **Desktop:** a Tauri 2 shell that starts the engine frozen by PyInstaller beside the window.
 - **Network:** nothing unless you ask. FormBlocks reaches `library.ldraw.org` to fetch the library after your consent, to show the archive's size on the library card, or when you choose Check for an update, and the optional shadow library's address only when you fetch it after its consent. With the Assistant on, your question goes to the provider you chose. It never checks for updates by itself.
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formblocks/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formblocks/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formblocks/score.svg" alt="FormBlocks's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormBlocks compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formblocks](https://formai.tools/benchmarks/formblocks/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
