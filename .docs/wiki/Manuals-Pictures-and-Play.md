@@ -51,7 +51,7 @@ Lights have one measure of brightness: `power` 50 lights a white surface fully a
 
 ## Gotchas
 
-- Render Image, the realistic viewport, lights and shadows were run on a software renderer only; transparent parts stay noisy at 256 samples.
+- Transparent parts stay noisy in Render Image at 256 samples. The checks of each release draw the realistic viewport, lights and shadows with software only.
 - At most four lights cast a shadow in the view at once, a bulb counting as two; two on a touch screen. Render Image has no limit.
 - The FormDesign document was made and exported with FormDesign 0.99.1's own core; FormDesign's window showing it, and an installed FormDesign on macOS and Windows, have not been seen.
 - Callouts in a manual layout go one level deep.
