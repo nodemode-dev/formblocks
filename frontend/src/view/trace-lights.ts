@@ -115,7 +115,7 @@ vec4 floorSeen(vec3 p, vec4 back) {
   vec3 pool = vec3(0.0);
   float seen;
   if (i < 0) {
-    L = rnd() * (uSkyLight + studio) < studio ? sunDir() : cosDir(n);
+    L = rnd() * (uSkyLight + studio) < studio ? sunDir() : skyward(n);
     seen = dot(shadow(from, L, far), vec3(0.333));
   } else {
     aimLight(i, from, L, far);

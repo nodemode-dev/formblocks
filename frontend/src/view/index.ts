@@ -24,6 +24,8 @@ import { groundHit, pickBox, pickRay, type Hit, type ScreenRect } from './pick';
 import { setSmoothShading } from './part-shape';
 import { setPen, setPenScale } from './wide-lines';
 import { ShapeStore } from './shapes';
+import { shareSurfaces } from './surface-hub';
+import { Surfaces, type SurfaceSource } from './surface';
 import { Thumbnails } from './thumbnails';
 import { readInk } from './tokens';
 import { byFinger, nearReach } from './touch-hub';
@@ -52,6 +54,8 @@ const pickMode = (mods: Mods): 'set' | 'add' | 'toggle' => (mods.toggle ? 'toggl
 
 export interface ViewportDeps {
   fetchMesh(part: string): Promise<ArrayBuffer>;
+  surfaces: SurfaceSource;
+  environment(id: string): Promise<ArrayBuffer>;
   colours(): Promise<ViewColour[]>;
   onPick(ids: string[], mode: 'set' | 'add' | 'toggle'): void;
   onHover(id: string | null): void;
@@ -138,7 +142,8 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     scenes.moved();
     invalidate();
   };
-  const model = new ModelScene(shapes, table, materials, ink, touched, tableReady);
+  const surfaces = new Surfaces(deps.surfaces, Math.min(8, renderer.capabilities.getMaxAnisotropy()), invalidate);
+  const model = new ModelScene(shapes, table, materials, ink, touched, tableReady, surfaces);
   const ghost = new Ghost(shapes, table, materials, ink, invalidate, tableReady);
   const thumbs = new Thumbnails((part) => shapes.load(part), table, materials, tableReady);
   scene.add(lights.group, ground.mesh, model.root, ghost.group);
@@ -146,8 +151,12 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   const marks: THREE.Object3D[] = [ghost.group];
   scene.onBeforeRender = (_renderer, _scene, camera) => model.arrange(camera);
   const bounds = new THREE.Box3().copy(EMPTY_PLATE);
-  const scenes = new SceneLights({ renderer, scene, rig: lights, model: model.root, redraw: () => paintBackground() });
+  const scenes = new SceneLights({
+    renderer, scene, rig: lights, model: model.root, surfaces,
+    environment: (id) => deps.environment(id), glowing: (most) => model.glowing(most), redraw: () => paintBackground(),
+  });
   scene.add(scenes.group);
+  model.haloMeets([scenes.stage.mesh]);
   const real = new Realism({ renderer, scene, materials, lights, scenes });
 
   function draw(): void {
@@ -568,6 +577,11 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     } else scene.background = ink.background.clone();
     invalidate();
   };
+  let choosing = false;
+  const markSelected = (): void => {
+    const edges = display.style !== 'shaded';
+    model.setHighlight(choosing && display.highlight === 'tint' ? (edges ? 'outline' : 'off') : display.highlight === 'outline' && !edges ? 'tint' : display.highlight);
+  };
   const setDisplay = (next: ViewDisplay): void => {
     display = { ...next };
     paintBackground();
@@ -576,7 +590,7 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
     materials.setLook(display.style !== 'wireframe', display.style === 'xray' ? 0.28 : 1);
     model.setWire(display.style === 'wireframe');
     lights.preset(display.style === 'flat' ? 'flat' : display.lighting, (display.brightness ?? 100) / 100);
-    model.setHighlight(display.highlight === 'outline' && !edges ? 'tint' : display.highlight);
+    markSelected();
     setEdgeInk(EDGE_INK[display.edges] ?? null);
     setPen((display.edge_width ?? 100) / 100);
     model.setWideLines((display.edge_width ?? 100) > 100);
@@ -657,6 +671,12 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
   });
 
   shareSceneLights(scenes);
+  shareSurfaces({
+    load: (id) => surfaces.load(id),
+    forget: (id) => { surfaces.forget(id); model.reskin(); scenes.refresh(); },
+    preview: (was, next) => { surfaces.of(was).lie(next); invalidate(); },
+    choosing: (on) => { choosing = on; markSelected(); },
+  });
   shareFrameGuide(guide);
 
   let shownPath: string | null | undefined;

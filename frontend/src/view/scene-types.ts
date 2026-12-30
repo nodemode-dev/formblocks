@@ -43,8 +43,22 @@ export interface SceneSettings {
   ambient: number;
   exposure: number;
   shadows: 'off' | 'low' | 'medium' | 'high';
-  background: 'display' | 'studio' | 'sky' | 'dark' | 'white';
+  background: 'display' | 'studio' | 'sky' | 'dark' | 'white' | 'environment';
   lights: boolean;
+  /** The photographed place whose light falls on the model, or nothing for the studio. */
+  environment: string;
+  environment_turn: number;
+  environment_light: number;
+  /** none, plain, checker, or a material's id. */
+  floor: string;
+  floor_colour: string;
+  floor_second: string;
+  floor_gloss: number;
+  floor_size: number;
+  glow: number;
+  halo: number;
+  halo_size: number;
+  glow_light: number;
 }
 
 export interface SceneState { lights: SceneLight[]; cameras: SceneCamera[]; settings: SceneSettings }

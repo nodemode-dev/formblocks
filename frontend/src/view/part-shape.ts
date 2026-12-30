@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import type { ColourTable } from './colours';
 import { FINISH, finishAttribute } from './finish';
-import { GLOW, glowAttribute } from './glow';
+import { GLOW, INK, glowAttribute, inkAttribute } from './glow';
 import type { PartMeshData } from './mesh-format';
 import { smoothNormals } from './smooth-normals';
+import { MADE } from './surface';
 
 const BUCKETS = 4;
 const LIVE = new Set<PartShape>();
@@ -47,19 +48,24 @@ export class PartShape {
     this.shadedSmooth = on;
   }
 
-  faces(colour: number, table: ColourTable, own = 0): THREE.BufferGeometry {
+  /** With `made` the faces in the part's own colour take a material: they are marked for it and never see-through; printed ones stay as they are. */
+  faces(colour: number, table: ColourTable, own = 0, ink = '', made = false): THREE.BufferGeometry {
     const { colours, twoSided, triangles } = this.mesh;
     const rgba = new Float32Array(triangles * 12);
+    const marks = made ? new Uint8Array(triangles * 3) : null;
     const buckets: number[][] = Array.from({ length: BUCKETS }, () => []);
     for (let t = 0; t < triangles; t++) {
       const c = table.faceOf(colours[t] ?? 16, colour);
+      const takes = made && (colours[t] ?? 16) === 16;
+      const alpha = takes ? 1 : c.a;
       for (let o = t * 12; o < t * 12 + 12; o += 4) {
         rgba[o] = c.r;
         rgba[o + 1] = c.g;
         rgba[o + 2] = c.b;
-        rgba[o + 3] = c.a;
+        rgba[o + 3] = alpha;
       }
-      const bucket = (c.a < 1 ? 2 : 0) + (twoSided[t] ? 1 : 0);
+      if (takes) marks?.fill(1, t * 3, t * 3 + 3);
+      const bucket = (alpha < 1 ? 2 : 0) + (twoSided[t] ? 1 : 0);
       buckets[bucket]?.push(t);
     }
     const index = triangles * 3 > 65535 ? new Uint32Array(triangles * 3) : new Uint16Array(triangles * 3);
@@ -82,6 +88,9 @@ export class PartShape {
     if (finish) geometry.setAttribute(FINISH, finish);
     const glow = glowAttribute(colours, triangles, colour, table, own);
     if (glow) geometry.setAttribute(GLOW, glow);
+    const inked = own ? inkAttribute(ink, triangles) : null;
+    if (inked) geometry.setAttribute(INK, inked);
+    if (marks) geometry.setAttribute(MADE, new THREE.BufferAttribute(marks, 1));
     geometry.boundingBox = this.box.clone();
     geometry.boundingSphere = this.box.getBoundingSphere(new THREE.Sphere());
     return geometry;

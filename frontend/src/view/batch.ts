@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { ColourTable } from './colours';
-import { FACE_TINT, FADE, LINE_TINT, type FaceSet, type Materials } from './materials';
+import { FACE_TINT, FADE, LINE_TINT, type FaceSet, type Materials, type Skin } from './materials';
 import type { PartShape } from './part-shape';
+import { SEED, seedOf, type Surface } from './surface';
 import { wideMesh } from './wide-lines';
 
 const FIRST = 8;
@@ -18,8 +19,12 @@ export interface SharedGeometry {
   optional: THREE.InstancedBufferGeometry | null;
 }
 
-export function sharedGeometry(shape: PartShape, colour: number, table: ColourTable, glow = 0): SharedGeometry {
-  return { faces: shape.faces(colour, table, glow), lines: shape.hasLines ? shape.lines(colour, table) : null, optional: shape.optionalLines(colour, table) };
+/** How a part looks beside its colour; parts that look alike are drawn together. */
+export interface Finish { glow: number; ink: string; surface: Surface | null }
+export const PLASTIC: Finish = { glow: 0, ink: '', surface: null };
+
+export function sharedGeometry(shape: PartShape, colour: number, table: ColourTable, finish: Finish): SharedGeometry {
+  return { faces: shape.faces(colour, table, finish.glow, finish.ink, finish.surface !== null), lines: shape.hasLines ? shape.lines(colour, table) : null, optional: shape.optionalLines(colour, table) };
 }
 
 function alike<G extends THREE.BufferGeometry>(from: G, to: G): G {
@@ -58,6 +63,8 @@ export class Batch {
   private mask: THREE.InstancedMesh | null = null;
   private fades = new Float32Array(0);
   private fadeAttr: THREE.InstancedBufferAttribute | null = null;
+  private seeds = new Float32Array(0);
+  private seedAttr: THREE.InstancedBufferAttribute | null = null;
 
   constructor(
     readonly part: string,
@@ -67,15 +74,23 @@ export class Batch {
     private readonly faceSet: FaceSet,
     private readonly lineMaterial: THREE.Material,
     readonly look: BatchLook | null = null,
-    readonly glow = 0,
+    readonly finish: Finish = PLASTIC,
   ) {
     if (look) this.fades = new Float32Array(FIRST).fill(1);
+    if (finish.surface) this.seeds = new Float32Array(FIRST);
+  }
+
+  get glow(): number { return this.finish.glow; }
+
+  private skin(): Skin {
+    return this.finish.surface ? this.materials.skinOf(this.finish.surface) : this.materials;
   }
 
   add(owner: string, matrix: THREE.Matrix4, face: Tint, line: Tint, seen = 1): number {
     if (this.count === this.capacity) this.grow();
     const slot = this.count++;
     this.owners[slot] = owner;
+    this.setSeed(slot, seedOf(owner));
     this.write(slot, matrix, face, line);
     this.setFade(slot, seen);
     this.sync();
@@ -89,6 +104,16 @@ export class Batch {
     this.fadeAttr.addUpdateRange(slot, 1);
     this.fadeAttr.needsUpdate = true;
   }
+
+  private setSeed(slot: number, seed: number): void {
+    if (!this.finish.surface || this.seeds[slot] === Math.fround(seed)) return;
+    this.seeds[slot] = seed;
+    if (!this.seedAttr) return;
+    this.seedAttr.addUpdateRange(slot, 1);
+    this.seedAttr.needsUpdate = true;
+  }
+
+  seedAt(slot: number): number { return this.seeds[slot] ?? 0; }
 
   /** Where this batch is drawn among the see-through ones: its depth first, then its faces, then its edges. */
   setOrder(first: number): void {
@@ -127,6 +152,7 @@ export class Batch {
       this.faceTints.copyWithin(slot * 4, last * 4, last * 4 + 4);
       this.lineTints.copyWithin(slot * 4, last * 4, last * 4 + 4);
       this.setFade(slot, this.fades[last] ?? 1);
+      this.setSeed(slot, this.seeds[last] ?? 0);
       this.mark(slot);
     }
     this.owners.length = this.count;
@@ -220,6 +246,7 @@ export class Batch {
     this.faceTints = grow(this.faceTints, 4);
     this.lineTints = grow(this.lineTints, 4);
     if (this.look) this.fades = grow(this.fades, 1);
+    if (this.finish.surface) this.seeds = grow(this.seeds, 1);
     if (this.shape) this.rebind();
   }
 
@@ -228,12 +255,14 @@ export class Batch {
     if (!shape) return;
     this.drop();
     if (this.look) { this.buildLook(this.look); return; }
-    const faces = new THREE.InstancedMesh(shape.faces(this.colour, table, this.glow), this.materials.faceList(this.faceSet), this.capacity);
+    const { glow, ink, surface } = this.finish;
+    const ghost = this.faceSet === this.materials.ghostFaces;
+    const set = !surface ? this.faceSet : ghost ? this.skin().ghostFaces : this.skin().faces;
+    const faces = new THREE.InstancedMesh(shape.faces(this.colour, table, glow, ink, surface !== null), this.materials.faceList(set), this.capacity);
     faces.frustumCulled = false;
     faces.matrixAutoUpdate = false;
     this.faces = faces;
     this.parent.add(faces);
-    const ghost = this.faceSet === this.materials.ghostFaces;
     const optional = shape.optionalLines(this.colour, table);
     const sets: Array<[THREE.BufferGeometry | null, THREE.Material]> = [
       [shape.hasLines ? shape.lines(this.colour, table) : null, this.lineMaterial],
@@ -261,7 +290,7 @@ export class Batch {
       return made;
     };
     this.mask = mesh(m.maskFaces);
-    this.faces = fading ? mesh(m.fadeFaces) : null;
+    this.faces = fading ? mesh(this.skin().fadeFaces) : null;
     const sets: Array<[THREE.InstancedBufferGeometry | null, THREE.Material]> = [
       [look.geometry.lines, fading ? m.fadeLines : m.outlineLines],
       [look.geometry.optional, fading ? m.fadeOptional : m.outlineOptional],
@@ -282,12 +311,14 @@ export class Batch {
     if (this.look) this.fadeAttr = new THREE.InstancedBufferAttribute(this.fades, 1).setUsage(THREE.DynamicDrawUsage);
     this.faceAttr = new THREE.InstancedBufferAttribute(this.faceTints, 4);
     this.lineAttr = new THREE.InstancedBufferAttribute(this.lineTints, 4);
+    if (this.finish.surface) this.seedAttr = new THREE.InstancedBufferAttribute(this.seeds, 1).setUsage(THREE.DynamicDrawUsage);
     for (const attr of [this.matrixAttr, this.faceAttr, this.lineAttr]) attr.setUsage(THREE.DynamicDrawUsage);
     for (const mesh of [this.mask, this.faces]) {
       if (!mesh) continue;
       mesh.instanceMatrix = this.matrixAttr;
       mesh.geometry.setAttribute(FACE_TINT, this.faceAttr);
       if (this.fadeAttr) mesh.geometry.setAttribute(FADE, this.fadeAttr);
+      if (this.seedAttr) mesh.geometry.setAttribute(SEED, this.seedAttr);
     }
     for (const lines of [...this.lines, ...this.strips]) {
       lines.geometry.setAttribute('instanceMatrix', this.matrixAttr);
@@ -309,6 +340,6 @@ export class Batch {
     this.faces = null;
     this.lines = [];
     this.strips = [];
-    this.matrixAttr =this.faceAttr = this.lineAttr = this.fadeAttr = null;
+    this.matrixAttr = this.faceAttr = this.lineAttr = this.fadeAttr = this.seedAttr = null;
   }
 }

@@ -9,7 +9,9 @@ import { aimOf } from './named-views';
 import type { PartShape } from './part-shape';
 import type { ViewName } from './doc-types';
 import { smoothNormals } from './smooth-normals';
+import { shine } from './glow';
 import type { SceneLights } from './scene-lights';
+import { SURFACE_GLSL, TraceSurfaces, traceStage } from './trace-surfaces';
 import { LIGHT_GLSL, traceLook, type LensPose } from './trace-lights';
 import type { SceneInk } from './tokens';
 
@@ -61,7 +63,9 @@ function normalsOf(shape: PartShape, smooth: boolean): Float32Array {
   return n;
 }
 
-interface Gathered { input: TraceInput; mats: Float32Array; box: THREE.Box3; glows: boolean }
+const MAT_TEXELS = 3;
+
+interface Gathered { input: TraceInput; mats: Float32Array; box: THREE.Box3; glows: boolean; surfaces: TraceSurfaces }
 
 function gather(host: TraceHost): Gathered {
   const { model, table } = host;
@@ -72,6 +76,10 @@ function gather(host: TraceHost): Gathered {
   const positions = new Float32Array(total * 9);
   const normals = new Float32Array(total * 9);
   const materials = new Uint32Array(total);
+  const places = new Uint32Array(total);
+  const surfaces = new TraceSurfaces();
+  const strength = shine.glow.value;
+  const ink = new THREE.Color();
   const ids = new Map<string, number>();
   const mats: number[] = [];
   let glows = false;
@@ -87,23 +95,32 @@ function gather(host: TraceHost): Gathered {
     const { positions: pos, colours, triangles } = shape.mesh;
     const nrm = normalsOf(shape, smooth);
     const local = new Uint32Array(triangles);
+    const { surface, ink: inked } = batch.finish;
+    const live = surface?.material.live ? surface : null;
+    if (inked) ink.set(inked);
+    if (live?.material.shines) glows = true;
     for (let t = 0; t < triangles; t++) {
       const code = colours[t] ?? 16;
+      const worn = live && code === 16 ? surfaces.idOf(live) : 0;
       const c = table.faceOf(code, batch.colour);
       const f = table.finishOf(code, batch.colour);
-      const glow = Math.max(batch.glow, table.glowOf(code, batch.colour));
+      const alpha = surface && code === 16 ? 1 : c.a;
+      const glow = Math.max(batch.glow, table.glowOf(code, batch.colour)) * strength;
       if (glow) glows = true;
-      const key = `${c.r},${c.g},${c.b},${c.a},${f},${glow}`;
+      const hue = inked ? ink : worn && live ? live.material.hue : c;
+      const key = `${c.r},${c.g},${c.b},${alpha},${f},${glow},${inked},${worn}`;
       let id = ids.get(key);
       if (id === undefined) {
         id = ids.size;
         ids.set(key, id);
-        mats.push(c.r, c.g, c.b, c.a, f, glow / Math.max(c.r, c.g, c.b, 0.35), 0, 0);
+        const k = glow / Math.max(hue.r, hue.g, hue.b, 0.35);
+        mats.push(c.r, c.g, c.b, alpha, f, worn, 0, 0, hue.r * k, hue.g * k, hue.b * k, worn && !inked ? glow : 0);
       }
       local[t] = id;
     }
     for (let slot = 0; slot < batch.count; slot++) {
       batch.matrixAt(slot, m).premultiply(root);
+      const place = live ? surfaces.stand(m, batch.seedAt(slot)) : 0;
       nm.getNormalMatrix(m);
       for (let t = 0; t < triangles; t++) {
         for (let k = 0; k < 3; k++) {
@@ -119,6 +136,7 @@ function gather(host: TraceHost): Gathered {
           normals[at * 9 + k * 3 + 2] = v.z;
         }
         materials[at] = local[t] as number;
+        places[at] = place;
         at++;
       }
     }
@@ -126,7 +144,7 @@ function gather(host: TraceHost): Gathered {
   const matRows = Math.max(1, Math.ceil(mats.length / 4 / TEX_W));
   const matData = new Float32Array(matRows * TEX_W * 4);
   matData.set(mats);
-  return { input: { positions, normals, materials }, mats: matData, box, glows };
+  return { input: { positions, normals, materials, places }, mats: matData, box, glows, surfaces };
 }
 
 function build(input: TraceInput, signal?: AbortSignal): Promise<TraceData> {
@@ -151,7 +169,7 @@ function build(input: TraceInput, signal?: AbortSignal): Promise<TraceData> {
       worker.terminate();
       try { resolve(buildTrace(input)); } catch (err) { reject(err); }
     };
-    worker.postMessage(input, [input.positions.buffer, input.normals.buffer, input.materials.buffer]);
+    worker.postMessage(input, [input.positions.buffer, input.normals.buffer, input.materials.buffer, input.places.buffer]);
   });
 }
 
@@ -341,14 +359,20 @@ bool trace(vec3 o, vec3 d, float tmax, bool any) {
   }
   return hitTri >= 0;
 }
+vec4 matOf(int tri, out float finish, out int surf) {
+  int id = int(fetch(uTris, tri * 6).w) * ${MAT_TEXELS};
+  vec4 more = fetch(uMats, id + 1);
+  finish = more.x;
+  surf = int(more.y);
+  return fetch(uMats, id);
+}
 vec4 matOf(int tri, out float finish) {
-  int id = int(fetch(uTris, tri * 6).w);
-  finish = fetch(uMats, id * 2 + 1).x;
-  return fetch(uMats, id * 2);
+  int surf;
+  return matOf(tri, finish, surf);
 }
 vec3 glowOf(int tri) {
-  int id = int(fetch(uTris, tri * 6).w);
-  return fetch(uMats, id * 2).rgb * fetch(uMats, id * 2 + 1).y * ${GLOW_LIGHT.toFixed(1)};
+  int id = int(fetch(uTris, tri * 6).w) * ${MAT_TEXELS};
+  return fetch(uMats, id + 2).rgb * ${GLOW_LIGHT.toFixed(1)};
 }
 vec3 tintOf(vec4 m) { return mix(vec3(1.0), m.rgb, clamp(m.a * 1.6, 0.0, 0.95)); }
 vec3 shadow(vec3 o, vec3 L, float far) {
@@ -373,6 +397,7 @@ float floorAt(vec3 o, vec3 d) {
 }
 uniform float uLens;
 uniform float uFocus;
+${SURFACE_GLSL}
 ${LIGHT_GLSL}
 uniform float uGlows;
 vec4 floorShine(vec3 p, vec4 seen) {
@@ -408,6 +433,7 @@ void main() {
   vec3 haze = vec3(0.0);
   bool done = false;
   int diffuse = 0;
+  float odds = 0.0;
   for (int i = 0; i < 24; i++) {
     bool hit = trace(o, d, 1e30, false);
     float tf = floorAt(o, d);
@@ -420,7 +446,9 @@ void main() {
       hitTri = keptTri;
       hitUv = keptUv;
     }
-    if (tf < hitT) {
+    bool stage = uStage > 0.5 && tf < hitT;
+    bool gone = stage && rnd() < stageFade(o + d * tf);
+    if (tf < hitT && !stage) {
       vec3 p = o + d * tf;
       vec3 n = vec3(0.0, 1.0, 0.0);
       if (i == 0 && uLightCount > 0) {
@@ -431,7 +459,7 @@ void main() {
       if (i == 0) {
         float sunW = dot(uSun, vec3(0.333));
         float skyW = uEnvScale * 2.4;
-        vec3 L = rnd() < sunW / max(sunW + skyW, 1e-4) ? sunDir() : cosDir(n);
+        vec3 L = rnd() < sunW / max(sunW + skyW, 1e-4) ? sunDir() : skyward(n);
         float k = uCatch * (1.0 - dot(shadow(p + n * uEps, L), vec3(0.333)));
         sampleOut = floorShine(p, vec4(back.rgb * (1.0 - k), back.a + (1.0 - back.a) * k));
         done = true;
@@ -443,45 +471,74 @@ void main() {
       through *= uFloorAlbedo;
       d = cosDir(n);
       o = p + n * uEps;
+      odds = 0.0;
       diffuse++;
-    } else if (!hit) {
-      if (i == 0) { sampleOut = back; done = true; break; }
-      radiance += through * fbEnv(d) * uEnvScale;
+    } else if ((!hit && !stage) || gone) {
+      if (i == 0) { sampleOut = uAroundShown > 0.5 ? vec4(fbNeutral(aroundFrom(uFlatView.x > 0.0 ? normalize(mat3(uCamWorld) * vec3(ndc * uFlatView, -1.0)) : d)), 1.0) : back; done = true; break; }
+      radiance += through * aroundFrom(d) * (uAround > 0.5 && odds > 0.0 ? odds / (odds + oddsOf(d)) : 1.0);
       break;
     } else {
-      vec3 p = o + d * hitT;
-      int tri = hitTri;
-      vec2 bc = hitUv;
-      vec3 v0 = fetch(uTris, tri * 6).xyz;
-      vec3 ng = normalize(cross(fetch(uTris, tri * 6 + 1).xyz - v0, fetch(uTris, tri * 6 + 2).xyz - v0));
-      vec3 n = normalize(fetch(uTris, tri * 6 + 3).xyz * (1.0 - bc.x - bc.y) + fetch(uTris, tri * 6 + 4).xyz * bc.x + fetch(uTris, tri * 6 + 5).xyz * bc.y);
-      if (dot(ng, d) > 0.0) ng = -ng;
-      if (dot(n, ng) < 0.0) n = -n;
-      float finish;
-      vec4 m = matOf(tri, finish);
+      vec3 p = o + d * (stage ? tf : hitT);
       vec3 v = -d;
+      vec3 ng = vec3(0.0, 1.0, 0.0);
+      vec3 n = ng;
+      vec4 m = vec4(1.0);
+      float f = 0.0;
+      float rough = 0.25;
+      float metal = 0.0;
+      if (stage) {
+        Skin k = stageSkin(p);
+        m.rgb = k.base;
+        rough = k.rough;
+        metal = k.metal;
+        n = dot(k.n, v) > 0.02 ? k.n : n;
+        radiance += through * k.base * k.shine * ${GLOW_LIGHT.toFixed(1)};
+      } else {
+        int tri = hitTri;
+        vec2 bc = hitUv;
+        vec4 first = fetch(uTris, tri * 6);
+        vec4 second = fetch(uTris, tri * 6 + 1);
+        ng = normalize(cross(second.xyz - first.xyz, fetch(uTris, tri * 6 + 2).xyz - first.xyz));
+        n = normalize(fetch(uTris, tri * 6 + 3).xyz * (1.0 - bc.x - bc.y) + fetch(uTris, tri * 6 + 4).xyz * bc.x + fetch(uTris, tri * 6 + 5).xyz * bc.y);
+        float side = dot(n, ng) < 0.0 ? -1.0 : 1.0;
+        float finish;
+        int surf;
+        m = matOf(tri, finish, surf);
+        f = floor(finish + 0.5);
+        if (f == 1.0) { rough = 0.06; metal = 1.0; }
+        else if (f == 2.0) { rough = 0.3; metal = 0.9; }
+        else if (f == 3.0) { rough = 0.5; metal = 0.85; }
+        else if (f == 4.0) { rough = 0.3; metal = 0.45; }
+        else if (f == 5.0) { rough = 0.8; }
+        float textured = surf > 0 ? fetch(uMats, int(first.w) * ${MAT_TEXELS} + 2).w : 0.0;
+        if (uGlows > 0.5 && textured <= 0.0) radiance += through * glowOf(tri);
+        if (surf > 0) {
+          Skin k = wear(surf, int(second.w), p, n, m.rgb);
+          k.shine = max(k.shine, textured / max(max(k.base.r, max(k.base.g, k.base.b)), 0.35));
+          m.rgb = k.base;
+          rough = k.rough;
+          metal = k.metal;
+          f = 0.0;
+          radiance += through * k.base * k.shine * ${GLOW_LIGHT.toFixed(1)};
+          if (dot(k.n, v) * dot(n, v) > 0.0) n = k.n;
+        }
+        n *= side;
+        if (dot(ng, d) > 0.0) { ng = -ng; n = -n; }
+      }
       float nv = max(dot(n, v), 1e-4);
-      if (uGlows > 0.5) radiance += through * glowOf(tri);
       if (m.a < 1.0) {
         float R = schlick(vec3(0.04), nv).r;
         R = 2.0 * R / (1.0 + R);
         if (rnd() < R) {
           d = reflect(d, n);
           o = p + ng * uEps;
+          odds = 0.0;
         } else {
           through *= tintOf(m);
           o = p + d * uEps;
         }
         continue;
       }
-      float f = floor(finish + 0.5);
-      float rough = 0.25;
-      float metal = 0.0;
-      if (f == 1.0) { rough = 0.06; metal = 1.0; }
-      else if (f == 2.0) { rough = 0.3; metal = 0.9; }
-      else if (f == 3.0) { rough = 0.5; metal = 0.85; }
-      else if (f == 4.0) { rough = 0.3; metal = 0.45; }
-      else if (f == 5.0) { rough = 0.8; }
       float a = max(rough * rough, 0.002);
       vec3 f0 = mix(vec3(f == 5.0 ? 0.03 : 0.04), m.rgb, metal);
       vec3 albedo = m.rgb * (1.0 - metal);
@@ -501,6 +558,27 @@ void main() {
       if (uLightCount > 0) radiance += through * lightsAt(p, n, ng, v, nv, albedo, f0, a);
       vec3 Fv = schlick(f0, nv);
       float ps = metal > 0.99 ? 1.0 : clamp(max(Fv.r, max(Fv.g, Fv.b)), 0.08, 0.92);
+      if (uAround > 0.5) {
+        float found;
+        vec3 A = pickAround(found);
+        float na = dot(n, A);
+        if (na > 0.0 && dot(ng, A) > 0.0 && found > 0.0) {
+          vec3 from = p + ng * uEps;
+          float tg = floorAt(from, A);
+          float open = tg >= 1e29 ? 1.0 : uStage > 0.5 ? stageFade(from + A * tg) : 0.0;
+          vec3 T = open > 0.0 ? shadow(from, A) * open : vec3(0.0);
+          if (dot(T, vec3(1.0)) > 0.0) {
+            vec3 h = normalize(v + A);
+            float nh = max(dot(n, h), 1e-4);
+            float vh = max(dot(v, h), 1e-4);
+            vec3 F = schlick(f0, vh);
+            float D = ggxD(nh, a);
+            vec3 spec = F * D * g1(na, a) * g1(nv, a) / (4.0 * na * nv);
+            float same = ps * D * nh / (4.0 * vh) + (1.0 - ps) * na / PI;
+            radiance += through * T * aroundExact(A) * (albedo * (1.0 - F) / PI + spec) * na / (found + same);
+          }
+        }
+      }
       if (rnd() < ps) {
         vec3 h = ggxHalf(n, a);
         vec3 nd = reflect(d, h);
@@ -515,6 +593,8 @@ void main() {
         through *= albedo * (1.0 - Fv) / (1.0 - ps);
         diffuse++;
       }
+      vec3 hb = normalize(v + d);
+      odds = ps * ggxD(max(dot(n, hb), 1e-4), a) * max(dot(n, hb), 1e-4) / (4.0 * max(dot(v, hb), 1e-4)) + (1.0 - ps) * max(dot(n, d), 0.0) / PI;
       o = p + (dot(d, ng) >= 0.0 ? ng : -ng) * uEps;
     }
     if (diffuse > ${BOUNCES}) break;
@@ -590,7 +670,7 @@ async function run(host: TraceHost, spec: TraceSpec, progress: (p: TraceProgress
   if (!renderer.capabilities.isWebGL2) throw new Error('Render Image needs WebGL 2.');
   if (signal?.aborted) throw new TraceCancelled();
   progress({ done: 0, of: samples });
-  await host.model.ready();
+  await Promise.all([host.model.ready(), host.scenes?.ready()]);
   const gathered = gather(host);
   const camera = cameraFor(host, spec, gathered.box.isEmpty() ? new THREE.Box3(new THREE.Vector3(-320, 0, -320), new THREE.Vector3(320, 8, 320)) : gathered.box);
   const sun = sunFrom(camera, new THREE.Vector3());
@@ -615,12 +695,15 @@ async function run(host: TraceHost, spec: TraceSpec, progress: (p: TraceProgress
   const sphere = gathered.box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), radius) : gathered.box.getBoundingSphere(new THREE.Sphere());
   const sharp = spec.pose ? eye.distanceTo(new THREE.Vector3().fromArray(spec.pose.target)) : eye.distanceTo(sphere.center);
   const look = traceLook(host.scenes, skyIntensity, sphere, spec.pose ?? null, camera, sharp);
+  const stage = traceStage(host.scenes, host.lights.flat, { ground: spec.ground && spec.background === 'scene', shown: spec.background === 'scene' }, sphere, camera, gathered.surfaces);
+  const worn = gathered.surfaces.textures();
   const uniforms: Record<string, THREE.IUniform> = {
-    ...look.uniforms,
+    ...look.uniforms, ...stage.uniforms, ...worn.uniforms,
     uTris: { value: tris }, uNodes: { value: nodes }, uMats: { value: mats }, uPrev: { value: null }, uBack: { value: back.texture },
     uInvProj: { value: camera.projectionMatrixInverse.clone() }, uCamWorld: { value: camera.matrixWorld.clone() },
     uSize: { value: new THREE.Vector2(W, H) }, uFrame: { value: 0 },
-    uSunDir: { value: sun }, uSunCos: { value: Math.cos(sunCone) }, uSun: { value: new THREE.Vector3(key, key * 0.97, key * 0.92) },
+    uSunDir: { value: stage.sun?.dir ?? sun }, uSunCos: { value: stage.sun?.cos ?? Math.cos(sunCone) },
+    uSun: { value: stage.sun ? new THREE.Vector3(stage.sun.light.r, stage.sun.light.g, stage.sun.light.b) : stage.around ? new THREE.Vector3() : new THREE.Vector3(key, key * 0.97, key * 0.92) },
     uEnvScale: { value: skyIntensity * ENV_PER_SKY },
     uFloorY: { value: gathered.box.isEmpty() ? 0 : gathered.box.min.y }, uFloorOn: { value: spec.ground ? 1 : 0 }, uFloorAlbedo: { value: 0.45 }, uCatch: { value: 0.55 },
     uGlows: { value: gathered.glows ? 1 : 0 },
@@ -688,6 +771,8 @@ async function run(host: TraceHost, spec: TraceSpec, progress: (p: TraceProgress
     renderer.setRenderTarget(null);
     renderer.setClearColor(clearColour, clearAlpha);
     look.dispose();
+    stage.dispose();
+    worn.dispose();
     for (const t of [nodes, tris, mats]) t.dispose();
     for (const t of [...sums, back, out]) t.dispose();
     traceMat.dispose();

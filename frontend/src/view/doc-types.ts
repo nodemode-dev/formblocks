@@ -1,3 +1,5 @@
+import type { SurfaceSpec } from './surface';
+
 export interface ViewPlacement {
   id: string;
   part: string;
@@ -7,6 +9,8 @@ export interface ViewPlacement {
   hidden: boolean;
   frozen?: boolean;
   glow?: number;
+  glow_colour?: string;
+  material?: SurfaceSpec | null;
   use?: boolean;
   submodel: string | null;
   step: number | null;

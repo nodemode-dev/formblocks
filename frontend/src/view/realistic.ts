@@ -3,7 +3,10 @@ import { ENV_PER_SKY, NEUTRAL_GLSL, SUN_PER_KEY, studioEnvironment } from './env
 import { FINISH } from './finish';
 import { glowReal } from './glow';
 import type { Rig } from './lights';
-import { FACE_TINT, fadeGlsl, type Materials } from './materials';
+import type { Surround } from './environment';
+import { FACE_TINT, fadeGlsl, kindOf, type FaceKind, type Materials } from './materials';
+import type { StageFloor } from './stage-floor';
+import { surfaceGlsl } from './surface';
 
 export type RealQuality = 'low' | 'medium' | 'high';
 
@@ -24,7 +27,7 @@ else if (fbF == 4.0) { roughnessFactor = 0.3; metalnessFactor = 0.45; }
 else if (fbF == 5.0) { roughnessFactor = 0.85; metalnessFactor = 0.0; }
 `;
 
-function twin(from: THREE.MeshPhongMaterial, clear: boolean, fading: boolean): THREE.MeshPhysicalMaterial {
+function twin(from: THREE.MeshPhongMaterial, { clear, fading, surface }: FaceKind): THREE.MeshPhysicalMaterial {
   const m = new THREE.MeshPhysicalMaterial({
     vertexColors: true, side: from.side, roughness: clear ? 0.06 : 0.28, metalness: 0, ior: 1.5, specularIntensity: 1,
     polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
@@ -39,9 +42,10 @@ function twin(from: THREE.MeshPhongMaterial, clear: boolean, fading: boolean): T
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n${FINISH_GLSL}`);
     if (fading) fadeGlsl(shader);
     glowReal(shader);
+    if (surface) surfaceGlsl(shader, surface, true);
   };
   m.colorWrite = from.colorWrite;
-  m.customProgramCacheKey = () => (fading ? 'fb-real-fade' : 'fb-real');
+  m.customProgramCacheKey = () => `fb-real${fading ? '-fade' : ''}${surface ? '-made' : ''}`;
   return m;
 }
 
@@ -144,7 +148,7 @@ export interface RealHost {
   scene: THREE.Scene;
   materials: Materials;
   lights: Rig;
-  scenes?: { readonly active: boolean };
+  scenes?: { readonly active: boolean; readonly surround: Surround; readonly stage: StageFloor };
 }
 
 export class Realism {
@@ -165,14 +169,6 @@ export class Realism {
   private readonly dir = new THREE.Vector3();
 
   constructor(private readonly host: RealHost) {
-    const { materials } = host;
-    for (const set of [materials.faces, materials.ghostFaces, materials.fadeFaces, materials.maskFaces]) {
-      const fading = set === materials.fadeFaces || set === materials.maskFaces;
-      for (const m of [set.solid, set.solidTwo, set.clear, set.clearTwo]) {
-        const clear = fading ? m === set.clear || m === set.clearTwo : m.transparent;
-        this.twins.set(m, twin(m, clear, fading));
-      }
-    }
     this.composite = quad(compositeFragment, {
       tColor: { value: null }, tDepth: { value: null }, tAo: { value: null }, invProj: { value: new THREE.Matrix4() }, aoTexel: { value: new THREE.Vector2() }, strength: { value: 0.85 },
     });
@@ -183,6 +179,21 @@ export class Realism {
     this.catcher.rotation.x = -Math.PI / 2;
     this.catcher.receiveShadow = true;
     this.catcher.name = 'realistic-floor';
+  }
+
+  /** The realistic match of a face material, made when it is first drawn and gone when the material is. */
+  private twinOf(m: THREE.Material): THREE.MeshPhysicalMaterial | null {
+    const had = this.twins.get(m);
+    if (had) return had;
+    const kind = kindOf(m);
+    if (!kind || !(m instanceof THREE.MeshPhongMaterial)) return null;
+    const made = twin(m, kind);
+    this.twins.set(m, made);
+    m.addEventListener('dispose', () => {
+      made.dispose();
+      this.twins.delete(m);
+    });
+    return made;
   }
 
   set(on: boolean, quality: RealQuality): void {
@@ -216,10 +227,17 @@ export class Realism {
     renderer.shadowMap.type = THREE.PCFShadowMap;
     const environment = scene.environment;
     const envIntensity = scene.environmentIntensity;
-    scene.environment = studioEnvironment(renderer);
-    scene.environmentIntensity = restoreLights.ambient;
+    const scenes = this.host.scenes;
+    const around = this.host.lights.surrounded ? scenes?.surround : undefined;
+    scene.environment = around?.reflections(renderer) ?? studioEnvironment(renderer);
+    scene.environmentIntensity = around ? around.bright : restoreLights.ambient;
+    scene.environmentRotation.set(0, around ? around.turn : 0, 0);
     this.swap(scene);
-    if (!this.host.scenes?.active) scene.add(this.catcher);
+    const stage = scenes?.stage.mesh.visible ? scenes.stage : null;
+    const plainStage = stage?.enrich();
+    const sky = scenes?.surround.mesh.visible ? scenes.surround.mesh : null;
+    if (sky) sky.visible = false;
+    if (!scenes?.active && !stage) scene.add(this.catcher);
     const background = scene.background;
     const clearColour = renderer.getClearColor(new THREE.Color());
     const clearAlpha = renderer.getClearAlpha();
@@ -233,6 +251,8 @@ export class Realism {
       renderer.setClearColor(clearColour, clearAlpha);
       scene.remove(this.catcher);
       this.unswap();
+      plainStage?.();
+      if (sky) sky.visible = true;
       scene.environment = environment;
       scene.environmentIntensity = envIntensity;
       renderer.shadowMap.enabled = shadows;
@@ -262,7 +282,9 @@ export class Realism {
     renderer.setRenderTarget(null);
     renderer.setViewport(x, y, w, h);
     this.back.background = scene.background;
+    if (sky) this.back.add(sky);
     renderer.render(this.back, camera);
+    if (sky) scene.add(sky);
     this.back.background = null;
     const autoClear = renderer.autoClear;
     renderer.autoClear = false;
@@ -331,7 +353,7 @@ export class Realism {
     const keyIntensity = key.intensity;
     const ambient = (sky?.intensity ?? 1.7) * ENV_PER_SKY;
     for (const [light] of others) light.intensity = 0;
-    key.intensity = keyIntensity * SUN_PER_KEY;
+    key.intensity = keyIntensity * (lights.surrounded ? 1 : SUN_PER_KEY);
     this.box.getBoundingSphere(this.sphere);
     const r = Math.max(this.sphere.radius, 20);
     this.dir.copy(key.position).sub(key.target.position).normalize();
@@ -379,9 +401,9 @@ export class Realism {
       if (!mesh.isMesh) return;
       const was = mesh.material;
       const list = Array.isArray(was) ? was : [was];
-      if (!list.some((m) => this.twins.has(m))) return;
+      if (!list.some((m) => kindOf(m))) return;
       const next = list.map((m) => {
-        const t = this.twins.get(m);
+        const t = this.twinOf(m);
         if (!t) return m;
         if (t.transparent !== m.transparent) t.needsUpdate = true;
         t.transparent = m.transparent;
