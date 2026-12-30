@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Backdrops, tileBackdrop, type Backdrop } from './backdrop';
+import { Beams } from './beams';
 import type { Rig } from './lights';
 import { setEdgeLight } from './materials';
 import { FLOOR_ALBEDO, floorAlbedo, SceneFloor } from './scene-floor';
@@ -46,7 +47,7 @@ function intensityFor(l: SceneLight, power: number): number {
 /** The light a preview draws: the fields given over the light as it stands, its brightness worked out again when only its strength or its kind changed. */
 export function drafted(was: SceneLight | undefined, change: LightDraft): SceneLight | null {
   if (!was && (!change.kind || !change.scene)) return null;
-  const base: SceneLight = was ?? { name: change.name, kind: 'point', position: [], target: [], intensity: 0, power: 50, colour: '#FFFFFF', angle: 45, enabled: true, shadow: true, softness: 0.5, range: 0, scene: { position: [], target: [] } };
+  const base: SceneLight = was ?? { name: change.name, kind: 'point', position: [], target: [], intensity: 0, power: 50, colour: '#FFFFFF', angle: 45, enabled: true, shadow: true, softness: 0.5, range: 0, beam: 0, scene: { position: [], target: [] } };
   const next: SceneLight = { ...base, ...change, scene: { ...base.scene, ...change.scene } };
   if (change.intensity !== undefined) return next;
   if (change.power !== undefined || (change.kind !== undefined && change.kind !== was?.kind) || !was) next.intensity = intensityFor(next, next.power);
@@ -72,6 +73,7 @@ export class SceneLights {
   private readonly floor = new SceneFloor();
   private readonly lamps = new Map<string, Lamp>();
   private readonly backdrops = new Backdrops();
+  private readonly beams = new Beams();
   private readonly watchers = new Set<() => void>();
   private state: SceneState = { lights: [], cameras: [], settings: PLAIN_SETTINGS };
   private drafts = new Map<string, LightDraft>();
@@ -92,7 +94,7 @@ export class SceneLights {
     softShadows();
     this.group.name = 'scene-lights';
     this.group.visible = false;
-    this.group.add(this.floor.mesh);
+    this.group.add(this.floor.mesh, this.beams.group);
     this.most = coarse() ? MOST_TOUCH : MOST;
     this.told = { most: this.most, casting: [], plain: [] };
   }
@@ -165,6 +167,7 @@ export class SceneLights {
       const studio: [number, number] = !rig.key.visible ? [-1, -1] : look.depth ? [0, -1] : [suns, suns + 1];
       this.floor.place({ sphere: this.sphere, y: box.min.y, ambient: sky, studio,back: this.backColour(), albedo: this.floorAlbedo(), clear: look.clear === true, depth: look.depth === true });
     }
+    this.beams.stand(look.floor === false ? -Infinity : box.min.y);
     const { enabled, type } = renderer.shadowMap;
     renderer.shadowMap.enabled = casts || enabled;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -200,6 +203,7 @@ export class SceneLights {
     for (const lamp of this.lamps.values()) this.drop(lamp);
     this.lamps.clear();
     this.floor.dispose();
+    this.beams.dispose();
     this.backdrops.dispose();
     this.watchers.clear();
     this.group.removeFromParent();
@@ -231,6 +235,7 @@ export class SceneLights {
       const lamp = this.lamps.get(l.name);
       if (lamp) lamp.intensity = lampOf(l).strength * k;
     }
+    this.beams.set(plain ? [] : this.lights, k);
   }
 
   private build(): void {

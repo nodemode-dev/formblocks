@@ -50,6 +50,8 @@ export const SC = {
     cone: 'Cone width',
     softness: 'Softness',
     shadow: 'Shadow',
+    beam: 'Beam in the air',
+    beamNote: 'Shows the light\'s cone, as in mist. In Render Image, parts throw shadows through it.',
     reach: 'Reach',
     noShadow: 'Too many lights cast shadows at once, so this one shines without.',
     shadowsOff: 'Shadows are off for the whole scene.',

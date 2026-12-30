@@ -2,6 +2,13 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## A spot's cone can show in the air · 0.40.0 (issue 51: beams.ts, scene-lights.ts, trace-lights.ts, path-trace.ts)
+
+- `beam` belongs to the light, not to the scene, so one lamp can cut through mist while the others stay clear. 0 draws nothing at all, which is what every older file has.
+- The view draws a cone and walks through it in twenty steps with a jittered start, which hides the steps without a second pass. It ends at the floor and at parts in front of it, but parts throw no shadow through it there; Render Image shares the same two functions and does cast them.
+- With the eye in the cone the near side cannot be drawn, so the far side is, without the depth test. The cone is held inside the camera's far limit in the vertex shader; without that a long beam ended in a hard disc.
+- Render Image takes one place on the camera's ray for each sample and asks for its shadow once. `hazeOn` runs between the hit and its shading, so the hit is put back after it.
+
 ## Edge lines of any thickness · 0.40.0 (issue 51: wide-lines.ts, batch.ts, materials.ts, model-scene.ts, picture.ts, doc-types.ts, index.ts)
 
 - WebGL draws a line one pixel wide whatever width it is given, so thicker edges are strips: four corners a segment, spread on the screen in the vertex shader. They carry the same instance matrices, tints and fades as the thin lines, which is why a selection or a playing part needs nothing of its own.

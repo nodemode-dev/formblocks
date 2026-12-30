@@ -405,11 +405,21 @@ void main() {
   vec3 through = vec3(1.0);
   vec3 radiance = vec3(0.0);
   vec4 sampleOut = vec4(0.0);
+  vec3 haze = vec3(0.0);
   bool done = false;
   int diffuse = 0;
   for (int i = 0; i < 24; i++) {
     bool hit = trace(o, d, 1e30, false);
     float tf = floorAt(o, d);
+    if (i == 0 && uBeamCount > 0) {
+      float keptT = hitT;
+      int keptTri = hitTri;
+      vec2 keptUv = hitUv;
+      haze = hazeOn(o, d, min(hit ? hitT : 1e30, tf));
+      hitT = keptT;
+      hitTri = keptTri;
+      hitUv = keptUv;
+    }
     if (tf < hitT) {
       vec3 p = o + d * tf;
       vec3 n = vec3(0.0, 1.0, 0.0);
@@ -515,6 +525,7 @@ void main() {
     }
   }
   if (!done) sampleOut = vec4(fbNeutral(min(radiance, vec3(32.0))), 1.0);
+  sampleOut = vec4(sampleOut.rgb + haze, sampleOut.a + (1.0 - sampleOut.a) * min(max(haze.r, max(haze.g, haze.b)), 1.0));
   if (any(isnan(sampleOut)) || any(isinf(sampleOut))) sampleOut = back;
   fragOut = prev + sampleOut;
 }

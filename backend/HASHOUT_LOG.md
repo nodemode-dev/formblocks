@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A light keeps how much its beam shows · 0.40.0 (issue 51: app/doc/lights.py, app/cmd/commands/lights.py)
+
+- `beam` is one more field of the `LIGHTX` line and is written only when it is not 0, so files without beams stay byte for byte what they were, and an older version reads past it.
+
 ## Exports are the size other programs work at, and shaded as the view is · 0.40.0 (issue 51: app/doc/export.py, app/doc/facets.py, app/cmd/commands/export.py)
 
 - The issue measured 2500 times too small for `.glb` and `.obj` and 2.5 times for `.stl`. Both are the same finding: 0.0004 m and 0.4 mm to the LDU, against one unit to the LDU in the files it was compared with. `size` is `scene` or `real`, and scene is the first choice for `.glb` and `.obj`.
