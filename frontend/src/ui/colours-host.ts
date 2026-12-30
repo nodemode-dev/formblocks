@@ -4,6 +4,7 @@ import { colourOf, colourTable, onColours } from '../io/lookup';
 import { currentColour, onCurrentColour, setCurrentColour } from './current-colour';
 import { docStore } from './doc-store';
 import { q, setText } from './dom';
+import { exportColours, importColours } from './favourites-file';
 import type { PaletteModule } from './mounts';
 import { notice, noticeError } from './notice';
 import { runCommand } from './run';
@@ -49,6 +50,7 @@ onShellMounted(({ hosts }) => {
       get: (path) => api.get(path),
       onChoose: chooseColour,
       onStar: (code) => { void runCommand('colours.favourite', { colour: code }); },
+      favourites: { exportFile: () => { void exportColours(); }, importFile: () => { void importColours(); } },
     });
     palette.setCurrent(currentColour());
     onCurrentColour((code) => palette.setCurrent(code));

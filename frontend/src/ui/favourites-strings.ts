@@ -20,4 +20,18 @@ export const FS = {
   newFolders: 'new folders',
   cmdExport: { title: 'Export Favourites...', summary: 'Save your favourite parts and their folders to a small JSON file, to keep as a backup or to take to another computer.' },
   cmdImport: { title: 'Import Favourites...', summary: 'Add the favourite parts from a favourites file to yours, keeping its folders and listing no part twice.' },
+  colours: {
+    filter: 'Favourite colours',
+    exportTitle: 'Export Favourite Colours',
+    importTitle: 'Import Favourite Colours',
+    exportNote: 'Type the full path of the file to write on this computer, ending in .json. It holds your favourite colours in their order, and nothing else.',
+    importNote: 'Type the full path of a colour favourites file on this computer. Its colours are added after yours, and one you already have stays where it is.',
+    exportPlaceholder: '/home/you/formblocks-colours.json',
+    importPlaceholder: '/home/you/formblocks-colours.json',
+    suggested: 'formblocks-colours.json',
+    exported: 'Exported your favourite colours ({n}) to {name}.',
+    imported: 'Imported colours from {name}: {added} new, {already} already there.',
+    cmdExport: { title: 'Export Favourite Colours...', summary: 'Save your favourite colours to a small JSON file, to keep as a backup or to take to another computer.' },
+    cmdImport: { title: 'Import Favourite Colours...', summary: 'Add the colours from a colour favourites file to yours, listing no colour twice.' },
+  },
 };

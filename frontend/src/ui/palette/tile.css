@@ -9,6 +9,11 @@
 
 .pp-root[data-size="small"] { --pp-thumb: var(--thumb-sm); }
 .pp-root[data-size="large"] { --pp-thumb: var(--thumb-lg); }
+.pp-root[data-names="off"] { --pp-tile-h: calc(var(--pp-pad) * 2 + var(--pp-thumb) + var(--line-w) * 2); }
+.pp-root[data-names="off"] .pp-num,
+.pp-root[data-names="off"] .pp-desc,
+.pp-root[data-buttons="off"] .pp-tile-btn { display: none; }
+.pp-root[data-names="off"] .pp-tile { grid-template-rows: var(--pp-thumb); }
 
 .pp-probe {
   position: absolute;

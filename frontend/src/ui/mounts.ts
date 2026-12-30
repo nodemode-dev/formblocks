@@ -58,7 +58,7 @@ export interface PartsPaletteDeps {
 
 export interface PartsPalette { refresh(): void; focusSearch(): void; dispose(): void }
 
-export interface ColourPaletteDeps { get(path: string): Promise<unknown>; onChoose(code: number): void; onStar(code: number): void }
+export interface ColourPaletteDeps { get(path: string): Promise<unknown>; onChoose(code: number): void; onStar(code: number): void; favourites?: { exportFile(): void; importFile(): void } }
 
 export interface ColourPalette { setCurrent(code: number): void; setUsed(codes: number[]): void; setFavourites(codes: number[]): void; dispose(): void }
 

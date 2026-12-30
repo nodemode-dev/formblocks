@@ -1,6 +1,6 @@
 import { notice, noticeError } from '../notice';
 import { setAttr, setClass, setHidden } from '../dom';
-import { openRowMenu, type RowAction } from '../row-menu';
+import { openRowMenu, patchRowMenu, type RowAction } from '../row-menu';
 import { CategoryList } from './category-list';
 import { createHead, fillHead, type Row } from './folder-head';
 import { askFolderName } from './folder-name';
@@ -95,8 +95,39 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
       void loadCategories();
       requery('top');
     },
+    undo: () => { prefs.undo(); },
+    shows: (from) => {
+      const r = from.getBoundingClientRect();
+      openRowMenu(showActions(from), { x: r.right, y: r.bottom, end: true }, from, WORDS.parts.shows);
+    },
     size: (size) => setSize(size),
   });
+
+  function showActions(from: HTMLButtonElement): RowAction[] {
+    const now = prefs.shows();
+    const flip = (key: 'buttons' | 'names') => (): void => {
+      prefs.setShow(key, !prefs.shows()[key]);
+      patchRowMenu(from, () => showActions(from));
+    };
+    return [
+      { id: 'buttons', label: WORDS.parts.showButtons, icon: 'eyeOff', hint: WORDS.parts.showButtonsHint, on: now.buttons, stays: true, run: flip('buttons') },
+      { id: 'names', label: WORDS.parts.showNames, icon: 'rename', hint: WORDS.parts.showNamesHint, on: now.names, stays: true, run: flip('names') },
+    ];
+  }
+
+  function paintShows(): void {
+    const now = prefs.shows();
+    const names = now.names ? 'on' : 'off';
+    root.dataset.buttons = now.buttons ? 'on' : 'off';
+    if (root.dataset.names === names) return;
+    root.dataset.names = names;
+    measure();
+  }
+
+  function paintUndo(): void {
+    const last = prefs.undoable();
+    bar.setUndo(last ? WORDS.parts.undoWhat[last.what](last.name) : null);
+  }
   const cats = new CategoryList({
     open: (name) => openCategory(name),
     star: (name) => prefs.toggleCategoryStar(name),
@@ -471,6 +502,8 @@ export function createPartsPalette(host: HTMLElement, deps: PartsDeps): PartsPal
   });
 
   prefs.on((changed, saved) => {
+    if (changed.has('show')) paintShows();
+    if (changed.has('undo')) paintUndo();
     grid.refill();
     const pref = LIST_PREF[list];
     if (saved) {

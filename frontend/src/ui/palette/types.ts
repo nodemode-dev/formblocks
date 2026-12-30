@@ -14,6 +14,7 @@ export interface ColourDeps {
   get(path: string): Promise<any>;
   onChoose(code: number): void;
   onStar(code: number): void;
+  favourites?: { exportFile(): void; importFile(): void };
 }
 
 export interface ColourPalette { setCurrent(code: number): void; setUsed(codes: number[]): void; setFavourites(codes: number[]): void; dispose(): void }
