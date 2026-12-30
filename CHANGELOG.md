@@ -1,5 +1,43 @@
 # Changelog
 
+## v0.40.0 · 2026-12-30
+
+The fortieth version is about things that bend and move: hoses, bands and chains, linkages that close, and parts that move by keys. It also gives you more say over the pages of a manual, and over what an export looks like in another program. Asked for in issues 51 and 52.
+
+Added
+
+- **Flexible Parts** (Alt+F): smooth and ribbed hoses, flexible axles, strings, ropes, rubber bands, flat belts and an outline of your own. Drag their points and handles in the view. An end let go over a pin hole or a stud joins there. Tension, twist, hanging and a length to keep are in the panel.
+- **Chains and treads** round the wheels you select, crossed belts, and a roller on the other side. The number of links is always whole and the loop always closes; the slack hangs. The links are ordinary parts, so the parts list counts them.
+- **Repeat a Part** along a curve.
+- **Align Hinges** (Alt+L): click the loose end of a linkage and the connector it should meet, and the hinges and pins between them turn until it does.
+- **Movement** in Animate: record how parts move and turn, key by key, for stop motion, gears, linkages and machines. Drag the keys on the timeline, or type how far parts move and turn. The model goes back to how it was.
+- **Parts by hand on a manual's page:** move, outline or hide single parts for one step, or show only some, on a submodel's pages as well. Draw your own arrows, or take over the automatic ones and change each.
+- Every step of a manual turns and tilts by itself, a page can hold 1 to 6 steps whatever the others hold, and the lines in its pictures have a thickness.
+- **Beam in the air** for a spot light. In Render Image, parts throw shadows through it.
+- **Line thickness** of the edge lines, 100% to 800%, in the Display panel and in Preferences.
+- A `.io` or `.zip` with an LDraw model in it opens, unless it has a password.
+- The parts palette can hide the buttons, and the numbers and names, of its pictures, and has an **Undo** for hiding parts and favourites.
+- Favourite colours fill as many rows as they need, and can be exported and imported.
+- On a touch screen, the Steps tab has buttons that move a step or part up and down and that add to or take from the selection.
+- For agents: `flex.*`, `part.hinge_align`, `anim.record_*`, `anim.move_key`, `manual.part_*`, `manual.arrow_*`, `manual.page_steps`, `colours.favourites_export` and `colours.favourites_import`.
+
+Changed
+
+- **Export Model** asks for the kind, the size and quads first. `.glb` and `.obj` files now start at 20 units for a brick, not at its true size in metres, which was so small that other programs bevelled and rendered it badly. Choose **Real** for the size of before. `.stl` stays in millimetres.
+- An `.obj` has smoothing groups and quads, and corners are shared, so curves look round and faces can be bevelled.
+- The arrow keys turn a part while you hold it or drag it out of the palette. Once it is placed they nudge, as before.
+
+Fixed
+
+- The orthographic view no longer cuts off what is close to the lower edge.
+
+Good to know
+
+- A flexible part does not follow when the parts it joins are moved, and one gear does not turn another by itself.
+- The new words are in English, Traditional Chinese and Simplified Chinese. The other languages show them in English for now.
+- Linux on 64-bit ARM, such as Debian on an ARM computer, is now among the systems FormBlocks is to be built for. No such build has been made or tried yet.
+- Checked in Chrome on Linux with a small parts library made for the purpose, not on a real graphics card, a Mac, Windows, or a phone or tablet.
+
 ## v0.39.1 · 2026-12-25
 
 A version of repairs: your files, your parts library and your undo history are safer, parts of your own work at once, and large models answer quickly again.

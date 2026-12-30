@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.39.1" src="https://img.shields.io/badge/version-0.39.1-eef0f4?style=flat-square">
+  <img alt="version 0.40.0" src="https://img.shields.io/badge/version-0.40.0-eef0f4?style=flat-square">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python and FastAPI" src="https://img.shields.io/badge/Python-FastAPI-009688?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.39.1" src="https://img.shields.io/badge/status-Live%20--%20v0.39.1-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.40.0" src="https://img.shields.io/badge/status-Live%20--%20v0.40.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -91,6 +91,7 @@ How to do a thing, in short pages: the [user manual](.docs/wiki/User-Manual.md).
 - **Parts library:** choose a library folder you already have or fetch the official one after you agree; search as you type, favourites, Recent with pinned parts, your own order of categories, and a moved part number that follows to its new one.
 - **Placing:** the ghost and its stud marks, seating on studs including across a gap, clips on bars, hinge halves on each other, ball joints, turntables, pins and axles in beams, squaring up a part a few degrees off, the join tool with connection points and a preview, plates with a clip, handle or hinge finger on studs, and an overlap check judged on the parts' real shapes that keeps apart parts that nest by design.
 - **Building in bulk:** Build Tools (Shift+B) repeats the selection in a row, a grid or a ring, stacks it, chains a part by its own connectors into staircases and curling hinge chains, lays staggered walls, and finds floating parts, each previewed as ghosts first.
+- **Flexible parts:** hoses, ropes, rubber bands, belts, chains and treads (Alt+F) along points or round wheels you drag in the view, with tension, slack and a whole number of links; and Align Hinges (Alt+L), which closes a linkage by turning its joints.
 - **Play Build:** Shift+P plays your build as an animation in 15 styles, from parts raining down and an exploded view closing up to macro close-ups and the manual as a flipbook, with a scrubber, speed, length, a hold at the end and loop; record it as WebM.
 - **The Animate workspace:** a timeline of clips from 26 types and your own, each with its parts, length, waits, direction and a cut, fade or overlap; camera moves and camera paths you draw in the view or record; nine presets and your own, shared as one file; video as WebM of the view, as MP4 at a size you choose when ffmpeg is installed, or as pictures.
 - **The Scene workspace:** eight ready-made lightings, bulbs, spots and suns you drag in the view and aim at a part, soft shadows, backgrounds such as a sky, and cameras with a lens, tilt, picture shape and blur, for the view, pictures, videos and Render Image alike.
@@ -108,7 +109,7 @@ How to do a thing, in short pages: the [user manual](.docs/wiki/User-Manual.md).
 
 ### Not yet
 
-Gears and flexible parts; a limit on how far a hinge or a beam turns (a ball in a friction socket has one since 0.15.0); a small picture on each row of the model tree; sound in videos, and an MP4 without ffmpeg. Not proven: the iPhone and iPad app has never been compiled. [`docs/MANUAL.md`](docs/MANUAL.md#what-does-not-work-yet) keeps the full list.
+Gears that turn one another; a limit on how far a hinge or a beam turns (a ball in a friction socket has one since 0.15.0); a small picture on each row of the model tree; sound in videos, and an MP4 without ffmpeg. Not proven: the iPhone and iPad app has never been compiled. [`docs/MANUAL.md`](docs/MANUAL.md#what-does-not-work-yet) keeps the full list.
 
 ### Formats
 
@@ -119,7 +120,7 @@ Gears and flexible parts; a limit on how far a hinge or a beam turns (a ball in 
 - **Videos:** WebM of the view; MP4 with ffmpeg; or every frame as PNG
 - **Manuals:** a web page that prints, and with FormDesign `.fdes` and PDF
 - **Presets and workspaces:** one `.json` file each to share
-- **3D export:** GLB (submodels, colours as materials, cameras and lights, real size in metres), OBJ with its MTL, and STL in millimetres for printing
+- **3D export:** GLB (submodels, colours as materials, cameras and lights), OBJ with its MTL, smoothing groups and quads, and STL in millimetres for printing; at a size for 3D programs or the real size
 - **FormShot:** Send to FormShot (Ctrl+Shift+E) hands the model to FormShot through the Form apps' GoF folder and opens it there, and Keep in Sync sends every change
 
 ## Built for agents
