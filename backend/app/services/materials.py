@@ -15,7 +15,7 @@ from app.doc import surface
 DATA = Path(__file__).resolve().parent.parent / "data"
 MAPS = 1024
 WORDS_MAX = 12
-UNKNOWN = ["a0a0a0", 1.0]
+UNKNOWN = ["a0a0a0", 1.0, 0, 0.55, 0.02]
 YOURS = "Yours"
 
 
@@ -41,7 +41,13 @@ def _looks() -> dict[str, list]:
 def look_of(identity: str) -> tuple[str, float, bool]:
     """What the pictures say about a preset: its average colour, how much brighter it is than its picture, and whether it is metal."""
     found = _looks().get(identity.partition("/")[2], UNKNOWN)
-    return "#" + found[0].upper(), found[1], len(found) > 2
+    return "#" + found[0].upper(), found[1], bool(found[2])
+
+
+def body_of(identity: str) -> tuple[float, float]:
+    """What a preset's recipe says about its surface: how rough it is, and its relief over the size of a tile."""
+    found = _looks().get(identity.partition("/")[2], UNKNOWN)
+    return found[3], found[4]
 
 
 def yours() -> list[dict]:

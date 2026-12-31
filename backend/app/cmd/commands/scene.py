@@ -40,7 +40,7 @@ def get(doc) -> dict:
 
 @command("scene.environments", "Environments", "List the photographed places a model can stand in: id, name, kind (studio, nature, sunset, night, indoor or city) and who took it. scene.set takes the id as environment.", read_only=True)
 def every_environment(doc) -> dict:
-    return {"environments": list(environments.listed())}
+    return {"environments": [{k: v for k, v in e.items() if k != "level"} for e in environments.listed()]}
 
 
 @command(
@@ -60,7 +60,7 @@ def every_environment(doc) -> dict:
         Param("floor", "string", "What the model stands on: none, plain, checker, or a material's id from material.list, such as form/basket_parquet_oak.", False, 90),
         Param("floor_colour", "string", "The colour of a plain floor and of the first squares of a checker, as #RRGGBB.", False, 7),
         Param("floor_second", "string", "The colour of a checker's other squares, as #RRGGBB.", False, 7),
-        Param("floor_gloss", "number", "How shiny a plain or checker floor is, 0 to 100 percent; Render Image mirrors the model in a shiny one.", False),
+        Param("floor_gloss", "number", "How shiny a plain or checker floor is, 0 to 100 percent; from about 50 on it mirrors the model, in the view and in Render Image.", False),
         Param("floor_size", "number", "How large one square of a checker or one tile of a material floor is, in LDU.", False),
         Param("glow", "number", "How strongly all glowing parts shine, 0 to 400 percent.", False),
         Param("halo", "number", "How strong the soft shine round glowing parts is, 0 to 400 percent.", False),

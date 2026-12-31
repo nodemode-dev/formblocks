@@ -2,6 +2,18 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A material is sharpened here, and an environment is one large picture · 0.42.0 (app/services/sharpen.py, app/data/sharpen/, app/services/environments.py, app/routers/materials.py, app/data/material_looks.json, app/cmd/commands/export.py, app/manual/)
+
+- The presets' pictures have just under 200 pixels to a tile, so a close-up was soft unless FormMaterials was there. Larger pictures of 2,978 presets would be hundreds of megabytes. A 2.4 MB network that makes any of them four times as large weighs less than twenty of them.
+- It runs in numpy, about 2 to 3 seconds a material on two cores, so it needs no graphics card, no new package and works on the phone builds. Each picture is made once and kept in the data folder's `sharp/`, 60 at most, the least used going first.
+- The picture is wrapped at its edges before it is enlarged, else every tile had a seam.
+- The relief is read from how light the enlarged picture is, before the grain is added: with the grain in it, brushed copper came out as leather. A picture with little contrast is not stretched beyond a floor for the same reason.
+- The two published weight sets are averaged: the plain one smoothed cloth and stone away, the other left compression noise in.
+- How rough and how deep each preset is comes from its recipe, read once into `material_looks.json`.
+- An environment is a WebP picture of 8,192 by 4,096 pixels with a small lossless picture of how many stops each place is brighter. As `.hdr` files the same would be about 100 MB each. All 16 take 10 MB, half of what the 1K `.hdr` files took.
+- A manual shows materials on its pages, not in the parts box: the box is what the brick is looked for by.
+- `scene.environments` leaves `level` out; it is the window's number for reading the file.
+
 ## Materials are a name on a placement · 0.41.0 (issue 51: app/doc/surface.py, app/services/materials.py, app/routers/materials.py, app/cmd/commands/material.py, app/data/material_looks.json)
 
 - The library is the family's FormMaterials, taken over byte for byte from FormShot, where FormSurface, FormSculpt and FormCraft have it too: `form_patina.py`, `form_patina_routes.py` and `form_presets/`. A change goes into every app or none. What FormBlocks needs of its own stands beside it in `services/materials.py`.
