@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FloorMirror, MIRROR, mirrorGlsl } from './floor-mirror';
 import type { SceneSettings } from './scene-types';
 import { MADE, surfaceGlsl, type Surface } from './surface';
 
@@ -31,18 +32,24 @@ float fbChecker(vec2 p) {
 
 interface Shader { vertexShader: string; fragmentShader: string; uniforms: Record<string, THREE.IUniform> }
 
-function floorGlsl(shader: Shader): void {
-  Object.assign(shader.uniforms, LOOK);
+function floorGlsl(shader: Shader, worn: boolean, real: boolean): void {
+  Object.assign(shader.uniforms, LOOK, MIRROR);
+  const mirror = mirrorGlsl(worn ? 'clamp(fbPack.g, 0.04, 1.0)' : 'fbMirrorRough');
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nvarying vec2 vFbFloor;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFbFloor = position.xz;');
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>\n${FADE_GLSL}\nvec3 fbOwn;\nfloat fbShine;`)
+    .replace('#include <common>', `#include <common>\n${FADE_GLSL}${mirror.head}\nvec3 fbOwn;\nfloat fbShine;`)
     .replace('#include <color_fragment>', `diffuseColor.rgb = mix(fbFirst, fbSecond, fbChecked * fbChecker(vFbFloor / fbSquare));
 fbOwn = diffuseColor.rgb;
 fbShine = 0.0;
 #include <color_fragment>`)
-    .replace('#include <opaque_fragment>', `diffuseColor.a = 1.0 - smoothstep(fbSpan.z, fbSpan.w, distance(vFbFloor, fbSpan.xy));
+    .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+material.specularColor = vec3(fbPolish(roughnessFactor));
+material.specularColorBlended = mix(material.specularColor, diffuseColor.rgb, metalnessFactor);`)
+    .replace('#include <opaque_fragment>', `${mirror.read}
+outgoingLight = outgoingLight${real ? ' - reflectedLight.indirectSpecular * fbSeen.a' : ' * (1.0 - fbShareOf * fbSeen.a)'} + fbSeen.rgb * fbShareOf;
+diffuseColor.a = 1.0 - smoothstep(fbSpan.z, fbSpan.w, distance(vFbFloor, fbSpan.xy));
 #include <opaque_fragment>`);
 }
 
@@ -52,7 +59,7 @@ function blended<M extends THREE.Material>(m: M, surface: Surface | null, real: 
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
   });
   m.onBeforeCompile = (shader) => {
-    floorGlsl(shader);
+    floorGlsl(shader, surface !== null, real);
     if (surface) {
       surfaceGlsl(shader, surface, real);
       shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n#define vColor vec4(fbOwn, 1.0)');
@@ -70,6 +77,7 @@ export class StageFloor {
   private plain = this.phong(null);
   private rich: THREE.MeshPhysicalMaterial | null = null;
   private gloss = 0.3;
+  private readonly mirror = new FloorMirror();
 
   constructor() {
     const geometry = new THREE.BufferGeometry();
@@ -97,6 +105,7 @@ export class StageFloor {
     LOOK.fbSquare.value = s.floor_size;
     LOOK.fbChecked.value = s.floor === 'checker' ? 1 : 0;
     this.gloss = s.floor_gloss / 100;
+    if (s.floor === 'none') this.mirror.release();
     if (surface !== this.surface) {
       this.surface = surface;
       this.plain.dispose();
@@ -121,6 +130,12 @@ export class StageFloor {
     this.mesh.geometry.getAttribute('position').needsUpdate = true;
   }
 
+  /** Has the mirrored picture ready for the frame that is drawn next, when the floor is shiny enough to show one. */
+  reflect(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, shown: ReadonlySet<THREE.Object3D>, hidden: readonly THREE.Object3D[], rect: { x: number; y: number; w: number; h: number }): () => void {
+    const rough = this.surface ? this.surface.material.rough : roughOf(this.gloss);
+    return this.mirror.draw(renderer, scene, camera, this.corners[1] ?? 0, rough, shown, hidden, rect);
+  }
+
   /** The realistic view draws it with a material that takes reflections of the surroundings; answers what puts the plain one back. */
   enrich(): () => void {
     this.rich ??= blended(new THREE.MeshPhysicalMaterial({ roughness: roughOf(this.gloss), metalness: 0 }), this.surface, true);
@@ -132,6 +147,7 @@ export class StageFloor {
     this.mesh.geometry.dispose();
     this.plain.dispose();
     this.rich?.dispose();
+    this.mirror.release();
   }
 }
 

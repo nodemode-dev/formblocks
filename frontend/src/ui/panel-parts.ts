@@ -74,7 +74,7 @@ export function panelRow(label: string, control: HTMLElement | { node: HTMLEleme
     setText(note, t);
     setHidden(note, !t);
   };
-  setText(name, label);
+  setText(name, inner.dataset.unit ? `${label} (${inner.dataset.unit})` : label);
   setNote(o.note ?? '');
   return { node, setLabel: (t) => setText(name, t), setNote };
 }
@@ -142,7 +142,9 @@ export interface SliderOptions {
 export function sliderField(o: SliderOptions): Control<number> {
   const step = o.step ?? 1;
   const places = Math.max(0, (String(step).split('.')[1] ?? '').length);
-  const node = el(`<div class="ui-pp-slider"><input class="ui-pp-range" type="range" aria-label="${escapeHtml(o.label)}"><span class="ui-pp-num"><input class="ui-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${escapeHtml(fill(T.value, { label: o.label }))}"><span class="ui-pp-unit" aria-hidden="true">${escapeHtml(o.unit ?? '')}</span></span></div>`);
+  const worded = (o.unit ?? '').length > 5;
+  const node = el(`<div class="ui-pp-slider"><input class="ui-pp-range" type="range" aria-label="${escapeHtml(o.label)}"><span class="ui-pp-num"><input class="ui-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${escapeHtml(fill(T.value, { label: o.label }))}"><span class="ui-pp-unit" aria-hidden="true">${escapeHtml(worded ? '' : o.unit ?? '')}</span></span></div>`);
+  if (worded) node.dataset.unit = o.unit;
   const range = q<HTMLInputElement>(node, '.ui-pp-range');
   const field = q<HTMLInputElement>(node, '.ui-input');
   range.min = String(o.min);

@@ -28,7 +28,7 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true,
+    sourcemap: process.env.FORMBLOCKS_MAPS === '1',
     target: 'es2022',
   },
 });

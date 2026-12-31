@@ -2,6 +2,21 @@
 
 Why the 3D view is the way it is. Newest entry first.
 
+## The floor mirrors the model · 0.42.0 (floor-mirror.ts, stage-floor.ts, scene-lights.ts, realistic.ts, picture.ts, path-trace.ts, trace-surfaces.ts)
+
+- The model is drawn once more from below the floor, at half the view's resolution (a third where a finger points), and only when the floor is shiny enough to show it. A matt floor costs nothing.
+- The mirrored camera is turned left to right as well as upside down. Without that every face would turn its back and all materials would need a second form.
+- The mirrored picture has only the model, with its outline in the alpha. Around it the floor keeps the light it had, so no light is counted twice.
+- A shiny floor first gave back 4 percent of the light, as plain plastic does. That was right and not to be seen from the usual corner view, so a floor is now polished as it gets shinier, up to 34 percent. `POLISH_GLSL` is the one rule, read by the view and by Render Image.
+- Several views share one mirror: it is drawn before each view, not kept for all.
+
+## The sharp material takes the small one's place in one go · 0.42.0 (surface.ts, environment.ts, trace-surfaces.ts)
+
+- Picture and relief arrive together and are swapped in one frame, so nothing gets sharp first and deep later.
+- Pictures, videos and manual pages wait for materials that are still being sharpened; the view does not.
+- An environment has two forms: a small one with true brightness that lights the model, and the large one that is only looked at.
+- Render Image uses exactly 16 textures, the least WebGL 2 promises. One more needs a place in one of the stacks.
+
 ## Materials are laid from three sides · 0.41.0 (issue 51: surface.ts, surface-hub.ts, trace-surfaces.ts, batch.ts, materials.ts)
 
 - LDraw parts have no texture coordinates and never will, so the pattern is read along the part's three axes and blended by the way a face looks. It is held in the part's own axes: in the world's it would slide over a part that is moved.

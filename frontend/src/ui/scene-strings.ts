@@ -130,7 +130,7 @@ export const SC = {
     colour: 'Colour',
     second: 'Second colour',
     gloss: 'Shine',
-    glossNote: 'Render Image mirrors the model in a shiny floor.',
+    glossNote: 'From about 50% on, the floor mirrors the model.',
     size: 'Pattern size',
     studs: 'studs',
   },

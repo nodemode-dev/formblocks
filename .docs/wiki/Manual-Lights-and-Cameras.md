@@ -61,7 +61,7 @@ Your own lights stay on. For the best look, turn **Realistic** on, or use **Rend
 
 Under **Floor**, choose **One colour**, **Checkered** or **Material...**. A material can be any of the 3,000, such as parquet, tiles or grass. **Pattern size** makes it larger or smaller.
 
-With much **Shine**, **Render Image** mirrors the model in the floor. The 3D view does not show that mirror.
+From about 50% **Shine** on, the floor mirrors the model, in the 3D view and in **Render Image**. The more shine, the clearer the mirror.
 
 ## Set how glowing parts shine
 

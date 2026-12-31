@@ -148,7 +148,7 @@ export interface RealHost {
   scene: THREE.Scene;
   materials: Materials;
   lights: Rig;
-  scenes?: { readonly active: boolean; readonly surround: Surround; readonly stage: StageFloor };
+  scenes?: { readonly active: boolean; readonly surround: Surround; readonly stage: StageFloor; mirror(camera: THREE.Camera, rect: { x: number; y: number; w: number; h: number }): () => void };
 }
 
 export class Realism {
@@ -243,10 +243,13 @@ export class Realism {
     const clearAlpha = renderer.getClearAlpha();
     scene.background = null;
     renderer.setClearColor(0x000000, 0);
+    let unmirror: (() => void) | undefined;
     try {
+      unmirror = scenes?.mirror(camera, { x: 0, y: 0, w: W, h: H });
       renderer.setRenderTarget(main);
       renderer.render(scene, camera);
     } finally {
+      unmirror?.();
       scene.background = background;
       renderer.setClearColor(clearColour, clearAlpha);
       scene.remove(this.catcher);

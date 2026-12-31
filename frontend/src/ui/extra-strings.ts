@@ -45,6 +45,8 @@ export const XT = {
     autoArrowsHint: 'Gives the automatic arrows of this step back',
     onPage: 'Steps on this page',
     edges: 'Edge lines',
+    materials: 'Materials on Parts',
+    materialsHint: 'Off, every part shows the colour it is looked for by.',
   },
   flex: {
     title: 'Flexible Parts',

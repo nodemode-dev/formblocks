@@ -103,6 +103,8 @@ export function lookPanel(): HTMLElement {
   follow(() => setClass(flat, 'is-off', !['front', 'back', 'left', 'right'].includes(book.value<string>('view') ?? '') || !!book.value('angle')));
   const halo = valueChoice(MN.halo, 'layout.outline.halo', choices(MN.halos));
   halo.title = MN.haloHint;
+  const worn = valueToggle(XT.manual.materials, 'layout.picture.materials');
+  worn.title = XT.manual.materialsHint;
   const folio = ['top-left', 'top', 'top-right', 'bottom-left', 'bottom', 'bottom-right'];
   scroll.append(
     style.node,
@@ -111,6 +113,7 @@ export function lookPanel(): HTMLElement {
       valueChoice(MN.scale, 'layout.picture.zoom', choices(MN.scales, MN.scaleHints)),
       valueSlider(MN.fill, 'layout.picture.size', { min: 50, max: 100, unit: '%' }),
       valueSlider(XT.manual.edges, 'layout.picture.edges', { min: 0, max: 4, step: 0.1, unit: 'pt' }),
+      worn,
       valueChoice(T.pictureLabel, 'look', choices(T.looks)),
       depth(),
       valueToggle(T.switches.fade ?? '', 'fade')).node,

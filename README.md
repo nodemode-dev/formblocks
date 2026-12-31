@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.41.0" src="https://img.shields.io/badge/version-0.41.0-eef0f4?style=flat-square">
+  <img alt="version 0.42.0" src="https://img.shields.io/badge/version-0.42.0-eef0f4?style=flat-square">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python and FastAPI" src="https://img.shields.io/badge/Python-FastAPI-009688?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.41.0" src="https://img.shields.io/badge/status-Live%20--%20v0.41.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.42.0" src="https://img.shields.io/badge/status-Live%20--%20v0.42.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -99,7 +99,7 @@ How to do a thing, in short pages: the [user manual](.docs/wiki/User-Manual.md).
 - **Render Image:** a path traced picture with light bouncing between the parts, made in the background.
 - **Editing:** drag placed parts and copies of them, duplicate in place (Ctrl+Shift+D) then move or join the copy, move handles, the pivot dial with a typed angle, a Pivot Tool (N) for the point a part turns around, which the part keeps (in its file and its copies), axes of the model or of the part, the floor on or off, Mirror Copy with Left and Right parts swapped, five grid steps, a height of your own for Up and Down, grid and angle step lists with keys both ways, copy, cut and paste, stamp, paint and pick colour on keys, nudge, hide and Show All, freeze and Unfreeze All, select by pointer, box or kind, and one undo step for each change.
 - **Colours:** the library's own colour table, a colour per part, a colour chosen from a list in Details, and a glow for any part in its own colour or another, which lights its surroundings in Render Image and, if you like, in the view.
-- **Materials:** about 3,000 ready-made ones, such as wood, stone, brick, metal and cloth, for parts and for the floor, each with its pattern size and a share of the part's own colour. FormMaterials, a free download for a computer with a graphics card, draws them sharp and with relief and makes your own.
+- **Materials:** about 3,000 ready-made ones, such as wood, stone, brick, metal and cloth, for parts and for the floor, each with its pattern size and a share of the part's own colour. They are sharp and have relief with nothing to download; FormMaterials, a free download for a computer with a graphics card, makes your own.
 - **Model:** building steps with the earlier ones dimmed, submodels, the model tree, the details of a part with a typed turn about X, Y or Z, and an Info tab with the model's name, description, author and licence beside its counts and size.
 - **Parts list:** counts by part and colour for the model, a submodel, up to the step shown or this step only, copied or saved as CSV, in the same order the command line and agents see.
 - **Pictures:** Save Picture at the view's size, 2x, 4x or a typed size, on white or transparent, and one picture per step into a folder.

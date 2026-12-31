@@ -19,10 +19,10 @@ export const MT = {
   size: 'Pattern size',
   tint: 'Part colour in it',
   depth: 'Relief',
-  depthNote: 'Needs the drawn maps: press Sharper Materials.',
+  depthNote: 'How deep the surface looks.',
   studs: 'studs',
-  maker: 'Sharper Materials...',
-  makerHint: 'Opens FormMaterials: a free download that draws every material sharp and with relief, and makes your own.',
+  maker: 'Make Your Own...',
+  makerHint: 'Opens FormMaterials: a free download that draws materials from their recipes and makes your own.',
   makerMobile: 'FormMaterials runs on a computer. Here materials show from their pictures.',
   put: '{name} is on the parts.',
   laid: '{name} is the floor.',
@@ -44,6 +44,6 @@ export const MT = {
   } as Record<string, string>,
   cmd: {
     panel: { title: 'Materials...', summary: 'Put wood, stone, metal, cloth and other materials on parts, or on the floor.' },
-    maker: { title: 'FormMaterials...', summary: 'Draw materials sharp and with relief, change their recipes and make your own.' },
+    maker: { title: 'FormMaterials...', summary: 'Draw materials from their recipes, change the recipes and make your own.' },
   },
 };

@@ -1,6 +1,6 @@
 # FormBlocks manual
 
-This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.41.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
+This manual is for a person who wants to build with bricks on a computer. It describes FormBlocks 0.42.0 as it runs in its window, and it says plainly at the end what does not work yet. Nothing here needs you to read code. Words in **bold** are the names you see on screen; keys are written as Ctrl+S (on a Mac read Ctrl as Cmd and Alt as Option).
 
 In a hurry? The user manual in the wiki answers one question a page, and **Help**, **First Build Guide** in the app builds a first model with you. This file is the long version, with every case.
 
@@ -151,7 +151,7 @@ Click in the search box at the top of the palette (or press `/` or Ctrl+F when t
 With the box empty, the palette shows one of four lists, chosen with the tabs under the box:
 
 - **Categories**: the library's own categories (Brick, Plate, Slope, Tile and so on) with a count each. Choosing one opens a grid of its parts, and the arrow at the left of the count line goes back. Each category has a small picture of a usual part (since 0.35.0), and the flame at the right of its row keeps it near the top.
-- **Favourites**: parts you marked. Since 0.26.0 they can be put in folders from a favourite's right-click menu, and **Export Favourites...** and **Import Favourites...** in the File menu take them to another computer. Pointing at a thumbnail shows a flame at its corner; press it, or press S while the thumbnail is highlighted, to add or remove the part.
+- **Favourites**: parts you marked. Since 0.26.0 they can be put in folders from a favourite's right-click menu, and **Export Favourites...** and **Import Favourites...** in the File menu take them to another computer. Pointing at a thumbnail shows a flame at its corner; press it, or press S while the thumbnail is highlighted, to add or remove the part. Since 0.42.0 a favourite has only a small dot at that corner until you point at it, so the mark does not cover the part.
 - **Recent**: the parts you placed last, newest first. Pointing at a thumbnail in this list shows a pin at its corner; press it, or press P while the thumbnail is highlighted, and the part stays at the top however many others you place (press again to unpin). Pins belong to you, not to the model.
 - **This build**: the parts in the model's parts bin, the parts gathered for this model before building (see "Planning a model and gathering its parts"). Empty until the bin has parts; it belongs to the model and is kept in its `.fblk` file.
 
@@ -187,12 +187,14 @@ Since 0.41.0 a part can be made of something else than plain plastic: oak boards
 
 - **Pattern size** says how many studs one tile of the pattern reaches.
 - **Part colour in it** mixes the part's own colour in, from none to all of it.
-- **Relief** says how deep the surface looks. It needs the drawn maps, see below.
+- **Relief** says how deep the surface looks.
 - **Take Off** gives the plain colour back. The part's colour is kept all the time, and the parts list goes by it.
 
-A material lies on the part and moves and turns with it, and two parts beside each other do not show the same spot. Printed faces keep their print. A material on a submodel reaches the parts inside that have none of their own. See-through parts are solid while they wear one. Building manuals show the parts in their own colours, so whoever builds finds the right piece.
+A material lies on the part and moves and turns with it, and two parts beside each other do not show the same spot. Printed faces keep their print. A material on a submodel reaches the parts inside that have none of their own. See-through parts are solid while they wear one. Since 0.42.0 the pages of a building manual show the materials as well, while the parts box and the parts list show each part in its own colour, so whoever builds finds the right piece; **Materials on Parts** in the Manual workspace turns them off.
 
-**Sharper Materials.** The first look comes from a small picture of each material, which works everywhere and at once. For close-ups press **Sharper Materials...**, or **FormMaterials...** in the Edit menu: FormMaterials is a free download that every Form app shares, and once it is there FormBlocks draws the materials you use sharp and with relief on your graphics card, the first time you use each. It also changes the recipe of a material and keeps presets of your own, which then stand on the shelf **My Presets**. It needs a computer with a graphics card; the phone and tablet apps show the pictures.
+Since 0.42.0 materials are sharp and have relief by themselves, on phones and tablets too, with nothing to download. A material shows at once and is sharp a few seconds later, the first time you use it; after that it is kept.
+
+**Make Your Own...** at the foot of the panel, or **FormMaterials...** in the Edit menu, opens FormMaterials: a free download that every Form app shares. It changes the recipe of a material and keeps presets of your own, which then stand on the shelf **My Presets**, and it draws the materials you use from their recipes on your graphics card. It needs a computer with a graphics card.
 
 Materials are kept in `.fblk`, `.ldr` and `.mpd` files, as names, not as pictures. Other LDraw programs show the part in its colour.
 
@@ -565,7 +567,7 @@ The model can also keep a **parts bin**: the parts and colours gathered for it, 
 - `.obj` with a `.mtl` of the same name beside it. Curved faces carry smoothing groups, so they can be bevelled and look round, and with **Quads** on, two triangles of a flat face are written as one quad.
 - `.stl` for 3D printing: one mesh with Z up. Colours are not kept.
 
-Since 0.41.0 a part made of a material has it in the file: a `.glb` carries its picture and relief where FormMaterials has drawn them on this computer, and its average colour where not; an `.obj` always has the average colour. Floors and environments stay in FormBlocks.
+Since 0.41.0 a part made of a material has it in the file: a `.glb` carries its picture and relief once the material was shown sharp on this computer, and its average colour where not; an `.obj` always has the average colour. Floors and environments stay in FormBlocks.
 
 Hidden parts are left out, and so are parts not in your library (the message says how many).
 
@@ -607,9 +609,9 @@ The **Scene** workspace (Ctrl+2, since 0.33.0) lights the model and keeps the be
 
 **Cameras.** Turn the view and press **Add camera** to keep it. A small picture of each camera stands along the bottom; press one to look through it, and **Done** to go back. While you look through it the camera is held still; turn on **Camera follows the view** to move it with the view, or press **Set to this view** at any other time. Each camera has a **Lens** (**Wide**, **Normal**, **Close-up** or millimetres), a **Picture shape** (**Free**, **Wide 16:9**, **Classic 4:3**, **Square 1:1**, **Page**, **Tall 9:16**) with a frame over the view that shows what will be in the picture, a **Depth** (**Natural** or **Flat**), **Tilt sideways**, and a **Background blur** with **Sharp on selected part**, which shows in Render Image only.
 
-**Environments** (since 0.41.0). With no light or camera chosen, **Environment** at the right holds 16 photographed places: studios, nature, sunsets, a night, a room and a city square. Press one, and its light falls on the model from all round, with its own sun and shadows, and it stands behind the model. **Turn it** moves the sun round, **Brightness** makes it stronger or weaker, and **Show it behind the model** can be switched off to keep only the light. It takes the place of the built-in light; your own lights stay on. The photos are small, so the picture behind the model is soft, as behind a camera's lens. They are by Poly Haven's photographers, who gave them free for any use. The most of them shows in **Realistic** and in **Render Image**; the usual style takes its colours and the direction of the sun.
+**Environments** (since 0.41.0). With no light or camera chosen, **Environment** at the right holds 16 photographed places: studios, nature, sunsets, a night, a room and a city square. Press one, and its light falls on the model from all round, with its own sun and shadows, and it stands behind the model. **Turn it** moves the sun round, **Brightness** makes it stronger or weaker, and **Show it behind the model** can be switched off to keep only the light. It takes the place of the built-in light; your own lights stay on. Since 0.42.0 the photos are 8,192 by 4,096 pixels, so the place behind the model is sharp (half as wide on a phone or tablet). They are by Poly Haven's photographers, who gave them free for any use. The most of them shows in **Realistic** and in **Render Image**; the usual style takes its colours and the direction of the sun.
 
-**The floor** (since 0.41.0). **Floor** lays one under the model: **One colour**, **Checkered** with two colours and a size, or a **Material** from the 3,000. **Shine** makes a coloured or checkered floor glossy, and **Render Image** then mirrors the model in it; the 3D view shows the shine of the lights and the environment, not the model. The floor fades out in the distance. It is in Save Picture when the background is the scene's, and in Render Image when the ground is on as well. A white or see-through picture has only the shadow.
+**The floor** (since 0.41.0). **Floor** lays one under the model: **One colour**, **Checkered** with two colours and a size, or a **Material** from the 3,000. **Shine** makes a coloured or checkered floor glossy. From about 50% on it mirrors the model, blurred at first and clear towards 100%, in the 3D view (since 0.42.0) and in **Render Image** alike. The floor fades out in the distance. It is in Save Picture when the background is the scene's, and in Render Image when the ground is on as well. A white or see-through picture has only the shadow.
 
 **The scene.** With no light or camera chosen, the panel also has the **Built-in light** on or off, **Light all around**, **Overall brightness**, **Shadows** (**Off**, **Low**, **Medium**, **High**) and a **Background** (**As in Display**, **Studio**, **Sky**, **Dark**, **White**, **Environment**), then how parts are drawn, as in the Display panel. **Show lights and cameras in Build** shows their marks while you build.
 
@@ -633,7 +635,7 @@ The **Manual** workspace (Ctrl+4, Ctrl+Shift+M, the button on the step strip, or
 
 Each step's view has its own turn and tilt, **Steps on this page** puts 1 to 6 steps on the page you see, and **Edge lines** sets how thick the lines in the pictures are, in points.
 
-**The other groups** at the right set the picture (scale, how much of the page it fills, flat or shaded, perspective, fading of earlier steps), the parts box (pictures or names, place, sizes, columns, part numbers), the step number, the outline of new parts with a pale halo that shows on parts of the same colour, insertion arrows, the page (shape, steps a page, margins, corners, page number), the cover and title, and colours and lettering. A group that differs from the style says **Changed** and has a **Reset**.
+**The other groups** at the right set the picture (scale, how much of the page it fills, flat or shaded, **Materials on Parts** since 0.42.0, perspective, fading of earlier steps), the parts box (pictures or names, place, sizes, columns, part numbers), the step number, the outline of new parts with a pale halo that shows on parts of the same colour, insertion arrows, the page (shape, steps a page, margins, corners, page number), the cover and title, and colours and lettering. A group that differs from the style says **Changed** and has a **Reset**.
 
 **Steps of the manual only.** The **Steps** tab beside **Pages** switches between **Automatic** (the model's own steps) and **By hand** (since 0.26.0). By hand, drag parts onto another step, move steps up and down, start a **New page**, set **Steps a page**, leave out a **Parts box**, pull chosen parts out along a direction with an arrow, and give a submodel pages of its own before the step it goes into. The model's own steps never change, and **Start Again** returns to them.
 

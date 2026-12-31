@@ -70,6 +70,7 @@ PYTHONPATH="$src/backend${PYTHONPATH:+$sep$PYTHONPATH}" pyinstaller --noconfirm 
   --add-data "$src/frontend/dist${sep}frontend_dist" \
   --paths "$src/backend" --collect-submodules app --collect-submodules uvicorn \
   --collect-submodules keyring --copy-metadata keyring \
+  --exclude-module uvloop --exclude-module watchfiles --exclude-module yaml \
   ${extra[@]+"${extra[@]}"} \
   "$src/backend/formblocks_engine.py"
 out="$FORMBLOCKS_ROOT/src-tauri/engine"

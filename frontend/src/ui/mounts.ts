@@ -1,5 +1,6 @@
 import type { Colour, DocChanges, ModelDoc, Ray } from '../io/api';
 import type { ViewDisplay } from '../view/doc-types';
+import type { EnvSource } from '../view/environment';
 import type { SurfaceSource } from '../view/surface';
 import type { CarryZone } from './carry';
 
@@ -11,7 +12,7 @@ export interface Ghost { part: string; colour: number; position: number[]; rotat
 export interface ViewportDeps {
   fetchMesh(part: string): Promise<ArrayBuffer>;
   surfaces: SurfaceSource;
-  environment(id: string): Promise<ArrayBuffer>;
+  environment(id: string): Promise<EnvSource>;
   colours(): Promise<Colour[]>;
   onPick(ids: string[], mode: 'set' | 'add' | 'toggle'): void;
   onHover(id: string | null): void;

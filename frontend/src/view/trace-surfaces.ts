@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { TEX_W } from './bvh';
-import { picksOf } from './environment';
+import { FINE_GLSL, picksOf } from './environment';
 import type { SceneLights } from './scene-lights';
+import { POLISH_GLSL } from './floor-mirror';
 import { roughOf, STAGE_FAR, STAGE_NEAR } from './stage-floor';
 import { SIDES_GLSL, type Surface } from './surface';
 
@@ -33,7 +34,7 @@ export class TraceSurfaces {
 
   textures(): { uniforms: Record<string, THREE.IUniform>; dispose(): void } {
     const n = Math.max(1, this.list.length);
-    const drawn = this.list.some((s) => s.material.drawn > 0);
+    const drawn = this.list.some((s) => s.material.drawn > 0 || s.material.fine > 0);
     const size = !this.list.length ? 1 : !drawn ? SMALL : this.list.length > MANY ? LARGE / 2 : LARGE;
     const layer = size * size * 4;
     const sheets = { albedo: new Uint8Array(layer * n), bump: new Uint8Array(layer * n), packed: new Uint8Array(layer * n) };
@@ -44,7 +45,7 @@ export class TraceSurfaces {
       sheets.bump.set(p.bump, layer * i);
       sheets.packed.set(p.packed, layer * i);
       const { spec, material: m } = s;
-      facts.set([1 / Math.max(spec.size, 0.01), (spec.tint ?? 0) / 100, m.drawn ? (spec.depth ?? 100) / 100 : 0, Math.max(m.mean, 0.02), m.gain, 0, 0, 0], i * 8);
+      facts.set([1 / Math.max(spec.size, 0.01), (spec.tint ?? 0) / 100, m.drawn || m.fine ? (spec.depth ?? 100) / 100 : 0, Math.max(m.mean, 0.02), m.gain, 0, 0, 0], i * 8);
     });
     const array = (data: Uint8Array, colour: boolean): THREE.DataArrayTexture => {
       const t = new THREE.DataArrayTexture(data, size, size, n);
@@ -104,6 +105,7 @@ export function traceStage(scenes: SceneLights | undefined, flatLight: boolean, 
     sun: env && scenes && sunny ? { dir: scenes.surround.sunDir(env), light: env.sun.colour.clone().multiplyScalar(env.sun.power * scenes.surround.bright), cos: Math.max(0.5, Math.min(0.99999, 2 * env.sun.tight - 1)) } : null,
     uniforms: {
       uSky: { value: (sunny ? env?.soft : env?.full) ?? none }, uPicks: { value: picks?.picks ?? none }, uOdds: { value: picks?.odds ?? none },
+      uFineSky: { value: env?.fine.sky ?? none }, uFineGain: { value: env?.fine.gain ?? none }, uFineWhite: { value: env?.fine.white ?? 1 },
       uOddsSize: { value: new THREE.Vector2(picks?.across ?? 1, picks?.down ?? 1) },
       uAround: { value: env ? 1 : 0 }, uAroundLight: { value: scenes?.surround.bright ?? 1 }, uTurn: { value: scenes?.surround.turn ?? 0 },
       uAroundShown: { value: env && ask.shown && settings?.background === 'environment' ? 1 : 0 },
@@ -128,6 +130,9 @@ uniform sampler2D uSurfaces;
 uniform sampler2D uSky;
 uniform sampler2D uPicks;
 uniform sampler2D uOdds;
+uniform sampler2D uFineSky;
+uniform sampler2D uFineGain;
+uniform float uFineWhite;
 uniform vec2 uOddsSize;
 uniform float uAround;
 uniform float uAroundLight;
@@ -140,6 +145,8 @@ uniform vec3 uStageFirst;
 uniform vec3 uStageSecond;
 uniform vec4 uStageKind;
 ${SIDES_GLSL}
+${FINE_GLSL}
+${POLISH_GLSL}
 struct Skin { vec3 base; float rough; float metal; float shine; vec3 n; };
 Skin wear(int surf, int place, vec3 p, vec3 n, vec3 own) {
   int s = surf - 1;
@@ -186,6 +193,8 @@ vec3 aroundFrom(vec3 d) {
   if (uAround < 0.5) return fbEnv(d) * uEnvScale;
   return textureLod(uSky, aroundAt(d), 0.0).rgb * uAroundLight;
 }
+/** The place itself as it stands behind the model, from its large picture. */
+vec3 aroundSeen(vec3 d) { return fbFine(uFineSky, uFineGain, uFineWhite, aroundAt(d)) * uAroundLight; }
 ivec2 cellOf(vec3 d) { return clamp(ivec2(aroundAt(d) * uOddsSize), ivec2(0), ivec2(uOddsSize) - 1); }
 float oddsOf(vec3 d) { return texelFetch(uOdds, cellOf(d), 0).x; }
 /** The light from exactly the pixel the odds are of, so a small lamp gives the same whenever it is picked. */

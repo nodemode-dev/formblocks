@@ -102,6 +102,7 @@ Click a step's picture and press **Parts**. Pick parts on the page, then drag th
 
 ## Good to know
 
+- Parts made of wood, stone or another material look so on the pages. The parts box shows their own colours, so the right brick is easy to find. To see the own colours on the pages too, switch **Materials on Parts** off under **Picture**.
 - The manual shows the submodel you are editing. To see the whole model, leave the submodel first.
 - On a phone or tablet you can make the web page. Printing, FormDesign and a video in the manual need a computer.
 

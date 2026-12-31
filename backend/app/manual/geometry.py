@@ -306,6 +306,7 @@ class Shot:
         self.fits: dict = {}
         self.marks: list = []
         self.edges: float | None = None
+        self.worn: bool | None = None
         self.moved_at: dict = {}
         blank, masks, bounds, _shapes = body.flat(view)
         moved = set(self.offsets)

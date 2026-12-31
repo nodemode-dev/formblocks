@@ -474,7 +474,7 @@ void main() {
       odds = 0.0;
       diffuse++;
     } else if ((!hit && !stage) || gone) {
-      if (i == 0) { sampleOut = uAroundShown > 0.5 ? vec4(fbNeutral(aroundFrom(uFlatView.x > 0.0 ? normalize(mat3(uCamWorld) * vec3(ndc * uFlatView, -1.0)) : d)), 1.0) : back; done = true; break; }
+      if (i == 0) { sampleOut = uAroundShown > 0.5 ? vec4(fbNeutral(aroundSeen(uFlatView.x > 0.0 ? normalize(mat3(uCamWorld) * vec3(ndc * uFlatView, -1.0)) : d)), 1.0) : back; done = true; break; }
       radiance += through * aroundFrom(d) * (uAround > 0.5 && odds > 0.0 ? odds / (odds + oddsOf(d)) : 1.0);
       break;
     } else {
@@ -540,7 +540,7 @@ void main() {
         continue;
       }
       float a = max(rough * rough, 0.002);
-      vec3 f0 = mix(vec3(f == 5.0 ? 0.03 : 0.04), m.rgb, metal);
+      vec3 f0 = mix(vec3(stage ? fbPolish(rough) : f == 5.0 ? 0.03 : 0.04), m.rgb, metal);
       vec3 albedo = m.rgb * (1.0 - metal);
       vec3 L = sunDir();
       float nl = dot(n, L);

@@ -5,7 +5,7 @@ from app.cmd.registry import CommandError, Param, command, precheck
 from app.doc import export, files, views
 from app.doc.export import Builder, Look, Made
 from app.library import NoLibrary
-from app.services import materials
+from app.services import materials, sharpen
 
 ENDINGS = {".glb": "glb", ".obj": "obj", ".stl": "stl"}
 QUALITIES = ("low", "standard", "high")
@@ -36,6 +36,8 @@ def _made_of(identity: str) -> Made:
     kept = materials.drawn(identity) or {}
     maps, folder = kept.get("maps") or {}, Path(kept.get("folder") or ".")
     there = {name: folder / file for name, file in maps.items() if (folder / file).is_file()}
+    if not there and (made := sharpen.kept(identity)):
+        there = dict(zip(("albedo", "normal"), made))
     return Made(materials.name_of(identity), export.hex_rgb(colour), metal, there.get("albedo"), there.get("normal"))
 
 
@@ -72,7 +74,7 @@ def _kind(path: str):
 @command(
     "model.export",
     "Export Model",
-    "Write the whole model as a 3D file for other programs: .glb (glTF binary: submodels as nested nodes, one material per LDraw colour with transparency and finish, surface materials with their pictures and relief where FormMaterials has drawn them and their average colour where not, saved views and step cameras as cameras, the model's lights that are on, +Y up), .obj with a .mtl beside it (smoothing groups, shared corners, quads, +Y up), or .stl (binary, +Z up, for printing). At scene size one file unit is one LDraw unit, a brick 20 units wide, which other 3D programs show at a workable size; at real size a .glb and .obj are in metres and a .stl in millimetres. Hidden parts are left out.",
+    "Write the whole model as a 3D file for other programs: .glb (glTF binary: submodels as nested nodes, one material per LDraw colour with transparency and finish, surface materials with their pictures and relief once the window has shown them on this computer and their average colour where not, saved views and step cameras as cameras, the model's lights that are on, +Y up), .obj with a .mtl beside it (smoothing groups, shared corners, quads, +Y up), or .stl (binary, +Z up, for printing). At scene size one file unit is one LDraw unit, a brick 20 units wide, which other 3D programs show at a workable size; at real size a .glb and .obj are in metres and a .stl in millimetres. Hidden parts are left out.",
     params=(
         Param("path", "string", "The full path to write, ending in .glb, .obj or .stl.", True, 4096),
         Param("quality", "string", "low, standard or high curve detail; the library setting when left out.", False, 10),

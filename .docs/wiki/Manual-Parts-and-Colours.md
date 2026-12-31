@@ -26,7 +26,7 @@ Then click the part, and click in the view to place it · see [[Manual-Placing-a
 | **Recent** | The parts you placed last. Press the pin on one to keep it at the top |
 | **This build** | Parts gathered for this model, when an agent builds for you |
 
-**To keep a part as a favourite:** press the flame at the corner of its picture, or S. Right-click a favourite to put it in a folder. **Export Favourites** and **Import Favourites** in the File menu take them to another computer.
+**To keep a part as a favourite:** point at its picture and press the flame at the corner, or S. A small dot then marks it. Right-click a favourite to put it in a folder. **Export Favourites** and **Import Favourites** in the File menu take them to another computer.
 
 **A part is missing from the list?** Printed and stickered parts are hidden at first; press the brick button beside the size buttons to show them. A part you hid with the crossed eye comes back through the button for hidden parts in the same row.
 
@@ -65,12 +65,14 @@ The panel stays open, so you can select other parts and go on.
 |---|---|
 | **Pattern size** | How large the pattern lies on the part, in studs |
 | **Part colour in it** | Mixes the part's own colour in |
-| **Relief** | How deep the surface looks. Needs Sharper Materials |
+| **Relief** | How deep the surface looks |
 | **Take Off** | Back to the plain colour |
 
-**For close-ups**, press **Sharper Materials...** at the bottom. It is a free download for computers with a graphics card. After that FormBlocks draws your materials sharp and with relief, and you can make your own.
+A material gets sharp a few seconds after you use it for the first time. You need no download for that.
 
-Printed faces keep their print, and building manuals show the parts in their own colours.
+**To make your own**, press **Make Your Own...** at the bottom. It opens FormMaterials, a free download for computers with a graphics card.
+
+Printed faces keep their print. Building manuals show the materials on the pages and the parts' own colours in the parts box.
 
 ## A calmer palette
 

@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.42.0 · 2026-12-30
+
+The forty-second version finishes what 0.41.0 began: materials and places are sharp by themselves, a shiny floor mirrors the model, and the new words are in every language.
+
+Added
+
+- **The floor mirrors the model** in the 3D view, from about 50% **Shine** on, and in saved pictures and videos. It is blurred at first and clear towards 100%, and it looks as it does in Render Image.
+- **Materials in building manuals:** the pages show oak as oak. The parts box and the parts list keep the parts' own colours, so the right brick is easy to find. **Materials on Parts** in the Manual workspace turns them off.
+
+Changed
+
+- **Materials are sharp and have relief with nothing to download**, on phones and tablets too. FormBlocks makes each one sharp by itself, a few seconds after you use it for the first time. The button at the foot of the panel is now **Make Your Own...**, for FormMaterials.
+- **The 16 environments are eight times as wide**, 8,192 by 4,096 pixels, so the place behind the model is sharp. They take half the room they did.
+- A shiny floor shines more when seen from above, in the view and in Render Image.
+- A favourite in the parts palette has a small dot instead of a flame over its picture. The flame shows when you point at it.
+- `.glb` exports carry a material's sharp picture and relief without FormMaterials.
+- The words added since 0.40.0 are translated in all 29 languages; until now only Chinese had them.
+- The installed app is about 11 MB smaller to download than 0.41.0.
+
+Fixed
+
+- A long word for studs, such as Noppen in German, no longer runs into the number beside it.
+
+For agents
+
+- `layout.picture.materials` in `manual.look_set` switches materials on manual pages.
+
+Good to know
+
+- The translations have not been read by native speakers.
+- The downloads are still about 30 MB larger than 0.40.0, mostly for the pictures of the 2,978 materials.
+
 ## v0.41.0 · 2026-12-30
 
 The forty-first version is about how a model looks: what its parts are made of, where it stands, and how it shines. Asked for in the replies to issue 51.

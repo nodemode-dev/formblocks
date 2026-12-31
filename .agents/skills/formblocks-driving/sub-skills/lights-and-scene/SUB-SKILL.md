@@ -81,7 +81,7 @@ It takes the place of the lights there are and sets the studio light, ambient li
 - The environment takes the place of the studio light and of `ambient`; the person's own lights stay on. `lights.setup` takes the environment off again, so choose one or the other.
 - `environment_turn` moves its sun, and so the shadows, round the model.
 - The photos are 1,024 pixels wide, so the place looks soft behind the model. Set `background` to `white` or `dark` for a product picture lit by it.
-- Only `picture.render` mirrors the model in a glossy floor. A white or transparent picture shows no floor, only the shadow.
+- From a `floor_gloss` of about 50 on, the floor mirrors the model, in the view, `picture.save` and `picture.render` alike; 85 to 95 gives a clear mirror. A white or transparent picture shows no floor, only the shadow.
 
 ## When a light does nothing
 

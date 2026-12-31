@@ -24,6 +24,7 @@ import { groundHit, pickBox, pickRay, type Hit, type ScreenRect } from './pick';
 import { setSmoothShading } from './part-shape';
 import { setPen, setPenScale } from './wide-lines';
 import { ShapeStore } from './shapes';
+import type { EnvSource } from './environment';
 import { shareSurfaces } from './surface-hub';
 import { Surfaces, type SurfaceSource } from './surface';
 import { Thumbnails } from './thumbnails';
@@ -55,7 +56,7 @@ const pickMode = (mods: Mods): 'set' | 'add' | 'toggle' => (mods.toggle ? 'toggl
 export interface ViewportDeps {
   fetchMesh(part: string): Promise<ArrayBuffer>;
   surfaces: SurfaceSource;
-  environment(id: string): Promise<ArrayBuffer>;
+  environment(id: string): Promise<EnvSource>;
   colours(): Promise<ViewColour[]>;
   onPick(ids: string[], mode: 'set' | 'add' | 'toggle'): void;
   onHover(id: string | null): void;
@@ -215,7 +216,12 @@ export function createViewport(host: HTMLElement, deps: ViewportDeps): Viewport 
       const cut = live ? guide.rect() : null;
       if (scenes.backdrop()) tileBackdrop(scene.background, cut && { width: cut.w, height: cut.h, x: -cut.x, y: -cut.y, w: r.w, h: r.h });
       if (real.on) real.render(p.rig.camera, r.x, fullHeight - r.y - r.h, r.w, r.h);
-      else renderer.render(scene, p.rig.camera);
+      else {
+        const ratio = renderer.getPixelRatio();
+        const unmirror = scenes.mirror(p.rig.camera, { x: Math.round(r.x * ratio), y: Math.round((fullHeight - r.y - r.h) * ratio), w: Math.round(r.w * ratio), h: Math.round(r.h * ratio) });
+        renderer.render(scene, p.rig.camera);
+        unmirror();
+      }
       tools.draw(renderer, p.rig.camera, r.w, r.h, live, !real.on);
       p.cube.turn(p.rig.camera);
     }
