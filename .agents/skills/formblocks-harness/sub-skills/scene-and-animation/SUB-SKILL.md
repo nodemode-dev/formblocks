@@ -19,7 +19,8 @@ Load `sub-skills/laws-and-logs/SUB-SKILL.md` first. The engine keeps and checks;
 | `frontend/src/view/trace-lights.ts`, `path-trace.ts` | The same lights in Render Image |
 | `frontend/src/view/scene-objects.ts`, `frame-guide.ts` | The marks that are picked and dragged; the frame of a camera's picture |
 | `backend/app/services/environments.py`, `backend/app/data/environments/` | The photographed environments; `frontend/src/view/environment.ts` reads one and takes its sun out |
-| `frontend/src/view/stage-floor.ts` | The floor one sees. `scene-floor.ts` is the unseen one that only takes shadows |
+| `frontend/src/view/stage-floor.ts`, `floor-mirror.ts` | The floor one sees, and the model mirrored in it. `scene-floor.ts` is the unseen one that only takes shadows |
+| `backend/app/services/sharpen.py`, `backend/app/data/sharpen/` | Makes a material's small picture four times as large and reads its relief; `frontend/src/view/surface.ts` asks for it |
 | `backend/app/doc/surface.py`, `services/materials.py`, `routers/materials.py`, `cmd/commands/material.py` | Materials: their one written form, the library, its pictures and drawn maps, the commands |
 | `frontend/src/view/surface.ts`, `surface-hub.ts`, `trace-surfaces.ts` | Materials in the view (seen from three sides) and in Render Image |
 | `backend/app/form_patina.py`, `form_patina_routes.py`, `form_presets/`, `frontend/src/patina/` | FormMaterials, the family's own files. Never edit them here; they are the same bytes in every app |

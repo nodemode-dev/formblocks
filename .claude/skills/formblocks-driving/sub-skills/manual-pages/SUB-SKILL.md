@@ -39,6 +39,7 @@ Ask for one page at a time: all pages of a long manual are a very large answer. 
 | One scale for all steps | `layout.picture.zoom`: `model`; `step` draws each as large as fits, `smart` is between |
 | Larger part pictures and counts | `layout.parts.picture`, `layout.parts.count`, in points |
 | A box or number elsewhere | `layout.parts.place`, `layout.number.place`: a side or corner, or `[x, y]` from 0 to 1 |
+| Parts in their own colours instead of wood, stone and the like | `layout.picture.materials`: false |
 | A magnifier for every small part | `auto_details`: true |
 | No page number, or a progress bar | `layout.page_number.look`: `none` or `progress` |
 
