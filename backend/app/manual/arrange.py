@@ -14,7 +14,7 @@ PAGE_LOOKS = ("number", "progress", "none")
 DEFAULT = {
     "padding": 12.0,
     "gap": 12.0,
-    "picture": {"place": "centre", "size": 88, "zoom": "smart", "padding": 0.0, "gap": 12.0, "edges": 0.0},
+    "picture": {"place": "centre", "size": 88, "zoom": "smart", "padding": 0.0, "gap": 12.0, "edges": 0.0, "materials": True},
     "parts": {"place": "top-left", "size": 45, "padding": 10.0, "gap": 10.0, "picture": 54.0, "count": 12.0, "columns": 0},
     "number": {"place": "top-left", "size": 44.0, "padding": 0.0, "gap": 10.0},
     "sub": {"place": "top-right", "size": 32, "padding": 10.0, "gap": 10.0},
@@ -43,6 +43,7 @@ PICKS = {
     "details.place": AUTO, "details.shape": SHAPES, "notes.place": AUTO,
     "page_number.place": FOLIO, "page_number.look": PAGE_LOOKS, "title.place": FOLIO, "outline.halo": ("auto", "on", "off"),
 }
+SWITCHES = ("title.shown", "picture.materials")
 WHOLE = ("picture.size", "parts.size", "parts.columns", "sub.size", "details.size")
 CALLOUT = {"top-left": "top-left", "left": "left-column", "right": "right-column", "bottom": "bottom"}
 CALLOUT_OF = {"top-left": "top-left", "top": "top-left", "left": "left", "left-column": "left", "bottom-left": "bottom", "bottom": "bottom", "bottom-right": "bottom", "right": "right", "right-column": "right", "top-right": "right"}
@@ -108,9 +109,9 @@ def _one(path: str, value, problem):
         if value not in PICKS[path]:
             raise problem("values.layout.%s is one of %s." % (path, ", ".join(PICKS[path])))
         return value
-    if path == "title.shown":
+    if path in SWITCHES:
         if not isinstance(value, bool):
-            raise problem("values.layout.title.shown is true or false.")
+            raise problem("values.layout.%s is true or false." % path)
         return value
     low, high = RANGES[path]
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high or path in WHOLE and int(value) != value:

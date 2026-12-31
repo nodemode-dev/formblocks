@@ -371,7 +371,8 @@ def _book(doc, chain: list[str], opts: dict) -> Manual:
         seen = lambda pids: [p for p in pids if p not in gone]
         shot = geometry.Shot(here, view, seen(r["shown"]), seen(r["fresh"]), plan.offsets if plan else None, (ends(plan.arrows) if plan else []) + drawn, ends(guides), within, before.get(sub))
         shot.marks = [{"parts": seen(x["parts"]), "colour": x["colour"]} for x in s.get("marked") or [] if seen(x["parts"])]
-        shot.edges = ((s.get("layout") or {}).get("picture") or {}).get("edges")
+        own_picture = (s.get("layout") or {}).get("picture") or {}
+        shot.edges, shot.worn = own_picture.get("edges"), own_picture.get("materials")
         before[sub] = shot
         inner_whole = whole if sub is None else set()
         rows = _rows_of(m, sub or key, r["fresh"], inner_whole, library, lib_key) if s["parts_list"] else []
@@ -436,7 +437,7 @@ class Artist:
         self.style, self.opts, self.unit = style, opts, unit
         self.stamp = stamp(doc)
         placed = arrange.of(style)
-        self.lay, self.edges = placed["outline"], placed["picture"]["edges"]
+        self.lay, self.edges, self.worn = placed["outline"], placed["picture"]["edges"], placed["picture"]["materials"]
         self.library = library_key()
         self.labels = model_info.Labels()
         self.halos: dict = {}
@@ -486,6 +487,7 @@ class Artist:
             "orthographic": shot.view.orthographic, "flat": self.style.get("look") == "flat", "paper": self.style["palette"]["paper"],
             "outline": self.ink if lined else None, "ink": self.ink, "halo": halo, "line": self.lay["width"], "unit": round(width / item["rect"][2], 4),
             "dim": faded, "arrows_on": not close, "marks": shot.marks if main or close else [], "edges": self.edges if shot.edges is None else shot.edges,
+            "materials": self.worn if shot.worn is None else shot.worn,
             "rect": [round(v, 3) + 0.0 for v in (x0, y0, x1, y1)],
         }
         if not hasattr(shot, "digest"):
@@ -504,7 +506,7 @@ def spec_of(job: dict, submodel: str) -> dict:
     eye = shot.view.target + shot.view.back * shot.view.reach
     middle = float(np.dot(eye - shot.body.centre, shot.view.back))
     frame = shot.view.answer() | {"rect": look["rect"], "near": round(max(0.5, middle - far * 1.1), 3), "far": round(max(middle + far * 1.1, 10.0), 3)}
-    manual = {k: look[k] for k in ("orthographic", "flat", "paper", "outline", "ink", "halo", "line", "unit", "marks", "edges")} | {
+    manual = {k: look[k] for k in ("orthographic", "flat", "paper", "outline", "ink", "halo", "line", "unit", "marks", "edges", "materials")} | {
         "frame": frame, "shown": shot.shown, "fresh": shot.fresh, "within": shot.within, "dim": [p for p in shot.shown if p not in fresh] if look["dim"] else None,
         "offsets": shot.offsets, "arrows": shot.arrows if look["arrows_on"] else [], "guides": shot.guides if look["arrows_on"] else [],
     }
