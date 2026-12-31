@@ -2,6 +2,11 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## What a frozen engine leaves out · 0.42.0 (freeze_backend, freeze_backend.bat)
+
+- `uvicorn[standard]` brings uvloop, watchfiles and a YAML reader. The first is a faster event loop one person's window never needs, the others serve reloading and config files. Left out, uvicorn uses asyncio by itself. Development keeps them.
+- Measured on Linux, compressed as an installer does it: 78.4 MB in 0.41.0, 69.9 MB now, with the sharpener in it. The materials' 2,978 pictures are 24 MB of that and cannot be packed smaller; they are WebP of 8 KB each.
+
 ## The materials and environments go into every build · 0.41.0 (freeze_backend, freeze_backend.bat, build_android, ios)
 
 - `backend/app/form_presets` (28 MB, 2,978 recipes and their pictures) is given to the freeze by name, since PyInstaller sees no import in it; `backend/app/data` was given already and now holds 21 MB of environments. The self check of the frozen engine counts both, so a build without them fails.
