@@ -10,6 +10,7 @@ export interface SurfaceFacts {
   /** How much brighter the material is than its picture, which is lit from one side. */
   gain: number;
   metal: boolean;
+  rough: number;
   can_draw: boolean;
   drawn: { key: string; maps: Partial<Record<MapName, string>> } | null;
 }
@@ -17,6 +18,8 @@ export interface SurfaceFacts {
 export interface SurfaceSource {
   facts(id: string): Promise<SurfaceFacts>;
   picture(id: string): Promise<ImageBitmap>;
+  /** The small picture four times as large and sharp, as bright as the material is, with its relief; three bytes to a pixel, rows from the top. */
+  sharpen(id: string, pixels: Uint8Array<ArrayBuffer>, width: number, height: number): Promise<{ picture: ImageBitmap; relief: ImageBitmap }>;
   map(key: string, file: string): Promise<ImageBitmap>;
   /** Has the maps drawn on this computer; only asked for when they can be. */
   draw(id: string): Promise<void>;
@@ -26,8 +29,8 @@ export const MADE = 'fbMade';
 export const SEED = 'fbSeed';
 const PICTURE_PX = 256;
 const MAPS_PX = 1024;
-const METAL_ROUGH = 0.34;
 const PLAIN_ROUGH = 0.55;
+const SETTLE_MS = 60_000;
 const LUMA = [0.2126, 0.7152, 0.0722] as const;
 
 export const surfaceKey = (s: SurfaceSpec | null | undefined): string => (s ? `${s.id}|${s.size}|${s.tint ?? 0}|${s.depth ?? 100}` : '');
@@ -64,9 +67,10 @@ function dot(r: number, g: number, b: number, a = 255): THREE.DataTexture {
 const FLAT = dot(128, 128, 255);
 const GREY = dot(160, 160, 160);
 
-function canvasOf(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+function canvasOf(width: number, height = width): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
+  canvas.width = width;
+  canvas.height = height;
   const g = canvas.getContext('2d', { willReadFrequently: true });
   if (!g) throw new Error('This window cannot make a 2D canvas for a material.');
   return [canvas, g];
@@ -118,7 +122,11 @@ class Material {
   live = false;
   /** How deep the maps are: 0 while only the picture shows. */
   drawn = 0;
+  /** How many pixels the sharp picture has on a side, 0 until it is here. */
+  fine = 0;
   readonly shown: Promise<void>;
+  /** The best there is of it on this computer is shown. */
+  settled: Promise<unknown> = Promise.resolve();
   private readonly users = new Set<(m: Material) => void>();
 
   constructor(readonly id: string, private readonly source: SurfaceSource, private readonly sharp: number, private readonly changed: () => void) {
@@ -141,9 +149,12 @@ class Material {
   private async load(): Promise<void> {
     let facts: SurfaceFacts;
     try { facts = await this.source.facts(this.id); } catch { return; }
+    this.rough = facts.rough;
     if (facts.drawn && (await this.takeMaps(facts.drawn))) return;
-    await this.takePicture(facts);
-    if (facts.can_draw) void this.drawMaps();
+    const small = await this.takePicture(facts);
+    const sharp = small ? this.takeSharp(small).catch(() => undefined) : Promise.resolve();
+    this.settled = sharp;
+    if (facts.can_draw) void sharp.then(() => this.drawMaps());
   }
 
   private async drawMaps(): Promise<void> {
@@ -154,16 +165,43 @@ class Material {
     } catch { /* the picture stays */ }
   }
 
-  private async takePicture(facts: SurfaceFacts): Promise<void> {
+  /** Puts the sharpened picture and the relief read off it in the small one's place, both at once. */
+  private async takeSharp(small: ImageData): Promise<void> {
+    const { width, height, data } = small;
+    const pixels = new Uint8Array(width * height * 3);
+    for (let i = 0; i < width * height; i++) for (let k = 0; k < 3; k++) pixels[i * 3 + k] = data[i * 4 + k] ?? 0;
+    const { picture, relief } = await this.source.sharpen(this.id, pixels, width, height);
+    const [albedo, bump] = [picture, relief].map((image, i) => {
+      const [canvas, g] = canvasOf(image.width, image.height);
+      g.drawImage(image, 0, 0);
+      image.close();
+      return tiling(new THREE.CanvasTexture(canvas), i === 0, this.sharp);
+    });
+    const old = this.albedo;
+    this.albedo = albedo ?? old;
+    this.bump = bump ?? FLAT;
+    this.gain = 1;
+    this.fine = width * 4;
+    this.tell();
+    if (old !== GREY && old !== this.albedo) old.dispose();
+  }
+
+  /** Shows the picture that comes with FormBlocks, and answers its tile at its own size, to be sharpened. */
+  private async takePicture(facts: SurfaceFacts): Promise<ImageData | null> {
     this.gain = facts.gain;
     this.metal = facts.metal ? 1 : 0;
-    this.rough = facts.metal ? METAL_ROUGH : PLAIN_ROUGH;
     const [canvas, g] = canvasOf(PICTURE_PX);
+    let small: ImageData | null = null;
     try {
       const picture = await this.source.picture(this.id);
       const side = Math.min(picture.width / 2, picture.height);
       const from = picture.width - side;
       g.drawImage(picture, from + 2, 1, side - 3, side - 2, 0, 0, PICTURE_PX, PICTURE_PX);
+      const across = Math.min(Math.floor(side - 3), PICTURE_PX);
+      const [own, o] = canvasOf(across, Math.min(Math.floor(side - 2), PICTURE_PX));
+      o.drawImage(picture, from + 2, 1, side - 3, side - 2, 0, 0, own.width, own.height);
+      small = o.getImageData(0, 0, own.width, own.height);
+      own.width = own.height = 0;
       picture.close();
     } catch {
       this.gain = 1;
@@ -174,6 +212,7 @@ class Material {
     this.albedo = tiling(new THREE.CanvasTexture(canvas), true, this.sharp);
     this.live = true;
     this.tell();
+    return small;
   }
 
   private async takeMaps(made: NonNullable<SurfaceFacts['drawn']>): Promise<boolean> {
@@ -307,6 +346,15 @@ export class Surfaces {
   /** Has a material's picture here before it is put on, so nothing shows half of the change. */
   load(id: string): Promise<void> { return this.material(id).shown; }
 
+  /** Waits until everything in use is as sharp as it gets by itself, but not for ever. */
+  async settled(): Promise<void> {
+    const used = [...this.materials.values()].filter((m) => m.watched);
+    await Promise.race([
+      Promise.all(used.map((m) => m.shown.then(() => m.settled))),
+      new Promise((done) => window.setTimeout(done, SETTLE_MS)),
+    ]);
+  }
+
   /** Reads the material again, after its recipe or its maps changed. */
   forget(id: string): void {
     const m = this.materials.get(id);
@@ -418,7 +466,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, fbBase * mix(1.0, fbPack.r, 0.8), fbOn)
 vec2 fbNx = texture2D(fbBump, fbUx).xy * 2.0 - 1.0;
 vec2 fbNy = texture2D(fbBump, fbUy).xy * 2.0 - 1.0;
 vec2 fbNz = texture2D(fbBump, fbUz).xy * 2.0 - 1.0;
-vec3 fbTilt = fbLean(fbW, fbS, fbNx, fbNy, fbNz) * step(fbKind.y, -0.5);
+vec3 fbTilt = fbLean(fbW, fbS, fbNx, fbNy, fbNz);
 normal = normalize(normal + (vFbX * fbTilt.x + vFbY * fbTilt.y + vFbZ * fbTilt.z) * fbLie.z * fbOn * faceDirection);`);
   shader.fragmentShader = real
     ? shader.fragmentShader.replace('#include <normal_fragment_begin>', `roughnessFactor = mix(roughnessFactor, clamp(fbPack.g, 0.04, 1.0), fbOn);

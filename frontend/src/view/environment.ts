@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { NEUTRAL_GLSL } from './env-light';
 
 /** The light a part gets on average from the studio, in the view's own units; every environment is brought to it, so choosing one changes the light and not the exposure. */
@@ -14,7 +13,7 @@ const VEILED = [0.3, 1, 0.4] as const;
 const VEILED_SHARE = 0.22;
 const LUMA = [0.2126, 0.7152, 0.0722] as const;
 const PICKS = 256;
-const KEPT = 3;
+const KEPT = 2;
 
 export interface EnvLight {
   id: string;
@@ -27,8 +26,14 @@ export interface EnvLight {
   zenith: THREE.Color;
 }
 
+/** A photographed place as it comes: the large picture and a small one, upside down, how many 16ths of a doubling brighter each place is, and the light of white in it. */
+export interface EnvSource { sky: ImageBitmap; small: ImageBitmap; gain: ImageBitmap; level: number }
+
+/** The picture behind the model, sharp: `sky` times two to the `gain`, times `white`. */
+export interface FineSky { sky: THREE.Texture; gain: THREE.Texture; white: number }
+
 /** `full` is the picture as taken, `soft` the same without what its sun has over `over`, for where the sun is a light of its own. */
-export interface EnvData extends EnvLight { width: number; height: number; full: THREE.DataTexture; soft: THREE.DataTexture; over: number; pixels: Float32Array }
+export interface EnvData extends EnvLight { width: number; height: number; full: THREE.DataTexture; soft: THREE.DataTexture; over: number; pixels: Float32Array; fine: FineSky }
 
 const half = THREE.DataUtils.toHalfFloat;
 
@@ -55,10 +60,55 @@ function sheet(pixels: Float32Array, width: number, height: number, most: number
   return t;
 }
 
-/** Reads a Radiance file and works out what it lights: rows from the ground up, colours brought to the usual brightness. */
-export function readEnvironment(id: string, bytes: ArrayBuffer): EnvData {
-  const read = new HDRLoader().setDataType(THREE.FloatType).parse(bytes) as unknown as { width: number; height: number; data: Float32Array };
-  const { width, height, data } = read;
+const GAIN_STEP = 16;
+const LINEAR = Float32Array.from({ length: 256 }, (_, i) => (i <= 10 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4));
+const BRIGHTER = Float32Array.from({ length: 256 }, (_, i) => 2 ** (i / GAIN_STEP));
+
+function pixelsOf(image: ImageBitmap): Uint8ClampedArray {
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const g = canvas.getContext('2d', { willReadFrequently: true });
+  if (!g) throw new Error('This window cannot read the picture of an environment.');
+  g.drawImage(image, 0, 0);
+  const { data } = g.getImageData(0, 0, canvas.width, canvas.height);
+  canvas.width = canvas.height = 0;
+  return data;
+}
+
+function skyTexture(image: ImageBitmap): THREE.Texture {
+  const t = new THREE.Texture(image);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
+  t.flipY = false;
+  t.needsUpdate = true;
+  return t;
+}
+
+function gainTexture(stops: Uint8ClampedArray, width: number, height: number): THREE.Texture {
+  const out = new Uint8Array(width * height);
+  for (let i = 0; i < out.length; i++) out[i] = stops[i * 4] ?? 0;
+  const t = new THREE.DataTexture(out, width, height, THREE.RedFormat);
+  t.wrapS = THREE.RepeatWrapping;
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** The light of the sharp picture at a place on it. */
+export const FINE_GLSL = `
+vec3 fbFine(sampler2D sky, sampler2D gain, float white, vec2 at) {
+  return texture2D(sky, at).rgb * exp2(texture2D(gain, at).r * ${(255 / GAIN_STEP).toFixed(4)}) * white;
+}`;
+
+/** Reads a photographed place and works out what it lights: rows from the ground up, colours brought to the usual brightness. */
+export function readEnvironment(id: string, photo: EnvSource): EnvData {
+  const { width, height } = photo.gain;
+  const seen = pixelsOf(photo.small);
+  const stops = pixelsOf(photo.gain);
   const pixels = new Float32Array(width * height * 3);
   let sum = 0;
   let around = 0;
@@ -66,11 +116,12 @@ export function readEnvironment(id: string, bytes: ArrayBuffer): EnvData {
   for (let y = 0; y < height; y++) {
     const w = solid(y);
     for (let x = 0; x < width; x++) {
-      const from = ((height - 1 - y) * width + x) * 4;
+      const from = (y * width + x) * 4;
       const to = (y * width + x) * 3;
+      const bright = photo.level * (BRIGHTER[stops[from] ?? 0] ?? 1);
       let l = 0;
       for (let k = 0; k < 3; k++) {
-        const v = Math.max(0, data[from + k] ?? 0);
+        const v = (LINEAR[seen[from + k] ?? 0] ?? 0) * bright;
         pixels[to + k] = v;
         l += v * (LUMA[k] ?? 0);
       }
@@ -122,7 +173,10 @@ export function readEnvironment(id: string, bytes: ArrayBuffer): EnvData {
   const most = Math.max(...lamp, 1e-6);
   const shines = given / Math.max(all, 1e-6) > SUN_SHARE && together > 0.35;
   const above = Math.max(...up, 1e-6);
+  photo.small.close();
+  photo.gain.close();
   return {
+    fine: { sky: skyTexture(photo.sky), gain: gainTexture(stops, width, height), white: photo.level * scale },
     id, width, height, pixels,
     up: new THREE.Color(...(up as [number, number, number])),
     down: new THREE.Color(...(down as [number, number, number])),
@@ -201,6 +255,8 @@ void main() {
 
 const fragment = `
 uniform sampler2D uSky;
+uniform sampler2D uGain;
+uniform float uWhite;
 uniform mat4 uUnproject;
 uniform mat4 uWorld;
 uniform float uTurn;
@@ -208,6 +264,7 @@ uniform float uLight;
 uniform vec4 uFlat;
 varying vec2 vNdc;
 ${NEUTRAL_GLSL}
+${FINE_GLSL}
 void main() {
   vec3 d;
   if (uFlat.x > 0.0) d = vec3((vNdc - uFlat.zw) * uFlat.xy, -1.0);
@@ -218,7 +275,7 @@ void main() {
   d = normalize(mat3(uWorld) * d);
   float u = (atan(d.z, d.x) + uTurn) / 6.2831853 + 0.5;
   float v = asin(clamp(d.y, -1.0, 1.0)) / 3.14159265 + 0.5;
-  gl_FragColor = vec4(fbNeutral(texture2D(uSky, vec2(u, v)).rgb * uLight), 1.0);
+  gl_FragColor = vec4(fbNeutral(fbFine(uSky, uGain, uWhite, vec2(u, v)) * uLight), 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -237,10 +294,10 @@ export class Surround {
   private readonly had = new Map<string, Promise<EnvData>>();
   private readonly soft = new WeakMap<EnvData, THREE.WebGLRenderTarget>();
 
-  constructor(private readonly source: (id: string) => Promise<ArrayBuffer>, private readonly changed: () => void) {
+  constructor(private readonly source: (id: string) => Promise<EnvSource>, private readonly changed: () => void) {
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
       vertexShader: vertex, fragmentShader: fragment, depthTest: false, depthWrite: false, toneMapped: false,
-      uniforms: { uSky: { value: null }, uUnproject: { value: new THREE.Matrix4() }, uWorld: { value: new THREE.Matrix4() }, uTurn: { value: 0 }, uLight: { value: 1 }, uFlat: { value: new THREE.Vector4() } },
+      uniforms: { uSky: { value: null }, uGain: { value: null }, uWhite: { value: 1 }, uUnproject: { value: new THREE.Matrix4() }, uWorld: { value: new THREE.Matrix4() }, uTurn: { value: 0 }, uLight: { value: 1 }, uFlat: { value: new THREE.Vector4() } },
     }));
     this.mesh.name = 'surround';
     this.mesh.frustumCulled = false;
@@ -254,7 +311,9 @@ export class Surround {
       (u['uWorld']!.value as THREE.Matrix4).copy(camera.matrixWorld);
       const tall = (camera.userData.half as number | undefined) || 1 / (p[5] ?? 1);
       (u['uFlat']!.value as THREE.Vector4).set(flat ? FLAT_VIEW / (tall * (p[0] ?? 1)) : 0, FLAT_VIEW / (tall * (p[5] ?? 1)), p[12] ?? 0, p[13] ?? 0);
-      u['uSky']!.value = this.data?.full ?? null;
+      u['uSky']!.value = this.data?.fine.sky ?? null;
+      u['uGain']!.value = this.data?.fine.gain ?? null;
+      u['uWhite']!.value = this.data?.fine.white ?? 1;
       u['uTurn']!.value = this.turn;
       u['uLight']!.value = this.bright;
       this.mesh.material.uniformsNeedUpdate = true;
@@ -278,7 +337,7 @@ export class Surround {
   load(id: string): Promise<EnvData> {
     let made = this.had.get(id);
     if (!made) {
-      made = this.source(id).then((bytes) => readEnvironment(id, bytes));
+      made = this.source(id).then((given) => readEnvironment(id, given));
       made.catch(() => this.had.delete(id));
       this.had.set(id, made);
       for (const [old, gone] of [...this.had].slice(0, -KEPT)) {
@@ -313,6 +372,9 @@ export class Surround {
   private free(d: EnvData): void {
     d.full.dispose();
     d.soft.dispose();
+    d.fine.sky.dispose();
+    (d.fine.sky.image as ImageBitmap).close();
+    d.fine.gain.dispose();
     this.soft.get(d)?.dispose();
   }
 

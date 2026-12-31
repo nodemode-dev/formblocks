@@ -4,7 +4,7 @@ import { Beams } from './beams';
 import type { Rig } from './lights';
 import { setEdgeLight } from './materials';
 import { FLOOR_ALBEDO, floorAlbedo, SceneFloor } from './scene-floor';
-import { Surround } from './environment';
+import { Surround, type EnvSource } from './environment';
 import { shine } from './glow';
 import type { SceneLight, SceneSettings, SceneState } from './scene-types';
 import { softShadows } from './soft-shadows';
@@ -43,7 +43,7 @@ export interface SceneLightsHost {
   rig: Rig;
   model: THREE.Object3D;
   surfaces: Surfaces;
-  environment(id: string): Promise<ArrayBuffer>;
+  environment(id: string): Promise<EnvSource>;
   /** The parts that glow, the brightest first. */
   glowing(most: number): Glowing[];
   redraw(): void;
@@ -103,6 +103,8 @@ export class SceneLights {
   private told: LightReport;
   private stale = true;
   private suspended = false;
+  /** Whether parts show the materials they wear; only a manual may switch that off. */
+  private worn = true;
   private readonly fitted = new THREE.Sphere();
   private readonly sphere = new THREE.Sphere();
   private readonly dir = new THREE.Vector3();
@@ -187,9 +189,11 @@ export class SceneLights {
 
   get floorSurface(): Surface | null { return this.ground; }
 
-  /** Waits for the environment and the floor's material, so a picture has them whole. */
+  /** Waits for the environment and for every material as sharp as it gets here, so a picture has them whole. */
   async ready(): Promise<void> {
-    await Promise.all([this.surround.ready, this.now.floor.includes('/') ? this.host.surfaces.load(this.now.floor) : null]);
+    const { surfaces } = this.host;
+    await Promise.all([this.surround.ready, this.now.floor.includes('/') ? surfaces.load(this.now.floor) : null]);
+    await surfaces.settled();
   }
 
   /** Takes the scene as new, after a material was read again. */
@@ -219,6 +223,14 @@ export class SceneLights {
       this.stage.mesh.visible = false;
       this.glowLamps.visible = false;
     };
+  }
+
+  /** Called right before a frame is drawn with `camera` into `rect`, in pixels; answers what to call after it. */
+  mirror(camera: THREE.Camera, rect: { x: number; y: number; w: number; h: number }): () => void {
+    if (!this.stage.mesh.visible) return () => undefined;
+    const { renderer, scene, rig, model } = this.host;
+    const shines = model.children.filter((o) => o.userData.shine);
+    return this.stage.reflect(renderer, scene, camera, new Set([rig.group, model, this.group, this.glowLamps]), shines, rect);
   }
 
   private lightUp(give: number): void {
@@ -280,10 +292,11 @@ export class SceneLights {
   }
 
   /** Lights one picture; a manual's picture is lit as printed instructions are, whatever the scene. */
-  forPicture(box: THREE.Box3, look: { manual: boolean; ground: boolean; background: 'scene' | 'white' | 'transparent' }): () => void {
+  forPicture(box: THREE.Box3, look: { manual: boolean; worn: boolean; ground: boolean; background: 'scene' | 'white' | 'transparent' }): () => void {
     const { scene } = this.host;
     const background = scene.background;
     this.suspended = look.manual;
+    this.worn = look.worn;
     this.rescale();
     this.moved();
     const backdrop = look.background === 'scene' ? this.backdrop() : null;
@@ -294,6 +307,7 @@ export class SceneLights {
       tileBackdrop(scene.background, null);
       scene.background = background;
       this.suspended = false;
+      this.worn = true;
       this.rescale();
       this.moved();
     };
@@ -358,7 +372,7 @@ export class SceneLights {
     shine.glow.value = plain ? 1 : this.now.glow / 100;
     shine.halo.value = plain ? 1 : (this.now.halo / 100) * Math.min(this.now.glow / 100, 1.5);
     shine.reach.value = plain ? 1 : this.now.halo_size / 100;
-    surfacesShown.value = plain ? 0 : 1;
+    surfacesShown.value = this.worn ? 1 : 0;
     this.host.rig.scale(plain || this.now.studio ? k : 0, plain ? 1 : (this.now.ambient / 100) * k);
     for (const l of this.lights) {
       const lamp = this.lamps.get(l.name);

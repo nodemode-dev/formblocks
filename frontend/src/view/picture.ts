@@ -51,6 +51,8 @@ export interface ManualLook {
   unit?: number | null;
   /** How thick every part's edge lines are, in points; the thin line when left out. */
   edges?: number | null;
+  /** Whether parts show the materials they are made of; off, every part has its own colour. */
+  materials?: boolean | null;
   /** Parts outlined by hand, each group in its own colour or the style's. */
   marks?: Array<{ parts: string[]; colour: string | null }> | null;
 }
@@ -338,7 +340,7 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
   const width = checkSide(spec.width, 'width');
   const height = checkSide(spec.height, 'height');
   const { renderer, scene, model, ground, lights } = host;
-  if (!spec.manual) await host.scenes?.ready();
+  if (!spec.manual || spec.manual.materials) await host.scenes?.ready();
   const transparent = spec.background === 'transparent';
   const background = spec.background === 'white' ? WHITE : transparent ? null : host.ink().background;
 
@@ -393,8 +395,10 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
           tileBackdrop(scene.background, { width, height, x, y, w: tw, h: th });
           target.viewport.set(0, 0, tw, th);
           target.scissor.set(0, 0, tw, th);
+          const unmirror = host.scenes?.mirror(camera, { x: 0, y: 0, w: tw, h: th });
           renderer.setRenderTarget(target);
           renderer.render(scene, camera);
+          unmirror?.();
           renderer.readRenderTargetPixels(target, 0, 0, tw, th, tile);
           for (let r = 0; r < th; r++) {
             const from = r * tw * 4;
@@ -406,7 +410,7 @@ async function render(host: PictureHost, spec: PictureSpec): Promise<Blob> {
       return out;
     };
     camera.userData.half = shot.half;
-    const lit = host.scenes?.forPicture(model.visibleBox(), { manual: look !== null, ground: spec.ground, background: spec.background });
+    const lit = host.scenes?.forPicture(model.visibleBox(), { manual: look !== null, worn: look === null || look.materials === true, ground: spec.ground, background: spec.background });
     lights.aim(camera, focus);
     let pixels: Uint8ClampedArray<ArrayBuffer>;
     try { pixels = pass(); } finally { lit?.(); }
