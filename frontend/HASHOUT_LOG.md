@@ -2,6 +2,17 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The words since 0.40.0 are in every language · 0.42.0 (src/ui/i18n/more/, src/ui/i18n.ts, src/ui/panel-parts.ts)
+
+- `more/<code>.json` holds the words of 0.40.0 to 0.42.0 for the languages other than Chinese, as plain data beside the hand-written tables, whose own words win. New words go into both, in the release that brings them.
+- Spanish of Mexico and French of Canada have no file: they read their parent language's.
+- The translations were written with the terms each table already used for floor, pin, step, stud and part. Native speakers have not read them.
+- A unit of more than five letters, such as `Noppen`, does not fit beside the number. `sliderField` leaves it out of the box then and `panelRow` puts it behind the label.
+
+## The release has no source maps · 0.42.0 (vite.config.ts)
+
+- They went into the engine and into the shell, about 5 MB of a download, and nothing in a finished app reads them. `FORMBLOCKS_MAPS=1` makes them for a hunt in a built window; the dev server has its own.
+
 ## The Materials panel stays open and FormMaterials stays the family's · 0.41.0 (issue 51: src/ui/materials/, src/patina/, src/ui/scene/surroundings.ts, src/ui/i18n/shared/)
 
 - The panel is a side list, not a dialog, so parts can be chosen while it is open and one material after another tried on the model itself.
